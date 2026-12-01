@@ -68,9 +68,9 @@ pub use jacobi_complex::{
     jacobi_cn_complex, jacobi_dn_complex, jacobi_sn_cn_dn_complex, jacobi_sn_complex,
 };
 pub use modular::{eisenstein_e4, eisenstein_e6, klein_j, modular_discriminant};
+pub use modular_group::{Reduced, reduce_tau};
 pub use nome::{nome, parameter_from_nome};
 pub use theta::{THETA_Q_MAX, theta1, theta2, theta3, theta4};
-pub use modular_group::{Reduced, reduce_tau};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

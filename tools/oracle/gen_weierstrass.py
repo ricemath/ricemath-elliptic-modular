@@ -15,8 +15,11 @@ import mirror
 import oracle
 
 
-def reference(z: mp.mpc, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
+def reference(z: mp.mpc | None, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
     """Evaluate theta quotients at 60 digits, independently of the Rust code."""
+    if z is None:
+        return (4 * mp.pi**4 / 3 * oracle.modular_o("eisenstein_e4", tau),
+                8 * mp.pi**6 / 27 * oracle.modular_o("eisenstein_e6", tau))
     tp, _, _, c, d, _, _ = oracle.reduce_tau(tau)
     s = c * tau + d
     w = z / s
@@ -30,17 +33,10 @@ def reference(z: mp.mpc, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
     return p / s**2, dp / s**3
 
 
-def invariants(tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
-    """Use the independent Eisenstein divisor series."""
-    return (4 * mp.pi**4 / 3 * oracle.modular_o("eisenstein_e4", tau),
-            8 * mp.pi**6 / 27 * oracle.modular_o("eisenstein_e6", tau))
-
-
 def mirrored(m: mirror.Mirror, z: complex, tau: complex, *,
              invariant: bool) -> tuple[complex, complex]:
     """Mirror the specified arithmetic with numpy in the target precision."""
-    T = m.T
-    pi = m.pi
+    T, pi = m.T, m.pi
     if invariant:
         return (m.eisenstein(4, tau) * (T(4) * pi**4 / T(3)),
                 m.eisenstein(6, tau) * (T(8) * pi**6 / T(27)))
@@ -60,15 +56,13 @@ def mirrored(m: mirror.Mirror, z: complex, tau: complex, *,
 
 def row(m: mirror.Mirror, z: mp.mpc, tau: mp.mpc, *, invariant: bool) -> str:
     """Build one pair of values with conditioning scales and measured factors."""
+    cells = ["weierstrass_g2" if invariant else "weierstrass_p",
+             *map(str, (float(z.real), float(z.imag), float(tau.real), float(tau.imag))), "ok"]
     if not invariant and z == tau:
-        return (f"weierstrass_p\t{float(z.real)}\t{float(z.imag)}\t"
-                f"{float(tau.real)}\t{float(tau.imag)}\tNoValue")
-    fun = (lambda _zz, tt: invariants(tt)) if invariant else reference
+        return "\t".join([*cells[:-1], "NoValue"])
+    fun = (lambda _zz, tt: reference(None, tt)) if invariant else reference
     values = fun(z, tau)
     measured = mirrored(m, m.C(complex(z)), m.C(complex(tau)), invariant=invariant)
-    cells = ["weierstrass_g2" if invariant else "weierstrass_p",
-             str(float(z.real)), str(float(z.imag)), str(float(tau.real)),
-             str(float(tau.imag)), "ok"]
     for j, value in enumerate(values):
         dz = 0 if invariant else mp.diff(lambda zz, j=j: fun(zz, tau)[j], z)
         dt = mp.diff(lambda tt, j=j: fun(z, tt)[j], tau)
@@ -77,7 +71,7 @@ def row(m: mirror.Mirror, z: mp.mpc, tau: mp.mpc, *, invariant: bool) -> str:
         k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * error)))))
         cells += [mp.nstr(value.real, 22), mp.nstr(value.imag, 22), mp.nstr(scale, 22), str(k)]
     if not invariant:
-        g2, g3 = invariants(tau)
+        g2, g3 = reference(None, tau)
         p, dp = values
         assert abs(dp**2 - 4 * p**3 + g2 * p + g3) < mp.mpf("1e-35") * (1 + abs(p)**3)
         for shift in (1, tau):
@@ -98,8 +92,7 @@ def main() -> None:
         header = (f"# gen_weierstrass.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {args.date}; 60 digits")
-        columns = "# key z.re z.im tau.re tau.im status (value.re value.im scale k) x2; k*eps*scale"
-        lines = [header, columns]
+        lines = [header]
         for raw in (1j, complex(-0.5, math.sqrt(3) / 2), 0.1+1.2j, -0.45+0.05j, 0.3+0.2j):
             tau = mp.mpc(complex(m.C(raw)))
             lines.append(row(m, mp.mpc(0), tau, invariant=True))

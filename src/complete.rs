@@ -70,7 +70,7 @@ fn check_m<T: Float>(m: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// [`crate::ellipe`] computes `E(m)`; [`crate::nome`] converts `m` to the nome.
+/// [`crate::ellipe`] computes `E(m)`; [`crate::nome()`] converts `m` to the nome.
 pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {

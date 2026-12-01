@@ -39,11 +39,8 @@ fn replay<T: Float>(data: &str) {
                 assert!(valid, "{line}: {result:?}");
             }
         }
-        if c[5] == "ok" {
-            counts.0 += 1;
-        } else {
-            counts.1 += 1;
-        }
+        counts.0 += usize::from(c[5] == "ok");
+        counts.1 += usize::from(c[5] != "ok");
     }
     assert_eq!(counts, (24, 5));
 }

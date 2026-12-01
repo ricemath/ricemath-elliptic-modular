@@ -51,11 +51,9 @@
 //!    `f * sum` with the sign, through `crate::error::value_c` (`Error::NoValue` when a part
 //!    is not finite: the value is above the largest value of the type).
 //!
-//! The z derivatives use the same input checks and reduction. The differentiated
-//! terms are `(a+b) * 2h` for theta1 and `(a-b) * 2ih` for theta2 to theta4,
-//! with the same alternating signs. The stop bound additionally includes `ln(1+2h)`.
-//! With `S` the value series and `S'` its derivative, the reduced result is
-//! `sign * f * (S' - 2ik S)`. At `q = 0` every derivative is exactly zero.
+//! Derivatives use the same checks, reduction and signs, with terms `(a+b)*2h` for
+//! theta1, `(a-b)*2ih` otherwise, and stop bound increased by `ln(1+2h)`.
+//! For value series `S`, return `sign * f * (S' - 2ik S)`; at `q = 0` return zero.
 //! Derivative replay and property tests are in `tests/theta_prime.rs`.
 //!
 //! Above `|q| = 0.6` the terms of the series cancel too much near the real axis (the value

@@ -37,9 +37,9 @@ def mirror(n: int, z: complex, q: complex, dtype: type) -> complex:
     z, q = dtype(z), dtype(q)
     logq = dtype(complex(np.log(t(np.hypot(q.real, q.imag))), np.arctan2(q.imag, q.real)))
     lam = -logq.real
-    k = t(math.floor(float(z.imag / lam) + 0.5))
+    k = t(np.copysign(np.floor(abs(z.imag / lam) + t(0.5)), z.imag))
     w = z + dtype(complex(0, k)) * logq
-    shift = t(math.floor(float(w.real / t(math.pi)) + 0.5))
+    shift = t(np.copysign(np.floor(abs(w.real / t(math.pi)) + t(0.5)), w.real))
     w = dtype(complex(t(w.real - shift * t(math.pi)), w.imag))
     value, prime = dtype(0 if n <= 2 else 1), dtype(0)
     for j in range(200):
@@ -89,7 +89,7 @@ def main() -> None:
         header = (f"# gen_theta_prime.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
                   f"{args.date}; O 60 digits; S 120 digits\n"
-                  "# key z.re z.im q.re q.im status; then four groups: o.re o.im scale k\n"
+                  "# key z.re z.im q.re q.im status; then four groups: o.re o.im scale k; "
                   "# |y-o| <= k eps scale; k power of two >= max(16,4*mirror error); "
                   "scale=|o|+|z||do/dz|+|ln(q)||do/dln(q)|\n")
         rows = []

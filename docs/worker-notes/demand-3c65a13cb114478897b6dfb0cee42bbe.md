@@ -3,3 +3,4 @@ Reduce generator function count by reusing existing oracle helpers where appropr
 Use the designated oracle Python to regenerate reference data without hand edits.
 Run focused Rust tests and the project gate; report any remaining checker limitation without suppression.
 Focused Rust replay and property tests pass; designated Python imports all oracle dependencies. Inlined generator helpers to remove two function definitions, retaining existing formatting, tolerance and derivative helpers.
+Regenerated both data files with the required Python; output is byte-identical. Pyright resolves imports with that interpreter; an inferred callable union after inlining required an explicit callable annotation. Gate is running.

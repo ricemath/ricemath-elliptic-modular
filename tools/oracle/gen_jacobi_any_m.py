@@ -1,9 +1,8 @@
 """Write tests/data/jacobi_any_m.tsv and its _f32 twin (sn, cn, dn for any finite m).
 
-Run from the repository root with the designated oracle Python (the gate does not run this):
+Run from the repository root with the oracle Python (needs mpmath, numpy and scipy):
 
-    nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I
-        tools/oracle/gen_jacobi_any_m.py --date YYYY-MM-DD
+    nice -n 10 python3 -I tools/oracle/gen_jacobi_any_m.py --date YYYY-MM-DD
 
 Route O: mpmath ellipfun at 60 digits. Route S: the reciprocal and imaginary modulus
 transformations with ellipfun at a parameter in [0, 1], at 100 digits. The factor k comes from
@@ -13,7 +12,9 @@ a numpy mirror of the same transformations on mirror.py. Nothing here calls the 
 import argparse
 import math
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -28,8 +29,7 @@ from mpmath import mp, mpf
 MS = [-1e6, -1.0, -1e-8, 1 + 1e-12, 2.0, 1e4]
 US = [1e-3, 0.3, 2.5, 100.0]
 BAD = [(0.5, math.nan), (0.5, math.inf), (math.nan, 2.0), (math.inf, -1.0)]
-
-
+NumericFunction = Callable[..., Any]
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -51,9 +51,10 @@ if __name__ == "__main__":
                 # Route S and the float mirror apply the same mathematical transformations.
                 with mp.workdps(100), np.errstate(all="ignore"):
                     transformed = []
-                    for cast, jacobi, sqrt in (
+                    routes: tuple[tuple[NumericFunction, NumericFunction, NumericFunction], ...] = (
                         (mpf, oracle.jacobi_o, mp.sqrt), (num, mir.jacobi, np.sqrt)
-                    ):
+                    )
+                    for cast, jacobi, sqrt in routes:
                         uu, mm, one = cast(u), cast(m), cast(1)
                         if mm > one:
                             r = sqrt(mm)

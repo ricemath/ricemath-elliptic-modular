@@ -16,9 +16,6 @@ citations:
   - source: "NIST Digital Library of Mathematical Functions, chapter 23"
     locator: missing
     read: none
-  - source: "mpmath jtheta and diff; reference values only, no source read"
-    locator: missing
-    read: none
 validation:
   - route: O
     what: "60-digit theta quotients and Eisenstein divisor series; independent numpy mirror bounds for f64 and f32, replay_f64 and replay_f32"

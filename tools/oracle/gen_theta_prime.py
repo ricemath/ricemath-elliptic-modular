@@ -61,7 +61,8 @@ def mirror(
         d = (a + b) * weight if n == 1 else (a - b) * dtype(complex(0, weight))
         sign = -1 if n in (1, 4) and index % 2 else 1
         value, prime = value + t(sign) * v, prime + t(sign) * d
-        bound = t((np.finfo("float32" if dtype == np.complex64 else "float64").nmant + 5) * math.log(2)) + np.log(t(1) + weight)
+        digits = np.finfo("float32" if dtype == np.complex64 else "float64").nmant + 5
+        bound = t(digits * math.log(2)) + np.log(t(1) + weight)
         if index >= 1 and lam * t(index) * t(index - 1) >= bound:
             break
     factor = dtype(np.exp(logq * t(-k * k) - dtype(complex(0, t(2) * k)) * w))

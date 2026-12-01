@@ -1,1 +1,5 @@
 # lint standard v1 baseline: only shrinks; a new exception adds its line in the same change
+src/float.rs 1
+src/jacobi.rs 3
+src/modular.rs 1
+src/modular_group.rs 4

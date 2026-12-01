@@ -1,8 +1,8 @@
 # ricemath-elliptic-modular
 
 Elliptic and modular functions in Rust for `f32` and `f64`: the complete elliptic integrals `K(m)` and `E(m)`,
-the nome and its inverse, the Jacobi elliptic functions `sn`, `cn`, `dn` and the amplitude `am` of a real and of
-a complex argument, the Jacobi theta functions of a complex argument and a complex nome, and the modular
+the nome and its inverse, the Jacobi elliptic functions `sn`, `cn`, `dn` of real and complex arguments,
+and the amplitude `am` of a real argument, the Jacobi theta functions of a complex argument and a complex nome, and the modular
 functions of `tau`: the Dedekind eta function, the Eisenstein series `E4` and `E6`, the modular discriminant and
 the Klein j-invariant, with the reduction of `tau` to the fundamental domain. `no_std`, no allocation, no
 unsafe code, results bit-identical on every platform (all transcendental math through `libm`).

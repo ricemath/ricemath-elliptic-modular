@@ -25,14 +25,16 @@ following limitations remain:
   target is not installed; host tests without default features still exercise no_std mode.
 - MSRV 1.85 is declared and checked by clippy's `incompatible_msrv` lint, without
   a build using the 1.85 toolchain.
-- No CI workflow; adding one remains an owner step. Speed is not measured.
+- Speed is not measured. A release CI workflow now exists in
+  `.github/workflows/release-ci.yml`; review its results using `docs/platforms.md`.
+  No completed platform result table is recorded there yet.
 
 ## Later scope
 
 PLAN.md defers Weierstrass `p`, `p'`, `g2`, `g3`; theta modular transformations
 above `abs(q) = 0.6`; Jacobi parameters outside `[0, 1]`; incomplete elliptic
 integrals; theta derivatives; `E2`; lattice sums; the Python package, calculator
-pages, C ABI and other languages; and the owner's platform matrix.
+pages, C ABI and other languages; and the owner's platform matrix (release CI is configured, with results still to record).
 
 ## Package inventory
 
@@ -40,3 +42,84 @@ Captured with `cargo package --offline --locked --list --allow-dirty` during pre
 Cargo generates `Cargo.toml.orig` for the archive. Recheck from the clean release
 checkout after the owner makes any packaging changes.
 
+Both `tests/fixtures/` and `tools/` are included in this package inventory.
+The fixture files are about 300 kB; the owner decides whether to keep them.
+
+- `.cargo/config.toml`
+- `.cargo_vcs_info.json`
+- `.github/workflows/release-ci.yml`
+- `.gitignore`
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `CITATION.cff`
+- `CLAUDE.md`
+- `Cargo.lock`
+- `Cargo.toml`
+- `Cargo.toml.orig`
+- `LICENSE-APACHE`
+- `LICENSE-MIT`
+- `NOTICE`
+- `PLAN.md`
+- `PROVENANCE.md`
+- `README.md`
+- `deny.toml`
+- `docs/platforms.md`
+- `docs/release-checklist-0.1.md`
+- `docs/validation-report.json`
+- `docs/worker-notes/demand-a95ce2a1b5e34ad7b41e0fd8b077fa2c.md`
+- `examples/validation_report.rs`
+- `rust-toolchain.toml`
+- `spec/dedekind_eta.yaml`
+- `spec/eisenstein.yaml`
+- `spec/ellipe.yaml`
+- `spec/ellipk.yaml`
+- `spec/jacobi.yaml`
+- `spec/jacobi_am.yaml`
+- `spec/jacobi_complex.yaml`
+- `spec/klein_j.yaml`
+- `spec/nome.yaml`
+- `spec/parameter_from_nome.yaml`
+- `spec/reduce_tau.yaml`
+- `spec/theta.yaml`
+- `src/complete.rs`
+- `src/complex.rs`
+- `src/error.rs`
+- `src/eta.rs`
+- `src/float.rs`
+- `src/jacobi.rs`
+- `src/jacobi_complex.rs`
+- `src/lib.rs`
+- `src/modular.rs`
+- `src/modular_group.rs`
+- `src/nome.rs`
+- `src/theta.rs`
+- `tests/common/mod.rs`
+- `tests/complete.rs`
+- `tests/eta.rs`
+- `tests/fixtures/MANIFEST`
+- `tests/fixtures/reduce.tsv`
+- `tests/fixtures/reduce_f32.tsv`
+- `tests/fixtures/values.tsv`
+- `tests/fixtures/values_f32.tsv`
+- `tests/fixtures.rs`
+- `tests/jacobi.rs`
+- `tests/jacobi_complex.rs`
+- `tests/modular.rs`
+- `tests/modular_group.rs`
+- `tests/nome.rs`
+- `tests/replay_guard.rs`
+- `tests/theta.rs`
+- `tools/check_fixtures.py`
+- `tools/check_specs.py`
+- `tools/gate.sh`
+- `tools/lint/baseline.txt`
+- `tools/lint/check_lints.py`
+- `tools/lint/clang-tidy.yaml`
+- `tools/lint/clippy.toml`
+- `tools/lint/ruff-baseline.toml`
+- `tools/lint/ruff.toml`
+- `tools/lint/tsconfig.lint.json`
+- `tools/oracle/README.md`
+- `tools/oracle/gen_fixtures.py`
+- `tools/oracle/mirror.py`
+- `tools/oracle/oracle.py`

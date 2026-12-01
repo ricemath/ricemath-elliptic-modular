@@ -31,7 +31,7 @@ fn parameter_from_nome_replays_f32() {
 #[test]
 fn inverse_pair_and_monotonicity() {
     let mut previous = 0.0;
-    for m in [1e-10, 0.01, 0.3, 0.5, 0.51, 0.9, 0.999] {
+    for m in [1e-10_f64, 0.01, 0.3, 0.5, 0.51, 0.9, 0.999] {
         let q = nome(m).unwrap();
         let recovered = parameter_from_nome(q).unwrap();
         assert!((recovered - m).abs() <= 64.0 * f64::EPSILON * m, "m={m}");
@@ -53,6 +53,12 @@ fn endpoints_and_input_rules() {
     assert_eq!(nome(1.0_f64), Ok(1.0));
     assert_eq!(parameter_from_nome(0.0_f64), Ok(0.0));
     assert_eq!(parameter_from_nome(0.95_f64), Ok(1.0));
-    assert!(matches!(nome(-0.1_f64), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(parameter_from_nome(1.1_f64), Err(Error::InvalidInput { name: "q", .. })));
+    assert!(matches!(
+        nome(-0.1_f64),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        parameter_from_nome(1.1_f64),
+        Err(Error::InvalidInput { name: "q", .. })
+    ));
 }

@@ -1,10 +1,8 @@
 //! The nome `q(m) = exp(-pi K(1 - m) / K(m))` and its inverse, the parameter `m(q)`.
 //!
-//! Status: planned. Row `NOME-AND-INVERSE` writes this module and its test file
-//! `tests/nome.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
+//! Row `NOME-AND-INVERSE`; validated by `tests/nome.rs` and the specs named below.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! Functions (the spec file holds the formula, the
 //! input rules, the citations and the routes):
 //!
 //! ```text
@@ -53,3 +51,98 @@
 //!
 //! This is `m = (theta2(0, q) / theta3(0, q))^4` with the factor `q^(1/4)` of `theta2` taken
 //! out, so no root of `q` is rounded.
+
+use crate::complete::agm;
+use crate::error::{Error, check_range, value};
+use crate::float::Float;
+
+/// The elliptic nome `q(m) = exp(-pi K(1 - m) / K(m))`.
+///
+/// Accepts finite `m` in `[0, 1]`, with exact values `q(0) = 0` and `q(1) = 1`.
+/// For `m <= 1/2`, evaluates the series in
+/// `lam = m / (2 (1 + sqrt(1 - m)) (1 + (1 - m)^(1/4))^2)`;
+/// otherwise uses the arithmetic-geometric means in the ratio of elliptic integrals.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] with name `"m"` if `m` is not finite or outside `[0, 1]`.
+/// - [`Error::NoConvergence`] if an AGM does not converge within 40 steps.
+/// - [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_elliptic_modular::nome::nome;
+/// assert_eq!(nome(0.0_f64), Ok(0.0));
+/// assert_eq!(nome(1.0_f64), Ok(1.0));
+/// ```
+pub fn nome<T: Float>(m: T) -> Result<T, Error> {
+    check_range("m", m, T::ZERO, T::ONE)?;
+    if m == T::ZERO || m == T::ONE {
+        return Ok(m);
+    }
+    let q = if m <= T::HALF {
+        let kp = (T::ONE - m).sqrt();
+        let r = kp.sqrt();
+        let one_plus_r = T::ONE + r;
+        let lam = m / (T::TWO * (T::ONE + kp) * (one_plus_r * one_plus_r));
+        let l2 = lam * lam;
+        let l4 = l2 * l2;
+        lam * (T::ONE
+            + l4 * (T::TWO
+                + l4 * (T::from_f64(15.0) + l4 * (T::from_f64(150.0) + l4 * T::from_f64(1707.0)))))
+    } else {
+        let g1 = agm(T::ONE, (T::ONE - m).sqrt())?;
+        let g2 = agm(T::ONE, m.sqrt())?;
+        (-T::PI * g1 / g2).exp()
+    };
+    value(q)
+}
+
+/// The parameter `m(q) = (theta2(0, q) / theta3(0, q))^4` of an elliptic nome.
+///
+/// Accepts finite `q` in `[0, 1]`. Returns 0 at `q = 0` and 1 for `q >= 0.9`,
+/// where the parameter rounds to 1 in both supported types. Otherwise computes
+/// `m = 16 q (s2 / s3)^4`, with `s2 = sum q^(n(n+1))` for `n >= 0` and
+/// `s3 = 1 + 2 sum q^(n^2)` for `n >= 1`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] with name `"q"` if `q` is not finite or outside `[0, 1]`.
+/// - [`Error::NoConvergence`] if the theta sums do not converge within 60 terms.
+/// - [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_elliptic_modular::nome::parameter_from_nome;
+/// assert_eq!(parameter_from_nome(0.0_f64), Ok(0.0));
+/// assert_eq!(parameter_from_nome(0.95_f64), Ok(1.0));
+/// ```
+pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error> {
+    check_range("q", q, T::ZERO, T::ONE)?;
+    if q == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    if q >= T::from_f64(0.9) {
+        return Ok(T::ONE);
+    }
+    let q2 = q * q;
+    let mut p = q;
+    let (mut t2, mut t3, mut s2, mut s3) = (T::ONE, T::ONE, T::ONE, T::ONE);
+    for _ in 0..60 {
+        t3 = t3 * p;
+        t2 = t2 * p * q;
+        s2 = s2 + t2;
+        s3 = s3 + T::TWO * t3;
+        if t3 < T::EPSILON / T::from_f64(8.0) {
+            let r = s2 / s3;
+            let r2 = r * r;
+            return value(T::from_f64(16.0) * q * (r2 * r2));
+        }
+        p = p * q2;
+    }
+    Err(Error::NoConvergence {
+        reason: "the theta-null sums of the parameter",
+    })
+}

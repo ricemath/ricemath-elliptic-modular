@@ -11,7 +11,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mirror
 import oracle
-from gen_fixtures import fmt, mpmath as mp, pow2ceil, scipy
+from gen_fixtures import fmt, pow2ceil, scipy
+from gen_fixtures import mpmath as mp
 
 
 def reference(z: mp.mpc | None, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:

@@ -8,7 +8,6 @@ Run this body in a function returning `Result<(), ricemath_elliptic_modular::Err
 It runs as `tests/doc_examples.rs::complete_elliptic_integrals_from_parameter_block_1`.
 
 ```rust
-esult<(), ricemath_elliptic_modular::Error> {
 use ricemath_elliptic_modular::{Error, ellipe, ellipk};
 let m = 0.5_f64; // Dimensionless parameter, not modulus.
 let k = ellipk(m)?;

@@ -98,9 +98,14 @@ fn guide_rust_blocks_match_runnable_examples() {
             .split("```")
             .next()
             .unwrap_or("");
-        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(
-            test.contains(&indented),
+            test.contains(indented.trim_end()),
             "{page}: example differs from test"
         );
     }

@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: eisenstein
 module: modular
-status: planned
+status: implemented
 row: EISENSTEIN-DISCRIMINANT-AND-J
 functions: [eisenstein_e4, eisenstein_e6]
 signatures: |

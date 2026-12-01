@@ -15,7 +15,7 @@ import mirror
 import oracle
 
 
-def reference(z, tau):
+def reference(z: mp.mpc, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
     """Evaluate theta quotients at 60 digits, independently of the Rust code."""
     tp, _, _, c, d, _, _ = oracle.reduce_tau(tau)
     s = c * tau + d
@@ -30,13 +30,13 @@ def reference(z, tau):
     return p / s**2, dp / s**3
 
 
-def invariants(tau):
+def invariants(tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
     """Use the independent Eisenstein divisor series."""
     return (4 * mp.pi**4 / 3 * oracle.modular_o("eisenstein_e4", tau),
             8 * mp.pi**6 / 27 * oracle.modular_o("eisenstein_e6", tau))
 
 
-def mirrored(m, z, tau, invariant):
+def mirrored(m: mirror.Mirror, z: complex, tau: complex, *, invariant: bool) -> tuple[complex, complex]:
     """Mirror the specified arithmetic with numpy in the target precision."""
     T = m.T
     pi = m.pi
@@ -57,19 +57,20 @@ def mirrored(m, z, tau, invariant):
     return p / (s * s), dp / (s * s * s)
 
 
-def row(m, z, tau, invariant):
+def row(m: mirror.Mirror, z: mp.mpc, tau: mp.mpc, *, invariant: bool) -> str:
     """Build one pair of values with conditioning scales and measured factors."""
     if not invariant and z == tau:
-        return f"weierstrass_p\t{float(z.real)}\t{float(z.imag)}\t{float(tau.real)}\t{float(tau.imag)}\tNoValue"
-    fun = (lambda zz, tt: invariants(tt)) if invariant else reference
+        return (f"weierstrass_p\t{float(z.real)}\t{float(z.imag)}\t"
+                f"{float(tau.real)}\t{float(tau.imag)}\tNoValue")
+    fun = (lambda _zz, tt: invariants(tt)) if invariant else reference
     values = fun(z, tau)
-    measured = mirrored(m, m.C(complex(z)), m.C(complex(tau)), invariant)
+    measured = mirrored(m, m.C(complex(z)), m.C(complex(tau)), invariant=invariant)
     cells = ["weierstrass_g2" if invariant else "weierstrass_p",
              str(float(z.real)), str(float(z.imag)), str(float(tau.real)),
              str(float(tau.imag)), "ok"]
     for j, value in enumerate(values):
-        dz = 0 if invariant else mp.diff(lambda zz: fun(zz, tau)[j], z)
-        dt = mp.diff(lambda tt: fun(z, tt)[j], tau)
+        dz = 0 if invariant else mp.diff(lambda zz, j=j: fun(zz, tau)[j], z)
+        dt = mp.diff(lambda tt, j=j: fun(z, tt)[j], tau)
         scale = abs(value) + abs(z) * abs(dz) + abs(tau) * abs(dt)
         error = abs(mp.mpc(complex(measured[j])) - value) / (float(m.eps) * scale)
         k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * error)))))
@@ -84,7 +85,7 @@ def row(m, z, tau, invariant):
     return "\t".join(cells)
 
 
-def main():
+def main() -> None:
     """Write both precision files; all numeric references originate here."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -93,14 +94,16 @@ def main():
     root = Path(__file__).resolve().parents[2]
     for T, suffix in ((np.float64, ""), (np.float32, "_f32")):
         m = mirror.Mirror(T)
-        lines = [f"# gen_weierstrass.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
-                 f"numpy {np.__version__}; scipy {scipy.__version__}; {args.date}; 60 digits",
-                 "# key z.re z.im tau.re tau.im status (value.re value.im scale k) x2; bound=k*eps*scale"]
+        header = (f"# gen_weierstrass.py v1; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {scipy.__version__}; {args.date}; 60 digits")
+        lines = [header, "# key z.re z.im tau.re tau.im status (value.re value.im scale k) x2; "
+                 + "bound=k*eps*scale"]
         for raw in (1j, complex(-0.5, math.sqrt(3) / 2), 0.1+1.2j, -0.45+0.05j, 0.3+0.2j):
             tau = mp.mpc(complex(m.C(raw)))
-            lines.append(row(m, mp.mpc(0), tau, True))
-            for raw_z in (0.001, complex(tau / 2), 0.3+0.2j, 2.7-1.1j):
-                lines.append(row(m, mp.mpc(complex(m.C(raw_z))), tau, False))
+            lines.append(row(m, mp.mpc(0), tau, invariant=True))
+            lines.extend(row(m, mp.mpc(complex(m.C(raw_z))), tau, invariant=False)
+                         for raw_z in (0.001, complex(tau / 2), 0.3+0.2j, 2.7-1.1j))
         lines += ["weierstrass_p\t0\t0\t0\t1\tNoValue",
                   "weierstrass_p\tNaN\t0\t0\t1\tz",
                   "weierstrass_p\t0\tinf\t0\t1\tz"]

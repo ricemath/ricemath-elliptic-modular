@@ -1,10 +1,22 @@
 //! Writes the validation report (fixture replay results) as JSON to the path in the first argument.
 
+// Fixture replay intentionally panics on failed rows and reports each replay to stderr.
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    clippy::print_stderr,
+    reason = "shared test helpers validate fixture rows and panic on failures"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-use ricemath_elliptic_modular::*;
-use std::fmt::Write as _;
+use core::fmt::Write as _;
+use ricemath_elliptic_modular::{
+    dedekind_eta, eisenstein_e4, eisenstein_e6, ellipe, ellipk, jacobi_am, jacobi_cn,
+    jacobi_cn_complex, jacobi_dn, jacobi_dn_complex, jacobi_sn, jacobi_sn_complex, klein_j,
+    modular_discriminant, nome, parameter_from_nome, reduce_tau, theta1, theta2, theta3, theta4,
+};
 
 fn line(out: &mut String, name: &str, ty: &str, r: &common::Report) {
     if !out.is_empty() {
@@ -51,10 +63,10 @@ macro_rules! cplx {
     }};
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args()
         .nth(1)
-        .expect("usage: validation_report <output path>");
+        .ok_or("usage: validation_report <output path>")?;
     let mut o = String::new();
     let o = &mut o;
     real!(o, "ellipk", |m, _| ellipk(m));
@@ -98,5 +110,6 @@ fn main() {
         &common::replay_reduce::<f32, _>(reduce_tau),
     );
     let json = format!("[\n{o}\n]\n");
-    std::fs::write(&path, json).expect("cannot write the report");
+    std::fs::write(&path, json)?;
+    Ok(())
 }

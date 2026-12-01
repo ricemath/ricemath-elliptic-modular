@@ -32,13 +32,15 @@ fn e6_f32_replay() {
 
 #[test]
 fn discriminant_f64_replay() {
-    let r = common::replay_complex::<f64, _>("modular_discriminant", |t, _| modular_discriminant(t));
+    let r =
+        common::replay_complex::<f64, _>("modular_discriminant", |t, _| modular_discriminant(t));
     assert_eq!((r.rows, r.error_rows), (22, 5));
 }
 
 #[test]
 fn discriminant_f32_replay() {
-    let r = common::replay_complex::<f32, _>("modular_discriminant", |t, _| modular_discriminant(t));
+    let r =
+        common::replay_complex::<f32, _>("modular_discriminant", |t, _| modular_discriminant(t));
     assert_eq!((r.rows, r.error_rows), (20, 5));
 }
 
@@ -58,8 +60,9 @@ fn j_f32_replay() {
 fn special_points() {
     let i = Complex::new(0.0_f64, 1.0);
     let rho = Complex::new(-0.5, 3.0_f64.sqrt() / 2.0);
-    assert!((klein_j(i).unwrap() - Complex::from_real(1728.0)).abs()
-        <= 64.0 * f64::EPSILON * 1728.0);
+    assert!(
+        (klein_j(i).unwrap() - Complex::from_real(1728.0)).abs() <= 64.0 * f64::EPSILON * 1728.0
+    );
     assert!(klein_j(rho).unwrap().abs() < 1e-9);
     assert!(eisenstein_e4(rho).unwrap().abs() < 64.0 * f64::EPSILON);
     assert!(eisenstein_e6(i).unwrap().abs() < 64.0 * f64::EPSILON);
@@ -67,34 +70,37 @@ fn special_points() {
 
 #[test]
 fn modular_transformations() {
-    for (x, y) in [(0.1, 0.8), (0.3, 0.2), (-0.4, 1.7)] {
+    for (x, y) in [(0.1_f64, 0.8), (0.3, 0.2), (-0.4, 1.7)] {
         let t = Complex::new(x, y);
         let shifted = t + Complex::one();
         let inverted = -Complex::one() / t;
         let e4 = eisenstein_e4(t).unwrap();
         let j = klein_j(t).unwrap();
-        assert!((eisenstein_e4(shifted).unwrap() - e4).abs()
-            <= 64.0 * f64::EPSILON * (1.0 + e4.abs()));
-        assert!((klein_j(shifted).unwrap() - j).abs()
-            <= 256.0 * f64::EPSILON * (1.0 + j.abs()));
+        assert!(
+            (eisenstein_e4(shifted).unwrap() - e4).abs() <= 64.0 * f64::EPSILON * (1.0 + e4.abs())
+        );
+        assert!((klein_j(shifted).unwrap() - j).abs() <= 256.0 * f64::EPSILON * (1.0 + j.abs()));
         let t2 = t * t;
         let expected = t2 * t2 * e4;
-        assert!((eisenstein_e4(inverted).unwrap() - expected).abs()
-            <= 256.0 * f64::EPSILON * (1.0 + expected.abs()));
-        assert!((klein_j(inverted).unwrap() - j).abs()
-            <= 256.0 * f64::EPSILON * (1.0 + j.abs()));
+        assert!(
+            (eisenstein_e4(inverted).unwrap() - expected).abs()
+                <= 256.0 * f64::EPSILON * (1.0 + expected.abs())
+        );
+        assert!((klein_j(inverted).unwrap() - j).abs() <= 256.0 * f64::EPSILON * (1.0 + j.abs()));
     }
 }
 
 #[test]
 fn discriminant_identity() {
-    for (x, y) in [(0.1, 0.8), (0.0, 2.0)] {
+    for (x, y) in [(0.1_f64, 0.8), (0.0, 2.0)] {
         let t = Complex::new(x, y);
         let e4 = eisenstein_e4(t).unwrap();
         let e6 = eisenstein_e6(t).unwrap();
         let delta = modular_discriminant(t).unwrap();
-        assert!((delta.scale(1728.0) - (e4 * e4 * e4 - e6 * e6)).abs()
-            <= 1e-12 * (e4.abs().powi(3) + e6.abs().powi(2)));
+        assert!(
+            (delta.scale(1728.0) - (e4 * e4 * e4 - e6 * e6)).abs()
+                <= 1e-12 * (e4.abs().powi(3) + e6.abs().powi(2))
+        );
     }
 }
 

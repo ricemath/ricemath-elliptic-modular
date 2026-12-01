@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: klein_j
 module: modular
-status: planned
+status: implemented
 row: EISENSTEIN-DISCRIMINANT-AND-J
 functions: [modular_discriminant, klein_j]
 signatures: |

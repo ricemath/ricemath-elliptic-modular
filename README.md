@@ -1,69 +1,124 @@
 # ricemath-elliptic-modular
 
-Elliptic and modular functions in Rust for `f32` and `f64`: the complete elliptic integrals `K(m)` and `E(m)`,
-the nome and its inverse, the Jacobi elliptic functions `sn`, `cn`, `dn` of real and complex arguments,
-and the amplitude `am` of a real argument, the Jacobi theta functions of a complex argument and a complex nome, and the modular
-functions of `tau`: the Dedekind eta function, the Eisenstein series `E4` and `E6`, the modular discriminant and
-the Klein j-invariant, with the reduction of `tau` to the fundamental domain. `no_std`, no allocation, no
-unsafe code, results bit-identical on every platform (all transcendental math through `libm`).
+Compute elliptic integrals, Jacobi elliptic and theta functions, and modular functions in Rust for engineers and scientists using the arithmetic-geometric mean (AGM), descending Landen transformation, and q-series.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-All release 0.1 rows are done. The owner performs the first publish using the
-[release checklist](docs/release-checklist-0.1.md). Nothing is on crates.io yet;
-the crate keeps `publish = false`.
+- [Compute complete elliptic integrals K and E from parameter m](docs/guide/complete-elliptic-integrals-from-parameter.md).
+- [Convert between elliptic nome q and parameter m](docs/guide/elliptic-nome-and-parameter.md).
+- [Compute real Jacobi sn, cn, dn and amplitude](docs/guide/real-jacobi-elliptic-functions.md).
+- [Compute complex Jacobi sn, cn and dn](docs/guide/complex-jacobi-elliptic-functions.md).
+- [Compute Jacobi theta functions from a complex nome](docs/guide/jacobi-theta-functions-from-nome.md).
+- [Reduce tau to the modular fundamental domain](docs/guide/reduce-tau-to-fundamental-domain.md).
+- [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](docs/guide/modular-functions-from-tau.md).
 
-Every function is checked against mpmath at 60 digits (and a second, independent calculation in mpmath that
-must agree), against `scipy.special` where scipy has the function, and by properties (the Legendre relation,
-the Jacobi identity, `j(i) = 1728`, the modular transformations).
+These guide paths are reserved for companion documentation; the pages are not included yet.
+The function index below covers the current root API.
 
-```rust
-use ricemath_elliptic_modular::{ellipe, ellipk, jacobi_sn};
+## Install and compute complete elliptic integrals
 
-let k = ellipk(0.5_f64).unwrap(); // 1.8540746773013719...
-let e = ellipe(0.5_f64).unwrap(); // 1.3506438810476755...
-let sn = jacobi_sn(k, 0.5_f64).unwrap();
-assert!((sn - 1.0).abs() < 1e-14);
+The package version is `0.1.0`. It is not published; `publish = false` remains set.
+For a local checkout, put this dependency in your application's `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-elliptic-modular = { path = "../ricemath-elliptic-modular" }
 ```
 
-Conventions: the parameter `m = k^2`; the theta functions take the nome `q = exp(i pi tau)`; the modular
-functions take `tau` in the upper half plane (the conventions of mpmath).
+Adjust the path to your checkout. After publication, the version dependency is
+`ricemath-elliptic-modular = "0.1.0"`.
 
-## Functions
+This quick start computes K and E at parameter `m = 1/2` by the AGM and checks the Legendre relation.
+Run the body inside a function returning `Result<(), ricemath_elliptic_modular::Error>`.
+The same body runs in `tests/doc_examples.rs::readme_quick_start_block_1`.
 
-Measured maxima from [the validation report](docs/validation-report.json), for route O
-against the oracle: errors are in units of each fixture row's `eps * scale`, with
-`eps = 2^-52` for f64 and `2^-23` for f32. These are measured fixture errors, not
-relative error guarantees; the acceptance bound is the row's factor `k`. Tuple
-functions show the largest error among their three components. Summaries and
-short ranges follow the [specifications](spec/).
+```rust
+use ricemath_elliptic_modular::{ellipe, ellipk};
+let m = 0.5_f64;
+let k = ellipk(m)?;
+let e = ellipe(m)?;
+let complementary_k = ellipk(1.0 - m)?;
+let complementary_e = ellipe(1.0 - m)?;
+let legendre = e * complementary_k + complementary_e * k - k * complementary_k;
+assert!(k.is_finite());
+assert!(e.is_finite());
+assert!((legendre - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
+```
 
-| Function | What it gives (spec summary) | Stated range (short form) | Route O f64 | Route O f32 |
-|---|---|---|---:|---:|
-| `ellipk` | the complete elliptic integral of the first kind K(m), parameter m = k^2 | finite m <= 1; m = 1: NoValue | 8.244e-01 | 1.092e+00 |
-| `ellipe` | the complete elliptic integral of the second kind E(m), parameter m = k^2 | finite m <= 1; E(1) = 1 | 1.008e+01 | 1.496e+01 |
-| `nome` | the nome q(m) = exp(-pi K(1 - m) / K(m)) of the parameter m | finite m in [0, 1]; q(0) = 0, q(1) = 1 | 1.784e+00 | 1.551e+00 |
-| `parameter_from_nome` | the parameter m of the nome q (the inverse of nome) | finite q in [0, 1]; q >= 0.9 rounds to m = 1 | 7.500e+00 | 7.000e+00 |
-| `jacobi_sn_cn_dn` | the Jacobi elliptic functions sn, cn, dn of a real argument u and a parameter m in [0, 1] | finite u, finite m in [0, 1] | 1.814e+04 | 4.410e+01 |
-| `jacobi_sn` | the Jacobi elliptic functions sn, cn, dn of a real argument u and a parameter m in [0, 1] | finite u, finite m in [0, 1] | 1.461e+00 | 1.695e+00 |
-| `jacobi_cn` | the Jacobi elliptic functions sn, cn, dn of a real argument u and a parameter m in [0, 1] | finite u, finite m in [0, 1] | 1.814e+04 | 4.410e+01 |
-| `jacobi_dn` | the Jacobi elliptic functions sn, cn, dn of a real argument u and a parameter m in [0, 1] | finite u, finite m in [0, 1] | 1.620e+04 | 3.120e+01 |
-| `jacobi_am` | the Jacobi amplitude am(u \| m), continuous in u (am(u + 2K) = am(u) + pi) | finite u, finite m in [0, 1] | 1.018e+01 | 1.446e+00 |
-| `jacobi_sn_cn_dn_complex` | the Jacobi elliptic functions sn, cn, dn of a complex argument z and a real parameter m in [0, 1] | finite z, finite m in [0, 1]; poles: NoValue | 1.017e+00 | 1.592e+00 |
-| `jacobi_sn_complex` | the Jacobi elliptic functions sn, cn, dn of a complex argument z and a real parameter m in [0, 1] | finite z, finite m in [0, 1]; poles: NoValue | 1.017e+00 | 1.011e+00 |
-| `jacobi_cn_complex` | the Jacobi elliptic functions sn, cn, dn of a complex argument z and a real parameter m in [0, 1] | finite z, finite m in [0, 1]; poles: NoValue | 7.004e-01 | 1.374e+00 |
-| `jacobi_dn_complex` | the Jacobi elliptic functions sn, cn, dn of a complex argument z and a real parameter m in [0, 1] | finite z, finite m in [0, 1]; poles: NoValue | 9.587e-01 | 1.592e+00 |
-| `theta1` | the Jacobi theta functions theta1 to theta4 of a complex argument z and a complex nome q (\|q\| <= 0.6), the convention of mpmath jtheta | finite z, q; abs(q) <= 0.6; 0.6 < abs(q) < 1: Unsupported; overflow: NoValue | 1.002e+00 | 1.192e+00 |
-| `theta2` | the Jacobi theta functions theta1 to theta4 of a complex argument z and a complex nome q (\|q\| <= 0.6), the convention of mpmath jtheta | finite z, q; abs(q) <= 0.6; 0.6 < abs(q) < 1: Unsupported; overflow: NoValue | 9.642e-01 | 2.307e+00 |
-| `theta3` | the Jacobi theta functions theta1 to theta4 of a complex argument z and a complex nome q (\|q\| <= 0.6), the convention of mpmath jtheta | finite z, q; abs(q) <= 0.6; 0.6 < abs(q) < 1: Unsupported; overflow: NoValue | 1.075e+00 | 1.188e+00 |
-| `theta4` | the Jacobi theta functions theta1 to theta4 of a complex argument z and a complex nome q (\|q\| <= 0.6), the convention of mpmath jtheta | finite z, q; abs(q) <= 0.6; 0.6 < abs(q) < 1: Unsupported; overflow: NoValue | 1.075e+00 | 1.081e+00 |
-| `reduce_tau` | the reduction of tau (Im tau > 0) to the fundamental domain of SL(2, Z), with the matrix and the eta root | finite tau, Im tau > 0; Unsupported at matrix limit 2^MANTISSA_DIGITS | 4.063e-01 | 2.228e-01 |
-| `dedekind_eta` | the Dedekind eta function of tau in the upper half plane | input rules of reduce_tau | 2.893e+00 | 3.521e+00 |
-| `eisenstein_e4` | the normalized Eisenstein series E4 and E6 of tau in the upper half plane | input rules of reduce_tau; overflow: NoValue | 9.888e-01 | 5.880e-01 |
-| `eisenstein_e6` | the normalized Eisenstein series E4 and E6 of tau in the upper half plane | input rules of reduce_tau; overflow: NoValue | 5.366e-01 | 2.984e-01 |
-| `modular_discriminant` | the modular discriminant Delta = eta^24 and the Klein j-invariant j = E4^3 / Delta (j(i) = 1728) | input rules of reduce_tau; overflow: NoValue | 3.844e+00 | 5.675e+00 |
-| `klein_j` | the modular discriminant Delta = eta^24 and the Klein j-invariant j = E4^3 / Delta (j(i) = 1728) | input rules of reduce_tau; overflow: NoValue | 9.481e+00 | 1.778e+00 |
+## Find a function
 
-## Licence
+Every function below is re-exported from `ricemath_elliptic_modular` and returns `Result<value, Error>`.
+All quantities are dimensionless, except angular arguments and amplitudes expressed in radians (rad).
+Elliptic arguments `u` and `z` use the dimensionless elliptic-integral convention.
+The parameter is **`m = k²`**, where `k` is the modulus.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `ellipk` | Complete first-kind integral K (dimensionless) | `m` (dimensionless) | AGM; finite `m <= 1`; pole at `m = 1`. |
+| `ellipe` | Complete second-kind integral E (dimensionless) | `m` (dimensionless) | AGM; finite `m <= 1`; E(1) = 1. |
+| `nome` | Elliptic nome q (dimensionless) | `m` (dimensionless) | `m` in [0, 1]; q = exp(-π K(1-m)/K(m)), with endpoint limits. |
+| `parameter_from_nome` | Parameter m (dimensionless) | Real `q` (dimensionless) | `q` in [0, 1]; `q >= 0.9` rounds to m = 1. |
+| `jacobi_sn_cn_dn` | Tuple (sn, cn, dn), each dimensionless | `u`, `m` (dimensionless) | Descending Landen; finite `u`, `m` in [0, 1]. |
+| `jacobi_sn` | Jacobi sn (dimensionless) | `u`, `m` (dimensionless) | Elliptic sine; same domain as tuple. |
+| `jacobi_cn` | Jacobi cn (dimensionless) | `u`, `m` (dimensionless) | Elliptic cosine; same domain as tuple. |
+| `jacobi_dn` | Jacobi dn (dimensionless) | `u`, `m` (dimensionless) | Delta amplitude; same domain as tuple. |
+| `jacobi_am` | Continuous Jacobi amplitude (rad) | `u`, `m` (dimensionless) | Inverse of F(amplitude, m); same real domain. |
+| `jacobi_sn_cn_dn_complex` | Complex tuple (sn, cn, dn), each dimensionless | Complex `z`, real `m` (dimensionless) | Addition formulas; finite `z`, `m` in [0, 1]. |
+| `jacobi_sn_complex` | Complex Jacobi sn (dimensionless) | Complex `z`, real `m` (dimensionless) | Same domain as complex tuple; poles give NoValue. |
+| `jacobi_cn_complex` | Complex Jacobi cn (dimensionless) | Complex `z`, real `m` (dimensionless) | Same domain as complex tuple; poles give NoValue. |
+| `jacobi_dn_complex` | Complex Jacobi dn (dimensionless) | Complex `z`, real `m` (dimensionless) | Same domain as complex tuple; poles give NoValue. |
+| `theta1` | Complex Jacobi θ₁ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Theta series; finite inputs, abs(q) <= THETA_Q_MAX. |
+| `theta2` | Complex Jacobi θ₂ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Principal q^(1/4); same theta domain. |
+| `theta3` | Complex Jacobi θ₃ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Same theta domain. |
+| `theta4` | Complex Jacobi θ₄ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Same theta domain. |
+| `reduce_tau` | Reduced tau, integer matrix and eta-root index (dimensionless) | Complex `tau` (dimensionless) | Fundamental domain of SL(2, Z); Im(tau) > 0. |
+| `dedekind_eta` | Complex Dedekind η (dimensionless) | Complex `tau` (dimensionless) | Eta product after reduction; Im(tau) > 0. |
+| `eisenstein_e4` | Complex normalized Eisenstein E4 (dimensionless) | Complex `tau` (dimensionless) | Weight 4 q-series after reduction; Im(tau) > 0. |
+| `eisenstein_e6` | Complex normalized Eisenstein E6 (dimensionless) | Complex `tau` (dimensionless) | Weight 6 q-series after reduction; Im(tau) > 0. |
+| `modular_discriminant` | Complex modular Δ = η²⁴ (dimensionless) | Complex `tau` (dimensionless) | q product after reduction; Im(tau) > 0. |
+| `klein_j` | Complex Klein j (dimensionless) | Complex `tau` (dimensionless) | E4³/Δ; j(i) = 1728, not the normalization j/1728. |
+
+The theta nome is `q = exp(i π tau)`; modular q-series use `exp(2 π i tau)`.
+`THETA_Q_MAX = 0.6` is re-exported at the root.
+`Complex<T>` has public `re` and `im` fields; `Reduced<T>` holds the reduction output.
+`Float` supports only `f32` and `f64`; `VERSION` gives the package version.
+
+## Handle errors and choose input types
+
+The non-exhaustive root `Error` enum implements `Display` and `core::error::Error`.
+Match its variants with a fallback arm. All inputs must be finite, including both complex components.
+
+- `InvalidInput { name, reason }`: NaN, infinity or an invalid domain. K and E reject `m > 1`; nome and Jacobi reject `m` outside [0, 1]; inverse nome rejects `q` outside [0, 1]. Theta rejects abs(q) >= 1; reduction and modular functions reject Im(tau) <= 0.
+- `Unsupported { name, reason }`: theta with `0.6 < abs(q) < 1`, or a reduction matrix entry reaching `2^MANTISSA_DIGITS`. Eta, E4, E6, Δ and j propagate reduction errors.
+- `NoValue { reason }`: a pole or a non-finite computed result. Examples include K(1), a zero denominator in complex Jacobi functions, and overflow in theta or modular functions.
+- `NoConvergence { reason }`: an AGM, Landen, reduction, theta or modular iteration fails its stop rule within its limit. See the function's rustdoc for that limit.
+
+Choose the precision with an input suffix such as `0.5_f32` or `0.5_f64`.
+Use `Complex<f32>` or `Complex<f64>` for complex arguments; a real parameter has the same underlying type.
+
+For `no_std`, add `default-features = false` to the dependency above.
+The crate allocates nothing and forbids unsafe code. All transcendental math uses `libm` through `Float`.
+The default `std` feature is enabled; disabling it builds `no_std`.
+
+## Check accuracy and validation coverage
+
+[Validation report](docs/validation-report.json): 1,649 f64 rows (118 error cases) and 1,571 f32 rows (148 error cases), summed across its entries; tuple components are reported separately.
+Route O compares with mpmath at 60 digits (400 for qfrom); route S cross-checks independent mpmath calculations during fixture generation.
+Route X uses scipy.special float64 values where available; route P checks identities and transformations in Rust tests; these routes are described in [PLAN.md](PLAN.md#sources-and-validation-routes).
+The report's `worst` is measured error divided by `eps * scale`, not a relative error guarantee; each fixture row supplies its acceptance factor and scale.
+Near m = 1 and odd multiples of K, real cn and dn have larger measured errors; see [design point C10](PLAN.md#design-points) and [specifications](spec/).
+Run `nice -n 10 tools/gate.sh` to replay fixtures, check properties, compare the report, and test default and no_std host builds; target coverage is recorded in [platforms](docs/platforms.md).
+
+## Check citations and licence
+
+The [specifications](spec/) record every citation with its source, locator and read state.
+All currently record `read: none`: these citations do not claim that source text was read.
+
+- NIST Digital Library of Mathematical Functions: chapters 19, 20, 22, 23 and 27 as named in the specs; `locator: missing`, `read: none`.
+- Standard AGM, descending Landen, Jacobi addition and imaginary transformations, theta-null formulas and quasi-periodicity, modular reduction, eta product and Eisenstein q-series: named mathematical definitions; source text not read, `locator: missing`, `read: none`.
+- mpmath 1.3.0 (BSD-3-Clause): reference values and generator cross-checks only; function-name references include ellipk, ellipe, qfrom, mfrom, ellipfun, ellipf, jtheta, kleinj and eta; `read: none`.
+- scipy.special 1.16.3 (BSD-3-Clause): ellipk, ellipe and ellipj reference values only; `read: none`.
+- NumPy 2.3.5 (BSD-3-Clause): float mirror for fixture tolerance factors; provenance records this role rather than a source-text citation.
+
+See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for source use.
+Licence: **MIT OR Apache-2.0**, as declared in Cargo.toml; see [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).

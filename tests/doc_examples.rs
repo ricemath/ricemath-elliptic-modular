@@ -184,3 +184,54 @@ fn jacobi_theta_functions_from_nome_block_1() -> Result<(), ricemath_elliptic_mo
     ));
     Ok(())
 }
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given README and guides, when following local links, then every target exists in the repository.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    pages.extend(
+        std::fs::read_dir(root.join("docs/guide"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "md")),
+    );
+    let repository = root.canonicalize().unwrap();
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap().split('#').next().unwrap();
+            let resolved = page.parent().unwrap().join(target);
+            let resolved = resolved
+                .canonicalize()
+                .unwrap_or_else(|_| panic!("{}: broken link {target}", page.display()));
+            assert!(resolved.starts_with(&repository), "link leaves repository");
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    // Given README task groups, when opening the index, then each has a guide and a question mapping.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))
+        .expect("guide index must exist");
+    let questions = index.split("## Which function do I need?").nth(1).unwrap();
+    let groups = readme
+        .split("## What you can compute")
+        .nth(1)
+        .unwrap()
+        .split("\n## ")
+        .next()
+        .unwrap();
+    let mut count = 0;
+    for link in groups.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+        assert!(index.contains(&format!("]({page})")), "{page}");
+        assert!(questions.contains(&format!("]({page})")), "{page}");
+        count += 1;
+    }
+    assert!(count > 0, "README must list task groups");
+}

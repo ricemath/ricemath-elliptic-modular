@@ -8,7 +8,7 @@ Run this body in a function returning `Result<(), ricemath_elliptic_modular::Err
 It runs as `tests/doc_examples.rs::complex_jacobi_elliptic_functions_block_1`.
 
 ```rust
-use ricemath_elliptic_modular::{jacobi_sn_cn_dn_complex, Complex};
+use ricemath_elliptic_modular::{Complex, jacobi_sn_cn_dn_complex};
 let z = Complex::new(1.0_f64, 0.5); // Both parts dimensionless.
 let m = 0.5_f64; // Real, dimensionless parameter.
 let (sn, cn, dn) = jacobi_sn_cn_dn_complex(z, m)?;

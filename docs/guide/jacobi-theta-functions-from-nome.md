@@ -8,14 +8,17 @@ Run this body in a function returning `Result<(), ricemath_elliptic_modular::Err
 It runs as `tests/doc_examples.rs::jacobi_theta_functions_from_nome_block_1`.
 
 ```rust
-use ricemath_elliptic_modular::{theta1, theta2, theta3, theta4, Complex, Error};
+use ricemath_elliptic_modular::{Complex, Error, theta1, theta2, theta3, theta4};
 let z = Complex::new(0.5_f64, 0.0); // Radians.
 let q = Complex::new(0.3_f64, 0.0); // Dimensionless nome.
 let values = [theta1(z, q)?, theta2(z, q)?, theta3(z, q)?, theta4(z, q)?];
 println!("theta1 through theta4 = {values:?} (dimensionless)");
 assert!(values.iter().all(|value| value.is_finite()));
 assert_eq!(theta3(z, Complex::zero())?, Complex::one());
-assert!(matches!(theta3(z, Complex::new(0.9, 0.0)), Err(Error::Unsupported { .. })));
+assert!(matches!(
+    theta3(z, Complex::new(0.9, 0.0)),
+    Err(Error::Unsupported { .. })
+));
 Ok(())
 ```
 
@@ -34,7 +37,7 @@ Ok(())
 
 [Validation report](../validation-report.json): worst measured error divided by `eps * scale`.
 These fixture measurements are not a relative-error guarantee. `eps` is 2⁻⁵² for f64 and 2⁻²³ for f32.
-The scale includes |reference value| + |z| |derivative with respect to z|. See C10 for zero handling.
+The scale is |reference value| + |z| |∂f/∂z| + |ln q| |∂f/∂ln q|. It accounts for sensitivity to both inputs.
 
 | Function | f64 worst | f32 worst |
 |---|---|---|

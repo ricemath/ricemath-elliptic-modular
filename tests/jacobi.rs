@@ -4,7 +4,9 @@
 mod common;
 
 use ricemath_elliptic_modular::complete::ellipk;
-use ricemath_elliptic_modular::jacobi::{jacobi_am, jacobi_cn, jacobi_dn, jacobi_sn, jacobi_sn_cn_dn};
+use ricemath_elliptic_modular::jacobi::{
+    jacobi_am, jacobi_cn, jacobi_dn, jacobi_sn, jacobi_sn_cn_dn,
+};
 use ricemath_elliptic_modular::{Error, Float};
 
 const US: [f64; 4] = [0.3, 2.0, 7.5, -4.0];
@@ -84,10 +86,7 @@ fn jacobi_sn_at_complete_k() {
     for m in [0.1_f64, 0.5, 0.9] {
         let k = ellipk(m).unwrap();
         let sn = jacobi_sn(k, m).unwrap();
-        assert!(
-            (sn - 1.0).abs() <= 16.0 * f64::EPSILON,
-            "m={m}: sn(K)={sn}"
-        );
+        assert!((sn - 1.0).abs() <= 16.0 * f64::EPSILON, "m={m}: sn(K)={sn}");
     }
 }
 

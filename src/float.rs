@@ -56,42 +56,61 @@ pub trait Float:
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
+    #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
+    #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// The natural logarithm (libm).
+    #[must_use]
     fn ln(self) -> Self;
     /// The sine (libm).
+    #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    #[must_use]
     fn cos(self) -> Self;
     /// The hyperbolic sine (libm).
+    #[must_use]
     fn sinh(self) -> Self;
     /// The hyperbolic cosine (libm).
+    #[must_use]
     fn cosh(self) -> Self;
     /// The hyperbolic tangent (libm).
+    #[must_use]
     fn tanh(self) -> Self;
     /// The inverse sine (libm).
+    #[must_use]
     fn asin(self) -> Self;
     /// The inverse tangent (libm).
+    #[must_use]
     fn atan(self) -> Self;
     /// The angle of the point `(other, self)`: `atan2(self, other)` (libm).
+    #[must_use]
     fn atan2(self, other: Self) -> Self;
     /// `sqrt(self^2 + other^2)` with no overflow of the squares (libm).
+    #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// The largest integer value not greater than `self` (libm).
+    #[must_use]
     fn floor(self) -> Self;
     /// The nearest integer value, half-way cases away from 0 (libm).
+    #[must_use]
     fn round(self) -> Self;
     /// `self * a + b` with one rounding (libm `fma`).
+    #[must_use]
     fn mul_add(self, a: Self, b: Self) -> Self;
     /// `self * 2^n`, exact when the result is a normal value (libm `scalbn`).
+    #[must_use]
     fn scalbn(self, n: i32) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -100,9 +119,9 @@ pub trait Float:
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $pi:expr, $sqrt:path, $exp:path, $ln:path, $sin:path, $cos:path,
-     $sinh:path, $cosh:path, $tanh:path, $asin:path, $atan:path, $atan2:path, $hypot:path,
-     $floor:path, $round:path, $fma:path, $scalbn:path) => {
+    ($t:ty, $bits:ty, $pi:expr, $from_f64:path, $to_f64:path, $sqrt:path, $exp:path, $ln:path,
+     $sin:path, $cos:path, $sinh:path, $cosh:path, $tanh:path, $asin:path, $atan:path,
+     $atan2:path, $hypot:path, $floor:path, $round:path, $fma:path, $scalbn:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -118,11 +137,11 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                $from_f64(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                $to_f64(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -212,10 +231,36 @@ macro_rules! impl_float {
     };
 }
 
+#[inline]
+fn f64_from_f64(v: f64) -> f64 {
+    v
+}
+
+#[inline]
+fn f64_to_f64(v: f64) -> f64 {
+    v
+}
+
+#[inline]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+fn f32_from_f64(v: f64) -> f32 {
+    v as f32
+}
+
+#[inline]
+fn f32_to_f64(v: f32) -> f64 {
+    f64::from(v)
+}
+
 impl_float!(
     f32,
     u32,
     core::f32::consts::PI,
+    f32_from_f64,
+    f32_to_f64,
     libm::sqrtf,
     libm::expf,
     libm::logf,
@@ -237,6 +282,8 @@ impl_float!(
     f64,
     u64,
     core::f64::consts::PI,
+    f64_from_f64,
+    f64_to_f64,
     libm::sqrt,
     libm::exp,
     libm::log,
@@ -301,9 +348,18 @@ mod tests {
         assert!(Float::is_finite(<f64 as Float>::MAX));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
         assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
-        assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
-        assert_eq!(<f64 as Float>::PI, core::f64::consts::PI);
-        assert_eq!(<f32 as Float>::FRAC_PI_2, core::f32::consts::FRAC_PI_2);
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::PI.to_bits(),
+            core::f64::consts::PI.to_bits()
+        );
+        assert_eq!(
+            <f32 as Float>::FRAC_PI_2.to_bits(),
+            core::f32::consts::FRAC_PI_2.to_bits()
+        );
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }

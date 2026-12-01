@@ -42,7 +42,7 @@ fn replay_rejects_a_value_where_there_is_none() {
     });
 }
 
-/// The key of a row: the function and the bits of a, a_im, b, b_im.
+/// The key of a row: the function and the bits of `a`, `a_im`, `b` and `b_im`.
 type Key = (String, [u64; 4]);
 
 /// The oracle value of a row as `(re, im)`, or its error.
@@ -153,6 +153,10 @@ fn replay_complex_rejects_a_value_off_by_a_small_factor() {
 
 #[test]
 #[should_panic(expected = "failed rows")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn replay_complex_rejects_the_wrong_error() {
     let oracle = Oracle::new::<f32>();
     common::replay_complex::<f32, _>("theta3", |a, b| {

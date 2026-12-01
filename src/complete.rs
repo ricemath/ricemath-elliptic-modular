@@ -130,7 +130,7 @@ mod tests {
     fn agm_values_and_limit() {
         // agm(1, sqrt 2) = 1.198140234735592207439922492280...
         let g = agm(1.0_f64, Float::sqrt(2.0_f64)).unwrap();
-        assert!(Float::abs(g - 1.1981402347355922) <= 2.0 * f64::EPSILON);
+        assert!(Float::abs(g - 1.198_140_234_735_592_2) <= 2.0 * f64::EPSILON);
         assert_eq!(agm(3.0_f32, 3.0).unwrap(), 3.0);
         assert!(matches!(
             agm(1.0_f64, 0.0),

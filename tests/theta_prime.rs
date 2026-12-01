@@ -43,20 +43,7 @@ fn replay<T: Float>(data: &str) {
         counts.1 += usize::from(c[5] != "ok");
     }
     assert_eq!(counts, (24, 5));
-}
 
-#[test]
-fn oracle_and_properties_f64() {
-    replay::<f64>(include_str!("data/theta_prime.tsv"));
-    identities::<f64>();
-}
-#[test]
-fn oracle_and_properties_f32() {
-    replay::<f32>(include_str!("data/theta_prime_f32.tsv"));
-    identities::<f32>();
-}
-
-fn identities<T: Float>() {
     let zero = Complex::zero();
     let close = |a: Complex<T>, b: Complex<T>| {
         assert!((a - b).abs() <= T::from_f64(256.0) * T::EPSILON * (T::ONE + b.abs()));
@@ -91,4 +78,10 @@ fn identities<T: Float>() {
             Err(Error::InvalidInput { name: "q", .. })
         ));
     }
+}
+
+#[test]
+fn oracle_and_properties() {
+    replay::<f64>(include_str!("data/theta_prime.tsv"));
+    replay::<f32>(include_str!("data/theta_prime_f32.tsv"));
 }

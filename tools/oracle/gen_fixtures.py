@@ -488,11 +488,13 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.abspath(os.path.join(here, "..", ".."))
     if args.density > 1:
-        if args.out is None:
+        if not args.out:
             ap.error("--out is required when --density is greater than 1")
         fixtures = os.path.realpath(os.path.join(root, "tests", "fixtures"))
         output = os.path.realpath(args.out)
-        if os.path.commonpath([fixtures, output]) == fixtures:
+        targets = [output] + [os.path.realpath(os.path.join(output, name)) for name in
+                              ("values.tsv", "values_f32.tsv", "reduce.tsv", "reduce_f32.tsv", "MANIFEST")]
+        if any(os.path.commonpath([fixtures, target]) == fixtures for target in targets):
             ap.error("dense output must be outside tests/fixtures/")
     args.out = args.out or "tests/fixtures"
     os.makedirs(args.out, exist_ok=True)

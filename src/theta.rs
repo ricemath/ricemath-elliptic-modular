@@ -71,16 +71,7 @@ use crate::float::Float;
 /// Beyond this limit cancellation in the series requires a modular transformation.
 pub const THETA_Q_MAX: f64 = 0.6;
 
-fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    evaluate(n, z, q, false)
-}
-
-fn evaluate<T: Float>(
-    n: u8,
-    z: Complex<T>,
-    q: Complex<T>,
-    derivative: bool,
-) -> Result<Complex<T>, Error> {
+fn check_inputs<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<T, Error> {
     check_finite_c("q", q)?;
     let modulus = q.abs();
     if modulus >= T::ONE {
@@ -96,6 +87,16 @@ fn evaluate<T: Float>(
             reason: "modulus exceeds THETA_Q_MAX",
         });
     }
+    Ok(modulus)
+}
+
+fn evaluate<T: Float>(
+    n: u8,
+    z: Complex<T>,
+    q: Complex<T>,
+    derivative: bool,
+) -> Result<Complex<T>, Error> {
+    let modulus = check_inputs(z, q)?;
     if modulus == T::ZERO {
         return Ok(if derivative || n <= 2 {
             Complex::zero()
@@ -184,7 +185,7 @@ fn evaluate<T: Float>(
 /// assert_eq!(theta1(Complex::zero(), Complex::new(0.5_f64, 0.0)), Ok(Complex::zero()));
 /// ```
 pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(1, z, q)
+    evaluate(1, z, q, false)
 }
 
 /// `theta2(z, q) = 2 q^(1/4) sum_{j>=0} q^(j(j+1)) cos((2j+1)z)`.
@@ -203,7 +204,7 @@ pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// assert_eq!(theta2(Complex::new(0.2_f64, 0.0), Complex::zero()), Ok(Complex::zero()));
 /// ```
 pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(2, z, q)
+    evaluate(2, z, q, false)
 }
 
 /// `theta3(z, q) = 1 + 2 sum_{j>=1} q^(j^2) cos(2jz)`.
@@ -222,7 +223,7 @@ pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// assert_eq!(theta3(Complex::new(0.2_f64, 0.3), Complex::zero()), Ok(Complex::one()));
 /// ```
 pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(3, z, q)
+    evaluate(3, z, q, false)
 }
 
 /// `theta4(z, q) = 1 + 2 sum_{j>=1} (-1)^j q^(j^2) cos(2jz)`.
@@ -241,15 +242,13 @@ pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// assert_eq!(theta4(Complex::new(0.2_f64, 0.3), Complex::zero()), Ok(Complex::one()));
 /// ```
 pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(4, z, q)
+    evaluate(4, z, q, false)
 }
 
 /// The z derivative of [`theta1`], with the same principal nome branch and input limits.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
-/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
-/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+/// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
 /// # Examples
 /// ```
@@ -263,9 +262,7 @@ pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// The z derivative of [`theta2`], with the same principal nome branch and input limits.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
-/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
-/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+/// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
 /// # Examples
 /// ```
@@ -279,9 +276,7 @@ pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// The z derivative of [`theta3`], with the same principal nome branch and input limits.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
-/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
-/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+/// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
 /// # Examples
 /// ```
@@ -295,9 +290,7 @@ pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// The z derivative of [`theta4`], with the same principal nome branch and input limits.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
-/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
-/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+/// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
 /// # Examples
 /// ```

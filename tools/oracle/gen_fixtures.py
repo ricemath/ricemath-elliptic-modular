@@ -181,6 +181,25 @@ class Kind:
         if d > OS_TOL:
             raise SystemExit(f"{self.kind} {key}: routes O and S differ by {d} of the scale")
 
+    def mirror_error(self, key, y, o, sc, is_complex):
+        yv = complex(y) if is_complex else float(y)
+        if sc == 0:
+            if yv != 0:
+                raise SystemExit(f"{self.kind} {key}: the oracle is 0 but the mirror gives {yv}")
+            err = 0.0
+        else:
+            err = float(abs((mpc(yv) if is_complex else mpf(yv)) - o) / (self.eps * sc))
+        return err
+
+    def third_route(self, args, o, sc, x_fn):
+        x = None
+        if x_fn is not None:
+            x = x_fn(*args)
+            if x is not None and (not math.isfinite(x) or abs(mpf(x) - o) > X_DROP * max(sc, mpf(1e-300))):
+                x = None
+                self.x_dropped += 1
+        return x
+
     def add(self, function, args, complex_args, oracle_fn, mirror_fn, scale_fn=None, s_fn=None,
             x_fn=None):
         """One row. args: the rounded inputs. oracle_fn(*mp args) -> mp value or None;
@@ -223,21 +242,10 @@ class Kind:
         if s_fn is not None:
             self.check_second_route(key, o, sc, s_fn)
         assert y is not None
-        yv = complex(y) if is_complex else float(y)
-        if sc == 0:
-            if yv != 0:
-                raise SystemExit(f"{self.kind} {key}: the oracle is 0 but the mirror gives {yv}")
-            err = 0.0
-        else:
-            err = float(abs((mpc(yv) if is_complex else mpf(yv)) - o) / (self.eps * sc))
+        err = self.mirror_error(key, y, o, sc, is_complex)
         group = (function, str(args[1]) if len(args) > 1 else "")
         self.kmax[group] = max(self.kmax.get(group, 0.0), err)
-        x = None
-        if x_fn is not None:
-            x = x_fn(*args)
-            if x is not None and (not math.isfinite(x) or abs(mpf(x) - o) > X_DROP * max(sc, mpf(1e-300))):
-                x = None
-                self.x_dropped += 1
+        x = self.third_route(args, o, sc, x_fn)
         if is_complex:
             ocells = [fmt(mp.re(o)), fmt(mp.im(o))]
         else:

@@ -45,11 +45,13 @@ impl<T: Float> Complex<T> {
     }
 
     /// The complex conjugate `re - i im`.
+    #[must_use]
     pub fn conj(self) -> Self {
         Self::new(self.re, -self.im)
     }
 
     /// The number times the real number `k`.
+    #[must_use]
     pub fn scale(self, k: T) -> Self {
         Self::new(self.re * k, self.im * k)
     }
@@ -75,18 +77,21 @@ impl<T: Float> Complex<T> {
     }
 
     /// `e^z = e^re (cos im + i sin im)`.
+    #[must_use]
     pub fn exp(self) -> Self {
         let e = self.re.exp();
         Self::new(e * self.im.cos(), e * self.im.sin())
     }
 
     /// The principal logarithm `ln |z| + i arg z`.
+    #[must_use]
     pub fn ln(self) -> Self {
         Self::new(self.abs().ln(), self.arg())
     }
 
     /// The principal square root (real part at least 0; on the negative real axis the sign
     /// of the imaginary part follows the sign of `im`, so `-0.0` gives `-i sqrt(-re)`).
+    #[must_use]
     pub fn sqrt(self) -> Self {
         if self.re == T::ZERO && self.im == T::ZERO {
             return Self::new(T::ZERO, self.im);

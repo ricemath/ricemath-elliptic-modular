@@ -57,6 +57,10 @@ fn reduced_nome<T: Float>(tp: Complex<T>) -> Complex<T> {
     Complex::new(-(two_pi * tp.im), two_pi * tp.re).exp()
 }
 
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn eisenstein_series<T: Float>(q: Complex<T>, k: u32, c: f64) -> Result<Complex<T>, Error> {
     let mut sum = Complex::one();
     let mut qn = Complex::one();

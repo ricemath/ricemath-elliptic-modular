@@ -11,4 +11,5 @@ tests/jacobi.rs 1
 tests/modular.rs 1
 tests/modular_group.rs 1
 tests/nome.rs 1
+tests/replay_guard.rs 1
 tests/theta.rs 1

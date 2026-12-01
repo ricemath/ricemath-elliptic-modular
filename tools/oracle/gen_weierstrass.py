@@ -36,7 +36,8 @@ def invariants(tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
             8 * mp.pi**6 / 27 * oracle.modular_o("eisenstein_e6", tau))
 
 
-def mirrored(m: mirror.Mirror, z: complex, tau: complex, *, invariant: bool) -> tuple[complex, complex]:
+def mirrored(m: mirror.Mirror, z: complex, tau: complex, *,
+             invariant: bool) -> tuple[complex, complex]:
     """Mirror the specified arithmetic with numpy in the target precision."""
     T = m.T
     pi = m.pi
@@ -97,8 +98,8 @@ def main() -> None:
         header = (f"# gen_weierstrass.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {args.date}; 60 digits")
-        lines = [header, "# key z.re z.im tau.re tau.im status (value.re value.im scale k) x2; "
-                 + "bound=k*eps*scale"]
+        columns = "# key z.re z.im tau.re tau.im status (value.re value.im scale k) x2; bound=k*eps*scale"
+        lines = [header, columns]
         for raw in (1j, complex(-0.5, math.sqrt(3) / 2), 0.1+1.2j, -0.45+0.05j, 0.3+0.2j):
             tau = mp.mpc(complex(m.C(raw)))
             lines.append(row(m, mp.mpc(0), tau, invariant=True))

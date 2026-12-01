@@ -236,6 +236,12 @@ fn weierstrass<T: Float>(
 ) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     check_finite_c("z", z)?;
+    if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
+        // Guard digits protect theta1's subtraction near lattice poles.
+        let lift = |v: Complex<T>| Complex::new(v.re.to_f64(), v.im.to_f64());
+        let v = weierstrass(lift(z), lift(tau), derivative)?;
+        return value_c(Complex::new(T::from_f64(v.re), T::from_f64(v.im)));
+    }
     let s = r.automorphy_factor(tau);
     let mut w = value_c(z / s)?;
     // Both lattice periods may be removed before taking the theta quotients.

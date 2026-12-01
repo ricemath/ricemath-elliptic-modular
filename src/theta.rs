@@ -1,9 +1,8 @@
 //! The Jacobi theta functions `theta1` to `theta4` of a complex argument `z` and a complex
 //! nome `q` with `|q| <= 0.6`.
 //!
-//! Status: planned. Row `THETA-FUNCTIONS` writes this module and its test file
-//! `tests/theta.rs`, and sets `status: implemented` in the spec file named below. Nothing else
-//! is in this file yet.
+//! Implemented with the reduced series of design point C9; replay and identity tests
+//! are in `tests/theta.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -55,3 +54,160 @@
 //! Above `|q| = 0.6` the terms of the series cancel too much near the real axis (the value
 //! can be `1e-20` of the terms at `|q| = 0.95`): a later release adds the modular
 //! transformation of theta and raises the limit.
+
+use crate::complex::Complex;
+use crate::error::{Error, check_finite_c, value_c};
+use crate::float::Float;
+
+/// Largest supported nome modulus (design point C9).
+///
+/// Beyond this limit cancellation in the series requires a modular transformation.
+pub const THETA_Q_MAX: f64 = 0.6;
+
+fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    check_finite_c("q", q)?;
+    let modulus = q.abs();
+    if modulus >= T::ONE {
+        return Err(Error::InvalidInput {
+            name: "q",
+            reason: "modulus must be less than one",
+        });
+    }
+    check_finite_c("z", z)?;
+    if modulus > T::from_f64(THETA_Q_MAX) {
+        return Err(Error::Unsupported {
+            name: "q",
+            reason: "modulus exceeds THETA_Q_MAX",
+        });
+    }
+    if modulus == T::ZERO {
+        return Ok(if n <= 2 {
+            Complex::zero()
+        } else {
+            Complex::one()
+        });
+    }
+
+    let l = q.ln();
+    let lam = -l.re;
+    let k = (z.im / lam).round();
+    let mut w = z + Complex::new(T::ZERO, k) * l;
+    let n1 = (w.re / T::PI).round();
+    w.re = w.re - n1 * T::PI;
+    let bound = T::from_f64(((T::MANTISSA_DIGITS + 4) as f64) * core::f64::consts::LN_2);
+    let mut sum = if n <= 2 {
+        Complex::zero()
+    } else {
+        Complex::one()
+    };
+    let mut converged = false;
+    for term in 0..200 {
+        let j_int = if n <= 2 { term } else { term + 1 };
+        let j = T::from_f64(f64::from(j_int));
+        let h = if n <= 2 { j + T::HALF } else { j };
+        let e = l.scale(h * h);
+        let iw = Complex::new(T::ZERO, T::TWO * h) * w;
+        let a = (e + iw).exp();
+        let b = (e - iw).exp();
+        let mut v = if n == 1 {
+            (a - b) * Complex::new(T::ZERO, -T::ONE)
+        } else {
+            a + b
+        };
+        if (n == 1 || n == 4) && j_int % 2 != 0 {
+            v = -v;
+        }
+        sum = sum + v;
+        if j_int >= 1 && lam * j * (j - T::ONE) >= bound {
+            converged = true;
+            break;
+        }
+    }
+    if !converged {
+        return Err(Error::NoConvergence {
+            reason: "theta series did not converge in 200 terms",
+        });
+    }
+    let f = (l.scale(-k * k) - Complex::new(T::ZERO, T::TWO * k) * w).exp();
+    let odd = |v: T| v - T::TWO * (v * T::HALF).floor() != T::ZERO;
+    if ((n == 1 || n == 4) && odd(k)) ^ ((n == 1 || n == 2) && odd(n1)) {
+        sum = -sum;
+    }
+    value_c(f * sum)
+}
+
+/// `theta1(z, q) = 2 q^(1/4) sum_{j>=0} (-1)^j q^(j(j+1)) sin((2j+1)z)`.
+///
+/// Uses the principal fourth root of `q`. Both inputs must be finite, with
+/// `|q| < 1`; computation is supported for `|q| <= THETA_Q_MAX`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
+/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
+/// when the result is not finite in the chosen type.
+///
+/// # Example
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta1};
+/// assert_eq!(theta1(Complex::zero(), Complex::new(0.5_f64, 0.0)), Ok(Complex::zero()));
+/// ```
+pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    theta(1, z, q)
+}
+
+/// `theta2(z, q) = 2 q^(1/4) sum_{j>=0} q^(j(j+1)) cos((2j+1)z)`.
+///
+/// Uses the principal fourth root of `q`. Both inputs must be finite, with
+/// `|q| < 1`; computation is supported for `|q| <= THETA_Q_MAX`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
+/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
+/// when the result is not finite in the chosen type.
+///
+/// # Example
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta2};
+/// assert_eq!(theta2(Complex::new(0.2_f64, 0.0), Complex::zero()), Ok(Complex::zero()));
+/// ```
+pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    theta(2, z, q)
+}
+
+/// `theta3(z, q) = 1 + 2 sum_{j>=1} q^(j^2) cos(2jz)`.
+///
+/// Both inputs must be finite, with `|q| < 1`; computation is supported for
+/// `|q| <= THETA_Q_MAX`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
+/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
+/// when the result is not finite in the chosen type.
+///
+/// # Example
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta3};
+/// assert_eq!(theta3(Complex::new(0.2_f64, 0.3), Complex::zero()), Ok(Complex::one()));
+/// ```
+pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    theta(3, z, q)
+}
+
+/// `theta4(z, q) = 1 + 2 sum_{j>=1} (-1)^j q^(j^2) cos(2jz)`.
+///
+/// Both inputs must be finite, with `|q| < 1`; computation is supported for
+/// `|q| <= THETA_Q_MAX`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
+/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
+/// when the result is not finite in the chosen type.
+///
+/// # Example
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta4};
+/// assert_eq!(theta4(Complex::new(0.2_f64, 0.3), Complex::zero()), Ok(Complex::one()));
+/// ```
+pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    theta(4, z, q)
+}

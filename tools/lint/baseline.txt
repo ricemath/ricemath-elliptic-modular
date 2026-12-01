@@ -3,11 +3,13 @@ src/float.rs 1
 src/jacobi.rs 3
 src/modular.rs 1
 src/modular_group.rs 4
+examples/validation_report.rs 4
 tests/common/mod.rs 1
 tests/complete.rs 1
 tests/eta.rs 1
 tests/fixtures.rs 1
 tests/jacobi.rs 1
+tests/jacobi_complex.rs 1
 tests/modular.rs 1
 tests/modular_group.rs 1
 tests/nome.rs 1

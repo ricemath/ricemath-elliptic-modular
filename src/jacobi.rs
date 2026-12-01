@@ -1,12 +1,10 @@
 //! The Jacobi elliptic functions `sn`, `cn`, `dn` and the amplitude `am` of a real argument
 //! `u` and a parameter `m` in `[0, 1]`.
 //!
-//! Status: planned. Row `JACOBI-REAL` writes this module and its test file
-//! `tests/jacobi.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
+//! Row `JACOBI-REAL`. The specs are `spec/jacobi.yaml` and `spec/jacobi_am.yaml`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
+//! Functions (the spec file holds the formula, the input rules, the citations and the
+//! routes):
 //!
 //! ```text
 //! pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error>
@@ -54,3 +52,186 @@
 //! term `|u| |d f / d u|` for that (the header of `values.tsv`). Near `m = 1` and `u` near
 //! an odd multiple of `K(m)` the value of `cn` is small and the absolute rounding of
 //! `cos(phi)` dominates: the fixture rows of that `m` have a larger factor `k` (measured).
+
+use crate::error::{Error, check_finite, check_range};
+use crate::float::Float;
+
+/// The step limit of the descending Landen iteration. The convergence is quadratic, so a
+/// parameter in `[0, 1)` stops after a few steps; 30 does not occur for a finite input.
+const LANDEN_STEPS: usize = 30;
+
+/// `(sn, cn, dn, am)` by the descending Landen transformation.
+///
+/// `m` (finite, in `[0, 1]`) is checked before `u` (finite). The iteration is the one in
+/// the module doc: `c[n] = c[n - 1]^2 / (4 a[n])`, then `phi = scalbn(u * a[n], n)`, then
+/// the ascending `asin` loop. `dn = sqrt(1 - m + m cn^2)`.
+fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
+    check_finite("m", m)?;
+    check_range("m", m, T::ZERO, T::ONE)?;
+    check_finite("u", u)?;
+    if m == T::ONE {
+        // `am = atan(sinh u)`, `sn = sin(am)` (the value `tanh u`), `cn = dn = 1 / cosh u`.
+        // The sine of the amplitude is the same bits as `sn`.
+        let am = u.sinh().atan();
+        let cn = T::ONE / u.cosh();
+        return Ok((am.sin(), cn, cn, am));
+    }
+    let m1 = T::ONE - m;
+    let mut a = [T::ZERO; LANDEN_STEPS];
+    let mut c = [T::ZERO; LANDEN_STEPS];
+    a[0] = T::ONE;
+    c[0] = m.sqrt();
+    let mut b = m1.sqrt();
+    let mut n = 0usize;
+    while c[n].abs() > T::EPSILON * a[n] {
+        n += 1;
+        if n == LANDEN_STEPS {
+            return Err(Error::NoConvergence {
+                reason: "the descending Landen transformation",
+            });
+        }
+        let a_n = (a[n - 1] + b) * T::HALF;
+        // `c' = c^2 / (4 a')`, not `(a - b) / 2`: the difference cancels.
+        c[n] = (c[n - 1] * c[n - 1]) / ((T::TWO * T::TWO) * a_n);
+        b = (a[n - 1] * b).sqrt();
+        a[n] = a_n;
+    }
+    // `n` is at most 29 here, so the shift to `i32` is exact.
+    let mut phi = (u * a[n]).scalbn(n as i32);
+    let mut j = n;
+    while j >= 1 {
+        phi = (phi + (c[j] / a[j] * phi.sin()).asin()) * T::HALF;
+        j -= 1;
+    }
+    let sn = phi.sin();
+    let cn = phi.cos();
+    // Not `sqrt(1 - m sn^2)`: that form cancels near `m = 1`.
+    let dn = (m1 + m * cn * cn).sqrt();
+    Ok((sn, cn, dn, phi))
+}
+
+/// The Jacobi elliptic functions `sn(u | m)`, `cn(u | m)` and `dn(u | m)`.
+///
+/// `sn = sin(phi)`, `cn = cos(phi)` and `dn = sqrt(1 - m + m cn^2)`, where
+/// `phi = am(u | m)` is the amplitude from the descending Landen transformation.
+/// For `m = 1`, `sn = tanh(u)` and `cn = dn = 1 / cosh(u)`. For `m = 0`,
+/// `sn = sin(u)`, `cn = cos(u)` and `dn = 1`.
+///
+/// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
+/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+///
+/// # Example
+///
+/// ```
+/// // At u = 0 the triple is (0, 1, 1) exactly, for every m in [0, 1].
+/// let v = ricemath_elliptic_modular::jacobi::jacobi_sn_cn_dn(0.0_f64, 0.3).unwrap();
+/// assert_eq!(v, (0.0, 1.0, 1.0));
+/// ```
+pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
+    let (sn, cn, dn, _) = sn_cn_dn_am(u, m)?;
+    Ok((sn, cn, dn))
+}
+
+/// The Jacobi elliptic function `sn(u | m)`.
+///
+/// `sn = sin(am(u | m))`. For `m = 1`, `sn = tanh(u)`. For `m = 0`, `sn = sin(u)`.
+///
+/// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
+/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+///
+/// # Example
+///
+/// ```
+/// // sn(0 | m) = 0 exactly.
+/// let sn = ricemath_elliptic_modular::jacobi::jacobi_sn(0.0_f64, 0.5).unwrap();
+/// assert_eq!(sn, 0.0);
+/// ```
+pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let (sn, _, _, _) = sn_cn_dn_am(u, m)?;
+    Ok(sn)
+}
+
+/// The Jacobi elliptic function `cn(u | m)`.
+///
+/// `cn = cos(am(u | m))`. For `m = 1`, `cn = 1 / cosh(u)`. For `m = 0`, `cn = cos(u)`.
+///
+/// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
+/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+///
+/// # Example
+///
+/// ```
+/// // cn(0 | m) = 1 exactly.
+/// let cn = ricemath_elliptic_modular::jacobi::jacobi_cn(0.0_f64, 0.5).unwrap();
+/// assert_eq!(cn, 1.0);
+/// ```
+pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let (_, cn, _, _) = sn_cn_dn_am(u, m)?;
+    Ok(cn)
+}
+
+/// The Jacobi elliptic function `dn(u | m)`.
+///
+/// `dn = sqrt(1 - m + m cn(u | m)^2)`. For `m = 1`, `dn = 1 / cosh(u)`. For `m = 0`,
+/// `dn = 1`.
+///
+/// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
+/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+///
+/// # Example
+///
+/// ```
+/// // dn(u | 0) = 1 exactly.
+/// let dn = ricemath_elliptic_modular::jacobi::jacobi_dn(1.25_f64, 0.0).unwrap();
+/// assert_eq!(dn, 1.0);
+/// ```
+pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let (_, _, dn, _) = sn_cn_dn_am(u, m)?;
+    Ok(dn)
+}
+
+/// The Jacobi amplitude `am(u | m)`, continuous in `u` (`am(u + 2 K(m)) = am(u) + pi`).
+///
+/// `phi = am(u | m)` is the inverse of the incomplete elliptic integral of the first kind,
+/// `F(phi | m) = u`, computed by the descending Landen transformation. For `m = 1`,
+/// `am = atan(sinh u)`. For `m = 0`, `am = u`.
+///
+/// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
+/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+///
+/// # Example
+///
+/// ```
+/// // am(u | 0) = u exactly.
+/// let am = ricemath_elliptic_modular::jacobi::jacobi_am(0.3_f64, 0.0).unwrap();
+/// assert_eq!(am, 0.3);
+/// ```
+pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let (_, _, _, am) = sn_cn_dn_am(u, m)?;
+    Ok(am)
+}

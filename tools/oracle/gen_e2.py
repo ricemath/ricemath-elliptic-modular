@@ -73,10 +73,13 @@ def generate(date: str) -> None:
             # Freeze the reduction matrix locally: eta's transformation gives
             # eta(t) up to a constant root of unity, which drops out of d log eta.
             _, a, b, c, d, _, _ = oracle.reduce_tau(tau)
-            second = 12 / (mp.pi * mp.j) * mp.diff(
-                lambda t, a=a, b=b, c=c, d=d: mp.log(
-                    mp.eta((a*t+b)/(c*t+d)) / mp.sqrt(c*t+d)), tau)
-            derivative = mp.diff(reference, tau)
+            def log_eta(t: mp.mpc, a: int = a, b: int = b,
+                        c: int = c, d: int = d) -> mp.mpc:
+                return mp.log(mp.eta((a*t+b)/(c*t+d)) / mp.sqrt(c*t+d))
+
+            factor = 12 / (mp.pi * mp.j)
+            second = factor * mp.diff(log_eta, tau)
+            derivative = factor * mp.diff(log_eta, tau, 2)
             scale = abs(value) + abs(tau) * abs(derivative)
             if abs(value - second) > mp.mpf("1e-35") * scale:
                 message = f"E2 O/S disagreement at {tau}"

@@ -28,8 +28,8 @@ fn invariance() {
     for t in inside {
         let r = reduce_tau(t).unwrap();
         assert_eq!((r.tau, r.a, r.b, r.c, r.d, r.eta_root), (t, 1, 0, 0, 1, 0));
-        for n in [1_i64, 5, -7, 24] {
-            let s = reduce_tau(Complex::new(t.re + n as f64, t.im)).unwrap();
+        for (n, shift) in [(1_i64, 1.0_f64), (5, 5.0), (-7, -7.0), (24, 24.0)] {
+            let s = reduce_tau(Complex::new(t.re + shift, t.im)).unwrap();
             assert!((s.tau - t).abs() <= 1e-14, "{t:?} + {n}");
             assert_eq!(i64::from(s.eta_root), (-n).rem_euclid(24), "{t:?} + {n}");
         }

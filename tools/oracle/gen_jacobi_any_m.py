@@ -51,9 +51,9 @@ if __name__ == "__main__":
                 # Route S and the float mirror apply the same mathematical transformations.
                 with mp.workdps(100), np.errstate(all="ignore"):
                     transformed = []
-                    routes: tuple[tuple[NumericFunction, NumericFunction, NumericFunction], ...] = (
+                    routes: list[tuple[NumericFunction, NumericFunction, NumericFunction]] = [
                         (mpf, oracle.jacobi_o, mp.sqrt), (num, mir.jacobi, np.sqrt)
-                    )
+                    ]
                     for cast, jacobi, sqrt in routes:
                         uu, mm, one = cast(u), cast(m), cast(1)
                         if mm > one:

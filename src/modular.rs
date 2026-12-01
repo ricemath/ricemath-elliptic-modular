@@ -48,9 +48,10 @@
 //! factor `1 / |q|` (more than 200).
 
 use crate::complex::Complex;
-use crate::error::{Error, value_c};
+use crate::error::{Error, check_finite_c, value_c};
 use crate::float::Float;
 use crate::modular_group::reduce_tau;
+use crate::theta::{theta1, theta2, theta3, theta4};
 
 fn reduced_nome<T: Float>(tp: Complex<T>) -> Complex<T> {
     let two_pi = T::TWO * T::PI;
@@ -200,4 +201,98 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let q = reduced_nome(r.tau);
     let e4 = eisenstein_series(q, 4, 240.0)?;
     value_c(e4 * e4 * e4 / discriminant_product(q)?)
+}
+
+/// The invariant `g2 = (4 pi^4 / 3) E4` of the lattice `Z + Z tau`.
+/// # Errors
+/// Returns the errors of [`eisenstein_e4`], or [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, modular::weierstrass_g2};
+/// assert!(weierstrass_g2(Complex::new(0.0_f64, 1.0)).unwrap().re > 0.0);
+/// ```
+pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
+    let pi2 = T::PI * T::PI;
+    value_c(eisenstein_e4(tau)?.scale(T::from_f64(4.0) * pi2 * pi2 / T::from_f64(3.0)))
+}
+
+/// The invariant `g3 = (8 pi^6 / 27) E6` of the lattice `Z + Z tau`.
+/// # Errors
+/// Returns the errors of [`eisenstein_e6`], or [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, modular::weierstrass_g3};
+/// assert!(weierstrass_g3(Complex::new(0.0_f64, 1.0)).unwrap().abs() < 1e-10);
+/// ```
+pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
+    let pi2 = T::PI * T::PI;
+    value_c(eisenstein_e6(tau)?.scale(T::from_f64(8.0) * pi2 * pi2 * pi2 / T::from_f64(27.0)))
+}
+
+fn weierstrass<T: Float>(
+    z: Complex<T>,
+    tau: Complex<T>,
+    derivative: bool,
+) -> Result<Complex<T>, Error> {
+    let r = reduce_tau(tau)?;
+    check_finite_c("z", z)?;
+    let s = r.automorphy_factor(tau);
+    let mut w = value_c(z / s)?;
+    // Both lattice periods may be removed before taking the theta quotients.
+    w = w - r.tau.scale((w.im / r.tau.im).round());
+    w.re = w.re - w.re.round();
+    let q = Complex::new(-T::PI * r.tau.im, T::PI * r.tau.re).exp();
+    let v = w.scale(T::PI);
+    let a = theta1(v, q)?;
+    if a == Complex::zero() {
+        return Err(Error::NoValue {
+            reason: "a pole of the Weierstrass function",
+        });
+    }
+    let t2 = theta2(Complex::zero(), q)?;
+    let t3 = theta3(Complex::zero(), q)?;
+    let d = theta4(v, q)?;
+    let pi2 = T::PI * T::PI;
+    let s2 = s * s;
+    if derivative {
+        let product = t2 * t3 * theta4(Complex::zero(), q)?;
+        value_c(
+            (product * product * theta2(v, q)? * theta3(v, q)? * d / (a * a * a))
+                .scale(-T::TWO * pi2 * T::PI)
+                / (s2 * s),
+        )
+    } else {
+        let ratio = t2 * t3 * d / a;
+        let t22 = t2 * t2;
+        let t32 = t3 * t3;
+        value_c(
+            (ratio * ratio - (t22 * t22 + t32 * t32).scale(T::ONE / T::from_f64(3.0))).scale(pi2)
+                / s2,
+        )
+    }
+}
+
+/// The Weierstrass `p(z; tau)` of the lattice `Z + Z tau`, with periods `1` and `tau`.
+/// # Errors
+/// Returns reduction or theta errors, [`Error::InvalidInput`] for nonfinite `z`,
+/// or [`Error::NoValue`] at poles or when the result is not finite.
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, modular::weierstrass_p};
+/// assert!(weierstrass_p(Complex::from_real(0.1_f64), Complex::new(0.0, 1.0)).is_ok());
+/// ```
+pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    weierstrass(z, tau, false)
+}
+
+/// The derivative of [`weierstrass_p`] with respect to `z`.
+/// # Errors
+/// Returns the same input, pole, convergence and overflow errors as [`weierstrass_p`].
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, modular::weierstrass_p_prime};
+/// assert!(weierstrass_p_prime(Complex::from_real(0.1_f64), Complex::new(0.0, 1.0)).is_ok());
+/// ```
+pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    weierstrass(z, tau, true)
 }

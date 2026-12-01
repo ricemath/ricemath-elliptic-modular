@@ -35,7 +35,7 @@ fn replay<T: Float>(data: &str) {
             assert!(error <= bound, "{line}: component {j}, error {error}, bound {bound}");
         }
     }
-    assert_eq!(counts, [8, 25, 7]);
+    assert_eq!(counts, [8, 24, 10]);
 }
 
 #[test]

@@ -59,6 +59,8 @@ def mirrored(m, z, tau, invariant):
 
 def row(m, z, tau, invariant):
     """Build one pair of values with conditioning scales and measured factors."""
+    if not invariant and z == tau:
+        return f"weierstrass_p\t{float(z.real)}\t{float(z.imag)}\t{float(tau.real)}\t{float(tau.imag)}\tNoValue"
     fun = (lambda zz, tt: invariants(tt)) if invariant else reference
     values = fun(z, tau)
     measured = mirrored(m, m.C(complex(z)), m.C(complex(tau)), invariant)

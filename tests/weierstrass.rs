@@ -72,8 +72,9 @@ fn identities<T: Float>() {
         let rhs = (p * p * p).scale(T::from_f64(4.0)) - g2(tau).unwrap() * p - g3(tau).unwrap();
         close(d * d, rhs);
         for pole in [Complex::zero(), Complex::one(), tau] {
-            assert!(matches!(wp(pole, tau), Err(Error::NoValue { .. })));
-            assert!(matches!(wp_prime(pole, tau), Err(Error::NoValue { .. })));
+            for f in [wp, wp_prime] {
+                assert!(matches!(f(pole, tau), Err(Error::NoValue { .. })));
+            }
         }
     }
     close(g3(c(0.0, 1.0)).unwrap(), Complex::zero());

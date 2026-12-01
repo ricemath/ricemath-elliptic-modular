@@ -10,9 +10,8 @@
 //! helper collects every failed check and panics at the end with the text `failed rows` and
 //! the list. `tests/replay_guard.rs` proves that the helpers reject wrong results.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
-#![allow(dead_code)]
+//! Items here are used by some test files and not by others. A test file that leaves
+//! items unused marks `mod common` with `expect(dead_code)`.
 
 use std::fs;
 use std::path::PathBuf;

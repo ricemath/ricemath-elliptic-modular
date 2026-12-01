@@ -59,34 +59,32 @@ fn main() {
     let o = &mut o;
     real!(o, "ellipk", |m, _| ellipk(m));
     real!(o, "ellipe", |m, _| ellipe(m));
-    real!(o, "nome", |m, _| nome::nome(m));
-    real!(o, "parameter_from_nome", |q, _| nome::parameter_from_nome(
-        q
-    ));
-    real!(o, "jacobi_sn", jacobi::jacobi_sn);
-    real!(o, "jacobi_cn", jacobi::jacobi_cn);
-    real!(o, "jacobi_dn", jacobi::jacobi_dn);
-    real!(o, "jacobi_am", jacobi::jacobi_am);
+    real!(o, "nome", |m, _| nome(m));
+    real!(o, "parameter_from_nome", |q, _| parameter_from_nome(q));
+    real!(o, "jacobi_sn", jacobi_sn);
+    real!(o, "jacobi_cn", jacobi_cn);
+    real!(o, "jacobi_dn", jacobi_dn);
+    real!(o, "jacobi_am", jacobi_am);
     cplx!(o, "jacobi_sn_complex", |z, m| {
-        jacobi_complex::jacobi_sn_complex(z, m.re)
+        jacobi_sn_complex(z, m.re)
     });
     cplx!(o, "jacobi_cn_complex", |z, m| {
-        jacobi_complex::jacobi_cn_complex(z, m.re)
+        jacobi_cn_complex(z, m.re)
     });
     cplx!(o, "jacobi_dn_complex", |z, m| {
-        jacobi_complex::jacobi_dn_complex(z, m.re)
+        jacobi_dn_complex(z, m.re)
     });
-    cplx!(o, "theta1", theta::theta1);
-    cplx!(o, "theta2", theta::theta2);
-    cplx!(o, "theta3", theta::theta3);
-    cplx!(o, "theta4", theta::theta4);
-    cplx!(o, "eisenstein_e4", |t, _| modular::eisenstein_e4(t));
-    cplx!(o, "eisenstein_e6", |t, _| modular::eisenstein_e6(t));
+    cplx!(o, "theta1", theta1);
+    cplx!(o, "theta2", theta2);
+    cplx!(o, "theta3", theta3);
+    cplx!(o, "theta4", theta4);
+    cplx!(o, "eisenstein_e4", |t, _| eisenstein_e4(t));
+    cplx!(o, "eisenstein_e6", |t, _| eisenstein_e6(t));
     cplx!(o, "modular_discriminant", |t, _| {
-        modular::modular_discriminant(t)
+        modular_discriminant(t)
     });
-    cplx!(o, "klein_j", |t, _| modular::klein_j(t));
-    cplx!(o, "dedekind_eta", |t, _| eta::dedekind_eta(t));
+    cplx!(o, "klein_j", |t, _| klein_j(t));
+    cplx!(o, "dedekind_eta", |t, _| dedekind_eta(t));
     line(
         o,
         "reduce_tau",

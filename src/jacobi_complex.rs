@@ -44,6 +44,9 @@ use crate::error::{Error, check_finite, check_finite_c, check_range, value_c};
 use crate::float::Float;
 use crate::jacobi::jacobi_sn_cn_dn;
 
+/// The complex Jacobi values in `(sn, cn, dn)` order.
+type JacobiValues<T> = (Complex<T>, Complex<T>, Complex<T>);
+
 /// The Jacobi functions `(sn(z | m), cn(z | m), dn(z | m))` by the addition formulas.
 ///
 /// With `(s, c, d)` at `(Re z | m)` and `(s1, c1, d1)` at `(Im z | 1 - m)`,
@@ -66,10 +69,7 @@ use crate::jacobi::jacobi_sn_cn_dn;
 /// let v = jacobi_sn_cn_dn_complex(Complex::new(0.0_f64, 0.0), 0.0).unwrap();
 /// assert_eq!(v, (Complex::zero(), Complex::one(), Complex::one()));
 /// ```
-pub fn jacobi_sn_cn_dn_complex<T: Float>(
-    z: Complex<T>,
-    m: T,
-) -> Result<(Complex<T>, Complex<T>, Complex<T>), Error> {
+pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiValues<T>, Error> {
     check_finite("m", m)?;
     check_range("m", m, T::ZERO, T::ONE)?;
     check_finite_c("z", z)?;

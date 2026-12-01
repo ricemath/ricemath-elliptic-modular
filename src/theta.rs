@@ -244,7 +244,7 @@ pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 ///
 /// - [`theta2`]: the half-integer cosine series.
 /// - [`theta4`]: the alternating integer cosine series.
-/// - [`crate::nome`]: obtain a real nome from an elliptic parameter.
+/// - [`crate::nome()`]: obtain a real nome from an elliptic parameter.
 pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q)
 }

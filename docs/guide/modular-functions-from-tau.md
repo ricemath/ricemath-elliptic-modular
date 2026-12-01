@@ -53,7 +53,7 @@ Propagate errors with `?` and choose the type before constructing tau.
 ## Check measured accuracy
 
 [Validation report](../validation-report.json): worst measured error divided by `eps * scale`. These fixture measurements are not a relative-error guarantee. `eps` is 2⁻⁵² for f64 and 2⁻²³ for f32.
-The scale is |reference value| + |tau| |derivative with respect to tau|. Fixture bounds use an absolute scale near a zero of E4, E6 or j, as specified in design point C10.
+Design point C10 defines the modular-function scale as |reference value| + |tau| |derivative with respect to tau|. Each fixture row supplies its acceptance bound.
 
 | Function | f64 worst | f32 worst |
 |---|---|---|

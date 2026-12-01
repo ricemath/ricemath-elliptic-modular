@@ -69,7 +69,8 @@ def values(z: complex, q: complex, dtype: type) -> list[str]:
     for n in range(1, 5):
         o = mp.jtheta(n, zz, qq, 1)
         scale = abs(o) + abs(zz) * abs(mp.jtheta(n, zz, qq, 2))
-        scale += abs(mp.log(qq)) * abs(qq * mp.diff(lambda x, order=n: mp.jtheta(order, zz, x, 1), qq))
+        dq = mp.diff(lambda x, order=n: mp.jtheta(order, zz, x, 1), qq)
+        scale += abs(mp.log(qq)) * abs(qq * dq)
         with mp.workdps(120):
             assert abs(series(n, zz, qq) - o) <= mp.mpf("1e-35") * max(scale, 1)
         error = float(abs(mp.mpc(mirror(n, z, q, dtype)) - o) / (eps * scale)) if scale else 0

@@ -46,7 +46,14 @@ def missing_sections(source: str) -> list[tuple[int, list[str]]]:
         found = sections(docs["docs"]) if docs else set()
         required = ["Usage", "Examples", "See also"]
         # Inspect the return type, not Result occurrences in parameter types.
-        returns = match[0].rsplit(")", 1)[-1]
+        signature = match[0]
+        start = signature.index("(")
+        depth = 1
+        end = start + 1
+        while depth and end < len(signature):
+            depth += (signature[end] == "(") - (signature[end] == ")")
+            end += 1
+        returns = signature[end:]
         if RESULT.search(returns):
             required.append("Errors")
         missing = [f"# {name}" for name in required if name not in found]

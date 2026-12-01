@@ -160,76 +160,151 @@ fn theta<T: Float>(
 
 /// `theta1(z, q) = 2 q^(1/4) sum_{j>=0} (-1)^j q^(j(j+1)) sin((2j+1)z)`.
 ///
-/// Uses the principal fourth root of `q`. Both inputs must be finite, with
-/// `|q| < 1`; computation is supported for `|q| <= THETA_Q_MAX`.
+/// # Usage
+///
+/// Evaluate the odd Jacobi theta function; use [`theta2`] for its cosine counterpart.
+/// Supply finite complex `z` in radians and a finite dimensionless nome `q` with
+/// `|q| <= 0.6` ([`THETA_Q_MAX`]). Use `q = exp(i pi tau)`, rather than the
+/// modular-series convention `exp(2 pi i tau)`; pass the nome, not `tau`.
+/// Uses the principal fourth root of `q`; `q = 0` gives exactly 0.
+/// Prefer `f64` for large imaginary arguments: values may exceed the `f32` range.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
-/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
-/// when the result is not finite in the chosen type.
 ///
-/// # Example
+/// - [`Error::InvalidInput`] with name `"q"` for nonfinite `q` or `|q| >= 1`,
+///   or name `"z"` for nonfinite `z`.
+/// - [`Error::Unsupported`] with name `"q"` when `0.6 < |q| < 1`.
+/// - [`Error::NoConvergence`] if the series does not converge within 200 terms.
+/// - [`Error::NoValue`] if evaluation produces a nonfinite result, including
+///   overflow for large imaginary arguments in the chosen type.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, theta::theta1};
-/// assert_eq!(theta1(Complex::zero(), Complex::new(0.5_f64, 0.0)), Ok(Complex::zero()));
+/// use ricemath_elliptic_modular::{Complex, theta1};
+/// let value = theta1(Complex::zero(), Complex::new(0.5_f64, 0.0)).unwrap();
+/// assert_eq!(value, Complex::zero()); // Odd function at the origin.
 /// ```
+///
+/// # See also
+///
+/// - [`theta2`]: the half-integer cosine series.
+/// - [`theta3`]: the integer cosine series.
+/// - [`theta4`]: the alternating integer cosine series.
 pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, false)
 }
 
 /// `theta2(z, q) = 2 q^(1/4) sum_{j>=0} q^(j(j+1)) cos((2j+1)z)`.
 ///
-/// Uses the principal fourth root of `q`. Both inputs must be finite, with
-/// `|q| < 1`; computation is supported for `|q| <= THETA_Q_MAX`.
+/// # Usage
+///
+/// Evaluate the half-integer cosine series; use [`theta1`] for its sine counterpart.
+/// Supply finite complex `z` in radians and a finite dimensionless nome `q` with
+/// `|q| <= 0.6` ([`THETA_Q_MAX`]). Use `q = exp(i pi tau)`, rather than the
+/// modular-series convention `exp(2 pi i tau)`; pass the nome, not `tau`.
+/// Uses the principal fourth root of `q`; `q = 0` gives exactly 0.
+/// Prefer `f64` for large imaginary arguments: values may exceed the `f32` range.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
-/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
-/// when the result is not finite in the chosen type.
 ///
-/// # Example
+/// - [`Error::InvalidInput`] with name `"q"` for nonfinite `q` or `|q| >= 1`,
+///   or name `"z"` for nonfinite `z`.
+/// - [`Error::Unsupported`] with name `"q"` when `0.6 < |q| < 1`.
+/// - [`Error::NoConvergence`] if the series does not converge within 200 terms.
+/// - [`Error::NoValue`] if evaluation produces a nonfinite result, including
+///   overflow for large imaginary arguments in the chosen type.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, theta::theta2};
-/// assert_eq!(theta2(Complex::new(0.2_f64, 0.0), Complex::zero()), Ok(Complex::zero()));
+/// use ricemath_elliptic_modular::{Complex, theta2};
+/// let value = theta2(Complex::zero(), Complex::new(0.5_f64, 0.0)).unwrap();
+/// assert_eq!(value.im, 0.0); // Real argument and positive real nome.
+/// assert!(value.re > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`theta1`]: the half-integer sine series.
+/// - [`theta3`]: the integer cosine series.
+/// - [`crate::parameter_from_nome`]: recover the real parameter using theta-null sums.
 pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, false)
 }
 
 /// `theta3(z, q) = 1 + 2 sum_{j>=1} q^(j^2) cos(2jz)`.
 ///
-/// Both inputs must be finite, with `|q| < 1`; computation is supported for
-/// `|q| <= THETA_Q_MAX`.
+/// # Usage
+///
+/// Evaluate the integer cosine series; use [`theta4`] for alternating signs.
+/// Supply finite complex `z` in radians and a finite dimensionless nome `q` with
+/// `|q| <= 0.6` ([`THETA_Q_MAX`]). Use `q = exp(i pi tau)`, rather than the
+/// modular-series convention `exp(2 pi i tau)`; pass the nome, not `tau`.
+/// `q = 0` gives exactly 1.
+/// Prefer `f64` for large imaginary arguments: values may exceed the `f32` range.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
-/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
-/// when the result is not finite in the chosen type.
 ///
-/// # Example
+/// - [`Error::InvalidInput`] with name `"q"` for nonfinite `q` or `|q| >= 1`,
+///   or name `"z"` for nonfinite `z`.
+/// - [`Error::Unsupported`] with name `"q"` when `0.6 < |q| < 1`.
+/// - [`Error::NoConvergence`] if the series does not converge within 200 terms.
+/// - [`Error::NoValue`] if evaluation produces a nonfinite result, including
+///   overflow for large imaginary arguments in the chosen type.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, theta::theta3};
-/// assert_eq!(theta3(Complex::new(0.2_f64, 0.3), Complex::zero()), Ok(Complex::one()));
+/// use ricemath_elliptic_modular::{Complex, theta3};
+/// let value = theta3(Complex::zero(), Complex::new(0.5_f64, 0.0)).unwrap();
+/// assert_eq!(value.im, 0.0); // Real argument and positive real nome.
+/// assert!(value.re > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`theta2`]: the half-integer cosine series.
+/// - [`theta4`]: the alternating integer cosine series.
+/// - [`crate::nome()`]: obtain a real nome from an elliptic parameter.
 pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, false)
 }
 
 /// `theta4(z, q) = 1 + 2 sum_{j>=1} (-1)^j q^(j^2) cos(2jz)`.
 ///
-/// Both inputs must be finite, with `|q| < 1`; computation is supported for
-/// `|q| <= THETA_Q_MAX`.
+/// # Usage
+///
+/// Evaluate the alternating integer cosine series; use [`theta3`] without alternating signs.
+/// Supply finite complex `z` in radians and a finite dimensionless nome `q` with
+/// `|q| <= 0.6` ([`THETA_Q_MAX`]). Use `q = exp(i pi tau)`, rather than the
+/// modular-series convention `exp(2 pi i tau)`; pass the nome, not `tau`.
+/// `q = 0` gives exactly 1.
+/// Prefer `f64` for large imaginary arguments: values may exceed the `f32` range.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::Unsupported`] above
-/// the nome limit, [`Error::NoConvergence`] after 200 terms, or [`Error::NoValue`]
-/// when the result is not finite in the chosen type.
 ///
-/// # Example
+/// - [`Error::InvalidInput`] with name `"q"` for nonfinite `q` or `|q| >= 1`,
+///   or name `"z"` for nonfinite `z`.
+/// - [`Error::Unsupported`] with name `"q"` when `0.6 < |q| < 1`.
+/// - [`Error::NoConvergence`] if the series does not converge within 200 terms.
+/// - [`Error::NoValue`] if evaluation produces a nonfinite result, including
+///   overflow for large imaginary arguments in the chosen type.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, theta::theta4};
-/// assert_eq!(theta4(Complex::new(0.2_f64, 0.3), Complex::zero()), Ok(Complex::one()));
+/// use ricemath_elliptic_modular::{Complex, theta4};
+/// let value = theta4(Complex::zero(), Complex::new(0.5_f64, 0.0)).unwrap();
+/// assert_eq!(value.im, 0.0); // Real argument and positive real nome.
+/// assert!(value.re > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`theta3`]: the integer cosine series without alternating signs.
+/// - [`theta1`]: the half-integer sine series.
+/// - [`theta2`]: the half-integer cosine series.
 pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, false)
 }

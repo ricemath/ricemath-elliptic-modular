@@ -12,14 +12,16 @@ a numpy mirror of the same transformations on mirror.py. Nothing here calls the 
 import argparse
 import math
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import mirror as M
+import mirror
 import mpmath
 import numpy as np
-import oracle as O
+import oracle
 from mpmath import mp, mpf
 
 MS = [-1e6, -1.0, -1e-8, 1 + 1e-12, 2.0, 1e4]
@@ -27,7 +29,9 @@ US = [1e-3, 0.3, 2.5, 100.0]
 BAD = [(0.5, math.nan), (0.5, math.inf), (math.nan, 2.0), (math.inf, -1.0)]
 
 
-def transform(u, m, jacobi, num, sqrt):
+def transform(
+    u: float, m: float, jacobi: Callable[..., Any], num: type, sqrt: Callable[..., Any]
+) -> list[Any]:
     """(sn, cn, dn) of any finite m from `jacobi` at a parameter in [0, 1], in the type `num`."""
     u, m, one = num(u), num(m), num(1)
     if m > 1:
@@ -41,24 +45,24 @@ def transform(u, m, jacobi, num, sqrt):
     return jacobi(u, m)[:3]
 
 
-def rows_of(num, eps):
-    """The data rows of one type: value rows (one k per function and m), then error rows."""
-    mir = M.Mirror(num)
+def rows_of(num: type, eps: float) -> list[list[str]]:
+    """Build the rows of one type: value rows (one k per function and m), then error rows."""
+    mir = mirror.Mirror(num)
     rows = []
     for m in (float(num(v)) for v in MS):
         group, worst = [], [0.0] * 3
         for u in (float(num(v)) for v in US):
             with mp.workdps(100):
-                s = transform(u, m, O.jacobi_o, mpf, mp.sqrt)
+                s = transform(u, m, oracle.jacobi_o, mpf, mp.sqrt)
             with mp.workdps(60):
                 values = [mpmath.ellipfun(n, mpf(u), mpf(m)) for n in ("sn", "cn", "dn")]
                 if any(abs(mp.im(v)) > mpf(10) ** -35 * (1 + abs(v)) for v in values):
-                    raise SystemExit(f"route O: not real at u={u} m={m}")
+                    sys.exit(f"route O: not real at u={u} m={m}")
                 o = [mp.re(v) for v in values]
-                du = O.jacobi_d(mpf(u), mpf(m), [*o, None])[:3]
+                du = oracle.jacobi_d(mpf(u), mpf(m), [*o, None])[:3]
                 sc = [abs(v) + abs(mpf(u) * d) for v, d in zip(o, du, strict=True)]
                 if any(abs(a - b) > mpf(10) ** -35 * w for a, b, w in zip(o, s, sc, strict=True)):
-                    raise SystemExit(f"routes O and S differ at u={u} m={m}")
+                    sys.exit(f"routes O and S differ at u={u} m={m}")
                 with np.errstate(all="ignore"):
                     y = transform(u, m, mir.jacobi, num, np.sqrt)
                 err = [
@@ -82,7 +86,7 @@ def rows_of(num, eps):
     return rows
 
 
-def main():
+def main() -> None:
     """Write the two data files."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
@@ -93,7 +97,7 @@ def main():
         f"numpy {np.__version__}; date {args.date}"
     )
     columns = [n + c for n in ("sn", "cn", "dn") for c in ("", "_scale", "_k")]
-    O.setup(60)
+    oracle.setup(60)
     for suffix, num, eps in (("", np.float64, 2.0**-52), ("_f32", np.float32, 2.0**-23)):
         rows = rows_of(num, eps)
         head = [

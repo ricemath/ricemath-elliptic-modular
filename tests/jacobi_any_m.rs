@@ -49,48 +49,27 @@ fn replay<T: Float>(text: &str, eps: f64, to: fn(f64) -> T, back: fn(T) -> f64) 
 }
 
 #[test]
-fn jacobi_any_m_replays_f64() {
+fn jacobi_any_m_replays() {
     replay::<f64>(F64_ROWS, f64::EPSILON, |v| v, |v| v);
-}
-
-#[test]
-fn jacobi_any_m_replays_f32() {
     replay::<f32>(F32_ROWS, f64::from(f32::EPSILON), |v| v as f32, f64::from);
 }
 
-const US: [f64; 5] = [0.0, 0.3, 2.0, 7.5, 40.0];
-
-/// Route P: `sn^2 + cn^2 = 1` and `dn^2 + m sn^2 = 1`.
+/// Route P: the two identities, equality with `jacobi_sn_cn_dn` on `[0, 1]`, parity in `u`.
 #[test]
-fn jacobi_any_m_identities() {
-    for m in [-5.0_f64, -0.5, 2.0, 10.0] {
-        for u in US {
-            let (sn, cn, dn) = jacobi_sn_cn_dn_any_m(u, m).unwrap();
-            let tol = 16.0 * f64::EPSILON * (1.0 + m.abs());
-            assert!((sn * sn + cn * cn - 1.0).abs() <= tol, "u={u} m={m}");
-            assert!((dn * dn + m * sn * sn - 1.0).abs() <= tol, "u={u} m={m}");
-        }
-    }
-}
-
-/// Route P: on `[0, 1]` the results are those of `jacobi_sn_cn_dn`.
-#[test]
-fn jacobi_any_m_equals_the_unit_interval_functions() {
-    for m in [0.0_f64, 1e-8, 0.5, 0.99, 1.0] {
-        for u in US {
-            assert_eq!(jacobi_sn_cn_dn_any_m(u, m), jacobi_sn_cn_dn(u, m));
-        }
-    }
-}
-
-/// Route P: `sn` is odd, `cn` and `dn` are even in `u`.
-#[test]
-fn jacobi_any_m_parity() {
-    for m in [-1e6_f64, -5.0, -0.5, 0.5, 2.0, 10.0] {
-        for u in US {
+fn jacobi_any_m_route_p() {
+    for m in [-1e6_f64, -5.0, -0.5, 0.0, 1e-8, 0.5, 0.99, 1.0, 2.0, 10.0] {
+        for u in [0.0_f64, 0.3, 2.0, 7.5, 40.0] {
             let (sn, cn, dn) = jacobi_sn_cn_dn_any_m(u, m).unwrap();
             let minus = jacobi_sn_cn_dn_any_m(-u, m).unwrap();
             assert_eq!(minus, (-sn, cn, dn), "u={u} m={m}");
+            if (0.0..=1.0).contains(&m) {
+                assert_eq!(Ok((sn, cn, dn)), jacobi_sn_cn_dn(u, m));
+            }
+            if [-5.0, -0.5, 2.0, 10.0].contains(&m) {
+                let tol = 16.0 * f64::EPSILON * (1.0 + m.abs());
+                assert!((sn * sn + cn * cn - 1.0).abs() <= tol, "u={u} m={m}");
+                assert!((dn * dn + m * sn * sn - 1.0).abs() <= tol, "u={u} m={m}");
+            }
         }
     }
 }

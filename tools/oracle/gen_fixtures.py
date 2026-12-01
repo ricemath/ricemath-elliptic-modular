@@ -350,6 +350,7 @@ def gen_kind(kind, notes, density=1):
     targs += [(K.r(complex(0.5 + 0.5j)), K.r(complex(q))) for q in THETA_Q_UNSUPPORTED + THETA_Q_BAD]
     targs += [(K.r(z), K.r(complex(0.5))) for z in THETA_Z_BAD]
     for z, q in targs:
+        z, q = K.r(z), K.r(q)
         for n, name in enumerate(THETA, start=1):
             K.add(name, [z, q], [True, True],
                   lambda zz, qq, n=n: O.theta_o(n, zz, qq),
@@ -498,8 +499,6 @@ def main():
     warnings.simplefilter("ignore")
     O.setup(DPS)
     t0 = time.time()
-    here = os.path.dirname(os.path.abspath(__file__))
-    root = os.path.abspath(os.path.join(here, "..", ".."))
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
                 f"scipy {scipy.__version__}; date {args.date}")
     if args.density > 1:

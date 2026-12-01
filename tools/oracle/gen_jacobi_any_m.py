@@ -22,6 +22,7 @@ import mirror
 import mpmath
 import numpy as np
 import oracle
+import scipy
 from mpmath import mp, mpf
 
 MS = [-1e6, -1.0, -1e-8, 1 + 1e-12, 2.0, 1e4]
@@ -93,7 +94,7 @@ if __name__ == "__main__":
     data = Path(__file__).resolve().parents[2] / "tests" / "data"
     versions = (
         f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
-        f"numpy {np.__version__}; date {args.date}"
+        f"numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}"
     )
     columns = [n + c for n in ("sn", "cn", "dn") for c in ("", "_scale", "_k")]
     oracle.setup(60)

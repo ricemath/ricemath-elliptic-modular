@@ -94,7 +94,7 @@ fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Er
     let mut w = z + Complex::new(T::ZERO, k) * l;
     let n1 = (w.re / T::PI).round();
     w.re = w.re - n1 * T::PI;
-    let bound = T::from_f64(((T::MANTISSA_DIGITS + 4) as f64) * core::f64::consts::LN_2);
+    let bound = T::from_f64(f64::from(T::MANTISSA_DIGITS + 4) * core::f64::consts::LN_2);
     let mut sum = if n <= 2 {
         Complex::zero()
     } else {

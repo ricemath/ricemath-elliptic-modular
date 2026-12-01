@@ -147,7 +147,6 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        extern crate std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "m",

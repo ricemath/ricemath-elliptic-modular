@@ -33,48 +33,6 @@ def reference(z: mp.mpc | None, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
     return p / s**2, dp / s**3
 
 
-def row(m: mirror.Mirror, z: mp.mpc, tau: mp.mpc, *, invariant: bool) -> str:
-    """Build one pair of values with conditioning scales and measured factors."""
-    cells = ["weierstrass_g2" if invariant else "weierstrass_p",
-             *map(fmt, (z.real, z.imag, tau.real, tau.imag)), "ok"]
-    if not invariant and z == tau:
-        return "\t".join([*cells[:-1], "NoValue"])
-    fun = (lambda _zz, tt: reference(None, tt)) if invariant else reference
-    values = fun(z, tau)
-    mz, mtau = m.C(complex(z)), m.C(complex(tau))
-    T, pi = m.T, m.pi
-    if invariant:
-        measured = (m.eisenstein(4, mtau) * (T(4) * pi**4 / T(3)),
-                    m.eisenstein(6, mtau) * (T(8) * pi**6 / T(27)))
-    else:
-        tp, _, _, _, _, _, s = m.reduce_tau(mtau)
-        w = mz / s
-        w -= m.round(T(w.imag) / T(tp.imag)) * tp
-        w = m.cx(T(w.real) - m.round(T(w.real)), T(w.imag))
-        q = m.cexp(m.cx(-pi * T(tp.imag), pi * T(tp.real)))
-        t2, t3, t4 = [m.theta(n, m.cx(0, 0), q) for n in (2, 3, 4)]
-        a, b, cc, dd = [m.theta(n, w * pi, q) for n in (1, 2, 3, 4)]
-        ratio = t2 * t3 * dd / a
-        p = (ratio * ratio - (t2**4 + t3**4) / T(3)) * (pi * pi)
-        product = t2 * t3 * t4
-        dp = product * product * b * cc * dd / (a * a * a) * (-T(2) * pi * pi * pi)
-        measured = p / (s * s), dp / (s * s * s)
-    for j, value in enumerate(values):
-        dz = 0 if invariant else mp.diff(lambda zz, j=j: fun(zz, tau)[j], z)
-        dt = mp.diff(lambda tt, j=j: fun(z, tt)[j], tau)
-        scale = abs(value) + abs(z) * abs(dz) + abs(tau) * abs(dt)
-        error = abs(mp.mpc(complex(measured[j])) - value) / (float(m.eps) * scale)
-        k = max(16, pow2ceil(float(4 * error)))
-        cells += [mp.nstr(value.real, 22), mp.nstr(value.imag, 22), mp.nstr(scale, 22), str(k)]
-    if not invariant:
-        g2, g3 = reference(None, tau)
-        p, dp = values
-        assert abs(dp**2 - 4 * p**3 + g2 * p + g3) < mp.mpf("1e-35") * (1 + abs(p)**3)
-        for shift in (1, tau):
-            assert all(abs(a - b) < mp.mpf("1e-35") * (1 + abs(a))
-                       for a, b in zip(values, reference(z + shift, tau), strict=True))
-    return "\t".join(cells)
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -92,9 +50,49 @@ if __name__ == "__main__":
         lines = [header]
         for raw in (1j, complex(-0.5, math.sqrt(3) / 2), 0.1+1.2j, -0.45+0.05j, 0.3+0.2j):
             tau = mp.mpc(complex(m.C(raw)))
-            lines.append(row(m, mp.mpc(0), tau, invariant=True))
-            lines.extend(row(m, mp.mpc(complex(m.C(raw_z))), tau, invariant=False)
-                         for raw_z in (0.001, complex(tau / 2), 0.3+0.2j, 2.7-1.1j))
+            for raw_z in (None, 0.001, complex(tau / 2), 0.3+0.2j, 2.7-1.1j):
+                invariant = raw_z is None
+                z = mp.mpc(0 if invariant else complex(m.C(raw_z)))
+                cells = ["weierstrass_g2" if invariant else "weierstrass_p",
+                         *map(fmt, (z.real, z.imag, tau.real, tau.imag)), "ok"]
+                if not invariant and z == tau:
+                    lines.append("\t".join([*cells[:-1], "NoValue"]))
+                    continue
+                fun = (lambda _zz, tt: reference(None, tt)) if invariant else reference
+                values = fun(z, tau)
+                mz, mtau = m.C(complex(z)), m.C(complex(tau))
+                T, pi = m.T, m.pi
+                if invariant:
+                    measured = (m.eisenstein(4, mtau) * (T(4) * pi**4 / T(3)),
+                                m.eisenstein(6, mtau) * (T(8) * pi**6 / T(27)))
+                else:
+                    tp, _, _, _, _, _, s = m.reduce_tau(mtau)
+                    w = mz / s
+                    w -= m.round(T(w.imag) / T(tp.imag)) * tp
+                    w = m.cx(T(w.real) - m.round(T(w.real)), T(w.imag))
+                    q = m.cexp(m.cx(-pi * T(tp.imag), pi * T(tp.real)))
+                    t2, t3, t4 = [m.theta(n, m.cx(0, 0), q) for n in (2, 3, 4)]
+                    a, b, cc, dd = [m.theta(n, w * pi, q) for n in (1, 2, 3, 4)]
+                    ratio = t2 * t3 * dd / a
+                    p = (ratio * ratio - (t2**4 + t3**4) / T(3)) * (pi * pi)
+                    product = t2 * t3 * t4
+                    dp = product * product * b * cc * dd / (a * a * a) * (-T(2) * pi * pi * pi)
+                    measured = p / (s * s), dp / (s * s * s)
+                for j, value in enumerate(values):
+                    dz = 0 if invariant else mp.diff(lambda zz, j=j: fun(zz, tau)[j], z)
+                    dt = mp.diff(lambda tt, j=j: fun(z, tt)[j], tau)
+                    scale = abs(value) + abs(z) * abs(dz) + abs(tau) * abs(dt)
+                    error = abs(mp.mpc(complex(measured[j])) - value) / (float(m.eps) * scale)
+                    k = max(16, pow2ceil(float(4 * error)))
+                    cells += [mp.nstr(value.real, 22), mp.nstr(value.imag, 22), mp.nstr(scale, 22), str(k)]
+                if not invariant:
+                    g2, g3 = reference(None, tau)
+                    p, dp = values
+                    assert abs(dp**2 - 4 * p**3 + g2 * p + g3) < mp.mpf("1e-35") * (1 + abs(p)**3)
+                    for shift in (1, tau):
+                        assert all(abs(a - b) < mp.mpf("1e-35") * (1 + abs(a))
+                                   for a, b in zip(values, reference(z + shift, tau), strict=True))
+                lines.append("\t".join(cells))
         lines += ["weierstrass_p\t0\t0\t0\t1\tNoValue",
                   "weierstrass_p\tNaN\t0\t0\t1\tz",
                   "weierstrass_p\t0\tinf\t0\t1\tz"]

@@ -71,10 +71,7 @@ fn replay<T: Float>(data: &str) {
     close(g2(c(-0.5, 3.0_f64.sqrt() / 2.0)).unwrap(), Complex::zero());
 }
 #[test]
-fn replay_f64() {
+fn replay_f64_and_f32() {
     replay::<f64>(include_str!("data/weierstrass.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/weierstrass_f32.tsv"));
 }

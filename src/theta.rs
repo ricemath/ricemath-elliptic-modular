@@ -105,11 +105,7 @@ fn theta<T: Float>(
     let n1 = (w.re / T::PI).round();
     w.re = w.re - n1 * T::PI;
     let bound = T::from_f64(f64::from(T::MANTISSA_DIGITS + 4) * core::f64::consts::LN_2);
-    let mut sum = if n <= 2 {
-        Complex::zero()
-    } else {
-        Complex::one()
-    };
+    let mut sum = Complex::from_real(if n <= 2 { T::ZERO } else { T::ONE });
     let mut prime = Complex::zero();
     let mut converged = false;
     for term in 0..200 {

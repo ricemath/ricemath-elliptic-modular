@@ -1,6 +1,7 @@
 //! Oracle replay and lattice identities for the Weierstrass functions.
 use ricemath_elliptic_modular::modular::{
-    weierstrass_g2, weierstrass_g3, weierstrass_p, weierstrass_p_prime,
+    weierstrass_g2 as g2, weierstrass_g3 as g3, weierstrass_p as wp,
+    weierstrass_p_prime as wp_prime,
 };
 use ricemath_elliptic_modular::{Complex, Error, Float};
 fn replay<T: Float>(data: &str) {
@@ -15,9 +16,9 @@ fn replay<T: Float>(data: &str) {
         let (z, tau) = (complex(1), complex(3));
         let pair = if fields[0] == "weierstrass_g2" {
             counts[0] += 1;
-            [weierstrass_g2(tau), weierstrass_g3(tau)]
+            [g2(tau), g3(tau)]
         } else {
-            [weierstrass_p(z, tau), weierstrass_p_prime(z, tau)]
+            [wp(z, tau), wp_prime(z, tau)]
         };
         if fields[5] != "ok" {
             counts[2] += 1;
@@ -60,34 +61,23 @@ fn identities<T: Float>() {
     for (x, y) in [(0.0, 1.0), (0.1, 1.2), (-0.45, 0.05), (0.3, 0.2)] {
         let tau = c(x, y);
         let z = c(0.17, 0.11);
-        let p = weierstrass_p(z, tau).unwrap();
-        let d = weierstrass_p_prime(z, tau).unwrap();
+        let p = wp(z, tau).unwrap();
+        let d = wp_prime(z, tau).unwrap();
         for shift in [Complex::one(), tau] {
-            close(weierstrass_p(z + shift, tau).unwrap(), p);
-            close(weierstrass_p_prime(z + shift, tau).unwrap(), d);
+            close(wp(z + shift, tau).unwrap(), p);
+            close(wp_prime(z + shift, tau).unwrap(), d);
         }
-        close(weierstrass_p(-z, tau).unwrap(), p);
-        close(weierstrass_p_prime(-z, tau).unwrap(), -d);
-        let rhs = (p * p * p).scale(T::from_f64(4.0))
-            - weierstrass_g2(tau).unwrap() * p
-            - weierstrass_g3(tau).unwrap();
+        close(wp(-z, tau).unwrap(), p);
+        close(wp_prime(-z, tau).unwrap(), -d);
+        let rhs = (p * p * p).scale(T::from_f64(4.0)) - g2(tau).unwrap() * p - g3(tau).unwrap();
         close(d * d, rhs);
         for pole in [Complex::zero(), Complex::one(), tau] {
-            assert!(matches!(
-                weierstrass_p(pole, tau),
-                Err(Error::NoValue { .. })
-            ));
-            assert!(matches!(
-                weierstrass_p_prime(pole, tau),
-                Err(Error::NoValue { .. })
-            ));
+            assert!(matches!(wp(pole, tau), Err(Error::NoValue { .. })));
+            assert!(matches!(wp_prime(pole, tau), Err(Error::NoValue { .. })));
         }
     }
-    close(weierstrass_g3(c(0.0, 1.0)).unwrap(), Complex::zero());
-    close(
-        weierstrass_g2(c(-0.5, 3.0_f64.sqrt() / 2.0)).unwrap(),
-        Complex::zero(),
-    );
+    close(g3(c(0.0, 1.0)).unwrap(), Complex::zero());
+    close(g2(c(-0.5, 3.0_f64.sqrt() / 2.0)).unwrap(), Complex::zero());
 }
 #[test]
 fn lattice_identities() {

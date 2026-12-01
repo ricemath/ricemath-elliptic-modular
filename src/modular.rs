@@ -248,7 +248,9 @@ fn weierstrass<T: Float>(
     let q = Complex::new(-T::PI * r.tau.im, T::PI * r.tau.re).exp();
     let v = w.scale(T::PI);
     let a = theta1(v, q)?;
-    if a == Complex::zero() {
+    let n = (z.im / tau.im).round();
+    let x = (-n).mul_add(tau.re, z.re);
+    if a == Complex::zero() || ((-n).mul_add(tau.im, z.im) == T::ZERO && x == x.round()) {
         return Err(Error::NoValue {
             reason: "a pole of the Weierstrass function",
         });

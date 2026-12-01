@@ -44,19 +44,9 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert_eq!(counts, [8, 24, 10]);
-}
-#[test]
-fn replay_f64() {
-    replay::<f64>(include_str!("data/weierstrass.tsv"));
-}
-#[test]
-fn replay_f32() {
-    replay::<f32>(include_str!("data/weierstrass_f32.tsv"));
-}
-fn close<T: Float>(a: Complex<T>, b: Complex<T>) {
-    assert!((a - b).abs() <= T::from_f64(512.0) * T::EPSILON * (T::ONE + b.abs()));
-}
-fn identities<T: Float>() {
+    let close = |a: Complex<T>, b: Complex<T>| {
+        assert!((a - b).abs() <= T::from_f64(512.0) * T::EPSILON * (T::ONE + b.abs()));
+    };
     let c = |x, y| Complex::new(T::from_f64(x), T::from_f64(y));
     for (x, y) in [(0.0, 1.0), (0.1, 1.2), (-0.45, 0.05), (0.3, 0.2)] {
         let tau = c(x, y);
@@ -81,7 +71,10 @@ fn identities<T: Float>() {
     close(g2(c(-0.5, 3.0_f64.sqrt() / 2.0)).unwrap(), Complex::zero());
 }
 #[test]
-fn lattice_identities() {
-    identities::<f64>();
-    identities::<f32>();
+fn replay_f64() {
+    replay::<f64>(include_str!("data/weierstrass.tsv"));
+}
+#[test]
+fn replay_f32() {
+    replay::<f32>(include_str!("data/weierstrass_f32.tsv"));
 }

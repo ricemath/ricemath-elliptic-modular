@@ -45,7 +45,7 @@ fn inversion_identity() {
 
 #[test]
 fn value_at_i() {
-    let expected = 3.6256099082219083 / (2.0 * libm::pow(std::f64::consts::PI, 0.75));
+    let expected = 3.625_609_908_221_908 / (2.0 * libm::pow(std::f64::consts::PI, 0.75));
     let actual = dedekind_eta(Complex::new(0.0_f64, 1.0)).unwrap();
     assert!((actual.re - expected).abs() <= 16.0 * f64::EPSILON);
     assert!(actual.im.abs() <= 4.0 * f64::EPSILON);

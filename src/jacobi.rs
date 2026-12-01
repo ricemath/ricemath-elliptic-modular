@@ -280,6 +280,12 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// For a large negative `m`, `mu` is near 1 and `1 - mu` loses relative accuracy. When `mu`
 /// rounds to 1 (`-m` of the order of `1 / EPSILON` or larger), the result is not accurate.
 ///
+/// # Usage
+///
+/// Use when the parameter `m = k^2` can be negative or greater than 1 and all three values
+/// are needed. The argument `u` is finite and dimensionless; `m` is any finite value.
+/// Pass the parameter `m`, not the modulus `k`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"m"`: `m` is NaN or infinite (checked first).
@@ -293,6 +299,11 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// let v = ricemath_elliptic_modular::jacobi::jacobi_sn_cn_dn_any_m(0.0_f64, 2.0).unwrap();
 /// assert_eq!(v, (0.0, 1.0, 1.0));
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_any_m`], [`jacobi_cn_any_m`]
+/// and [`jacobi_dn_any_m`] return one value.
 pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     check_finite("m", m)?;
     check_finite("u", u)?;
@@ -312,6 +323,11 @@ pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 
 /// `sn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
 ///
+/// # Usage
+///
+/// Use when only `sn` is needed and `m = k^2` can lie outside `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`.
+///
 /// # Errors
 ///
 /// As [`jacobi_sn_cn_dn_any_m`].
@@ -322,12 +338,21 @@ pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 /// let sn = ricemath_elliptic_modular::jacobi::jacobi_sn_any_m(0.0_f64, -2.0).unwrap();
 /// assert_eq!(sn, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
 pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(sn)
 }
 
 /// `cn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Usage
+///
+/// Use when only `cn` is needed and `m = k^2` can lie outside `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`.
 ///
 /// # Errors
 ///
@@ -339,12 +364,21 @@ pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// let cn = ricemath_elliptic_modular::jacobi::jacobi_cn_any_m(0.0_f64, -2.0).unwrap();
 /// assert_eq!(cn, 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_cn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
 pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(cn)
 }
 
 /// `dn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Usage
+///
+/// Use when only `dn` is needed and `m = k^2` can lie outside `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`.
 ///
 /// # Errors
 ///
@@ -356,6 +390,10 @@ pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// let dn = ricemath_elliptic_modular::jacobi::jacobi_dn_any_m(0.0_f64, -2.0).unwrap();
 /// assert_eq!(dn, 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_dn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
 pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(dn)

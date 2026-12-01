@@ -20,63 +20,171 @@ pub struct Complex<T> {
 
 impl<T: Float> Complex<T> {
     /// The number `re + i im`.
+    /// # Usage
+    /// Construct a value from its real and imaginary parts.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::new(2.0_f64, 3.0).im, 3.0);
+    /// ```
+    /// # See also
+    /// [`Complex::from_real`].
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
     /// The real number `re` (imaginary part 0).
+    /// # Usage
+    /// Construct a complex value with a zero imaginary part.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::from_real(2.0_f64).im, 0.0);
+    /// ```
+    /// # See also
+    /// [`Complex::new`].
     pub fn from_real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
 
     /// 0.
+    /// # Usage
+    /// Construct the additive identity for the selected float type.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::<f64>::zero().re, 0.0);
+    /// ```
+    /// # See also
+    /// [`Complex::one`].
     pub fn zero() -> Self {
         Self::new(T::ZERO, T::ZERO)
     }
 
     /// 1.
+    /// # Usage
+    /// Construct the multiplicative identity for the selected float type.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::<f64>::one().re, 1.0);
+    /// ```
+    /// # See also
+    /// [`Complex::zero`].
     pub fn one() -> Self {
         Self::new(T::ONE, T::ZERO)
     }
 
     /// The imaginary unit `i`.
+    /// # Usage
+    /// Construct the imaginary unit for the selected float type.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::<f64>::i().im, 1.0);
+    /// ```
+    /// # See also
+    /// [`Complex::one`].
     pub fn i() -> Self {
         Self::new(T::ZERO, T::ONE)
     }
 
     /// The complex conjugate `re - i im`.
+    /// # Usage
+    /// Reverse the sign of the imaginary part.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::new(2.0_f64, 3.0).conj().im, -3.0);
+    /// ```
+    /// # See also
+    /// [`Complex::norm_sqr`].
     #[must_use]
     pub fn conj(self) -> Self {
         Self::new(self.re, -self.im)
     }
 
     /// The number times the real number `k`.
+    /// # Usage
+    /// Multiply both components by a real scalar.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::new(2.0_f64, 3.0).scale(2.0).im, 6.0);
+    /// ```
+    /// # See also
+    /// [`Complex::new`].
     #[must_use]
     pub fn scale(self, k: T) -> Self {
         Self::new(self.re * k, self.im * k)
     }
 
     /// `re^2 + im^2` (it can overflow; [`Complex::abs`] does not).
+    /// # Usage
+    /// Compute the squared modulus; large components can overflow.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, 4.0).norm_sqr(), 25.0);
+    /// ```
+    /// # See also
+    /// [`Complex::abs`].
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
     /// The modulus `|z|` (libm `hypot`).
+    /// # Usage
+    /// Compute the modulus without squaring large components directly.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, 4.0).abs(), 5.0);
+    /// ```
+    /// # See also
+    /// [`Complex::norm_sqr`].
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
     /// The argument in `(-pi, pi]` (libm `atan2`).
+    /// # Usage
+    /// Compute the phase in radians with the signed-zero convention of atan2.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::from_real(1.0_f64).arg(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Complex::ln`].
     pub fn arg(self) -> T {
         self.im.atan2(self.re)
     }
 
     /// True when both parts are finite.
+    /// # Usage
+    /// Check both components before passing a value to a numerical function.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert!(Complex::new(2.0_f64, 3.0).is_finite());
+    /// ```
+    /// # See also
+    /// [`Complex::new`].
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }
 
     /// `e^z = e^re (cos im + i sin im)`.
+    /// # Usage
+    /// Compute the complex exponential; large real parts can overflow.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::<f64>::zero().exp(), Complex::one());
+    /// ```
+    /// # See also
+    /// [`Complex::ln`].
     #[must_use]
     pub fn exp(self) -> Self {
         let e = self.re.exp();
@@ -84,6 +192,15 @@ impl<T: Float> Complex<T> {
     }
 
     /// The principal logarithm `ln |z| + i arg z`.
+    /// # Usage
+    /// Compute the principal logarithm, with a cut on the negative real axis.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::<f64>::one().ln(), Complex::zero());
+    /// ```
+    /// # See also
+    /// [`Complex::exp`].
     #[must_use]
     pub fn ln(self) -> Self {
         Self::new(self.abs().ln(), self.arg())
@@ -91,6 +208,15 @@ impl<T: Float> Complex<T> {
 
     /// The principal square root (real part at least 0; on the negative real axis the sign
     /// of the imaginary part follows the sign of `im`, so `-0.0` gives `-i sqrt(-re)`).
+    /// # Usage
+    /// Compute the principal square root, preserving the side of the branch cut.
+    /// # Examples
+    /// ```
+    /// use ricemath_elliptic_modular::Complex;
+    /// assert_eq!(Complex::from_real(4.0_f64).sqrt(), Complex::from_real(2.0));
+    /// ```
+    /// # See also
+    /// [`Complex::ln`].
     #[must_use]
     pub fn sqrt(self) -> Self {
         if self.re == T::ZERO && self.im == T::ZERO {

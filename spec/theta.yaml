@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: theta
 module: theta
-status: planned
+status: implemented
 row: THETA-FUNCTIONS
 functions: [theta1, theta2, theta3, theta4]
 signatures: |

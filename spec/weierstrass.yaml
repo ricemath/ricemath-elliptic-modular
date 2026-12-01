@@ -18,9 +18,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit theta quotients and Eisenstein divisor series; independent numpy mirror bounds for f64 and f32, replay_f64 and replay_f32"
+    what: "60-digit theta quotients and Eisenstein divisor series; independent numpy mirror bounds for f64 and f32, replay_f64_and_f32"
     test: tests/weierstrass.rs
   - route: P
-    what: "lattice_identities: both periods, parity, differential equation, g3(i)=0, g2(rho)=0"
+    what: "replay_f64_and_f32: both periods, parity, differential equation, g3(i)=0, g2(rho)=0"
     test: tests/weierstrass.rs
 types: [f32, f64]

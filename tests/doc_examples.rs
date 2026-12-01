@@ -1,4 +1,4 @@
-//! Runnable README examples and checks that the README covers the root function API.
+//! Runnable README and guide examples, with checks that published blocks match their tests.
 
 #[test]
 fn readme_function_index_matches_root_exports() {
@@ -71,5 +71,29 @@ fn readme_rust_blocks_match_runnable_examples() {
             tests.contains(&indented),
             "README example must match its runnable test"
         );
+    }
+}
+
+#[test]
+fn guide_rust_blocks_match_runnable_examples() {
+    // Given each guide, when comparing its Rust block, then its named test contains the same body.
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        "complete-elliptic-integrals-from-parameter",
+        "elliptic-nome-and-parameter",
+        "real-jacobi-elliptic-functions",
+        "complex-jacobi-elliptic-functions",
+        "jacobi-theta-functions-from-nome",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path).expect("guide must exist");
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "{page}: one runnable example");
+        let name = format!("fn {}_block_1()", page.replace('-', "_"));
+        let test = tests.split(&name).nth(1).expect("named test must exist");
+        let test = test.split("\n}\n").next().unwrap_or("");
+        let body = blocks.first().expect("one block").split("```").next().unwrap_or("");
+        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+        assert!(test.contains(&indented), "{page}: example differs from test");
     }
 }

@@ -32,7 +32,7 @@ fn readme_function_index_matches_root_exports() {
         .collect();
     expected.sort_unstable();
     actual.sort_unstable();
-    assert_ne!(expected, [] as [&str; 0]);
+    assert_ne!(expected, Vec::<&str>::new());
     assert_eq!(actual, expected);
 }
 

@@ -361,6 +361,12 @@ def gen_kind(kind, notes, density=1):
     mfun = {"eisenstein_e4": lambda t: mir.eisenstein(4, t), "eisenstein_e6": lambda t: mir.eisenstein(6, t),
             "modular_discriminant": mir.modular_discriminant, "klein_j": mir.klein_j,
             "dedekind_eta": mir.dedekind_eta}
+    def modular_s(name, tau):
+        # Dense grids can approach cusps where E4^3 - E6^2 cancels.
+        # Keep the route and its threshold, with guard digits for that subtraction.
+        with mp.workdps(DPS + (400 if density > 1 and name == "modular_discriminant" else 0)):
+            return O.modular_s(name, mpc(tau))
+
     for tau in refine(TAU, density) + TAU_BAD:
         tau = K.r(complex(tau))
         for name in MODULAR:
@@ -368,7 +374,7 @@ def gen_kind(kind, notes, density=1):
                   lambda t, name=name: O.modular_o(name, t),
                   lambda t, name=name: mfun[name](complex(t)),
                   lambda o, tau=tau, name=name: O.modular_scale(name, mpc(tau), o),
-                  lambda tau=tau, name=name: O.modular_s(name, mpc(tau)))
+                  lambda tau=tau, name=name: modular_s(name, tau))
     rows = K.finish()
     notes.append(f"largest difference of routes O and S in units of the scale: {mpmath.nstr(K.os_max, 3)}")
     worst = {}

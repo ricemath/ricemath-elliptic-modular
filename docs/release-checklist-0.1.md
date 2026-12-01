@@ -23,11 +23,16 @@ following limitations remain:
 - No comparison with a second elliptic-function package beyond mpmath and scipy.
 - The microcontroller no_std build for `thumbv7em-none-eabihf` is skipped when that
   target is not installed; host tests without default features still exercise no_std mode.
+  The preparation gate successfully built this target on the current host.
 - MSRV 1.85 is declared and checked by clippy's `incompatible_msrv` lint, without
   a build using the 1.85 toolchain.
 - Speed is not measured. A release CI workflow now exists in
   `.github/workflows/release-ci.yml`; review its results using `docs/platforms.md`.
   No completed platform result table is recorded there yet.
+- The preparation gate exits 0 with `GATE GREEN`, but its lint standard step
+  reports existing exception-count baseline mismatches for
+  `examples/validation_report.rs` and `tests/jacobi_complex.rs`. Review these
+  before publishing; this release row leaves those protected files unchanged.
 
 ## Later scope
 

@@ -58,7 +58,7 @@ fn replay_f32() {
 #[test]
 fn lattice_identities() {
     for tau in [
-        Complex::new(0.0, 1.0),
+        Complex::new(0.0_f64, 1.0),
         Complex::new(0.1, 1.2),
         Complex::new(-0.45, 0.05),
         Complex::new(0.3, 0.2),

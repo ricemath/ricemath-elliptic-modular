@@ -18,6 +18,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from gen_fixtures import fmt, pow2ceil
+
 import mirror
 import mpmath
 import numpy as np
@@ -57,9 +59,9 @@ def rows_of(num: type, eps: float) -> list[list[str]]:
                 s = transform(u, m, oracle.jacobi_o, mpf, mp.sqrt)
             with mp.workdps(60):
                 values = [mpmath.ellipfun(n, mpf(u), mpf(m)) for n in ("sn", "cn", "dn")]
-                if any(abs(mp.im(v)) > mpf(10) ** -35 * (1 + abs(v)) for v in values):
+                if any(abs(v.imag) > mpf(10) ** -35 * (1 + abs(v)) for v in values):
                     sys.exit(f"route O: not real at u={u} m={m}")
-                o = [mp.re(v) for v in values]
+                o = [v.real for v in values]
                 du = oracle.jacobi_d(mpf(u), mpf(m), [*o, None])[:3]
                 sc = [abs(v) + abs(mpf(u) * d) for v, d in zip(o, du, strict=True)]
                 if any(abs(a - b) > mpf(10) ** -35 * w for a, b, w in zip(o, s, sc, strict=True)):
@@ -72,12 +74,12 @@ def rows_of(num: type, eps: float) -> list[list[str]]:
                 ]
             worst = [max(pair) for pair in zip(worst, err, strict=True)]
             group.append((u, o, sc))
-        ks = [max(16, 2 ** math.ceil(math.log2(max(1.0, 4 * e)))) for e in worst]
+        ks = [max(16, pow2ceil(4 * e)) for e in worst]
         for u, o, sc in group:
             cells = [
                 cell
                 for v, w, k in zip(o, sc, ks, strict=True)
-                for cell in (repr(float(v)), repr(float(w)), str(k))
+                for cell in (fmt(v), fmt(w), str(k))
             ]
             rows.append([repr(u), repr(m), *cells, "-"])
         print(f"{num.__name__} m={m}: mirror error {[f'{e:.3g}' for e in worst]}, k {ks}")

@@ -14,9 +14,11 @@ where
     T: Float + Into<f64> + core::str::FromStr,
     T::Err: core::fmt::Debug,
 {
-    let num = |s: &str| s.parse::<f64>().unwrap();
     let (mut values, mut errors) = (0, 0);
-    for line in text.lines().filter(|l| l.starts_with("jacobi_sn_any_m\t")) {
+    for line in text.lines() {
+        if !line.starts_with("jacobi_sn_any_m\t") {
+            continue;
+        }
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 13, "{line}");
         let (u, m): (T, T) = (f[1].parse().unwrap(), f[2].parse().unwrap());
@@ -41,7 +43,9 @@ where
         for (i, y) in [sn, cn, dn].into_iter().enumerate() {
             assert_eq!(parts[i].unwrap(), y, "{line}");
             let y: f64 = y.into();
-            let (o, scale, k) = (num(f[3 + 3 * i]), num(f[4 + 3 * i]), num(f[5 + 3 * i]));
+            let o = f[3 + 3 * i].parse::<f64>().unwrap();
+            let scale = f[4 + 3 * i].parse::<f64>().unwrap();
+            let k = f[5 + 3 * i].parse::<f64>().unwrap();
             let diff = (y - o).abs();
             assert!(
                 diff <= k * eps * scale,

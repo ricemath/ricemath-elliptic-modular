@@ -1,0 +1,7 @@
+ELLIPTIC-FN-DOCS-LINT-CHECK: document the any-parameter Jacobi functions
+
+Add the `# Usage` and `# See also` sections to the four `jacobi_*_any_m`
+functions that came in with the dev-001 merge, so the docs check passes.
+The source change is in the preceding interim snapshot commit.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

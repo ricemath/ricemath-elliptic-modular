@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: reduce_tau
+module: modular_group
+status: implemented
+row: seed
+functions: [reduce_tau]
+signatures: |
+  pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error>
+summary: "the reduction of tau (Im tau > 0) to the fundamental domain of SL(2, Z), with the matrix and the eta root"
+fixture: reduce.tsv all
+formula: "tau' = (a tau + b) / (c tau + d), ad - bc = 1, |Re tau'| <= 1/2, |tau'| >= 1; eta(tau') = exp(i pi r / 12) sqrt(c tau + d) eta(tau)"
+range_note: "Re tau and Im tau finite, Im tau > 0 (else InvalidInput tau); Unsupported tau when a matrix entry reaches 2^MANTISSA_DIGITS; fixtures: 39 points, among them i, rho, points near the real axis (Im tau = 1e-5) and Re tau = 1e6"
+citations:
+  - source: "The reduction to the fundamental domain of the modular group and the transformation of the Dedekind eta function, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 23 and 27 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: eta (to check the eta root in the generator)"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+validation:
+  - route: O
+    what: "the same rule in mpmath on the exact input (60 digits), reduce.tsv and its _f32 twin; exact rows: equal matrix and root, t within the bound"
+    test: tests/modular_group.rs
+  - route: P
+    what: "a point of the domain is its own reduction; tau + n gives the root -n mod 24; -1/tau gives the same point; ad - bc = 1 and t in the domain for every row"
+    test: tests/modular_group.rs
+types: [f32, f64]

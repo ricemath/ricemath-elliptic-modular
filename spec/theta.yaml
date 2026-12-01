@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: theta
+module: theta
+status: planned
+row: THETA-FUNCTIONS
+functions: [theta1, theta2, theta3, theta4]
+signatures: |
+  pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+summary: "the Jacobi theta functions theta1 to theta4 of a complex argument z and a complex nome q (|q| <= 0.6), the convention of mpmath jtheta"
+fixture: values.tsv theta1
+formula: "theta1 = 2 q^(1/4) sum (-1)^n q^(n(n+1)) sin((2n+1) z), theta2 = 2 q^(1/4) sum q^(n(n+1)) cos((2n+1) z), theta3 = 1 + 2 sum q^(n^2) cos(2nz), theta4 = 1 + 2 sum (-1)^n q^(n^2) cos(2nz); z reduced by the quasi-periods pi and pi tau"
+range_note: "q finite and |q| < 1 (else InvalidInput q), z finite (else InvalidInput z); |q| > 0.6: Unsupported q; NoValue above the largest value of the type; fixtures: 10 nomes up to |q| = 0.6 (real, negative, imaginary, complex), z up to 1e5 and Im z = 12"
+citations:
+  - source: "The Jacobi theta functions and their quasi-periodicity, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 20 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: jtheta"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath jtheta at 60 digits (route S: the series summed with no reduction at 120 digits agrees), values.tsv and its _f32 twin"
+    test: tests/theta.rs
+  - route: P
+    what: "the Jacobi identity theta2(0)^4 + theta4(0)^4 = theta3(0)^4; theta1(0) = 0; the quasi-periodicity theta3(z + pi tau) = q^-1 exp(-2iz) theta3(z); theta3(z + pi) = theta3(z)"
+    test: tests/theta.rs
+types: [f32, f64]

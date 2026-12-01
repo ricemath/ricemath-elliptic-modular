@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ellipe
+module: complete
+status: implemented
+row: seed
+functions: [ellipe]
+signatures: |
+  pub fn ellipe<T: Float>(m: T) -> Result<T, Error>
+summary: "the complete elliptic integral of the second kind E(m), parameter m = k^2"
+fixture: values.tsv ellipe
+formula: "E(m) = integral from 0 to pi/2 of sqrt(1 - m sin^2 t) dt = K(m) (1 - sum over n >= 0 of 2^(n-1) c_n^2) with the AGM sequence c_n, c_0^2 = m"
+range_note: "m finite and at most 1 (else InvalidInput m); E(1) = 1; fixtures as ellipk"
+citations:
+  - source: "The AGM form of the complete elliptic integrals, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 19 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: ellipe"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+  - source: "scipy.special (BSD-3-Clause) 1.16.3: ellipe"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath ellipe at 60 digits (route S: the AGM in mpmath at 100 digits agrees), values.tsv and its _f32 twin"
+    test: tests/complete.rs
+  - route: X
+    what: "scipy.special.ellipe (float64) for m >= 0, the x column"
+    test: tests/complete.rs
+  - route: P
+    what: "the Legendre relation; E(0) = pi/2; E falls with m; f32 agrees with f64"
+    test: tests/complete.rs
+types: [f32, f64]

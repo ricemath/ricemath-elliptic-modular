@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: jacobi_am
+module: jacobi
+status: planned
+row: JACOBI-REAL
+functions: [jacobi_am]
+signatures: |
+  pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error>
+summary: "the Jacobi amplitude am(u | m), continuous in u (am(u + 2K) = am(u) + pi)"
+fixture: values.tsv jacobi_am
+formula: "phi = am(u | m) with F(phi | m) = u; m = 1: atan(sinh u) (the Gudermannian function)"
+range_note: "as jacobi_sn"
+citations:
+  - source: "The descending Landen transformation (AGM method) of the Jacobi elliptic functions, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 22 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: ellipfun, ellipk, ellipf"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+  - source: "scipy.special (BSD-3-Clause) 1.16.3: ellipj (its fourth value)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath: atan2(sn, cn) plus the multiple of 2 pi nearest to pi u / (2K) (route S: F(am | m) = u), values.tsv and its _f32 twin"
+    test: tests/jacobi.rs
+  - route: X
+    what: "scipy.special.ellipj, the x column"
+    test: tests/jacobi.rs
+  - route: P
+    what: "sin(am) = sn and cos(am) = cn; am(-u) = -am(u); am(u + 2K) = am(u) + pi"
+    test: tests/jacobi.rs
+types: [f32, f64]

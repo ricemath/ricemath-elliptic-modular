@@ -1,9 +1,7 @@
 //! The Dedekind eta function `eta(tau) = q^(1/24) prod (1 - q^n)`, `q = exp(2 pi i tau)`, for
 //! `tau` in the upper half plane.
 //!
-//! Status: planned. Row `DEDEKIND-ETA` writes this module and its test file `tests/eta.rs`,
-//! and sets `status: implemented` in the spec file named below. Nothing else is in this file
-//! yet.
+//! Row `DEDEKIND-ETA` implements this module, with replay and property tests in `tests/eta.rs`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -32,3 +30,57 @@
 //!
 //! The transformation `eta(tau') = root * sqrt(c tau + d) * eta(tau)` with
 //! `root = exp(i pi r / 12)` is the one that `reduce_tau` documents for `eta_root`.
+
+use crate::complex::Complex;
+use crate::error::{Error, value_c};
+use crate::float::Float;
+
+/// Computes `eta(tau) = exp(pi i tau / 12) prod (1 - exp(2 pi i n tau))`.
+///
+/// Both parts of `tau` must be finite and `Im tau > 0`. The product is evaluated
+/// after reduction to the fundamental domain, then transformed back with the
+/// reduction's root of unity and the principal square root of `c tau + d`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"tau"`: a part is nonfinite or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: the reduction matrix is not exact in the type.
+/// - [`Error::NoConvergence`]: reduction fails to stop within its limit, or the
+///   product fails to reach `|q^n| <= EPSILON / 64` within 64 factors.
+/// - [`Error::NoValue`]: the result is not finite in the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_elliptic_modular::{Complex, eta::dedekind_eta};
+/// let eta = dedekind_eta(Complex::new(0.0_f64, 1.0)).unwrap();
+/// // At i the value is real and lies strictly between 0.76 and 0.77.
+/// assert!(eta.re > 0.76 && eta.re < 0.77);
+/// assert!(eta.im.abs() <= 4.0 * f64::EPSILON);
+/// ```
+pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
+    let r = crate::modular_group::reduce_tau(tau)?;
+    let tp = r.tau;
+    let s = r.automorphy_factor(tau);
+    let q = Complex::new(-(T::TWO * T::PI * tp.im), T::TWO * T::PI * tp.re).exp();
+    let mut p = Complex::one();
+    let mut qn = Complex::one();
+    let mut stopped = false;
+    for _ in 0..64 {
+        qn = qn * q;
+        p = p * (Complex::one() - qn);
+        if qn.abs() <= T::EPSILON / T::from_f64(64.0) {
+            stopped = true;
+            break;
+        }
+    }
+    if !stopped {
+        return Err(Error::NoConvergence {
+            reason: "the Dedekind eta product",
+        });
+    }
+    let twelve = T::from_f64(12.0);
+    let pre = Complex::new(-(T::PI * tp.im / twelve), T::PI * tp.re / twelve).exp();
+    let root = Complex::new(T::ZERO, T::PI * T::from_f64(f64::from(r.eta_root)) / twelve).exp();
+    value_c(pre * p / (root * s.sqrt()))
+}

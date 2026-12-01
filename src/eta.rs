@@ -106,6 +106,11 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// `q = exp(2 pi i tau)`, and applies the weight-two transformation with its
 /// additive correction. Both parts of `tau` must be finite and `Im tau > 0`.
 ///
+/// # Usage
+///
+/// Use for the weight-two quasi-modular series at a period ratio `tau`.
+/// Pass `tau` in the upper half plane, not the nome `q`; reduction is automatic.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"tau"`: a part is nonfinite or `Im tau <= 0`.
@@ -122,6 +127,12 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// assert!((e2.re - 3.0 / core::f64::consts::PI).abs() < 1e-14);
 /// assert!(e2.im.abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`crate::modular::eisenstein_e4`] and [`crate::modular::eisenstein_e6`]
+/// evaluate the modular series of weights four and six; [`dedekind_eta`]
+/// evaluates eta at the same period ratio.
 pub fn eisenstein_e2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);

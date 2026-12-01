@@ -276,6 +276,8 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 }
 
 /// The invariant `g2 = (4 pi^4 / 3) E4` of the lattice `Z + Z tau`.
+/// # Usage
+/// Use a finite lattice parameter `tau` with positive imaginary part.
 /// # Errors
 /// Returns the errors of [`eisenstein_e4`], or [`Error::NoValue`] on overflow.
 /// # Examples
@@ -283,11 +285,15 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// use ricemath_elliptic_modular::{Complex, modular::weierstrass_g2};
 /// assert!(weierstrass_g2(Complex::new(0.0_f64, 1.0)).unwrap().re > 0.0);
 /// ```
+/// # See also
+/// [`eisenstein_e4`].
 pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e4(tau)?.scale(T::from_f64(4.0) * pi2 * pi2 / T::from_f64(3.0)))
 }
 /// The invariant `g3 = (8 pi^6 / 27) E6` of the lattice `Z + Z tau`.
+/// # Usage
+/// Use a finite lattice parameter `tau` with positive imaginary part.
 /// # Errors
 /// Returns the errors of [`eisenstein_e6`], or [`Error::NoValue`] on overflow.
 /// # Examples
@@ -295,6 +301,8 @@ pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// use ricemath_elliptic_modular::{Complex, modular::weierstrass_g3};
 /// assert!(weierstrass_g3(Complex::new(0.0_f64, 1.0)).unwrap().abs() < 1e-10);
 /// ```
+/// # See also
+/// [`eisenstein_e6`].
 pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e6(tau)?.scale(T::from_f64(8.0) * pi2 * pi2 * pi2 / T::from_f64(27.0)))
@@ -350,6 +358,8 @@ fn weierstrass<T: Float>(
     }
 }
 /// The Weierstrass `p(z; tau)` of the lattice `Z + Z tau`, with periods `1` and `tau`.
+/// # Usage
+/// Use finite `tau` with positive imaginary part and finite `z` away from lattice poles.
 /// # Errors
 /// Returns reduction or theta errors, [`Error::InvalidInput`] for nonfinite `z`,
 /// or [`Error::NoValue`] at poles or when the result is not finite.
@@ -358,10 +368,14 @@ fn weierstrass<T: Float>(
 /// use ricemath_elliptic_modular::{Complex, modular::weierstrass_p};
 /// assert!(weierstrass_p(Complex::from_real(0.1_f64), Complex::new(0.0, 1.0)).is_ok());
 /// ```
+/// # See also
+/// [`weierstrass_p_prime`].
 pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, false)
 }
 /// The derivative of [`weierstrass_p`] with respect to `z`.
+/// # Usage
+/// Use finite `tau` with positive imaginary part and finite `z` away from lattice poles.
 /// # Errors
 /// Returns the same input, pole, convergence and overflow errors as [`weierstrass_p`].
 /// # Examples
@@ -369,6 +383,8 @@ pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex
 /// use ricemath_elliptic_modular::{Complex, modular::weierstrass_p_prime};
 /// assert!(weierstrass_p_prime(Complex::from_real(0.1_f64), Complex::new(0.0, 1.0)).is_ok());
 /// ```
+/// # See also
+/// [`weierstrass_p`].
 pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, true)
 }

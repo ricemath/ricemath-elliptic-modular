@@ -311,6 +311,8 @@ pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 
 /// The z derivative of [`theta1`], with the same principal nome branch and input limits.
 ///
+/// # Usage
+/// Differentiate [`theta1`] with respect to `z`; use finite `z` and `|q| <= 0.6`.
 /// # Errors
 /// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
@@ -319,12 +321,16 @@ pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// use ricemath_elliptic_modular::{Complex, theta::theta1_prime};
 /// assert_eq!(theta1_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
 /// ```
+/// # See also
+/// [`theta1`].
 pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, true)
 }
 
 /// The z derivative of [`theta2`], with the same principal nome branch and input limits.
 ///
+/// # Usage
+/// Differentiate [`theta2`] with respect to `z`; use finite `z` and `|q| <= 0.6`.
 /// # Errors
 /// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
@@ -333,12 +339,16 @@ pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// use ricemath_elliptic_modular::{Complex, theta::theta2_prime};
 /// assert_eq!(theta2_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
 /// ```
+/// # See also
+/// [`theta2`].
 pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, true)
 }
 
 /// The z derivative of [`theta3`], with the same principal nome branch and input limits.
 ///
+/// # Usage
+/// Differentiate [`theta3`] with respect to `z`; use finite `z` and `|q| <= 0.6`.
 /// # Errors
 /// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
@@ -347,12 +357,16 @@ pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// use ricemath_elliptic_modular::{Complex, theta::theta3_prime};
 /// assert_eq!(theta3_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
 /// ```
+/// # See also
+/// [`theta3`].
 pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, true)
 }
 
 /// The z derivative of [`theta4`], with the same principal nome branch and input limits.
 ///
+/// # Usage
+/// Differentiate [`theta4`] with respect to `z`; use finite `z` and `|q| <= 0.6`.
 /// # Errors
 /// Returns the same input, convergence and overflow errors as the corresponding theta function.
 ///
@@ -361,6 +375,8 @@ pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// use ricemath_elliptic_modular::{Complex, theta::theta4_prime};
 /// assert_eq!(theta4_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
 /// ```
+/// # See also
+/// [`theta4`].
 pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, true)
 }

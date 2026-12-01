@@ -18,6 +18,8 @@ import os
 import sys
 import time
 import warnings
+from pathlib import Path
+from typing import overload
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -126,6 +128,12 @@ class Kind:
         self.x_dropped = 0
         self.counts = {}
 
+    @overload
+    def r(self, v: float) -> float: ...
+
+    @overload
+    def r(self, v: complex) -> complex: ...
+
     def r(self, v):
         """An input rounded to the type (a real or a complex number)."""
         if isinstance(v, complex):
@@ -143,6 +151,7 @@ class Kind:
         if os.environ.get("GEN_TRACE"):
             print(self.kind, key, f"{time.time():.2f}", file=sys.stderr, flush=True)
         self.keys.add(key)
+        y = None
         try:
             with np.errstate(all="ignore"):
                 y = mirror_fn(*args)
@@ -235,8 +244,7 @@ class Kind:
         return out
 
 
-def gen_kind(kind, notes, density=1):
-    K = Kind(kind)
+def generate_complete(K, density):
     mir = K.mir
 
     def x1(f):
@@ -249,7 +257,6 @@ def gen_kind(kind, notes, density=1):
     # complete elliptic integrals (seed)
     for m in refine(M_GRID, density) + M_BAD:
         m = K.r(m)
-        ke = None
 
         def s_k(m=m):
             return O.agm_ke_s(mpf(m))[0]
@@ -260,6 +267,10 @@ def gen_kind(kind, notes, density=1):
               x_fn=x1(sp.ellipk) if m >= 0 else None)
         K.add("ellipe", [m], [False], O.ellipe_o, mir.ellipe, s_fn=s_e,
               x_fn=x1(sp.ellipe) if m >= 0 else None)
+
+
+def generate_nome(K, density):
+    mir = K.mir
     # nome and its inverse
     for m in refine([v for v in M_GRID if 0 <= v <= 1], density) + [-0.1, 1.5, math.nan, math.inf]:
         m = K.r(m)
@@ -268,6 +279,10 @@ def gen_kind(kind, notes, density=1):
         q = K.r(q)
         K.add("parameter_from_nome", [q], [False], O.parameter_from_nome_o, mir.parameter_from_nome,
               s_fn=lambda q=q: O.parameter_from_nome_s(mpf(q)))
+
+
+def generate_jacobi(K, density):
+    mir = K.mir
     # Jacobi functions of a real argument
     pairs = []
     for m in MJ_GRID:
@@ -309,6 +324,10 @@ def gen_kind(kind, notes, density=1):
                 with np.errstate(all="ignore"):
                     return float(sp.ellipj(uu, mm)[i])
             K.add(name, [u, m], [False, False], o_fn, m_fn, sc_fn, s_fn, x_fn)
+
+
+def generate_jacobi_complex(K, density):
+    mir = K.mir
     # Jacobi functions of a complex argument
     zs = [complex(x, y) for x in ZX for y in ZY]
     cpairs = [(K.r(z), K.r(m)) for m in MC_GRID for z in zs]
@@ -344,6 +363,10 @@ def gen_kind(kind, notes, density=1):
                 v = O.jacobi_complex_s(mpc(z), mpf(m))
                 return None if v is None else v[i]
             K.add(name, [z, m], [True, False], o_fn, m_fn, sc_fn, s_fn)
+
+
+def generate_theta(K, density):
+    mir = K.mir
     # theta functions
     targs = [(K.r(complex(z)), K.r(complex(q))) for q in THETA_Q for z in THETA_Z]
     targs = refine(targs, density)
@@ -357,6 +380,10 @@ def gen_kind(kind, notes, density=1):
                   lambda zz, qq, n=n: mir.theta(n, complex(zz), complex(qq)),
                   lambda o, z=z, q=q, n=n: O.theta_scale(n, mpc(z), mpc(q), o),
                   lambda z=z, q=q, n=n: O.theta_s(n, mpc(z), mpc(q)))
+
+
+def generate_modular(K, density):
+    mir = K.mir
     # modular functions
     mfun = {"eisenstein_e4": lambda t: mir.eisenstein(4, t), "eisenstein_e6": lambda t: mir.eisenstein(6, t),
             "modular_discriminant": mir.modular_discriminant, "klein_j": mir.klein_j,
@@ -375,6 +402,13 @@ def gen_kind(kind, notes, density=1):
                   lambda t, name=name: mfun[name](complex(t)),
                   lambda o, tau=tau, name=name: O.modular_scale(name, mpc(tau), o),
                   lambda tau=tau, name=name: modular_s(name, tau))
+
+
+def gen_kind(kind, notes, density=1):
+    K = Kind(kind)
+    for generate in (generate_complete, generate_nome, generate_jacobi,
+                     generate_jacobi_complex, generate_theta, generate_modular):
+        generate(K, density)
     rows = K.finish()
     notes.append(f"largest difference of routes O and S in units of the scale: {mpmath.nstr(K.os_max, 3)}")
     worst = {}
@@ -503,7 +537,7 @@ def main():
         if any(os.path.commonpath([fixtures, target]) == fixtures for target in targets):
             ap.error("dense output must be outside tests/fixtures/")
     args.out = args.out or "tests/fixtures"
-    os.makedirs(args.out, exist_ok=True)
+    Path(args.out).mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
     O.setup(DPS)
     t0 = time.time()

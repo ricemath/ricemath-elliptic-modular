@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: nome
 module: nome
-status: planned
+status: implemented
 row: NOME-AND-INVERSE
 functions: [nome]
 signatures: |

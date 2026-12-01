@@ -52,35 +52,45 @@ fn replay_f64() {
 fn replay_f32() {
     replay::<f32>(include_str!("data/weierstrass_f32.tsv"));
 }
-#[test]
-fn lattice_identities() {
-    for tau in [
-        Complex::new(0.0_f64, 1.0),
-        Complex::new(0.1, 1.2),
-        Complex::new(-0.45, 0.05),
-        Complex::new(0.3, 0.2),
-    ] {
-        let z = Complex::new(0.17, 0.11);
+fn close<T: Float>(a: Complex<T>, b: Complex<T>) {
+    assert!((a - b).abs() <= T::from_f64(512.0) * T::EPSILON * (T::ONE + b.abs()));
+}
+fn identities<T: Float>() {
+    let c = |x, y| Complex::new(T::from_f64(x), T::from_f64(y));
+    for (x, y) in [(0.0, 1.0), (0.1, 1.2), (-0.45, 0.05), (0.3, 0.2)] {
+        let tau = c(x, y);
+        let z = c(0.17, 0.11);
         let p = weierstrass_p(z, tau).unwrap();
         let d = weierstrass_p_prime(z, tau).unwrap();
         for shift in [Complex::one(), tau] {
-            assert!((weierstrass_p(z + shift, tau).unwrap() - p).abs() < 1e-10 * (1.0 + p.abs()));
-            assert!(
-                (weierstrass_p_prime(z + shift, tau).unwrap() - d).abs() < 1e-10 * (1.0 + d.abs())
-            );
+            close(weierstrass_p(z + shift, tau).unwrap(), p);
+            close(weierstrass_p_prime(z + shift, tau).unwrap(), d);
         }
-        assert!((weierstrass_p(-z, tau).unwrap() - p).abs() < 1e-10 * (1.0 + p.abs()));
-        assert!((weierstrass_p_prime(-z, tau).unwrap() + d).abs() < 1e-10 * (1.0 + d.abs()));
-        let rhs = (p * p * p).scale(4.0)
+        close(weierstrass_p(-z, tau).unwrap(), p);
+        close(weierstrass_p_prime(-z, tau).unwrap(), -d);
+        let rhs = (p * p * p).scale(T::from_f64(4.0))
             - weierstrass_g2(tau).unwrap() * p
             - weierstrass_g3(tau).unwrap();
-        assert!((d * d - rhs).abs() < 1e-10 * (d.abs().powi(2) + rhs.abs()));
+        close(d * d, rhs);
+        for pole in [Complex::zero(), Complex::one(), tau] {
+            assert!(matches!(
+                weierstrass_p(pole, tau),
+                Err(Error::NoValue { .. })
+            ));
+            assert!(matches!(
+                weierstrass_p_prime(pole, tau),
+                Err(Error::NoValue { .. })
+            ));
+        }
     }
-    assert!(weierstrass_g3(Complex::new(0.0, 1.0)).unwrap().abs() < 1e-10);
-    assert!(
-        weierstrass_g2(Complex::new(-0.5, 3.0_f64.sqrt() / 2.0))
-            .unwrap()
-            .abs()
-            < 1e-10
+    close(weierstrass_g3(c(0.0, 1.0)).unwrap(), Complex::zero());
+    close(
+        weierstrass_g2(c(-0.5, 3.0_f64.sqrt() / 2.0)).unwrap(),
+        Complex::zero(),
     );
+}
+#[test]
+fn lattice_identities() {
+    identities::<f64>();
+    identities::<f32>();
 }

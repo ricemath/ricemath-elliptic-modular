@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: klein_j
+module: modular
+status: planned
+row: EISENSTEIN-DISCRIMINANT-AND-J
+functions: [modular_discriminant, klein_j]
+signatures: |
+  pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+summary: "the modular discriminant Delta = eta^24 and the Klein j-invariant j = E4^3 / Delta (j(i) = 1728)"
+fixture: values.tsv klein_j
+formula: "Delta = q prod (1 - q^n)^24, q = exp(2 pi i tau), at the reduced point; Delta(tau) = Delta(tau') / (c tau + d)^12; j(tau) = j(tau') = E4(tau')^3 / Delta(tau')"
+range_note: "the input rules of reduce_tau; NoValue above the largest value of the type (j at Im tau = 40 in f32); rows modular_discriminant and klein_j"
+citations:
+  - source: "The modular discriminant and the j-invariant, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 23 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: kleinj, eta"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1728 kleinj and eta^24 at 60 digits (route S: (E4^3 - E6^2) / 1728 and E4^3 / Delta from the theta forms agree), values.tsv and its _f32 twin"
+    test: tests/modular.rs
+  - route: P
+    what: "j(i) = 1728 and j(rho) = 0 within the bound; j(tau + 1) = j(tau) and j(-1/tau) = j(tau); 1728 Delta = E4^3 - E6^2"
+    test: tests/modular.rs
+types: [f32, f64]

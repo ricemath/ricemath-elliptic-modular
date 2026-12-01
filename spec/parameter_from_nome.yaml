@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: parameter_from_nome
+module: nome
+status: planned
+row: NOME-AND-INVERSE
+functions: [parameter_from_nome]
+signatures: |
+  pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error>
+summary: "the parameter m of the nome q (the inverse of nome)"
+fixture: values.tsv parameter_from_nome
+formula: "m = (theta2(0, q) / theta3(0, q))^4 = 16 q (s2 / s3)^4, s2 = sum q^(n(n+1)) (n >= 0), s3 = 1 + 2 sum q^(n^2) (n >= 1)"
+range_note: "q finite and in [0, 1] (else InvalidInput q); q >= 0.9 gives 1 (1 - m < 1e-39); fixtures: q from 1e-300 to 1"
+citations:
+  - source: "The theta-null form of the parameter, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 20 and 22 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: mfrom"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath mfrom at 100 digits (route S: the theta-null sums at 100 digits agree), values.tsv and its _f32 twin"
+    test: tests/nome.rs
+  - route: P
+    what: "nome(parameter_from_nome(q)) = q within the bound; m rises with q"
+    test: tests/nome.rs
+types: [f32, f64]

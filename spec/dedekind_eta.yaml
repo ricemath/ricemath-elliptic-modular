@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dedekind_eta
+module: eta
+status: planned
+row: DEDEKIND-ETA
+functions: [dedekind_eta]
+signatures: |
+  pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+summary: "the Dedekind eta function of tau in the upper half plane"
+fixture: values.tsv dedekind_eta
+formula: "eta = q^(1/24) prod (1 - q^n), q = exp(2 pi i tau), at the reduced point; eta(tau) = eta(tau') / (exp(i pi r / 12) sqrt(c tau + d))"
+range_note: "the input rules of reduce_tau; fixtures: 19 points of tau, among them i, rho, Im tau = 1e-3 and Re tau = 1e6 (eta near a cusp underflows: no row)"
+citations:
+  - source: "The Dedekind eta function and its transformation, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 23 and 27 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: eta"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath eta at 60 digits (route S: the product with the eta root of the reduction agrees), values.tsv and its _f32 twin"
+    test: tests/eta.rs
+  - route: P
+    what: "eta(tau + 1) = exp(i pi / 12) eta(tau); eta(-1/tau) = sqrt(-i tau) eta(tau); eta(i) = Gamma(1/4) / (2 pi^(3/4))"
+    test: tests/eta.rs
+types: [f32, f64]

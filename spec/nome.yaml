@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nome
+module: nome
+status: planned
+row: NOME-AND-INVERSE
+functions: [nome]
+signatures: |
+  pub fn nome<T: Float>(m: T) -> Result<T, Error>
+summary: "the nome q(m) = exp(-pi K(1 - m) / K(m)) of the parameter m"
+fixture: values.tsv nome
+formula: "q = exp(-pi K(1-m) / K(m)); for m <= 1/2 the series q = l + 2 l^5 + 15 l^9 + 150 l^13 + 1707 l^17, l = (1 - sqrt(k')) / (2 (1 + sqrt(k'))), k' = sqrt(1 - m)"
+range_note: "m finite and in [0, 1] (else InvalidInput m); q(0) = 0, q(1) = 1; fixtures: m from 1e-300 to 1 - 2^-52"
+citations:
+  - source: "The nome of the Jacobi elliptic functions and its series in the modular quantity l, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapters 20 and 22 (the source that the plan row DISC-3 names)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: qfrom"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath qfrom at 400 digits (route S: exp(-pi agm(1, sqrt(1-m)) / agm(1, sqrt m)) at 100 digits agrees), values.tsv and its _f32 twin"
+    test: tests/nome.rs
+  - route: P
+    what: "parameter_from_nome(nome(m)) = m within the bound; q rises with m; q / m tends to 1/16 as m goes to 0"
+    test: tests/nome.rs
+types: [f32, f64]

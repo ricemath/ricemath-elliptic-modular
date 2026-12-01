@@ -11,10 +11,9 @@
 //! functions is `m = k^2`; the nome is `q = exp(i pi tau)` for the theta functions and
 //! `exp(2 pi i tau)` in the q-series of the modular functions (`PLAN.md`, design point C4).
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`complete`] and [`modular_group`] are written. Each other function
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path, for example `ricemath_elliptic_modular::complete::ellipk`.
+//! Every public function is available at the crate root, for example
+//! `ricemath_elliptic_modular::ellipk`, and in its module, for example
+//! `ricemath_elliptic_modular::complete::ellipk`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -24,6 +23,22 @@
 //! // The Legendre relation at m = 1/2: 2 E K - K^2 = pi / 2.
 //! let (k, e) = (ellipk(0.5_f64).unwrap(), ellipe(0.5_f64).unwrap());
 //! assert!((2.0 * e * k - k * k - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
+//! ```
+//!
+//! ```
+//! use ricemath_elliptic_modular::{
+//!     Complex, THETA_Q_MAX, dedekind_eta, eisenstein_e4, jacobi_am, jacobi_sn_cn_dn,
+//!     jacobi_sn_complex, klein_j, modular_discriminant, nome, parameter_from_nome, theta3,
+//! };
+//! assert!(nome(0.5_f64).is_ok() && parameter_from_nome(0.01_f64).is_ok());
+//! assert!(jacobi_sn_cn_dn(0.3_f64, 0.5).is_ok() && jacobi_am(0.3_f64, 0.5).is_ok());
+//! let z = Complex::new(0.1_f64, 0.1);
+//! let tau = Complex::new(0.1_f64, 1.2);
+//! assert!(jacobi_sn_complex(z, 0.5).is_ok());
+//! assert!(theta3(z, Complex::new(0.1, 0.0)).is_ok());
+//! assert!(eisenstein_e4(tau).is_ok() && klein_j(tau).is_ok());
+//! assert!(modular_discriminant(tau).is_ok() && dedekind_eta(tau).is_ok());
+//! assert!(THETA_Q_MAX > 0.0);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -45,9 +60,16 @@ pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions.
 pub use complete::{ellipe, ellipk};
+pub use eta::dedekind_eta;
+pub use jacobi::{jacobi_am, jacobi_cn, jacobi_dn, jacobi_sn, jacobi_sn_cn_dn};
+pub use jacobi_complex::{
+    jacobi_cn_complex, jacobi_dn_complex, jacobi_sn_cn_dn_complex, jacobi_sn_complex,
+};
+pub use modular::{eisenstein_e4, eisenstein_e6, klein_j, modular_discriminant};
+pub use nome::{nome, parameter_from_nome};
+pub use theta::{THETA_Q_MAX, theta1, theta2, theta3, theta4};
 pub use modular_group::{Reduced, reduce_tau};
 
 /// The crate version, from `Cargo.toml`.

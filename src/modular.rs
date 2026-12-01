@@ -359,7 +359,7 @@ fn weierstrass<T: Float>(
 }
 /// The Weierstrass `p(z; tau)` of the lattice `Z + Z tau`, with periods `1` and `tau`.
 /// # Usage
-/// Use a finite lattice parameter `tau` with positive imaginary part. Supply finite `z` away from lattice poles.
+/// Use finite `tau` with positive imaginary part and finite `z` away from lattice poles.
 /// # Errors
 /// Returns reduction or theta errors, [`Error::InvalidInput`] for nonfinite `z`,
 /// or [`Error::NoValue`] at poles or when the result is not finite.
@@ -375,7 +375,7 @@ pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex
 }
 /// The derivative of [`weierstrass_p`] with respect to `z`.
 /// # Usage
-/// Use a finite lattice parameter `tau` with positive imaginary part. Supply finite `z` away from lattice poles.
+/// Use finite `tau` with positive imaginary part and finite `z` away from lattice poles.
 /// # Errors
 /// Returns the same input, pole, convergence and overflow errors as [`weierstrass_p`].
 /// # Examples

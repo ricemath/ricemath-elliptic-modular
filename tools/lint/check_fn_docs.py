@@ -54,7 +54,7 @@ def missing_sections(source: str) -> list[tuple[int, list[str]]]:
             depth += (signature[end] == "(") - (signature[end] == ")")
             end += 1
         returns = signature[end:]
-        if RESULT.search(returns):
+        if RESULT.match(returns.lstrip()):
             required.append("Errors")
         missing = [f"# {name}" for name in required if name not in found]
         if missing:

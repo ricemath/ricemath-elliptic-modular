@@ -3,7 +3,7 @@
 use std::{fs, process::Command};
 
 #[test]
-fn public_function_docs_gate() -> Result<(), Box<dyn std::error::Error>> {
+fn public_function_docs_gate() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::env::temp_dir().join(format!("fn-docs-{}", std::process::id()));
     fs::create_dir_all(root.join("src/nested"))?;
     let source = root.join("src/nested/sample.rs");
@@ -53,6 +53,22 @@ fn public_function_docs_gate() -> Result<(), Box<dyn std::error::Error>> {
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn fake() {}\n",
     )?;
     assert_eq!(check()?.status.code(), Some(1));
+    // Given literal and commented signatures, when checking, then ignore them.
+    fs::write(
+        &source,
+        "/* pub fn comment() {} */\nconst TEXT: &str = r#\"pub fn literal() {}\"#;\n",
+    )?;
+    assert!(check()?.status.success());
+    // Given the crate sources, when checking their public functions, then pass.
+    let output = Command::new("python3")
+        .args(["-I", "tools/lint/check_fn_docs.py"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8(output.stdout)?
+    );
     fs::remove_dir_all(root)?;
     Ok(())
 }

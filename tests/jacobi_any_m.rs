@@ -11,8 +11,8 @@ const F32_ROWS: &str = include_str!("data/jacobi_any_m_f32.tsv");
 /// Replays one data file in the type `T`.
 fn replay<T>(text: &str, eps: f64)
 where
-    T: Float + Into<f64> + std::str::FromStr,
-    T::Err: std::fmt::Debug,
+    T: Float + Into<f64> + core::str::FromStr,
+    T::Err: core::fmt::Debug,
 {
     let num = |s: &str| s.parse::<f64>().unwrap();
     let (mut values, mut errors) = (0, 0);

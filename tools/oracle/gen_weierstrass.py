@@ -33,15 +33,14 @@ def reference(z: mp.mpc | None, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
     return p / s**2, dp / s**3
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     oracle.setup(60)
     root = Path(__file__).resolve().parents[2]
-    for T, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        m = mirror.Mirror(T)
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+        m = mirror.Mirror(dtype)
         header = (f"# gen_weierstrass.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {args.date}; 60 digits")
@@ -79,12 +78,14 @@ if __name__ == "__main__":
                     dp = product * product * b * cc * dd / (a * a * a) * (-T(2) * pi * pi * pi)
                     measured = p / (s * s), dp / (s * s * s)
                 for j, value in enumerate(values):
-                    dz = 0 if invariant else mp.diff(lambda zz, j=j: fun(zz, tau)[j], z)
-                    dt = mp.diff(lambda tt, j=j: fun(z, tt)[j], tau)
+                    dz = (0 if invariant else
+                          mp.diff(lambda zz, j=j, f=fun, t=tau: f(zz, t)[j], z))
+                    dt = mp.diff(lambda tt, j=j, f=fun, zz=z: f(zz, tt)[j], tau)
                     scale = abs(value) + abs(z) * abs(dz) + abs(tau) * abs(dt)
                     error = abs(mp.mpc(complex(measured[j])) - value) / (float(m.eps) * scale)
                     k = max(16, pow2ceil(float(4 * error)))
-                    cells += [mp.nstr(value.real, 22), mp.nstr(value.imag, 22), mp.nstr(scale, 22), str(k)]
+                    cells += [mp.nstr(value.real, 22), mp.nstr(value.imag, 22),
+                              mp.nstr(scale, 22), str(k)]
                 if not invariant:
                     g2, g3 = reference(None, tau)
                     p, dp = values

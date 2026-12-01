@@ -36,12 +36,14 @@ def series(n: int, z: mp.mpc, q: mp.mpc) -> mp.mpc:
     raise ArithmeticError(message)
 
 
-def mirror(n: int, z: complex, q: complex, dtype: type[np.complex64] | type[np.complex128]) -> complex:
+def mirror(
+    n: int, z_input: complex, q_input: complex, dtype: type[np.complex64 | np.complex128],
+) -> complex:
     """Evaluate the reduced series with numpy arithmetic of the chosen precision."""
-    t: type[np.float32] | type[np.float64] = (
+    t: type[np.float32 | np.float64] = (
         np.float32 if dtype == np.complex64 else np.float64
     )
-    z, q = dtype(z), dtype(q)
+    z, q = dtype(z_input), dtype(q_input)
     logq = dtype(complex(np.log(t(np.hypot(q.real, q.imag))), np.arctan2(q.imag, q.real)))
     lam = -logq.real
     k = t(np.copysign(np.floor(abs(z.imag / lam) + t(0.5)), z.imag))
@@ -59,7 +61,7 @@ def mirror(n: int, z: complex, q: complex, dtype: type[np.complex64] | type[np.c
         d = (a + b) * weight if n == 1 else (a - b) * dtype(complex(0, weight))
         sign = -1 if n in (1, 4) and index % 2 else 1
         value, prime = value + t(sign) * v, prime + t(sign) * d
-        bound = t((np.finfo(t).nmant + 5) * math.log(2)) + np.log(t(1) + weight)
+        bound = t((np.finfo("float32" if dtype == np.complex64 else "float64").nmant + 5) * math.log(2)) + np.log(t(1) + weight)
         if index >= 1 and lam * t(index) * t(index - 1) >= bound:
             break
     factor = dtype(np.exp(logq * t(-k * k) - dtype(complex(0, t(2) * k)) * w))
@@ -75,7 +77,8 @@ if __name__ == "__main__":
     oracle.setup(60)
     for dtype, suffix in ((np.complex128, ""), (np.complex64, "_f32")):
         header = (f"# gen_theta_prime.py v1; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {reference.scipy.__version__}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {reference.scipy.__version__}; "
                   f"{args.date}; O 60 digits; S 120 digits\n"
                   "# key z.re z.im q.re q.im status; then four groups: o.re o.im scale k; "
                   "# |y-o| <= k eps scale; k power of two >= max(16,4*mirror error); "
@@ -87,11 +90,11 @@ if __name__ == "__main__":
                 cells = [reference.fmt(x) for x in (zc.real, zc.imag, qc.real, qc.imag)]
                 cells = ["theta1_prime", *cells, "ok"]
                 zz, qq = mp.mpc(zc), mp.mpc(qc)
-                eps = float(np.finfo(np.float32 if dtype == np.complex64 else np.float64).eps)
+                eps = float(np.finfo("float32" if dtype == np.complex64 else "float64").eps)
                 for n in range(1, 5):
                     o = mp.jtheta(n, zz, qq, 1)
                     scale = abs(o) + abs(zz) * abs(mp.jtheta(n, zz, qq, 2))
-                    dq = mp.diff(lambda x, order=n: mp.jtheta(order, zz, x, 1), qq)
+                    dq = mp.diff(lambda x, order=n, point=zz: mp.jtheta(order, point, x, 1), qq)
                     scale += abs(mp.log(qq)) * abs(qq * dq)
                     with mp.workdps(120):
                         assert abs(series(n, zz, qq) - o) <= mp.mpf("1e-35") * max(scale, 1)

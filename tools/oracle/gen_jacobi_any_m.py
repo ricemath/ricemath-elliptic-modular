@@ -86,8 +86,7 @@ def rows_of(num: type, eps: float) -> list[list[str]]:
     return rows
 
 
-def main() -> None:
-    """Write the two data files."""
+if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
@@ -120,7 +119,3 @@ def main() -> None:
         data.mkdir(exist_ok=True, parents=True)
         with (data / f"jacobi_any_m{suffix}.tsv").open("w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(lines) + "\n")
-
-
-if __name__ == "__main__":
-    main()

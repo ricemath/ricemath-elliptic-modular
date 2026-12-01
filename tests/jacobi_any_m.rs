@@ -8,14 +8,18 @@ use ricemath_elliptic_modular::{Error, Float};
 const F64_ROWS: &str = include_str!("data/jacobi_any_m.tsv");
 const F32_ROWS: &str = include_str!("data/jacobi_any_m_f32.tsv");
 
-/// Replays one data file; `to` rounds an input to the type, `back` widens a result.
-fn replay<T: Float>(text: &str, eps: f64, to: fn(f64) -> T, back: fn(T) -> f64) {
+/// Replays one data file in the type `T`.
+fn replay<T>(text: &str, eps: f64)
+where
+    T: Float + Into<f64> + std::str::FromStr,
+    T::Err: std::fmt::Debug,
+{
     let num = |s: &str| s.parse::<f64>().unwrap();
     let (mut values, mut errors) = (0, 0);
     for line in text.lines().filter(|l| l.starts_with("jacobi_sn_any_m\t")) {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 13, "{line}");
-        let (u, m) = (to(num(f[1])), to(num(f[2])));
+        let (u, m): (T, T) = (f[1].parse().unwrap(), f[2].parse().unwrap());
         let triple = jacobi_sn_cn_dn_any_m(u, m);
         let parts = [
             jacobi_sn_any_m(u, m),
@@ -35,28 +39,25 @@ fn replay<T: Float>(text: &str, eps: f64, to: fn(f64) -> T, back: fn(T) -> f64) 
         values += 1;
         let (sn, cn, dn) = triple.unwrap();
         for (i, y) in [sn, cn, dn].into_iter().enumerate() {
-            assert_eq!(back(parts[i].unwrap()), back(y), "{line}");
+            assert_eq!(parts[i].unwrap(), y, "{line}");
+            let y: f64 = y.into();
             let (o, scale, k) = (num(f[3 + 3 * i]), num(f[4 + 3 * i]), num(f[5 + 3 * i]));
-            let diff = (back(y) - o).abs();
+            let diff = (y - o).abs();
             assert!(
                 diff <= k * eps * scale,
-                "function {i}: y={} diff={diff} {line}",
-                back(y)
+                "function {i}: y={y} diff={diff} {line}"
             );
         }
     }
     assert_eq!((values, errors), (24, 4));
 }
 
+/// Route O: both data files. Route P: the two identities, equality with `jacobi_sn_cn_dn` on
+/// `[0, 1]`, parity in `u`.
 #[test]
-fn jacobi_any_m_replays() {
-    replay::<f64>(F64_ROWS, f64::EPSILON, |v| v, |v| v);
-    replay::<f32>(F32_ROWS, f64::from(f32::EPSILON), |v| v as f32, f64::from);
-}
-
-/// Route P: the two identities, equality with `jacobi_sn_cn_dn` on `[0, 1]`, parity in `u`.
-#[test]
-fn jacobi_any_m_route_p() {
+fn jacobi_any_m_routes_o_and_p() {
+    replay::<f64>(F64_ROWS, f64::EPSILON);
+    replay::<f32>(F32_ROWS, f64::from(f32::EPSILON));
     for m in [-1e6_f64, -5.0, -0.5, 0.0, 1e-8, 0.5, 0.99, 1.0, 2.0, 10.0] {
         for u in [0.0_f64, 0.3, 2.0, 7.5, 40.0] {
             let (sn, cn, dn) = jacobi_sn_cn_dn_any_m(u, m).unwrap();

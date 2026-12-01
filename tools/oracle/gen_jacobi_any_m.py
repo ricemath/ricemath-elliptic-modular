@@ -18,13 +18,12 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from gen_fixtures import fmt, pow2ceil
-
 import mirror
 import mpmath
 import numpy as np
 import oracle
 import scipy
+from gen_fixtures import fmt, pow2ceil
 from mpmath import mp, mpf
 
 MS = [-1e6, -1.0, -1e-8, 1 + 1e-12, 2.0, 1e4]

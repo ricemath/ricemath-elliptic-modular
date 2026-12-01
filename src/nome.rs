@@ -58,10 +58,13 @@ use crate::float::Float;
 
 /// The elliptic nome `q(m) = exp(-pi K(1 - m) / K(m))`.
 ///
-/// Accepts finite `m` in `[0, 1]`, with exact values `q(0) = 0` and `q(1) = 1`.
-/// For `m <= 1/2`, evaluates the series in
-/// `lam = m / (2 (1 + sqrt(1 - m)) (1 + (1 - m)^(1/4))^2)`;
-/// otherwise uses the arithmetic-geometric means in the ratio of elliptic integrals.
+/// # Usage
+///
+/// Convert a dimensionless elliptic parameter `m = k^2` to the real nome `q`;
+/// use [`parameter_from_nome`] for the inverse conversion.
+/// Supply finite `m` in `[0, 1]`, using the parameter rather than the modulus `k`.
+/// The endpoints are exact: `q(0) = 0` and `q(1) = 1`.
+/// A returned nome above `0.6` exceeds the supported range of [`crate::theta3`].
 ///
 /// # Errors
 ///
@@ -69,13 +72,20 @@ use crate::float::Float;
 /// - [`Error::NoConvergence`] if an AGM does not converge within 40 steps.
 /// - [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::nome::nome;
-/// assert_eq!(nome(0.0_f64), Ok(0.0));
-/// assert_eq!(nome(1.0_f64), Ok(1.0));
+/// use ricemath_elliptic_modular::nome;
+/// let q = nome(0.5_f64).unwrap();
+/// assert!(q > 0.0 && q < 1.0);
+/// assert_eq!(nome(1.0_f64).unwrap(), 1.0); // Exact endpoint.
 /// ```
+///
+/// # See also
+///
+/// - [`parameter_from_nome`]: recover the parameter from a real nome.
+/// - [`crate::ellipk`]: compute the complete integral used to define the nome.
+/// - [`crate::theta3`]: evaluate a theta function using the nome as input.
 pub fn nome<T: Float>(m: T) -> Result<T, Error> {
     check_range("m", m, T::ZERO, T::ONE)?;
     if m == T::ZERO || m == T::ONE {
@@ -101,10 +111,14 @@ pub fn nome<T: Float>(m: T) -> Result<T, Error> {
 
 /// The parameter `m(q) = (theta2(0, q) / theta3(0, q))^4` of an elliptic nome.
 ///
-/// Accepts finite `q` in `[0, 1]`. Returns 0 at `q = 0` and 1 for `q >= 0.9`,
-/// where the parameter rounds to 1 in both supported types. Otherwise computes
-/// `m = 16 q (s2 / s3)^4`, with `s2 = sum q^(n(n+1))` for `n >= 0` and
-/// `s3 = 1 + 2 sum q^(n^2)` for `n >= 1`.
+/// # Usage
+///
+/// Convert a dimensionless real nome `q` to the elliptic parameter `m = k^2`;
+/// use [`nome`] for the inverse conversion. Supply finite `q` in `[0, 1]`.
+/// The result is the parameter, so take its square root if you need the modulus `k`.
+/// At `q = 0` the result is exactly 0; at `q >= 0.9` it is exactly 1 in both
+/// `f32` and `f64`. Rounding near 1 can therefore prevent a nome round trip.
+/// Unlike the theta functions, this inverse supports real nomes above `0.6`.
 ///
 /// # Errors
 ///
@@ -112,13 +126,20 @@ pub fn nome<T: Float>(m: T) -> Result<T, Error> {
 /// - [`Error::NoConvergence`] if the theta sums do not converge within 60 terms.
 /// - [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::nome::parameter_from_nome;
-/// assert_eq!(parameter_from_nome(0.0_f64), Ok(0.0));
-/// assert_eq!(parameter_from_nome(0.95_f64), Ok(1.0));
+/// use ricemath_elliptic_modular::parameter_from_nome;
+/// // A nome near 1 produces a parameter that rounds to 1.
+/// let m = parameter_from_nome(0.95_f64).unwrap();
+/// assert_eq!(m, 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`nome`]: convert the parameter back to a real nome.
+/// - [`crate::theta2`]: evaluate the numerator theta function at a complex argument.
+/// - [`crate::theta3`]: evaluate the denominator theta function at a complex argument.
 pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::ONE)?;
     if q == T::ZERO {

@@ -1,6 +1,7 @@
 //! `ellipk` and `ellipe` against every fixture row (routes O and X; see `tests/common/mod.rs`)
 //! and the properties of route P.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_elliptic_modular::Error;
@@ -32,7 +33,7 @@ fn legendre_relation() {
         let (k1, e1) = (ellipk(1.0 - m).unwrap(), ellipe(1.0 - m).unwrap());
         let lhs = e * k1 + e1 * k - k * k1;
         assert!(
-            (lhs - std::f64::consts::FRAC_PI_2).abs() <= 32.0 * f64::EPSILON * k * k1,
+            (lhs - core::f64::consts::FRAC_PI_2).abs() <= 32.0 * f64::EPSILON * k * k1,
             "m = {m}: {lhs}"
         );
     }
@@ -42,10 +43,10 @@ fn legendre_relation() {
 /// to `1 - 2^-40`; `E <= pi / 2 <= K` for `m` in `[0, 1)`.
 #[test]
 fn values_at_zero_and_monotonic() {
-    let half_pi = std::f64::consts::FRAC_PI_2;
+    let half_pi = core::f64::consts::FRAC_PI_2;
     assert!((ellipk(0.0_f64).unwrap() - half_pi).abs() <= 2.0 * f64::EPSILON);
     assert!((ellipe(0.0_f64).unwrap() - half_pi).abs() <= 2.0 * f64::EPSILON);
-    assert!((ellipk(0.0_f32).unwrap() - std::f32::consts::FRAC_PI_2).abs() <= 2.0 * f32::EPSILON);
+    assert!((ellipk(0.0_f32).unwrap() - core::f32::consts::FRAC_PI_2).abs() <= 2.0 * f32::EPSILON);
     let mut grid: Vec<f64> = (0..100).map(|i| -100.0 + 1.01 * f64::from(i)).collect();
     grid.extend([
         0.0,

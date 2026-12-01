@@ -114,4 +114,3 @@ if __name__ == "__main__":
             rows.append("\t".join(["theta1_prime", *cells, error]))
         (ROOT / "tests" / "data" / f"theta_prime{suffix}.tsv").write_text(
             header + "\n".join(rows) + "\n", encoding="utf-8")
-

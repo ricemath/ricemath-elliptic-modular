@@ -19,23 +19,6 @@ oracle = importlib.import_module("oracle")
 mp = oracle.mpmath
 
 
-def series(n: int, z: mp.mpc, q: mp.mpc) -> mp.mpc:
-    """Sum the unreduced derivative series independently at 120 digits."""
-    total = mp.mpc(0)
-    for j in range(200):
-        h = mp.mpf(j) + mp.mpf("0.5") if n <= 2 else mp.mpf(j + 1)
-        weight = 2 * h
-        power = mp.exp(mp.log(q) * h * h)
-        term = 2 * weight * power * (mp.cos(weight * z) if n == 1 else -mp.sin(weight * z))
-        if n in (1, 4) and int(h) % 2:
-            term = -term
-        total += term
-        if j > 30 and abs(term) < mp.mpf("1e-110"):
-            return total
-    message = "independent series failed to converge"
-    raise ArithmeticError(message)
-
-
 def mirror(
     n: int, z_input: complex, q_input: complex, dtype: type[np.complex64 | np.complex128],
 ) -> complex:
@@ -98,7 +81,23 @@ if __name__ == "__main__":
                     dq = mp.diff(lambda x, order=n, point=zz: mp.jtheta(order, point, x, 1), qq)
                     scale += abs(mp.log(qq)) * abs(qq * dq)
                     with mp.workdps(120):
-                        assert abs(series(n, zz, qq) - o) <= mp.mpf("1e-35") * max(scale, 1)
+                        # Route S: sum the unreduced derivative series independently.
+                        total = mp.mpc(0)
+                        for j in range(200):
+                            h = mp.mpf(j) + mp.mpf("0.5") if n <= 2 else mp.mpf(j + 1)
+                            weight = 2 * h
+                            power = mp.exp(mp.log(qq) * h * h)
+                            trig = mp.cos(weight * zz) if n == 1 else -mp.sin(weight * zz)
+                            term = 2 * weight * power * trig
+                            if n in (1, 4) and int(h) % 2:
+                                term = -term
+                            total += term
+                            if j > 30 and abs(term) < mp.mpf("1e-110"):
+                                break
+                        else:
+                            message = "independent series failed to converge"
+                            raise ArithmeticError(message)
+                        assert abs(total - o) <= mp.mpf("1e-35") * max(scale, 1)
                     error = (float(abs(mp.mpc(mirror(n, zc, qc, dtype)) - o) / (eps * scale))
                              if scale else 0)
                     k = reference.pow2ceil(max(16, 4 * error))

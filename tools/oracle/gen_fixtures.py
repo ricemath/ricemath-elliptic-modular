@@ -21,14 +21,14 @@ import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
-from mpmath import mp, mpf, mpc  # noqa: E402
-from scipy import special as sp  # noqa: E402
+import mpmath
+import numpy as np
+import scipy
+from mpmath import mp, mpf, mpc
+from scipy import special as sp
 
-import mirror as M  # noqa: E402
-import oracle as O  # noqa: E402
+import mirror as M
+import oracle as O
 
 GENERATOR_VERSION = "1.0"
 DPS = 60

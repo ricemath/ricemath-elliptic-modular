@@ -4,3 +4,4 @@ I will run the focused Rust tests and declared gate, fixing only authorized task
 I will record validation outcomes and any remaining checker findings here.
 The merged code and tests were present but both data files were absent; the specified Python generated 24 value and four error rows per type, and Ruff passed. Focused tests are running.
 Focused route O/P tests passed. The gate found two std-instead-of-core imports in the merged test; fixed them without suppressions. Added the required scipy version to generated headers and regenerated with the specified Python; Ruff passed again.
+The rerun passes Clippy and Ruff. The lint checker reports existing baseline-count findings in examples/validation_report.rs and tests/jacobi_complex.rs, both outside scope; no suppressions added. The gate continues into full Rust tests.

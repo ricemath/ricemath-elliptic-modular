@@ -267,6 +267,100 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
     Ok(dn)
 }
 
+/// `(sn, cn, dn)` of `u` for every finite parameter `m`.
+///
+/// For `m` in `[0, 1]` the result is that of [`jacobi_sn_cn_dn`]. Else the parameter is moved
+/// into `[0, 1]`:
+///
+/// - `m > 1` (reciprocal modulus): with `(s, c, d)` at `(u sqrt(m) | 1 / m)`,
+///   `sn = s / sqrt(m)`, `cn = d`, `dn = c`.
+/// - `m < 0` (imaginary modulus): with `mu = -m / (1 - m)` and `(s, c, d)` at
+///   `(u sqrt(1 - m) | mu)`, `sn = s / (d sqrt(1 - m))`, `cn = c / d`, `dn = 1 / d`.
+///
+/// For a large negative `m`, `mu` is near 1 and `1 - mu` loses relative accuracy. When `mu`
+/// rounds to 1 (`-m` of the order of `1 / EPSILON` or larger), the result is not accurate.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"m"`: `m` is NaN or infinite (checked first).
+/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite, or the scaled argument
+///   `u sqrt(m)` or `u sqrt(1 - m)` overflows.
+/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+///
+/// # Examples
+///
+/// ```
+/// let v = ricemath_elliptic_modular::jacobi::jacobi_sn_cn_dn_any_m(0.0_f64, 2.0).unwrap();
+/// assert_eq!(v, (0.0, 1.0, 1.0));
+/// ```
+pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
+    check_finite("m", m)?;
+    check_finite("u", u)?;
+    if m > T::ONE {
+        let r = m.sqrt();
+        let (s, c, d) = jacobi_sn_cn_dn(u * r, T::ONE / m)?;
+        Ok((s / r, d, c))
+    } else if m < T::ZERO {
+        let n = T::ONE - m;
+        let r = n.sqrt();
+        let (s, c, d) = jacobi_sn_cn_dn(u * r, -m / n)?;
+        Ok((s / (d * r), c / d, T::ONE / d))
+    } else {
+        jacobi_sn_cn_dn(u, m)
+    }
+}
+
+/// `sn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Errors
+///
+/// As [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Examples
+///
+/// ```
+/// let sn = ricemath_elliptic_modular::jacobi::jacobi_sn_any_m(0.0_f64, -2.0).unwrap();
+/// assert_eq!(sn, 0.0);
+/// ```
+pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let (sn, _, _) = jacobi_sn_cn_dn_any_m(u, m)?;
+    Ok(sn)
+}
+
+/// `cn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Errors
+///
+/// As [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Examples
+///
+/// ```
+/// let cn = ricemath_elliptic_modular::jacobi::jacobi_cn_any_m(0.0_f64, -2.0).unwrap();
+/// assert_eq!(cn, 1.0);
+/// ```
+pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let (_, cn, _) = jacobi_sn_cn_dn_any_m(u, m)?;
+    Ok(cn)
+}
+
+/// `dn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Errors
+///
+/// As [`jacobi_sn_cn_dn_any_m`].
+///
+/// # Examples
+///
+/// ```
+/// let dn = ricemath_elliptic_modular::jacobi::jacobi_dn_any_m(0.0_f64, -2.0).unwrap();
+/// assert_eq!(dn, 1.0);
+/// ```
+pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let (_, _, dn) = jacobi_sn_cn_dn_any_m(u, m)?;
+    Ok(dn)
+}
+
 /// The Jacobi amplitude `am(u | m)`, continuous in `u` (`am(u + 2 K(m)) = am(u) + pi`).
 ///
 /// `phi = am(u | m)` is the inverse of the incomplete elliptic integral of the first kind,

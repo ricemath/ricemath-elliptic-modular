@@ -352,7 +352,10 @@ mod tests {
             (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
             1.0_f64.to_bits()
         );
-        assert_eq!(<f64 as Float>::PI.to_bits(), core::f64::consts::PI.to_bits());
+        assert_eq!(
+            <f64 as Float>::PI.to_bits(),
+            core::f64::consts::PI.to_bits()
+        );
         assert_eq!(
             <f32 as Float>::FRAC_PI_2.to_bits(),
             core::f32::consts::FRAC_PI_2.to_bits()

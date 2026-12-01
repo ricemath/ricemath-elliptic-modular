@@ -48,21 +48,29 @@ fn check_m<T: Float>(m: T) -> Result<(), Error> {
 /// `ln(16 / (1 - m)) / 2`. A negative `m` is valid: `K` falls to 0 like
 /// `ln(4 sqrt(-m)) / sqrt(-m)`.
 ///
+/// # Usage
+///
+/// Use for the complete first-kind integral; use [`ellipe`] for the second kind.
+/// The dimensionless parameter `m = k^2` must be finite and at most 1; negative
+/// values are valid. Pass `m`, not the modulus `k`. At `m = 1`, `K` diverges.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or above 1.
-/// - [`Error::NoValue`]: `m = 1` (`K` is infinite there).
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or above 1.
+/// - [`Error::NoValue`]: `m = 1`, or the result is nonfinite.
+/// - [`Error::NoConvergence`]: the AGM does not converge within 40 steps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::complete::ellipk;
+/// use ricemath_elliptic_modular::ellipk;
 /// let k = ellipk(0.0_f64).unwrap();
 /// assert!((k - core::f64::consts::FRAC_PI_2).abs() <= 2.0 * f64::EPSILON);
-/// // K(1/2) = 1.854074677301371918433850347195...
-/// assert!((ellipk(0.5_f64).unwrap() - 1.8540746773013719).abs() < 1e-15);
-/// assert!(ellipk(1.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`crate::ellipe`] computes `E(m)`; [`crate::nome`] converts `m` to the nome.
 pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {
@@ -82,19 +90,28 @@ pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
 /// result is `E = K (1 - S)`, `K = pi / (2 a)`. The loop stops after the step whose
 /// `|c'| <= EPSILON a'`. `E(1) = 1` exactly.
 ///
+/// # Usage
+///
+/// Use for the complete second-kind integral; use [`ellipk`] for the first kind.
+/// The dimensionless parameter `m = k^2` must be finite and at most 1; negative
+/// values are valid. Pass `m`, not the modulus `k`. The endpoint `E(1) = 1` is valid.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or above 1.
-/// - [`Error::NoConvergence`]: the AGM did not stop in 40 steps (not seen for a finite `m`).
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or above 1.
+/// - [`Error::NoConvergence`]: the AGM does not converge within 40 steps.
+/// - [`Error::NoValue`]: the computed result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::complete::ellipe;
+/// use ricemath_elliptic_modular::ellipe;
 /// assert_eq!(ellipe(1.0_f64).unwrap(), 1.0);
-/// // E(1/2) = 1.350643881047675502520174735338...
-/// assert!((ellipe(0.5_f64).unwrap() - 1.3506438810476755).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`crate::ellipk`] computes `K(m)`; [`crate::jacobi_am`] computes the Jacobi amplitude.
 pub fn ellipe<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {

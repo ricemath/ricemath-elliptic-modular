@@ -125,19 +125,34 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
 ///
 /// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
 ///
+/// # Usage
+///
+/// Use when all three values are needed, avoiding repeated Landen iterations;
+/// use [`jacobi_sn`] when only `sn` is needed.
+/// The argument `u` is finite and dimensionless; `m = k^2` is finite in `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`; negative `m` is unsupported here.
+/// Large `|u|` loses phase accuracy; near `m = 1`, `cn` near odd multiples of `K(m)`
+/// needs extra care because its value is small.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
-/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
-/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"u"`: NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // At u = 0 the triple is (0, 1, 1) exactly, for every m in [0, 1].
-/// let v = ricemath_elliptic_modular::jacobi::jacobi_sn_cn_dn(0.0_f64, 0.3).unwrap();
-/// assert_eq!(v, (0.0, 1.0, 1.0));
+/// use ricemath_elliptic_modular::jacobi_sn_cn_dn;
+/// let (sn, cn, dn) = jacobi_sn_cn_dn(0.0_f64, 0.3).unwrap();
+/// assert_eq!((sn, cn, dn), (0.0, 1.0, 1.0));
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn`], [`jacobi_cn`] and [`jacobi_dn`] select one value;
+/// [`jacobi_am`] returns the amplitude in radians;
+/// [`crate::jacobi_sn_cn_dn_complex`] accepts a complex argument.
 pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     let (sn, cn, dn, _) = sn_cn_dn_am(u, m)?;
     Ok((sn, cn, dn))
@@ -149,19 +164,31 @@ pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 ///
 /// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
 ///
+/// # Usage
+///
+/// Use for the Jacobi sine alone; use [`jacobi_sn_cn_dn`] for all three.
+/// The argument `u` is finite and dimensionless; `m = k^2` is finite in `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`; negative `m` is unsupported here.
+/// Large `|u|` loses phase accuracy; near `m = 1`, `cn` near odd multiples of `K(m)`
+/// needs extra care because its value is small.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
-/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
-/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"u"`: NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // sn(0 | m) = 0 exactly.
-/// let sn = ricemath_elliptic_modular::jacobi::jacobi_sn(0.0_f64, 0.5).unwrap();
-/// assert_eq!(sn, 0.0);
+/// use ricemath_elliptic_modular::jacobi_sn;
+/// assert_eq!(jacobi_sn(0.0_f64, 0.5).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn`] returns all three values; [`jacobi_am`] returns radians;
+/// [`crate::jacobi_sn_complex`] accepts a complex argument.
 pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _, _) = sn_cn_dn_am(u, m)?;
     Ok(sn)
@@ -173,19 +200,31 @@ pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
 ///
+/// # Usage
+///
+/// Use for the Jacobi cosine alone; use [`jacobi_sn_cn_dn`] for all three.
+/// The argument `u` is finite and dimensionless; `m = k^2` is finite in `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`; negative `m` is unsupported here.
+/// Large `|u|` loses phase accuracy; near `m = 1`, `cn` near odd multiples of `K(m)`
+/// needs extra care because its value is small.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
-/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
-/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"u"`: NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // cn(0 | m) = 1 exactly.
-/// let cn = ricemath_elliptic_modular::jacobi::jacobi_cn(0.0_f64, 0.5).unwrap();
-/// assert_eq!(cn, 1.0);
+/// use ricemath_elliptic_modular::jacobi_cn;
+/// assert_eq!(jacobi_cn(0.0_f64, 0.5).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn`] returns all three values; [`jacobi_am`] returns radians;
+/// [`crate::jacobi_cn_complex`] accepts a complex argument.
 pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _, _) = sn_cn_dn_am(u, m)?;
     Ok(cn)
@@ -198,19 +237,31 @@ pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
 ///
+/// # Usage
+///
+/// Use for the Jacobi delta amplitude alone; use [`jacobi_sn_cn_dn`] for all three.
+/// The argument `u` is finite and dimensionless; `m = k^2` is finite in `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`; negative `m` is unsupported here.
+/// Large `|u|` loses phase accuracy; near `m = 1`, `cn` near odd multiples of `K(m)`
+/// needs extra care because its value is small.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
-/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
-/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"u"`: NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // dn(u | 0) = 1 exactly.
-/// let dn = ricemath_elliptic_modular::jacobi::jacobi_dn(1.25_f64, 0.0).unwrap();
-/// assert_eq!(dn, 1.0);
+/// use ricemath_elliptic_modular::jacobi_dn;
+/// assert_eq!(jacobi_dn(1.25_f64, 0.0).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn`] returns all three values; [`jacobi_am`] returns radians;
+/// [`crate::jacobi_dn_complex`] accepts a complex argument.
 pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn, _) = sn_cn_dn_am(u, m)?;
     Ok(dn)
@@ -224,19 +275,32 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// `m` is checked first: finite and in `[0, 1]`. Then `u` must be finite.
 ///
+/// # Usage
+///
+/// Use for the continuous amplitude in radians; use [`jacobi_sn`] for its sine.
+/// The argument `u` is finite and dimensionless; `m = k^2` is finite in `[0, 1]`.
+/// Pass the parameter `m`, not the modulus `k`; negative `m` is unsupported here.
+/// Large `|u|` loses phase accuracy; near `m = 1`, `cn` near odd multiples of `K(m)`
+/// needs extra care because its value is small.
+/// The amplitude is not restricted to the principal inverse-sine range.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"m"`: `m` is NaN, infinite, or outside `[0, 1]`.
-/// - [`Error::InvalidInput`] `"u"`: `u` is NaN or infinite.
-/// - [`Error::NoConvergence`]: the Landen iteration did not stop in 30 steps.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"u"`: NaN or infinite.
+/// - [`Error::NoConvergence`]: the Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // am(u | 0) = u exactly.
-/// let am = ricemath_elliptic_modular::jacobi::jacobi_am(0.3_f64, 0.0).unwrap();
-/// assert_eq!(am, 0.3);
+/// use ricemath_elliptic_modular::jacobi_am;
+/// assert_eq!(jacobi_am(0.3_f64, 0.0).unwrap(), 0.3);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn`] and [`jacobi_cn`] give its sine and cosine;
+/// [`jacobi_sn_cn_dn`] returns the three elliptic functions.
 pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, _, am) = sn_cn_dn_am(u, m)?;
     Ok(am)

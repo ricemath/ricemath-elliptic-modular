@@ -51,6 +51,13 @@
 //!    `f * sum` with the sign, through `crate::error::value_c` (`Error::NoValue` when a part
 //!    is not finite: the value is above the largest value of the type).
 //!
+//! The z derivatives use the same input checks and reduction. The differentiated
+//! terms are `(a+b) * 2h` for theta1 and `(a-b) * 2ih` for theta2 to theta4,
+//! with the same alternating signs. The stop bound additionally includes `ln(1+2h)`.
+//! With `S` the value series and `S'` its derivative, the reduced result is
+//! `sign * f * (S' - 2ik S)`. At `q = 0` every derivative is exactly zero.
+//! Derivative replay and property tests are in `tests/theta_prime.rs`.
+//!
 //! Above `|q| = 0.6` the terms of the series cancel too much near the real axis (the value
 //! can be `1e-20` of the terms at `|q| = 0.95`): a later release adds the modular
 //! transformation of theta and raises the limit.
@@ -65,6 +72,15 @@ use crate::float::Float;
 pub const THETA_Q_MAX: f64 = 0.6;
 
 fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    evaluate(n, z, q, false)
+}
+
+fn evaluate<T: Float>(
+    n: u8,
+    z: Complex<T>,
+    q: Complex<T>,
+    derivative: bool,
+) -> Result<Complex<T>, Error> {
     check_finite_c("q", q)?;
     let modulus = q.abs();
     if modulus >= T::ONE {
@@ -81,7 +97,7 @@ fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Er
         });
     }
     if modulus == T::ZERO {
-        return Ok(if n <= 2 {
+        return Ok(if derivative || n <= 2 {
             Complex::zero()
         } else {
             Complex::one()
@@ -100,6 +116,7 @@ fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Er
     } else {
         Complex::one()
     };
+    let mut prime = Complex::zero();
     let mut converged = false;
     for term in 0..200 {
         let j_int = if n <= 2 { term } else { term + 1 };
@@ -114,11 +131,23 @@ fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Er
         } else {
             a + b
         };
+        let mut d = if n == 1 {
+            (a + b).scale(T::TWO * h)
+        } else {
+            (a - b) * Complex::new(T::ZERO, T::TWO * h)
+        };
         if (n == 1 || n == 4) && j_int % 2 != 0 {
             v = -v;
+            d = -d;
         }
+        prime = prime + d;
         sum = sum + v;
-        if j_int >= 1 && lam * j * (j - T::ONE) >= bound {
+        let weight = if derivative {
+            (T::ONE + T::TWO * h).ln()
+        } else {
+            T::ZERO
+        };
+        if j_int >= 1 && lam * j * (j - T::ONE) >= bound + weight {
             converged = true;
             break;
         }
@@ -129,6 +158,9 @@ fn theta<T: Float>(n: u8, z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Er
         });
     }
     let f = (l.scale(-k * k) - Complex::new(T::ZERO, T::TWO * k) * w).exp();
+    if derivative {
+        sum = prime - Complex::new(T::ZERO, T::TWO * k) * sum;
+    }
     let odd = |v: T| v - T::TWO * (v * T::HALF).floor() != T::ZERO;
     if ((n == 1 || n == 4) && odd(k)) ^ ((n == 1 || n == 2) && odd(n1)) {
         sum = -sum;
@@ -210,4 +242,68 @@ pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// ```
 pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q)
+}
+
+/// The z derivative of [`theta1`], with the same principal nome branch and input limits.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
+/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
+/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta1_prime};
+/// assert_eq!(theta1_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
+/// ```
+pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    evaluate(1, z, q, true)
+}
+
+/// The z derivative of [`theta2`], with the same principal nome branch and input limits.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
+/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
+/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta2_prime};
+/// assert_eq!(theta2_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
+/// ```
+pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    evaluate(2, z, q, true)
+}
+
+/// The z derivative of [`theta3`], with the same principal nome branch and input limits.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
+/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
+/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta3_prime};
+/// assert_eq!(theta3_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
+/// ```
+pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    evaluate(3, z, q, true)
+}
+
+/// The z derivative of [`theta4`], with the same principal nome branch and input limits.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or `|q| >= 1`,
+/// [`Error::Unsupported`] for `|q| > THETA_Q_MAX`, [`Error::NoConvergence`]
+/// after 200 terms, or [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta4_prime};
+/// assert_eq!(theta4_prime(Complex::new(0.5_f64, 0.2), Complex::zero()), Ok(Complex::zero()));
+/// ```
+pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
+    evaluate(4, z, q, true)
 }

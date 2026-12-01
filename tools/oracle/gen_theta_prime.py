@@ -18,16 +18,16 @@ def series(n: int, z: mp.mpc, q: mp.mpc) -> mp.mpc:
     """Sum the unreduced derivative series independently at 120 digits."""
     total = mp.mpc(0)
     for j in range(200):
-        h = mp.mpf(j) + mp.mpf('0.5') if n <= 2 else mp.mpf(j + 1)
+        h = mp.mpf(j) + mp.mpf("0.5") if n <= 2 else mp.mpf(j + 1)
         weight = 2 * h
         power = mp.exp(mp.log(q) * h * h)
         term = 2 * weight * power * (mp.cos(weight * z) if n == 1 else -mp.sin(weight * z))
         if n in (1, 4) and int(h) % 2:
             term = -term
         total += term
-        if j > 30 and abs(term) < mp.mpf('1e-110'):
+        if j > 30 and abs(term) < mp.mpf("1e-110"):
             return total
-    message = 'independent series failed to converge'
+    message = "independent series failed to converge"
     raise ArithmeticError(message)
 
 
@@ -47,7 +47,6 @@ def mirror(n: int, z: complex, q: complex, dtype: type) -> complex:
         h = t(index) + t(0.5) if n <= 2 else t(index)
         weight = t(2) * h
         e, iw = logq * t(h * h), dtype(complex(0, weight)) * w
-        a, b = dtype(np.exp(e)), dtype(np.exp(e))
         a, b = dtype(np.exp(e + iw)), dtype(np.exp(e - iw))
         v = (a - b) * dtype(-1j) if n == 1 else a + b
         d = (a + b) * weight if n == 1 else (a - b) * dtype(complex(0, weight))
@@ -70,9 +69,9 @@ def values(z: complex, q: complex, dtype: type) -> list[str]:
     for n in range(1, 5):
         o = mp.jtheta(n, zz, qq, 1)
         scale = abs(o) + abs(zz) * abs(mp.jtheta(n, zz, qq, 2))
-        scale += abs(mp.log(qq)) * abs(qq * mp.diff(lambda x: mp.jtheta(n, zz, x, 1), qq))
+        scale += abs(mp.log(qq)) * abs(qq * mp.diff(lambda x, order=n: mp.jtheta(order, zz, x, 1), qq))
         with mp.workdps(120):
-            assert abs(series(n, zz, qq) - o) <= mp.mpf('1e-35') * max(scale, 1)
+            assert abs(series(n, zz, qq) - o) <= mp.mpf("1e-35") * max(scale, 1)
         error = float(abs(mp.mpc(mirror(n, z, q, dtype)) - o) / (eps * scale)) if scale else 0
         k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
         cells.extend([mp.nstr(o.real, 22), mp.nstr(o.imag, 22), mp.nstr(scale, 22), str(k)])
@@ -82,32 +81,32 @@ def values(z: complex, q: complex, dtype: type) -> list[str]:
 def main() -> None:
     """Write both fixture precisions with reproducible metadata."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True)
+    parser.add_argument("--date", required=True)
     args = parser.parse_args()
     mp.mp.dps = 60
-    for dtype, suffix in [(np.complex128, ''), (np.complex64, '_f32')]:
-        header = (f'# gen_theta_prime.py v1; Python {platform.python_version()}; '
-                  f'mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; '
-                  f'{args.date}; O 60 digits; S 120 digits\n'
-                  '# key z.re z.im q.re q.im status; then four groups: o.re o.im scale k\n'
-                  '# |y-o| <= k eps scale; k power of two >= max(16,4*mirror error); '
-                  'scale=|o|+|z||do/dz|+|ln(q)||do/dln(q)|\n')
+    for dtype, suffix in [(np.complex128, ""), (np.complex64, "_f32")]:
+        header = (f"# gen_theta_prime.py v1; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+                  f"{args.date}; O 60 digits; S 120 digits\n"
+                  "# key z.re z.im q.re q.im status; then four groups: o.re o.im scale k\n"
+                  "# |y-o| <= k eps scale; k power of two >= max(16,4*mirror error); "
+                  "scale=|o|+|z||do/dz|+|ln(q)||do/dln(q)|\n")
         rows = []
         for q in [0.1, -0.3, 0.4j, 0.3 + 0.3j, 0.6, 0.6j]:
             for z in [0, 0.5 + 0.5j, 1e3, 3 - 2j]:
                 zc, qc = complex(dtype(z)), complex(dtype(q))
                 cells = [str(x) for x in (zc.real, zc.imag, qc.real, qc.imag)]
-                rows.append('\t'.join(['theta1_prime', *cells, 'ok', *values(zc, qc, dtype)]))
-        for z, q, error in [(0j, complex('nan'), 'InvalidInput:q'),
-                            (0j, 1 + 0j, 'InvalidInput:q'),
-                            (complex('inf'), 0.1 + 0j, 'InvalidInput:z'),
-                            (0j, 0.7 + 0j, 'Unsupported:q'),
-                            (100j, 0.5 + 0j, 'NoValue')]:
+                rows.append("\t".join(["theta1_prime", *cells, "ok", *values(zc, qc, dtype)]))
+        for z, q, error in [(0j, complex("nan"), "InvalidInput:q"),
+                            (0j, 1 + 0j, "InvalidInput:q"),
+                            (complex("inf"), 0.1 + 0j, "InvalidInput:z"),
+                            (0j, 0.7 + 0j, "Unsupported:q"),
+                            (100j, 0.5 + 0j, "NoValue")]:
             cells = [str(x) for x in (z.real, z.imag, q.real, q.imag)]
-            rows.append('\t'.join(['theta1_prime', *cells, error]))
-        (ROOT / 'tests' / 'data' / f'theta_prime{suffix}.tsv').write_text(
-            header + '\n'.join(rows) + '\n', encoding='utf-8')
+            rows.append("\t".join(["theta1_prime", *cells, error]))
+        (ROOT / "tests" / "data" / f"theta_prime{suffix}.tsv").write_text(
+            header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

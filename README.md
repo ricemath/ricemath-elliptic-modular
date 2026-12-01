@@ -12,8 +12,7 @@ Compute elliptic integrals, Jacobi elliptic and theta functions, and modular fun
 - [Reduce tau to the modular fundamental domain](docs/guide/reduce-tau-to-fundamental-domain.md).
 - [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](docs/guide/modular-functions-from-tau.md).
 
-These guide paths are reserved for companion documentation; the pages are not included yet.
-The function index below covers the current root API.
+[Browse the guide index and “Which function do I need?” map](docs/guide/index.md).
 
 ## Install and compute complete elliptic integrals
 

@@ -1,12 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded from the ricemath-cosmo seed (gate, rules, licences).
-- Shared API: the sealed `Float` trait (f32, f64, libm), the `Complex` type, `Error` with its input checks.
-- `ellipk` and `ellipe` (AGM) for every finite `m <= 1`, and `reduce_tau` (reduction to the fundamental
-  domain of the modular group, with the matrix and the eta root), with unit tests and the replay of every
-  fixture row (f64 and f32).
-- Stub modules and specs for the other 20 functions; fixtures for all of them with an mpmath oracle, an
-  independent second route, scipy values and tolerance factors from a float mirror; fixture and spec checks
-  in the gate.
+- Complete elliptic integrals: `ellipk`, `ellipe` for finite `m <= 1`.
+- Nome and inverse: `nome`, `parameter_from_nome`.
+- Real Jacobi functions: `jacobi_sn_cn_dn`, `jacobi_sn`, `jacobi_cn`, `jacobi_dn`, `jacobi_am`.
+- Complex Jacobi functions: `jacobi_sn_cn_dn_complex`, `jacobi_sn_complex`,
+  `jacobi_cn_complex`, `jacobi_dn_complex`.
+- Theta functions: `theta1`, `theta2`, `theta3`, `theta4` for complex arguments and `abs(q) <= 0.6`.
+- Modular functions: `reduce_tau`, `dedekind_eta`, `eisenstein_e4`, `eisenstein_e6`,
+  `modular_discriminant`, `klein_j`.
+- All 23 functions exported at the crate root and in their modules; sealed `Float` trait,
+  `Complex`, `Error`, and `THETA_Q_MAX`; f32 and f64, no allocation, libm, and no_std support.
+- [Validation report](docs/validation-report.json): measured route O fixture errors for both types;
+  the gate reproduces and compares it. Fixtures also support independent route S checks in the
+  generator, scipy route X where available, and route P property tests in Rust.
+- [Owner release checklist](docs/release-checklist-0.1.md); publishing remains disabled.

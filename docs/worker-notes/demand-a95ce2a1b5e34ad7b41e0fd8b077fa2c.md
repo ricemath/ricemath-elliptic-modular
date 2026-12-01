@@ -3,3 +3,4 @@ Read repository scope and provenance before deriving the function table from spe
 Capture the actual offline package inventory, preserve publish = false, and run the project gate.
 Leave source, tests, generators, specifications, and the validation report unchanged.
 Specs cover 23 functions; report has 21 entries per type, so tuple rows use component maxima. CodeGraph has no indexed Rust source; inspected the named files directly.
+Updated release metadata, README table, changelog and plan status; offline package listing succeeded and includes fixtures, tools, and an existing CI workflow. Rechecking which seed gaps remain before finalizing checklist.

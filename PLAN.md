@@ -1,9 +1,8 @@
 # PLAN: ricemath-elliptic-modular
 
-Status 2026-11-30: repository seeded (shared API, the complex type, `complete` and `modular_group` with
-tests, oracle and fixtures of every planned function, stubs and specs, gate). The rows below are drafted for
-the SkyBuild project of this repository; a row key is written here by its tail (the service adds the project
-prefix). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-12-01: all rows of release 0.1 are done; release 0.1 is ready for the owner to publish.
+Nothing is published; `publish = false` remains until the owner's first publish.
+Plan source: the owner's `ricemathplan` directory
 (domains/disc-discrete-esoteric.md row DISC-3; 04-licensing-and-provenance.md; 14-citations-and-validation.md).
 
 ## Scope of release 0.1

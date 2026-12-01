@@ -140,17 +140,7 @@ class Kind:
             return complex(float(self.T(v.real)), float(self.T(v.imag)))
         return float(self.T(v))
 
-    def add(self, function, args, complex_args, oracle_fn, mirror_fn, scale_fn=None, s_fn=None,
-            x_fn=None):
-        """One row. args: the rounded inputs. oracle_fn(*mp args) -> mp value or None;
-        mirror_fn(*args) -> value or raises; scale_fn(o) -> mp scale; s_fn() -> route S value
-        (or a residual when it returns ('res', value))."""
-        key = (function,) + tuple(str(a) for a in args)
-        if key in self.keys:
-            return
-        if os.environ.get("GEN_TRACE"):
-            print(self.kind, key, f"{time.time():.2f}", file=sys.stderr, flush=True)
-        self.keys.add(key)
+    def mirror_value(self, key, args, mirror_fn):
         y = None
         try:
             with np.errstate(all="ignore"):
@@ -164,6 +154,10 @@ class Kind:
             merr = "NoValue"
         except M.NoConvergence:
             raise SystemExit(f"{self.kind} {key}: the mirror does not converge")
+        return y, merr
+
+    @staticmethod
+    def input_cells(args, complex_args):
         cells = []
         for a, c in zip(args, complex_args):
             if c:
@@ -173,6 +167,33 @@ class Kind:
                 cells += [fmt(a), "-"]
         while len(cells) < 4:
             cells += ["-", "-"]
+        return cells
+
+    def check_second_route(self, key, o, sc, s_fn):
+        s = s_fn()
+        if isinstance(s, tuple):
+            d = s[1]
+        else:
+            if s is None:
+                raise SystemExit(f"{self.kind} {key}: route S has no value")
+            d = abs(s - o) / max(sc, mpf(10) ** -45)
+        self.os_max = max(self.os_max, d)
+        if d > OS_TOL:
+            raise SystemExit(f"{self.kind} {key}: routes O and S differ by {d} of the scale")
+
+    def add(self, function, args, complex_args, oracle_fn, mirror_fn, scale_fn=None, s_fn=None,
+            x_fn=None):
+        """One row. args: the rounded inputs. oracle_fn(*mp args) -> mp value or None;
+        mirror_fn(*args) -> value or raises; scale_fn(o) -> mp scale; s_fn() -> route S value
+        (or a residual when it returns ('res', value))."""
+        key = (function,) + tuple(str(a) for a in args)
+        if key in self.keys:
+            return
+        if os.environ.get("GEN_TRACE"):
+            print(self.kind, key, f"{time.time():.2f}", file=sys.stderr, flush=True)
+        self.keys.add(key)
+        y, merr = self.mirror_value(key, args, mirror_fn)
+        cells = self.input_cells(args, complex_args)
         if merr is not None and merr != "NoValue":
             self.rows.append([function] + cells + ["-", "-", "-", "-", "-", merr])
             self.counts.setdefault(function, [0, 0])
@@ -200,16 +221,8 @@ class Kind:
             raise SystemExit(f"{self.kind} {key}: the oracle is {o} but the mirror gives {merr}")
         sc = scale_fn(o) if scale_fn else abs(o)
         if s_fn is not None:
-            s = s_fn()
-            if isinstance(s, tuple):
-                d = s[1]
-            else:
-                if s is None:
-                    raise SystemExit(f"{self.kind} {key}: route S has no value")
-                d = abs(s - o) / max(sc, mpf(10) ** -45)
-            self.os_max = max(self.os_max, d)
-            if d > OS_TOL:
-                raise SystemExit(f"{self.kind} {key}: routes O and S differ by {d} of the scale")
+            self.check_second_route(key, o, sc, s_fn)
+        assert y is not None
         yv = complex(y) if is_complex else float(y)
         if sc == 0:
             if yv != 0:
@@ -281,9 +294,7 @@ def generate_nome(K, density):
               s_fn=lambda q=q: O.parameter_from_nome_s(mpf(q)))
 
 
-def generate_jacobi(K, density):
-    mir = K.mir
-    # Jacobi functions of a real argument
+def jacobi_pairs(K):
     pairs = []
     for m in MJ_GRID:
         m = K.r(m)
@@ -293,6 +304,13 @@ def generate_jacobi(K, density):
             kk = float(mpmath.ellipk(m))
             for f in (1, 3):
                 pairs.append((K.r(f * kk), m))
+    return pairs
+
+
+def generate_jacobi(K, density):
+    mir = K.mir
+    # Jacobi functions of a real argument
+    pairs = jacobi_pairs(K)
     pairs = refine(pairs, density)
     pairs += [(0.5, -0.1), (0.5, 1.1), (0.5, math.nan), (math.nan, 0.5), (math.inf, 0.5)]
     cache = {}

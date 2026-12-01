@@ -70,7 +70,12 @@ def generate(date: str) -> None:
         for re, im in points:
             tau = mp.mpc(complex(m.cx(m.T(re), m.T(im))))
             value = reference(tau)
-            second = 12 / (mp.pi * mp.j) * mp.diff(lambda t: mp.log(mp.eta(t)), tau)
+            # Freeze the reduction matrix locally: eta's transformation gives
+            # eta(t) up to a constant root of unity, which drops out of d log eta.
+            _, a, b, c, d, _, _ = oracle.reduce_tau(tau)
+            second = 12 / (mp.pi * mp.j) * mp.diff(
+                lambda t, a=a, b=b, c=c, d=d: mp.log(
+                    mp.eta((a*t+b)/(c*t+d)) / mp.sqrt(c*t+d)), tau)
             derivative = mp.diff(reference, tau)
             scale = abs(value) + abs(tau) * abs(derivative)
             if abs(value - second) > mp.mpf("1e-35") * scale:

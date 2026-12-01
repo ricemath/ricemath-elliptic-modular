@@ -1,5 +1,6 @@
 //! Complex Jacobi fixture replays (routes O and X) and route P identities.
 mod common;
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 
 use ricemath_elliptic_modular::jacobi::{jacobi_cn, jacobi_dn, jacobi_sn};
 use ricemath_elliptic_modular::jacobi_complex::{

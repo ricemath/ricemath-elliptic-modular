@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: jacobi_any_m
+module: jacobi
+status: implemented
+row: ELLIPTIC-JACOBI-ANY-PARAMETER-0-2
+functions: [jacobi_sn_cn_dn_any_m, jacobi_sn_any_m, jacobi_cn_any_m, jacobi_dn_any_m]
+signatures: |
+  pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error>
+  pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error>
+  pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error>
+  pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error>
+summary: "the Jacobi elliptic functions sn, cn, dn of a real argument u and every finite parameter m"
+fixture: ../data/jacobi_any_m.tsv jacobi_sn_any_m
+formula: "m in [0, 1]: jacobi_sn_cn_dn; m > 1: reciprocal modulus transformation; m < 0: imaginary modulus transformation"
+range_note: "m finite (else InvalidInput m), u finite and the scaled argument finite (else InvalidInput u); not accurate when -m / (1 - m) rounds to 1"
+citations:
+  - source: "The reciprocal and imaginary modulus transformations, as the task row states them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "NIST Digital Library of Mathematical Functions, chapter 22"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause): ellipfun"
+    locator: "reference values of route O only (documentation names); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath ellipfun at 60 digits (route S: the transformations at 100 digits), jacobi_any_m.tsv and its _f32 twin"
+    test: tests/jacobi_any_m.rs
+  - route: P
+    what: "sn^2 + cn^2 = 1 and dn^2 + m sn^2 = 1; equal to jacobi_sn_cn_dn on [0, 1]; parity in u"
+    test: tests/jacobi_any_m.rs
+types: [f32, f64]

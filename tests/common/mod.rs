@@ -136,10 +136,7 @@ pub(crate) fn error_of(field: &str) -> Error {
 pub(crate) fn same_error(got: &Error, want: &Error) -> bool {
     match (got, want) {
         (Error::NoValue { .. }, Error::NoValue { .. }) => true,
-        (
-            Error::InvalidInput { name: a, .. },
-            Error::InvalidInput { name: b, .. },
-        )
+        (Error::InvalidInput { name: a, .. }, Error::InvalidInput { name: b, .. })
         | (Error::Unsupported { name: a, .. }, Error::Unsupported { name: b, .. }) => a == b,
         _ => false,
     }
@@ -252,7 +249,10 @@ fn check_row(
 /// - Error rows: `f` must return the error of the `error` column (variant and input name).
 /// - Route O: `|y - o| <= k * eps * scale`.
 /// - Route X: `|y - x| <= k * eps * scale + |x - o|` where the row has an `x`.
-pub(crate) fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
     let t = Table::read::<T>("values");
     let c = Columns::of(&t);
     let mut report = Report::default();
@@ -276,7 +276,10 @@ pub(crate) fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &
 /// Replays every row of `function` (a complex value) through `f(a, b)`. A real input is
 /// given as a complex number with imaginary part 0; `b` is 0 for a function of one input.
 /// Checks as [`replay_real`], with `|.|` the modulus of a complex number.
-pub(crate) fn replay_complex<T: Float, F: Fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>>(
+pub(crate) fn replay_complex<
+    T: Float,
+    F: Fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>,
+>(
     function: &str,
     f: F,
 ) -> Report {
@@ -324,7 +327,9 @@ fn mobius_f64(tau: (f64, f64), m: [i64; 4]) -> ((f64, f64), f64) {
 ///   (computed in f64) within `k * eps * scale`.
 /// - Rows with `exact` 1: the matrix and `eta_root` equal the columns, and route O:
 ///   `|t - (t, t_im)| <= k * eps * scale`.
-pub(crate) fn replay_reduce<T: Float, F: Fn(Complex<T>) -> Result<Reduced<T>, Error>>(f: F) -> Report {
+pub(crate) fn replay_reduce<T: Float, F: Fn(Complex<T>) -> Result<Reduced<T>, Error>>(
+    f: F,
+) -> Report {
     let t = Table::read::<T>("reduce");
     let col = |n: &str| t.col(n);
     let e = eps::<T>();

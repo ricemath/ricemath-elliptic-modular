@@ -29,13 +29,13 @@ fn replay<T: Float>(data: &str) {
                     i + 1
                 );
             } else {
-                let valid = match (c[5], result) {
+                let valid = matches!(
+                    (c[5], result),
                     ("InvalidInput:q", Err(Error::InvalidInput { name: "q", .. }))
-                    | ("InvalidInput:z", Err(Error::InvalidInput { name: "z", .. }))
-                    | ("Unsupported:q", Err(Error::Unsupported { name: "q", .. }))
-                    | ("NoValue", Err(Error::NoValue { .. })) => true,
-                    _ => false,
-                };
+                        | ("InvalidInput:z", Err(Error::InvalidInput { name: "z", .. }))
+                        | ("Unsupported:q", Err(Error::Unsupported { name: "q", .. }))
+                        | ("NoValue", Err(Error::NoValue { .. }))
+                );
                 assert!(valid, "{line}: {result:?}");
             }
         }
@@ -49,12 +49,14 @@ fn replay<T: Float>(data: &str) {
 }
 
 #[test]
-fn oracle_f64() {
+fn oracle_and_properties_f64() {
     replay::<f64>(include_str!("data/theta_prime.tsv"));
+    identities::<f64>();
 }
 #[test]
-fn oracle_f32() {
+fn oracle_and_properties_f32() {
     replay::<f32>(include_str!("data/theta_prime_f32.tsv"));
+    identities::<f32>();
 }
 
 fn identities<T: Float>() {
@@ -62,14 +64,8 @@ fn identities<T: Float>() {
     let close = |a: Complex<T>, b: Complex<T>| {
         assert!((a - b).abs() <= T::from_f64(256.0) * T::EPSILON * (T::ONE + b.abs()));
     };
-    for (re, im) in [
-        (0.1, 0.0),
-        (-0.3, 0.0),
-        (0.0, 0.4),
-        (0.3, 0.3),
-        (0.6, 0.0),
-        (0.0, 0.6),
-    ] {
+    let real = [0.1, -0.3, 0.0, 0.3, 0.6, 0.0];
+    for (re, im) in real.into_iter().zip([0.0, 0.0, 0.4, 0.3, 0.0, 0.6]) {
         let q = Complex::new(T::from_f64(re), T::from_f64(im));
         close(
             theta1_prime(zero, q).unwrap(),
@@ -98,12 +94,4 @@ fn identities<T: Float>() {
             Err(Error::InvalidInput { name: "q", .. })
         ));
     }
-}
-#[test]
-fn properties_f64() {
-    identities::<f64>();
-}
-#[test]
-fn properties_f32() {
-    identities::<f32>();
 }

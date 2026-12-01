@@ -157,7 +157,7 @@ class Kind:
         return y, merr
 
     @staticmethod
-    def input_cells(args, complex_args):
+    def input_cells(args, complex_args) -> list[str]:
         cells = []
         for a, c in zip(args, complex_args):
             if c:

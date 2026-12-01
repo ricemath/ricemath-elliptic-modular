@@ -213,7 +213,7 @@ class Kind:
         self.keys.add(key)
         y, merr = self.mirror_value(key, args, mirror_fn)
         cells = self.input_cells(args, complex_args)
-        if merr is not None and merr != "NoValue":
+        if merr not in (None, "NoValue"):
             self.rows.append([function] + cells + ["-", "-", "-", "-", "-", merr])
             self.counts.setdefault(function, [0, 0])
             self.counts[function][0] += 1
@@ -246,10 +246,7 @@ class Kind:
         group = (function, str(args[1]) if len(args) > 1 else "")
         self.kmax[group] = max(self.kmax.get(group, 0.0), err)
         x = self.third_route(args, o, sc, x_fn)
-        if is_complex:
-            ocells = [fmt(mp.re(o)), fmt(mp.im(o))]
-        else:
-            ocells = [fmt(o), "-"]
+        ocells = [fmt(mp.re(o)), fmt(mp.im(o))] if is_complex else [fmt(o), "-"]
         self.rows.append([function] + cells + ocells + [fmt(sc), ("ERR", err), fmt(x), "-", group[1]])
         self.counts.setdefault(function, [0, 0])
         self.counts[function][0] += 1

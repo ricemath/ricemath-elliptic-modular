@@ -1,4 +1,8 @@
 //! Dedekind eta fixture replay (route O) and transformation identities (route P).
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_elliptic_modular::eta::dedekind_eta;
@@ -18,7 +22,7 @@ fn dedekind_eta_replays_f32() {
 
 #[test]
 fn translation_identity() {
-    let phase = Complex::new(0.0, std::f64::consts::PI / 12.0).exp();
+    let phase = Complex::new(0.0, core::f64::consts::PI / 12.0).exp();
     for (re, im) in [(0.1, 0.8), (0.3, 0.2), (0.0, 2.0), (-0.45, 0.05)] {
         let tau = Complex::new(re, im);
         let expected = phase * dedekind_eta(tau).unwrap();
@@ -45,7 +49,7 @@ fn inversion_identity() {
 
 #[test]
 fn value_at_i() {
-    let expected = 3.625_609_908_221_908 / (2.0 * libm::pow(std::f64::consts::PI, 0.75));
+    let expected = 3.625_609_908_221_908 / (2.0 * libm::pow(core::f64::consts::PI, 0.75));
     let actual = dedekind_eta(Complex::new(0.0_f64, 1.0)).unwrap();
     assert!((actual.re - expected).abs() <= 16.0 * f64::EPSILON);
     assert!(actual.im.abs() <= 4.0 * f64::EPSILON);

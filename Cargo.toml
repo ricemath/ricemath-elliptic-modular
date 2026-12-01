@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-elliptic-modular"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Jacobi elliptic functions, theta functions, complete elliptic integrals, the nome, and the modular functions eta, j, E4, E6 and the discriminant, for f32 and f64; no_std, no allocation, bit-identical on every platform through libm."

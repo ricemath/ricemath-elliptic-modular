@@ -20,15 +20,15 @@ use ricemath_elliptic_modular::modular_group::Reduced;
 use ricemath_elliptic_modular::{Complex, Error, Float};
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
-pub struct Table {
-    pub name: String,
-    pub columns: Vec<String>,
-    pub rows: Vec<Vec<String>>,
+pub(crate) struct Table {
+    pub(crate) name: String,
+    pub(crate) columns: Vec<String>,
+    pub(crate) rows: Vec<Vec<String>>,
 }
 
 impl Table {
     /// Reads `tests/fixtures/<base>.tsv` (f64) or `<base>_f32.tsv` (f32).
-    pub fn read<T: Float>(base: &str) -> Self {
+    pub(crate) fn read<T: Float>(base: &str) -> Self {
         if T::MANTISSA_DIGITS == 53 {
             Self::read_file(&format!("{base}.tsv"))
         } else {
@@ -37,7 +37,7 @@ impl Table {
     }
 
     /// Reads `tests/fixtures/<name>`.
-    pub fn read_file(name: &str) -> Self {
+    pub(crate) fn read_file(name: &str) -> Self {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
@@ -64,7 +64,7 @@ impl Table {
     }
 
     /// The index of a column.
-    pub fn col(&self, column: &str) -> usize {
+    pub(crate) fn col(&self, column: &str) -> usize {
         self.columns
             .iter()
             .position(|c| c == column)
@@ -73,29 +73,29 @@ impl Table {
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
-pub fn num(field: &str) -> f64 {
+pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
         .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 /// An optional number field (`-` is none).
-pub fn opt(field: &str) -> Option<f64> {
+pub(crate) fn opt(field: &str) -> Option<f64> {
     (field != "-").then(|| num(field))
 }
 
 /// `err <= bound` (false for NaN): the form of every bound check of the helpers.
-pub fn within(err: f64, bound: f64) -> bool {
+pub(crate) fn within(err: f64, bound: f64) -> bool {
     err <= bound
 }
 
 /// The machine epsilon of `T` as `f64`.
-pub fn eps<T: Float>() -> f64 {
+pub(crate) fn eps<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
 
 /// Panics with the list of failures, if there is one.
-pub fn finish(file: &str, failures: &[String]) {
+pub(crate) fn finish(file: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{file}: {} failed rows:\n{}",
@@ -105,7 +105,7 @@ pub fn finish(file: &str, failures: &[String]) {
 }
 
 /// The input names of the crate, so that an error field gives a `&'static str`.
-pub fn input_name(name: &str) -> &'static str {
+pub(crate) fn input_name(name: &str) -> &'static str {
     match name {
         "m" => "m",
         "u" => "u",
@@ -117,7 +117,7 @@ pub fn input_name(name: &str) -> &'static str {
 }
 
 /// The error of an `error` field: `NoValue`, `InvalidInput:<name>` or `Unsupported:<name>`.
-pub fn error_of(field: &str) -> Error {
+pub(crate) fn error_of(field: &str) -> Error {
     match field.split_once(':') {
         None if field == "NoValue" => Error::NoValue { reason: "fixture" },
         Some(("InvalidInput", name)) => Error::InvalidInput {
@@ -133,26 +133,29 @@ pub fn error_of(field: &str) -> Error {
 }
 
 /// True when `got` is the error `want` (the variant and the input name; the reason is free).
-pub fn same_error(got: &Error, want: &Error) -> bool {
+pub(crate) fn same_error(got: &Error, want: &Error) -> bool {
     match (got, want) {
         (Error::NoValue { .. }, Error::NoValue { .. }) => true,
-        (Error::InvalidInput { name: a, .. }, Error::InvalidInput { name: b, .. }) => a == b,
-        (Error::Unsupported { name: a, .. }, Error::Unsupported { name: b, .. }) => a == b,
+        (
+            Error::InvalidInput { name: a, .. },
+            Error::InvalidInput { name: b, .. },
+        )
+        | (Error::Unsupported { name: a, .. }, Error::Unsupported { name: b, .. }) => a == b,
         _ => false,
     }
 }
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Report {
+pub(crate) struct Report {
     /// The rows of the function.
-    pub rows: usize,
+    pub(crate) rows: usize,
     /// The rows that must give an error.
-    pub error_rows: usize,
+    pub(crate) error_rows: usize,
     /// The rows with a route X value.
-    pub x_rows: usize,
+    pub(crate) x_rows: usize,
     /// The largest error of route O, in units of `eps * scale` of its row (the bound is `k`).
-    pub worst: f64,
+    pub(crate) worst: f64,
 }
 
 /// The columns of `values.tsv`.
@@ -249,7 +252,7 @@ fn check_row(
 /// - Error rows: `f` must return the error of the `error` column (variant and input name).
 /// - Route O: `|y - o| <= k * eps * scale`.
 /// - Route X: `|y - x| <= k * eps * scale + |x - o|` where the row has an `x`.
-pub fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
     let t = Table::read::<T>("values");
     let c = Columns::of(&t);
     let mut report = Report::default();
@@ -273,7 +276,7 @@ pub fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f:
 /// Replays every row of `function` (a complex value) through `f(a, b)`. A real input is
 /// given as a complex number with imaginary part 0; `b` is 0 for a function of one input.
 /// Checks as [`replay_real`], with `|.|` the modulus of a complex number.
-pub fn replay_complex<T: Float, F: Fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>>(
+pub(crate) fn replay_complex<T: Float, F: Fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>>(
     function: &str,
     f: F,
 ) -> Report {
@@ -298,6 +301,10 @@ pub fn replay_complex<T: Float, F: Fn(Complex<T>, Complex<T>) -> Result<Complex<
 }
 
 /// `(a tau + b) / (c tau + d)` in `f64` and `|tau| / |c tau + d|^2`.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn mobius_f64(tau: (f64, f64), m: [i64; 4]) -> ((f64, f64), f64) {
     let [a, b, c, d] = m.map(|v| v as f64);
     let (nr, ni) = (a.mul_add(tau.0, b), a * tau.1);
@@ -317,7 +324,7 @@ fn mobius_f64(tau: (f64, f64), m: [i64; 4]) -> ((f64, f64), f64) {
 ///   (computed in f64) within `k * eps * scale`.
 /// - Rows with `exact` 1: the matrix and `eta_root` equal the columns, and route O:
 ///   `|t - (t, t_im)| <= k * eps * scale`.
-pub fn replay_reduce<T: Float, F: Fn(Complex<T>) -> Result<Reduced<T>, Error>>(f: F) -> Report {
+pub(crate) fn replay_reduce<T: Float, F: Fn(Complex<T>) -> Result<Reduced<T>, Error>>(f: F) -> Report {
     let t = Table::read::<T>("reduce");
     let col = |n: &str| t.col(n);
     let e = eps::<T>();

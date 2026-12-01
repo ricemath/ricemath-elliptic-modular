@@ -1,6 +1,10 @@
 //! `jacobi_sn`, `jacobi_cn`, `jacobi_dn` and `jacobi_am` against every fixture row
 //! (routes O and X) and the properties of route P.
 
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_elliptic_modular::complete::ellipk;
@@ -123,7 +127,7 @@ fn jacobi_am_is_odd_and_sine_is_sn() {
 /// Route P: `am(u + 2 K) = am(u) + pi` within `64 eps (1 + |u| + K)`.
 #[test]
 fn jacobi_am_advances_by_pi() {
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     for m in [0.1_f64, 0.5, 0.9] {
         let k = ellipk(m).unwrap();
         for u in [0.3_f64, 2.0] {

@@ -45,6 +45,28 @@ pub struct Reduced<T> {
 impl<T: Float> Reduced<T> {
     /// The factor `c tau + d` at the input point `tau` (the real part with one rounding,
     /// `fma(c, Re tau, d)`, so it does not cancel when `tau` is near the real axis).
+    ///
+    /// # Usage
+    ///
+    /// Use on a result of [`reduce_tau`] to obtain the transformation factor;
+    /// use [`crate::dedekind_eta`] when only the eta value is needed.
+    /// Supply the original, dimensionless `tau` used for reduction, with finite parts
+    /// and positive imaginary part, not the reduced point `self.tau`.
+    /// This method does not validate `tau` or check the result for overflow.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_elliptic_modular::{reduce_tau, Complex};
+    /// let tau = Complex::new(0.0_f64, 0.5);
+    /// let r = reduce_tau(tau).unwrap();
+    /// assert_eq!(r.automorphy_factor(tau), tau);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`reduce_tau`] supplies the matrix; [`crate::dedekind_eta`] uses the
+    /// principal square root of this factor.
     pub fn automorphy_factor(&self, tau: Complex<T>) -> Complex<T> {
         let c = T::from_f64(self.c as f64);
         let d = T::from_f64(self.d as f64);
@@ -76,22 +98,36 @@ fn mobius<T: Float>(x: T, y: T, m: [T; 4]) -> Complex<T> {
 /// `t -> -1/t` adds the angle `(arg t - pi/2) / 2` (the principal root of `-i t`); then
 /// `r` is that sum minus the angle of `sqrt(c tau + d)`, in units of `pi / 12`, rounded.
 ///
+/// # Usage
+///
+/// Use to obtain an equivalent point in the fundamental domain, its matrix,
+/// and its eta root. Use [`crate::dedekind_eta`] to evaluate eta directly.
+/// The period ratio `tau` is dimensionless, with finite real and imaginary parts
+/// and `Im tau > 0`. Pass `tau`, not the nome `q = exp(2 pi i tau)`.
+/// Reduction requires matrix entries below `2^24` for `f32`, `2^53` for `f64`;
+/// prefer `f64` for large shifts or points close to the real axis.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"tau"`: a part is NaN or infinite, or `Im tau <= 0`.
-/// - [`Error::Unsupported`] `"tau"`: an entry of the matrix reaches `2^MANTISSA_DIGITS` (24 or
-///   53), so it is not an exact integer of the type (for example `Re tau` above `2^53`, or
-///   `Im tau` very near 0).
-/// - [`Error::NoConvergence`]: no stop after [`REDUCE_MAX_STEPS`] steps.
+/// - [`Error::InvalidInput`] `"tau"`: either part is nonfinite, or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: a reduction matrix entry reaches
+///   `2^MANTISSA_DIGITS`, so it cannot be kept exact in the chosen type.
+/// - [`Error::NoConvergence`]: reduction exceeds 1000 steps.
+/// - [`Error::NoValue`]: the reduced point or final result has a nonfinite part.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, modular_group::reduce_tau};
+/// use ricemath_elliptic_modular::{reduce_tau, Complex};
 /// let r = reduce_tau(Complex::new(0.0_f64, 0.5)).unwrap();
 /// assert_eq!(r.tau, Complex::new(0.0, 2.0));
 /// assert_eq!((r.a, r.b, r.c, r.d, r.eta_root), (0, -1, 1, 0, 21));
 /// ```
+///
+/// # See also
+///
+/// [`Reduced::automorphy_factor`] evaluates `c tau + d` at the original point;
+/// [`crate::dedekind_eta`] uses the eta root; [`crate::klein_j`] is modular invariant.
 pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error> {
     check_finite_c("tau", tau)?;
     let (x, y) = (tau.re, tau.im);

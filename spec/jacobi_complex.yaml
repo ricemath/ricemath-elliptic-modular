@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: jacobi_complex
 module: jacobi_complex
-status: planned
+status: implemented
 row: JACOBI-COMPLEX
 functions: [jacobi_sn_cn_dn_complex, jacobi_sn_complex, jacobi_cn_complex, jacobi_dn_complex]
 signatures: |

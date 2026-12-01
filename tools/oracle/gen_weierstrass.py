@@ -92,6 +92,8 @@ def main() -> None:
         header = (f"# gen_weierstrass.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {args.date}; 60 digits")
+        header += "; fields: key zr zi tr ti status (or oi scale k)x2"
+        header += "; bound=k*eps*scale; eps=2^-52 or 2^-23; scale=|o|+|z dz|+|tau dt|"
         lines = [header]
         for raw in (1j, complex(-0.5, math.sqrt(3) / 2), 0.1+1.2j, -0.45+0.05j, 0.3+0.2j):
             tau = mp.mpc(complex(m.C(raw)))

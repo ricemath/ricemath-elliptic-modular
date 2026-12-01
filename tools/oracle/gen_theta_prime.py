@@ -1,0 +1,113 @@
+"""Generate theta derivative references, independent series checks and mirror bounds."""
+
+from __future__ import annotations
+
+import argparse
+import math
+import platform
+from pathlib import Path
+
+import mpmath as mp
+import numpy as np
+import scipy
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def series(n: int, z: mp.mpc, q: mp.mpc) -> mp.mpc:
+    """Sum the unreduced derivative series independently at 120 digits."""
+    total = mp.mpc(0)
+    for j in range(200):
+        h = mp.mpf(j) + mp.mpf('0.5') if n <= 2 else mp.mpf(j + 1)
+        weight = 2 * h
+        power = mp.exp(mp.log(q) * h * h)
+        term = 2 * weight * power * (mp.cos(weight * z) if n == 1 else -mp.sin(weight * z))
+        if n in (1, 4) and int(h) % 2:
+            term = -term
+        total += term
+        if j > 30 and abs(term) < mp.mpf('1e-110'):
+            return total
+    message = 'independent series failed to converge'
+    raise ArithmeticError(message)
+
+
+def mirror(n: int, z: complex, q: complex, dtype: type) -> complex:
+    """Evaluate the reduced series with numpy arithmetic of the chosen precision."""
+    t = np.float32 if dtype == np.complex64 else np.float64
+    z, q = dtype(z), dtype(q)
+    logq = dtype(complex(np.log(t(np.hypot(q.real, q.imag))), np.arctan2(q.imag, q.real)))
+    lam = -logq.real
+    k = t(math.floor(float(z.imag / lam) + 0.5))
+    w = z + dtype(complex(0, k)) * logq
+    shift = t(math.floor(float(w.real / t(math.pi)) + 0.5))
+    w = dtype(complex(t(w.real - shift * t(math.pi)), w.imag))
+    value, prime = dtype(0 if n <= 2 else 1), dtype(0)
+    for j in range(200):
+        index = j if n <= 2 else j + 1
+        h = t(index) + t(0.5) if n <= 2 else t(index)
+        weight = t(2) * h
+        e, iw = logq * t(h * h), dtype(complex(0, weight)) * w
+        a, b = dtype(np.exp(e)), dtype(np.exp(e))
+        a, b = dtype(np.exp(e + iw)), dtype(np.exp(e - iw))
+        v = (a - b) * dtype(-1j) if n == 1 else a + b
+        d = (a + b) * weight if n == 1 else (a - b) * dtype(complex(0, weight))
+        sign = -1 if n in (1, 4) and index % 2 else 1
+        value, prime = value + t(sign) * v, prime + t(sign) * d
+        bound = t((np.finfo(t).nmant + 5) * math.log(2)) + np.log(t(1) + weight)
+        if index >= 1 and lam * t(index) * t(index - 1) >= bound:
+            break
+    factor = dtype(np.exp(logq * t(-k * k) - dtype(complex(0, t(2) * k)) * w))
+    sign = (-1) ** ((int(k) if n in (1, 4) else 0)
+                    + (int(shift) if n <= 2 else 0))
+    return complex(t(sign) * factor * (prime - dtype(complex(0, t(2) * k)) * value))
+
+
+def values(z: complex, q: complex, dtype: type) -> list[str]:
+    """Produce four derivative values, condition scales and measured tolerance factors."""
+    cells = []
+    zz, qq = mp.mpc(z), mp.mpc(q)
+    eps = float(np.finfo(np.float32 if dtype == np.complex64 else np.float64).eps)
+    for n in range(1, 5):
+        o = mp.jtheta(n, zz, qq, 1)
+        scale = abs(o) + abs(zz) * abs(mp.jtheta(n, zz, qq, 2))
+        scale += abs(mp.log(qq)) * abs(qq * mp.diff(lambda x: mp.jtheta(n, zz, x, 1), qq))
+        with mp.workdps(120):
+            assert abs(series(n, zz, qq) - o) <= mp.mpf('1e-35') * max(scale, 1)
+        error = float(abs(mp.mpc(mirror(n, z, q, dtype)) - o) / (eps * scale)) if scale else 0
+        k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
+        cells.extend([mp.nstr(o.real, 22), mp.nstr(o.imag, 22), mp.nstr(scale, 22), str(k)])
+    return cells
+
+
+def main() -> None:
+    """Write both fixture precisions with reproducible metadata."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--date', required=True)
+    args = parser.parse_args()
+    mp.mp.dps = 60
+    for dtype, suffix in [(np.complex128, ''), (np.complex64, '_f32')]:
+        header = (f'# gen_theta_prime.py v1; Python {platform.python_version()}; '
+                  f'mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; '
+                  f'{args.date}; O 60 digits; S 120 digits\n'
+                  '# key z.re z.im q.re q.im status; then four groups: o.re o.im scale k\n'
+                  '# |y-o| <= k eps scale; k power of two >= max(16,4*mirror error); '
+                  'scale=|o|+|z||do/dz|+|ln(q)||do/dln(q)|\n')
+        rows = []
+        for q in [0.1, -0.3, 0.4j, 0.3 + 0.3j, 0.6, 0.6j]:
+            for z in [0, 0.5 + 0.5j, 1e3, 3 - 2j]:
+                zc, qc = complex(dtype(z)), complex(dtype(q))
+                cells = [str(x) for x in (zc.real, zc.imag, qc.real, qc.imag)]
+                rows.append('\t'.join(['theta1_prime', *cells, 'ok', *values(zc, qc, dtype)]))
+        for z, q, error in [(0j, complex('nan'), 'InvalidInput:q'),
+                            (0j, 1 + 0j, 'InvalidInput:q'),
+                            (complex('inf'), 0.1 + 0j, 'InvalidInput:z'),
+                            (0j, 0.7 + 0j, 'Unsupported:q'),
+                            (100j, 0.5 + 0j, 'NoValue')]:
+            cells = [str(x) for x in (z.real, z.imag, q.real, q.imag)]
+            rows.append('\t'.join(['theta1_prime', *cells, error]))
+        (ROOT / 'tests' / 'data' / f'theta_prime{suffix}.tsv').write_text(
+            header + '\n'.join(rows) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()

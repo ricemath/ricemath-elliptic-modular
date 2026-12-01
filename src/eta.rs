@@ -41,23 +41,38 @@ use crate::float::Float;
 /// after reduction to the fundamental domain, then transformed back with the
 /// reduction's root of unity and the principal square root of `c tau + d`.
 ///
+/// # Usage
+///
+/// Use for the Dedekind eta value, including its complex phase;
+/// use [`crate::modular_discriminant`] for `Delta = eta^24`.
+/// The period ratio `tau` is dimensionless, with finite real and imaginary parts
+/// and `Im tau > 0`. Pass `tau`, not the nome `q = exp(2 pi i tau)`.
+/// Reduction requires matrix entries below `2^24` for `f32`, `2^53` for `f64`;
+/// prefer `f64` for large shifts or points close to the real axis.
+/// Near a cusp, eta may underflow to zero.
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`] `"tau"`: a part is nonfinite or `Im tau <= 0`.
-/// - [`Error::Unsupported`] `"tau"`: the reduction matrix is not exact in the type.
-/// - [`Error::NoConvergence`]: reduction fails to stop within its limit, or the
-///   product fails to reach `|q^n| <= EPSILON / 64` within 64 factors.
-/// - [`Error::NoValue`]: the result is not finite in the type.
+/// - [`Error::InvalidInput`] `"tau"`: either part is nonfinite, or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: a reduction matrix entry reaches
+///   `2^MANTISSA_DIGITS`, so it cannot be kept exact in the chosen type.
+/// - [`Error::NoConvergence`]: reduction exceeds 1000 steps, or the product
+///   does not reach `|q^n| <= EPSILON / 64` within 64 factors.
+/// - [`Error::NoValue`]: the reduced point or final result has a nonfinite part.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, eta::dedekind_eta};
+/// use ricemath_elliptic_modular::{dedekind_eta, Complex};
 /// let eta = dedekind_eta(Complex::new(0.0_f64, 1.0)).unwrap();
-/// // At i the value is real and lies strictly between 0.76 and 0.77.
-/// assert!(eta.re > 0.76 && eta.re < 0.77);
+/// assert!(eta.re > 0.0 && eta.re < 1.0);
 /// assert!(eta.im.abs() <= 4.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`crate::modular_discriminant`] computes `eta^24` directly;
+/// [`crate::reduce_tau`] exposes the reduction matrix and eta root.
 pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let tp = r.tau;

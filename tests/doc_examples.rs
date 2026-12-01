@@ -78,16 +78,19 @@ fn readme_rust_blocks_match_runnable_examples() {
 fn guide_rust_blocks_match_runnable_examples() {
     // Given each guide, when comparing its Rust block, then its named test contains the same body.
     let tests = include_str!("doc_examples.rs");
-    for page in [
-        "complete-elliptic-integrals-from-parameter",
-        "elliptic-nome-and-parameter",
-        "real-jacobi-elliptic-functions",
-        "complex-jacobi-elliptic-functions",
-        "jacobi-theta-functions-from-nome",
-    ] {
-        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
-        let guide = std::fs::read_to_string(path).expect("guide must exist");
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
+        let page = path.file_stem().unwrap().to_str().unwrap();
+        let guide = std::fs::read_to_string(&path).expect("guide must exist");
         let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        if page == "index" {
+            assert!(blocks.is_empty(), "index has no examples");
+            continue;
+        }
         assert_eq!(blocks.len(), 1, "{page}: one runnable example");
         let name = format!("fn {}_block_1()", page.replace('-', "_"));
         let test = tests.split(&name).nth(1).expect("named test must exist");
@@ -215,8 +218,8 @@ fn guide_index_covers_readme_task_groups() {
     // Given README task groups, when opening the index, then each has a guide and a question mapping.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
-    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))
-        .expect("guide index must exist");
+    let index =
+        std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index must exist");
     let questions = index.split("## Which function do I need?").nth(1).unwrap();
     let groups = readme
         .split("## What you can compute")
@@ -226,12 +229,64 @@ fn guide_index_covers_readme_task_groups() {
         .next()
         .unwrap();
     let mut count = 0;
-    for link in groups.split("](docs/guide/").skip(1) {
-        let page = link.split(')').next().unwrap();
+    for line in groups.lines().filter(|line| line.starts_with("- [")) {
+        let page = line.split("](docs/guide/").nth(1).unwrap();
+        let page = page.split(')').next().unwrap();
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         assert!(index.contains(&format!("]({page})")), "{page}");
         assert!(questions.contains(&format!("]({page})")), "{page}");
         count += 1;
     }
     assert!(count > 0, "README must list task groups");
+}
+
+#[test]
+fn reduce_tau_to_fundamental_domain_block_1() -> Result<(), ricemath_elliptic_modular::Error> {
+    // Given guide inputs, when evaluating the example, then results and error checks succeed.
+    use ricemath_elliptic_modular::{Complex, Error, reduce_tau};
+    let tau = Complex::new(0.0_f64, 0.5); // Dimensionless period ratio.
+    let reduced = reduce_tau(tau)?;
+    let factor = reduced.automorphy_factor(tau); // Use the original tau.
+    println!("reduced tau={:?}, c*tau+d={factor:?}", reduced.tau);
+    println!(
+        "matrix={:?}, eta root index={}",
+        (reduced.a, reduced.b, reduced.c, reduced.d),
+        reduced.eta_root
+    );
+    assert_eq!(reduced.tau, Complex::new(0.0, 2.0));
+    assert_eq!(reduced.a * reduced.d - reduced.b * reduced.c, 1);
+    assert_eq!(factor, tau);
+    assert_eq!(reduced.eta_root, 21);
+    assert!(matches!(
+        reduce_tau(Complex::new(0.0_f64, 0.0)),
+        Err(Error::InvalidInput { name: "tau", .. })
+    ));
+    Ok(())
+}
+
+#[test]
+fn modular_functions_from_tau_block_1() -> Result<(), ricemath_elliptic_modular::Error> {
+    // Given guide inputs, when evaluating the example, then results and error checks succeed.
+    use ricemath_elliptic_modular::{
+        Complex, Error, dedekind_eta, eisenstein_e4, eisenstein_e6, klein_j, modular_discriminant,
+    };
+    let tau = Complex::new(0.0_f64, 1.0); // Dimensionless period ratio i.
+    let eta = dedekind_eta(tau)?;
+    let e4 = eisenstein_e4(tau)?;
+    let e6 = eisenstein_e6(tau)?;
+    let delta = modular_discriminant(tau)?;
+    let j = klein_j(tau)?;
+    println!("eta={eta:?}, E4={e4:?}, E6={e6:?}, Delta={delta:?}, j={j:?}");
+    assert!(
+        [eta, e4, e6, delta, j]
+            .iter()
+            .all(|value| value.is_finite())
+    );
+    assert!((j - Complex::from_real(1728.0)).abs() <= 64.0 * f64::EPSILON * 1728.0);
+    assert!(e6.abs() <= 64.0 * f64::EPSILON);
+    assert!(matches!(
+        klein_j(Complex::new(0.0_f32, 40.0)),
+        Err(Error::NoValue { .. })
+    ));
+    Ok(())
 }

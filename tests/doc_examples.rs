@@ -92,8 +92,90 @@ fn guide_rust_blocks_match_runnable_examples() {
         let name = format!("fn {}_block_1()", page.replace('-', "_"));
         let test = tests.split(&name).nth(1).expect("named test must exist");
         let test = test.split("\n}\n").next().unwrap_or("");
-        let body = blocks.first().expect("one block").split("```").next().unwrap_or("");
+        let body = blocks
+            .first()
+            .expect("one block")
+            .split("```")
+            .next()
+            .unwrap_or("");
         let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
-        assert!(test.contains(&indented), "{page}: example differs from test");
+        assert!(
+            test.contains(&indented),
+            "{page}: example differs from test"
+        );
     }
+}
+
+#[test]
+fn complete_elliptic_integrals_from_parameter_block_1()
+-> Result<(), ricemath_elliptic_modular::Error> {
+    // Given valid inputs, when evaluating the guide example, then results and endpoint checks succeed.
+    use ricemath_elliptic_modular::{Error, ellipe, ellipk};
+    let m = 0.5_f64; // Dimensionless parameter, not modulus.
+    let k = ellipk(m)?;
+    let e = ellipe(m)?;
+    println!("m={m}, K={k}, E={e} (all dimensionless)");
+    assert!(k.is_finite() && e.is_finite());
+    assert!(matches!(ellipk(1.0_f64), Err(Error::NoValue { .. })));
+    assert_eq!(ellipe(1.0_f64)?, 1.0);
+    Ok(())
+}
+
+#[test]
+fn elliptic_nome_and_parameter_block_1() -> Result<(), ricemath_elliptic_modular::Error> {
+    // Given valid inputs, when evaluating the guide example, then results and endpoint checks succeed.
+    use ricemath_elliptic_modular::{nome, parameter_from_nome};
+    let m = 0.5_f64; // Dimensionless parameter.
+    let q = nome(m)?;
+    let recovered_m = parameter_from_nome(q)?;
+    println!("m={m}, q={q}, recovered m={recovered_m} (dimensionless)");
+    assert!(q > 0.0 && q < 1.0);
+    assert_eq!(nome(0.0_f64)?, 0.0);
+    assert_eq!(parameter_from_nome(1.0_f64)?, 1.0);
+    Ok(())
+}
+
+#[test]
+fn real_jacobi_elliptic_functions_block_1() -> Result<(), ricemath_elliptic_modular::Error> {
+    // Given valid inputs, when evaluating the guide example, then results and endpoint checks succeed.
+    use ricemath_elliptic_modular::{jacobi_am, jacobi_sn_cn_dn};
+    let u = 1.0_f64; // Dimensionless elliptic argument, not degrees.
+    let m = 0.5_f64; // Dimensionless parameter m = k².
+    let (sn, cn, dn) = jacobi_sn_cn_dn(u, m)?;
+    let amplitude = jacobi_am(u, m)?;
+    println!("sn={sn}, cn={cn}, dn={dn} (dimensionless); am={amplitude} rad");
+    assert!(sn.is_finite() && cn.is_finite() && dn.is_finite());
+    assert_eq!(jacobi_sn_cn_dn(0.0_f64, m)?, (0.0, 1.0, 1.0));
+    Ok(())
+}
+
+#[test]
+fn complex_jacobi_elliptic_functions_block_1() -> Result<(), ricemath_elliptic_modular::Error> {
+    // Given valid inputs, when evaluating the guide example, then results and endpoint checks succeed.
+    use ricemath_elliptic_modular::{Complex, jacobi_sn_cn_dn_complex};
+    let z = Complex::new(1.0_f64, 0.5); // Both parts dimensionless.
+    let m = 0.5_f64; // Real, dimensionless parameter.
+    let (sn, cn, dn) = jacobi_sn_cn_dn_complex(z, m)?;
+    println!("sn={sn:?}, cn={cn:?}, dn={dn:?} (dimensionless)");
+    assert!(sn.is_finite() && cn.is_finite() && dn.is_finite());
+    let origin = jacobi_sn_cn_dn_complex(Complex::new(0.0_f64, 0.0), m)?;
+    assert_eq!(origin, (Complex::zero(), Complex::one(), Complex::one()));
+    Ok(())
+}
+
+#[test]
+fn jacobi_theta_functions_from_nome_block_1() -> Result<(), ricemath_elliptic_modular::Error> {
+    // Given valid inputs, when evaluating the guide example, then results and endpoint checks succeed.
+    use ricemath_elliptic_modular::{Complex, Error, theta1, theta2, theta3, theta4};
+    let z = Complex::new(0.5_f64, 0.0); // Radians.
+    let q = Complex::new(0.3_f64, 0.0); // Dimensionless nome.
+    let values = [theta1(z, q)?, theta2(z, q)?, theta3(z, q)?, theta4(z, q)?];
+    println!("theta1 through theta4 = {values:?} (dimensionless)");
+    assert!(values.iter().all(|value| value.is_finite()));
+    assert_eq!(theta3(z, Complex::zero())?, Complex::one());
+    assert!(matches!(
+        theta3(z, Complex::new(0.9, 0.0)),
+        Err(Error::Unsupported { .. })
+    ));
+    Ok(())
 }

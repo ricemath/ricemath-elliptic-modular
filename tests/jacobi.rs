@@ -1,10 +1,7 @@
 //! `jacobi_sn`, `jacobi_cn`, `jacobi_dn` and `jacobi_am` against every fixture row
 //! (routes O and X) and the properties of route P.
 
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_elliptic_modular::complete::ellipk;

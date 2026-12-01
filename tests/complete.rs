@@ -1,10 +1,7 @@
 //! `ellipk` and `ellipe` against every fixture row (routes O and X; see `tests/common/mod.rs`)
 //! and the properties of route P.
 
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_elliptic_modular::Error;

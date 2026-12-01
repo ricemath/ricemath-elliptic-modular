@@ -32,7 +32,7 @@ fn readme_function_index_matches_root_exports() {
         .collect();
     expected.sort_unstable();
     actual.sort_unstable();
-    assert!(!expected.is_empty());
+    assert_ne!(expected, [] as [&str; 0]);
     assert_eq!(actual, expected);
 }
 
@@ -61,7 +61,12 @@ fn readme_rust_blocks_match_runnable_examples() {
     assert_eq!(blocks.len(), 1);
     for block in blocks {
         let body = block.split("```").next().unwrap_or("");
-        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(
             tests.contains(&indented),
             "README example must match its runnable test"

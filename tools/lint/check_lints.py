@@ -330,7 +330,7 @@ def check_sources(root: Path, faults: list[tuple[str, str]]) -> dict[str, int]:
                     add(faults, name, "expect attribute has no reason")
                 count += len(expect_names(inner))
         if suffix == ".py" and NOQA_RE.search(text):
-            add(faults, name, "# noqa is not allowed")
+            add(faults, name, "a noqa directive is not allowed")
         if suffix in MARKER_SUFFIXES:
             count += len(MARKER_RE.findall(text))
         if count:

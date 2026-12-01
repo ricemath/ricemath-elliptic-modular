@@ -56,19 +56,34 @@ type JacobiValues<T> = (Complex<T>, Complex<T>, Complex<T>);
 ///
 /// `m` must be finite and in `[0, 1]`, and is checked before both finite parts of `z`.
 ///
+/// # Usage
+///
+/// Use for all three functions of a complex argument in one call;
+/// use [`crate::jacobi_sn_cn_dn`] for a real argument.
+/// Both parts of the dimensionless argument `z` must be finite; the real parameter
+/// `m = k^2` must be finite in `[0, 1]`. Pass `m`, not the modulus `k`.
+/// Values near the pole `i K(1 - m)` can be large and sensitive to rounding.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `m` or `z`, [`Error::NoValue`] for
-/// a zero denominator or a non-finite result, or [`Error::NoConvergence`] if the
-/// real Landen iteration does not converge.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"z"`: either part is NaN or infinite.
+/// - [`Error::NoValue`]: the addition denominator is zero (a pole), or any
+///   value of the computed triple has a nonfinite part.
+/// - [`Error::NoConvergence`]: a real Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, jacobi_complex::jacobi_sn_cn_dn_complex};
-/// let v = jacobi_sn_cn_dn_complex(Complex::new(0.0_f64, 0.0), 0.0).unwrap();
+/// use ricemath_elliptic_modular::{jacobi_sn_cn_dn_complex, Complex};
+/// let v = jacobi_sn_cn_dn_complex(Complex::new(0.0_f64, 0.0), 0.3).unwrap();
 /// assert_eq!(v, (Complex::zero(), Complex::one(), Complex::one()));
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_complex`], [`jacobi_cn_complex`] and [`jacobi_dn_complex`] select
+/// one value; [`crate::jacobi_sn_cn_dn`] accepts a real argument.
 pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiValues<T>, Error> {
     check_finite("m", m)?;
     check_range("m", m, T::ZERO, T::ONE)?;
@@ -92,20 +107,33 @@ pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiVa
 /// The real factors and `den` are defined in [`jacobi_sn_cn_dn_complex`].
 /// `m` must be finite and in `[0, 1]` (checked first); both parts of `z` must be finite.
 ///
+/// # Usage
+///
+/// Use for complex `sn` alone; use [`jacobi_sn_cn_dn_complex`] for all three.
+/// Both parts of the dimensionless argument `z` must be finite; the real parameter
+/// `m = k^2` must be finite in `[0, 1]`. Pass `m`, not the modulus `k`.
+/// Values near the pole `i K(1 - m)` can be large and sensitive to rounding.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `m` or `z`, [`Error::NoValue`] for
-/// a pole or a non-finite result of the triple, or [`Error::NoConvergence`] when
-/// the real Landen iteration fails.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"z"`: either part is NaN or infinite.
+/// - [`Error::NoValue`]: the addition denominator is zero (a pole), or any
+///   value of the computed triple has a nonfinite part.
+/// - [`Error::NoConvergence`]: a real Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::Complex;
-/// let sn = ricemath_elliptic_modular::jacobi_complex::jacobi_sn_complex(
-///     Complex::new(0.0_f64, 0.0), 0.0).unwrap();
-/// assert_eq!(sn, Complex::zero());
+/// use ricemath_elliptic_modular::{jacobi_sn_complex, Complex};
+/// let value = jacobi_sn_complex(Complex::new(0.0_f64, 0.0), 0.3).unwrap();
+/// assert_eq!(value, Complex::zero());
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_complex`] returns all three values;
+/// [`crate::jacobi_sn`] accepts a real argument.
 pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(sn)
@@ -116,20 +144,33 @@ pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 /// The real factors and `den` are defined in [`jacobi_sn_cn_dn_complex`].
 /// `m` must be finite and in `[0, 1]` (checked first); both parts of `z` must be finite.
 ///
+/// # Usage
+///
+/// Use for complex `cn` alone; use [`jacobi_sn_cn_dn_complex`] for all three.
+/// Both parts of the dimensionless argument `z` must be finite; the real parameter
+/// `m = k^2` must be finite in `[0, 1]`. Pass `m`, not the modulus `k`.
+/// Values near the pole `i K(1 - m)` can be large and sensitive to rounding.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `m` or `z`, [`Error::NoValue`] for
-/// a pole or a non-finite result of the triple, or [`Error::NoConvergence`] when
-/// the real Landen iteration fails.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"z"`: either part is NaN or infinite.
+/// - [`Error::NoValue`]: the addition denominator is zero (a pole), or any
+///   value of the computed triple has a nonfinite part.
+/// - [`Error::NoConvergence`]: a real Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::Complex;
-/// let cn = ricemath_elliptic_modular::jacobi_complex::jacobi_cn_complex(
-///     Complex::new(0.0_f64, 0.0), 0.0).unwrap();
-/// assert_eq!(cn, Complex::one());
+/// use ricemath_elliptic_modular::{jacobi_cn_complex, Complex};
+/// let value = jacobi_cn_complex(Complex::new(0.0_f64, 0.0), 0.3).unwrap();
+/// assert_eq!(value, Complex::one());
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_complex`] returns all three values;
+/// [`crate::jacobi_cn`] accepts a real argument.
 pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(cn)
@@ -140,20 +181,33 @@ pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 /// The real factors and `den` are defined in [`jacobi_sn_cn_dn_complex`].
 /// `m` must be finite and in `[0, 1]` (checked first); both parts of `z` must be finite.
 ///
+/// # Usage
+///
+/// Use for complex `dn` alone; use [`jacobi_sn_cn_dn_complex`] for all three.
+/// Both parts of the dimensionless argument `z` must be finite; the real parameter
+/// `m = k^2` must be finite in `[0, 1]`. Pass `m`, not the modulus `k`.
+/// Values near the pole `i K(1 - m)` can be large and sensitive to rounding.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `m` or `z`, [`Error::NoValue`] for
-/// a pole or a non-finite result of the triple, or [`Error::NoConvergence`] when
-/// the real Landen iteration fails.
+/// - [`Error::InvalidInput`] `"m"`: NaN, infinite, or outside `[0, 1]` (checked first).
+/// - [`Error::InvalidInput`] `"z"`: either part is NaN or infinite.
+/// - [`Error::NoValue`]: the addition denominator is zero (a pole), or any
+///   value of the computed triple has a nonfinite part.
+/// - [`Error::NoConvergence`]: a real Landen iteration reaches its 30-entry limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::Complex;
-/// let dn = ricemath_elliptic_modular::jacobi_complex::jacobi_dn_complex(
-///     Complex::new(0.0_f64, 0.0), 0.0).unwrap();
-/// assert_eq!(dn, Complex::one());
+/// use ricemath_elliptic_modular::{jacobi_dn_complex, Complex};
+/// let value = jacobi_dn_complex(Complex::new(0.0_f64, 0.0), 0.3).unwrap();
+/// assert_eq!(value, Complex::one());
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_complex`] returns all three values;
+/// [`crate::jacobi_dn`] accepts a real argument.
 pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(dn)

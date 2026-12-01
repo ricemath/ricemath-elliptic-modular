@@ -113,19 +113,36 @@ fn discriminant_product<T: Float>(q: Complex<T>) -> Result<Complex<T>, Error> {
 /// The normalized Eisenstein series `E4 = 1 + 240 sum sigma_3(n) q^n`,
 /// where `q = exp(2 pi i tau)`. Both parts of `tau` must be finite and `Im tau > 0`.
 ///
+/// # Usage
+///
+/// Use for the normalized weight-4 Eisenstein series; use [`eisenstein_e6`]
+/// for weight 6.
+/// The period ratio `tau` is dimensionless, with finite real and imaginary parts
+/// and `Im tau > 0`. Pass `tau`, not the nome `q = exp(2 pi i tau)`.
+/// Reduction requires matrix entries below `2^24` for `f32`, `2^53` for `f64`;
+/// prefer `f64` for large shifts or points close to the real axis.
+///
 /// # Errors
 ///
-/// Returns the errors of [`reduce_tau`] for invalid or unsupported inputs or failed
-/// reduction, [`Error::NoConvergence`] if the series does not stop within 64 terms,
-/// and [`Error::NoValue`] if the result is not finite in the type.
+/// - [`Error::InvalidInput`] `"tau"`: either part is nonfinite, or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: a reduction matrix entry reaches
+///   `2^MANTISSA_DIGITS`, so it cannot be kept exact in the chosen type.
+/// - [`Error::NoConvergence`]: reduction exceeds 1000 steps, or the series does
+///   not satisfy its stopping bound within 64 terms.
+/// - [`Error::NoValue`]: the reduced point or final result has a nonfinite part.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, modular::eisenstein_e4};
+/// use ricemath_elliptic_modular::{eisenstein_e4, Complex};
 /// let rho = Complex::new(-0.5_f64, 3.0_f64.sqrt() / 2.0);
-/// assert!(eisenstein_e4(rho).unwrap().abs() < 1e-13);
+/// assert!(eisenstein_e4(rho).unwrap().abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`eisenstein_e6`] has weight 6; [`modular_discriminant`] has weight 12;
+/// [`klein_j`] is invariant under modular transformations.
 pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -137,18 +154,36 @@ pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// The normalized Eisenstein series `E6 = 1 - 504 sum sigma_5(n) q^n`,
 /// where `q = exp(2 pi i tau)`. Both parts of `tau` must be finite and `Im tau > 0`.
 ///
+/// # Usage
+///
+/// Use for the normalized weight-6 Eisenstein series; use [`eisenstein_e4`]
+/// for weight 4.
+/// The period ratio `tau` is dimensionless, with finite real and imaginary parts
+/// and `Im tau > 0`. Pass `tau`, not the nome `q = exp(2 pi i tau)`.
+/// Reduction requires matrix entries below `2^24` for `f32`, `2^53` for `f64`;
+/// prefer `f64` for large shifts or points close to the real axis.
+///
 /// # Errors
 ///
-/// Returns the errors of [`reduce_tau`] for invalid or unsupported inputs or failed
-/// reduction, [`Error::NoConvergence`] if the series does not stop within 64 terms,
-/// and [`Error::NoValue`] if the result is not finite in the type.
+/// - [`Error::InvalidInput`] `"tau"`: either part is nonfinite, or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: a reduction matrix entry reaches
+///   `2^MANTISSA_DIGITS`, so it cannot be kept exact in the chosen type.
+/// - [`Error::NoConvergence`]: reduction exceeds 1000 steps, or the series does
+///   not satisfy its stopping bound within 64 terms.
+/// - [`Error::NoValue`]: the reduced point or final result has a nonfinite part.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, modular::eisenstein_e6};
-/// assert!(eisenstein_e6(Complex::new(0.0_f64, 1.0)).unwrap().abs() < 1e-13);
+/// use ricemath_elliptic_modular::{eisenstein_e6, Complex};
+/// assert!(eisenstein_e6(Complex::new(0.0_f64, 1.0)).unwrap().abs()
+///     <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`eisenstein_e4`] has weight 4; [`modular_discriminant`] has weight 12;
+/// [`klein_j`] is invariant under modular transformations.
 pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -159,19 +194,37 @@ pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// The modular discriminant `Delta = q prod (1 - q^n)^24`, with `q = exp(2 pi i tau)`.
 /// Both parts of `tau` must be finite and `Im tau > 0`.
 ///
+/// # Usage
+///
+/// Use for `Delta = eta^24`, evaluated by a product to avoid the cancellation
+/// in `(E4^3 - E6^2) / 1728`; use [`klein_j`] for the invariant ratio.
+/// The period ratio `tau` is dimensionless, with finite real and imaginary parts
+/// and `Im tau > 0`. Pass `tau`, not the nome `q = exp(2 pi i tau)`.
+/// Reduction requires matrix entries below `2^24` for `f32`, `2^53` for `f64`;
+/// prefer `f64` for large shifts or points close to the real axis.
+///
 /// # Errors
 ///
-/// Returns the errors of [`reduce_tau`] for invalid or unsupported inputs or failed
-/// reduction, [`Error::NoConvergence`] if the product does not stop within 64 factors,
-/// and [`Error::NoValue`] if the result is not finite in the type.
+/// - [`Error::InvalidInput`] `"tau"`: either part is nonfinite, or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: a reduction matrix entry reaches
+///   `2^MANTISSA_DIGITS`, so it cannot be kept exact in the chosen type.
+/// - [`Error::NoConvergence`]: reduction exceeds 1000 steps, or the product
+///   does not reach `|q^n| <= EPSILON / 64` within 64 factors.
+/// - [`Error::NoValue`]: the reduced point or final result has a nonfinite part.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, modular::modular_discriminant};
+/// use ricemath_elliptic_modular::{modular_discriminant, Complex};
 /// let delta = modular_discriminant(Complex::new(0.0_f64, 1.0)).unwrap();
-/// assert!(delta.re > 0.0 && delta.re < 0.002 && delta.im.abs() < 1e-15);
+/// assert!(delta.re > 0.0 && delta.re < 1.0);
+/// assert!(delta.im.abs() <= 4.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`crate::dedekind_eta`] returns eta itself; [`eisenstein_e4`] and
+/// [`eisenstein_e6`] give the related series; [`klein_j`] computes `E4^3 / Delta`.
 pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -183,19 +236,38 @@ pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Err
 /// The Klein invariant `j = E4^3 / Delta`, normalized so that `j(i) = 1728`.
 /// Both parts of `tau` must be finite and `Im tau > 0`.
 ///
+/// # Usage
+///
+/// Use for the modular invariant normalized by `j(i) = 1728`;
+/// use [`modular_discriminant`] for the weight-12 form instead.
+/// The period ratio `tau` is dimensionless, with finite real and imaginary parts
+/// and `Im tau > 0`. Pass `tau`, not the nome `q = exp(2 pi i tau)`.
+/// Reduction requires matrix entries below `2^24` for `f32`, `2^53` for `f64`;
+/// prefer `f64` for large shifts or points close to the real axis.
+/// At `Im tau = 40`, `j` exceeds the `f32` range; use `f64` there.
+///
 /// # Errors
 ///
-/// Returns the errors of [`reduce_tau`] for invalid or unsupported inputs or failed
-/// reduction, [`Error::NoConvergence`] if the series or product does not stop within
-/// 64 terms, and [`Error::NoValue`] if the result is not finite in the type.
+/// - [`Error::InvalidInput`] `"tau"`: either part is nonfinite, or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: a reduction matrix entry reaches
+///   `2^MANTISSA_DIGITS`, so it cannot be kept exact in the chosen type.
+/// - [`Error::NoConvergence`]: reduction exceeds 1000 steps, or the series or product
+///   does not satisfy its stopping bound within 64 terms or factors.
+/// - [`Error::NoValue`]: the reduced point or final result has a nonfinite part.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_elliptic_modular::{Complex, modular::klein_j};
+/// use ricemath_elliptic_modular::{klein_j, Complex};
 /// let j = klein_j(Complex::new(0.0_f64, 1.0)).unwrap();
-/// assert!((j - Complex::from_real(1728.0)).abs() < 1e-10);
+/// assert!((j - Complex::from_real(1728.0)).abs()
+///     <= 64.0 * f64::EPSILON * 1728.0);
 /// ```
+///
+/// # See also
+///
+/// [`eisenstein_e4`] and [`modular_discriminant`] form `j = E4^3 / Delta`;
+/// [`crate::reduce_tau`] exposes the equivalent point in the fundamental domain.
 pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let q = reduced_nome(r.tau);

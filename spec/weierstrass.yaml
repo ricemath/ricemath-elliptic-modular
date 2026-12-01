@@ -1,0 +1,26 @@
+name: weierstrass
+module: modular
+status: implemented
+row: ELLIPTIC-WEIERSTRASS-P-AND-INVARIANTS-0-2
+functions: [weierstrass_g2, weierstrass_g3, weierstrass_p, weierstrass_p_prime]
+signatures: |
+  pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+summary: "Weierstrass p, its derivative and invariants for the lattice Z + Z tau"
+fixture: ../data/weierstrass.tsv weierstrass_p
+formula: "g2 = 4 pi^4 E4 / 3; g3 = 8 pi^6 E6 / 27; p and p' from reduced theta quotients, with weights 2 and 3"
+range_note: "tau follows reduce_tau; z finite; lattice poles and nonfinite results return NoValue"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 23"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit theta quotients and Eisenstein divisor series; independent numpy mirror bounds for f64 and f32, replay_f64_and_f32"
+    test: tests/weierstrass.rs
+  - route: P
+    what: "replay_f64_and_f32: both periods, parity, differential equation, g3(i)=0, g2(rho)=0"
+    test: tests/weierstrass.rs
+types: [f32, f64]

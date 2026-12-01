@@ -4,7 +4,10 @@ use ricemath_elliptic_modular::{Complex, Error, Float};
 
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 2];
-    for line in data.lines().filter(|s| !s.starts_with('#') && !s.is_empty()) {
+    for line in data
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.is_empty())
+    {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 11);
         assert_eq!(fields[0], "eisenstein_e2");
@@ -13,7 +16,10 @@ fn replay<T: Float>(data: &str) {
         let result = e2(tau);
         if fields[10] != "-" {
             counts[1] += 1;
-            assert!(matches!(result, Err(Error::InvalidInput { name: "tau", .. })), "{line}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: "tau", .. })),
+                "{line}"
+            );
             continue;
         }
         counts[0] += 1;
@@ -40,13 +46,25 @@ fn transformations<T: Float>() {
     let close = |a: Complex<T>, b: Complex<T>| {
         assert!((a - b).abs() <= T::from_f64(512.0) * T::EPSILON * (T::ONE + b.abs()));
     };
-    for (re, im) in [(0.0, 1.0), (0.1, 0.8), (-0.4, 0.05), (0.3, 0.2), (0.25, 40.0)] {
+    for (re, im) in [
+        (0.0, 1.0),
+        (0.1, 0.8),
+        (-0.4, 0.05),
+        (0.3, 0.2),
+        (0.25, 40.0),
+    ] {
         let tau = c(re, im);
         let value = e2(tau).unwrap();
         close(e2(tau + Complex::one()).unwrap(), value);
-        close(e2(-Complex::one() / tau).unwrap(), tau * tau * value - c(0.0, 6.0) * tau.scale(T::ONE / T::PI));
+        close(
+            e2(-Complex::one() / tau).unwrap(),
+            tau * tau * value - c(0.0, 6.0) * tau.scale(T::ONE / T::PI),
+        );
     }
-    close(e2(c(0.0, 1.0)).unwrap(), Complex::new(T::from_f64(3.0) / T::PI, T::ZERO));
+    close(
+        e2(c(0.0, 1.0)).unwrap(),
+        Complex::new(T::from_f64(3.0) / T::PI, T::ZERO),
+    );
 }
 
 #[test]

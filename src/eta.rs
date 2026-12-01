@@ -84,3 +84,47 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let root = Complex::new(T::ZERO, T::PI * T::from_f64(f64::from(r.eta_root)) / twelve).exp();
     value_c(pre * p / (root * s.sqrt()))
 }
+
+/// Computes the quasi-modular Eisenstein series `E2(tau)` in the upper half plane.
+///
+/// Evaluates `1 - 24 sum n q^n / (1 - q^n)` after reduction, where
+/// `q = exp(2 pi i tau)`, and applies the weight-two transformation with its
+/// additive correction. Both parts of `tau` must be finite and `Im tau > 0`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"tau"`: a part is nonfinite or `Im tau <= 0`.
+/// - [`Error::Unsupported`] `"tau"`: the reduction matrix is not exact in the type.
+/// - [`Error::NoConvergence`]: reduction fails, or the series does not reach
+///   `n |q^n| <= EPSILON / 64` within 64 terms.
+/// - [`Error::NoValue`]: the result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::{Complex, eta::eisenstein_e2};
+/// let e2 = eisenstein_e2(Complex::new(0.0_f64, 1.0)).unwrap();
+/// assert!((e2.re - 3.0 / core::f64::consts::PI).abs() < 1e-14);
+/// assert!(e2.im.abs() < 1e-14);
+/// ```
+pub fn eisenstein_e2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
+    let r = crate::modular_group::reduce_tau(tau)?;
+    let s = r.automorphy_factor(tau);
+    // At i the imaginary part of c*i + d is the exact matrix coefficient c.
+    let c = r.automorphy_factor(Complex::new(T::ZERO, T::ONE)).im;
+    let q = Complex::new(-(T::TWO * T::PI * r.tau.im), T::TWO * T::PI * r.tau.re).exp();
+    let mut e = Complex::one();
+    let mut qn = Complex::one();
+    for n in 1..=64 {
+        let nt = T::from_f64(f64::from(n));
+        qn = qn * q;
+        e = e - (qn.scale(nt) / (Complex::one() - qn)).scale(T::from_f64(24.0));
+        if nt * qn.abs() <= T::EPSILON / T::from_f64(64.0) {
+            let correction = Complex::new(T::ZERO, T::from_f64(6.0) * c / T::PI) * s;
+            return value_c((e + correction) / (s * s));
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "the Eisenstein E2 series",
+    })
+}

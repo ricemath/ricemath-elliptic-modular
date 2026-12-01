@@ -14,49 +14,49 @@ const MS: [f64; 5] = [0.0, 0.2, 0.7, 0.99, 1.0];
 
 #[test]
 fn jacobi_sn_replays_f64() {
-    let r = common::replay_real::<f64, _>("jacobi_sn", |u, m| jacobi_sn(u, m));
+    let r = common::replay_real::<f64, _>("jacobi_sn", jacobi_sn);
     assert_eq!((r.rows, r.error_rows), (129, 5));
 }
 
 #[test]
 fn jacobi_sn_replays_f32() {
-    let r = common::replay_real::<f32, _>("jacobi_sn", |u, m| jacobi_sn(u, m));
+    let r = common::replay_real::<f32, _>("jacobi_sn", jacobi_sn);
     assert_eq!((r.rows, r.error_rows), (115, 5));
 }
 
 #[test]
 fn jacobi_cn_replays_f64() {
-    let r = common::replay_real::<f64, _>("jacobi_cn", |u, m| jacobi_cn(u, m));
+    let r = common::replay_real::<f64, _>("jacobi_cn", jacobi_cn);
     assert_eq!((r.rows, r.error_rows), (128, 5));
 }
 
 #[test]
 fn jacobi_cn_replays_f32() {
-    let r = common::replay_real::<f32, _>("jacobi_cn", |u, m| jacobi_cn(u, m));
+    let r = common::replay_real::<f32, _>("jacobi_cn", jacobi_cn);
     assert_eq!((r.rows, r.error_rows), (113, 5));
 }
 
 #[test]
 fn jacobi_dn_replays_f64() {
-    let r = common::replay_real::<f64, _>("jacobi_dn", |u, m| jacobi_dn(u, m));
+    let r = common::replay_real::<f64, _>("jacobi_dn", jacobi_dn);
     assert_eq!((r.rows, r.error_rows), (128, 5));
 }
 
 #[test]
 fn jacobi_dn_replays_f32() {
-    let r = common::replay_real::<f32, _>("jacobi_dn", |u, m| jacobi_dn(u, m));
+    let r = common::replay_real::<f32, _>("jacobi_dn", jacobi_dn);
     assert_eq!((r.rows, r.error_rows), (113, 5));
 }
 
 #[test]
 fn jacobi_am_replays_f64() {
-    let r = common::replay_real::<f64, _>("jacobi_am", |u, m| jacobi_am(u, m));
+    let r = common::replay_real::<f64, _>("jacobi_am", jacobi_am);
     assert_eq!((r.rows, r.error_rows), (129, 5));
 }
 
 #[test]
 fn jacobi_am_replays_f32() {
-    let r = common::replay_real::<f32, _>("jacobi_am", |u, m| jacobi_am(u, m));
+    let r = common::replay_real::<f32, _>("jacobi_am", jacobi_am);
     assert_eq!((r.rows, r.error_rows), (115, 5));
 }
 

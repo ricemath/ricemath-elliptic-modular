@@ -52,7 +52,7 @@ It gives eta(tau′) = exp(iπr/12) sqrt(c tau + d) eta(tau), using the principa
 ## Check measured accuracy
 
 [Validation report](../validation-report.json): worst measured error divided by `eps * scale`. These fixture measurements are not a relative-error guarantee. `eps` is 2⁻⁵² for f64 and 2⁻²³ for f32.
-For the reduced point, scale = max(1, |reference tau′|). The fixture tests also require the matrix and eta-root index to match exactly.
+Each fixture row supplies its scale and acceptance bound. The specification requires the matrix and eta-root index to match exactly.
 
 | Function | f64 worst | f32 worst |
 |---|---|---|

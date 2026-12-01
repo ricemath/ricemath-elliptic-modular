@@ -35,8 +35,7 @@ Ok(())
 
 ## Check measured accuracy
 
-[Validation report](../validation-report.json): worst measured error divided by `eps * scale`.
-These fixture measurements are not a relative-error guarantee. `eps` is 2⁻⁵² for f64 and 2⁻²³ for f32.
+[Validation report](../validation-report.json): worst measured error divided by `eps * scale`. These fixture measurements are not a relative-error guarantee. `eps` is 2⁻⁵² for f64 and 2⁻²³ for f32.
 The scale is |reference value| + |z| |∂f/∂z| + |ln q| |∂f/∂ln q|. It accounts for sensitivity to both inputs.
 
 | Function | f64 worst | f32 worst |

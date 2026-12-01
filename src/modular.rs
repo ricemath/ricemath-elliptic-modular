@@ -215,7 +215,6 @@ pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e4(tau)?.scale(T::from_f64(4.0) * pi2 * pi2 / T::from_f64(3.0)))
 }
-
 /// The invariant `g3 = (8 pi^6 / 27) E6` of the lattice `Z + Z tau`.
 /// # Errors
 /// Returns the errors of [`eisenstein_e6`], or [`Error::NoValue`] on overflow.
@@ -228,7 +227,6 @@ pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e6(tau)?.scale(T::from_f64(8.0) * pi2 * pi2 * pi2 / T::from_f64(27.0)))
 }
-
 fn weierstrass<T: Float>(
     z: Complex<T>,
     tau: Complex<T>,
@@ -277,7 +275,6 @@ fn weierstrass<T: Float>(
         )
     }
 }
-
 /// The Weierstrass `p(z; tau)` of the lattice `Z + Z tau`, with periods `1` and `tau`.
 /// # Errors
 /// Returns reduction or theta errors, [`Error::InvalidInput`] for nonfinite `z`,
@@ -290,7 +287,6 @@ fn weierstrass<T: Float>(
 pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, false)
 }
-
 /// The derivative of [`weierstrass_p`] with respect to `z`.
 /// # Errors
 /// Returns the same input, pole, convergence and overflow errors as [`weierstrass_p`].

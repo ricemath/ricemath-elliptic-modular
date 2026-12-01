@@ -3,7 +3,6 @@ use ricemath_elliptic_modular::modular::{
     weierstrass_g2, weierstrass_g3, weierstrass_p, weierstrass_p_prime,
 };
 use ricemath_elliptic_modular::{Complex, Error, Float};
-
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 3];
     for line in data
@@ -45,7 +44,6 @@ fn replay<T: Float>(data: &str) {
     }
     assert_eq!(counts, [8, 24, 10]);
 }
-
 #[test]
 fn replay_f64() {
     replay::<f64>(include_str!("data/weierstrass.tsv"));
@@ -54,7 +52,6 @@ fn replay_f64() {
 fn replay_f32() {
     replay::<f32>(include_str!("data/weierstrass_f32.tsv"));
 }
-
 #[test]
 fn lattice_identities() {
     for tau in [

@@ -1,0 +1,24 @@
+description = "Rust elliptic and modular functions for f32 and f64: complete elliptic integrals by the arithmetic-geometric mean, Jacobi sn/cn/dn and amplitude, theta functions, elliptic nome and inverse, Dedekind eta, Eisenstein E4/E6, modular discriminant and Klein j-invariant. Supports no_std without allocation."
+topics = [
+    "rust", "no-std", "mathematics", "special-functions", "elliptic-integrals",
+    "elliptic-functions", "jacobi", "landen-transformation", "arithmetic-geometric-mean",
+    "theta-functions", "elliptic-nome", "modular-functions", "modular-forms",
+    "dedekind-eta", "eisenstein-series", "klein-j-invariant", "modular-group",
+]
+search_phrases = [
+    "Rust complete elliptic integral K E",
+    "arithmetic geometric mean elliptic integrals",
+    "Jacobi elliptic functions sn cn dn Rust",
+    "Jacobi amplitude real argument",
+    "descending Landen transformation",
+    "complex Jacobi elliptic functions",
+    "Jacobi theta functions complex nome",
+    "elliptic nome from parameter m",
+    "inverse elliptic nome to parameter",
+    "Dedekind eta function Rust",
+    "Eisenstein series E4 E6",
+    "modular discriminant delta function",
+    "Klein j invariant Rust",
+    "SL2Z fundamental domain tau reduction",
+    "no_std elliptic functions f32 f64",
+]

@@ -21,6 +21,7 @@ validation:
     what: "60-digit reduced divisor series checked against an independent log-eta derivative; numpy mirror bounds; replay_f64 and replay_f32"
     test: tests/e2.rs
   - route: P
-    what: "quasi_modular_transformations_and_value_at_i: translation, inversion, E2(i)=3/pi"
+    what: "quasi_modular_transformations_and_value_at_i: translation, inversion, E2(i)=3/pi; ramanujan_identity_and_e4_at_i: central differences for both types and generated E4(i) reference"
     test: tests/e2.rs
 types: [f32, f64]
+notes: "Owner correction: with q=exp(2 pi i tau), E4=E2^2-(6/(pi i)) dE2/dtau; the original coefficient 12/(pi i) was incorrect. E2 and its transformation law are unchanged."

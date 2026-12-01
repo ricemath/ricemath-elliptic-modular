@@ -1,8 +1,9 @@
 """Write tests/data/jacobi_any_m.tsv and its _f32 twin (sn, cn, dn for any finite m).
 
-Run from the repository root (needs mpmath and numpy; the gate does not run this file):
+Run from the repository root with the designated oracle Python (the gate does not run this):
 
-    nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_jacobi_any_m.py --date YYYY-MM-DD
+    nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I
+        tools/oracle/gen_jacobi_any_m.py --date YYYY-MM-DD
 
 Route O: mpmath ellipfun at 60 digits. Route S: the reciprocal and imaginary modulus
 transformations with ellipfun at a parameter in [0, 1], at 100 digits. The factor k comes from
@@ -73,7 +74,10 @@ if __name__ == "__main__":
                     o = [v.real for v in values]
                     du = oracle.jacobi_d(mpf(u), mpf(m), [*o, None])[:3]
                     sc = [abs(v) + abs(mpf(u) * d) for v, d in zip(o, du, strict=True)]
-                    if any(abs(a - b) > mpf(10) ** -35 * w for a, b, w in zip(o, s, sc, strict=True)):
+                    if any(
+                        abs(a - b) > mpf(10) ** -35 * w
+                        for a, b, w in zip(o, s, sc, strict=True)
+                    ):
                         sys.exit(f"routes O and S differ at u={u} m={m}")
                     err = [
                         float(abs(mpf(float(a)) - b) / (eps * w))

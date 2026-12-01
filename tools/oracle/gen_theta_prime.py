@@ -3,15 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import math
 import platform
+import sys
 from pathlib import Path
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 ROOT = Path(__file__).resolve().parents[2]
+# Isolated Python omits the script directory; load the shared generator helpers explicitly.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+reference = importlib.import_module("gen_fixtures")
+oracle = importlib.import_module("oracle")
+mp = oracle.mpmath
 
 
 def series(n: int, z: mp.mpc, q: mp.mpc) -> mp.mpc:
@@ -31,9 +36,11 @@ def series(n: int, z: mp.mpc, q: mp.mpc) -> mp.mpc:
     raise ArithmeticError(message)
 
 
-def mirror(n: int, z: complex, q: complex, dtype: type) -> complex:
+def mirror(n: int, z: complex, q: complex, dtype: type[np.complex64] | type[np.complex128]) -> complex:
     """Evaluate the reduced series with numpy arithmetic of the chosen precision."""
-    t = np.float32 if dtype == np.complex64 else np.float64
+    t: type[np.float32] | type[np.float64] = (
+        np.float32 if dtype == np.complex64 else np.float64
+    )
     z, q = dtype(z), dtype(q)
     logq = dtype(complex(np.log(t(np.hypot(q.real, q.imag))), np.arctan2(q.imag, q.real)))
     lam = -logq.real
@@ -61,53 +68,46 @@ def mirror(n: int, z: complex, q: complex, dtype: type) -> complex:
     return complex(t(sign) * factor * (prime - dtype(complex(0, t(2) * k)) * value))
 
 
-def values(z: complex, q: complex, dtype: type) -> list[str]:
-    """Produce four derivative values, condition scales and measured tolerance factors."""
-    cells = []
-    zz, qq = mp.mpc(z), mp.mpc(q)
-    eps = float(np.finfo(np.float32 if dtype == np.complex64 else np.float64).eps)
-    for n in range(1, 5):
-        o = mp.jtheta(n, zz, qq, 1)
-        scale = abs(o) + abs(zz) * abs(mp.jtheta(n, zz, qq, 2))
-        dq = mp.diff(lambda x, order=n: mp.jtheta(order, zz, x, 1), qq)
-        scale += abs(mp.log(qq)) * abs(qq * dq)
-        with mp.workdps(120):
-            assert abs(series(n, zz, qq) - o) <= mp.mpf("1e-35") * max(scale, 1)
-        error = float(abs(mp.mpc(mirror(n, z, q, dtype)) - o) / (eps * scale)) if scale else 0
-        k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
-        cells.extend([mp.nstr(o.real, 22), mp.nstr(o.imag, 22), mp.nstr(scale, 22), str(k)])
-    return cells
-
-
-def main() -> None:
-    """Write both fixture precisions with reproducible metadata."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
-    for dtype, suffix in [(np.complex128, ""), (np.complex64, "_f32")]:
+    oracle.setup(60)
+    for dtype, suffix in ((np.complex128, ""), (np.complex64, "_f32")):
         header = (f"# gen_theta_prime.py v1; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {reference.scipy.__version__}; "
                   f"{args.date}; O 60 digits; S 120 digits\n"
                   "# key z.re z.im q.re q.im status; then four groups: o.re o.im scale k; "
                   "# |y-o| <= k eps scale; k power of two >= max(16,4*mirror error); "
                   "scale=|o|+|z||do/dz|+|ln(q)||do/dln(q)|\n")
         rows = []
-        for q in [0.1, -0.3, 0.4j, 0.3 + 0.3j, 0.6, 0.6j]:
-            for z in [0, 0.5 + 0.5j, 1e3, 3 - 2j]:
+        for q in (0.1, -0.3, 0.4j, 0.3 + 0.3j, 0.6, 0.6j):
+            for z in (0, 0.5 + 0.5j, 1e3, 3 - 2j):
                 zc, qc = complex(dtype(z)), complex(dtype(q))
-                cells = [str(x) for x in (zc.real, zc.imag, qc.real, qc.imag)]
-                rows.append("\t".join(["theta1_prime", *cells, "ok", *values(zc, qc, dtype)]))
-        for z, q, error in [(0j, complex("nan"), "InvalidInput:q"),
+                cells = [reference.fmt(x) for x in (zc.real, zc.imag, qc.real, qc.imag)]
+                cells = ["theta1_prime", *cells, "ok"]
+                zz, qq = mp.mpc(zc), mp.mpc(qc)
+                eps = float(np.finfo(np.float32 if dtype == np.complex64 else np.float64).eps)
+                for n in range(1, 5):
+                    o = mp.jtheta(n, zz, qq, 1)
+                    scale = abs(o) + abs(zz) * abs(mp.jtheta(n, zz, qq, 2))
+                    dq = mp.diff(lambda x, order=n: mp.jtheta(order, zz, x, 1), qq)
+                    scale += abs(mp.log(qq)) * abs(qq * dq)
+                    with mp.workdps(120):
+                        assert abs(series(n, zz, qq) - o) <= mp.mpf("1e-35") * max(scale, 1)
+                    error = (float(abs(mp.mpc(mirror(n, zc, qc, dtype)) - o) / (eps * scale))
+                             if scale else 0)
+                    k = reference.pow2ceil(max(16, 4 * error))
+                    cells.extend(mp.nstr(v, 22) for v in (o.real, o.imag, scale))
+                    cells.append(str(k))
+                rows.append("\t".join(cells))
+        for z, q, error in ((0j, complex("nan"), "InvalidInput:q"),
                             (0j, 1 + 0j, "InvalidInput:q"),
                             (complex("inf"), 0.1 + 0j, "InvalidInput:z"),
                             (0j, 0.7 + 0j, "Unsupported:q"),
-                            (100j, 0.5 + 0j, "NoValue")]:
-            cells = [str(x) for x in (z.real, z.imag, q.real, q.imag)]
+                            (100j, 0.5 + 0j, "NoValue")):
+            cells = [reference.fmt(x) for x in (z.real, z.imag, q.real, q.imag)]
             rows.append("\t".join(["theta1_prime", *cells, error]))
         (ROOT / "tests" / "data" / f"theta_prime{suffix}.tsv").write_text(
             header + "\n".join(rows) + "\n", encoding="utf-8")
 
-
-if __name__ == "__main__":
-    main()

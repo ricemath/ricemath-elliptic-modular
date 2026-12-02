@@ -157,3 +157,26 @@ func TestComplexFloatHelpers(t *testing.T) {
 		t.Fatal("valid input rejected")
 	}
 }
+
+func TestComplexFloat32Edges(t *testing.T) {
+	// The product is rounded before subtraction, as in Rust (an FMA would give 1).
+	z := NewComplex(float32(4097), float32(16785408))
+	if z.Mul(NewComplex(float32(4097), float32(1))).Re != 0 {
+		t.Fatal("multiplication fused across rounding boundary")
+	}
+	for _, z := range []Complex[float32]{NewComplex(float32(-3), float32(4)), NewComplex(float32(3), float32(-4)), NewComplex(float32(0.3), float32(-1.7))} {
+		complexClose(t, z.Ln().Exp(), z, 8*float64(epsilon[float32]()))
+		complexClose(t, z.Sqrt().Mul(z.Sqrt()), z, 8*float64(epsilon[float32]()))
+	}
+	negativeZero := float32(math.Copysign(0, -1))
+	if NewComplex(float32(-4), negativeZero).Sqrt().Im != -2 || !math.Signbit(float64(NewComplex(float32(0), negativeZero).Sqrt().Im)) {
+		t.Fatal("float32 branch cut")
+	}
+	if ComplexZero[float64]().Ln().Re != math.Inf(-1) || ComplexFromReal(1000.0).Exp().IsFinite() {
+		t.Fatal("nonfinite arithmetic must propagate")
+	}
+	large := NewComplex(math.MaxFloat64/2, math.MaxFloat64/2)
+	if !isFinite(large.Abs()) || !math.IsInf(large.NormSqr(), 1) {
+		t.Fatal("hypot must avoid squared overflow")
+	}
+}

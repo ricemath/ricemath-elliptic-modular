@@ -78,10 +78,12 @@ line-length = 100
 
 [lint]
 select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
+ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", \
+"INP001", "S101", "T201"]
 """,
     "tools/lint/clang-tidy.yaml": """\
-Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
+Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,\
+-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'capi/'
 CheckOptions:
@@ -118,8 +120,7 @@ def walk(root: Path) -> list[Path]:
     found: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [name for name in dirnames if name not in SKIP_DIRS]
-        for name in filenames:
-            found.append(Path(dirpath) / name)
+        found.extend(Path(dirpath) / name for name in filenames)
     return found
 
 
@@ -310,6 +311,18 @@ def expect_names(inner: str) -> list[str]:
     return names
 
 
+def check_rust_attributes(text: str, name: str, faults: list[tuple[str, str]]) -> int:
+    """Check Rust attribute reasons and return the exception count."""
+    count = 0
+    for inner in rust_attributes(text):
+        if ALLOW_RE.search(inner):
+            add(faults, name, "allow attribute")
+        if EXPECT_RE.search(inner) and REASON not in inner:
+            add(faults, name, "expect attribute has no reason")
+        count += len(expect_names(inner))
+    return count
+
+
 def check_sources(root: Path, faults: list[tuple[str, str]]) -> dict[str, int]:
     """R3 and the per-file exception counts for R4."""
     counts: dict[str, int] = {}
@@ -323,12 +336,7 @@ def check_sources(root: Path, faults: list[tuple[str, str]]) -> dict[str, int]:
         name = rel(root, path)
         count = 0
         if suffix == ".rs":
-            for inner in rust_attributes(text):
-                if ALLOW_RE.search(inner):
-                    add(faults, name, "allow attribute")
-                if EXPECT_RE.search(inner) and REASON not in inner:
-                    add(faults, name, "expect attribute has no reason")
-                count += len(expect_names(inner))
+            count = check_rust_attributes(text, name, faults)
         if suffix == ".py" and NOQA_RE.search(text):
             add(faults, name, "a noqa directive is not allowed")
         if suffix in MARKER_SUFFIXES:
@@ -363,6 +371,18 @@ def check_baseline(root: Path, counts: dict[str, int], faults: list[tuple[str, s
     return sum(listed.values())
 
 
+def parse_ruff_codes(body: str) -> tuple[set[str], str | None]:
+    """Parse the quoted codes in one baseline ignore list."""
+    codes: set[str] = set()
+    if body.strip():
+        for part in body.strip().split(","):
+            code = part.strip()
+            if len(code) < 2 or code[0] != '"' or code[-1] != '"':
+                return codes, f"bad code {code}"
+            codes.add(code[1:-1])
+    return codes, None
+
+
 def parse_ruff_baseline(text: str) -> tuple[dict[str, set[str]] | None, str | None]:
     """Parse the ruff baseline, or return an error when it holds anything else."""
     saw_extend = False
@@ -385,14 +405,9 @@ def parse_ruff_baseline(text: str) -> tuple[dict[str, set[str]] | None, str | No
         match = re.fullmatch(r'"([^"]+)"\s*=\s*\[(.*)\]', line)
         if match is None:
             return None, f"unexpected ignore line {line}"
-        codes: set[str] = set()
-        body = match.group(2).strip()
-        if body:
-            for part in body.split(","):
-                code = part.strip()
-                if len(code) < 2 or code[0] != '"' or code[-1] != '"':
-                    return None, f"bad code {code}"
-                codes.add(code[1:-1])
+        codes, error = parse_ruff_codes(match.group(2))
+        if error is not None:
+            return None, error
         ignores[match.group(1)] = codes
     if not saw_extend:
         return None, 'missing extend = "ruff.toml"'
@@ -408,19 +423,18 @@ def python_files(root: Path) -> list[str]:
         base = root / folder
         if not base.is_dir():
             continue
-        for path in walk(base):
-            if path.suffix == ".py":
-                found.append(rel(root, path))
+        found.extend(rel(root, path) for path in walk(base) if path.suffix == ".py")
     return sorted(found)
 
 
 def ruff_pairs(root: Path, files: list[str]) -> tuple[set[tuple[str, str]] | None, str | None]:
     """Run ruff when it is installed. Return ``None`` for the set when it is absent."""
-    if shutil.which("ruff") is None or not files:
+    ruff = shutil.which("ruff")
+    if ruff is None or not files:
         return None, None
     proc = subprocess.run(
         [
-            "ruff",
+            ruff,
             "check",
             "--config",
             "tools/lint/ruff.toml",

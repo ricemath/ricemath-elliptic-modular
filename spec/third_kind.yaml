@@ -1,0 +1,32 @@
+name: third_kind
+module: complete
+status: implemented
+row: ELLIPTIC-CARLSON-RJ-RG-AND-THIRD-KIND-0-2
+functions: [carlson_rj, carlson_rg, ellippi, ellippi_incomplete]
+signatures: |
+  pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error>
+  pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error>
+  pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error>
+  pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error>
+summary: "Carlson RJ/RG and real third-kind elliptic integrals"
+fixture: ../data/third_kind.tsv ellippi_incomplete
+formula: "RJ=3/2 integral dt/((t+p)sqrt((t+x)(t+y)(t+z))); 2RG=zRF-(x-z)(y-z)RD/3+sqrt(xy/z); Pi=RF(0,1-m,1)+n RJ(0,1-m,1,1-n)/3; incomplete Pi=s RF(c^2,y,1)+n s^3 RJ(c^2,y,1,1-n s^2)/3+2j Pi(n|m)"
+range_note: "RJ finite x,y,z>=0, at most one zero, p>0; RG finite x,y,z>=0, two zeros gives sqrt(z)/2. Pi finite n<1,m<1; incomplete finite n<1,phi,m<=1, m=1 crossing pi/2 gives NoValue. Duplication cap 1000; degree-five integral expansion, tolerance EPSILON^(1/4)/4; overflow NoValue."
+citations:
+  - source: "Carlson duplication; no source text read"
+    locator: missing
+    read: none
+  - source: "mpmath elliprj, elliprg, ellippi, quad; scipy.special elliprj, elliprg: reference values only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "oracle_f64_and_f32: 60 digit exact float inputs; numpy mirror sets k>=16, power of two >=4 times error in eps scale; scale abs(o), plus 2abs(j)Pi for reduced phi"
+    test: tests/third_kind.rs
+  - route: X
+    what: "oracle_f64_and_f32: scipy RJ/RG, independent mpmath quadrature for Pi, agreement to 1e-9 scale"
+    test: tests/third_kind.rs
+  - route: P
+    what: "defining_properties: RJ(x,y,z,z)=RD, RG(x,x,x)=sqrt(x), Pi(0;phi|m)=F, Pi(n;pi/2|m)=Pi(n|m), Pi(n|0)=pi/(2sqrt(1-n)), odd phi"
+    test: tests/third_kind.rs
+types: [f32, f64]

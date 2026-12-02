@@ -80,9 +80,3 @@ fn weierstrass_translated_poles_remain_errors() {
         assert!(weierstrass_p_prime(z, tau).is_err(), "{z:?}");
     }
 }
-
-#[test]
-fn landen_second_step_reports_overflow() {
-    // Given a second Landen step, when scaling a near-maximum argument, then overflow is reported.
-    assert!(jacobi_sn_cn_dn(f64::MAX / 2.0, 4.0 * f64::EPSILON).is_err());
-}

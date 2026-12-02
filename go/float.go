@@ -49,8 +49,7 @@ func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) 
 func floor[T Float](x T) T       { return T(math.Floor(float64(x))) }
 func round[T Float](x T) T       { return T(math.Round(float64(x))) }
 
-//nolint:revive // Keep the Rust Float method name specified for this helper.
-func mul_add[T Float](x, a, b T) T   { return T(math.FMA(float64(x), float64(a), float64(b))) }
+func mulAdd[T Float](x, a, b T) T    { return T(math.FMA(float64(x), float64(a), float64(b))) }
 func scalbn[T Float](x T, n int32) T { return T(math.Ldexp(float64(x), int(n))) }
 
 func checkFinite[T Float](name string, v T) error {

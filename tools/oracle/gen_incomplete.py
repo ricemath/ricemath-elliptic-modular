@@ -104,7 +104,7 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
 def inputs(key: str, T: type[Scalar]) -> list[tuple[float, float, float]]:
     """Cover ordinary values, zeros, unequal scales, and extreme magnitudes."""
     if key.startswith("ellip"):
-        return [(p, m, 0.0) for p in (-20.0, -3.0, -0.2, 0.0, 0.8, 1.4, 0.3, 1.2, 1.7, 7.0)
+        return [(p, m, 0.0) for p in (-20.0, -3.0, -0.2, 0.0, 0.3, 1.2, math.pi/2, 1.7, 7.0)
                 for m in (-1e6, -2.0, 0.0, 0.5, 0.99, 1-2**-40, 1.0)]
     limit = 300 if T is np.float64 else 30
     values = [(10.0**e, 10.0**e, 10.0**e) for e in
@@ -113,7 +113,7 @@ def inputs(key: str, T: type[Scalar]) -> list[tuple[float, float, float]]:
     values += [(0.0, 1.0, 2.0), (1.0, 0.0, 2.0), (0.0, 10.0**-limit, 10.0**limit)]
     if key == "carlson_rc":
         values = [(x, y or 1.0, z) for x, y, z in values]
-        values += [(x, -y, z) for x, y, z in values[:10]]
+        values += [(x, -y, z) for x, y, z in values[:10]] + [(0.0, -1.0, 0.0)]
     return values
 
 
@@ -122,7 +122,7 @@ def row(key: str, raw: tuple[float, float, float], T: type[Scalar]) -> str:
     a = [T(v) for v in raw]
     x, y, _ = [mp.mpf(float(v)) for v in a]
     prefix = [key, *[repr(float(v)) for v in a]]
-    if key == "ellipf" and y == 1 and abs(x) >= mp.pi/2:
+    if key == "ellipf" and y == 1 and abs(x) >= float(T(math.pi/2)):
         return "\t".join([*prefix, "NoValue"])
     funcs = {"carlson_rf": mp.elliprf, "carlson_rd": mp.elliprd,
              "carlson_rc": mp.elliprc, "ellipf": mp.ellipf, "ellipe_incomplete": mp.ellipe}

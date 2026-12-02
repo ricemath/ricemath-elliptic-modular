@@ -24,7 +24,6 @@ static void check(int passed, const char *name)
 #define COMPLEX_FINITE(value) do { FINITE((value).re); FINITE((value).im); } while (0)
 #define FN(name) rm_elliptic_##name
 #define CAT(name, suffix) name##suffix
-#define CALL(name) CAT(name, S)
 
 #define SUITE(S, T, C, R, J, CJ, tol, jtol) \
 static void CAT(layout, S)(void) \

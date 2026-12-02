@@ -34,6 +34,6 @@ fn theta_reports_transformation_overflow() {
         (Complex::zero(), Complex::new(0.0, f64::from_bits(1))),
         (Complex::new(1.0, 0.0), Complex::new(0.0, f64::from_bits(1))),
     ] {
-        assert!(matches!(theta_tau(z, tau), Err(Error::NoValue { .. })));
+        assert!(matches!(theta_tau(z, tau), Err(Error::NoValue { reason: "theta transformation overflow" })));
     }
 }

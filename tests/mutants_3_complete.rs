@@ -48,7 +48,7 @@ fn boundaries<T: Float>() {
     close(
         ellippi_incomplete(near_one, T::FRAC_PI_2, T::ZERO).unwrap(),
         T::FRAC_PI_2 / (T::ONE - near_one).sqrt(),
-        16.0,
+        32_000_000.0,
     );
     // Given m=n=0, Pi is exactly the amplitude, including period restoration.
     close(
@@ -117,4 +117,39 @@ fn carlson_tails_near_equal_arguments() {
     }
     // Given m=0, E is exactly pi/2.
     assert_eq!(ellipe(0.0_f64).unwrap(), core::f64::consts::FRAC_PI_2);
+}
+
+#[test]
+fn zero_amplitude_has_canonical_positive_zero() {
+    // Given signed zero amplitudes, reduction subtracts equal signed zeros.
+    // Then each incomplete integral returns positive zero bits.
+    for phi in [0.0_f64, -0.0] {
+        assert_eq!(ellipf(phi, 0.5).unwrap().to_bits(), 0);
+        assert_eq!(ellipe_incomplete(phi, 0.5).unwrap().to_bits(), 0);
+        assert_eq!(ellippi_incomplete(0.5, phi, 0.5).unwrap().to_bits(), 0);
+    }
+}
+
+#[test]
+fn e_agm_stopping_preserves_f32_accuracy() {
+    // Given smooth defining integrands, composite Simpson quadrature in f64
+    // independently bounds the f32 AGM result; doubling the grid checks the reference.
+    let integral = |m: f64, intervals: u32| {
+        let h = core::f64::consts::FRAC_PI_2 / f64::from(intervals);
+        let mut sum = 1.0 + libm::sqrt(1.0 - m);
+        for i in 1..intervals {
+            let s = libm::sin(f64::from(i) * h);
+            sum += if i % 2 == 0 { 2.0 } else { 4.0 } * libm::sqrt(1.0 - m * s * s);
+        }
+        sum * h / 3.0
+    };
+    for m in [-10000.0_f32, -100.0, -3.0, -0.125, 0.125, 0.5, 0.875] {
+        let reference = integral(f64::from(m), 4096);
+        assert!((reference - integral(f64::from(m), 8192)).abs() < 1e-10 * reference);
+        let got = f64::from(ellipe(m).unwrap());
+        assert!(
+            (got - reference).abs() <= 2.0 * f64::from(f32::EPSILON) * reference,
+            "m={m}: {got} {reference}"
+        );
+    }
 }

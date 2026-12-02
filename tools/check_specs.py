@@ -3,8 +3,7 @@
 Each spec names a function module declared in src/lib.rs, has the keys below, a `read:` value
 for each citation, the routes O and P (and X where scipy has the function) each with a test
 file, and a fixture `<file> <key>` whose key has rows in that file (or `all`). Each `pub fn`
-of a function module is in the `functions`
-list of exactly one spec of that module. A spec has status `implemented` exactly when all its
+of a function module is in the `functions` list of exactly one spec of that module. A spec has status `implemented` exactly when all its
 functions exist (a part is an error), and then its test file exists.
 """
 

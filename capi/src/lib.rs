@@ -660,4 +660,144 @@ mod tests {
             assert_eq!(text(&d.field), if i % 2 == 0 { "m" } else { "u" });
         }
     }
+
+    macro_rules! parts {
+        (complex, $a:expr, $b:expr) => {{
+            let (a, b) = ($a, $b);
+            assert_eq!((a.re.to_f64().to_bits(), a.im.to_f64().to_bits()), (b.re.to_f64().to_bits(), b.im.to_f64().to_bits()));
+        }};
+        (complex_triple, $a:expr, $b:expr) => {{
+            let (a, b) = ($a, $b);
+            parts! { complex, a.sn, b.sn }
+            parts! { complex, a.cn, b.cn }
+            parts! { complex, a.dn, b.dn }
+        }};
+        (reduced, $a:expr, $b:expr) => {{
+            let (a, b) = ($a, $b);
+            parts! { complex, a.tau, b.tau }
+            assert_eq!((a.a, a.b, a.c, a.d, a.eta_root), (b.a, b.b, b.c, b.d, b.eta_root));
+        }};
+    }
+    macro_rules! complex_bits {
+        ($c:ident, $core:path, ($($x:expr),+), $kind:ident, $t:ty) => {{
+            let expected = kind!($kind, $t)::from($core($($x.into()),+).unwrap());
+            let mut out = expected;
+            assert_eq!(call!($c($($x,)+ &raw mut out, ptr::null_mut())), 0);
+            parts! { $kind, out, expected }
+        }};
+    }
+    macro_rules! complex_code {
+        ($c:ident, ($($x:expr),+), $marker:expr, $code:expr, $field:expr, $reason:expr) => {{
+            let mut out = $marker;
+            let mut detail = blank();
+            assert_eq!(call!($c($($x,)+ &raw mut out, &raw mut detail)), $code);
+            check(&detail, $code, $field, $reason);
+            assert_eq!(out, $marker);
+            assert_eq!(call!($c($($x,)+ &raw mut out, ptr::null_mut())), $code);
+            assert_eq!(out, $marker);
+        }};
+        ($c:ident, ($($x:expr),+), $marker:expr, $code:expr) => {{
+            let mut out = $marker;
+            assert_eq!(call!($c($($x,)+ &raw mut out, ptr::null_mut())), $code);
+            assert_eq!(out, $marker);
+        }};
+    }
+    macro_rules! complex_suite {
+        ($module:ident, $t:ty, $sn:ident, $cn:ident, $dn:ident, $triple:ident, $t1:ident, $t2:ident, $t3:ident, $t4:ident, $eta:ident, $e4:ident, $e6:ident, $delta:ident, $j:ident, $g2:ident, $g3:ident, $p:ident, $pp:ident, $reduce:ident, $factor:ident) => {
+            mod $module {
+                use super::*;
+                fn c(re: $t, im: $t) -> RmEllipticComplex<$t> { RmEllipticComplex { re, im } }
+                #[test]
+                fn core_bits_and_exact_values() {
+                    complex_bits! { $sn, math::jacobi_sn_complex, (c(0.3, 0.2), 0.5), complex, $t }
+                    complex_bits! { $cn, math::jacobi_cn_complex, (c(0.3, 0.2), 0.5), complex, $t }
+                    complex_bits! { $dn, math::jacobi_dn_complex, (c(0.3, 0.2), 0.5), complex, $t }
+                    complex_bits! { $triple, math::jacobi_sn_cn_dn_complex, (c(0.3, 0.2), 0.5), complex_triple, $t }
+                    for q in [c(0.1, 0.0), c(0.3, 0.2)] {
+                        complex_bits! { $t1, math::theta1, (c(0.4, 0.1), q), complex, $t }
+                        complex_bits! { $t2, math::theta2, (c(0.4, 0.1), q), complex, $t }
+                        complex_bits! { $t3, math::theta3, (c(0.4, 0.1), q), complex, $t }
+                        complex_bits! { $t4, math::theta4, (c(0.4, 0.1), q), complex, $t }
+                    }
+                    for tau in [c(0.1, 1.2), c(0.3, 0.05)] {
+                        complex_bits! { $eta, math::dedekind_eta, (tau), complex, $t }
+                        complex_bits! { $e4, math::eisenstein_e4, (tau), complex, $t }
+                        complex_bits! { $e6, math::eisenstein_e6, (tau), complex, $t }
+                        complex_bits! { $delta, math::modular_discriminant, (tau), complex, $t }
+                        complex_bits! { $j, math::klein_j, (tau), complex, $t }
+                        complex_bits! { $g2, math::modular::weierstrass_g2, (tau), complex, $t }
+                        complex_bits! { $g3, math::modular::weierstrass_g3, (tau), complex, $t }
+                        complex_bits! { $reduce, math::reduce_tau, (tau), reduced, $t }
+                    }
+                    complex_bits! { $p, math::modular::weierstrass_p, (c(0.1, 0.1), c(0.1, 1.2)), complex, $t }
+                    complex_bits! { $pp, math::modular::weierstrass_p_prime, (c(0.1, 0.1), c(0.1, 1.2)), complex, $t }
+                    let tau = c(0.3, 0.05);
+                    let r = math::reduce_tau(tau.into()).unwrap();
+                    let cr = RmEllipticReduced::from(r);
+                    assert_eq!(Reduced::from(cr), r);
+                    let mut out = c(-123.0, 456.0);
+                    let mut detail = blank();
+                    assert_eq!(call!($factor(&raw const cr, tau, &raw mut out, &raw mut detail)), 0);
+                    check(&detail, 0, "", "");
+                    parts! { complex, out, RmEllipticComplex::from(r.automorphy_factor(tau.into())) }
+                    let mut r = cr;
+                    assert_eq!(call!($reduce(c(0.0, 0.5), &raw mut r, ptr::null_mut())), 0);
+                    assert_eq!(r.tau, c(0.0, 2.0));
+                    assert_eq!((r.a, r.b, r.c, r.d, r.eta_root), (0, -1, 1, 0, 21));
+                    assert_eq!(call!($t1(c(0.4, 0.1), c(0.0, 0.0), &raw mut out, ptr::null_mut())), 0);
+                    assert_eq!(out, c(0.0, 0.0));
+                    assert_eq!(call!($t3(c(0.4, 0.1), c(0.0, 0.0), &raw mut out, ptr::null_mut())), 0);
+                    assert_eq!(out, c(1.0, 0.0));
+                }
+                #[test]
+                fn errors_and_null_pointers() {
+                    let marker = c(-123.0, 456.0);
+                    let r = RmEllipticReduced::from(math::reduce_tau(Complex::new(0.3 as $t, 0.05)).unwrap());
+                    complex_code! { $t3, (c(0.4, 0.1), c(0.7, 0.0)), marker, 514, "q", "modulus exceeds THETA_Q_MAX" }
+                    complex_code! { $t3, (c(0.4, 0.1), c(1.0, 0.0)), marker, 513 }
+                    complex_code! { $t3, (c(<$t>::NAN, 0.0), c(0.1, 0.0)), marker, 257 }
+                    complex_code! { $sn, (c(<$t>::NAN, 0.0), 1.5), marker, 513 }
+                    complex_code! { $sn, (c(0.0, <$t>::INFINITY), 0.5), marker, 257 }
+                    complex_code! { $j, (c(0.3, 0.0)), marker, 257 }
+                    complex_code! { $reduce, (c(0.3, 0.0)), r, 257, "tau", "Im tau must be greater than 0" }
+                    complex_code! { $eta, (c(<$t>::INFINITY, 1.0)), marker, 257 }
+                    complex_code! { $p, (c(0.0, 0.0), c(0.0, 1.0)), marker, 3 }
+                    complex_code! { $p, (c(<$t>::NAN, 0.0), c(0.0, 1.0)), marker, 257 }
+                    complex_code! { $p, (c(<$t>::NAN, 0.0), c(0.3, 0.0)), marker, 513 }
+                    complex_code! { $g2, (c(0.3, 0.0)), marker, 257 }
+                    complex_code! { $factor, (ptr::null(), c(0.3, 0.05)), marker, 261, "r", "the pointer is null" }
+                    assert_eq!(call!($j(c(0.1, 1.2), ptr::null_mut(), ptr::null_mut())), 517);
+                    assert_eq!(call!($reduce(c(0.1, 1.2), ptr::null_mut(), ptr::null_mut())), 517);
+                    assert_eq!(call!($t3(c(0.4, 0.1), c(0.1, 0.0), ptr::null_mut(), ptr::null_mut())), 773);
+                    assert_eq!(call!($p(c(0.1, 0.1), c(0.1, 1.2), ptr::null_mut(), ptr::null_mut())), 773);
+                    assert_eq!(call!($sn(c(0.3, 0.2), 0.5, ptr::null_mut(), ptr::null_mut())), 773);
+                    assert_eq!(call!($triple(c(0.3, 0.2), 0.5, ptr::null_mut(), ptr::null_mut())), 773);
+                    assert_eq!(call!($factor(ptr::null(), c(0.3, 0.05), ptr::null_mut(), ptr::null_mut())), 261);
+                    assert_eq!(call!($factor(&raw const r, c(0.3, 0.05), ptr::null_mut(), ptr::null_mut())), 773);
+                }
+            }
+        };
+    }
+    complex_suite! { complex_f64, f64, rm_elliptic_jacobi_sn_complex, rm_elliptic_jacobi_cn_complex, rm_elliptic_jacobi_dn_complex, rm_elliptic_jacobi_sn_cn_dn_complex, rm_elliptic_theta1, rm_elliptic_theta2, rm_elliptic_theta3, rm_elliptic_theta4, rm_elliptic_dedekind_eta, rm_elliptic_eisenstein_e4, rm_elliptic_eisenstein_e6, rm_elliptic_modular_discriminant, rm_elliptic_klein_j, rm_elliptic_weierstrass_g2, rm_elliptic_weierstrass_g3, rm_elliptic_weierstrass_p, rm_elliptic_weierstrass_p_prime, rm_elliptic_reduce_tau, rm_elliptic_automorphy_factor }
+    complex_suite! { complex_f32, f32, rm_elliptic_jacobi_sn_complex_f32, rm_elliptic_jacobi_cn_complex_f32, rm_elliptic_jacobi_dn_complex_f32, rm_elliptic_jacobi_sn_cn_dn_complex_f32, rm_elliptic_theta1_f32, rm_elliptic_theta2_f32, rm_elliptic_theta3_f32, rm_elliptic_theta4_f32, rm_elliptic_dedekind_eta_f32, rm_elliptic_eisenstein_e4_f32, rm_elliptic_eisenstein_e6_f32, rm_elliptic_modular_discriminant_f32, rm_elliptic_klein_j_f32, rm_elliptic_weierstrass_g2_f32, rm_elliptic_weierstrass_g3_f32, rm_elliptic_weierstrass_p_f32, rm_elliptic_weierstrass_p_prime_f32, rm_elliptic_reduce_tau_f32, rm_elliptic_automorphy_factor_f32 }
+
+    #[cfg(target_pointer_width = "64")]
+    #[test]
+    fn complex_layouts_and_constants() {
+        macro_rules! layout {
+            ($t:ty, $cs:expr, $im:expr, $ts:expr, $cn:expr, $dn:expr, $rs:expr, $a:expr, $b:expr, $c:expr, $d:expr, $eta:expr) => {
+                assert_eq!(size_of::<RmEllipticComplex<$t>>(), $cs);
+                assert_eq!(offset_of!(RmEllipticComplex<$t>, re), 0);
+                assert_eq!(offset_of!(RmEllipticComplex<$t>, im), $im);
+                assert_eq!(size_of::<RmEllipticSnCnDnComplex<$t>>(), $ts);
+                assert_eq!([offset_of!(RmEllipticSnCnDnComplex<$t>, sn), offset_of!(RmEllipticSnCnDnComplex<$t>, cn), offset_of!(RmEllipticSnCnDnComplex<$t>, dn)], [0, $cn, $dn]);
+                assert_eq!(size_of::<RmEllipticReduced<$t>>(), $rs);
+                assert_eq!([offset_of!(RmEllipticReduced<$t>, tau), offset_of!(RmEllipticReduced<$t>, a), offset_of!(RmEllipticReduced<$t>, b), offset_of!(RmEllipticReduced<$t>, c), offset_of!(RmEllipticReduced<$t>, d), offset_of!(RmEllipticReduced<$t>, eta_root)], [0, $a, $b, $c, $d, $eta]);
+            };
+        }
+        layout! { f64, 16, 8, 48, 16, 32, 56, 16, 24, 32, 40, 48 }
+        layout! { f32, 8, 4, 24, 8, 16, 48, 8, 16, 24, 32, 40 }
+        assert_eq!(rm_elliptic_theta_q_max().to_bits(), 0.6_f64.to_bits());
+        assert_eq!(rm_elliptic_reduce_max_steps(), 1000);
+    }
 }

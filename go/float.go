@@ -9,6 +9,7 @@ import "math"
 // and can double-round for float32. Agreement is within fixture tolerances,
 // rather than a promise of identical transcendental bits.
 func is32[T Float]() bool { return T(1+0x1p-24) == 1 }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return 0x1p-23
@@ -22,12 +23,14 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
 	}
 	return y
 }
+
 func isFinite[T Float](x T) bool     { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
 func isNaN[T Float](x T) bool        { return math.IsNaN(float64(x)) }
 func abs[T Float](x T) T             { return T(math.Abs(float64(x))) }
@@ -54,12 +57,14 @@ func checkFinite[T Float](name string, v T) error {
 	}
 	return &InvalidInputError{Name: name, Reason: "must be finite"}
 }
+
 func checkFiniteC[T Float](name string, z Complex[T]) error {
 	if z.IsFinite() {
 		return nil
 	}
 	return &InvalidInputError{Name: name, Reason: "both parts must be finite"}
 }
+
 func checkRange[T Float](name string, v, lo, hi T) error {
 	if v >= lo && v <= hi {
 		return nil

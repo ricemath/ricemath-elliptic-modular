@@ -7,6 +7,7 @@ The repository root is two directories above ``tools/lint``. Run
 from __future__ import annotations
 
 import asyncio
+import io
 import json
 import os
 import re
@@ -83,7 +84,10 @@ ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004",
 """,
     "tools/lint/clang-tidy.yaml": """\
 Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,\
--bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
+-bugprone-easily-swappable-parameters,-readability-identifier-length,\
+-readability-magic-numbers,-readability-math-missing-parentheses,\
+-readability-uppercase-literal-suffix,-cert-err33-c,\
+-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'capi/'
 CheckOptions:
@@ -450,7 +454,11 @@ async def run_ruff(root: Path, executable: str, files: list[str]) -> tuple[int, 
         stderr=asyncio.subprocess.PIPE,
     )
     stdout, stderr = await proc.communicate()
-    return await proc.wait(), stdout.decode(), stderr.decode()
+    return (
+        await proc.wait(),
+        io.TextIOWrapper(io.BytesIO(stdout)).read(),
+        io.TextIOWrapper(io.BytesIO(stderr)).read(),
+    )
 
 
 def ruff_pairs(root: Path, files: list[str]) -> tuple[set[tuple[str, str]] | None, str | None]:

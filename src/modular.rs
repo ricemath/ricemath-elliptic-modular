@@ -388,3 +388,75 @@ pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex
 pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, true)
 }
+
+fn weierstrass_zeta_sigma<T: Float>(
+    z: Complex<T>,
+    tau: Complex<T>,
+    sigma: bool,
+) -> Result<Complex<T>, Error> {
+    let r = reduce_tau(tau)?;
+    check_finite_c("z", z)?;
+    if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
+        let lift = |v: Complex<T>| Complex::new(v.re.to_f64(), v.im.to_f64());
+        let v = weierstrass_zeta_sigma(lift(z), lift(tau), sigma)?;
+        return value_c(Complex::new(T::from_f64(v.re), T::from_f64(v.im)));
+    }
+    let n = (z.im / tau.im).round();
+    let x = (-n).mul_add(tau.re, z.re);
+    if (-n).mul_add(tau.im, z.im) == T::ZERO && x == x.round() {
+        return if sigma {
+            Ok(Complex::zero())
+        } else {
+            Err(Error::NoValue {
+                reason: "a pole of the Weierstrass zeta function",
+            })
+        };
+    }
+    let s = r.automorphy_factor(tau);
+    let w = value_c(z / s)?;
+    let q = Complex::new(-T::PI * r.tau.im, T::PI * r.tau.re).exp();
+    let e = crate::eta::eisenstein_e2(r.tau)?.scale(T::PI * T::PI / T::from_f64(3.0));
+    let v = w.scale(T::PI);
+    let a = theta1(v, q)?;
+    if sigma {
+        let d = crate::theta::theta1_prime(Complex::zero(), q)?.scale(T::PI);
+        value_c(s * (e * w * w).scale(T::HALF).exp() * a / d)
+    } else {
+        let d = crate::theta::theta1_prime(v, q)?;
+        value_c((e * w + (d / a).scale(T::PI)) / s)
+    }
+}
+
+/// Weierstrass zeta of the lattice `Z + Z tau`, with periods `1` and `tau`.
+/// # Usage
+/// Pass finite `z` and finite `tau` with positive imaginary part. Zeta is quasi-periodic.
+/// # Errors
+/// Returns reduction or theta errors, [`Error::InvalidInput`] for nonfinite `z`,
+/// and [`Error::NoValue`] at lattice poles or on overflow.
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, modular::weierstrass_zeta};
+/// assert!(weierstrass_zeta(Complex::from_real(0.1_f64), Complex::new(0.0, 1.0)).is_ok());
+/// ```
+/// # See also
+/// [`weierstrass_sigma`], [`weierstrass_p`].
+pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    weierstrass_zeta_sigma(z, tau, false)
+}
+
+/// Weierstrass sigma of the lattice `Z + Z tau`, normalized by `sigma(z) ~ z`.
+/// # Usage
+/// Pass finite `z` and finite `tau` with positive imaginary part. Lattice points are zeros.
+/// # Errors
+/// Returns reduction or theta errors, [`Error::InvalidInput`] for nonfinite `z`,
+/// and [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, modular::weierstrass_sigma};
+/// assert_eq!(weierstrass_sigma(Complex::zero(), Complex::new(0.0_f64, 1.0)).unwrap(), Complex::zero());
+/// ```
+/// # See also
+/// [`weierstrass_zeta`].
+pub fn weierstrass_sigma<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    weierstrass_zeta_sigma(z, tau, true)
+}

@@ -353,6 +353,145 @@ pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, true)
 }
 
+// Integrate the degree-five expansion of the defining RJ integral at equal arguments.
+fn rj_series<T: Float>(d: [T; 4]) -> T {
+    let mut p = [T::ZERO; 6];
+    p[0] = T::ONE;
+    for (i, delta) in d.into_iter().enumerate() {
+        let mut next = [T::ZERO; 6];
+        let mut c = T::ONE;
+        for (k, degree) in (0..6).zip(0..6_u32) {
+            for (out, input) in next.iter_mut().skip(k).zip(p) {
+                *out = *out + input * c;
+            }
+            c = c * delta * T::from_f64(f64::from(degree) + if i == 3 { 1.0 } else { 0.5 })
+                / T::from_f64(f64::from(degree + 1));
+        }
+        p = next;
+    }
+    p.into_iter().zip(0..6_u32).fold(T::ZERO, |s, (c, n)| {
+        s + c * T::from_f64(3.0) / T::from_f64(f64::from(2 * n + 3))
+    })
+}
+/// Carlson's symmetric third-kind integral RJ(x,y,z,p), by duplication.
+/// # Usage
+/// Pass finite nonnegative x,y,z with at most one zero, and finite p > 0.
+/// # Errors
+/// Returns `InvalidInput` naming the argument, `NoValue` on overflow, or `NoConvergence`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_elliptic_modular::complete::carlson_rj(1.0,1.0,1.0,1.0).unwrap(), 1.0);
+/// ```
+/// # See also
+/// [`carlson_rd`], [`ellippi`].
+pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
+    check_carlson([x, y, z], false)?;
+    check_finite("p", p)?;
+    if p <= T::ZERO {
+        return Err(Error::InvalidInput { name: "p", reason: "must be positive" });
+    }
+    let scale = x.max(y).max(z).max(p);
+    let mut a = [x, y, z, p].map(|v| v / scale);
+    let q = T::from_f64(0.25);
+    let (mut sum, mut weight) = (T::ZERO, T::ONE);
+    for _ in 0..1000 {
+        let mean = a.into_iter().fold(T::ZERO, |s, v| s + v * q);
+        let d = a.map(|v| (mean - v) / mean);
+        if d.iter().all(|v| v.abs() <= T::EPSILON.sqrt().sqrt() * q) {
+            return value((T::from_f64(3.0) * sum + weight * rj_series(d) / mean.sqrt() / mean)
+                / scale.sqrt() / scale);
+        }
+        let [rx, ry, rz, rp] = a.map(Float::sqrt);
+        let lambda = rx * ry + ry * rz + rz * rx;
+        let alpha = a[3] * (rx + ry + rz) + rx * ry * rz;
+        let beta_root = rp * (a[3] + lambda);
+        sum = sum + weight * carlson_rc(alpha * alpha, beta_root * beta_root)?;
+        weight = weight * q;
+        a = a.map(|v| (v + lambda) * q);
+    }
+    Err(Error::NoConvergence { reason: "RJ duplication after 1000 steps" })
+}
+/// Carlson's symmetric second-kind integral RG(x,y,z).
+/// # Usage
+/// Pass three finite nonnegative arguments; zeros are allowed.
+/// # Errors
+/// Returns `InvalidInput` naming the argument, `NoValue` on overflow, or `NoConvergence`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_elliptic_modular::complete::carlson_rg(1.0,1.0,1.0).unwrap(), 1.0);
+/// ```
+/// # See also
+/// [`carlson_rf`], [`carlson_rd`].
+pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
+    for (name, v) in ["x", "y", "z"].into_iter().zip([x, y, z]) {
+        check_finite(name, v)?;
+        check_range(name, v, T::ZERO, T::MAX)?;
+    }
+    let mut a = [x, y, z];
+    a.sort_unstable_by(|a, b| a.to_f64().total_cmp(&b.to_f64()));
+    let [x, y, z] = a;
+    if y == T::ZERO { return Ok(z.sqrt() * T::HALF); }
+    let (x, y) = (x / z, y / z);
+    value((carlson_rf(x, y, T::ONE)? - (x - T::ONE) * (y - T::ONE)
+        * carlson_rd(x, y, T::ONE)? / T::from_f64(3.0) + x.sqrt() * y.sqrt())
+        * T::HALF * z.sqrt())
+}
+fn check_n<T: Float>(n: T) -> Result<(), Error> {
+    check_finite("n", n)?;
+    if n >= T::ONE {
+        return Err(Error::InvalidInput { name: "n", reason: "must be less than one" });
+    }
+    Ok(())
+}
+/// The complete real third-kind elliptic integral Pi(n|m).
+/// # Usage
+/// Pass finite n < 1 and m < 1, using the parameter m = k^2.
+/// # Errors
+/// Returns `InvalidInput` naming n or m, `NoValue` on overflow, or `NoConvergence`.
+/// # Examples
+/// ```
+/// assert!(ricemath_elliptic_modular::complete::ellippi(0.5,0.5).unwrap() > 2.0);
+/// ```
+/// # See also
+/// [`ellippi_incomplete`], [`ellipk`].
+pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
+    check_n(n)?;
+    check_m(m)?;
+    if m == T::ONE {
+        return Err(Error::InvalidInput { name: "m", reason: "must be less than one" });
+    }
+    value(carlson_rf(T::ZERO, T::ONE - m, T::ONE)? + n / T::from_f64(3.0)
+        * carlson_rj(T::ZERO, T::ONE - m, T::ONE, T::ONE - n)?)
+}
+/// The real incomplete third-kind integral Pi(n;phi|m), with amplitude in radians.
+/// # Usage
+/// Pass finite n < 1, finite phi, and finite m <= 1.
+/// # Errors
+/// Returns `InvalidInput` naming the argument, `NoValue` at m=1 across pi/2 or
+/// on overflow, or `NoConvergence`.
+/// # Examples
+/// ```
+/// assert!(ricemath_elliptic_modular::complete::ellippi_incomplete(0.5,0.2,0.5).unwrap() > 0.2);
+/// ```
+/// # See also
+/// [`ellippi`], [`ellipf`].
+pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
+    check_n(n)?;
+    check_finite("phi", phi)?;
+    check_m(m)?;
+    let j = (phi / T::PI).round();
+    let t = phi - j * T::PI;
+    if m == T::ONE && (j != T::ZERO || t.abs() >= T::FRAC_PI_2) {
+        return Err(Error::NoValue { reason: "Pi crosses a singularity at m=1" });
+    }
+    let (s, c) = (t.sin(), t.cos());
+    let y = if m > T::ZERO { (T::ONE - m) + m * c * c } else { T::ONE - m * s * s };
+    let p = if n > T::ZERO { (T::ONE - n) + n * c * c } else { T::ONE - n * s * s };
+    let local = s * carlson_rf(c * c, y, T::ONE)?
+        + (n / T::from_f64(3.0)) * s * s * s * carlson_rj(c * c, y, T::ONE, p)?;
+    value(if j == T::ZERO { local } else { local + T::TWO * j * ellippi(n, m)? })
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Error, agm, ellipe, ellipk};

@@ -4,7 +4,7 @@ use ricemath_elliptic_modular::theta::{
 };
 use ricemath_elliptic_modular::{Complex, Error, Float};
 
-fn properties<T: Float>() {
+fn verify<T: Float>(data: &str) {
     let c = |r, i| Complex::new(T::from_f64(r), T::from_f64(i));
     let close = |a: Complex<T>, b: Complex<T>| {
         assert!(
@@ -50,15 +50,6 @@ fn properties<T: Float>() {
             Err(Error::Unsupported { name: "q", .. })
         ));
     }
-}
-
-#[test]
-fn given_tau_when_evaluated_then_identities_hold() {
-    properties::<f64>();
-    properties::<f32>();
-}
-
-fn replay<T: Float>(data: &str) {
     let mut counts = (0, 0);
     for line in data.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
@@ -108,7 +99,7 @@ fn replay<T: Float>(data: &str) {
 }
 
 #[test]
-fn given_generated_rows_when_replayed_then_bounds_hold() {
-    replay::<f64>(include_str!("data/theta_tau.tsv"));
-    replay::<f32>(include_str!("data/theta_tau_f32.tsv"));
+fn given_tau_when_evaluated_then_bounds_and_identities_hold() {
+    verify::<f64>(include_str!("data/theta_tau.tsv"));
+    verify::<f32>(include_str!("data/theta_tau_f32.tsv"));
 }

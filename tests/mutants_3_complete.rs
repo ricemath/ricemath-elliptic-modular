@@ -153,3 +153,43 @@ fn e_agm_stopping_preserves_f32_accuracy() {
         );
     }
 }
+
+#[test]
+fn negative_parameters_at_small_amplitudes_remain_bounded() {
+    // Given negative parameters, both defining first/third-kind integrands lie in (0,1].
+    // When cos(phi) rounds to one, evaluation must still retain the sin contribution.
+    let phi = 1e-9_f64;
+    for got in [
+        ellipf(phi, -1e20),
+        ellippi_incomplete(0.0, phi, -1e20),
+        ellippi_incomplete(-1e20, phi, 0.0),
+    ] {
+        let got = got.unwrap();
+        assert!(got > 0.0 && got <= phi, "{got}");
+    }
+    let phi = 1e-5_f32;
+    for got in [
+        ellipf(phi, -1e12),
+        ellippi_incomplete(0.0, phi, -1e12),
+        ellippi_incomplete(-1e12, phi, 0.0),
+    ] {
+        let got = got.unwrap();
+        assert!(got > 0.0 && got <= phi, "{got}");
+    }
+}
+
+#[test]
+fn rc_exact_threshold_respects_power_of_four_homogeneity_bits() {
+    // Given arguments exactly at the scaling threshold, scaling both by four
+    // changes every duplication iterate by four and the square roots by two.
+    let x = f64::MAX * 0.5;
+    assert_eq!(
+        carlson_rc(x, -x).unwrap().to_bits(),
+        (carlson_rc(x * 0.25, -x * 0.25).unwrap() * 0.5).to_bits()
+    );
+    let x = f32::MAX * 0.5;
+    assert_eq!(
+        carlson_rc(x, -x).unwrap().to_bits(),
+        (carlson_rc(x * 0.25, -x * 0.25).unwrap() * 0.5).to_bits()
+    );
+}

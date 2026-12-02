@@ -174,7 +174,7 @@ fn e_agm_stopping_preserves_f32_accuracy() {
         assert!((reference - integral(f64::from(m), 8192)).abs() < 1e-10 * reference);
         let got = f64::from(ellipe(m).unwrap());
         assert!(
-            (got - reference).abs() <= 8.0 * f64::from(f32::EPSILON) * reference,
+            (got - reference).abs() <= f64::from(f32::EPSILON) * reference,
             "m={m}: {got} {reference}"
         );
     }

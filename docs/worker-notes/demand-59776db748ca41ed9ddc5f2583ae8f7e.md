@@ -13,3 +13,4 @@ Five focused tests pass in 0.09 seconds; clippy passes. Investigating the Landen
 Confirmed new exact-period test kills the real-coordinate sign mutation; pole tests kill the lattice-index mutation.
 No tiny-u rounding discriminator found; trying the independent local Jacobi Taylor expansion.
 - 2026-12-02T23:05:23Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: docs/mutants/4-modular-jacobi.md, docs/worker-notes/demand-59776db748ca41ed9ddc5f2583ae8f7e.md, tests/mutants_4_modular_jacobi.rs.
+Confirmed both nome changes affect rounding; the minus mutation is now caught by the independent integral reference.

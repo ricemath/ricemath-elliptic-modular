@@ -150,7 +150,13 @@ fn symmetric_series<T: Float, const N: usize>(d: [T; N], rd: bool) -> T {
             for (out, input) in next.iter_mut().skip(k).zip(p) {
                 *out = *out + input * coefficient;
             }
-            let exponent = if i == 3 { 1.0 } else if rd && i == 2 && N == 3 { 1.5 } else { 0.5 };
+            let exponent = if i == 3 {
+                1.0
+            } else if rd && i == 2 && N == 3 {
+                1.5
+            } else {
+                0.5
+            };
             coefficient = coefficient * delta * T::from_f64(f64::from(degree) + exponent)
                 / T::from_f64(f64::from(degree + 1));
         }
@@ -368,7 +374,10 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
     check_carlson([x, y, z], false)?;
     check_finite("p", p)?;
     if p <= T::ZERO {
-        return Err(Error::InvalidInput { name: "p", reason: "must be positive" });
+        return Err(Error::InvalidInput {
+            name: "p",
+            reason: "must be positive",
+        });
     }
     let scale = x.max(y).max(z).max(p);
     let mut a = [x, y, z, p].map(|v| v / scale);
@@ -378,8 +387,11 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
         let mean = a.into_iter().fold(T::ZERO, |s, v| s + v * q);
         let d = a.map(|v| (mean - v) / mean);
         if d.iter().all(|v| v.abs() <= T::EPSILON.sqrt().sqrt() * q) {
-            return value((T::from_f64(3.0) * sum + weight * symmetric_series(d, true) / mean.sqrt() / mean)
-                / scale.sqrt() / scale);
+            return value(
+                (T::from_f64(3.0) * sum + weight * symmetric_series(d, true) / mean.sqrt() / mean)
+                    / scale.sqrt()
+                    / scale,
+            );
         }
         let [rx, ry, rz, rp] = a.map(Float::sqrt);
         let lambda = rx * ry + ry * rz + rz * rx;
@@ -389,7 +401,9 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
         weight = weight * q;
         a = a.map(|v| (v + lambda) * q);
     }
-    Err(Error::NoConvergence { reason: "RJ duplication after 1000 steps" })
+    Err(Error::NoConvergence {
+        reason: "RJ duplication after 1000 steps",
+    })
 }
 /// Carlson's symmetric second-kind integral RG(x,y,z).
 /// # Usage
@@ -410,16 +424,25 @@ pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     let mut a = [x, y, z];
     a.sort_unstable_by(|a, b| a.to_f64().total_cmp(&b.to_f64()));
     let [x, y, z] = a;
-    if y == T::ZERO { return Ok(z.sqrt() * T::HALF); }
+    if y == T::ZERO {
+        return Ok(z.sqrt() * T::HALF);
+    }
     let (x, y) = (x / z, y / z);
-    value((carlson_rf(x, y, T::ONE)? - (x - T::ONE) * (y - T::ONE)
-        * carlson_rd(x, y, T::ONE)? / T::from_f64(3.0) + x.sqrt() * y.sqrt())
-        * T::HALF * z.sqrt())
+    value(
+        (carlson_rf(x, y, T::ONE)?
+            - (x - T::ONE) * (y - T::ONE) * carlson_rd(x, y, T::ONE)? / T::from_f64(3.0)
+            + x.sqrt() * y.sqrt())
+            * T::HALF
+            * z.sqrt(),
+    )
 }
 fn check_n<T: Float>(n: T) -> Result<(), Error> {
     check_finite("n", n)?;
     if n >= T::ONE {
-        return Err(Error::InvalidInput { name: "n", reason: "must be less than one" });
+        return Err(Error::InvalidInput {
+            name: "n",
+            reason: "must be less than one",
+        });
     }
     Ok(())
 }
@@ -438,10 +461,15 @@ pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
     check_n(n)?;
     check_m(m)?;
     if m == T::ONE {
-        return Err(Error::InvalidInput { name: "m", reason: "must be less than one" });
+        return Err(Error::InvalidInput {
+            name: "m",
+            reason: "must be less than one",
+        });
     }
-    value(carlson_rf(T::ZERO, T::ONE - m, T::ONE)? + n / T::from_f64(3.0)
-        * carlson_rj(T::ZERO, T::ONE - m, T::ONE, T::ONE - n)?)
+    value(
+        carlson_rf(T::ZERO, T::ONE - m, T::ONE)?
+            + n / T::from_f64(3.0) * carlson_rj(T::ZERO, T::ONE - m, T::ONE, T::ONE - n)?,
+    )
 }
 /// The real incomplete third-kind integral Pi(n;phi|m), with amplitude in radians.
 /// # Usage
@@ -462,14 +490,28 @@ pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
     let j = (phi / T::PI).round();
     let t = phi - j * T::PI;
     if m == T::ONE && (j != T::ZERO || t.abs() >= T::FRAC_PI_2) {
-        return Err(Error::NoValue { reason: "Pi crosses a singularity at m=1" });
+        return Err(Error::NoValue {
+            reason: "Pi crosses a singularity at m=1",
+        });
     }
     let (s, c) = (t.sin(), t.cos());
-    let y = if m > T::ZERO { (T::ONE - m) + m * c * c } else { T::ONE - m * s * s };
-    let p = if n > T::ZERO { (T::ONE - n) + n * c * c } else { T::ONE - n * s * s };
+    let y = if m > T::ZERO {
+        (T::ONE - m) + m * c * c
+    } else {
+        T::ONE - m * s * s
+    };
+    let p = if n > T::ZERO {
+        (T::ONE - n) + n * c * c
+    } else {
+        T::ONE - n * s * s
+    };
     let local = s * carlson_rf(c * c, y, T::ONE)?
         + (n / T::from_f64(3.0)) * s * s * s * carlson_rj(c * c, y, T::ONE, p)?;
-    value(if j == T::ZERO { local } else { local + T::TWO * j * ellippi(n, m)? })
+    value(if j == T::ZERO {
+        local
+    } else {
+        local + T::TWO * j * ellippi(n, m)?
+    })
 }
 
 #[cfg(test)]

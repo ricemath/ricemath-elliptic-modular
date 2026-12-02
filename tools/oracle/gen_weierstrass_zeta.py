@@ -84,7 +84,7 @@ def generate(date: str) -> None:
                     dz = mp.diff(lambda zz, j=j, t=tau: reference(zz, t)[j], z)
                     scale = abs(value)+abs(z)*abs(dz)
                     if abs(value-check) > mp.mpf("1e-35")*scale:
-                        message = f"O/X disagreement: z={z}, tau={tau}, component={j}"
+                        message = f"O/X disagreement: z={z}, tau={tau}, component={j}, O={value}, X={check}, error/scale={abs(value-check)/scale}"
                         raise ArithmeticError(message)
                     error = abs(mp.mpc(approx[j])-value)/(eps*scale)
                     k = base.pow2ceil(max(16, float(4*error)))

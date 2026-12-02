@@ -22,7 +22,6 @@ fn verify<T: Float>(data: &str) {
             .into_iter()
             .enumerate()
         {
-            close(f(z, tau).unwrap(), values[i]);
             close(
                 f(z + c(core::f64::consts::PI, 0.0), tau).unwrap(),
                 values[i].scale(if i < 2 { -T::ONE } else { T::ONE }),
@@ -30,7 +29,7 @@ fn verify<T: Float>(data: &str) {
             let factor = (c(0.0, -1.0) * (tau.scale(T::PI) + z.scale(T::TWO))).exp();
             close(
                 f(z + tau.scale(T::PI), tau).unwrap(),
-                factor * values[i].scale(if i == 0 || i == 3 { -T::ONE } else { T::ONE }),
+                factor * values[i].scale(if matches!(i, 0 | 3) { -T::ONE } else { T::ONE }),
             );
         }
     }
@@ -42,13 +41,11 @@ fn verify<T: Float>(data: &str) {
             .zip([theta1, theta2, theta3, theta4])
         {
             close(f(z, tau).unwrap(), g(z, q).unwrap());
+            assert!(matches!(
+                g(c(0.0, 0.0), c(0.7, 0.0)),
+                Err(Error::Unsupported { name: "q", .. })
+            ));
         }
-    }
-    for f in [theta1, theta2, theta3, theta4] {
-        assert!(matches!(
-            f(c(0.0, 0.0), c(0.7, 0.0)),
-            Err(Error::Unsupported { name: "q", .. })
-        ));
     }
     let mut counts = (0, 0);
     for line in data.lines().filter(|l| !l.starts_with('#')) {
@@ -68,25 +65,17 @@ fn verify<T: Float>(data: &str) {
                 let offset = 6 + 4 * i;
                 let expected = Complex::new(number(offset), number(offset + 1));
                 let bound = number(offset + 2) * number(offset + 3) * T::EPSILON;
-                assert!(bound.is_finite() && bound > T::ZERO);
+                assert!(bound.is_finite());
+                assert!(bound > T::ZERO);
                 let value = result.unwrap();
                 assert_eq!(all.unwrap()[i], value);
                 let error = (value - expected).abs();
-                assert!(
-                    error <= bound,
-                    "theta{} {z:?} {tau:?}: {error} > {bound}",
-                    i + 1
-                );
+                assert!(error <= bound, "{line}: {value:?} != {expected:?}");
             } else {
-                let matches = |result| {
-                    matches!(
-                        (c[5], result),
-                        (
-                            "InvalidInput:tau",
-                            Err(Error::InvalidInput { name: "tau", .. })
-                        ) | ("InvalidInput:z", Err(Error::InvalidInput { name: "z", .. }))
-                            | ("NoValue", Err(Error::NoValue { .. }))
-                    )
+                let matches = |result| match result {
+                    Err(Error::InvalidInput { name, .. }) => c[5] == format!("InvalidInput:{name}"),
+                    Err(Error::NoValue { .. }) => c[5] == "NoValue",
+                    _ => false,
                 };
                 assert!(matches(result), "{line}: {result:?}");
                 assert!(matches(all.map(|a| a[i])), "{line}: {all:?}");

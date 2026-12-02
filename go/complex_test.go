@@ -18,9 +18,12 @@ func complexClose[T Float](t *testing.T, got, want Complex[T], tol float64) {
 func TestComplexArithmetic(t *testing.T) {
 	a, b := NewComplex(1.0, 2.0), NewComplex(3.0, -4.0)
 	for _, tc := range []struct{ got, want Complex[float64] }{
-		{a.Add(b), NewComplex(4.0, -2.0)}, {a.Sub(b), NewComplex(-2.0, 6.0)},
-		{a.Mul(b), NewComplex(11.0, 2.0)}, {a.Neg(), NewComplex(-1.0, -2.0)},
-		{a.Conj(), NewComplex(1.0, -2.0)}, {a.Scale(2), NewComplex(2.0, 4.0)},
+		{a.Add(b), NewComplex(4.0, -2.0)},
+		{a.Sub(b), NewComplex(-2.0, 6.0)},
+		{a.Mul(b), NewComplex(11.0, 2.0)},
+		{a.Neg(), NewComplex(-1.0, -2.0)},
+		{a.Conj(), NewComplex(1.0, -2.0)},
+		{a.Scale(2), NewComplex(2.0, 4.0)},
 		{ComplexZero[float64](), NewComplex(0.0, 0.0)},
 	} {
 		if tc.got != tc.want {
@@ -46,8 +49,10 @@ func TestComplexExpLnSqrt(t *testing.T) {
 		t.Fatal("argument")
 	}
 	for _, tc := range []struct{ z, want Complex[float64] }{
-		{NewComplex(-3.0, 4.0), NewComplex(1.0, 2.0)}, {NewComplex(3.0, -4.0), NewComplex(2.0, -1.0)},
-		{NewComplex(-4.0, 0.0), NewComplex(0.0, 2.0)}, {NewComplex(-4.0, math.Copysign(0, -1)), NewComplex(0.0, -2.0)},
+		{NewComplex(-3.0, 4.0), NewComplex(1.0, 2.0)},
+		{NewComplex(3.0, -4.0), NewComplex(2.0, -1.0)},
+		{NewComplex(-4.0, 0.0), NewComplex(0.0, 2.0)},
+		{NewComplex(-4.0, math.Copysign(0, -1)), NewComplex(0.0, -2.0)},
 	} {
 		complexClose(t, tc.z.Sqrt(), tc.want, 4e-16)
 	}
@@ -129,10 +134,23 @@ func TestComplexFloatHelpers(t *testing.T) {
 		t.Fatal("classification")
 	}
 	for _, tc := range []struct{ got, want float64 }{
-		{abs(-2.0), 2}, {sqrt(4.0), 2}, {exp(0.0), 1}, {ln(1.0), 0},
-		{sin(0.0), 0}, {cos(0.0), 1}, {sinh(0.0), 0}, {cosh(0.0), 1}, {tanh(0.0), 0},
-		{asin(0.0), 0}, {atan(0.0), 0}, {atan2(0.0, 1), 0}, {hypot(3.0, 4), 5},
-		{floor(-1.5), -2}, {round(-1.5), -2}, {mul_add(2.0, 3, 4), 10}, {scalbn(1.5, 3), 12},
+		{abs(-2.0), 2},
+		{sqrt(4.0), 2},
+		{exp(0.0), 1},
+		{ln(1.0), 0},
+		{sin(0.0), 0},
+		{cos(0.0), 1},
+		{sinh(0.0), 0},
+		{cosh(0.0), 1},
+		{tanh(0.0), 0},
+		{asin(0.0), 0},
+		{atan(0.0), 0},
+		{atan2(0.0, 1), 0},
+		{hypot(3.0, 4), 5},
+		{floor(-1.5), -2},
+		{round(-1.5), -2},
+		{mul_add(2.0, 3, 4), 10},
+		{scalbn(1.5, 3), 12},
 	} {
 		if tc.got != tc.want {
 			t.Fatalf("helper got %g want %g", tc.got, tc.want)

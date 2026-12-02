@@ -102,6 +102,12 @@ fn rg_positive_argument_lost_only_during_normalization() {
 
 #[test]
 fn carlson_tails_near_equal_arguments() {
+    // Given RC(0,y)=pi/(2 sqrt(y)), the f64 reference fixes the f32 rounding.
+    let y = 3.0_f32 / 128.0;
+    assert_eq!(
+        carlson_rc(0.0_f32, y).unwrap().to_bits(),
+        f32::from_f64(core::f64::consts::FRAC_PI_2 / libm::sqrt(f64::from(y))).to_bits()
+    );
     // Given RC(0,y), its defining integral is pi/(2 sqrt(y)).
     for y in [0.125_f32, 0.5, 2.0, 13.0] {
         close(

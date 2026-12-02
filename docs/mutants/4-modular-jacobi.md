@@ -62,6 +62,7 @@ No regression here requires the defective nonfinite result as correct behavior.
 
 Validation: five focused tests pass in 0.09 seconds; focused clippy passes.
 The first gate passed Rust, no_std host, microcontroller, documentation and C
-checks, then stopped at the read-only default staticcheck cache; the gate is
-being rerun with writable caches under target. Both broad scans were started;
+checks, then stopped at the read-only default staticcheck cache; its rerun
+uses XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target. The rerun exits zero
+and its last line is `GATE GREEN`, including Go lint, race tests and cross builds. Both broad scans were started;
 the first was interrupted after the progress above and the second was interrupted after its passing baseline.

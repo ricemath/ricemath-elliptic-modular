@@ -1,0 +1,4 @@
+Refactor tools/oracle/mirror.py to clear the listed lint findings without changing computations.
+Read the repository plan and provenance rules first; keep changes within the task's file scope.
+Update only the mirror source hash in the fixture manifest under the owner-approved exception.
+Check focused lints and fixture equivalence where dependencies are available, then run the project gate.

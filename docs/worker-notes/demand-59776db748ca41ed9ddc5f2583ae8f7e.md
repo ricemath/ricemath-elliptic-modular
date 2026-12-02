@@ -9,3 +9,4 @@ Added independent wide-arithmetic defining-integral reference for nome and exact
 The original reverse Landen loop mutant timed out: dividing j by one leaves its loop unbounded.
 Initial selected run: seven caught; strengthened nome, period, Jacobi and overflow checks now under mutation test.
 Project gate running; selected 19-mutant run includes all target survivors.
+Five focused tests pass in 0.09 seconds; clippy passes. Investigating the Landen rounding boundary independently.

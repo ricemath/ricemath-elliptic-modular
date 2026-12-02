@@ -3,3 +3,4 @@ Refactor only the named generator and lint baseline, preserving computation and 
 Recompute only the generator hash in MANIFEST; compare generated output in temporary folders if oracle dependencies are available.
 Run focused lint checks and the repository gate, then record the final result.
 Reproduced 272 lint failures; added annotations/docs and preserved expressions while renaming loop inputs. Found an existing oracle virtual environment and started the base generator comparison.
+Grouped validation callbacks and fixture metadata to eliminate argument-count findings; all strict generator lints pass. Base generation completed, new generation started; removed the temporary base script and computed the authorized MANIFEST source hash.

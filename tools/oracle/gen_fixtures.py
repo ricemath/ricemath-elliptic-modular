@@ -22,7 +22,7 @@ import time
 import warnings
 from collections.abc import Callable
 from pathlib import Path
-from typing import TypeVar, overload
+from typing import NamedTuple, TypeVar, overload
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -204,6 +204,26 @@ def pow2ceil(v: float) -> int:
     return 1 if v <= 1 else 2 ** math.ceil(math.log2(v))
 
 
+class Routes(NamedTuple):
+    """Group the value, scale and independent validation callbacks for one row."""
+
+    oracle_fn: ValueFn
+    mirror_fn: ValueFn
+    scale_fn: Callable[[Reference], mpf] | None = None
+    s_fn: SecondFn | None = None
+    x_fn: Callable[..., float | None] | None = None
+
+
+class Fixture(NamedTuple):
+    """Describe a fixture table and its header text."""
+
+    title: str
+    columns: list[str]
+    rows: list[list[str]]
+    rules: list[str]
+    notes: list[str]
+
+
 class Kind:
     """Collect rounded inputs, validation results and tolerance groups for one type."""
 
@@ -227,7 +247,7 @@ class Kind:
     @overload
     def r(self, v: complex) -> complex: ...
 
-    def r(self, v: float | complex) -> float | complex:
+    def r(self, v: complex) -> float | complex:
         """Round an input to the type (a real or a complex number)."""
         if isinstance(v, complex):
             return complex(float(self.T(v.real)), float(self.T(v.imag)))
@@ -282,7 +302,9 @@ class Kind:
             message = f"{self.kind} {key}: routes O and S differ by {d} of the scale"
             raise SystemExit(message)
 
-    def mirror_error(self, key: Key, y: Number, o: Reference, sc: mpf, is_complex: bool) -> float:
+    def mirror_error(
+        self, key: Key, y: Number, o: Reference, sc: mpf, *, is_complex: bool
+    ) -> float:
         """Measure the mirror error in units of epsilon times the scale."""
         yv = complex(y) if is_complex else float(y)
         if sc == 0:
@@ -317,12 +339,7 @@ class Kind:
         function: str,
         args: list[float | complex],
         complex_args: list[bool],
-        oracle_fn: ValueFn,
-        mirror_fn: ValueFn,
-        *,
-        scale_fn: Callable[[Reference], mpf] | None = None,
-        s_fn: SecondFn | None = None,
-        x_fn: Callable[..., float | None] | None = None,
+        routes: Routes,
     ) -> None:
         """Append one validated row.
 
@@ -330,6 +347,7 @@ class Kind:
         mirror_fn(*args) -> value or raises; scale_fn(o) -> mp scale; s_fn() -> route S value
         (or a residual when it returns ('res', value)).
         """
+        oracle_fn, mirror_fn, scale_fn, s_fn, x_fn = routes
         key = (function, *tuple(str(a) for a in args))
         if key in self.keys:
             return
@@ -369,7 +387,7 @@ class Kind:
         if s_fn is not None:
             self.check_second_route(key, o, sc, s_fn)
         assert y is not None
-        err = self.mirror_error(key, y, o, sc, is_complex)
+        err = self.mirror_error(key, y, o, sc, is_complex=is_complex)
         group = (function, str(args[1]) if len(args) > 1 else "")
         self.kmax[group] = max(self.kmax.get(group, 0.0), err)
         x = self.third_route(args, o, sc, x_fn)
@@ -416,19 +434,23 @@ def generate_complete(K: Kind, density: int) -> None:
             "ellipk",
             [m],
             [False],
-            oracle.ellipk_o,
-            mir.ellipk,
-            s_fn=s_k,
-            x_fn=x1(sp.ellipk) if m >= 0 else None,
+            Routes(
+                oracle.ellipk_o,
+                mir.ellipk,
+                s_fn=s_k,
+                x_fn=x1(sp.ellipk) if m >= 0 else None,
+            ),
         )
         K.add(
             "ellipe",
             [m],
             [False],
-            oracle.ellipe_o,
-            mir.ellipe,
-            s_fn=s_e,
-            x_fn=x1(sp.ellipe) if m >= 0 else None,
+            Routes(
+                oracle.ellipe_o,
+                mir.ellipe,
+                s_fn=s_e,
+                x_fn=x1(sp.ellipe) if m >= 0 else None,
+            ),
         )
 
 
@@ -444,16 +466,23 @@ def generate_nome(K: Kind, density: int) -> None:
         math.inf,
     ]:
         m = K.r(raw_m)
-        K.add("nome", [m], [False], oracle.nome_o, mir.nome, s_fn=lambda m=m: oracle.nome_s(mpf(m)))
+        K.add(
+            "nome",
+            [m],
+            [False],
+            Routes(oracle.nome_o, mir.nome, s_fn=lambda m=m: oracle.nome_s(mpf(m))),
+        )
     for raw_q in [*refine(Q_GRID, density), -0.1, 1.1, math.nan]:
         q = K.r(raw_q)
         K.add(
             "parameter_from_nome",
             [q],
             [False],
-            oracle.parameter_from_nome_o,
-            mir.parameter_from_nome,
-            s_fn=lambda q=q: oracle.parameter_from_nome_s(mpf(q)),
+            Routes(
+                oracle.parameter_from_nome_o,
+                mir.parameter_from_nome,
+                s_fn=lambda q=q: oracle.parameter_from_nome_s(mpf(q)),
+            ),
         )
 
 
@@ -462,12 +491,10 @@ def jacobi_pairs(K: Kind) -> list[tuple[float, float]]:
     pairs = []
     for raw_m in MJ_GRID:
         m = K.r(raw_m)
-        for u in U_GRID:
-            pairs.append((K.r(u), m))
+        pairs.extend((K.r(u), m) for u in U_GRID)
         if m < 1:
             kk = float(mpmath.ellipk(m))
-            for f in (1, 3):
-                pairs.append((K.r(f * kk), m))
+            pairs.extend((K.r(f * kk), m) for f in (1, 3))
     return pairs
 
 
@@ -508,7 +535,12 @@ def generate_jacobi(K: Kind, density: int) -> None:
                 with np.errstate(all="ignore"):
                     return float(sp.ellipj(uu, mm)[i])
 
-            K.add(name, [u, m], [False, False], o_fn, m_fn, scale_fn=sc_fn, s_fn=s_fn, x_fn=x_fn)
+            K.add(
+                name,
+                [u, m],
+                [False, False],
+                Routes(o_fn, m_fn, scale_fn=sc_fn, s_fn=s_fn, x_fn=x_fn),
+            )
 
 
 def generate_jacobi_complex(K: Kind, density: int) -> None:
@@ -556,7 +588,7 @@ def generate_jacobi_complex(K: Kind, density: int) -> None:
                 v = oracle.jacobi_complex_s(mpc(z), mpf(m))
                 return None if v is None else v[i]
 
-            K.add(name, [z, m], [True, False], o_fn, m_fn, scale_fn=sc_fn, s_fn=s_fn)
+            K.add(name, [z, m], [True, False], Routes(o_fn, m_fn, scale_fn=sc_fn, s_fn=s_fn))
 
 
 def generate_theta(K: Kind, density: int) -> None:
@@ -576,10 +608,12 @@ def generate_theta(K: Kind, density: int) -> None:
                 name,
                 [z, q],
                 [True, True],
-                lambda zz, qq, n=n: oracle.theta_o(n, zz, qq),
-                lambda zz, qq, n=n: mir.theta(n, complex(zz), complex(qq)),
-                scale_fn=lambda o, z=z, q=q, n=n: oracle.theta_scale(n, mpc(z), mpc(q), o),
-                s_fn=lambda z=z, q=q, n=n: oracle.theta_s(n, mpc(z), mpc(q)),
+                Routes(
+                    lambda zz, qq, n=n: oracle.theta_o(n, zz, qq),
+                    lambda zz, qq, n=n: mir.theta(n, complex(zz), complex(qq)),
+                    scale_fn=lambda o, z=z, q=q, n=n: oracle.theta_scale(n, mpc(z), mpc(q), o),
+                    s_fn=lambda z=z, q=q, n=n: oracle.theta_s(n, mpc(z), mpc(q)),
+                ),
             )
 
 
@@ -608,10 +642,12 @@ def generate_modular(K: Kind, density: int) -> None:
                 name,
                 [tau],
                 [True],
-                lambda t, name=name: oracle.modular_o(name, t),
-                lambda t, name=name: mfun[name](complex(t)),
-                scale_fn=lambda o, tau=tau, name=name: oracle.modular_scale(name, mpc(tau), o),
-                s_fn=lambda tau=tau, name=name: modular_s(name, tau),
+                Routes(
+                    lambda t, name=name: oracle.modular_o(name, t),
+                    lambda t, name=name: mfun[name](complex(t)),
+                    scale_fn=lambda o, tau=tau, name=name: oracle.modular_scale(name, mpc(tau), o),
+                    s_fn=lambda tau=tau, name=name: modular_s(name, tau),
+                ),
             )
 
 
@@ -697,22 +733,15 @@ def reduce_rows(kind: str, density: int = 1) -> tuple[list[list[str]], float]:
     for p in pending:
         p[10] = str(k)
         rows.append(p)
-    for tau in TAU_BAD:
-        rows.append([fmt(tau.real), fmt(tau.imag)] + ["-"] * 10 + ["InvalidInput:tau"])
+    rows.extend(
+        [fmt(tau.real), fmt(tau.imag)] + ["-"] * 10 + ["InvalidInput:tau"] for tau in TAU_BAD
+    )
     return rows, kmax
 
 
-def write(
-    path: Path,
-    versions: str,
-    title: str,
-    columns: list[str],
-    rows: list[list[str]],
-    *,
-    rules: list[str],
-    notes: list[str],
-) -> tuple[Path, int]:
+def write(path: Path, versions: str, fixture: Fixture) -> tuple[Path, int]:
     """Write one fixture file with its unchanged header and column order."""
+    title, columns, rows, rules, notes = fixture
     with path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         fh.write(f"# file: {title}; {len(rows)} rows\n")
@@ -726,43 +755,56 @@ def write(
 
 COMMON = (
     "eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are rounded to f32 and "
-    "the oracle is computed at the rounded inputs; an oracle value is the nearest binary64 value of each "
+    "the oracle is computed at the rounded inputs; an oracle value is the nearest binary64 "
+    "value of each "
     f"part; route O: mpmath {mpmath.__version__} at {DPS} digits"
 )
 VALUE_RULES = [
     COMMON,
     (
-        "function a a_im b b_im: the inputs in the order of the signature (a_im, b_im: the imaginary part of a "
+        "function a a_im b b_im: the inputs in the order of the signature (a_im, b_im: the "
+        "imaginary part of a "
         "complex input, '-' for a real input; b '-': the function has one input)"
     ),
     (
-        "o o_im: the oracle value (o_im '-': a real value); error: '-', or the error that the function must "
+        "o o_im: the oracle value (o_im '-': a real value); error: '-', or the error that the "
+        "function must "
         "return: 'NoValue', 'InvalidInput:<name>' or 'Unsupported:<name>' (o is then '-')"
     ),
     (
-        "route O check: |y - o| <= k * eps * scale (|.| of a complex number: its modulus). scale is |o| for "
+        "route O check: |y - o| <= k * eps * scale (|.| of a complex number: its modulus). "
+        "scale is |o| for "
         "ellipk, ellipe, nome, parameter_from_nome (the inputs are exact: 1 - m is exact); "
-        "|o| + |u| |d o / d u| for the Jacobi functions of a real argument (and |z| |d o / d z| of a complex "
-        "argument), |o| + |z| |d o / d z| + |ln q| |d o / d ln q| for the theta functions, |o| + |tau| |d o / d tau| "
-        "for the modular functions: the change of the value when the argument changes by a relative eps"
+        "|o| + |u| |d o / d u| for the Jacobi functions of a real argument (and |z| |d o / d "
+        "z| of a complex "
+        "argument), |o| + |z| |d o / d z| + |ln q| |d o / d ln q| for the theta functions, |o| "
+        "+ |tau| |d o / d tau| "
+        "for the modular functions: the change of the value when the argument changes by a "
+        "relative eps"
     ),
     (
-        "k (per function and value of the second input; per function for a function of one input): the smallest "
+        "k (per function and value of the second input; per function for a function of one "
+        "input): the smallest "
         "power of two >= 4 * (largest error of the float mirror of the stated "
         f"method in this type, tools/oracle/mirror.py, in units of eps * scale), at least {K_FLOOR}"
     ),
     (
-        "x (route X): scipy.special (float64) ellipk, ellipe, ellipj where scipy has the function ('-': none, or "
+        "x (route X): scipy.special (float64) ellipk, ellipe, ellipj where scipy has the "
+        "function ('-': none, or "
         "dropped); check |y - x| <= k * eps * scale + |x - o|"
     ),
     (
-        "route S (an independent calculation, generator only): the AGM and the theta-null series in mpmath, "
-        "the theta series summed with no reduction at 120 digits, the addition formulas, the identities "
-        "sn^2 + cn^2 = 1, dn^2 + m sn^2 = 1, F(am | m) = u, the theta-null forms of E4 and E6 and the eta "
+        "route S (an independent calculation, generator only): the AGM and the theta-null "
+        "series in mpmath, "
+        "the theta series summed with no reduction at 120 digits, the addition formulas, the "
+        "identities "
+        "sn^2 + cn^2 = 1, dn^2 + m sn^2 = 1, F(am | m) = u, the theta-null forms of E4 and E6 "
+        "and the eta "
         "product"
     ),
     (
-        "a value above the largest finite value of the type is an error row NoValue; a value below 1e-305 "
+        "a value above the largest finite value of the type is an error row NoValue; a value "
+        "below 1e-305 "
         "(f64) or 1e-36 (f32), or above 1e300 (f64) or 1e36 (f32) up to that limit, has no row"
     ),
 ]
@@ -770,15 +812,21 @@ REDUCE_RULES = [
     COMMON,
     (
         "tau tau_im: the input; t t_im: the reduced point (a tau + b) / (c tau + d) of the rule of "
-        "src/modular_group.rs (oracle: the same rule in mpmath on exact values); a b c d: the matrix "
+        "src/modular_group.rs (oracle: the same rule in mpmath on exact values); a b c d: the "
+        "matrix "
         "(c > 0, or c = 0 and d = 1); r: the index of the 24th root of unity of eta"
     ),
     (
-        "exact 1: every decision of the rule is farther from its threshold than 2^12 * eps * (1 + |tau| / Im tau), "
-        "so a b c d r must be equal; exact 0: a point on or near the boundary of the fundamental domain: "
+        "exact 1: every decision of the rule is farther from its threshold than 2^12 * eps * "
+        "(1 + |tau| / Im tau), "
+        "so a b c d r must be equal; exact 0: a point on or near the boundary of the "
+        "fundamental domain: "
         "only ad - bc = 1, t in the domain and |t - (a tau + b) / (c tau + d)| are checked"
     ),
-    "route O check: |t_y - t| <= k * eps * scale, scale = |t| + |tau| / |c tau + d|^2; k as in values.tsv",
+    (
+        "route O check: |t_y - t| <= k * eps * scale, scale = |t| + |tau| / |c tau + d|^2; k as in "
+        "values.tsv"
+    ),
     "error: '-' or the error of the input (the other columns are '-')",
 ]
 
@@ -831,11 +879,13 @@ def main() -> None:
             write(
                 Path(args.out) / f"values{suf}.tsv",
                 versions,
-                f"{kind} function values",
-                ["function", "a", "a_im", "b", "b_im", "o", "o_im", "scale", "k", "x", "error"],
-                rows,
-                rules=VALUE_RULES,
-                notes=notes,
+                Fixture(
+                    f"{kind} function values",
+                    ["function", "a", "a_im", "b", "b_im", "o", "o_im", "scale", "k", "x", "error"],
+                    rows,
+                    VALUE_RULES,
+                    notes,
+                ),
             )
         )
         rrows, rk = reduce_rows(kind, args.density)
@@ -843,25 +893,27 @@ def main() -> None:
             write(
                 Path(args.out) / f"reduce{suf}.tsv",
                 versions,
-                f"{kind} reduction to the fundamental domain",
-                [
-                    "tau",
-                    "tau_im",
-                    "t",
-                    "t_im",
-                    "a",
-                    "b",
-                    "c",
-                    "d",
-                    "r",
-                    "scale",
-                    "k",
-                    "exact",
-                    "error",
-                ],
-                rrows,
-                rules=REDUCE_RULES,
-                notes=[f"largest error of the float mirror (units of eps * scale): {rk:.2f}"],
+                Fixture(
+                    f"{kind} reduction to the fundamental domain",
+                    [
+                        "tau",
+                        "tau_im",
+                        "t",
+                        "t_im",
+                        "a",
+                        "b",
+                        "c",
+                        "d",
+                        "r",
+                        "scale",
+                        "k",
+                        "exact",
+                        "error",
+                    ],
+                    rrows,
+                    REDUCE_RULES,
+                    [f"largest error of the float mirror (units of eps * scale): {rk:.2f}"],
+                ),
             )
         )
         counts = ", ".join(f"{n} {c[0]}/{c[1]}" for n, c in sorted(K.counts.items()))
@@ -872,7 +924,8 @@ def main() -> None:
     with (Path(args.out) / "MANIFEST").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a "
-            "source file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.\n"
+            "source file). Written by tools/oracle/gen_fixtures.py; checked by "
+            "tools/check_fixtures.py.\n"
         )
         for path, n in tracked:
             fh.write(f"{sha256(path)}  {n}  {os.path.relpath(path.absolute(), root)}\n")

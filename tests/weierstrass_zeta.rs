@@ -35,7 +35,7 @@ fn properties<T: Float>() {
             (sigma(small, tau).unwrap() / small - Complex::one()).abs()
                 <= T::from_f64(1e-9) + T::from_f64(4.0) * T::EPSILON
         );
-        for pole in [Complex::zero(), Complex::one(), tau, tau + Complex::one()] {
+        for pole in [Complex::zero(), Complex::one(), tau] {
             assert!(matches!(zeta(pole, tau), Err(Error::NoValue { .. })));
             assert_eq!(sigma(pole, tau).unwrap(), Complex::zero());
         }

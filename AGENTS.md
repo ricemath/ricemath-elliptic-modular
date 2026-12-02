@@ -84,3 +84,12 @@
 | `tools/oracle/` | The oracle (mpmath, routes O and S), the float mirror (numpy) and the fixture generator |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- The last argument `detail` of each failing C function is null or a caller-owned `RmEllipticErrorDetail`; null is allowed.
+- `rm_elliptic_error_kind`, `rm_elliptic_error_kind_name` and `rm_elliptic_version` have no `detail`.
+- `guard` returns `Result<(), Fault>`; `finish` is the only code that writes `detail`.
+- Order: null checks, conversions, core call, outputs on success, `detail`, return.
+- The code gives the C argument position; `field` gives the core name.
+- No stored state: no `thread_local`, `static mut` or lock.

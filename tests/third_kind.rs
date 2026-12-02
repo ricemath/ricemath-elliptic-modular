@@ -66,6 +66,10 @@ fn properties<T: Float>() {
             );
         }
     }
+    // Given the greatest representable n below one, both Pi forms remain valid.
+    let n = T::ONE - T::EPSILON * T::HALF;
+    assert!(ellippi(n, T::ZERO).is_ok());
+    assert!(ellippi_incomplete(n, t(0.2), T::ZERO).is_ok());
     for n in [-2.0, 0.0, 0.5, 0.99] {
         close(
             ellippi(t(n), T::ZERO).unwrap(),

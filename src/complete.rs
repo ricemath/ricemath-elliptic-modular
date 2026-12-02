@@ -439,16 +439,6 @@ pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
             * z.sqrt(),
     )
 }
-fn check_n<T: Float>(n: T) -> Result<(), Error> {
-    check_finite("n", n)?;
-    if n >= T::ONE {
-        return Err(Error::InvalidInput {
-            name: "n",
-            reason: "must be less than one",
-        });
-    }
-    Ok(())
-}
 /// The complete real third-kind elliptic integral Pi(n|m).
 /// # Usage
 /// Pass finite n < 1 and m < 1, using the parameter m = k^2.
@@ -461,7 +451,8 @@ fn check_n<T: Float>(n: T) -> Result<(), Error> {
 /// # See also
 /// [`ellippi_incomplete`], [`ellipk`].
 pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
-    check_n(n)?;
+    check_finite("n", n)?;
+    check_range("n", n, -T::MAX, T::ONE - T::EPSILON * T::HALF)?;
     check_m(m)?;
     if m == T::ONE {
         return Err(Error::InvalidInput {
@@ -487,7 +478,8 @@ pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
 /// # See also
 /// [`ellippi`], [`ellipf`].
 pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
-    check_n(n)?;
+    check_finite("n", n)?;
+    check_range("n", n, -T::MAX, T::ONE - T::EPSILON * T::HALF)?;
     check_finite("phi", phi)?;
     check_m(m)?;
     let j = (phi / T::PI).round();

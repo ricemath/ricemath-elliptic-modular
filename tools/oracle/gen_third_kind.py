@@ -116,8 +116,7 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
                       repr(float(cross))])
 
 
-def main() -> None:
-    """Write the two generated files with version and tolerance metadata."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -150,6 +149,3 @@ def main() -> None:
         path = Path(__file__).resolve().parents[2]/"tests"/"data"/f"third_kind{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
-
-if __name__ == "__main__":
-    main()

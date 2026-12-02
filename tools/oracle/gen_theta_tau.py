@@ -95,7 +95,7 @@ if __name__ == "__main__":
         for tau in taus:
             for z in (0, 0.2 - 0.1j, 1.3 + 0.7j, -2.4 + 1.2j, 3):
                 zc, tc = complex(dtype(z)), complex(dtype(tau))
-                cells = ["theta1_tau", *(repr(x) for x in
+                cells = ["theta1_tau", *(reference.fmt(x) for x in
                          (zc.real, zc.imag, tc.real, tc.imag)), "ok"]
                 zz, tt = mp.mpc(zc), mp.mpc(tc)
                 q = mp.exp(mp.j * mp.pi * tt)
@@ -107,7 +107,7 @@ if __name__ == "__main__":
                     error = float(abs(mp.mpc(value) - o) / (float(eps) * scale))
                     k = reference.pow2ceil(max(16, 4 * error))
                     cells.extend([mp.nstr(o.real, 22), mp.nstr(o.imag, 22),
-                                  repr(scale), str(k)])
+                                  reference.fmt(scale), str(k)])
                 rows.append("\t".join(cells))
         for z, tau, error in ((0j, 0j, "InvalidInput:tau"),
                               (0j, -1j, "InvalidInput:tau"),
@@ -116,7 +116,7 @@ if __name__ == "__main__":
                               (complex("nan"), 1j, "InvalidInput:z"),
                               (complex("inf"), 1j, "InvalidInput:z"),
                               (100j, 1j, "NoValue")):
-            rows.append("\t".join(["theta1_tau", *(repr(x) for x in
+            rows.append("\t".join(["theta1_tau", *(reference.fmt(x) for x in
                         (z.real, z.imag, tau.real, tau.imag)), error]))
         (root / f"theta_tau{suffix}.tsv").write_text(
             header + "\n".join(rows) + "\n", encoding="utf-8")

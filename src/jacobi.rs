@@ -451,6 +451,16 @@ fn check_inverse<T: Float>(x: T, m: T) -> Result<(), Error> {
 /// `[0, 1]` (else `"m"`). A value at `m = 1` past the singularity of `F` is
 /// `Error::NoValue`.
 ///
+/// # Usage
+///
+/// Pass the parameter `m = k^2`, not the modulus `k`; the result is a real argument `u`.
+/// Use the matching forward function to check a round trip.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"` or `"m"`: outside the stated range, or not finite.
+/// - [`Error::NoValue`]: `m = 1` and the value lies past the singularity of `F`.
+///
 /// # Examples
 ///
 /// ```
@@ -472,6 +482,16 @@ pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
 ///
 /// `x` in `[-1, 1]` (else `Error::InvalidInput` `"x"`, checked first), `m` finite in
 /// `[0, 1]` (else `"m"`). The angle is `atan2(sqrt((1 - x)(1 + x)), x)`.
+///
+/// # Usage
+///
+/// Pass the parameter `m = k^2`, not the modulus `k`; the result is a real argument `u`.
+/// Use the matching forward function to check a round trip.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"` or `"m"`: outside the stated range, or not finite.
+/// - [`Error::NoValue`]: `m = 1` and the value lies past the singularity of `F`.
 ///
 /// # Examples
 ///
@@ -495,6 +515,16 @@ pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
 ///
 /// `m` in `(0, 1]` (else `Error::InvalidInput` `"m"`), `x` in `[sqrt(1 - m), 1]` (else
 /// `"x"`, checked first for a non-finite `x`).
+///
+/// # Usage
+///
+/// Pass the parameter `m = k^2`, not the modulus `k`; the result is a real argument `u`.
+/// Use the matching forward function to check a round trip.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"` or `"m"`: outside the stated range, or not finite.
+/// - [`Error::NoValue`]: `m = 1` and the value lies past the singularity of `F`.
 ///
 /// # Examples
 ///
@@ -523,6 +553,16 @@ pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
 ///
 /// The inputs follow [`jacobi_am`] (`m` first, then `u`).
 ///
+/// # Usage
+///
+/// Pass the parameter `m = k^2`, not the modulus `k`; the argument `u` is a finite real number.
+/// Use the matching forward function to check a round trip.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"u"` or `"m"`: outside the stated range, or not finite.
+/// - [`Error::NoValue`]: `m = 1` and the value lies past the singularity of `F`.
+///
 /// # Examples
 ///
 /// ```
@@ -542,6 +582,16 @@ pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// The inputs follow [`jacobi_am`]. At `m = 1` the ratio `E / K` is taken as 0, so
 /// `zeta = epsilon`.
+///
+/// # Usage
+///
+/// Pass the parameter `m = k^2`, not the modulus `k`; the argument `u` is a finite real number.
+/// Use the matching forward function to check a round trip.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"u"` or `"m"`: outside the stated range, or not finite.
+/// - [`Error::NoValue`]: `m = 1` and the value lies past the singularity of `F`.
 ///
 /// # Examples
 ///

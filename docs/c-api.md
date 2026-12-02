@@ -194,4 +194,14 @@ shared linking and compares both outputs with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+ellipk: 1.8540746773013717
+ellipe: 1.3506438810476753
+nome: 0.043213918263772251
+jacobi_sn_cn_dn: 0.2934127331684554 0.95598586182778711 0.97824050417436126
+theta3: 1.2001458155453337 -0.0080318493948845285
+klein_j: 1728.0000000000036 0
+reduce_tau: -0.30769230769230765 1.5384615384615379 -4 1 3 -1 20
+ellipk_f32: 1.8540746
+theta3 error: code=514 kind=2 name=unsupported position=1 field=q reason=modulus exceeds THETA_Q_MAX
+ellipk error: code=3 kind=3 name=no_value
 ```

@@ -542,7 +542,7 @@ mod mutation_tests {
     #[test]
     fn logarithmic_series_obeys_the_term_limit() {
         // Given slowly decaying logarithmic nomes, when 200 terms are allowed, then convergence is bounded.
-        let eval = |lambda| {
+        let eval = |lambda: f64| {
             theta(
                 3,
                 Complex::zero(),
@@ -552,6 +552,17 @@ mod mutation_tests {
             )
         };
         assert!(eval(0.0013).is_ok());
+        // Given a derivative tail near the cap, when its weight is included, then it cannot finish.
+        assert!(matches!(
+            theta(
+                3,
+                Complex::zero(),
+                Complex::new(-0.00114327_f64, 0.0),
+                true,
+                Some(Complex::zero())
+            ),
+            Err(Error::NoConvergence { .. })
+        ));
         assert!(matches!(eval(0.0009), Err(Error::NoConvergence { .. })));
     }
 }

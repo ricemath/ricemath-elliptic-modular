@@ -383,7 +383,7 @@ def parse_ruff_codes(body: str) -> tuple[set[str], str | None]:
     return codes, None
 
 
-def parse_ruff_ignore(line: str, saw_table: bool) -> tuple[re.Match[str] | None, str | None]:
+def parse_ruff_ignore(line: str, *, saw_table: bool) -> tuple[re.Match[str] | None, str | None]:
     """Check a baseline ignore line and return its path and code-list match."""
     if line.startswith("["):
         return None, f"unexpected table {line}"
@@ -410,7 +410,7 @@ def parse_ruff_baseline(text: str) -> tuple[dict[str, set[str]] | None, str | No
         if line == "[lint.extend-per-file-ignores]":
             saw_table = True
             continue
-        match, error = parse_ruff_ignore(line, saw_table)
+        match, error = parse_ruff_ignore(line, saw_table=saw_table)
         if match is None:
             return None, error
         codes, error = parse_ruff_codes(match.group(2))

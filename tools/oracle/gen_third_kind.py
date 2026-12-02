@@ -47,22 +47,22 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
         raise ArithmeticError(msg)
     if key == "carlson_rg":
         x, y, z = sorted(a[:3])
-        if y == 0:
-            return np.sqrt(z)*T(.5)
-        x, y = x/z, y/z
+        x, y = (x/z, y/z) if y != 0 else (x, y)
         if y == 0:
             return np.sqrt(z)*T(.5)
         return (symmetric([x, y, T(1)], rd=False)-(x-T(1))*(y-T(1))*symmetric(
             [x, y, T(1)], rd=True)/T(3)+np.sqrt(x)*np.sqrt(y))*T(.5)*np.sqrt(z)
     n, phi, m = a[:3] if key.endswith("incomplete") else (a[0], T(math.pi/2), a[1])
     if key == "ellippi":
-        return symmetric([T(0), T(1)-m, T(1)], rd=False)+n/T(3)*measured("carlson_rj", [T(0), T(1)-m, T(1), T(1)-n])
+        return symmetric([T(0), T(1)-m, T(1)], rd=False)+n/T(3)*measured(
+            "carlson_rj", [T(0), T(1)-m, T(1), T(1)-n])
     j = T(math.copysign(math.floor(abs(float(phi/T(math.pi)))+.5), float(phi)))
     t = phi-j*T(math.pi)
     s, c = T(np.sin(t)), T(np.cos(t))
     y = (T(1)-m)+m*c*c if m > 0 else T(1)-m*s*s
     p = (T(1)-n)+n*c*c if n > 0 else T(1)-n*s*s
-    local = s*symmetric([c*c, y, T(1)], rd=False)+n/T(3)*s*s*s*measured("carlson_rj", [c*c, y, T(1), p])
+    local = s*symmetric([c*c, y, T(1)], rd=False)+n/T(3)*s*s*s*measured(
+        "carlson_rj", [c*c, y, T(1), p])
     return local if j == 0 else local+T(2)*j*measured("ellippi", [n, m, T(0), T(0)])
 
 
@@ -70,16 +70,14 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
     """Exact float inputs, O at 60 digits, independent X, and measured k."""
     a = [T(v) for v in raw]
     args = [mp.mpf(float(v)) for v in a]
-    error = None
     names = (["x", "y", "z", "p"] if key == "carlson_rj" else ["x", "y", "z"]
              if key == "carlson_rg" else ["n", "phi", "m"]
              if key.endswith("incomplete") else ["n", "m"])
-    for name, v in zip(names, a, strict=False):
-        if (not np.isfinite(v) or (name in "xyz" and v < 0)
-                or (name == "p" and v <= 0) or (name == "n" and v >= 1)
-                or (name == "m" and (v > 1 or (key == "ellippi" and v == 1)))):
-            error = name
-            break
+    error = next((name for name, v in zip(names, a, strict=False)
+                  if (not np.isfinite(v) or (name in "xyz" and v < 0)
+                      or (name == "p" and v <= 0) or (name == "n" and v >= 1)
+                      or (name == "m" and (v > 1 or (key == "ellippi" and v == 1))))),
+                 None)
     if key == "carlson_rj" and sum(v == 0 for v in a[:3]) > 1:
         error = "x"
     if key.endswith("incomplete") and a[2] == 1 and abs(a[1]) >= T(math.pi/2):
@@ -131,7 +129,7 @@ def main() -> None:
                  ("# function a b c d error o scale k x; bound=k*eps*scale; "
                  "k=power of two >=max(16,4*mirror error units); "
                  "scale=abs(o)+2abs(j)Pi for reduced phi")]
-        for key in ["carlson_rj", "carlson_rg", "ellippi", "ellippi_incomplete"]:
+        for key in ("carlson_rj", "carlson_rg", "ellippi", "ellippi_incomplete"):
             limit = 300 if T is np.float64 else 30
             if key.startswith("carlson"):
                 upper = limit*2//3 if key == "carlson_rj" else limit

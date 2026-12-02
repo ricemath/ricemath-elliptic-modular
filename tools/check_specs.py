@@ -41,18 +41,6 @@ KEYS = [
 READ = {"direct", "via", "none"}
 
 
-def keys_of(fixture_file: str) -> set[str] | None:
-    """Return fixture keys, or None when the fixture file is missing."""
-    path = ROOT / "tests" / "fixtures" / fixture_file
-    if not path.is_file():
-        return None
-    return {
-        line.split("\t", 1)[0]
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if not line.startswith("#")
-    }
-
-
 def implemented_functions(errors: list[str]) -> dict[str, str]:
     """Collect public functions from the declared function modules."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
@@ -72,12 +60,18 @@ def check_fixture(fixture: str, where: pathlib.Path, errors: list[str]) -> None:
     parts = fixture.split()
     if len(parts) != 2:
         errors.append(f"{where}: fixture must be '<file> <key>'")
-    else:
-        ks = keys_of(parts[0])
-        if ks is None:
-            errors.append(f"{where}: fixture file {parts[0]} missing")
-        elif parts[1] != "all" and parts[1] not in ks:
-            errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
+        return
+    path = ROOT / "tests" / "fixtures" / parts[0]
+    if not path.is_file():
+        errors.append(f"{where}: fixture file {parts[0]} missing")
+        return
+    ks = {
+        line.split("\t", 1)[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    }
+    if parts[1] != "all" and parts[1] not in ks:
+        errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
 
 
 def listed_functions(top: dict[str, str]) -> list[str]:

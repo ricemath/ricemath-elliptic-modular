@@ -11,5 +11,8 @@ fn eta_imaginary_component_retains_small_product_terms() {
     let actual = dedekind_eta(Complex::new(1.0_f32 / 256.0, 1.0)).unwrap();
     let error = (f64::from(actual.im) - expected.im).abs();
     let bound = 2.0 * f64::from(f32::EPSILON) * expected.im.abs();
-    assert!(error <= bound, "{actual:?}: error {error:e}, bound {bound:e}");
+    assert!(
+        error <= bound,
+        "{actual:?}: error {error:e}, bound {bound:e}"
+    );
 }

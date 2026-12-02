@@ -58,7 +58,8 @@ def mirror(key: str, a: float, m: float, t: type) -> float:
     if key == "jacobi_arcsn":
         return float(t(special.ellipkinc(float(np.arcsin(x)), m)))
     if key == "jacobi_arccn":
-        return float(t(special.ellipkinc(float(np.arctan2(np.sqrt((t(1) - x) * (t(1) + x)), x)), m)))
+        phi = np.arctan2(np.sqrt((t(1) - x) * (t(1) + x)), x)
+        return float(t(special.ellipkinc(float(phi), m)))
     if key == "jacobi_arcdn":
         s = np.arcsin(min(t(1), np.sqrt((t(1) - x) * (t(1) + x) / t(m))))
         return float(t(special.ellipkinc(float(s), m)))

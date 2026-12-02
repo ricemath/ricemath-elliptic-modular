@@ -4,3 +4,6 @@ Verify all exports, layouts, error details and output preservation; add only the
 Run focused tests, the deliberate header-layout mutation and the full gate; record counts and timings here.
 - 2026-12-02T10:09:38Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-a1f37ab5aaea4174b52cd59ac690b1fe.md.
 Confirmed 61 exports and current detail signatures; wrote the C macro suite with layout checks before ABI calls so a bad generated layout fails safely.
+Focused thread test passed (64 serial calls, four threads, three rounds, all seven error cases); cargo reported 0.00 seconds. Release smoke build and strict lint checks are next.
+C smoke passed 255 checks. Clippy rejected implicit reference-to-pointer conversions in the new thread test; changed these to explicit raw pointers without lint exceptions.
+Deliberate mutation i64 -> int32_t in tools/gen_capi.py, followed by header regeneration, made smoke fail with exit 1 on both reduced layouts; generator and header restored byte for byte.

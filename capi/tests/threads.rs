@@ -33,13 +33,17 @@ fn call(k: usize) -> (i32, Vec<u64>, RmEllipticErrorDetail) {
                 _ => input,
             };
             // SAFETY: Both output and detail point to distinct, live, aligned structs.
-            unsafe { rm_elliptic_ellipk(m, &mut out, &mut detail) }
+            unsafe { rm_elliptic_ellipk(m, &raw mut out, &raw mut detail) }
         }
         1 => {
             let m = if k == 1 { 1.5 } else { input };
-            let output = if k == 5 { ptr::null_mut() } else { &mut out };
+            let output = if k == 5 {
+                ptr::null_mut()
+            } else {
+                &raw mut out
+            };
             // SAFETY: The output is live or null (per the API); detail is distinct and live.
-            unsafe { rm_elliptic_jacobi_sn(input, m, output, &mut detail) }
+            unsafe { rm_elliptic_jacobi_sn(input, m, output, &raw mut detail) }
         }
         2 => {
             let z = RmEllipticComplex {
@@ -51,15 +55,15 @@ fn call(k: usize) -> (i32, Vec<u64>, RmEllipticErrorDetail) {
                 im: 0.0,
             };
             // SAFETY: Both output and detail point to distinct, live, aligned structs.
-            unsafe { rm_elliptic_theta3(z, q, &mut value, &mut detail) }
+            unsafe { rm_elliptic_theta3(z, q, &raw mut value, &raw mut detail) }
         }
         _ => {
             let tau = RmEllipticComplex {
-                re: input,
+                re: if k == 3 { 0.3 } else { input },
                 im: if k == 3 { 0.0 } else { 1.2 },
             };
             // SAFETY: Both output and detail point to distinct, live, aligned structs.
-            unsafe { rm_elliptic_klein_j(tau, &mut value, &mut detail) }
+            unsafe { rm_elliptic_klein_j(tau, &raw mut value, &raw mut detail) }
         }
     };
     let bits = if k % 4 < 2 {

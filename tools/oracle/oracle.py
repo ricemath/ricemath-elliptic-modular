@@ -1,5 +1,6 @@
-"""The oracle of the fixtures: every function of the plan in mpmath (route O) and an
-independent second calculation (route S). Nothing here calls the crate.
+"""Oracle of the fixtures: every function of the plan in mpmath (route O) and route S.
+
+Route S is an independent second calculation. Nothing here calls the crate.
 
 Route O uses the mpmath functions where they exist (ellipk, ellipe, qfrom, ellipfun, jtheta,
 kleinj, eta). Route S is a second calculation that does not use the same mpmath function:
@@ -8,32 +9,37 @@ formulas of E4 and E6, the product of eta, and identities. The generator stops w
 differ.
 """
 
-import mpmath
-from mpmath import mp, mpf, mpc
+from collections.abc import Sequence
 
+import mpmath
+from mpmath import mp, mpc, mpf
+
+Num = mpf | mpc | int
 PI = None
 
 
-def setup(dps):
-    global PI
+def setup(dps: int) -> None:
+    """Set the working precision and the constant PI."""
     mp.dps = dps
-    PI = +mp.pi
+    globals()["PI"] = +mp.pi
 
 
 # --- complete elliptic integrals -------------------------------------------------------
 
-def ellipk_o(m):
+def ellipk_o(m: Num) -> Num | None:
+    """Return K(m) by mpmath, or None at m = 1."""
     if m == 1:
         return None
     return mpmath.ellipk(m)
 
 
-def ellipe_o(m):
+def ellipe_o(m: Num) -> Num:
+    """Return E(m) by mpmath."""
     return mpmath.ellipe(m)
 
 
-def agm_ke_s(m):
-    """K and E by the AGM in mpmath at a higher precision (route S)."""
+def agm_ke_s(m: Num) -> tuple[Num | None, Num]:
+    """Return K and E by the AGM in mpmath at a higher precision (route S)."""
     with mp.workdps(mp.dps + 40):
         if m == 1:
             return None, mpf(1)
@@ -55,7 +61,8 @@ def agm_ke_s(m):
 
 # --- nome ------------------------------------------------------------------------------
 
-def nome_o(m):
+def nome_o(m: Num) -> Num:
+    """Return the nome of the parameter m by mpmath qfrom."""
     if m == 0:
         return mpf(0)
     if m == 1:
@@ -65,7 +72,8 @@ def nome_o(m):
     return +v
 
 
-def nome_s(m):
+def nome_s(m: Num) -> Num:
+    """Return the nome of the parameter m by the AGM ratio."""
     if m == 0:
         return mpf(0)
     if m == 1:
@@ -75,8 +83,8 @@ def nome_s(m):
         return mp.exp(-PI * ratio)
 
 
-def theta_null_series(q, extra=40):
-    """theta2(0, q) / (2 q^(1/4)) and theta3(0, q) for real q in [0, 1), direct sums."""
+def theta_null_series(q: Num, extra: int = 40) -> tuple[Num, Num]:
+    """Return theta2(0, q) / (2 q^(1/4)) and theta3(0, q) for real q in [0, 1), direct sums."""
     with mp.workdps(mp.dps + extra):
         s2, s3 = mpf(0), mpf(1)
         n = 0
@@ -91,7 +99,8 @@ def theta_null_series(q, extra=40):
         return s2, s3
 
 
-def parameter_from_nome_o(q):
+def parameter_from_nome_o(q: Num) -> Num:
+    """Return the parameter of the nome q by mpmath mfrom."""
     if q == 1:
         return mpf(1)
     if q == 0:
@@ -101,7 +110,8 @@ def parameter_from_nome_o(q):
     return +v
 
 
-def parameter_from_nome_s(q):
+def parameter_from_nome_s(q: Num) -> Num:
+    """Return the parameter of the nome q by the theta-null series."""
     if q == 1:
         return mpf(1)
     if q == 0:
@@ -112,8 +122,8 @@ def parameter_from_nome_s(q):
 
 # --- Jacobi functions of a real argument ------------------------------------------------
 
-def jacobi_o(u, m):
-    """(sn, cn, dn, am) at real u and m in [0, 1] (mpmath ellipfun)."""
+def jacobi_o(u: Num, m: Num) -> list[Num]:
+    """Return (sn, cn, dn, am) at real u and m in [0, 1] (mpmath ellipfun)."""
     if u == 0:
         return [mpf(0), mpf(1), mpf(1), mpf(0)]
     sn = mpmath.ellipfun("sn", u, m)
@@ -131,8 +141,8 @@ def jacobi_o(u, m):
     return [mpf(mp.re(v)) for v in (sn, cn, dn)] + [am]
 
 
-def jacobi_s_check(u, m, vals):
-    """Route S: sn^2 + cn^2 = 1, dn^2 + m sn^2 = 1, F(am | m) = u, sn = sin(am)."""
+def jacobi_s_check(u: Num, m: Num, vals: Sequence[Num]) -> Num:
+    """Return route S: sn^2 + cn^2 = 1, dn^2 + m sn^2 = 1, F(am | m) = u, sn = sin(am)."""
     sn, cn, dn, am = vals
     d = [abs(sn * sn + cn * cn - 1), abs(dn * dn + m * sn * sn - 1), abs(mp.sin(am) - sn)]
     if m < 1:
@@ -140,15 +150,17 @@ def jacobi_s_check(u, m, vals):
     return max(d)
 
 
-def jacobi_d(u, m, vals):
-    """d/du of sn, cn, dn, am."""
+def jacobi_d(u: Num, m: Num, vals: Sequence[Num]) -> list[Num]:
+    """Return d/du of sn, cn, dn, am."""
+    del u
     sn, cn, dn, _ = vals
     return [cn * dn, -sn * dn, -m * sn * cn, dn]
 
 
 # --- Jacobi functions of a complex argument ---------------------------------------------
 
-def jacobi_complex_o(z, m):
+def jacobi_complex_o(z: Num, m: Num) -> list[Num] | None:
+    """Return (sn, cn, dn) at complex z by mpmath, or None at a pole."""
     if z == 0:
         return [mpc(0), mpc(1), mpc(1)]
     out = []
@@ -161,8 +173,8 @@ def jacobi_complex_o(z, m):
     return out
 
 
-def jacobi_complex_s(z, m):
-    """The addition formulas of the real functions (mpmath ellipfun of real arguments)."""
+def jacobi_complex_s(z: Num, m: Num) -> list[Num] | None:
+    """Apply the addition formulas of the real functions (mpmath ellipfun of real arguments)."""
     x, y = mp.re(z), mp.im(z)
     s, c, d, _ = jacobi_o(x, m)
     s1, c1, d1, _ = jacobi_o(y, 1 - m)
@@ -173,14 +185,17 @@ def jacobi_complex_s(z, m):
             mpc(d * c1 * d1, -m * s * c * s1) / den]
 
 
-def jacobi_complex_d(z, m, vals):
+def jacobi_complex_d(z: Num, m: Num, vals: Sequence[Num]) -> list[Num]:
+    """Return the derivatives of sn, cn, dn."""
+    del z
     sn, cn, dn = vals
     return [cn * dn, -sn * dn, -m * sn * cn]
 
 
 # --- theta functions ---------------------------------------------------------------------
 
-def theta_o(n, z, q):
+def theta_o(n: int, z: Num, q: Num) -> Num:
+    """Return theta_n(z, q) by mpmath jtheta."""
     if q == 0:
         return [mpc(0), mpc(0), mpc(1), mpc(1)][n - 1]
     if n == 1 and z == 0:
@@ -188,9 +203,11 @@ def theta_o(n, z, q):
     return mpc(mpmath.jtheta(n, z, q))
 
 
-def theta_s(n, z, q):
-    """The series summed directly (no reduction) at a higher precision, with the principal
-    branch q^(1/4) = exp(ln(q) / 4)."""
+def theta_s(n: int, z: Num, q: Num) -> Num:
+    """Sum the series directly (no reduction) at a higher precision.
+
+    The principal branch is q^(1/4) = exp(ln(q) / 4).
+    """
     if q == 0:
         return [mpc(0), mpc(0), mpc(1), mpc(1)][n - 1]
     with mp.workdps(mp.dps + 60):
@@ -215,12 +232,13 @@ def theta_s(n, z, q):
             if k > 5 and abs(t) < mpf(10) ** (-mp.dps - 10) * max(biggest, abs(total), mpf(1)):
                 break
             if k > 100000:
-                raise SystemExit("theta_s: no convergence")
+                msg = "theta_s: no convergence"
+                raise SystemExit(msg)
         return total
 
 
-def theta_scale(n, z, q, o):
-    """|o| + |z| |d theta / dz| + |ln q| |d theta / d ln q|."""
+def theta_scale(n: int, z: Num, q: Num, o: Num) -> Num:
+    """Return |o| + |z| |d theta / dz| + |ln q| |d theta / d ln q|."""
     if q == 0:
         return abs(o)
     dz = mpmath.jtheta(n, z, q, 1)
@@ -231,17 +249,19 @@ def theta_scale(n, z, q, o):
 
 # --- the modular group -------------------------------------------------------------------
 
-def reduce_tau(tau):
-    """The reduction rule of the crate (src/modular_group.rs) in mpmath. Returns
-    (tau', a, b, c, d, r, margin): the integer matrix with tau' = (a tau + b) / (c tau + d),
+def reduce_tau(tau: Num) -> tuple[Num, int, int, int, int, int, Num]:
+    """Apply the reduction rule of the crate (src/modular_group.rs) in mpmath.
+
+    Returns (tau', a, b, c, d, r, margin): the integer matrix with tau' = (a tau + b) / (c tau + d),
     c > 0 or (c = 0 and d = 1), the 24th root index r of eta, and the smallest distance of
-    a decision of the rule to its threshold (relative)."""
+    a decision of the rule to its threshold (relative).
+    """
     a, b, c, d = 1, 0, 0, 1
     nmod = 0
     phs = mpf(0)
     margin = mpf(1)
 
-    def cur():
+    def cur() -> Num:
         return (a * tau + b) / (c * tau + d)
 
     for _ in range(1000):
@@ -262,7 +282,8 @@ def reduce_tau(tau):
             continue
         break
     else:
-        raise SystemExit("reduce_tau: no stop")
+        msg = "reduce_tau: no stop"
+        raise SystemExit(msg)
     if c < 0 or (c == 0 and d < 0):
         a, b, c, d = -a, -b, -c, -d
     s = c * tau + d
@@ -270,19 +291,23 @@ def reduce_tau(tau):
     rr = (phs - half) * 12 / PI
     r = (nmod + int(mp.nint(rr))) % 24
     if abs(rr - mp.nint(rr)) > mpf(10) ** -20:
-        raise SystemExit(f"reduce_tau: eta phase not a 24th root: {rr}")
+        msg = f"reduce_tau: eta phase not a 24th root: {rr}"
+        raise SystemExit(msg)
     return cur(), a, b, c, d, r, margin
 
 
-def q_of(tau, factor=2):
+def q_of(tau: Num, factor: int = 2) -> Num:
+    """Return exp(factor pi i tau)."""
     return mp.exp(factor * PI * 1j * tau)
 
 
-def divisor_sum(n, k):
+def divisor_sum(n: int, k: int) -> int:
+    """Return the sum of the k-th powers of the divisors of n."""
     return sum(dd ** k for dd in range(1, n + 1) if n % dd == 0)
 
 
-def eisenstein_reduced(tp, k):
+def eisenstein_reduced(tp: Num, k: int) -> Num:
+    """Return E_k by the divisor series at the reduced point."""
     q = q_of(tp)
     c = 240 if k == 4 else -504
     total, n = mpc(1), 1
@@ -295,7 +320,8 @@ def eisenstein_reduced(tp, k):
     return total
 
 
-def eta_reduced(tp):
+def eta_reduced(tp: Num) -> Num:
+    """Return eta at the reduced point by the product."""
     q = q_of(tp)
     prod, n = mpc(1), 1
     while True:
@@ -307,17 +333,20 @@ def eta_reduced(tp):
     return mp.exp(PI * 1j * tp / 12) * prod
 
 
-def eta_o(tau):
-    """mpmath eta; near the real axis (Im tau < 1e-3) mpmath eta at the reduced point with the
-    multiplier of the reduction (mpmath eta is slow there)."""
+def eta_o(tau: Num) -> Num:
+    """Return mpmath eta.
+
+    Near the real axis (Im tau < 1e-3) use mpmath eta at the reduced point with the
+    multiplier of the reduction (mpmath eta is slow there).
+    """
     if mp.im(tau) >= mpf(10) ** -3:
         return mpc(mpmath.eta(tau))
-    tp, a, b, c, d, r, _ = reduce_tau(tau)
+    tp, _a, _b, c, d, r, _ = reduce_tau(tau)
     return mpc(mpmath.eta(tp)) / (mp.exp(PI * 1j * r / 12) * mp.sqrt(c * tau + d))
 
 
-def modular_o(name, tau):
-    """Route O: kleinj and eta of mpmath; E4, E6 by the divisor series at the reduced point."""
+def modular_o(name: str, tau: Num) -> Num:
+    """Return route O: kleinj and eta of mpmath; E4, E6 by the divisor series."""
     if name == "klein_j":
         tp = reduce_tau(tau)[0]
         return 1728 * mpc(mpmath.kleinj(tp))
@@ -325,16 +354,18 @@ def modular_o(name, tau):
         return eta_o(tau)
     if name == "modular_discriminant":
         return eta_o(tau) ** 24
-    tp, a, b, c, d, r, _ = reduce_tau(tau)
+    tp, _a, _b, c, d, _r, _ = reduce_tau(tau)
     s = c * tau + d
     k = 4 if name == "eisenstein_e4" else 6
     return eisenstein_reduced(tp, k) / s ** k
 
 
-def modular_s(name, tau):
-    """Route S: theta-null forms of E4 and E6, the eta product with the multiplier of the
-    reduction, Delta = (E4^3 - E6^2) / 1728, and j = E4^3 / Delta."""
-    tp, a, b, c, d, r, _ = reduce_tau(tau)
+def modular_s(name: str, tau: Num) -> Num:
+    """Return route S: theta-null forms of E4 and E6 and the eta product with the multiplier.
+
+    Also Delta = (E4^3 - E6^2) / 1728, and j = E4^3 / Delta.
+    """
+    tp, _a, _b, c, d, r, _ = reduce_tau(tau)
     s = c * tau + d
     qh = q_of(tp, 1)
     t2, t3, t4 = [mpc(mpmath.jtheta(n, 0, qh)) for n in (2, 3, 4)]
@@ -355,6 +386,7 @@ def modular_s(name, tau):
     raise KeyError(name)
 
 
-def modular_scale(name, tau, o):
+def modular_scale(name: str, tau: Num, o: Num) -> Num:
+    """Return the scale |o| + |tau| |d/dtau| of the function."""
     d = mpmath.diff(lambda t: modular_o(name, tau + t), 0)
     return abs(o) + abs(tau) * abs(d)

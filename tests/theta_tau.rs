@@ -24,12 +24,12 @@ fn verify<T: Float>(data: &str) {
         {
             close(
                 f(z + c(core::f64::consts::PI, 0.0), tau).unwrap(),
-                values[i].scale(if i < 2 { -T::ONE } else { T::ONE }),
+                values[i].scale([-T::ONE, -T::ONE, T::ONE, T::ONE][i]),
             );
             let factor = (c(0.0, -1.0) * (tau.scale(T::PI) + z.scale(T::TWO))).exp();
             close(
                 f(z + tau.scale(T::PI), tau).unwrap(),
-                factor * values[i].scale(if matches!(i, 0 | 3) { -T::ONE } else { T::ONE }),
+                factor * values[i].scale([-T::ONE, T::ONE, T::ONE, -T::ONE][i]),
             );
         }
     }

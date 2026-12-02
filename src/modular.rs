@@ -475,13 +475,16 @@ mod mutation_tests {
     }
 
     #[test]
-    fn discriminant_agrees_with_the_independent_eisenstein_identity() {
-        // Given a real nome, when two independent definitions of Delta are used, then they agree.
-        let q = Complex::from_real(0.125_f64);
-        let e4 = eisenstein_series(q, 4, 240.0).unwrap();
-        let e6 = eisenstein_series(q, 6, -504.0).unwrap();
-        let expected = (e4 * e4 * e4 - e6 * e6).scale(1.0 / 1728.0);
+    fn discriminant_agrees_with_the_independent_eta_identity() {
+        // Given a slow nome, when Delta and eta^24 are evaluated independently, then they agree.
+        let q = Complex::from_real(0.5_f64);
+        let tau = Complex::new(0.0, -libm::log(0.5) / (2.0 * core::f64::consts::PI));
+        let eta = crate::dedekind_eta(tau).unwrap();
+        let mut expected = Complex::one();
+        for _ in 0..24 {
+            expected = expected * eta;
+        }
         let actual = discriminant_product(q).unwrap();
-        assert!((actual - expected).abs() <= 32.0 * f64::EPSILON * actual.abs());
+        assert!((actual - expected).abs() <= 128.0 * f64::EPSILON * actual.abs());
     }
 }

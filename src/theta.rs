@@ -460,6 +460,18 @@ pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>
     })
 }
 
+// The scalar APIs share the array evaluator and differ only in their index.
+macro_rules! theta_tau_component {
+    ($(#[$doc:meta])* pub fn $name:ident<T: Float>(z: Complex<T>, tau: Complex<T>)
+        -> Result<Complex<T>, Error>; $index:literal) => {
+        $(#[$doc])*
+        pub fn $name<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+            theta_tau(z, tau).map(|values| values[$index])
+        }
+    };
+}
+
+theta_tau_component! {
 /// Jacobi theta1 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -472,10 +484,10 @@ pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta1`].
-pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta_tau(z, tau).map(|values| values[0])
+pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 0
 }
 
+theta_tau_component! {
 /// Jacobi theta2 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -488,10 +500,10 @@ pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta2`].
-pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta_tau(z, tau).map(|values| values[1])
+pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 1
 }
 
+theta_tau_component! {
 /// Jacobi theta3 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -504,10 +516,10 @@ pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta3`].
-pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta_tau(z, tau).map(|values| values[2])
+pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 2
 }
 
+theta_tau_component! {
 /// Jacobi theta4 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -520,6 +532,5 @@ pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta4`].
-pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta_tau(z, tau).map(|values| values[3])
+pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 3
 }

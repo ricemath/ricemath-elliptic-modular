@@ -6,7 +6,11 @@ use ricemath_elliptic_modular::{self as core_api, Complex, Error, Float};
 use ricemath_elliptic_modular_capi::*;
 
 fn arg<T: Float>(text: &str) -> T {
-    T::from_f64(if text == "-" { 0.0 } else { text.parse().unwrap() })
+    T::from_f64(if text == "-" {
+        0.0
+    } else {
+        text.parse().unwrap()
+    })
 }
 
 fn label(error: &Error) -> Option<String> {
@@ -26,9 +30,16 @@ fn code(status: &str, positions: &[(&str, Option<i32>)]) -> i32 {
         "NoConvergence" => 4,
         _ => {
             let (kind, name) = status.split_once(':').unwrap();
-            let position = positions.iter().find(|(n, _)| *n == name)
-                .unwrap_or_else(|| panic!("changed error name: {status}" )).1;
-            let kind = match kind { "InvalidInput" => 1, "Unsupported" => 2, _ => panic!("unknown kind") };
+            let position = positions
+                .iter()
+                .find(|(n, _)| *n == name)
+                .unwrap_or_else(|| panic!("changed error name: {status}"))
+                .1;
+            let kind = match kind {
+                "InvalidInput" => 1,
+                "Unsupported" => 2,
+                _ => panic!("unknown kind"),
+            };
             kind + position.map_or(0, |p| 256 * (p + 1))
         }
     }
@@ -36,9 +47,13 @@ fn code(status: &str, positions: &[(&str, Option<i32>)]) -> i32 {
 
 fn detail(value: i32) -> RmEllipticErrorDetail {
     RmEllipticErrorDetail {
-        code: value, set: value.unsigned_abs(), expected: u64::from(value.unsigned_abs()),
-        found: u64::from(value.unsigned_abs()), index: u64::from(value.unsigned_abs()),
-        expected_value: f64::from(value), found_value: f64::from(value),
+        code: value,
+        set: value.unsigned_abs(),
+        expected: u64::from(value.unsigned_abs()),
+        found: u64::from(value.unsigned_abs()),
+        index: u64::from(value.unsigned_abs()),
+        expected_value: f64::from(value),
+        found_value: f64::from(value),
         field: [core::ffi::c_char::try_from(value).unwrap(); 32],
         reason: [core::ffi::c_char::try_from(value).unwrap(); 128],
     }
@@ -52,18 +67,26 @@ struct Row<'a> {
 }
 
 #[derive(Default)]
-struct Report { failures: Vec<String>, skipped: usize }
+struct Report {
+    failures: Vec<String>,
+    skipped: usize,
+}
 
 impl Report {
     fn demand(&mut self, row: &Row<'_>, ok: bool, why: &str) {
         if !ok {
-            self.failures.push(format!("{} {} {:?}: {why}", row.file, row.name, row.fields));
+            self.failures
+                .push(format!("{} {} {:?}: {why}", row.file, row.name, row.fields));
         }
     }
 
     fn check<O: Copy>(
-        &mut self, row: &Row<'_>, rule: (&[&str], &[(&str, Option<i32>)]),
-        core: Result<Vec<u64>, Error>, marker: O, bits: impl Fn(O) -> Vec<u64>,
+        &mut self,
+        row: &Row<'_>,
+        rule: (&[&str], &[(&str, Option<i32>)]),
+        core: Result<Vec<u64>, Error>,
+        marker: O,
+        bits: impl Fn(O) -> Vec<u64>,
         call: impl Fn(*mut O, *mut RmEllipticErrorDetail) -> i32,
     ) {
         let (expected, expected_detail, output) = match core {
@@ -72,10 +95,17 @@ impl Report {
                 (0, detail(0), parts)
             }
             Err(error) => {
-                let Some(name) = label(&error) else { self.skipped += 1; return; };
+                let Some(name) = label(&error) else {
+                    self.skipped += 1;
+                    return;
+                };
                 self.demand(row, name == row.status, "core error variant/name differs");
                 let expected = code(row.status, rule.1);
-                self.demand(row, code(&name, rule.1) == expected, "core error code differs");
+                self.demand(
+                    row,
+                    code(&name, rule.1) == expected,
+                    "core error code differs",
+                );
                 (expected, fault_of(&error, rule.0).detail(), bits(marker))
             }
         };
@@ -85,51 +115,149 @@ impl Report {
         self.demand(row, got == expected, "C return code differs");
         self.demand(row, bits(out) == output, "C output bits/marker differ");
         self.demand(row, d == expected_detail, "C detail differs");
-        self.demand(row, d.expected_value.to_bits() == expected_detail.expected_value.to_bits()
-            && d.found_value.to_bits() == expected_detail.found_value.to_bits(), "detail float bits differ");
+        self.demand(
+            row,
+            d.expected_value.to_bits() == expected_detail.expected_value.to_bits()
+                && d.found_value.to_bits() == expected_detail.found_value.to_bits(),
+            "detail float bits differ",
+        );
         if expected != 0 {
             out = marker;
             let got = call(&raw mut out, ptr::null_mut());
             self.demand(row, got == expected, "null-detail code differs");
-            self.demand(row, bits(out) == output, "null-detail output marker changed");
+            self.demand(
+                row,
+                bits(out) == output,
+                "null-detail output marker changed",
+            );
         }
     }
 
     fn finish(&self) {
-        assert!(self.failures.is_empty(), "{} differences:\n{}", self.failures.len(),
-            self.failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+        assert!(
+            self.failures.is_empty(),
+            "{} differences:\n{}",
+            self.failures.len(),
+            self.failures
+                .iter()
+                .take(20)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
     }
 }
 
 macro_rules! parts {
-    (real, $v:expr) => { vec![u64::from($v.to_bits())] };
-    (complex, $v:expr) => { vec![u64::from($v.re.to_bits()), u64::from($v.im.to_bits())] };
-    (triple, $v:expr) => { vec![u64::from($v.sn.to_bits()), u64::from($v.cn.to_bits()), u64::from($v.dn.to_bits())] };
-    (complex_triple, $v:expr) => { [parts!(complex, $v.sn), parts!(complex, $v.cn), parts!(complex, $v.dn)].concat() };
-    (reduced, $v:expr) => { [parts!(complex, $v.tau), vec![
-        u64::from_ne_bytes($v.a.to_ne_bytes()), u64::from_ne_bytes($v.b.to_ne_bytes()),
-        u64::from_ne_bytes($v.c.to_ne_bytes()), u64::from_ne_bytes($v.d.to_ne_bytes()), u64::from($v.eta_root)]].concat() };
+    (real, $v:expr) => {
+        vec![u64::from($v.to_bits())]
+    };
+    (complex, $v:expr) => {
+        vec![u64::from($v.re.to_bits()), u64::from($v.im.to_bits())]
+    };
+    (triple, $v:expr) => {
+        vec![
+            u64::from($v.sn.to_bits()),
+            u64::from($v.cn.to_bits()),
+            u64::from($v.dn.to_bits()),
+        ]
+    };
+    (complex_triple, $v:expr) => {
+        [
+            parts!(complex, $v.sn),
+            parts!(complex, $v.cn),
+            parts!(complex, $v.dn),
+        ]
+        .concat()
+    };
+    (reduced, $v:expr) => {
+        [
+            parts!(complex, $v.tau),
+            vec![
+                u64::from_ne_bytes($v.a.to_ne_bytes()),
+                u64::from_ne_bytes($v.b.to_ne_bytes()),
+                u64::from_ne_bytes($v.c.to_ne_bytes()),
+                u64::from_ne_bytes($v.d.to_ne_bytes()),
+                u64::from($v.eta_root),
+            ],
+        ]
+        .concat()
+    };
 }
 
 macro_rules! marker {
-    (real, $t:ty) => { <$t>::from_f64(123.0) };
-    (complex, $t:ty) => { RmEllipticComplex { re: marker!(real, $t), im: <$t>::from_f64(456.0) } };
-    (triple, $t:ty) => { RmEllipticSnCnDn { sn: marker!(real, $t), cn: <$t>::from_f64(456.0), dn: <$t>::from_f64(789.0) } };
-    (complex_triple, $t:ty) => { RmEllipticSnCnDnComplex { sn: marker!(complex, $t), cn: marker!(complex, $t), dn: marker!(complex, $t) } };
-    (reduced, $t:ty) => { RmEllipticReduced { tau: marker!(complex, $t), a: 12, b: 34, c: 56, d: 78, eta_root: 99 } };
+    (real, $t:ty) => {
+        <$t>::from_f64(123.0)
+    };
+    (complex, $t:ty) => {
+        RmEllipticComplex {
+            re: marker!(real, $t),
+            im: <$t>::from_f64(456.0),
+        }
+    };
+    (triple, $t:ty) => {
+        RmEllipticSnCnDn {
+            sn: marker!(real, $t),
+            cn: <$t>::from_f64(456.0),
+            dn: <$t>::from_f64(789.0),
+        }
+    };
+    (complex_triple, $t:ty) => {
+        RmEllipticSnCnDnComplex {
+            sn: marker!(complex, $t),
+            cn: marker!(complex, $t),
+            dn: marker!(complex, $t),
+        }
+    };
+    (reduced, $t:ty) => {
+        RmEllipticReduced {
+            tau: marker!(complex, $t),
+            a: 12,
+            b: 34,
+            c: 56,
+            d: 78,
+            eta_root: 99,
+        }
+    };
 }
 
 macro_rules! input {
-    (a, $r:ident, $t:ty) => { arg::<$t>($r.fields[1]) };
-    (b, $r:ident, $t:ty) => { arg::<$t>($r.fields[3]) };
-    (z, $r:ident, $t:ty) => { Complex::new(arg::<$t>($r.fields[1]), arg::<$t>($r.fields[2])) };
-    (q, $r:ident, $t:ty) => { Complex::new(arg::<$t>($r.fields[3]), arg::<$t>($r.fields[4])) };
+    (a, $r:ident, $t:ty) => {
+        arg::<$t>($r.fields[1])
+    };
+    (b, $r:ident, $t:ty) => {
+        arg::<$t>($r.fields[3])
+    };
+    (z, $r:ident, $t:ty) => {
+        Complex::new(arg::<$t>($r.fields[1]), arg::<$t>($r.fields[2]))
+    };
+    (q, $r:ident, $t:ty) => {
+        Complex::new(arg::<$t>($r.fields[3]), arg::<$t>($r.fields[4]))
+    };
 }
 
 macro_rules! core_parts {
-    (triple, $v:ident) => { parts!(triple, RmEllipticSnCnDn { sn: $v.0, cn: $v.1, dn: $v.2 }) };
-    (complex_triple, $v:ident) => { [parts!(complex, $v.0), parts!(complex, $v.1), parts!(complex, $v.2)].concat() };
-    ($kind:ident, $v:ident) => { parts!($kind, $v) };
+    (triple, $v:ident) => {
+        parts!(
+            triple,
+            RmEllipticSnCnDn {
+                sn: $v.0,
+                cn: $v.1,
+                dn: $v.2
+            }
+        )
+    };
+    (complex_triple, $v:ident) => {
+        [
+            parts!(complex, $v.0),
+            parts!(complex, $v.1),
+            parts!(complex, $v.2),
+        ]
+        .concat()
+    };
+    ($kind:ident, $v:ident) => {
+        parts!($kind, $v)
+    };
 }
 
 macro_rules! dispatch {
@@ -197,22 +325,37 @@ macro_rules! suite {
 }
 
 fn lines(text: &str) -> impl Iterator<Item = Vec<&str>> {
-    text.lines().filter(|line| !line.starts_with('#') && !line.is_empty())
+    text.lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
         .map(|line| line.split('\t').collect())
 }
 
 type Runner = fn(&Row<'_>, &mut Report) -> bool;
 
-fn replay_values(text: &str, file: &str, minima: &[(&str, [usize; 4])], offset: usize,
-                 run: Runner, report: &mut Report) {
+fn replay_values(
+    text: &str,
+    file: &str,
+    minima: &[(&str, [usize; 4])],
+    offset: usize,
+    run: Runner,
+    report: &mut Report,
+) {
     let mut rows = lines(text);
     let header = rows.next().unwrap();
     let error = header.iter().position(|s| *s == "error").unwrap();
     assert_eq!(&header[..5], ["function", "a", "a_im", "b", "b_im"]);
     let mut counts = std::collections::BTreeMap::<&str, [usize; 2]>::new();
     for fields in rows {
-        let row = Row { file, name: fields[0], status: fields[error], fields };
-        if !known_status(row.status) || !run(&row, report) { report.skipped += 1; continue; }
+        let row = Row {
+            file,
+            name: fields[0],
+            status: fields[error],
+            fields,
+        };
+        if !known_status(row.status) || !run(&row, report) {
+            report.skipped += 1;
+            continue;
+        }
         let count = counts.entry(row.name).or_default();
         count[0] += 1;
         count[1] += usize::from(row.status != "-");
@@ -221,36 +364,53 @@ fn replay_values(text: &str, file: &str, minima: &[(&str, [usize; 4])], offset: 
             "jacobi_sn_complex" => Some("jacobi_sn_cn_dn_complex"),
             _ => None,
         };
-        if let Some(name) = triple { run(&Row { name, ..row }, report); }
+        if let Some(name) = triple {
+            run(&Row { name, ..row }, report);
+        }
     }
-    let sum = counts.values().fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
+    let sum = counts
+        .values()
+        .fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
     println!("{file}: {} rows ({} errors)", sum[0], sum[1]);
     for &(name, minimum) in minima.iter().filter(|(_, minimum)| minimum[0] != 0) {
         let count = counts.get(name).copied().unwrap_or_default();
-        assert!(count[0] >= minimum[offset] && count[1] >= minimum[offset + 1],
-            "{file} {name}: {count:?} below minimum {minimum:?}");
+        assert!(
+            count[0] >= minimum[offset] && count[1] >= minimum[offset + 1],
+            "{file} {name}: {count:?} below minimum {minimum:?}"
+        );
     }
     assert!(sum[0] >= [1605, 1527][offset / 2] && sum[1] >= [113, 143][offset / 2]);
 }
 
 fn known_status(status: &str) -> bool {
     matches!(status, "-" | "NoValue" | "NoConvergence")
-        || status.starts_with("InvalidInput:") || status.starts_with("Unsupported:")
+        || status.starts_with("InvalidInput:")
+        || status.starts_with("Unsupported:")
 }
 
 fn replay_weier(text: &str, file: &str, run: Runner, report: &mut Report) {
     let mut counts = [0; 6];
     for fields in lines(text) {
         let pair = match fields[0] {
-            "weierstrass_g2" => { counts[1] += 1; ["weierstrass_g2", "weierstrass_g3"] },
+            "weierstrass_g2" => {
+                counts[1] += 1;
+                ["weierstrass_g2", "weierstrass_g3"]
+            }
             "weierstrass_p" => ["weierstrass_p", "weierstrass_p_prime"],
-            _ => { report.skipped += 1; continue; }
+            _ => {
+                report.skipped += 1;
+                continue;
+            }
         };
         let status = match fields[5] {
-            "ok" => "-".into(), "NoValue" => "NoValue".into(),
+            "ok" => "-".into(),
+            "NoValue" => "NoValue".into(),
             "tau" | "z" => format!("InvalidInput:{}", fields[5]),
             other if known_status(other) => other.into(),
-            _ => { report.skipped += 1; continue; }
+            _ => {
+                report.skipped += 1;
+                continue;
+            }
         };
         counts[0] += 1;
         counts[2] += usize::from(status != "-");
@@ -260,13 +420,24 @@ fn replay_weier(text: &str, file: &str, run: Runner, report: &mut Report) {
         for name in pair {
             let mut input = fields.clone();
             if name == "weierstrass_g2" || name == "weierstrass_g3" {
-                input[1] = fields[3]; input[2] = fields[4];
+                input[1] = fields[3];
+                input[2] = fields[4];
             }
-            run(&Row { file, name, fields: input, status: &status }, report);
+            run(
+                &Row {
+                    file,
+                    name,
+                    fields: input,
+                    status: &status,
+                },
+                report,
+            );
         }
     }
     println!("{file}: {} rows ({} errors)", counts[0], counts[2]);
-    for (got, minimum) in counts.into_iter().zip([34, 8, 10, 6, 2, 2]) { assert!(got >= minimum, "{file}: count below {minimum}"); }
+    for (got, minimum) in counts.into_iter().zip([34, 8, 10, 6, 2, 2]) {
+        assert!(got >= minimum, "{file}: count below {minimum}");
+    }
 }
 
 fn replay_reduce(text: &str, file: &str, run: Runner, report: &mut Report) {
@@ -277,19 +448,36 @@ fn replay_reduce(text: &str, file: &str, run: Runner, report: &mut Report) {
     let (mut count, mut errors) = (0, 0);
     for fields in rows {
         let status = fields[error];
-        if !known_status(status) { report.skipped += 1; continue; }
+        if !known_status(status) {
+            report.skipped += 1;
+            continue;
+        }
         let mut input = vec!["reduce_tau"];
         input.extend_from_slice(&fields[..2]);
-        run(&Row { file, name: "reduce_tau", fields: input, status }, report);
-        count += 1; errors += usize::from(status != "-");
+        run(
+            &Row {
+                file,
+                name: "reduce_tau",
+                fields: input,
+                status,
+            },
+            report,
+        );
+        count += 1;
+        errors += usize::from(status != "-");
     }
     println!("{file}: {count} rows ({errors} errors)");
-    assert!(count >= 44 && errors >= 5, "{file}: reduction counts too small");
+    assert!(
+        count >= 44 && errors >= 5,
+        "{file}: reduction counts too small"
+    );
 }
 
 macro_rules! after {
     (reduced, $captured:ident, $row:ident, $report:ident) => {
-        if let Some(reduced) = $captured.get() { automorphy($row, $report, reduced); }
+        if let Some(reduced) = $captured.get() {
+            automorphy($row, $report, reduced);
+        }
     };
     ($kind:ident, $captured:ident, $row:ident, $report:ident) => {};
 }

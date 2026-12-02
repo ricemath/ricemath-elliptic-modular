@@ -6,11 +6,11 @@ The repository root is two directories above ``tools/lint``. Run
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -383,6 +383,18 @@ def parse_ruff_codes(body: str) -> tuple[set[str], str | None]:
     return codes, None
 
 
+def parse_ruff_ignore(line: str, saw_table: bool) -> tuple[re.Match[str] | None, str | None]:
+    """Check a baseline ignore line and return its path and code-list match."""
+    if line.startswith("["):
+        return None, f"unexpected table {line}"
+    if not saw_table:
+        return None, f"unexpected line {line}"
+    match = re.fullmatch(r'"([^"]+)"\s*=\s*\[(.*)\]', line)
+    if match is None:
+        return None, f"unexpected ignore line {line}"
+    return match, None
+
+
 def parse_ruff_baseline(text: str) -> tuple[dict[str, set[str]] | None, str | None]:
     """Parse the ruff baseline, or return an error when it holds anything else."""
     saw_extend = False
@@ -398,13 +410,9 @@ def parse_ruff_baseline(text: str) -> tuple[dict[str, set[str]] | None, str | No
         if line == "[lint.extend-per-file-ignores]":
             saw_table = True
             continue
-        if line.startswith("["):
-            return None, f"unexpected table {line}"
-        if not saw_table:
-            return None, f"unexpected line {line}"
-        match = re.fullmatch(r'"([^"]+)"\s*=\s*\[(.*)\]', line)
+        match, error = parse_ruff_ignore(line, saw_table)
         if match is None:
-            return None, f"unexpected ignore line {line}"
+            return None, error
         codes, error = parse_ruff_codes(match.group(2))
         if error is not None:
             return None, error
@@ -427,31 +435,35 @@ def python_files(root: Path) -> list[str]:
     return sorted(found)
 
 
+async def run_ruff(root: Path, executable: str, files: list[str]) -> tuple[int, str, str]:
+    """Run the resolved Ruff executable directly and capture its JSON output."""
+    proc = await asyncio.create_subprocess_exec(
+        executable,
+        "check",
+        "--config",
+        "tools/lint/ruff.toml",
+        "--output-format",
+        "json",
+        *files,
+        cwd=root,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await proc.communicate()
+    return await proc.wait(), stdout.decode(), stderr.decode()
+
+
 def ruff_pairs(root: Path, files: list[str]) -> tuple[set[tuple[str, str]] | None, str | None]:
     """Run ruff when it is installed. Return ``None`` for the set when it is absent."""
     ruff = shutil.which("ruff")
     if ruff is None or not files:
         return None, None
-    proc = subprocess.run(
-        [
-            ruff,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *files,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode not in {0, 1}:
-        detail = proc.stderr.strip() or proc.stdout.strip() or "ruff failed"
+    returncode, stdout, stderr = asyncio.run(run_ruff(root, ruff, files))
+    if returncode not in {0, 1}:
+        detail = stderr.strip() or stdout.strip() or "ruff failed"
         return None, detail
     try:
-        payload = json.loads(proc.stdout or "[]")
+        payload = json.loads(stdout or "[]")
     except json.JSONDecodeError:
         return None, "ruff json is not valid"
     pairs: set[tuple[str, str]] = set()

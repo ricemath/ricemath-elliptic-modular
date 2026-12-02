@@ -60,13 +60,9 @@ def implemented_functions(errors: list[str]) -> dict[str, str]:
     for mod in MODULES:
         path = ROOT / "src" / f"{mod}.rs"
         if not path.is_file() or f"pub mod {mod};" not in lib:
-            errors.append(
-                f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs"
-            )
+            errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
-        for name in re.findall(
-            r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE
-        ):
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
             fns[name] = mod
     return fns
 
@@ -84,16 +80,21 @@ def check_fixture(fixture: str, where: pathlib.Path, errors: list[str]) -> None:
             errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
 
 
+def listed_functions(top: dict[str, str]) -> list[str]:
+    """Return the function names in a spec's inline list."""
+    return [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
+
+
 def check_validation(
     text: str,
     top: dict[str, str],
-    listed: list[str],
     fns: dict[str, str],
     where: pathlib.Path,
     errors: list[str],
 ) -> None:
     """Check citations, validation routes, and implementation status."""
     mod, status = top["module"], top["status"]
+    listed = listed_functions(top)
     reads = re.findall(r"^\s+read:\s*(\S+)", text, re.MULTILINE)
     if not reads or any(r not in READ for r in reads):
         errors.append(f"{where}: each citation needs read: direct, via or none")
@@ -104,9 +105,7 @@ def check_validation(
     routes = re.findall(r"^\s+- route:\s*(\S+)", text, re.MULTILINE)
     tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
     if sorted(routes) not in (["O", "P"], ["O", "P", "X"]) or len(tests) != len(routes):
-        errors.append(
-            f"{where}: needs the routes O and P (and X or not), each with a test"
-        )
+        errors.append(f"{where}: needs the routes O and P (and X or not), each with a test")
     exist = [fns.get(f) == mod for f in listed]
     if status not in ("planned", "implemented"):
         errors.append(f"{where}: status must be planned or implemented")
@@ -118,9 +117,7 @@ def check_validation(
         )
     elif status == "implemented":
         errors += [
-            f"{where}: test file {t} missing"
-            for t in set(tests)
-            if not (ROOT / t).is_file()
+            f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
         ]
 
 
@@ -143,9 +140,7 @@ def main() -> None:
             errors.append(f"{where}: file name differs from name {name}")
         if mod not in MODULES:
             errors.append(f"{where}: module {mod} is not a function module")
-        listed = [
-            f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()
-        ]
+        listed = listed_functions(top)
         if not listed:
             errors.append(f"{where}: functions list is empty")
         for f in listed:
@@ -155,18 +150,17 @@ def main() -> None:
             if f"pub fn {f}<" not in text:
                 errors.append(f"{where}: signatures do not name pub fn {f}")
         check_fixture(top["fixture"], where, errors)
-        check_validation(text, top, listed, fns, where, errors)
+        check_validation(text, top, fns, where, errors)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec"
-        for n, mod in fns.items()
-        if n not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
     ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:
         sys.exit(1)
     print(
-        f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent"
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, "
+        f"{len(fns)} implemented, all consistent"
     )
 
 

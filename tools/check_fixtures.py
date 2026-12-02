@@ -27,9 +27,7 @@ def check_file(path: pathlib.Path, digest: str, rows: str, errors: list[str]) ->
     rel = str(path.relative_to(ROOT))
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
-        errors.append(
-            f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)"
-        )
+        errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
         if not text or not text[0].startswith(HEADER):

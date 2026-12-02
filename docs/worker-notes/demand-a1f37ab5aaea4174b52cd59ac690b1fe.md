@@ -15,3 +15,4 @@ Gate rerun passed C lint including GCC analyzer, ASan/UBSan, clang-tidy and cppc
 Measured thread test executable wall time: 0.009105 seconds, including process startup (harness reports 0.00s); all 768 concurrent comparisons passed.
 Full gate exited 0 after 62.414 seconds.
 Activated C lint step costs 7.941 seconds with warm builds; added smoke compile/run time above and thread executable time above give recurring gate overhead, excluding first compilation.
+Final timing of added C99 smoke gate step: 0.377 seconds; 267 checks. COMPLETE: full gate exited 0 with GATE GREEN; all 61 exports covered, thread test passed, mutation rejected and restored, no-cc skip verified. Launcher owns commits.

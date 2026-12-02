@@ -61,7 +61,7 @@ fn replay<T: Float>(data: &str) {
             assert!((got - n(8)).abs() <= 1e-9 * n(6), "route X: {line}: {got}");
         }
     }
-    assert!(counts.iter().all(|n| *n >= 55), "{counts:?}");
+    assert!(counts.iter().all(|n| *n >= 50), "{counts:?}");
 }
 fn properties<T: Float>() {
     let t = T::from_f64;

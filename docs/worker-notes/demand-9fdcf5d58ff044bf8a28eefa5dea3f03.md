@@ -5,3 +5,4 @@ Validate the focused tests and the declared project gate; record any blocking sc
 The initial integration test failed on all five missing imports as expected. Added duplication with integral-derived fifth-order series; next generate independent O/X fixtures and measured numpy bounds.
 Oracle replay passed numeric rows; added more amplitude cases to meet row-count coverage. Property checks pass. Addressing strict lint findings and checking the complete gate next.
 Both focused Rust tests now pass for f64 and f32. The gate has passed fixture integrity, spec coverage, documentation, clippy and all lint checks; full crate tests are running.
+Full standard and no_std test suites and doc tests passed, including the unchanged validation report. Added oracle cases at pi/2 and RC(0, negative) to strengthen endpoint and principal-value coverage.

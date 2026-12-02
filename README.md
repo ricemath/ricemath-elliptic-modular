@@ -108,6 +108,12 @@ The report's `worst` is measured error divided by `eps * scale`, not a relative 
 Near m = 1 and odd multiples of K, real cn and dn have larger measured errors; see [design point C10](PLAN.md#design-points) and [specifications](spec/).
 Run `nice -n 10 tools/gate.sh` to replay fixtures, check properties, compare the report, and test default and no_std host builds; target coverage is recorded in [platforms](docs/platforms.md).
 
+## C library
+
+The C library `capi/` gives C the functions listed in [docs/c-api.md](docs/c-api.md), with the bits of the Rust result.
+It is stateless and builds without `std`; it uses `unsafe` only at the C boundary, while the Rust crate has no unsafe code.
+It is not published.
+
 ## Check citations and licence
 
 The [specifications](spec/) record every citation with its source, locator and read state.

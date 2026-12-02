@@ -98,7 +98,16 @@ fn theta<T: Float>(
         });
     }
 
-    let l = q.ln();
+    theta_series(n, z, q.ln(), derivative, Complex::zero())
+}
+
+fn theta_series<T: Float>(
+    n: u8,
+    z: Complex<T>,
+    l: Complex<T>,
+    derivative: bool,
+    log_factor: Complex<T>,
+) -> Result<Complex<T>, Error> {
     let lam = -l.re;
     let k = (z.im / lam).round();
     let mut w = z + Complex::new(T::ZERO, k) * l;
@@ -147,7 +156,7 @@ fn theta<T: Float>(
             reason: "theta series did not converge in 200 terms",
         });
     }
-    let f = (l.scale(-k * k) - Complex::new(T::ZERO, T::TWO * k) * w).exp();
+    let f = (log_factor + l.scale(-k * k) - Complex::new(T::ZERO, T::TWO * k) * w).exp();
     if derivative {
         sum = prime - Complex::new(T::ZERO, T::TWO * k) * sum;
     }
@@ -379,4 +388,135 @@ pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// [`theta4`].
 pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, true)
+}
+
+
+fn tau_value<T: Float>(mut n: u8, mut z: Complex<T>, mut tau: Complex<T>) -> Result<Complex<T>, Error> {
+    check_finite_c("tau", tau)?;
+    if tau.im <= T::ZERO {
+        return Err(Error::InvalidInput { name: "tau", reason: "imaginary part must be positive" });
+    }
+    check_finite_c("z", z)?;
+    let i = Complex::new(T::ZERO, T::ONE);
+    let mut factor = Complex::zero();
+    for _ in 0..64 {
+        let shift = tau.re.round();
+        tau.re = tau.re - shift;
+        // In exp(i*pi*tau*(j+1/2)^2), j(j+1) is even: T^m
+        // multiplies theta1,2 by exp(i*pi*m/4). Integer j^2 has
+        // parity j, hence an odd shift interchanges theta3 and theta4.
+        if n <= 2 {
+            let residue = shift - T::from_f64(8.0) * (shift / T::from_f64(8.0)).floor();
+            factor = factor + i.scale(T::PI * residue / T::from_f64(4.0));
+        } else if shift - T::TWO * (shift * T::HALF).floor() != T::ZERO {
+            n = 7 - n;
+        }
+        if tau.im >= T::from_f64(0.17) {
+            return theta_series(n, z, i * tau.scale(T::PI), false, factor);
+        }
+        // Poisson summation of exp(i*pi*tau*x^2+2*i*z*x) gives
+        // (-i*tau)^(-1/2) exp(-i*z^2/(pi*tau)). Half-shifts and
+        // alternating signs exchange theta2 and theta4. The odd sine
+        // combination contributes +i in this direction (the inverse
+        // transformation has -i), as also follows by differentiating at 0.
+        factor = factor - (-i * tau).ln().scale(T::HALF) - i * (z / tau) * (z.scale(T::ONE / T::PI));
+        if n == 1 {
+            factor = factor + i.scale(T::FRAC_PI_2);
+        } else if n == 2 || n == 4 {
+            n = 6 - n;
+        }
+        z = z / tau;
+        tau = -Complex::one() / tau;
+        if !z.is_finite() || !tau.is_finite() || !factor.is_finite() {
+            return Err(Error::NoValue { reason: "theta transformation overflow" });
+        }
+    }
+    Err(Error::Unsupported { name: "tau", reason: "theta reduction exceeded 64 steps" })
+}
+
+/// The four Jacobi theta functions of an upper-half-plane parameter.
+/// # Usage
+/// Supply finite `z` in radians and finite `tau` with positive imaginary part.
+/// Returns theta1 through theta4 in order, using `q = exp(i pi tau)` and
+/// the continuous root `exp(i pi tau / 4)`, including integer-shift phases.
+/// Modular transformations support nomes above [`THETA_Q_MAX`].
+/// # Errors
+/// [`Error::InvalidInput`] names `"tau"` for nonfinite or nonpositive-imaginary
+/// tau, then `"z"` for nonfinite z. [`Error::Unsupported`] names `"tau"`
+/// after 64 reduction steps. [`Error::NoValue`] reports overflow;
+/// [`Error::NoConvergence`] reports failure of the final 200-term series.
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta_tau};
+/// let t = theta_tau(Complex::zero(), Complex::new(0.0_f64, 0.02)).unwrap();
+/// assert!(t[2].re > 1.0);
+/// ```
+/// # See also
+/// [`theta1_tau`], [`theta2_tau`], [`theta3_tau`], [`theta4_tau`].
+pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>; 4], Error> {
+    Ok([tau_value(1, z, tau)?, tau_value(2, z, tau)?, tau_value(3, z, tau)?, tau_value(4, z, tau)?])
+}
+
+/// Jacobi theta1 with the continuous tau phase.
+/// # Usage
+/// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
+/// # Errors
+/// Same input, overflow, reduction and convergence errors as [`theta_tau`].
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta1_tau};
+/// assert!(theta1_tau(Complex::zero(), Complex::new(0.0_f64, 0.02)).is_ok());
+/// ```
+/// # See also
+/// [`theta_tau`], [`theta1`].
+pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    tau_value(1, z, tau)
+}
+
+/// Jacobi theta2 with the continuous tau phase.
+/// # Usage
+/// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
+/// # Errors
+/// Same input, overflow, reduction and convergence errors as [`theta_tau`].
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta2_tau};
+/// assert!(theta2_tau(Complex::zero(), Complex::new(0.0_f64, 0.02)).is_ok());
+/// ```
+/// # See also
+/// [`theta_tau`], [`theta2`].
+pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    tau_value(2, z, tau)
+}
+
+/// Jacobi theta3 with the continuous tau phase.
+/// # Usage
+/// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
+/// # Errors
+/// Same input, overflow, reduction and convergence errors as [`theta_tau`].
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta3_tau};
+/// assert!(theta3_tau(Complex::zero(), Complex::new(0.0_f64, 0.02)).is_ok());
+/// ```
+/// # See also
+/// [`theta_tau`], [`theta3`].
+pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    tau_value(3, z, tau)
+}
+
+/// Jacobi theta4 with the continuous tau phase.
+/// # Usage
+/// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
+/// # Errors
+/// Same input, overflow, reduction and convergence errors as [`theta_tau`].
+/// # Examples
+/// ```
+/// use ricemath_elliptic_modular::{Complex, theta::theta4_tau};
+/// assert!(theta4_tau(Complex::zero(), Complex::new(0.0_f64, 0.02)).is_ok());
+/// ```
+/// # See also
+/// [`theta_tau`], [`theta4`].
+pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
+    tau_value(4, z, tau)
 }

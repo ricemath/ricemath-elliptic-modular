@@ -21,3 +21,4 @@ Gate stopped because staticcheck could not write its default cache; rerun with X
 Second broad scan started; gate rerun uses writable tool caches. No production source was edited.
 Final review: tests and report total below 400 lines; no fixture, dependency or production changes.
 Both broad scans interrupted; selected scan is complete. Gate rerun passed Rust, no_std, C, and is completing Go lint checks.
+Go lint passes with writable caches; waiting for race tests and cross builds before recording final gate status.

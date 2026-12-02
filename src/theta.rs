@@ -564,5 +564,6 @@ mod mutation_tests {
             Err(Error::NoConvergence { .. })
         ));
         assert!(matches!(eval(0.0009), Err(Error::NoConvergence { .. })));
+        assert!(matches!(eval(0.00099), Err(Error::NoConvergence { .. })));
     }
 }

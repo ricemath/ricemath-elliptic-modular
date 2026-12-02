@@ -1,0 +1,27 @@
+name: weierstrass_zeta
+module: modular
+status: implemented
+row: ELLIPTIC-WEIERSTRASS-ZETA-SIGMA-0-2
+functions: [weierstrass_zeta, weierstrass_sigma]
+signatures: |
+  pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn weierstrass_sigma<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+summary: "Weierstrass zeta and sigma for the lattice Z + Z tau"
+fixture: ../data/weierstrass_zeta.tsv weierstrass_zeta
+formula: "w=z/s; e=pi^2 E2(tau')/3; zeta=(e w+pi theta1'(pi w)/theta1(pi w))/s; sigma=s exp(e w^2/2) theta1(pi w)/(pi theta1'(0))"
+range_note: "tau follows reduce_tau; z finite; zeta lattice poles and nonfinite results return NoValue; sigma is zero on the lattice; f32 uses f64 intermediates"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 23"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "oracle_replay_f64_and_f32: 60-digit reduced theta forms, scale=|o|+|z||dz|, numpy mirror bounds"
+    test: tests/weierstrass_zeta.rs
+  - route: X
+    what: "oracle_replay_f64_and_f32: independent integrals of p and log sigma, 90 digits; Fubini exchanges nested integrals; generator stops on disagreement"
+    test: tests/weierstrass_zeta.rs
+  - route: P
+    what: "lattice_identities_and_origin: zeta quasi-periods at input tau, Legendre sign, oddness, sigma(z)/z near 1 at 1e-6, poles and lattice zeros"
+    test: tests/weierstrass_zeta.rs
+types: [f32, f64]

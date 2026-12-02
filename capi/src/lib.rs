@@ -135,7 +135,7 @@ impl<T> From<Reduced<T>> for RmEllipticReduced<T> {
             b,
             c,
             d,
-            eta_root: 0,
+            eta_root,
         }
     }
 }

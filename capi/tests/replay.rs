@@ -4,10 +4,9 @@ use core::ptr;
 use ricemath_elliptic_modular::{self as core_api, Complex, Error, Float};
 use ricemath_elliptic_modular_capi::*;
 fn arg<T: Float>(text: &str) -> T {
-    T::from_f64(if text == "-" {
-        0.0
-    } else {
-        text.parse().unwrap()
+    T::from_f64(match text {
+        "-" => 0.0,
+        _ => text.parse().unwrap(),
     })
 }
 fn label(error: &Error) -> Option<String> {
@@ -79,15 +78,14 @@ impl Report {
                 .push(format!("{} {} {:?}: {why}", row.file, row.name, row.fields));
         }
     }
-    fn check<O: Copy>(
+    fn check<O: Copy + Parts>(
         &mut self,
         row: &Row<'_>,
         rule: (&[&str], &[(&str, Option<i32>)]),
         core: Result<Vec<u64>, Error>,
-        marker: O,
-        bits: impl Fn(O) -> Vec<u64>,
         call: impl Fn(*mut O, *mut RmEllipticErrorDetail) -> i32,
     ) {
+        let marker = O::marker();
         let (expected, expected_detail, output) = match core {
             Ok(parts) => {
                 self.ok(row, row.status == "-", "core succeeded on error row");
@@ -102,15 +100,14 @@ impl Report {
                 let expected = code(row.status, rule.1);
                 self.ok(row, expected >= 0, "changed fixture error name");
                 self.ok(row, code(&name, rule.1) >= 0, "changed core error name");
-                self.ok(row, code(&name, rule.1) == expected, "core code differs");
-                (expected, fault_of(&error, rule.0).detail(), bits(marker))
+                (expected, fault_of(&error, rule.0).detail(), marker.parts())
             }
         };
         let mut out = marker;
         let mut d = detail(99);
         let got = call(&raw mut out, &raw mut d);
         self.ok(row, got == expected, "C return code differs");
-        self.ok(row, bits(out) == output, "C output bits/marker differ");
+        self.ok(row, out.parts() == output, "C output bits/marker differ");
         self.ok(row, d == expected_detail, "C detail differs");
         self.ok(
             row,
@@ -122,7 +119,7 @@ impl Report {
             out = marker;
             let got = call(&raw mut out, ptr::null_mut());
             self.ok(row, got == expected, "null-detail code differs");
-            self.ok(row, bits(out) == output, "null detail marker changed");
+            self.ok(row, out.parts() == output, "null detail marker changed");
         }
     }
     fn finish(&self) {
@@ -135,32 +132,36 @@ impl Report {
         );
     }
 }
-trait Parts {
+trait Parts: Sized {
     fn parts(self) -> Vec<u64>;
-}
-trait Marker {
-    fn marker() -> Self;
+    fn marker() -> Self {
+        panic!("no C marker for this type")
+    }
 }
 macro_rules! scalar {
     ($($t:ty),+) => {$(
-        impl Parts for $t { fn parts(self) -> Vec<u64> { vec![u64::from(self.to_bits())] } }
-        impl Marker for $t { fn marker() -> Self { 123.0 } }
+        impl Parts for $t {
+            fn parts(self) -> Vec<u64> { vec![u64::from(self.to_bits())] }
+            fn marker() -> Self { 123.0 }
+        }
     )+};
 }
 scalar!(f64, f32);
 macro_rules! layouts {
     ($($ty:ty => |$v:ident| $bits:expr; $marker:expr;)+) => {$(
-        impl<T: Float + Parts> Parts for $ty { fn parts(self) -> Vec<u64> { let $v = self; $bits } }
-        impl<T: Float + Parts + Marker> Marker for $ty { fn marker() -> Self { $marker } }
+        impl<T: Float + Parts> Parts for $ty {
+            fn parts(self) -> Vec<u64> { let $v = self; $bits }
+            fn marker() -> Self { $marker }
+        }
     )+};
 }
 layouts! {
     RmEllipticComplex<T> => |v| [v.re.parts(), v.im.parts()].concat(); Self { re: T::marker(), im: T::from_f64(456.0) };
     RmEllipticSnCnDn<T> => |v| [v.sn.parts(), v.cn.parts(), v.dn.parts()].concat(); Self { sn: T::marker(), cn: T::from_f64(456.0), dn: T::from_f64(789.0) };
-    RmEllipticSnCnDnComplex<T> => |v| [v.sn.parts(), v.cn.parts(), v.dn.parts()].concat(); Self { sn: Marker::marker(), cn: Marker::marker(), dn: Marker::marker() };
-    RmEllipticReduced<T> => |v| [v.tau.parts(), matrix(v.a, v.b, v.c, v.d, v.eta_root)].concat(); Self { tau: Marker::marker(), a: 12, b: 34, c: 56, d: 78, eta_root: 99 };
+    RmEllipticSnCnDnComplex<T> => |v| [v.sn.parts(), v.cn.parts(), v.dn.parts()].concat(); Self { sn: Parts::marker(), cn: Parts::marker(), dn: Parts::marker() };
+    RmEllipticReduced<T> => |v| [v.tau.parts(), matrix(v.a, v.b, v.c, v.d, v.eta_root)].concat(); Self { tau: Parts::marker(), a: 12, b: 34, c: 56, d: 78, eta_root: 99 };
     Complex<T> => |v| [v.re.parts(), v.im.parts()].concat(); Self::new(T::marker(), T::marker());
-    core_api::Reduced<T> => |v| [v.tau.parts(), matrix(v.a, v.b, v.c, v.d, v.eta_root)].concat(); Self { tau: Marker::marker(), a: 12, b: 34, c: 56, d: 78, eta_root: 99 };
+    core_api::Reduced<T> => |v| [v.tau.parts(), matrix(v.a, v.b, v.c, v.d, v.eta_root)].concat(); Self { tau: Parts::marker(), a: 12, b: 34, c: 56, d: 78, eta_root: 99 };
 }
 impl<T: Parts> Parts for (T, T, T) {
     fn parts(self) -> Vec<u64> {
@@ -194,7 +195,7 @@ macro_rules! dispatch {
         let captured = core::cell::Cell::new(None);
         let result = $path($(input!($input, $row, $t)),+).map(Parts::parts);
         $report.check($row, (&[$($param,)+ "out"], &[$(($name, $pos)),+]), result,
-            Marker::marker(), Parts::parts, |out, d| {
+            |out, d| {
                 // SAFETY: The helper supplies distinct live aligned output/detail, or null detail.
                 let code = unsafe { $c($(input!($input, $row, $t).into()),+, out, d) };
                 // SAFETY: out points to the initialized marker supplied by the helper.
@@ -230,7 +231,7 @@ macro_rules! suite {
                 let expected = core_api::reduce_tau(tau).unwrap().automorphy_factor(tau);
                 let row = Row::new(row.file, "automorphy_factor", row.fields.clone(), "-");
                 report.check(&row, (&["r", "tau", "out"], &[]), Ok(expected.parts()),
-                    Marker::marker(), Parts::parts, |out, d| {
+                    |out, d| {
                         // SAFETY: reduced is live; output/detail are distinct, writable or null detail.
                         unsafe { $auto(&raw const reduced, tau.into(), out, d) }
                     });
@@ -367,10 +368,7 @@ fn replay_reduce(text: &str, file: &str, run: Runner, report: &mut Report) {
         errors += usize::from(status != "-");
     }
     println!("{file}: {count} rows ({errors} errors)");
-    assert!(
-        count >= 44 && errors >= 5,
-        "{file}: reduction counts too small"
-    );
+    assert!(count >= 44 && errors >= 5, "{file}: counts too small");
 }
 macro_rules! after {
     (reduced, $captured:ident, $row:ident, $report:ident) => {

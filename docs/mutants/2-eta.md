@@ -13,3 +13,13 @@ no modular reduction is needed. The comparison bounds the imaginary component
 by twice f32 epsilon times its magnitude, rather than by the magnitude of the
 whole complex result. The original implementation passes in under 0.01 seconds;
 the targeted cargo-mutants 27.1.0 run catches the mutation.
+
+The initial full scan also found a newer E2 mutant outside the supplied list:
+
+| Location | Mutation | Observable difference |
+|---|---|---|
+| `src/eta.rs:148:40`, `eisenstein_e2` | `/` to `*` in the stopping threshold | The larger threshold stops after the second series term at `tau = i`, omitting terms needed for f32 agreement with the exact value `E2(i) = 3/pi`. |
+
+`e2_at_i_retains_small_series_terms` tests this exact value independently of the
+series implementation. This additional finding is separate from the one
+previously uncaught eta mutant counted above.

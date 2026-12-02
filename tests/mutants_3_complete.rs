@@ -128,6 +128,32 @@ fn zero_amplitude_has_canonical_positive_zero() {
         assert_eq!(ellipe_incomplete(phi, 0.5).unwrap().to_bits(), 0);
         assert_eq!(ellippi_incomplete(0.5, phi, 0.5).unwrap().to_bits(), 0);
     }
+    for phi in [0.0_f32, -0.0] {
+        assert_eq!(ellipf(phi, 0.5).unwrap().to_bits(), 0);
+        assert_eq!(ellipe_incomplete(phi, 0.5).unwrap().to_bits(), 0);
+        assert_eq!(ellippi_incomplete(0.5, phi, 0.5).unwrap().to_bits(), 0);
+    }
+}
+
+#[test]
+fn rc_rejects_both_zero_denominators_before_principal_value() {
+    // Given either signed zero y, when RC is called, then y is rejected even at x=0.
+    for x in [0.0_f64, 1.0, f64::MAX] {
+        for y in [0.0, -0.0] {
+            assert!(matches!(
+                carlson_rc(x, y),
+                Err(Error::InvalidInput { name: "y", .. })
+            ));
+        }
+    }
+    for x in [0.0_f32, 1.0, f32::MAX] {
+        for y in [0.0, -0.0] {
+            assert!(matches!(
+                carlson_rc(x, y),
+                Err(Error::InvalidInput { name: "y", .. })
+            ));
+        }
+    }
 }
 
 #[test]

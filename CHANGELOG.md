@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (stateless, static and shared library, `no_std` static library, error details, generated header `capi/include/ricemath_elliptic.h`, the functions listed in `docs/c-api.md` in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - Complete elliptic integrals: `ellipk`, `ellipe` for finite `m <= 1`.

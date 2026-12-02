@@ -18,7 +18,10 @@ fn exact_lattice_points_have_poles_and_sigma_zeros() {
             for k in [-2.0, 0.0, 1.0] {
                 let z = tau.scale(n) + Complex::from_real(k);
                 for f in [weierstrass_p, weierstrass_p_prime, weierstrass_zeta] {
-                    assert!(matches!(f(z, tau), Err(Error::NoValue { .. })), "{z:?}, {tau:?}");
+                    assert!(
+                        matches!(f(z, tau), Err(Error::NoValue { .. })),
+                        "{z:?}, {tau:?}"
+                    );
                 }
                 assert_eq!(weierstrass_sigma(z, tau).unwrap(), Complex::zero());
             }
@@ -34,7 +37,12 @@ fn theta_reports_transformation_overflow() {
         (Complex::zero(), Complex::new(0.0, f64::from_bits(1))),
         (Complex::new(1.0, 0.0), Complex::new(0.0, f64::from_bits(1))),
     ] {
-        assert!(matches!(theta_tau(z, tau), Err(Error::NoValue { reason: "theta transformation overflow" })));
+        assert!(matches!(
+            theta_tau(z, tau),
+            Err(Error::NoValue {
+                reason: "theta transformation overflow"
+            })
+        ));
     }
 }
 
@@ -87,4 +95,58 @@ fn integral_series(m: Wide) -> Wide {
 }
 
 fn defining_nome(m: f64) -> Wide {
-    // Machins
+    // Machin identity computes pi from rational arguments, without decimal references.
+    let pi = atan_reciprocal(5.0)
+        .mul(Wide(16.0, 0.0))
+        .add(atan_reciprocal(239.0).mul(Wide(-4.0, 0.0)));
+    let parameter = Wide(m, 0.0);
+    let complement = Wide(1.0, 0.0).add(parameter.neg());
+    let exponent = pi
+        .neg()
+        .mul(integral_series(complement).div(integral_series(parameter)));
+    let reduced = exponent.div(Wide(16.0, 0.0));
+    let (mut term, mut sum) = (Wide(1.0, 0.0), Wide(1.0, 0.0));
+    for n in 1..80 {
+        term = term.mul(reduced).div(Wide(f64::from(n), 0.0));
+        sum = sum.add(term);
+    }
+    for _ in 0..4 {
+        sum = sum.mul(sum);
+    }
+    sum
+}
+
+#[test]
+fn nome_high_order_correction_matches_defining_integrals() {
+    // Given an interior parameter, when rounded, then the defining-integral reference agrees.
+    let m = 0.389_501;
+    let expected = defining_nome(m);
+    let actual = ricemath_elliptic_modular::nome(m).unwrap();
+    let error = ((actual - expected.0) - expected.1).abs();
+    assert!(
+        error <= f64::EPSILON * expected.0,
+        "{actual:?}, {}, {}, {error}",
+        expected.0,
+        expected.1
+    );
+}
+
+#[test]
+fn real_period_translation_preserves_weierstrass_values() {
+    // Given an exactly representable translation, when evaluated, then periods cancel.
+    let tau = Complex::new(0.25_f64, 1.25);
+    let z = Complex::new(0.125, 0.125);
+    for f in [weierstrass_p, weierstrass_p_prime] {
+        let expected = f(z, tau).unwrap();
+        let actual = f(z + Complex::from_real(1_048_576.0), tau).unwrap();
+        assert_eq!(actual, expected);
+    }
+}
+
+#[test]
+fn tiny_jacobi_argument_has_unit_derivative() {
+    // Given u so small that cubic terms cannot round, when evaluated, then sn(u)=u.
+    let u = libm::scalbn(1.0, -500);
+    let sn = ricemath_elliptic_modular::jacobi_sn(u, 0.138_145).unwrap();
+    assert_eq!(sn.to_bits(), u.to_bits());
+}

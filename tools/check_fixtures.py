@@ -22,9 +22,14 @@ NEEDED = [
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
-def check_file(path: pathlib.Path, digest: str, rows: str, errors: list[str]) -> None:
+def check_file(
+    path: pathlib.Path,
+    rel: str,
+    digest: str,
+    rows: str,
+    errors: list[str],
+) -> None:
     """Check the digest and fixture header and row count of a listed file."""
-    rel = str(path.relative_to(ROOT))
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
@@ -50,7 +55,7 @@ def main() -> None:
         if not path.is_file():
             errors.append(f"{rel}: listed in MANIFEST but missing")
             continue
-        check_file(path, digest, rows, errors)
+        check_file(path, rel, digest, rows, errors)
     errors.extend(
         f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
         for path in sorted(FIX.iterdir())

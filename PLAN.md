@@ -43,7 +43,8 @@ Adjustments to the recommended scope (2026-11-30):
 
 Later, not in 0.1: Weierstrass functions; the modular transformation of theta (`|q| > 0.6`); `m` outside
 `[0, 1]` for the Jacobi functions; incomplete elliptic integrals (no plan row names them for this crate);
-theta derivatives; `E2`; lattice sums; the Python package (its own repository), calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
+theta derivatives; `E2`; lattice sums; the Python package (its own repository), calculator pages,
+other languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
 

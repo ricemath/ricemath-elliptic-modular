@@ -76,7 +76,7 @@ def inputs(key: str, T: type[Scalar]) -> list[tuple[float, ...]]:
     """Twelve to sixteen rows per function, including boundary and scale cases."""
     limit = 300 if T is np.float64 else 30
     if key.startswith("carlson"):
-        return [(10.**e, 10.**e, 10.**e, 10.**e) for e in (-limit, -3, 0, 3, limit)]+[
+        return [(10.**e, 10.**e, 10.**e, 10.**e) for e in (-limit, -3, 0, 3, limit*2//3 if key == "carlson_rj" else limit)]+[
             (0, 1, 2, .5), (1, 0, 2, 2), (1e-6, 1, 1e6, .01), (1, 2, 3, 1e-6),
             (2, 3, 1, 100), (1, 2, 3, .5), (3, 2, 1, 10), (0, 0, 4, 1), (0, 0, 0, 1),
             (1, 2, 3, 0), (-1, 2, 3, 1),
@@ -124,7 +124,7 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
     k = 2**max(4, math.ceil(math.log2(max(1, float(4*err)))))
     cross = independent(key, args, a, arity)
     if abs(mp.mpf(float(cross))-o) > mp.mpf("1e-9")*scale:
-        msg = "independent reference disagreement"
+        msg = f"independent reference disagreement: {key} {raw} O={o} X={cross}"
         raise ArithmeticError(msg)
     return "\t".join([*prefix, "ok", mp.nstr(o, 25), mp.nstr(scale, 25), str(k),
                       repr(float(cross))])

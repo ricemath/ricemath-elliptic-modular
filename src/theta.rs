@@ -70,67 +70,13 @@ use crate::float::Float;
 pub const THETA_Q_MAX: f64 = 0.6;
 
 fn theta<T: Float>(
-    mut n: u8,
-    mut z: Complex<T>,
+    n: u8,
+    z: Complex<T>,
     q: Complex<T>,
     derivative: bool,
-    from_tau: bool,
+    log_factor: Option<Complex<T>>,
 ) -> Result<Complex<T>, Error> {
-    let (l, log_factor) = if from_tau {
-        let mut tau = q;
-        check_finite_c("tau", tau)?;
-        if tau.im <= T::ZERO {
-            return Err(Error::InvalidInput {
-                name: "tau",
-                reason: "imaginary part must be positive",
-            });
-        }
-        check_finite_c("z", z)?;
-        let i = Complex::new(T::ZERO, T::ONE);
-        let mut factor = Complex::zero();
-        for step in 0..64 {
-            let shift = tau.re.round();
-            tau.re = tau.re - shift;
-            // In exp(i*pi*tau*(j+1/2)^2), j(j+1) is even: T^m
-            // multiplies theta1,2 by exp(i*pi*m/4). Integer j^2 has
-            // parity j, hence an odd shift interchanges theta3 and theta4.
-            if n <= 2 {
-                let residue = shift - T::from_f64(8.0) * (shift / T::from_f64(8.0)).floor();
-                factor = factor + i.scale(T::PI * residue / T::from_f64(4.0));
-            } else if shift - T::TWO * (shift * T::HALF).floor() != T::ZERO {
-                n = 7 - n;
-            }
-            if tau.im >= T::from_f64(0.17) {
-                break;
-            }
-            if step == 63 {
-                return Err(Error::Unsupported {
-                    name: "tau",
-                    reason: "theta reduction exceeded 64 steps",
-                });
-            }
-            // Poisson summation of exp(i*pi*tau*x^2+2*i*z*x) gives
-            // (-i*tau)^(-1/2) exp(-i*z^2/(pi*tau)). Half-shifts and
-            // alternating signs exchange theta2 and theta4. The odd sine
-            // combination contributes +i in this direction (the inverse
-            // transformation has -i), as also follows by differentiating at 0.
-            factor =
-                factor - (-i * tau).ln().scale(T::HALF) - i * (z / tau) * (z.scale(T::ONE / T::PI));
-            if n == 1 {
-                factor = factor + i.scale(T::FRAC_PI_2);
-            } else if n == 2 || n == 4 {
-                n = 6 - n;
-            }
-            z = z / tau;
-            tau = -Complex::one() / tau;
-            if !z.is_finite() || !tau.is_finite() || !factor.is_finite() {
-                return Err(Error::NoValue {
-                    reason: "theta transformation overflow",
-                });
-            }
-        }
-        (i * tau.scale(T::PI), factor)
-    } else {
+    if log_factor.is_none() {
         check_finite_c("q", q)?;
         let modulus = q.abs();
         if modulus >= T::ONE {
@@ -153,8 +99,8 @@ fn theta<T: Float>(
                 Complex::one()
             });
         }
-        (q.ln(), Complex::zero())
-    };
+    }
+    let l = if log_factor.is_some() { q } else { q.ln() };
     let lam = -l.re;
     let k = (z.im / lam).round();
     let mut w = z + Complex::new(T::ZERO, k) * l;
@@ -203,7 +149,9 @@ fn theta<T: Float>(
             reason: "theta series did not converge in 200 terms",
         });
     }
-    let f = (log_factor + l.scale(-k * k) - Complex::new(T::ZERO, T::TWO * k) * w).exp();
+    let f = (log_factor.unwrap_or_else(Complex::zero) + l.scale(-k * k)
+        - Complex::new(T::ZERO, T::TWO * k) * w)
+        .exp();
     if derivative {
         sum = prime - Complex::new(T::ZERO, T::TWO * k) * sum;
     }
@@ -248,7 +196,7 @@ fn theta<T: Float>(
 /// - [`theta3`]: the integer cosine series.
 /// - [`theta4`]: the alternating integer cosine series.
 pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(1, z, q, false, false)
+    theta(1, z, q, false, None)
 }
 
 /// `theta2(z, q) = 2 q^(1/4) sum_{j>=0} q^(j(j+1)) cos((2j+1)z)`.
@@ -286,7 +234,7 @@ pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`theta3`]: the integer cosine series.
 /// - [`crate::parameter_from_nome`]: recover the real parameter using theta-null sums.
 pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(2, z, q, false, false)
+    theta(2, z, q, false, None)
 }
 
 /// `theta3(z, q) = 1 + 2 sum_{j>=1} q^(j^2) cos(2jz)`.
@@ -324,7 +272,7 @@ pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`theta4`]: the alternating integer cosine series.
 /// - [`crate::nome()`]: obtain a real nome from an elliptic parameter.
 pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(3, z, q, false, false)
+    theta(3, z, q, false, None)
 }
 
 /// `theta4(z, q) = 1 + 2 sum_{j>=1} (-1)^j q^(j^2) cos(2jz)`.
@@ -362,7 +310,7 @@ pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`theta1`]: the half-integer sine series.
 /// - [`theta2`]: the half-integer cosine series.
 pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(4, z, q, false, false)
+    theta(4, z, q, false, None)
 }
 
 /// The z derivative of [`theta1`], with the same principal nome branch and input limits.
@@ -380,7 +328,7 @@ pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// # See also
 /// [`theta1`].
 pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(1, z, q, true, false)
+    theta(1, z, q, true, None)
 }
 
 /// The z derivative of [`theta2`], with the same principal nome branch and input limits.
@@ -398,7 +346,7 @@ pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # See also
 /// [`theta2`].
 pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(2, z, q, true, false)
+    theta(2, z, q, true, None)
 }
 
 /// The z derivative of [`theta3`], with the same principal nome branch and input limits.
@@ -416,7 +364,7 @@ pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # See also
 /// [`theta3`].
 pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(3, z, q, true, false)
+    theta(3, z, q, true, None)
 }
 
 /// The z derivative of [`theta4`], with the same principal nome branch and input limits.
@@ -434,7 +382,7 @@ pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # See also
 /// [`theta4`].
 pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(4, z, q, true, false)
+    theta(4, z, q, true, None)
 }
 
 /// The four Jacobi theta functions of an upper-half-plane parameter.
@@ -457,12 +405,64 @@ pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # See also
 /// [`theta1_tau`], [`theta2_tau`], [`theta3_tau`], [`theta4_tau`].
 pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>; 4], Error> {
-    Ok([
-        theta(1, z, tau, false, true)?,
-        theta(2, z, tau, false, true)?,
-        theta(3, z, tau, false, true)?,
-        theta(4, z, tau, false, true)?,
-    ])
+    check_finite_c("tau", tau)?;
+    if tau.im <= T::ZERO {
+        return Err(Error::InvalidInput {
+            name: "tau",
+            reason: "imaginary part must be positive",
+        });
+    }
+    check_finite_c("z", z)?;
+    let (mut z, mut tau) = (z, tau);
+    let i = Complex::new(T::ZERO, T::ONE);
+    let mut orders = [1, 2, 3, 4];
+    let mut factors = [Complex::zero(); 4];
+    for _ in 0..64 {
+        let shift = tau.re.round();
+        tau.re = tau.re - shift;
+        // In exp(i*pi*tau*(j+1/2)^2), j(j+1) is even, giving
+        // exp(i*pi*shift/4). Integer j^2 has parity j: odd shifts
+        // exchange theta3 and theta4.
+        let residue = shift - T::from_f64(8.0) * (shift / T::from_f64(8.0)).floor();
+        for (order, factor) in orders.iter_mut().zip(&mut factors) {
+            if *order <= 2 {
+                *factor = *factor + i.scale(T::PI * residue / T::from_f64(4.0));
+            } else if shift - T::TWO * (shift * T::HALF).floor() != T::ZERO {
+                *order = 7 - *order;
+            }
+        }
+        if tau.im >= T::from_f64(0.17) {
+            let mut values = [Complex::zero(); 4];
+            for j in 0..4 {
+                values[j] = theta(orders[j], z, i * tau.scale(T::PI), false, Some(factors[j]))?;
+            }
+            return Ok(values);
+        }
+        // Poisson summation of exp(i*pi*tau*x^2+2*i*z*x) gives
+        // (-i*tau)^(-1/2) exp(-i*z^2/(pi*tau)). Half-shifts exchange
+        // theta2 and theta4. The odd sine combination gives +i here
+        // (-i for the inverse), also obtained by differentiating at zero.
+        let common = -(-i * tau).ln().scale(T::HALF) - i * (z / tau) * z.scale(T::ONE / T::PI);
+        for (order, factor) in orders.iter_mut().zip(&mut factors) {
+            *factor = *factor + common;
+            if *order == 1 {
+                *factor = *factor + i.scale(T::FRAC_PI_2);
+            } else if *order == 2 || *order == 4 {
+                *order = 6 - *order;
+            }
+        }
+        z = z / tau;
+        tau = -Complex::one() / tau;
+        if !z.is_finite() || !tau.is_finite() || factors.iter().any(|f| !f.is_finite()) {
+            return Err(Error::NoValue {
+                reason: "theta transformation overflow",
+            });
+        }
+    }
+    Err(Error::Unsupported {
+        name: "tau",
+        reason: "theta reduction exceeded 64 steps",
+    })
 }
 
 /// Jacobi theta1 with the continuous tau phase.
@@ -478,7 +478,7 @@ pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>
 /// # See also
 /// [`theta_tau`], [`theta1`].
 pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(1, z, tau, false, true)
+    theta_tau(z, tau).map(|values| values[0])
 }
 
 /// Jacobi theta2 with the continuous tau phase.
@@ -494,7 +494,7 @@ pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>
 /// # See also
 /// [`theta_tau`], [`theta2`].
 pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(2, z, tau, false, true)
+    theta_tau(z, tau).map(|values| values[1])
 }
 
 /// Jacobi theta3 with the continuous tau phase.
@@ -510,7 +510,7 @@ pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>
 /// # See also
 /// [`theta_tau`], [`theta3`].
 pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(3, z, tau, false, true)
+    theta_tau(z, tau).map(|values| values[2])
 }
 
 /// Jacobi theta4 with the continuous tau phase.
@@ -526,5 +526,5 @@ pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>
 /// # See also
 /// [`theta_tau`], [`theta4`].
 pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
-    theta(4, z, tau, false, true)
+    theta_tau(z, tau).map(|values| values[3])
 }

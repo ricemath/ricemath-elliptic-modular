@@ -260,15 +260,15 @@ fn endpoint_complements_survive_sine_rounding() {
         };
         let reference = integral(16384);
         assert!((reference - integral(8192)).abs() < 1e-10);
-        let results = if eps == f64::EPSILON {
+        let results = if eps < 1e-10 {
             [
                 ellipf(phi, m).unwrap(),
                 ellippi_incomplete(0.0, phi, m).unwrap(),
             ]
         } else {
             [
-                f64::from(ellipf(phi as f32, m as f32).unwrap()),
-                f64::from(ellippi_incomplete(0.0_f32, phi as f32, m as f32).unwrap()),
+                f64::from(ellipf(f32::from_f64(phi), f32::from_f64(m)).unwrap()),
+                f64::from(ellippi_incomplete(0.0_f32, f32::from_f64(phi), f32::from_f64(m)).unwrap()),
             ]
         };
         for got in results {
@@ -280,10 +280,10 @@ fn endpoint_complements_survive_sine_rounding() {
         // Given m=0, Pi has an elementary antiderivative independent of Carlson duplication.
         let reference =
             libm::atan2(libm::sqrt(1.0 - m) * libm::sin(phi), libm::cos(phi)) / libm::sqrt(1.0 - m);
-        let got = if eps == f64::EPSILON {
+        let got = if eps < 1e-10 {
             ellippi_incomplete(m, phi, 0.0).unwrap()
         } else {
-            f64::from(ellippi_incomplete(m as f32, phi as f32, 0.0_f32).unwrap())
+            f64::from(ellippi_incomplete(f32::from_f64(m), f32::from_f64(phi), 0.0_f32).unwrap())
         };
         assert!((got - reference).abs() <= 32.0 * eps * reference);
     }

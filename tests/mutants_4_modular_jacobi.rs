@@ -37,3 +37,54 @@ fn theta_reports_transformation_overflow() {
         assert!(matches!(theta_tau(z, tau), Err(Error::NoValue { reason: "theta transformation overflow" })));
     }
 }
+
+// Two-component arithmetic keeps the independent defining-integral calculation
+// accurate enough to resolve a single f64 rounding bit without fixture literals.
+#[derive(Clone, Copy)]
+struct Wide(f64, f64);
+impl Wide {
+    fn add(self, rhs: Self) -> Self {
+        let sum = self.0 + rhs.0;
+        let tail = sum - self.0;
+        let error = (self.0 - (sum - tail)) + (rhs.0 - tail) + self.1 + rhs.1;
+        Self(sum + error, error - ((sum + error) - sum))
+    }
+    fn neg(self) -> Self {
+        Self(-self.0, -self.1)
+    }
+    fn mul(self, rhs: Self) -> Self {
+        let product = self.0 * rhs.0;
+        let error = libm::fma(self.0, rhs.0, -product) + self.0 * rhs.1 + self.1 * rhs.0;
+        Self(product + error, error - ((product + error) - product))
+    }
+    fn div(self, rhs: Self) -> Self {
+        let quotient = self.0 / rhs.0;
+        let rest = self.add(rhs.mul(Self(quotient, 0.0)).neg());
+        Self(quotient, 0.0).add(Self((rest.0 + rest.1) / rhs.0, 0.0))
+    }
+}
+
+fn atan_reciprocal(n: f64) -> Wide {
+    let x = Wide(1.0, 0.0).div(Wide(n, 0.0));
+    let step = x.mul(x).neg();
+    let (mut power, mut sum) = (x, x);
+    for j in 1..80 {
+        power = power.mul(step);
+        sum = sum.add(power.div(Wide(f64::from(2 * j + 1), 0.0)));
+    }
+    sum
+}
+
+fn integral_series(m: Wide) -> Wide {
+    // Expand (1 - m sin² t)^(-1/2), then integrate each even sine power.
+    let (mut term, mut sum) = (Wide(1.0, 0.0), Wide(1.0, 0.0));
+    for n in 1..256 {
+        let ratio = Wide(f64::from(2 * n - 1), 0.0).div(Wide(f64::from(2 * n), 0.0));
+        term = term.mul(m).mul(ratio).mul(ratio);
+        sum = sum.add(term);
+    }
+    sum
+}
+
+fn defining_nome(m: f64) -> Wide {
+    // Machins

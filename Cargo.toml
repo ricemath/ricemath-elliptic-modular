@@ -13,6 +13,7 @@ repository = "https://github.com/ricemath/ricemath-elliptic-modular-rust"
 publish = false
 
 [workspace]
+members = ["capi"]
 
 [lib]
 name = "ricemath_elliptic_modular"

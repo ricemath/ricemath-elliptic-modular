@@ -138,6 +138,221 @@ pub fn ellipe<T: Float>(m: T) -> Result<T, Error> {
     })
 }
 
+// Expand the defining integral after u = A/(t+A). The coefficient of
+// total degree n integrates to 1/(2n+1) for RF and 3/(2n+3) for RD.
+fn symmetric_series<T: Float>(d: [T; 3], rd: bool) -> T {
+    let mut p = [T::ZERO; 6];
+    p[0] = T::ONE;
+    for (i, delta) in d.into_iter().enumerate() {
+        let mut next = [T::ZERO; 6];
+        let mut coefficient = T::ONE;
+        for (k, degree) in (0..6).zip(0..6_u32) {
+            for (out, input) in next.iter_mut().skip(k).zip(p) {
+                *out = *out + input * coefficient;
+            }
+            let exponent = if rd && i == 2 { 1.5 } else { 0.5 };
+            coefficient = coefficient * delta * T::from_f64(f64::from(degree) + exponent)
+                / T::from_f64(f64::from(degree + 1));
+        }
+        p = next;
+    }
+    p.into_iter().zip(0..6_u32).fold(T::ZERO, |s, (c, n)| {
+        s + c * T::from_f64(if rd { 3.0 } else { 1.0 })
+            / T::from_f64(f64::from(2 * n + if rd { 3 } else { 1 }))
+    })
+}
+
+fn symmetric<T: Float>(mut a: [T; 3], rd: bool) -> Result<T, Error> {
+    let q = T::from_f64(0.25);
+    let (mut sum, mut weight) = (T::ZERO, T::ONE);
+    // Sixth-degree remainder is smaller than EPSILON^(3/2).
+    let tolerance = T::EPSILON.sqrt().sqrt() * q;
+    for _ in 0..1000 {
+        let mean = a[0] / T::from_f64(3.0) + a[1] / T::from_f64(3.0) + a[2] / T::from_f64(3.0);
+        let d = a.map(|v| (mean - v) / mean);
+        if d.iter().all(|v| v.abs() <= tolerance) {
+            let tail = symmetric_series(d, rd) / mean.sqrt();
+            return value(if rd {
+                T::from_f64(3.0) * sum + weight * (tail / mean)
+            } else {
+                tail
+            });
+        }
+        let roots = a.map(Float::sqrt);
+        let lambda4 =
+            (roots[0] * q) * roots[1] + (roots[1] * q) * roots[2] + (roots[2] * q) * roots[0];
+        if rd {
+            sum = sum + (weight / roots[2]) * q / (a[2] * q + lambda4);
+            weight = weight * q;
+        }
+        a = a.map(|v| v * q + lambda4);
+    }
+    Err(Error::NoConvergence {
+        reason: "Carlson duplication after 1000 steps",
+    })
+}
+fn check_carlson<T: Float>(a: [T; 3], rd: bool) -> Result<(), Error> {
+    for (name, v) in ["x", "y", "z"].into_iter().zip(a) {
+        check_finite(name, v)?;
+        check_range(name, v, T::ZERO, T::MAX)?;
+    }
+    if a.iter().filter(|v| **v == T::ZERO).count() > 1 || (rd && a[2] == T::ZERO) {
+        return Err(Error::InvalidInput {
+            name: if rd && a[2] == T::ZERO { "z" } else { "x" },
+            reason: "singular Carlson arguments",
+        });
+    }
+    Ok(())
+}
+
+/// Carlson's symmetric first-kind integral RF(x,y,z), by duplication.
+/// # Usage
+/// Pass finite nonnegative arguments, with at most one zero.
+/// # Errors
+/// Returns `InvalidInput` naming an invalid argument, `NoValue` on overflow,
+/// or `NoConvergence` after 1000 steps.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_elliptic_modular::complete::carlson_rf(1.0,1.0,1.0).unwrap(), 1.0);
+/// ```
+/// # See also
+/// [`carlson_rd`], [`carlson_rc`].
+pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
+    check_carlson([x, y, z], false)?;
+    symmetric([x, y, z], false)
+}
+/// Carlson's symmetric second-kind integral RD(x,y,z), by duplication.
+/// # Usage
+/// Pass finite nonnegative arguments, at most one zero, and z > 0.
+/// # Errors
+/// Returns `InvalidInput` naming an invalid argument, `NoValue` on overflow,
+/// or `NoConvergence` after 1000 steps.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_elliptic_modular::complete::carlson_rd(1.0,1.0,1.0).unwrap(), 1.0);
+/// ```
+/// # See also
+/// [`carlson_rf`], [`ellipe_incomplete`].
+pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
+    check_carlson([x, y, z], true)?;
+    symmetric([x, y, z], true)
+}
+/// Carlson's degenerate integral RC(x,y), including its real principal value.
+/// # Usage
+/// Pass finite x >= 0 and nonzero y; negative y selects the Cauchy principal value.
+/// # Errors
+/// Returns `InvalidInput` naming x or y, `NoValue` on overflow, or `NoConvergence`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_elliptic_modular::complete::carlson_rc(1.0,1.0).unwrap(), 1.0);
+/// ```
+/// # See also
+/// [`carlson_rf`].
+pub fn carlson_rc<T: Float>(x: T, y: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    check_range("x", x, T::ZERO, T::MAX)?;
+    check_finite("y", y)?;
+    if y == T::ZERO {
+        return Err(Error::InvalidInput {
+            name: "y",
+            reason: "must be nonzero",
+        });
+    }
+    if y < T::ZERO {
+        if x == T::ZERO {
+            return Ok(T::ZERO);
+        }
+        let scale = if x.max(-y) > T::MAX * T::HALF {
+            T::HALF
+        } else {
+            T::ONE
+        };
+        let d = x * scale - y * scale;
+        return value((x.sqrt() / d.sqrt()) * carlson_rc(d, -y * scale)? * scale);
+    }
+    let (mut x, mut y) = (x, y);
+    let q = T::from_f64(0.25);
+    for _ in 0..1000 {
+        let mean = x / T::from_f64(3.0) + (y / T::from_f64(3.0)) * T::TWO;
+        let dx = (mean - x) / mean;
+        let dy = (mean - y) / mean;
+        if dx.abs().max(dy.abs()) <= T::EPSILON.sqrt().sqrt() * q {
+            return value(symmetric_series([dx, dy, dy], false) / mean.sqrt());
+        }
+        let lambda4 = (x.sqrt() * T::HALF) * y.sqrt() + y * q;
+        x = x * q + lambda4;
+        y = y * q + lambda4;
+    }
+    Err(Error::NoConvergence {
+        reason: "RC duplication after 1000 steps",
+    })
+}
+fn incomplete<T: Float>(phi: T, m: T, second: bool) -> Result<T, Error> {
+    check_finite("phi", phi)?;
+    check_m(m)?;
+    if m == T::ZERO {
+        return Ok(phi);
+    }
+    let j = (phi / T::PI).round();
+    let t = phi - j * T::PI;
+    if m == T::ONE && !second && (j != T::ZERO || t.abs() >= T::FRAC_PI_2) {
+        return Err(Error::NoValue {
+            reason: "F crosses a singularity at m=1",
+        });
+    }
+    let s = t.sin();
+    if m == T::ONE && second {
+        return value(s + T::TWO * j);
+    }
+    let c = t.cos();
+    // This form retains 1-m near the endpoint without subtracting m*sin(t)^2.
+    let y = if m > T::ZERO {
+        (T::ONE - m) + m * c * c
+    } else {
+        T::ONE - m * s * s
+    };
+    let mut local = s * carlson_rf(c * c, y, T::ONE)?;
+    if second {
+        local = local - m * s * s * s * carlson_rd(c * c, y, T::ONE)? / T::from_f64(3.0);
+    }
+    if j == T::ZERO {
+        return value(local);
+    }
+    value(local + T::TWO * j * if second { ellipe(m)? } else { ellipk(m)? })
+}
+/// The real incomplete first-kind integral F(phi|m).
+/// # Usage
+/// Pass a finite amplitude phi in radians and a finite parameter m <= 1.
+/// Amplitudes are reduced by multiples of pi, with complete periods restored.
+/// # Errors
+/// `InvalidInput` names phi or m. `NoValue` denotes a singularity at m=1 or overflow;
+/// `NoConvergence` denotes a failed Carlson or AGM iteration.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_elliptic_modular::complete::ellipf(0.5,0.0).unwrap(), 0.5);
+/// ```
+/// # See also
+/// [`ellipk`], [`ellipe_incomplete`].
+pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
+    incomplete(phi, m, false)
+}
+/// The real incomplete second-kind integral E(phi|m).
+/// # Usage
+/// Pass a finite amplitude phi in radians and a finite parameter m <= 1.
+/// Amplitudes are reduced by multiples of pi, with complete periods restored.
+/// # Errors
+/// `InvalidInput` names phi or m; `NoValue` denotes overflow;
+/// `NoConvergence` denotes a failed Carlson or AGM iteration.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_elliptic_modular::complete::ellipe_incomplete(0.5,0.0).unwrap(), 0.5);
+/// ```
+/// # See also
+/// [`ellipe`], [`ellipf`].
+pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
+    incomplete(phi, m, true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Error, agm, ellipe, ellipk};

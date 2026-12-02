@@ -437,3 +437,128 @@ pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, _, am) = sn_cn_dn_am(u, m)?;
     Ok(am)
 }
+
+/// Maps `s = sin(phi)` style input to the incomplete integral `F(phi | m)`, after the checks
+/// of `m` (finite, in `[0, 1]`) shared by the inverse functions.
+fn check_inverse<T: Float>(x: T, m: T) -> Result<(), Error> {
+    check_finite("x", x)?;
+    check_finite("m", m)?;
+    check_range("m", m, T::ZERO, T::ONE)
+}
+
+/// The inverse of [`jacobi_sn`]: `F(asin x | m)`, a value in `[-K, K]`.
+///
+/// `x` in `[-1, 1]` (else `Error::InvalidInput` `"x"`, checked first), `m` finite in
+/// `[0, 1]` (else `"m"`). A value at `m = 1` past the singularity of `F` is
+/// `Error::NoValue`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_arcsn;
+/// assert_eq!(jacobi_arcsn(0.0_f64, 0.5).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn`] is the inverse of this function.
+pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    check_range("x", x, -T::ONE, T::ONE)?;
+    check_inverse(x, m)?;
+    crate::complete::ellipf(x.asin(), m)
+}
+
+/// The inverse of [`jacobi_cn`]: `F(acos x | m)`, a value in `[0, 2K]`.
+///
+/// `x` in `[-1, 1]` (else `Error::InvalidInput` `"x"`, checked first), `m` finite in
+/// `[0, 1]` (else `"m"`). The angle is `atan2(sqrt((1 - x)(1 + x)), x)`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_arccn;
+/// assert_eq!(jacobi_arccn(1.0_f64, 0.5).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_cn`] is the inverse of this function.
+pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    check_range("x", x, -T::ONE, T::ONE)?;
+    check_inverse(x, m)?;
+    let phi = ((T::ONE - x) * (T::ONE + x)).sqrt().atan2(x);
+    crate::complete::ellipf(phi, m)
+}
+
+/// The inverse of [`jacobi_dn`]: `F(asin(sqrt((1 - x)(1 + x) / m)) | m)`, in `[0, K]`.
+///
+/// `m` in `(0, 1]` (else `Error::InvalidInput` `"m"`), `x` in `[sqrt(1 - m), 1]` (else
+/// `"x"`, checked first for a non-finite `x`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_arcdn;
+/// assert_eq!(jacobi_arcdn(1.0_f64, 0.5).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_dn`] is the inverse of this function.
+pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
+    check_inverse(x, m)?;
+    if m <= T::ZERO {
+        return Err(Error::InvalidInput {
+            name: "m",
+            reason: "m must be greater than 0",
+        });
+    }
+    check_range("x", x, (T::ONE - m).sqrt(), T::ONE)?;
+    let s = ((T::ONE - x) * (T::ONE + x) / m).sqrt().min(T::ONE);
+    crate::complete::ellipf(s.asin(), m)
+}
+
+/// The Jacobi epsilon function `E(am(u | m) | m)` of a real `u` and `m` in `[0, 1]`.
+///
+/// The inputs follow [`jacobi_am`] (`m` first, then `u`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_epsilon;
+/// assert_eq!(jacobi_epsilon(0.0_f64, 0.5).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_zeta`] subtracts the linear part.
+pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let am = jacobi_am(u, m)?;
+    crate::complete::ellipe_incomplete(am, m)
+}
+
+/// The Jacobi zeta function `epsilon(u) - u E(m) / K(m)`.
+///
+/// The inputs follow [`jacobi_am`]. At `m = 1` the ratio `E / K` is taken as 0, so
+/// `zeta = epsilon`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_zeta;
+/// assert_eq!(jacobi_zeta(0.0_f64, 0.5).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_epsilon`] is the first term.
+pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error> {
+    let eps = jacobi_epsilon(u, m)?;
+    if m == T::ONE {
+        return Ok(eps);
+    }
+    let ratio = crate::complete::ellipe(m)? / crate::complete::ellipk(m)?;
+    Ok(eps - u * ratio)
+}

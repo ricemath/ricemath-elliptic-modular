@@ -557,7 +557,7 @@ mod mutation_tests {
             theta(
                 3,
                 Complex::zero(),
-                Complex::new(-0.00114327_f64, 0.0),
+                Complex::new(-0.001_143_27_f64, 0.0),
                 true,
                 Some(Complex::zero())
             ),

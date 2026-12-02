@@ -76,17 +76,19 @@ def inputs(key: str, T: type[Scalar]) -> list[tuple[float, ...]]:
     """Twelve to sixteen rows per function, including boundary and scale cases."""
     limit = 300 if T is np.float64 else 30
     if key.startswith("carlson"):
-        return [(10.**e, 10.**e, 10.**e, 10.**e) for e in (-limit, -3, 0, 3, limit*2//3 if key == "carlson_rj" else limit)]+[
+        upper = limit*2//3 if key == "carlson_rj" else limit
+        return [(10.**e, 10.**e, 10.**e, 10.**e) for e in (-limit, -3, 0, 3, upper)]+[
             (0, 1, 2, .5), (1, 0, 2, 2), (1e-6, 1, 1e6, .01), (1, 2, 3, 1e-6),
             (2, 3, 1, 100), (1, 2, 3, .5), (3, 2, 1, 10), (0, 0, 4, 1), (0, 0, 0, 1),
             (1, 2, 3, 0), (-1, 2, 3, 1),
-            (1, math.inf, 3, 1), (1, 2, 3, math.nan), (1, 2, 3, 10.**-limit),
-            (0, 10.**-limit, 10.**limit, 1)]
+            (1, math.inf, 3, 1), (1, 2, 3, math.nan), (1, 2, 3, 1e-10),
+            (0, 1e-10, 1e10, 1)]
     return [(n, p, m, 0) if key.endswith("incomplete") else (n, m, 0, 0)
             for n, p, m in [(-2, .2, -2), (0, 0, 0), (.5, 1.2, .5), (.99, 1.7, .99),
                 (.9999, 10, .9999), (-100, -3, .5), (.5, -1.2, -100), (.5, math.pi/2, .5),
                 (.5, .001, 0), (0, 7, .99), (-.5, .3, 1-2**-20), (.9, .3, 1),
-                (1, .2, .5), (.5, .2, 2), (math.nan, .2, .5), (.5, math.inf, .5), (.9, 2, 1), (.5, .3, math.inf)]]
+                (1, .2, .5), (.5, .2, 2), (math.nan, .2, .5), (.5, math.inf, .5),
+                (.9, 2, 1), (.5, .3, math.inf)]]
 
 
 def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:

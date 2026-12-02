@@ -14,3 +14,4 @@ Cppcheck requested a const zero array and a loop-local counter; applied both whi
 Gate rerun passed C lint including GCC analyzer, ASan/UBSan, clang-tidy and cppcheck, and reached workspace tests. Final smoke now has 267 checks after splitting reduced-output preservation checks by field.
 Measured thread test executable wall time: 0.009105 seconds, including process startup (harness reports 0.00s); all 768 concurrent comparisons passed.
 Full gate exited 0 after 62.414 seconds.
+Activated C lint step costs 7.941 seconds with warm builds; added smoke compile/run time above and thread executable time above give recurring gate overhead, excluding first compilation.

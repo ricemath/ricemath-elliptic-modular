@@ -16,3 +16,5 @@ No tiny-u rounding discriminator found; trying the independent local Jacobi Tayl
 Confirmed both nome changes affect rounding; the minus mutation is now caught by the independent integral reference.
 Selected validation finished: 11 caught, seven equivalent, one unresolved Landen threshold; report records each row and the unbounded timeout.
 All workspace and no_std host tests passed; gate reached Go checks. Production source comparison is clean.
+Broad scan observed at 165/791 candidates; full scans remain incomplete, with every observed survivor documented.
+Gate stopped because staticcheck could not write its default cache; rerun with XDG_CACHE_HOME and Go lint cache under target.

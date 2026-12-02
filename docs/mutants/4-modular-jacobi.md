@@ -3,7 +3,9 @@ Previously missed: 19; killed by this row: 11; equivalent: 7; unresolved: 1.
 The selected cargo-mutants 27.1.0 run tested all 19 listed survivors against
 `tests/mutants_4_modular_jacobi.rs`: 11 caught, 8 missed. Seven survivors
 are equivalent for the reasons below; the remaining Landen case is unresolved.
-The broad 791-candidate scan is still running; these counts describe the selected run.
+The broad scan found 791 candidates; its observed progress was 165 tested,
+122 caught, four missed, one timeout and 38 unviable. Full before/after
+scans are incomplete; these counts describe the complete selected run.
 Production code is unchanged.
 
 | Location | Mutation | Result and checkable reason |
@@ -59,4 +61,7 @@ This existing defect prevents calling the threshold mutant fully equivalent.
 No regression here requires the defective nonfinite result as correct behavior.
 
 Validation: five focused tests pass in 0.09 seconds; focused clippy passes.
-Full gate and broad scan results will be recorded after completion.
+The first gate passed Rust, no_std host, microcontroller, documentation and C
+checks, then stopped at the read-only default staticcheck cache; the gate is
+being rerun with writable caches under target. Both broad scans were started;
+the first was interrupted after the progress above and the second is incomplete.

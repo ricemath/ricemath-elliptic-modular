@@ -68,9 +68,9 @@ def generate(date: str) -> None:
         header = (f"# gen_weierstrass_zeta.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {base.scipy.__version__}; {date}; O 60 digits; X integrals 90 digits")
-        lines = [header, "# key zr zi tr ti status (o.re o.im scale k x.re x.im)x2; "
+        lines = [header, ("# key zr zi tr ti status (o.re o.im scale k x.re x.im)x2; "
                  "bound=k*eps*scale; scale=|o|+|z||dz|; eps=2^-52 or 2^-23; "
-                 "k=power of two >= max(16,4*mirror error/(eps*scale)); X agrees to 1e-35*scale"]
+                 "k=power of two >= max(16,4*mirror error/(eps*scale)); X agrees to 1e-35*scale")]
         for raw_tau in (1j, complex(-0.5, math.sqrt(3)/2), 0.3+0.8j, 2j, 0.01+0.05j):
             tau = mp.mpc(complex(float(dtype(raw_tau.real)), float(dtype(raw_tau.imag))))
             for raw_z in (1e-6+0j, 0.5+0j, complex(tau/2), 1.17+0.11j):
@@ -78,7 +78,8 @@ def generate(date: str) -> None:
                 values, checks = reference(z, tau), independent(z, tau)
                 approx = measured(complex(z), complex(tau))
                 approx = tuple(complex(float(dtype(v.real)), float(dtype(v.imag))) for v in approx)
-                cells = ["weierstrass_zeta", *map(base.fmt, (z.real, z.imag, tau.real, tau.imag)), "ok"]
+                cells = ["weierstrass_zeta",
+                         *map(base.fmt, (z.real, z.imag, tau.real, tau.imag)), "ok"]
                 for j, (value, check) in enumerate(zip(values, checks, strict=True)):
                     dz = mp.diff(lambda zz, j=j, t=tau: reference(zz, t)[j], z)
                     scale = abs(value)+abs(z)*abs(dz)
@@ -95,7 +96,7 @@ def generate(date: str) -> None:
                                       ("0.2", "0.1", "0", "0", "tau"),
                                       ("0.2", "0.1", "0", "-1", "tau"),
                                       ("0.2", "0.1", "NaN", "1", "tau")):
-            lines.append("\t".join(["weierstrass_zeta", zr, zi, tr, ti, status]))
+            lines.append(f"weierstrass_zeta\t{zr}\t{zi}\t{tr}\t{ti}\t{status}")
         path = Path(__file__).resolve().parents[2]/"tests/data"/f"weierstrass_zeta{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 

@@ -7,3 +7,4 @@ Focused regressions pass in 0.08 seconds; selected mutation run started to check
 Nome sweeps found bit differences for both high-order mutants, so neither is equivalent.
 Added independent wide-arithmetic defining-integral reference for nome and exact real-period regression.
 The original reverse Landen loop mutant timed out: dividing j by one leaves its loop unbounded.
+Initial selected run: seven caught; strengthened nome, period, Jacobi and overflow checks now under mutation test.

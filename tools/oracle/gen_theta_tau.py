@@ -12,7 +12,9 @@ import numpy as np
 import scipy
 
 
-def mirror(n, z, tau, dtype):
+def mirror(
+    n: int, z: complex, tau: complex, dtype: type[np.complex64 | np.complex128],
+) -> tuple[complex, float]:
     """Transform independently in numpy; return value and absolute term scale."""
     t = np.float32 if dtype == np.complex64 else np.float64
     z, tau, factor = dtype(z), dtype(tau), dtype(0)
@@ -38,7 +40,8 @@ def mirror(n, z, tau, dtype):
         raise ArithmeticError(message)
     logq = imaginary * (tau * pi)
     lam = -logq.real
-    rounding = lambda x: t(np.copysign(np.floor(abs(x) + t(0.5)), x))
+    def rounding(x: np.float32 | np.float64) -> np.float32 | np.float64:
+        return t(np.copysign(np.floor(abs(x) + t(0.5)), x))
     k = rounding(z.imag / lam)
     w = z + dtype(complex(0, k)) * logq
     shift = rounding(w.real / pi)
@@ -63,7 +66,7 @@ def mirror(n, z, tau, dtype):
     return complex(t(sign) * factor * total), float(abs(factor)) * scale
 
 
-def generate(date):
+def generate(date: str) -> None:
     """Route O uses only jtheta values, never the Rust implementation."""
     mp.mp.dps = 60
     root = Path(__file__).resolve().parents[2] / "tests" / "data"
@@ -81,7 +84,7 @@ def generate(date):
                   "tau root exp(i*pi*tau/4), principal-nome phase restored\n")
         rows = []
         for tau in taus:
-            for z in (0, 0.2 - 0.1j, 1.3 + 0.7j, -2.4 + 1.2j, 3j):
+            for z in (0, 0.2 - 0.1j, 1.3 + 0.7j, -2.4 + 1.2j, 3):
                 zc, tc = complex(dtype(z)), complex(dtype(tau))
                 cells = ["theta1_tau", *(repr(x) for x in
                          (zc.real, zc.imag, tc.real, tc.imag)), "ok"]

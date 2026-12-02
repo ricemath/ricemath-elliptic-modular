@@ -121,6 +121,22 @@ def check_validation(
         ]
 
 
+def check_functions(
+    listed: list[str],
+    text: str,
+    where: pathlib.Path,
+    owner: dict[str, pathlib.Path],
+    errors: list[str],
+) -> None:
+    """Record function ownership and check that signatures name each function."""
+    for f in listed:
+        if f in owner:
+            errors.append(f"{where}: {f} is also in {owner[f]}")
+        owner[f] = where
+        if f"pub fn {f}<" not in text:
+            errors.append(f"{where}: signatures do not name pub fn {f}")
+
+
 def main() -> None:
     """Check all specs and report inconsistencies."""
     errors = []
@@ -143,12 +159,7 @@ def main() -> None:
         listed = listed_functions(top)
         if not listed:
             errors.append(f"{where}: functions list is empty")
-        for f in listed:
-            if f in owner:
-                errors.append(f"{where}: {f} is also in {owner[f]}")
-            owner[f] = where
-            if f"pub fn {f}<" not in text:
-                errors.append(f"{where}: signatures do not name pub fn {f}")
+        check_functions(listed, text, where, owner, errors)
         check_fixture(top["fixture"], where, errors)
         check_validation(text, top, fns, where, errors)
     errors += [

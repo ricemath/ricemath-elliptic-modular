@@ -262,8 +262,13 @@ pub fn carlson_rc<T: Float>(x: T, y: T) -> Result<T, Error> {
         if x == T::ZERO {
             return Ok(T::ZERO);
         }
-        let d = x * T::HALF - y * T::HALF;
-        return value((x * T::HALF / d).sqrt() * carlson_rc(d, -y * T::HALF)? * T::HALF.sqrt());
+        let scale = if x.max(-y) > T::MAX * T::HALF {
+            T::HALF
+        } else {
+            T::ONE
+        };
+        let d = x * scale - y * scale;
+        return value((x.sqrt() / d.sqrt()) * carlson_rc(d, -y * scale)? * scale);
     }
     let (mut x, mut y) = (x, y);
     let q = T::from_f64(0.25);

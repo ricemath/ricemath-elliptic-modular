@@ -114,7 +114,8 @@ def inputs(key: str, T: type[Scalar]) -> list[tuple[float, float, float]]:
     values += [(0.0, 1.0, 2.0), (1.0, 0.0, 2.0), (0.0, 10.0**-limit, 10.0**limit)]
     if key == "carlson_rc":
         values = [(x, y or 1.0, z) for x, y, z in values]
-        values += [(x, -y, z) for x, y, z in values[:10]] + [(0.0, -1.0, 0.0), (10.0**-limit, -(10.0**(limit//3)), 0.0)]
+        values += [(x, -y, z) for x, y, z in values[:10]]
+        values += [(0.0, -1.0, 0.0), (10.0**-limit, -(10.0**(limit//3)), 0.0)]
     return values
 
 
@@ -143,6 +144,8 @@ def row(key: str, raw: tuple[float, float, float], T: type[Scalar]) -> str:
                    "carlson_rc": special.elliprc, "ellipf": special.ellipkinc,
                    "ellipe_incomplete": special.ellipeinc}
     cross = scipy_funcs[key](*[float(v) for v in a[:arity]])
+    if not math.isfinite(cross) or abs(mp.mpf(float(cross))-value) > mp.mpf("1e-9")*scale:
+        cross = math.nan
     return "\t".join([*prefix, "ok", mp.nstr(value, 25), mp.nstr(scale, 25), str(k),
                       repr(float(cross))])
 

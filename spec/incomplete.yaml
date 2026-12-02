@@ -28,7 +28,7 @@ validation:
     what: "60 digit mpmath exact float inputs, both float types; numpy float mirror gives k>=16, power of two >=4 times error in eps scale units; oracle_f64_and_f32"
     test: tests/incomplete.rs
   - route: X
-    what: "scipy special independent f64 values, tested to 1e-9 scale in oracle_f64_and_f32"
+    what: "scipy special independent f64 values agreeing with O to 1e-9 scale, tested to 1e-9 scale in oracle_f64_and_f32"
     test: tests/incomplete.rs
   - route: P
     what: "defining_properties: F(pi/2)=K, E(pi/2)=E, RF(x,x,x)=1/sqrt(x), RC(x,y)=RF(x,y,y), oddness for F and E"

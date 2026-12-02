@@ -2,9 +2,7 @@
 use ricemath_elliptic_modular::jacobi::{
     jacobi_arccn, jacobi_arcdn, jacobi_arcsn, jacobi_epsilon, jacobi_zeta,
 };
-use ricemath_elliptic_modular::{
-    Error, Float, ellipe, ellipk, jacobi_cn, jacobi_dn, jacobi_sn,
-};
+use ricemath_elliptic_modular::{Error, Float, ellipe, ellipk, jacobi_cn, jacobi_dn, jacobi_sn};
 
 const KEYS: [&str; 5] = [
     "jacobi_arcsn",
@@ -78,7 +76,10 @@ fn properties<T: Float>() {
         close(jacobi_epsilon(k, t(m)).unwrap(), e);
         for u in [0.2, 1.1, 2.5, 7.0] {
             let (a, b) = (t(u), t(m));
-            close(jacobi_epsilon(-a, b).unwrap(), -jacobi_epsilon(a, b).unwrap());
+            close(
+                jacobi_epsilon(-a, b).unwrap(),
+                -jacobi_epsilon(a, b).unwrap(),
+            );
             close(jacobi_zeta(-a, b).unwrap(), -jacobi_zeta(a, b).unwrap());
             close(
                 jacobi_zeta(a + t(2.0) * k, b).unwrap(),

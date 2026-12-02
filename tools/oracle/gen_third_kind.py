@@ -145,8 +145,7 @@ if __name__ == "__main__":
                         (.5, .001, 0), (0, 7, .99), (-.5, .3, 1-2**-20), (.9, .3, 1),
                         (1, .2, .5), (.5, .2, 2), (math.nan, .2, .5), (.5, math.inf, .5),
                         (.9, 2, 1), (.5, .3, math.inf))]
-            for raw in points:
-                lines.append(row(key, raw, T))
+            lines.extend([row(key, raw, T) for raw in points])
         path = Path(__file__).resolve().parents[2]/"tests"/"data"/f"third_kind{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 

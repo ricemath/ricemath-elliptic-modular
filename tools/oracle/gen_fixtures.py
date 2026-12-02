@@ -11,6 +11,8 @@ ellipe, ellipj), a coarse check. The tolerance factor k of each row comes from t
 of the stated methods (mirror.py). Nothing here calls the crate.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import math
@@ -18,18 +20,27 @@ import os
 import sys
 import time
 import warnings
+from collections.abc import Callable
 from pathlib import Path
-from typing import overload
+from typing import TypeVar, overload
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import mirror as M
+import mirror
 import mpmath
 import numpy as np
-import oracle as O
+import oracle
 import scipy
 from mpmath import mp, mpc, mpf
 from scipy import special as sp
+
+Sample = TypeVar("Sample")
+Number = float | complex | mpf | mpc
+Reference = mpf | mpc
+Cell = str | tuple[str, float]
+Key = tuple[str, ...]
+ValueFn = Callable[..., Number | None]
+SecondFn = Callable[[], Reference | tuple[str, Reference] | None]
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -148,7 +159,7 @@ JACOBI_C = ["jacobi_sn_complex", "jacobi_cn_complex", "jacobi_dn_complex"]
 THETA = ["theta1", "theta2", "theta3", "theta4"]
 
 
-def refine(samples, density):
+def refine(samples: list[Sample], density: int) -> list[Sample]:
     """Keep the original samples and add interior points on each coordinate grid.
 
     Refine tuple coordinates together: a Cartesian family grows linearly in
@@ -166,7 +177,7 @@ def refine(samples, density):
     for grid in grids:
         if not any(isinstance(v, complex) for v in grid):
             grid.sort()
-    following = [dict(zip(g, g[1:] + g[-1:])) for g in grids]
+    following = [dict(zip(g, g[1:] + g[-1:], strict=False)) for g in grids]
     result = list(samples)
     for j in range(1, density):
         t = j / density
@@ -176,7 +187,8 @@ def refine(samples, density):
     return result
 
 
-def fmt(v):
+def fmt(v: float | mpf | None) -> str:
+    """Format a cell using the fixture spellings for absent and nonfinite values."""
     if v is None:
         return "-"
     v = float(v)
@@ -187,16 +199,20 @@ def fmt(v):
     return repr(v)
 
 
-def pow2ceil(v):
+def pow2ceil(v: float) -> int:
+    """Return the least power of two at least as large as v, with a floor of one."""
     return 1 if v <= 1 else 2 ** math.ceil(math.log2(v))
 
 
 class Kind:
-    def __init__(self, kind):
+    """Collect rounded inputs, validation results and tolerance groups for one type."""
+
+    def __init__(self, kind: str) -> None:
+        """Initialize the mirror and row accumulators for the selected float type."""
         self.kind = kind
         self.T = DT[kind]
         self.eps = EPS[kind]
-        self.mir = M.Mirror(self.T)
+        self.mir = mirror.Mirror(self.T)
         self.rows = []
         self.keys = set()
         self.kmax = {}
@@ -211,64 +227,81 @@ class Kind:
     @overload
     def r(self, v: complex) -> complex: ...
 
-    def r(self, v):
-        """An input rounded to the type (a real or a complex number)."""
+    def r(self, v: float | complex) -> float | complex:
+        """Round an input to the type (a real or a complex number)."""
         if isinstance(v, complex):
             return complex(float(self.T(v.real)), float(self.T(v.imag)))
         return float(self.T(v))
 
-    def mirror_value(self, key, args, mirror_fn):
+    def mirror_value(
+        self, key: Key, args: list[float | complex], mirror_fn: ValueFn
+    ) -> tuple[Number | None, str | None]:
+        """Evaluate the mirror and translate its domain errors to fixture cells."""
         y = None
         try:
             with np.errstate(all="ignore"):
                 y = mirror_fn(*args)
             merr = None
-        except M.Invalid as e:
+        except mirror.Invalid as e:
             merr = f"InvalidInput:{e.args[0]}"
-        except M.Unsupported as e:
+        except mirror.Unsupported as e:
             merr = f"Unsupported:{e.args[0]}"
-        except M.NoValue:
+        except mirror.NoValue:
             merr = "NoValue"
-        except M.NoConvergence:
-            raise SystemExit(f"{self.kind} {key}: the mirror does not converge")
+        except mirror.NoConvergence:
+            message = f"{self.kind} {key}: the mirror does not converge"
+            raise SystemExit(message) from None
         return y, merr
 
     @staticmethod
-    def input_cells(args, complex_args) -> list[str]:
+    def input_cells(args: list[float | complex], complex_args: list[bool]) -> list[str]:
+        """Expand real and complex inputs to four fixture cells."""
         cells = []
-        for a, c in zip(args, complex_args):
+        for a, c in zip(args, complex_args, strict=False):
             if c:
-                a = complex(a)
-                cells += [fmt(a.real), fmt(a.imag)]
+                value = complex(a)
+                cells += [fmt(value.real), fmt(value.imag)]
             else:
                 cells += [fmt(a), "-"]
         while len(cells) < 4:
             cells += ["-", "-"]
         return cells
 
-    def check_second_route(self, key, o, sc, s_fn):
+    def check_second_route(self, key: Key, o: Reference, sc: mpf, s_fn: SecondFn) -> None:
+        """Check the independent second route against the oracle scale."""
         s = s_fn()
         if isinstance(s, tuple):
             d = s[1]
         else:
             if s is None:
-                raise SystemExit(f"{self.kind} {key}: route S has no value")
+                message = f"{self.kind} {key}: route S has no value"
+                raise SystemExit(message)
             d = abs(s - o) / max(sc, mpf(10) ** -45)
         self.os_max = max(self.os_max, d)
         if d > OS_TOL:
-            raise SystemExit(f"{self.kind} {key}: routes O and S differ by {d} of the scale")
+            message = f"{self.kind} {key}: routes O and S differ by {d} of the scale"
+            raise SystemExit(message)
 
-    def mirror_error(self, key, y, o, sc, is_complex):
+    def mirror_error(self, key: Key, y: Number, o: Reference, sc: mpf, is_complex: bool) -> float:
+        """Measure the mirror error in units of epsilon times the scale."""
         yv = complex(y) if is_complex else float(y)
         if sc == 0:
             if yv != 0:
-                raise SystemExit(f"{self.kind} {key}: the oracle is 0 but the mirror gives {yv}")
+                message = f"{self.kind} {key}: the oracle is 0 but the mirror gives {yv}"
+                raise SystemExit(message)
             err = 0.0
         else:
             err = float(abs((mpc(yv) if is_complex else mpf(yv)) - o) / (self.eps * sc))
         return err
 
-    def third_route(self, args, o, sc, x_fn):
+    def third_route(
+        self,
+        args: list[float | complex],
+        o: Reference,
+        sc: mpf,
+        x_fn: Callable[..., float | None] | None,
+    ) -> float | None:
+        """Return a scipy value when its difference from the oracle is acceptable."""
         x = None
         if x_fn is not None:
             x = x_fn(*args)
@@ -281,16 +314,19 @@ class Kind:
 
     def add(
         self,
-        function,
-        args,
-        complex_args,
-        oracle_fn,
-        mirror_fn,
-        scale_fn=None,
-        s_fn=None,
-        x_fn=None,
-    ):
-        """One row. args: the rounded inputs. oracle_fn(*mp args) -> mp value or None;
+        function: str,
+        args: list[float | complex],
+        complex_args: list[bool],
+        oracle_fn: ValueFn,
+        mirror_fn: ValueFn,
+        *,
+        scale_fn: Callable[[Reference], mpf] | None = None,
+        s_fn: SecondFn | None = None,
+        x_fn: Callable[..., float | None] | None = None,
+    ) -> None:
+        """Append one validated row.
+
+        args: the rounded inputs. oracle_fn(*mp args) -> mp value or None;
         mirror_fn(*args) -> value or raises; scale_fn(o) -> mp scale; s_fn() -> route S value
         (or a residual when it returns ('res', value)).
         """
@@ -308,16 +344,15 @@ class Kind:
             self.counts[function][0] += 1
             self.counts[function][1] += 1
             return
-        margs = [mpc(a) if c else mpf(a) for a, c in zip(args, complex_args)]
+        margs = [mpc(a) if c else mpf(a) for a, c in zip(args, complex_args, strict=False)]
         o = oracle_fn(*margs)
         is_complex = isinstance(o, mpc)
         if o is not None and abs(o) > MAXV[self.kind]:
             o = None
         if o is None:
             if merr != "NoValue":
-                raise SystemExit(
-                    f"{self.kind} {key}: the oracle has no value, the mirror gives {y}"
-                )
+                message = f"{self.kind} {key}: the oracle has no value, the mirror gives {y}"
+                raise SystemExit(message)
             self.rows.append([function, *cells, "-", "-", "-", "-", "-", "NoValue"])
             self.counts.setdefault(function, [0, 0])
             self.counts[function][0] += 1
@@ -328,7 +363,8 @@ class Kind:
             self.dropped += 1
             return
         if merr is not None:
-            raise SystemExit(f"{self.kind} {key}: the oracle is {o} but the mirror gives {merr}")
+            message = f"{self.kind} {key}: the oracle is {o} but the mirror gives {merr}"
+            raise SystemExit(message)
         sc = scale_fn(o) if scale_fn else abs(o)
         if s_fn is not None:
             self.check_second_route(key, o, sc, s_fn)
@@ -342,9 +378,11 @@ class Kind:
         self.counts.setdefault(function, [0, 0])
         self.counts[function][0] += 1
 
-    def finish(self):
+    def finish(self) -> list[list[str]]:
+        """Replace pending tolerance markers and return the completed fixture rows."""
         out = []
-        for row in self.rows:
+        for original in self.rows:
+            row = original
             if isinstance(row[8], tuple):
                 k = max(K_FLOOR, pow2ceil(4 * self.kmax[(row[0], row[-1])]))
                 row = [*row[:8], str(k), *row[9:]]
@@ -353,31 +391,32 @@ class Kind:
         return out
 
 
-def generate_complete(K, density):
+def generate_complete(K: Kind, density: int) -> None:
+    """Append complete elliptic integral rows in grid order."""
     mir = K.mir
 
-    def x1(f):
-        def g(m):
+    def x1(f: Callable[[float], float]) -> Callable[[float], float]:
+        def g(m: float) -> float:
             with np.errstate(all="ignore"):
                 return float(f(m))
 
         return g
 
     # complete elliptic integrals (seed)
-    for m in refine(M_GRID, density) + M_BAD:
-        m = K.r(m)
+    for raw_m in refine(M_GRID, density) + M_BAD:
+        m = K.r(raw_m)
 
-        def s_k(m=m):
-            return O.agm_ke_s(mpf(m))[0]
+        def s_k(m: float = m) -> mpf:
+            return oracle.agm_ke_s(mpf(m))[0]
 
-        def s_e(m=m):
-            return O.agm_ke_s(mpf(m))[1]
+        def s_e(m: float = m) -> mpf:
+            return oracle.agm_ke_s(mpf(m))[1]
 
         K.add(
             "ellipk",
             [m],
             [False],
-            O.ellipk_o,
+            oracle.ellipk_o,
             mir.ellipk,
             s_fn=s_k,
             x_fn=x1(sp.ellipk) if m >= 0 else None,
@@ -386,35 +425,43 @@ def generate_complete(K, density):
             "ellipe",
             [m],
             [False],
-            O.ellipe_o,
+            oracle.ellipe_o,
             mir.ellipe,
             s_fn=s_e,
             x_fn=x1(sp.ellipe) if m >= 0 else None,
         )
 
 
-def generate_nome(K, density):
+def generate_nome(K: Kind, density: int) -> None:
+    """Append nome and inverse nome rows in grid order."""
     mir = K.mir
     # nome and its inverse
-    for m in [*refine([v for v in M_GRID if 0 <= v <= 1], density), -0.1, 1.5, math.nan, math.inf]:
-        m = K.r(m)
-        K.add("nome", [m], [False], O.nome_o, mir.nome, s_fn=lambda m=m: O.nome_s(mpf(m)))
-    for q in [*refine(Q_GRID, density), -0.1, 1.1, math.nan]:
-        q = K.r(q)
+    for raw_m in [
+        *refine([v for v in M_GRID if 0 <= v <= 1], density),
+        -0.1,
+        1.5,
+        math.nan,
+        math.inf,
+    ]:
+        m = K.r(raw_m)
+        K.add("nome", [m], [False], oracle.nome_o, mir.nome, s_fn=lambda m=m: oracle.nome_s(mpf(m)))
+    for raw_q in [*refine(Q_GRID, density), -0.1, 1.1, math.nan]:
+        q = K.r(raw_q)
         K.add(
             "parameter_from_nome",
             [q],
             [False],
-            O.parameter_from_nome_o,
+            oracle.parameter_from_nome_o,
             mir.parameter_from_nome,
-            s_fn=lambda q=q: O.parameter_from_nome_s(mpf(q)),
+            s_fn=lambda q=q: oracle.parameter_from_nome_s(mpf(q)),
         )
 
 
-def jacobi_pairs(K):
+def jacobi_pairs(K: Kind) -> list[tuple[float, float]]:
+    """Build real Jacobi input pairs, including odd multiples of K."""
     pairs = []
-    for m in MJ_GRID:
-        m = K.r(m)
+    for raw_m in MJ_GRID:
+        m = K.r(raw_m)
         for u in U_GRID:
             pairs.append((K.r(u), m))
         if m < 1:
@@ -424,53 +471,55 @@ def jacobi_pairs(K):
     return pairs
 
 
-def generate_jacobi(K, density):
+def generate_jacobi(K: Kind, density: int) -> None:
+    """Append real Jacobi rows and their independent checks."""
     mir = K.mir
     # Jacobi functions of a real argument
     pairs = jacobi_pairs(K)
     pairs = refine(pairs, density)
     pairs += [(0.5, -0.1), (0.5, 1.1), (0.5, math.nan), (math.nan, 0.5), (math.inf, 0.5)]
     cache = {}
-    for u, m in pairs:
-        u, m = K.r(u), K.r(m)
+    for raw_u, raw_m in pairs:
+        u, m = K.r(raw_u), K.r(raw_m)
 
-        def vals(u, m):
+        def vals(u: float, m: float) -> tuple[mpf, ...]:
             kk = (u, m)
             if kk not in cache:
-                cache[kk] = O.jacobi_o(u, m)
+                cache[kk] = oracle.jacobi_o(u, m)
             return cache[kk]
 
         for i, name in enumerate(JACOBI):
 
-            def o_fn(uu, mm, i=i):
+            def o_fn(uu: mpf, mm: mpf, i: int = i) -> Reference | None:
                 return vals(uu, mm)[i]
 
-            def m_fn(uu, mm, i=i):
+            def m_fn(uu: mpf, mm: mpf, i: int = i) -> float | complex:
                 return mir.jacobi(uu, mm)[i]
 
-            def sc_fn(o, u=u, m=m, i=i):
+            def sc_fn(o: Reference, u: float = u, m: float = m, i: int = i) -> mpf:
                 v = vals(mpf(u), mpf(m))
-                return abs(o) + abs(mpf(u)) * abs(O.jacobi_d(mpf(u), mpf(m), v)[i])
+                return abs(o) + abs(mpf(u)) * abs(oracle.jacobi_d(mpf(u), mpf(m), v)[i])
 
-            def s_fn(u=u, m=m):
+            def s_fn(u: float = u, m: float = m) -> Reference | tuple[str, Reference] | None:
                 v = vals(mpf(u), mpf(m))
-                return ("res", O.jacobi_s_check(mpf(u), mpf(m), v))
+                return ("res", oracle.jacobi_s_check(mpf(u), mpf(m), v))
 
-            def x_fn(uu, mm, i=i):
+            def x_fn(uu: mpf, mm: mpf, i: int = i) -> float:
                 with np.errstate(all="ignore"):
                     return float(sp.ellipj(uu, mm)[i])
 
-            K.add(name, [u, m], [False, False], o_fn, m_fn, sc_fn, s_fn, x_fn)
+            K.add(name, [u, m], [False, False], o_fn, m_fn, scale_fn=sc_fn, s_fn=s_fn, x_fn=x_fn)
 
 
-def generate_jacobi_complex(K, density):
+def generate_jacobi_complex(K: Kind, density: int) -> None:
+    """Append complex Jacobi rows, including near-pole inputs."""
     mir = K.mir
     # Jacobi functions of a complex argument
     zs = [complex(x, y) for x in ZX for y in ZY]
     cpairs = [(K.r(z), K.r(m)) for m in MC_GRID for z in zs]
     cpairs = refine(cpairs, density)
-    for m in (0.3, 0.7):
-        m = K.r(m)
+    for raw_m in (0.3, 0.7):
+        m = K.r(raw_m)
         cpairs.append((K.r(complex(0, float(mpmath.ellipk(1 - mpf(m))))), m))
     cpairs += [
         (0.5 + 0.5j, -0.1),
@@ -479,36 +528,39 @@ def generate_jacobi_complex(K, density):
         (complex(0, math.inf), 0.5),
     ]
     ccache = {}
-    for z, m in cpairs:
-        z, m = K.r(complex(z)), K.r(m)
+    for raw_z, raw_m in cpairs:
+        z, m = K.r(complex(raw_z)), K.r(raw_m)
 
-        def cvals(z, m):
+        def cvals(z: complex, m: float) -> tuple[mpc, ...] | None:
             kk = (complex(z), float(m))
             if kk not in ccache:
-                ccache[kk] = O.jacobi_complex_o(mpc(z), mpf(m))
+                ccache[kk] = oracle.jacobi_complex_o(mpc(z), mpf(m))
             return ccache[kk]
 
         for i, name in enumerate(JACOBI_C):
 
-            def o_fn(zz, mm, i=i):
+            def o_fn(zz: mpc, mm: mpf, i: int = i) -> Reference | None:
                 v = cvals(zz, mm)
                 return None if v is None else v[i]
 
-            def m_fn(zz, mm, i=i):
+            def m_fn(zz: mpc, mm: mpf, i: int = i) -> float | complex:
                 return mir.jacobi_complex(complex(zz), float(mm))[i]
 
-            def sc_fn(o, z=z, m=m, i=i):
+            def sc_fn(o: Reference, z: complex = z, m: float = m, i: int = i) -> mpf:
                 v = cvals(z, m)
-                return abs(o) + abs(mpc(z)) * abs(O.jacobi_complex_d(mpc(z), mpf(m), v)[i])
+                return abs(o) + abs(mpc(z)) * abs(oracle.jacobi_complex_d(mpc(z), mpf(m), v)[i])
 
-            def s_fn(z=z, m=m, i=i):
-                v = O.jacobi_complex_s(mpc(z), mpf(m))
+            def s_fn(
+                z: complex = z, m: float = m, i: int = i
+            ) -> Reference | tuple[str, Reference] | None:
+                v = oracle.jacobi_complex_s(mpc(z), mpf(m))
                 return None if v is None else v[i]
 
-            K.add(name, [z, m], [True, False], o_fn, m_fn, sc_fn, s_fn)
+            K.add(name, [z, m], [True, False], o_fn, m_fn, scale_fn=sc_fn, s_fn=s_fn)
 
 
-def generate_theta(K, density):
+def generate_theta(K: Kind, density: int) -> None:
+    """Append theta rows for supported, unsupported and invalid inputs."""
     mir = K.mir
     # theta functions
     targs = [(K.r(complex(z)), K.r(complex(q))) for q in THETA_Q for z in THETA_Z]
@@ -517,21 +569,22 @@ def generate_theta(K, density):
         (K.r(complex(0.5 + 0.5j)), K.r(complex(q))) for q in THETA_Q_UNSUPPORTED + THETA_Q_BAD
     ]
     targs += [(K.r(z), K.r(complex(0.5))) for z in THETA_Z_BAD]
-    for z, q in targs:
-        z, q = K.r(z), K.r(q)
+    for raw_z, raw_q in targs:
+        z, q = K.r(raw_z), K.r(raw_q)
         for n, name in enumerate(THETA, start=1):
             K.add(
                 name,
                 [z, q],
                 [True, True],
-                lambda zz, qq, n=n: O.theta_o(n, zz, qq),
+                lambda zz, qq, n=n: oracle.theta_o(n, zz, qq),
                 lambda zz, qq, n=n: mir.theta(n, complex(zz), complex(qq)),
-                lambda o, z=z, q=q, n=n: O.theta_scale(n, mpc(z), mpc(q), o),
-                lambda z=z, q=q, n=n: O.theta_s(n, mpc(z), mpc(q)),
+                scale_fn=lambda o, z=z, q=q, n=n: oracle.theta_scale(n, mpc(z), mpc(q), o),
+                s_fn=lambda z=z, q=q, n=n: oracle.theta_s(n, mpc(z), mpc(q)),
             )
 
 
-def generate_modular(K, density):
+def generate_modular(K: Kind, density: int) -> None:
+    """Append modular function rows using the reduced oracle routes."""
     mir = K.mir
     # modular functions
     mfun = {
@@ -542,27 +595,28 @@ def generate_modular(K, density):
         "dedekind_eta": mir.dedekind_eta,
     }
 
-    def modular_s(name, tau):
+    def modular_s(name: str, tau: complex) -> Reference:
         # Dense grids can approach cusps where E4^3 - E6^2 cancels.
         # Keep the route and its threshold, with guard digits for that subtraction.
         with mp.workdps(DPS + (400 if density > 1 and name == "modular_discriminant" else 0)):
-            return O.modular_s(name, mpc(tau))
+            return oracle.modular_s(name, mpc(tau))
 
-    for tau in refine(TAU, density) + TAU_BAD:
-        tau = K.r(complex(tau))
+    for raw_tau in refine(TAU, density) + TAU_BAD:
+        tau = K.r(complex(raw_tau))
         for name in MODULAR:
             K.add(
                 name,
                 [tau],
                 [True],
-                lambda t, name=name: O.modular_o(name, t),
+                lambda t, name=name: oracle.modular_o(name, t),
                 lambda t, name=name: mfun[name](complex(t)),
-                lambda o, tau=tau, name=name: O.modular_scale(name, mpc(tau), o),
-                lambda tau=tau, name=name: modular_s(name, tau),
+                scale_fn=lambda o, tau=tau, name=name: oracle.modular_scale(name, mpc(tau), o),
+                s_fn=lambda tau=tau, name=name: modular_s(name, tau),
             )
 
 
-def gen_kind(kind, notes, density=1):
+def gen_kind(kind: str, notes: list[str], density: int = 1) -> tuple[list[list[str]], Kind]:
+    """Generate value rows for one float type and append validation notes."""
     K = Kind(kind)
     for generate in (
         generate_complete,
@@ -592,9 +646,10 @@ def gen_kind(kind, notes, density=1):
     return rows, K
 
 
-def reduce_rows(kind, density=1):
+def reduce_rows(kind: str, density: int = 1) -> tuple[list[list[str]], float]:
+    """Generate reduction rows and their common tolerance factor."""
     T = DT[kind]
-    mir = M.Mirror(T)
+    mir = mirror.Mirror(T)
     eps = EPS[kind]
     rows, kmax = [], 0.0
     taus = TAU + [
@@ -602,19 +657,20 @@ def reduce_rows(kind, density=1):
     ]
     pending = []
     seen = set()
-    for tau in refine(taus, density):
-        tau = complex(float(T(tau.real)), float(T(tau.imag)))
+    for raw_tau in refine(taus, density):
+        tau = complex(float(T(raw_tau.real)), float(T(raw_tau.imag)))
         if tau in seen:
             continue
         seen.add(tau)
-        tp, a, b, c, d, r, margin = O.reduce_tau(mpc(tau))
+        tp, a, b, c, d, r, margin = oracle.reduce_tau(mpc(tau))
         y = mir.reduce_tau(tau)
         ty, ya, yb, yc, yd, yr, _ = y
         same = (int(ya), int(yb), int(yc), int(yd), yr) == (a, b, c, d, r)
         cond = 1 + abs(tau) / tau.imag
         exact = margin > 2**12 * eps * cond
         if exact and not same:
-            raise SystemExit(f"{kind} reduce {tau}: the mirror matrix differs with margin {margin}")
+            message = f"{kind} reduce {tau}: the mirror matrix differs with margin {margin}"
+            raise SystemExit(message)
         s = c * mpc(tau) + d
         sc = abs(tp) + abs(mpc(tau)) / abs(s) ** 2
         if same:
@@ -646,8 +702,18 @@ def reduce_rows(kind, density=1):
     return rows, kmax
 
 
-def write(path, versions, title, columns, rows, rules, notes):
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+def write(
+    path: Path,
+    versions: str,
+    title: str,
+    columns: list[str],
+    rows: list[list[str]],
+    *,
+    rules: list[str],
+    notes: list[str],
+) -> tuple[Path, int]:
+    """Write one fixture file with its unchanged header and column order."""
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         fh.write(f"# file: {title}; {len(rows)} rows\n")
         fh.writelines(f"# {line}\n" for line in rules + notes)
@@ -717,12 +783,14 @@ REDUCE_RULES = [
 ]
 
 
-def sha256(path):
-    with open(path, "rb") as fh:
+def sha256(path: Path) -> str:
+    """Compute the SHA-256 digest of a fixture or generator source."""
+    with path.open("rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def main():
+def main() -> None:
+    """Generate fixtures and the manifest for the requested date and density."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--out")
@@ -730,23 +798,23 @@ def main():
     args = ap.parse_args()
     if args.density < 1:
         ap.error("--density must be a positive integer")
-    here = os.path.dirname(os.path.abspath(__file__))
-    root = os.path.abspath(os.path.join(here, "..", ".."))
+    here = Path(__file__).resolve().parent
+    root = here.parent.parent
     if args.density > 1:
         if not args.out:
             ap.error("--out is required when --density is greater than 1")
-        fixtures = os.path.realpath(os.path.join(root, "tests", "fixtures"))
-        output = os.path.realpath(args.out)
+        fixtures = (root / "tests" / "fixtures").resolve()
+        output = Path(args.out).resolve()
         targets = [output] + [
-            os.path.realpath(os.path.join(output, name))
+            (output / name).resolve()
             for name in ("values.tsv", "values_f32.tsv", "reduce.tsv", "reduce_f32.tsv", "MANIFEST")
         ]
-        if any(os.path.commonpath([fixtures, target]) == fixtures for target in targets):
+        if any(Path(os.path.commonpath([fixtures, target])) == fixtures for target in targets):
             ap.error("dense output must be outside tests/fixtures/")
     args.out = args.out or "tests/fixtures"
     Path(args.out).mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
-    O.setup(DPS)
+    oracle.setup(DPS)
     t0 = time.time()
     versions = (
         f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
@@ -761,19 +829,19 @@ def main():
         rows, K = gen_kind(kind, notes, args.density)
         files.append(
             write(
-                os.path.join(args.out, f"values{suf}.tsv"),
+                Path(args.out) / f"values{suf}.tsv",
                 versions,
                 f"{kind} function values",
                 ["function", "a", "a_im", "b", "b_im", "o", "o_im", "scale", "k", "x", "error"],
                 rows,
-                VALUE_RULES,
-                notes,
+                rules=VALUE_RULES,
+                notes=notes,
             )
         )
         rrows, rk = reduce_rows(kind, args.density)
         files.append(
             write(
-                os.path.join(args.out, f"reduce{suf}.tsv"),
+                Path(args.out) / f"reduce{suf}.tsv",
                 versions,
                 f"{kind} reduction to the fundamental domain",
                 [
@@ -792,24 +860,22 @@ def main():
                     "error",
                 ],
                 rrows,
-                REDUCE_RULES,
-                [f"largest error of the float mirror (units of eps * scale): {rk:.2f}"],
+                rules=REDUCE_RULES,
+                notes=[f"largest error of the float mirror (units of eps * scale): {rk:.2f}"],
             )
         )
         counts = ", ".join(f"{n} {c[0]}/{c[1]}" for n, c in sorted(K.counts.items()))
         print(f"{kind}: {time.time() - t0:.1f} s; rows/error rows: {counts}", flush=True)
         for n in notes:
             print("  " + n, flush=True)
-    tracked = files + [
-        (os.path.join(here, n), 0) for n in ("oracle.py", "mirror.py", "gen_fixtures.py")
-    ]
-    with open(os.path.join(args.out, "MANIFEST"), "w", encoding="utf-8", newline="\n") as fh:
+    tracked = files + [(here / n, 0) for n in ("oracle.py", "mirror.py", "gen_fixtures.py")]
+    with (Path(args.out) / "MANIFEST").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a "
             "source file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.\n"
         )
         for path, n in tracked:
-            fh.write(f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n")
+            fh.write(f"{sha256(path)}  {n}  {os.path.relpath(path.absolute(), root)}\n")
 
 
 if __name__ == "__main__":

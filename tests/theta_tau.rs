@@ -77,6 +77,7 @@ fn replay<T: Float>(data: &str) {
                 let offset = 6 + 4 * i;
                 let expected = Complex::new(number(offset), number(offset + 1));
                 let bound = number(offset + 2) * number(offset + 3) * T::EPSILON;
+                assert!(bound.is_finite() && bound > T::ZERO);
                 let value = result.unwrap();
                 assert_eq!(all.unwrap()[i], value);
                 let error = (value - expected).abs();

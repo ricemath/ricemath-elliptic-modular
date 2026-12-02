@@ -56,9 +56,9 @@
 //! For value series `S`, return `sign * f * (S' - 2ik S)`; at `q = 0` return zero.
 //! Derivative replay and property tests are in `tests/theta_prime.rs`.
 //!
-//! Above `|q| = 0.6` the terms of the series cancel too much near the real axis (the value
-//! can be `1e-20` of the terms at `|q| = 0.95`): a later release adds the modular
-//! transformation of theta and raises the limit.
+//! Above `|q| = 0.6` the terms of the series cancel too much near the real axis.
+//! The nome API retains its limit; [`theta_tau`] and its four scalar companions
+//! instead transform the upper-half-plane parameter before evaluating the series.
 
 use crate::complex::Complex;
 use crate::error::{Error, check_finite_c, value_c};

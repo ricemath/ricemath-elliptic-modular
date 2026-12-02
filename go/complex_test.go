@@ -152,7 +152,7 @@ func TestComplexMathWrappers(t *testing.T) {
 		{hypot(3.0, 4), 5},
 		{floor(-1.5), -2},
 		{round(-1.5), -2},
-		{mul_add(2.0, 3, 4), 10},
+		{mulAdd(2.0, 3, 4), 10},
 		{scalbn(1.5, 3), 12},
 	} {
 		if tc.got != tc.want {

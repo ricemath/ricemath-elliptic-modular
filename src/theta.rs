@@ -390,11 +390,17 @@ pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
     theta(4, z, q, true)
 }
 
-
-fn tau_value<T: Float>(mut n: u8, mut z: Complex<T>, mut tau: Complex<T>) -> Result<Complex<T>, Error> {
+fn tau_value<T: Float>(
+    mut n: u8,
+    mut z: Complex<T>,
+    mut tau: Complex<T>,
+) -> Result<Complex<T>, Error> {
     check_finite_c("tau", tau)?;
     if tau.im <= T::ZERO {
-        return Err(Error::InvalidInput { name: "tau", reason: "imaginary part must be positive" });
+        return Err(Error::InvalidInput {
+            name: "tau",
+            reason: "imaginary part must be positive",
+        });
     }
     check_finite_c("z", z)?;
     let i = Complex::new(T::ZERO, T::ONE);
@@ -419,7 +425,8 @@ fn tau_value<T: Float>(mut n: u8, mut z: Complex<T>, mut tau: Complex<T>) -> Res
         // alternating signs exchange theta2 and theta4. The odd sine
         // combination contributes +i in this direction (the inverse
         // transformation has -i), as also follows by differentiating at 0.
-        factor = factor - (-i * tau).ln().scale(T::HALF) - i * (z / tau) * (z.scale(T::ONE / T::PI));
+        factor =
+            factor - (-i * tau).ln().scale(T::HALF) - i * (z / tau) * (z.scale(T::ONE / T::PI));
         if n == 1 {
             factor = factor + i.scale(T::FRAC_PI_2);
         } else if n == 2 || n == 4 {
@@ -428,10 +435,15 @@ fn tau_value<T: Float>(mut n: u8, mut z: Complex<T>, mut tau: Complex<T>) -> Res
         z = z / tau;
         tau = -Complex::one() / tau;
         if !z.is_finite() || !tau.is_finite() || !factor.is_finite() {
-            return Err(Error::NoValue { reason: "theta transformation overflow" });
+            return Err(Error::NoValue {
+                reason: "theta transformation overflow",
+            });
         }
     }
-    Err(Error::Unsupported { name: "tau", reason: "theta reduction exceeded 64 steps" })
+    Err(Error::Unsupported {
+        name: "tau",
+        reason: "theta reduction exceeded 64 steps",
+    })
 }
 
 /// The four Jacobi theta functions of an upper-half-plane parameter.
@@ -454,7 +466,12 @@ fn tau_value<T: Float>(mut n: u8, mut z: Complex<T>, mut tau: Complex<T>) -> Res
 /// # See also
 /// [`theta1_tau`], [`theta2_tau`], [`theta3_tau`], [`theta4_tau`].
 pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>; 4], Error> {
-    Ok([tau_value(1, z, tau)?, tau_value(2, z, tau)?, tau_value(3, z, tau)?, tau_value(4, z, tau)?])
+    Ok([
+        tau_value(1, z, tau)?,
+        tau_value(2, z, tau)?,
+        tau_value(3, z, tau)?,
+        tau_value(4, z, tau)?,
+    ])
 }
 
 /// Jacobi theta1 with the continuous tau phase.

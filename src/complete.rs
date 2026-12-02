@@ -140,7 +140,7 @@ pub fn ellipe<T: Float>(m: T) -> Result<T, Error> {
 
 // Expand the defining integral after u = A/(t+A). The coefficient of
 // total degree n integrates to 1/(2n+1) for RF and 3/(2n+3) for RD.
-fn symmetric_series<T: Float>(d: [T; 3], rd: bool) -> T {
+fn symmetric_series<T: Float, const N: usize>(d: [T; N], rd: bool) -> T {
     let mut p = [T::ZERO; 6];
     p[0] = T::ONE;
     for (i, delta) in d.into_iter().enumerate() {
@@ -150,7 +150,7 @@ fn symmetric_series<T: Float>(d: [T; 3], rd: bool) -> T {
             for (out, input) in next.iter_mut().skip(k).zip(p) {
                 *out = *out + input * coefficient;
             }
-            let exponent = if rd && i == 2 { 1.5 } else { 0.5 };
+            let exponent = if i == 3 { 1.0 } else if rd && i == 2 && N == 3 { 1.5 } else { 0.5 };
             coefficient = coefficient * delta * T::from_f64(f64::from(degree) + exponent)
                 / T::from_f64(f64::from(degree + 1));
         }
@@ -353,26 +353,6 @@ pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, true)
 }
 
-// Integrate the degree-five expansion of the defining RJ integral at equal arguments.
-fn rj_series<T: Float>(d: [T; 4]) -> T {
-    let mut p = [T::ZERO; 6];
-    p[0] = T::ONE;
-    for (i, delta) in d.into_iter().enumerate() {
-        let mut next = [T::ZERO; 6];
-        let mut c = T::ONE;
-        for (k, degree) in (0..6).zip(0..6_u32) {
-            for (out, input) in next.iter_mut().skip(k).zip(p) {
-                *out = *out + input * c;
-            }
-            c = c * delta * T::from_f64(f64::from(degree) + if i == 3 { 1.0 } else { 0.5 })
-                / T::from_f64(f64::from(degree + 1));
-        }
-        p = next;
-    }
-    p.into_iter().zip(0..6_u32).fold(T::ZERO, |s, (c, n)| {
-        s + c * T::from_f64(3.0) / T::from_f64(f64::from(2 * n + 3))
-    })
-}
 /// Carlson's symmetric third-kind integral RJ(x,y,z,p), by duplication.
 /// # Usage
 /// Pass finite nonnegative x,y,z with at most one zero, and finite p > 0.
@@ -398,7 +378,7 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
         let mean = a.into_iter().fold(T::ZERO, |s, v| s + v * q);
         let d = a.map(|v| (mean - v) / mean);
         if d.iter().all(|v| v.abs() <= T::EPSILON.sqrt().sqrt() * q) {
-            return value((T::from_f64(3.0) * sum + weight * rj_series(d) / mean.sqrt() / mean)
+            return value((T::from_f64(3.0) * sum + weight * symmetric_series(d, true) / mean.sqrt() / mean)
                 / scale.sqrt() / scale);
         }
         let [rx, ry, rz, rp] = a.map(Float::sqrt);

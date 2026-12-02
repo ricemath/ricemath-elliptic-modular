@@ -56,3 +56,8 @@ fn properties<T: Float>() {
 }
 #[test]
 fn defining_properties() { properties::<f64>(); properties::<f32>(); }
+#[test]
+fn oracle_f64_and_f32() {
+    replay::<f64>(include_str!("data/third_kind.tsv"));
+    replay::<f32>(include_str!("data/third_kind_f32.tsv"));
+}

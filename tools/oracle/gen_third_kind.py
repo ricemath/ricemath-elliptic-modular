@@ -114,7 +114,9 @@ def row(key, raw, T):
         n, phi, m = args[:3] if arity == 3 else (args[0], mp.pi/2, args[1])
         j = mp.nint(phi/mp.pi)
         integrand = lambda t: 1/((1-n*mp.sin(t)**2)*mp.sqrt(1-m*mp.sin(t)**2))
-        cross = mp.quad(integrand, [0, phi-j*mp.pi])+2*j*mp.quad(integrand, [0, mp.pi/2])
+        cross = mp.quad(integrand, [0, phi-j*mp.pi])
+        if j != 0:
+            cross += 2*j*mp.quad(integrand, [0, mp.pi/2])
     if abs(mp.mpf(float(cross))-o) > mp.mpf("1e-9")*scale:
         raise ArithmeticError("independent reference disagreement")
     return "\t".join([*prefix, "ok", mp.nstr(o, 25), mp.nstr(scale, 25), str(k), repr(float(cross))])

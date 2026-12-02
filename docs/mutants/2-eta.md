@@ -23,3 +23,7 @@ The initial full scan also found a newer E2 mutant outside the supplied list:
 `e2_at_i_retains_small_series_terms` tests this exact value independently of the
 series implementation. This additional finding is separate from the one
 previously uncaught eta mutant counted above.
+
+Final full scan with cargo-mutants 27.1.0: 80 mutants tested, 63 caught,
+17 unviable, no MISSED mutants and no TIMEOUT mutants. Both threshold
+mutations above are caught; neither is equivalent.

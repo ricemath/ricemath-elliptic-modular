@@ -428,6 +428,9 @@ pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
         return Ok(z.sqrt() * T::HALF);
     }
     let (x, y) = (x / z, y / z);
+    if y == T::ZERO {
+        return Ok(z.sqrt() * T::HALF);
+    }
     value(
         (carlson_rf(x, y, T::ONE)?
             - (x - T::ONE) * (y - T::ONE) * carlson_rd(x, y, T::ONE)? / T::from_f64(3.0)

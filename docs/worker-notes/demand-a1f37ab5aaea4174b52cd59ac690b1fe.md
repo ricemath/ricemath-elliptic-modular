@@ -7,3 +7,4 @@ Confirmed 61 exports and current detail signatures; wrote the C macro suite with
 Focused thread test passed (64 serial calls, four threads, three rounds, all seven error cases); cargo reported 0.00 seconds. Release smoke build and strict lint checks are next.
 C smoke passed 255 checks. Clippy rejected implicit reference-to-pointer conversions in the new thread test; changed these to explicit raw pointers without lint exceptions.
 Deliberate mutation i64 -> int32_t in tools/gen_capi.py, followed by header regeneration, made smoke fail with exit 1 on both reduced layouts; generator and header restored byte for byte.
+Full gate exited 1 after 8.296 seconds.

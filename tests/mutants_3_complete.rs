@@ -268,7 +268,9 @@ fn endpoint_complements_survive_sine_rounding() {
         } else {
             [
                 f64::from(ellipf(f32::from_f64(phi), f32::from_f64(m)).unwrap()),
-                f64::from(ellippi_incomplete(0.0_f32, f32::from_f64(phi), f32::from_f64(m)).unwrap()),
+                f64::from(
+                    ellippi_incomplete(0.0_f32, f32::from_f64(phi), f32::from_f64(m)).unwrap(),
+                ),
             ]
         };
         for got in results {

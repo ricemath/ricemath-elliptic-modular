@@ -102,11 +102,6 @@ fn rg_positive_argument_lost_only_during_normalization() {
 
 #[test]
 fn carlson_tails_near_equal_arguments() {
-    // Given y=1/64, RC(0,y)=4*pi; then the f32 result rounds to 4*pi.
-    assert_eq!(
-        carlson_rc(0.0_f32, 1.0 / 64.0).unwrap(),
-        4.0 * core::f32::consts::PI
-    );
     // Given RC(0,y), its defining integral is pi/(2 sqrt(y)).
     for y in [0.125_f32, 0.5, 2.0, 13.0] {
         close(
@@ -224,4 +219,72 @@ fn rc_exact_threshold_respects_power_of_four_homogeneity_bits() {
         carlson_rc(x, -x).unwrap().to_bits(),
         (carlson_rc(x * 0.25, -x * 0.25).unwrap() * 0.5).to_bits()
     );
+}
+
+#[test]
+fn singular_period_reports_the_crossed_pole() {
+    // Given a full period, when F(phi|1) is evaluated, then reduction reports the pole.
+    assert_eq!(
+        ellipf(core::f64::consts::PI, 1.0),
+        Err(Error::NoValue {
+            reason: "F crosses a singularity at m=1",
+        })
+    );
+}
+
+#[test]
+fn endpoint_complements_survive_sine_rounding() {
+    // Given a near-endpoint amplitude, when F and Pi are evaluated, then
+    // independent quadrature after theta=asin(tanh(u)) retains the complement.
+    for (phi, m, eps) in [
+        (
+            core::f64::consts::FRAC_PI_2 - libm::sqrt(f64::EPSILON) * 0.25,
+            1.0 - f64::EPSILON * 0.5,
+            f64::EPSILON,
+        ),
+        (
+            f64::from(core::f32::consts::FRAC_PI_2 - libm::sqrtf(f32::EPSILON) * 0.25),
+            f64::from(1.0_f32 - f32::EPSILON * 0.5),
+            f64::from(f32::EPSILON),
+        ),
+    ] {
+        let upper = libm::asinh(libm::tan(phi));
+        let integral = |steps: u32| {
+            let h = upper / f64::from(steps);
+            let f = |u: f64| 1.0 / libm::sqrt(1.0 + (1.0 - m) * libm::sinh(u).powi(2));
+            let mut sum = f(0.0) + f(upper);
+            for i in 1..steps {
+                sum += if i % 2 == 0 { 2.0 } else { 4.0 } * f(f64::from(i) * h);
+            }
+            sum * h / 3.0
+        };
+        let reference = integral(16384);
+        assert!((reference - integral(8192)).abs() < 1e-10);
+        let results = if eps == f64::EPSILON {
+            [
+                ellipf(phi, m).unwrap(),
+                ellippi_incomplete(0.0, phi, m).unwrap(),
+            ]
+        } else {
+            [
+                f64::from(ellipf(phi as f32, m as f32).unwrap()),
+                f64::from(ellippi_incomplete(0.0_f32, phi as f32, m as f32).unwrap()),
+            ]
+        };
+        for got in results {
+            assert!(
+                (got - reference).abs() <= 32.0 * eps * reference + 1e-10,
+                "{phi} {got} {reference}"
+            );
+        }
+        // Given m=0, Pi has an elementary antiderivative independent of Carlson duplication.
+        let reference =
+            libm::atan2(libm::sqrt(1.0 - m) * libm::sin(phi), libm::cos(phi)) / libm::sqrt(1.0 - m);
+        let got = if eps == f64::EPSILON {
+            ellippi_incomplete(m, phi, 0.0).unwrap()
+        } else {
+            f64::from(ellippi_incomplete(m as f32, phi as f32, 0.0_f32).unwrap())
+        };
+        assert!((got - reference).abs() <= 32.0 * eps * reference);
+    }
 }

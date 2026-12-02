@@ -80,7 +80,7 @@ def row(key: str, a: float, m: float, t: type) -> str:
     eps = float(np.finfo(t).eps)
     mir = mirror(key, a, m, t)
     if not math.isfinite(mir):
-        raise SystemExit(f"{key} {a} {m} mirror {mir}")
+        return "\t".join([*prefix, "NoValue"])
     error = abs(mp.mpf(mir) - value) / (eps * scale) if scale else 0
     k = 2 ** max(6, math.ceil(math.log2(max(1.0, float(4 * error)))))
     x = cross(key, a, m)

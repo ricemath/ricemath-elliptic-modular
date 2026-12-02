@@ -21,11 +21,20 @@ static void check(int passed, const char *name)
 #define CHECK(expr) check((expr), #expr)
 #define OFFSET(type, field, value) CHECK(offsetof(type, field) == (value))
 #define FINITE(value) CHECK(isfinite((double)(value)))
-#define COMPLEX_FINITE(value) do { FINITE((value).re); FINITE((value).im); } while (0)
+static void complex_finite(double re, double im, const char *name)
+{
+    check(isfinite(re), name);
+    check(isfinite(im), name);
+}
+
+#define COMPLEX_FINITE(value) complex_finite((double)(value).re, (double)(value).im, #value)
 #define FN(name) rm_elliptic_##name
 #define CAT(name, suffix) name##suffix
 
 #define SUITE(S, T, C, R, J, CJ, tol, jtol) \
+typedef T CAT(real, S); \
+typedef C CAT(complex, S); \
+typedef R CAT(reduced, S); \
 static void CAT(layout, S)(void) \
 { \
     CHECK(sizeof(C) == 2 * sizeof(T)); \
@@ -44,8 +53,12 @@ static void CAT(layout, S)(void) \
 static void CAT(values, S)(void) \
 { \
     T out = (T)123; \
-    C z = {(T)0.1, (T)0.1}, q = {(T)0.1, (T)0}, tau = {(T)0.1, (T)1.2}; \
-    C zero = {(T)0, (T)0}, half = {(T)0, (T)0.5}, unit = {(T)0, (T)1}; \
+    C z = {(T)0.1, (T)0.1}; \
+    C q = {(T)0.1, (T)0}; \
+    C tau = {(T)0.1, (T)1.2}; \
+    C zero = {(T)0, (T)0}; \
+    C half = {(T)0, (T)0.5}; \
+    C unit = {(T)0, (T)1}; \
     C v = {(T)123, (T)456}; \
     J j = {(T)123, (T)123, (T)123}; \
     CJ cj; \
@@ -86,11 +99,12 @@ static void CAT(values, S)(void) \
     CHECK(FN(weierstrass_p_prime##S)(z, tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CAT(errors, S)(&out, &v, &r, z, zero, unit); \
 } \
-static void CAT(errors, S)(T *out, C *v, R *r, C z, C zero, C unit) \
+static void CAT(errors, S)(CAT(real, S) *out, CAT(complex, S) *v, CAT(reduced, S) *r, C z, C zero, C unit) \
 { \
-    C badq = {(T)0.7, (T)0}, badtau = {(T)0.3, (T)0}; \
+    C badq = {(T)0.7, (T)0}; \
+    C badtau = {(T)0.3, (T)0}; \
     R saved; \
-    memcpy(&saved, r, sizeof(saved)); \
+    saved = *r; \
     *out = (T)123; v->re = (T)123; v->im = (T)456; \
     CHECK(FN(ellipk##S)((T)1, out, NULL) == 3); CHECK(*out == (T)123); \
     CHECK(FN(ellipk##S)((T)2, out, NULL) == 257); CHECK(*out == (T)123); \
@@ -99,7 +113,10 @@ static void CAT(errors, S)(T *out, C *v, R *r, C z, C zero, C unit) \
     CHECK(v->re == (T)123 && v->im == (T)456); \
     CHECK(FN(theta3##S)(z, badq, v, NULL) == 514); \
     CHECK(v->re == (T)123 && v->im == (T)456); \
-    CHECK(FN(reduce_tau##S)(badtau, r, NULL) == 257); CHECK(memcmp(&saved, r, sizeof(saved)) == 0); \
+    CHECK(FN(reduce_tau##S)(badtau, r, NULL) == 257); \
+    CHECK(r->tau.re == saved.tau.re); CHECK(r->tau.im == saved.tau.im); \
+    CHECK(r->a == saved.a); CHECK(r->b == saved.b); CHECK(r->c == saved.c); \
+    CHECK(r->d == saved.d); CHECK(r->eta_root == saved.eta_root); \
     CHECK(FN(ellipk##S)((T)0, NULL, NULL) == 517); \
     CHECK(FN(theta3##S)(z, badq, NULL, NULL) == 773); \
     CHECK(FN(automorphy_factor##S)(NULL, unit, v, NULL) == 261); \
@@ -120,8 +137,10 @@ static void details(void)
 {
     rm_elliptic_error_detail d;
     double out = 123;
-    rm_elliptic_complex z = {0.1, 0.1}, q = {0.1, 0};
+    rm_elliptic_complex z = {0.1, 0.1};
+    rm_elliptic_complex q = {0.1, 0};
     unsigned char zero[208] = {0};
+    unsigned char bytes[sizeof(d)];
     CHECK(sizeof(d) == 208);
     OFFSET(rm_elliptic_error_detail, code, 0); OFFSET(rm_elliptic_error_detail, set, 4);
     OFFSET(rm_elliptic_error_detail, expected, 8); OFFSET(rm_elliptic_error_detail, found, 16);
@@ -135,7 +154,8 @@ static void details(void)
     CHECK(rm_elliptic_theta3(z, q, NULL, &d) == 773);
     CHECK(d.code == 773 && strcmp(d.field, "out") == 0);
     CHECK(rm_elliptic_ellipk(0.0, &out, &d) == 0);
-    CHECK(memcmp(&d, zero, sizeof(d)) == 0);
+    memcpy(bytes, &d, sizeof(d));
+    CHECK(memcmp(bytes, zero, sizeof(bytes)) == 0);
 }
 
 int main(void)

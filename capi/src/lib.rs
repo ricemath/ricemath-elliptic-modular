@@ -202,14 +202,16 @@ mod tests {
         ($c:ident, $r:path, ($($x:expr),+), $t:ty) => {{
             let mut out: $t = -123.0;
             assert_eq!(call!($c($($x,)+ &raw mut out)), 0);
-            assert_eq!(out.to_bits(), $r($($x),+).unwrap().to_bits());
+            let expected: $t = $r($($x),+).unwrap();
+            assert_eq!(out.to_bits(), expected.to_bits());
         }};
     }
     macro_rules! code {
         ($c:ident, ($($x:expr),+), $want:expr, $t:ty) => {{
             let mut out: $t = -123.0;
             assert_eq!(call!($c($($x,)+ &raw mut out)), $want);
-            assert_eq!(out.to_bits(), (-123.0 as $t).to_bits());
+            let marker: $t = -123.0;
+            assert_eq!(out.to_bits(), marker.to_bits());
         }};
     }
     macro_rules! suite {
@@ -217,6 +219,8 @@ mod tests {
          $sn:ident, $cn:ident, $dn:ident, $am:ident, $triple:ident) => {
             #[test]
             fn $test() {
+                let zero: $t = 0.0;
+                let one: $t = 1.0;
                 for m in [-2.0, 0.0, 0.5] {
                     bits! { $k, math::complete::ellipk, (m), $t }
                     bits! { $e, math::complete::ellipe, (m), $t }
@@ -229,7 +233,7 @@ mod tests {
                     bits! { $dn, math::jacobi_dn, (u, m), $t }
                     bits! { $am, math::jacobi_am, (u, m), $t }
                     let mut out = RmEllipticSnCnDn {
-                        sn: 0.0 as $t,
+                        sn: zero,
                         cn: 0.0,
                         dn: 0.0,
                     };
@@ -242,13 +246,13 @@ mod tests {
                 }
                 let mut out: $t = -123.0;
                 assert_eq!(call!($e(1.0, &raw mut out)), 0);
-                assert_eq!(out.to_bits(), (1.0 as $t).to_bits());
-                for m in [0.0 as $t, 1.0] {
+                assert_eq!(out.to_bits(), one.to_bits());
+                for m in [zero, one] {
                     assert_eq!(call!($q(m, &raw mut out)), 0);
                     assert_eq!(out.to_bits(), m.to_bits());
                 }
-                let mut triple = RmEllipticSnCnDn {
-                    sn: -123.0 as $t,
+                let mut triple: RmEllipticSnCnDn<$t> = RmEllipticSnCnDn {
+                    sn: -123.0,
                     cn: -123.0,
                     dn: -123.0,
                 };
@@ -260,9 +264,9 @@ mod tests {
                         triple.dn.to_bits()
                     ),
                     (
-                        (0.0 as $t).to_bits(),
-                        (1.0 as $t).to_bits(),
-                        (1.0 as $t).to_bits()
+                        zero.to_bits(),
+                        one.to_bits(),
+                        one.to_bits()
                     )
                 );
                 let marker = triple;

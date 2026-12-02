@@ -21,12 +21,12 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
     T = type(a[0])
     if key == "carlson_rj":
         scale = max(a)
-        a = [v/scale for v in a]
+        a = list(np.array(a)/scale)
         q, total, weight = T(.25), T(0), T(1)
         for _ in range(1000):
-            mean = sum((v*q for v in a), start=T(0))
-            d = [(mean-v)/mean for v in a]
-            if max(map(abs, d)) <= np.sqrt(np.sqrt(T(np.finfo(T).eps)))*q:
+            mean = np.sum(np.array(a)*q)
+            d = (mean-np.array(a))/mean
+            if np.max(np.abs(d)) <= np.sqrt(np.sqrt(T(np.finfo(T).eps)))*q:
                 poly = [T(1), *[T(0)]*5]
                 for i, delta in enumerate(d):
                     out, c = [T(0)]*6, T(1)
@@ -35,14 +35,14 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
                             out[n] += poly[n-k]*c
                         c = c*delta*T(k+(1 if i == 3 else .5))/T(k+1)
                     poly = out
-                tail = sum((c*T(3)/T(2*n+3) for n, c in enumerate(poly)), start=T(0))
+                tail = np.dot(poly, T(3)/(2*np.arange(6)+3))
                 return (T(3)*total+weight*tail/np.sqrt(mean)/mean)/np.sqrt(scale)/scale
             x, y, z, p = np.sqrt(a)
             lam = x*y+y*z+z*x
             alpha, beta = a[3]*(x+y+z)+x*y*z, p*(a[3]+lam)
             total += weight*rc(alpha*alpha, beta*beta)
             weight *= q
-            a = [(v+lam)*q for v in a]
+            a = list((np.array(a)+lam)*q)
         msg = "RJ mirror did not converge"
         raise ArithmeticError(msg)
     if key == "carlson_rg":
@@ -68,8 +68,8 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
 
 def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
     """Exact float inputs, O at 60 digits, independent X, and measured k."""
-    a = [T(v) for v in raw]
-    args = [mp.mpf(float(v)) for v in a]
+    a = list(np.array(raw, dtype=T))
+    args = list(map(mp.mpf, map(float, a)))
     names = (["x", "y", "z", "p"] if key == "carlson_rj" else ["x", "y", "z"]
              if key == "carlson_rg" else ["n", "phi", "m"]
              if key.endswith("incomplete") else ["n", "m"])
@@ -82,7 +82,7 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
         error = "x"
     if key.endswith("incomplete") and a[2] == 1 and abs(a[1]) >= T(math.pi/2):
         error = "NoValue"
-    prefix = [key, *[repr(float(v)) for v in a]]
+    prefix = [key, *map(repr, map(float, a))]
     if error is not None:
         return "\t".join([*prefix, error])
     arity = 4 if key == "carlson_rj" else 2 if key == "ellippi" else 3
@@ -99,7 +99,7 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
     k = max(16, pow2ceil(float(4*err)))
     if key.startswith("carlson"):
         f = scipy.special.elliprj if key.endswith("rj") else scipy.special.elliprg
-        cross = f(*[float(v) for v in a[:arity]])
+        cross = f(*map(float, a[:arity]))
     else:
         n, phi, m = args[:3] if arity == 3 else (args[0], mp.pi/2, args[1])
         j = mp.nint(phi/mp.pi)
@@ -145,7 +145,8 @@ if __name__ == "__main__":
                         (.5, .001, 0), (0, 7, .99), (-.5, .3, 1-2**-20), (.9, .3, 1),
                         (1, .2, .5), (.5, .2, 2), (math.nan, .2, .5), (.5, math.inf, .5),
                         (.9, 2, 1), (.5, .3, math.inf))]
-            lines.extend(row(key, raw, T) for raw in points)
+            for raw in points:
+                lines.append(row(key, raw, T))
         path = Path(__file__).resolve().parents[2]/"tests"/"data"/f"third_kind{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 

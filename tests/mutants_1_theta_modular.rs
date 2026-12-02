@@ -74,9 +74,22 @@ fn theta_half_period_and_quasi_period_for_every_order() {
 #[test]
 fn weierstrass_translated_poles_remain_errors() {
     // Given exact nonzero lattice points, when p or p' is evaluated, then each is a pole.
-    let tau = Complex::new(0.25_f64, 1.25);
-    for z in [tau, -tau, tau.scale(2.0), tau + Complex::one()] {
-        assert!(weierstrass_p(z, tau).is_err(), "{z:?}");
-        assert!(weierstrass_p_prime(z, tau).is_err(), "{z:?}");
+    for tau in [
+        Complex::new(0.25_f64, 1.25),
+        Complex::new(0.3, 0.2),
+        Complex::new(-0.7, 0.1),
+    ] {
+        for z in [tau, -tau, tau.scale(2.0), tau + Complex::one()] {
+            assert!(weierstrass_p(z, tau).is_err(), "{z:?}");
+            assert!(weierstrass_p_prime(z, tau).is_err(), "{z:?}");
+        }
     }
+}
+
+#[test]
+fn landen_nontrivial_parameter_satisfies_both_identities() {
+    // Given an interior parameter, when Landen descent finishes, then both Jacobi identities hold.
+    let (sn, cn, dn) = jacobi_sn_cn_dn(1.0_f64, 0.5).unwrap();
+    assert!((sn * sn + cn * cn - 1.0).abs() <= 4.0 * f64::EPSILON);
+    assert!((dn * dn + 0.5 * sn * sn - 1.0).abs() <= 4.0 * f64::EPSILON);
 }

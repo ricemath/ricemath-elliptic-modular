@@ -58,7 +58,8 @@ fn theta_half_period_and_quasi_period_for_every_order() {
     let q = Complex::new(0.3_f64, 0.2);
     let z = Complex::new(0.125, 0.25);
     let period = Complex::new(0.0, -1.0) * q.ln();
-    for (f, sign) in [(theta1 as fn(_, _) -> _, -1.0), (theta2, 1.0), (theta3, 1.0), (theta4, -1.0)] {
+    let functions: [fn(_, _) -> _; 4] = [theta1, theta2, theta3, theta4];
+    for (f, sign) in functions.into_iter().zip([-1.0, 1.0, 1.0, -1.0]) {
         let expected = (Complex::new(0.0, -2.0) * z).exp() * f(z, q).unwrap() / q;
         let actual = f(z + period, q).unwrap().scale(sign);
         assert!((actual - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());

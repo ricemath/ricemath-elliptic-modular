@@ -390,7 +390,9 @@ pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<C
 }
 
 fn weierstrass_zeta_sigma<T: Float>(
-    z: Complex<T>, tau: Complex<T>, sigma: bool,
+    z: Complex<T>,
+    tau: Complex<T>,
+    sigma: bool,
 ) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     check_finite_c("z", z)?;
@@ -402,22 +404,26 @@ fn weierstrass_zeta_sigma<T: Float>(
     let n = (z.im / tau.im).round();
     let x = (-n).mul_add(tau.re, z.re);
     if (-n).mul_add(tau.im, z.im) == T::ZERO && x == x.round() {
-        return if sigma { Ok(Complex::zero()) } else {
-            Err(Error::NoValue { reason: "a pole of the Weierstrass zeta function" })
+        return if sigma {
+            Ok(Complex::zero())
+        } else {
+            Err(Error::NoValue {
+                reason: "a pole of the Weierstrass zeta function",
+            })
         };
     }
     let s = r.automorphy_factor(tau);
     let w = value_c(z / s)?;
     let q = Complex::new(-T::PI * r.tau.im, T::PI * r.tau.re).exp();
-    let e = crate::eta::eisenstein_e2(r.tau)?.scale(T::PI*T::PI/T::from_f64(3.0));
+    let e = crate::eta::eisenstein_e2(r.tau)?.scale(T::PI * T::PI / T::from_f64(3.0));
     let v = w.scale(T::PI);
     let a = theta1(v, q)?;
     if sigma {
         let d = crate::theta::theta1_prime(Complex::zero(), q)?.scale(T::PI);
-        value_c(s * (e*w*w).scale(T::HALF).exp() * a / d)
+        value_c(s * (e * w * w).scale(T::HALF).exp() * a / d)
     } else {
         let d = crate::theta::theta1_prime(v, q)?;
-        value_c((e*w + (d/a).scale(T::PI))/s)
+        value_c((e * w + (d / a).scale(T::PI)) / s)
     }
 }
 

@@ -4,10 +4,7 @@ use core::ptr;
 use ricemath_elliptic_modular::{self as core_api, Complex, Error, Float};
 use ricemath_elliptic_modular_capi::*;
 fn arg<T: Float>(text: &str) -> T {
-    T::from_f64(match text {
-        "-" => 0.0,
-        _ => text.parse().unwrap(),
-    })
+    T::from_f64(if text == "-" { "0" } else { text }.parse().unwrap())
 }
 fn label(error: &Error) -> Option<String> {
     Some(match error {
@@ -124,10 +121,10 @@ impl Report {
     }
     fn finish(&self) {
         let failures: Vec<_> = self.failures.iter().take(20).cloned().collect();
-        assert!(
-            self.failures.is_empty(),
-            "{} differences:\n{}",
+        assert_eq!(
             self.failures.len(),
+            0,
+            "differences:\n{}",
             failures.join("\n")
         );
     }

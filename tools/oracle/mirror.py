@@ -290,6 +290,23 @@ class Mirror:
                 t = -t
         return t
 
+    def _theta_series(self, n: int, L: Complex, lam: Real, w: Complex) -> Complex:
+        """Sum theta terms until the original tail bound is satisfied."""
+        T = self.T
+        stop = T((self.digits + 4) * math.log(2))
+        total = self.cx(0, 0) if n in (1, 2) else self.cx(1, 0)
+        j = 0
+        while True:
+            t = self._theta_term(n, j, L, w)
+            total = total + t
+            jt = T(j + (0 if n in (1, 2) else 1))
+            j += 1
+            if jt >= 1 and lam * jt * (jt - T(1)) >= stop:
+                break
+            if j > 200:
+                raise NoConvergence
+        return total
+
     def theta(self, n: int, z: Complex, q: Complex) -> Complex:
         """Compute the Jacobi theta function of order n."""
         T = self.T
@@ -311,18 +328,7 @@ class Mirror:
         w = z + self.cx(0, k) * L
         n1 = self.round(T(w.real) / self.pi)
         w = self.cx(T(w.real) - n1 * self.pi, T(w.imag))
-        stop = T((self.digits + 4) * math.log(2))
-        total = self.cx(0, 0) if n in (1, 2) else self.cx(1, 0)
-        j = 0
-        while True:
-            t = self._theta_term(n, j, L, w)
-            total = total + t
-            jt = T(j + (0 if n in (1, 2) else 1))
-            j += 1
-            if jt >= 1 and lam * jt * (jt - T(1)) >= stop:
-                break
-            if j > 200:
-                raise NoConvergence
+        total = self._theta_series(n, L, lam, w)
         ex = self.cx(-k * k, 0) * L - self.cx(0, 2 * k) * w
         f = self.cexp(ex)
         sign = 1

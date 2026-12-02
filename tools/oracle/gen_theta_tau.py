@@ -3,21 +3,29 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import math
 import platform
+import sys
 from pathlib import Path
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+# Isolated Python omits the script directory; reuse the shared oracle helpers.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+reference = importlib.import_module("gen_fixtures")
+oracle = importlib.import_module("oracle")
+mp = oracle.mpmath
 
 
 def mirror(
-    n: int, z: complex, tau: complex, dtype: type[np.complex64 | np.complex128],
+    n: int, z_input: complex, tau_input: complex, dtype: type[np.complex64 | np.complex128],
 ) -> tuple[complex, float]:
     """Transform independently in numpy; return value and absolute term scale."""
-    t = np.float32 if dtype == np.complex64 else np.float64
-    z, tau, factor = dtype(z), dtype(tau), dtype(0)
+    t: type[np.float32 | np.float64] = (
+        np.float32 if dtype == np.complex64 else np.float64
+    )
+    z, tau, factor = dtype(z_input), dtype(tau_input), dtype(0)
     pi, imaginary = t(math.pi), dtype(1j)
     for _ in range(64):
         shift = t(np.copysign(np.floor(abs(tau.real) + t(0.5)), tau.real))
@@ -40,11 +48,9 @@ def mirror(
         raise ArithmeticError(message)
     logq = imaginary * (tau * pi)
     lam = -logq.real
-    def rounding(x: np.float32 | np.float64) -> np.float32 | np.float64:
-        return t(np.copysign(np.floor(abs(x) + t(0.5)), x))
-    k = rounding(z.imag / lam)
+    k = t(np.copysign(np.floor(abs(z.imag / lam) + t(0.5)), z.imag))
     w = z + dtype(complex(0, k)) * logq
-    shift = rounding(w.real / pi)
+    shift = t(np.copysign(np.floor(abs(w.real / pi) + t(0.5)), w.real))
     w = dtype(complex(w.real - shift * pi, w.imag))
     total = dtype(0 if n <= 2 else 1)
     scale = float(abs(total))
@@ -56,7 +62,8 @@ def mirror(
         term = (a - b) * -imaginary if n == 1 else a + b
         total += t(-1 if n in (1, 4) and index % 2 else 1) * term
         scale += float(abs(a)) + float(abs(b))
-        bound = t((np.finfo(t).nmant + 5) * math.log(2))
+        digits = np.finfo("float32" if dtype == np.complex64 else "float64").nmant + 5
+        bound = t(digits * math.log(2))
         if index >= 1 and lam * t(index) * t(index - 1) >= bound:
             break
     factor = dtype(np.exp(factor + logq * t(-k * k)
@@ -66,18 +73,20 @@ def mirror(
     return complex(t(sign) * factor * total), float(abs(factor)) * scale
 
 
-def generate(date: str) -> None:
-    """Route O uses only jtheta values, never the Rust implementation."""
-    mp.mp.dps = 60
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    oracle.setup(60)
     root = Path(__file__).resolve().parents[2] / "tests" / "data"
     taus = [0.02j, 0.3 + 0.02j, -2.7 + 0.08j, 0.5 + 0.02j,
             -0.5 + 0.17j, 1 + 0.3j, -3 + 0.5j, 3 + 1j, 0.4 + 3j,
             0.41 + 0.021j]
     for dtype, suffix in ((np.complex128, ""), (np.complex64, "_f32")):
-        eps = np.finfo(np.float32 if suffix else np.float64).eps
+        eps = np.finfo("float32" if suffix else "float64").eps
         header = (f"# gen_theta_tau.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
-                  f"scipy {scipy.__version__}; {date}; O 60 digits\n"
+                  f"scipy {reference.scipy.__version__}; {args.date}; O 60 digits\n"
                   "# key z.re z.im tau.re tau.im status; four groups o.re o.im scale k\n"
                   "# |y-o| <= k eps scale; scale=|factor| sum |terms|; "
                   "k=2^j >= max(16,4*mirror error/(eps*scale)); "
@@ -96,7 +105,7 @@ def generate(date: str) -> None:
                         o *= mp.exp((mp.j * mp.pi * tt - mp.log(q)) / 4)
                     value, scale = mirror(n, zc, tc, dtype)
                     error = float(abs(mp.mpc(value) - o) / (float(eps) * scale))
-                    k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
+                    k = reference.pow2ceil(max(16, 4 * error))
                     cells.extend([mp.nstr(o.real, 22), mp.nstr(o.imag, 22),
                                   repr(scale), str(k)])
                 rows.append("\t".join(cells))
@@ -111,9 +120,3 @@ def generate(date: str) -> None:
                         (z.real, z.imag, tau.real, tau.imag)), error]))
         (root / f"theta_tau{suffix}.tsv").write_text(
             header + "\n".join(rows) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    generate(parser.parse_args().date)

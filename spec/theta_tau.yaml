@@ -19,9 +19,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Given both generated precision files, when evaluated, then 50 rows per function meet k eps scale and error rows match; tests/theta_tau.rs given_generated_rows_when_replayed_then_bounds_hold. References use 60-digit mpmath jtheta with continuous tau phase restored; numpy mirror sets k."
+    what: "Given both generated precision files, when evaluated, then 50 rows per function meet k eps scale and error rows match; tests/theta_tau.rs given_tau_when_evaluated_then_bounds_and_identities_hold. References use 60-digit mpmath jtheta with continuous tau phase restored; numpy mirror sets k."
     test: tests/theta_tau.rs
   - route: P
-    what: "Given upper-half-plane tau, when evaluated, then agreement with supported q, theta-null quartic identity and z quasi-periods hold in both precisions; tests/theta_tau.rs given_tau_when_evaluated_then_identities_hold."
+    what: "Given upper-half-plane tau, when evaluated, then agreement with supported q, theta-null quartic identity and z quasi-periods hold in both precisions; tests/theta_tau.rs given_tau_when_evaluated_then_bounds_and_identities_hold."
     test: tests/theta_tau.rs
 types: [f32, f64]

@@ -60,8 +60,9 @@ def rc(x: Scalar, y: Scalar) -> Scalar:
     if y < 0:
         if x == 0:
             return T(0)
-        d = x*T(0.5)-y*T(0.5)
-        return np.sqrt(x*T(0.5)/d)*rc(d, -y*T(0.5))*np.sqrt(T(0.5))
+        scale = T(0.5) if max(x, -y) > T(np.finfo(T).max)*T(0.5) else T(1)
+        d = x*scale-y*scale
+        return (np.sqrt(x)/np.sqrt(d))*rc(d, -y*scale)*scale
     q = T(0.25)
     for _ in range(1000):
         mean = x/T(3)+(y/T(3))*T(2)
@@ -113,7 +114,7 @@ def inputs(key: str, T: type[Scalar]) -> list[tuple[float, float, float]]:
     values += [(0.0, 1.0, 2.0), (1.0, 0.0, 2.0), (0.0, 10.0**-limit, 10.0**limit)]
     if key == "carlson_rc":
         values = [(x, y or 1.0, z) for x, y, z in values]
-        values += [(x, -y, z) for x, y, z in values[:10]] + [(0.0, -1.0, 0.0)]
+        values += [(x, -y, z) for x, y, z in values[:10]] + [(0.0, -1.0, 0.0), (10.0**-limit, -(10.0**(limit//3)), 0.0)]
     return values
 
 

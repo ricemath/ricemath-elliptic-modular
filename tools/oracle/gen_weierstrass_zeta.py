@@ -41,8 +41,10 @@ def independent(z: mp.mpc, tau: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
             if abs(t) < mp.mpf("1e-20"):
                 return g2*t*t/20+g3*t**4/28
             return wp.reference(t, tau)[0]-1/t**2
-        a = mp.quad(lambda u: regular(z*u), [0, 0.25, 0.5, 0.75, 1])
-        b = mp.quad(lambda u: (1-u)*regular(z*u), [0, 0.25, 0.5, 0.75, 1])
+        parts = 32 if abs(z) > 1 and tau.imag < 0.1 else 4
+        points = [mp.mpf(n)/parts for n in range(parts+1)]
+        a = mp.quad(lambda u: regular(z*u), points)
+        b = mp.quad(lambda u: (1-u)*regular(z*u), points)
         return 1/z-z*a, z*mp.exp(-z*z*b)
 
 
@@ -84,13 +86,15 @@ def generate(date: str) -> None:
                     dz = mp.diff(lambda zz, j=j, t=tau: reference(zz, t)[j], z)
                     scale = abs(value)+abs(z)*abs(dz)
                     if abs(value-check) > mp.mpf("1e-35")*scale:
-                        message = f"O/X disagreement: z={z}, tau={tau}, component={j}, O={value}, X={check}, error/scale={abs(value-check)/scale}"
+                        message = (f"O/X disagreement: z={z}, tau={tau}, component={j}, "
+                                   f"error/scale={abs(value-check)/scale}")
                         raise ArithmeticError(message)
                     error = abs(mp.mpc(approx[j])-value)/(eps*scale)
                     k = base.pow2ceil(max(16, float(4*error)))
                     cells.extend(mp.nstr(v, 22) for v in (value.real, value.imag, scale))
                     cells += [str(k), mp.nstr(check.real, 22), mp.nstr(check.imag, 22)]
                 lines.append("\t".join(cells))
+                print(f"{suffix or 'f64'} tau={complex(tau)} z={complex(z)}: O/X agree", flush=True)
         for zr, zi, tr, ti, status in (("NaN", "0", "0", "1", "z"),
                                       ("0", "inf", "0", "1", "z"),
                                       ("0.2", "0.1", "0", "0", "tau"),

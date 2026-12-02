@@ -116,17 +116,14 @@ fn theta<T: Float>(
         let h = if n <= 2 { j + T::HALF } else { j };
         let e = l.scale(h * h);
         let iw = Complex::new(T::ZERO, T::TWO * h) * w;
-        let a = (e + iw).exp();
-        let b = (e - iw).exp();
-        let mut v = if n == 1 {
-            (a - b) * Complex::new(T::ZERO, -T::ONE)
+        let (a, b) = ((e + iw).exp(), (e - iw).exp());
+        let (mut v, mut d) = if n == 1 {
+            (
+                (a - b) * Complex::new(T::ZERO, -T::ONE),
+                (a + b).scale(T::TWO * h),
+            )
         } else {
-            a + b
-        };
-        let mut d = if n == 1 {
-            (a + b).scale(T::TWO * h)
-        } else {
-            (a - b) * Complex::new(T::ZERO, T::TWO * h)
+            (a + b, (a - b) * Complex::new(T::ZERO, T::TWO * h))
         };
         if (n == 1 || n == 4) && j_int % 2 != 0 {
             v = -v;
@@ -144,11 +141,9 @@ fn theta<T: Float>(
             break;
         }
     }
-    if !converged {
-        return Err(Error::NoConvergence {
-            reason: "theta series did not converge in 200 terms",
-        });
-    }
+    converged.then_some(()).ok_or(Error::NoConvergence {
+        reason: "theta series did not converge in 200 terms",
+    })?;
     let f = (log_factor.unwrap_or_else(Complex::zero) + l.scale(-k * k)
         - Complex::new(T::ZERO, T::TWO * k) * w)
         .exp();
@@ -433,8 +428,8 @@ pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>
         }
         if tau.im >= T::from_f64(0.17) {
             let mut values = [Complex::zero(); 4];
-            for j in 0..4 {
-                values[j] = theta(orders[j], z, i * tau.scale(T::PI), false, Some(factors[j]))?;
+            for ((value, order), factor) in values.iter_mut().zip(orders).zip(factors) {
+                *value = theta(order, z, i * tau.scale(T::PI), false, Some(factor))?;
             }
             return Ok(values);
         }

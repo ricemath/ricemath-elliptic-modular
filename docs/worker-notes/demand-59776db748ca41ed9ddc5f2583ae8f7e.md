@@ -19,3 +19,5 @@ All workspace and no_std host tests passed; gate reached Go checks. Production s
 Broad scan observed at 165/791 candidates; full scans remain incomplete, with every observed survivor documented.
 Gate stopped because staticcheck could not write its default cache; rerun with XDG_CACHE_HOME and Go lint cache under target.
 Second broad scan started; gate rerun uses writable tool caches. No production source was edited.
+Final review: tests and report total below 400 lines; no fixture, dependency or production changes.
+Both broad scans interrupted; selected scan is complete. Gate rerun passed Rust, no_std, C, and is completing Go lint checks.

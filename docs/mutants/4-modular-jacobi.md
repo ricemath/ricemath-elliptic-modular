@@ -64,4 +64,4 @@ Validation: five focused tests pass in 0.09 seconds; focused clippy passes.
 The first gate passed Rust, no_std host, microcontroller, documentation and C
 checks, then stopped at the read-only default staticcheck cache; the gate is
 being rerun with writable caches under target. Both broad scans were started;
-the first was interrupted after the progress above and the second is incomplete.
+the first was interrupted after the progress above and the second was interrupted after its passing baseline.

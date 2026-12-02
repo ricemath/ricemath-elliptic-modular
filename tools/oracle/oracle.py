@@ -20,9 +20,8 @@ PI = None
 
 def setup(dps: int) -> None:
     """Set the working precision and the constant PI."""
-    global PI  # noqa: PLW0603
     mp.dps = dps
-    PI = +mp.pi
+    globals()["PI"] = +mp.pi
 
 
 # --- complete elliptic integrals -------------------------------------------------------

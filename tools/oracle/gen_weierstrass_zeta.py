@@ -62,8 +62,10 @@ def measured(z: complex, tau: complex) -> tuple[complex, complex]:
     return complex((e*w+m.pi*d/a)/s), complex(s*m.cexp(e*w*w/2)*a/(m.pi*d0))
 
 
-def generate(date: str) -> None:
-    """Write both types only after the independent routes agree."""
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
     oracle.setup(60)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         eps = float(np.finfo(dtype).eps)
@@ -104,8 +106,3 @@ def generate(date: str) -> None:
         path = Path(__file__).resolve().parents[2]/"tests/data"/f"weierstrass_zeta{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    generate(parser.parse_args().date)

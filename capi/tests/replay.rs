@@ -96,7 +96,6 @@ impl Report {
                 self.ok(row, name == row.status, "core error variant/name differs");
                 let expected = code(row.status, rule.1);
                 self.ok(row, expected >= 0, "changed fixture error name");
-                self.ok(row, code(&name, rule.1) >= 0, "changed core error name");
                 (expected, fault_of(&error, rule.0).detail(), marker.parts())
             }
         };
@@ -121,12 +120,8 @@ impl Report {
     }
     fn finish(&self) {
         let failures: Vec<_> = self.failures.iter().take(20).cloned().collect();
-        assert_eq!(
-            self.failures.len(),
-            0,
-            "differences:\n{}",
-            failures.join("\n")
-        );
+        let message = failures.join("\n");
+        assert_eq!(self.failures.len(), 0, "differences:\n{message}");
     }
 }
 trait Parts: Sized {
@@ -285,9 +280,8 @@ fn replay_values(
             run(&Row { name, ..row }, report);
         }
     }
-    let sum = counts
-        .values()
-        .fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
+    let totals = counts.values();
+    let sum = totals.fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
     println!("{file}: {} rows ({} errors)", sum[0], sum[1]);
     for &(name, minimum) in minima.iter().filter(|(_, minimum)| minimum[0] != 0) {
         let count = counts.get(name).copied().unwrap_or_default();

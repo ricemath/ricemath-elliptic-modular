@@ -4,7 +4,7 @@ use ricemath_elliptic_modular::complete::{
 };
 use ricemath_elliptic_modular::{Error, Float};
 
-fn replay<T: Float>(data: &str) {
+fn check<T: Float>(data: &str) {
     let mut counts = [0; 4];
     for line in data
         .lines()
@@ -48,8 +48,6 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert!(counts.iter().all(|n| *n >= 12), "{counts:?}");
-}
-fn properties<T: Float>() {
     let t = T::from_f64;
     let close = |a: T, b: T| {
         assert!(
@@ -94,12 +92,7 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn defining_properties() {
-    properties::<f64>();
-    properties::<f32>();
-}
-#[test]
-fn oracle_f64_and_f32() {
-    replay::<f64>(include_str!("data/third_kind.tsv"));
-    replay::<f32>(include_str!("data/third_kind_f32.tsv"));
+fn oracle_and_properties_f64_f32() {
+    check::<f64>(include_str!("data/third_kind.tsv"));
+    check::<f32>(include_str!("data/third_kind_f32.tsv"));
 }

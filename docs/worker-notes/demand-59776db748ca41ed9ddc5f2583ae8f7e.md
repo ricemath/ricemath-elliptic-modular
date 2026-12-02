@@ -5,3 +5,5 @@ Started the 791-candidate mutation scan; inspecting exact boundaries and pole de
 Added exact lattice and theta overflow tests; focused build running.
 Focused regressions pass in 0.08 seconds; selected mutation run started to check precise coverage.
 Nome sweeps found bit differences for both high-order mutants, so neither is equivalent.
+Added independent wide-arithmetic defining-integral reference for nome and exact real-period regression.
+The original reverse Landen loop mutant timed out: dividing j by one leaves its loop unbounded.

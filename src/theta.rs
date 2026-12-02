@@ -534,3 +534,36 @@ theta_tau_component! {
 /// [`theta_tau`], [`theta4`].
 pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 3
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{Complex, Error, theta};
+
+    #[test]
+    fn logarithmic_series_obeys_the_term_limit() {
+        // Given slowly decaying logarithmic nomes, when 200 terms are allowed, then convergence is bounded.
+        let eval = |lambda: f64| {
+            theta(
+                3,
+                Complex::zero(),
+                Complex::new(-lambda, 0.0_f64),
+                false,
+                Some(Complex::zero()),
+            )
+        };
+        assert!(eval(0.0013).is_ok());
+        // Given a derivative tail near the cap, when its weight is included, then it cannot finish.
+        assert!(matches!(
+            theta(
+                3,
+                Complex::zero(),
+                Complex::new(-0.001_143_27_f64, 0.0),
+                true,
+                Some(Complex::zero())
+            ),
+            Err(Error::NoConvergence { .. })
+        ));
+        assert!(matches!(eval(0.0009), Err(Error::NoConvergence { .. })));
+        assert!(matches!(eval(0.00099), Err(Error::NoConvergence { .. })));
+    }
+}

@@ -102,6 +102,11 @@ fn rg_positive_argument_lost_only_during_normalization() {
 
 #[test]
 fn carlson_tails_near_equal_arguments() {
+    // Given y=1/64, RC(0,y)=4*pi; then the f32 result rounds to 4*pi.
+    assert_eq!(
+        carlson_rc(0.0_f32, 1.0 / 64.0).unwrap(),
+        4.0 * core::f32::consts::PI
+    );
     // Given RC(0,y), its defining integral is pi/(2 sqrt(y)).
     for y in [0.125_f32, 0.5, 2.0, 13.0] {
         close(

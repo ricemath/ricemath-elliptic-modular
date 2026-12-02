@@ -3,3 +3,4 @@ Read the plan, provenance rules, existing C boundary, and core signatures before
 Write boundary tests first, then add conversions and exports with caller-owned error details.
 Run focused C API tests and tools/gate.sh; keep the file and line limits in view.
 - 2026-12-02T08:37:36Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-f7fc6eb204f848a98a1bd0a3f6c5fc23.md.
+Added both-precision tests for bit parity, exact values, errors/details, unchanged outputs, null pointers, and layouts; the base fails because the complex C types and exports are absent. Implementing the boundary conversions and macro shapes next.

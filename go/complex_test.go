@@ -133,6 +133,9 @@ func TestComplexFloatHelpers(t *testing.T) {
 	if fmin(1.0, 2) != 1 || fmax(2.0, 1) != 2 || isFinite(nan) || isFinite(math.Inf(1)) || !isNaN(nan) {
 		t.Fatal("classification")
 	}
+}
+
+func TestComplexMathWrappers(t *testing.T) {
 	for _, tc := range []struct{ got, want float64 }{
 		{abs(-2.0), 2},
 		{sqrt(4.0), 2},
@@ -156,6 +159,10 @@ func TestComplexFloatHelpers(t *testing.T) {
 			t.Fatalf("helper got %g want %g", tc.got, tc.want)
 		}
 	}
+}
+
+func TestComplexInputChecks(t *testing.T) {
+	nan := math.NaN()
 	checks := []struct {
 		err          error
 		name, reason string

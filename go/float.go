@@ -31,23 +31,25 @@ func fmax[T Float](x, y T) T {
 	return y
 }
 
-func isFinite[T Float](x T) bool     { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
-func isNaN[T Float](x T) bool        { return math.IsNaN(float64(x)) }
-func abs[T Float](x T) T             { return T(math.Abs(float64(x))) }
-func sqrt[T Float](x T) T            { return T(math.Sqrt(float64(x))) }
-func exp[T Float](x T) T             { return T(math.Exp(float64(x))) }
-func ln[T Float](x T) T              { return T(math.Log(float64(x))) }
-func sin[T Float](x T) T             { return T(math.Sin(float64(x))) }
-func cos[T Float](x T) T             { return T(math.Cos(float64(x))) }
-func sinh[T Float](x T) T            { return T(math.Sinh(float64(x))) }
-func cosh[T Float](x T) T            { return T(math.Cosh(float64(x))) }
-func tanh[T Float](x T) T            { return T(math.Tanh(float64(x))) }
-func asin[T Float](x T) T            { return T(math.Asin(float64(x))) }
-func atan[T Float](x T) T            { return T(math.Atan(float64(x))) }
-func atan2[T Float](x, y T) T        { return T(math.Atan2(float64(x), float64(y))) }
-func hypot[T Float](x, y T) T        { return T(math.Hypot(float64(x), float64(y))) }
-func floor[T Float](x T) T           { return T(math.Floor(float64(x))) }
-func round[T Float](x T) T           { return T(math.Round(float64(x))) }
+func isFinite[T Float](x T) bool { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
+func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
+func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
+func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
+func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
+func ln[T Float](x T) T          { return T(math.Log(float64(x))) }
+func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
+func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
+func sinh[T Float](x T) T        { return T(math.Sinh(float64(x))) }
+func cosh[T Float](x T) T        { return T(math.Cosh(float64(x))) }
+func tanh[T Float](x T) T        { return T(math.Tanh(float64(x))) }
+func asin[T Float](x T) T        { return T(math.Asin(float64(x))) }
+func atan[T Float](x T) T        { return T(math.Atan(float64(x))) }
+func atan2[T Float](x, y T) T    { return T(math.Atan2(float64(x), float64(y))) }
+func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) }
+func floor[T Float](x T) T       { return T(math.Floor(float64(x))) }
+func round[T Float](x T) T       { return T(math.Round(float64(x))) }
+
+//nolint:revive // Keep the Rust Float method name specified for this helper.
 func mul_add[T Float](x, a, b T) T   { return T(math.FMA(float64(x), float64(a), float64(b))) }
 func scalbn[T Float](x T, n int32) T { return T(math.Ldexp(float64(x), int(n))) }
 

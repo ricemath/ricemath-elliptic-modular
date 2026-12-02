@@ -1,0 +1,27 @@
+name: theta_tau
+module: theta
+status: implemented
+row: ELLIPTIC-THETA-OF-TAU-MODULAR-TRANSFORM-0-2
+functions: [theta_tau, theta1_tau, theta2_tau, theta3_tau, theta4_tau]
+signatures: |
+  pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>; 4], Error>
+  pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+summary: "Jacobi theta functions of finite z and upper-half-plane tau, with continuous exp(i pi tau/4) phase."
+fixture: ../data/theta_tau.tsv theta1_tau
+formula: "Shift by round(Re tau), permuting theta3 and theta4 and phasing theta1 and theta2. Below Im tau=0.17 apply S, exchanging theta2 and theta4 with factor (-i tau)^(-1/2) exp(-i z^2/(pi tau)); theta1 has extra +i in this direction. Sum the reduced series with logarithmic factors."
+range_note: "Check tau finite with Im tau>0, then z finite. InvalidInput names tau or z. Unsupported tau after 64 transformations; NoValue on overflow; NoConvergence after 200 series terms. Existing q API retains Unsupported q above 0.6."
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 20"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given both generated precision files, when evaluated, then 50 rows per function meet k eps scale and error rows match; tests/theta_tau.rs given_generated_rows_when_replayed_then_bounds_hold. References use 60-digit mpmath jtheta with continuous tau phase restored; numpy mirror sets k."
+    test: tests/theta_tau.rs
+  - route: P
+    what: "Given upper-half-plane tau, when evaluated, then agreement with supported q, theta-null quartic identity and z quasi-periods hold in both precisions; tests/theta_tau.rs given_tau_when_evaluated_then_identities_hold."
+    test: tests/theta_tau.rs
+types: [f32, f64]

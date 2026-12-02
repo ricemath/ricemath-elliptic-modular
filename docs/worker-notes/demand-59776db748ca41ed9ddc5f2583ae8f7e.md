@@ -8,3 +8,4 @@ Nome sweeps found bit differences for both high-order mutants, so neither is equ
 Added independent wide-arithmetic defining-integral reference for nome and exact real-period regression.
 The original reverse Landen loop mutant timed out: dividing j by one leaves its loop unbounded.
 Initial selected run: seven caught; strengthened nome, period, Jacobi and overflow checks now under mutation test.
+Project gate running; selected 19-mutant run includes all target survivors.

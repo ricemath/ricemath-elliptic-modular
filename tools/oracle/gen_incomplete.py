@@ -17,7 +17,7 @@ from scipy import special
 Scalar = np.float64 | np.float32
 
 
-def series(d: list[Scalar], rd: bool) -> Scalar:
+def series(d: list[Scalar], *, rd: bool) -> Scalar:
     """Integrate the degree-five binomial expansion at equal arguments."""
     T = type(d[0])
     p = [T(1), *[T(0) for _ in range(5)]]
@@ -33,7 +33,7 @@ def series(d: list[Scalar], rd: bool) -> Scalar:
                 for n, c in enumerate(p)), start=T(0))
 
 
-def symmetric(a: list[Scalar], rd: bool) -> Scalar:
+def symmetric(a: list[Scalar], *, rd: bool) -> Scalar:
     """Mirror duplication in the requested floating-point type."""
     T = type(a[0])
     q, total, weight = T(0.25), T(0), T(1)
@@ -42,7 +42,7 @@ def symmetric(a: list[Scalar], rd: bool) -> Scalar:
         mean = a[0]/T(3)+a[1]/T(3)+a[2]/T(3)
         d = [(mean-v)/mean for v in a]
         if max(map(abs, d)) <= tolerance:
-            tail = series(d, rd)/np.sqrt(mean)
+            tail = series(d, rd=rd)/np.sqrt(mean)
             return T(3)*total+weight*(tail/mean) if rd else tail
         r = [np.sqrt(v) for v in a]
         lam = (r[0]*q)*r[1]+(r[1]*q)*r[2]+(r[2]*q)*r[0]
@@ -67,7 +67,7 @@ def rc(x: Scalar, y: Scalar) -> Scalar:
         mean = x/T(3)+(y/T(3))*T(2)
         dx, dy = (mean-x)/mean, (mean-y)/mean
         if max(abs(dx), abs(dy)) <= np.sqrt(np.sqrt(T(np.finfo(T).eps)))*q:
-            return series([dx, dy, dy], False)/np.sqrt(mean)
+            return series([dx, dy, dy], rd=False)/np.sqrt(mean)
         lam = (np.sqrt(x)*T(0.5))*np.sqrt(y)+y*q
         x, y = x*q+lam, y*q+lam
     msg = "RC mirror failed"
@@ -79,7 +79,7 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
     x, y, _ = a
     T = type(x)
     if key in {"carlson_rf", "carlson_rd"}:
-        return symmetric(a, key == "carlson_rd")
+        return symmetric(a, rd=key == "carlson_rd")
     if key == "carlson_rc":
         return rc(x, y)
     if y == 0:
@@ -92,9 +92,9 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
     if y == 1 and second:
         return s+T(2)*j
     v = (T(1)-y)+y*c*c if y > 0 else T(1)-y*s*s
-    local = s*symmetric([c*c, v, T(1)], False)
+    local = s*symmetric([c*c, v, T(1)], rd=False)
     if second:
-        local -= y*s*s*s*symmetric([c*c, v, T(1)], True)/T(3)
+        local -= y*s*s*s*symmetric([c*c, v, T(1)], rd=True)/T(3)
     if j == 0:
         return local
     mirror = importlib.import_module("mirror").Mirror(T)
@@ -104,15 +104,15 @@ def measured(key: str, a: list[Scalar]) -> Scalar:
 def inputs(key: str, T: type[Scalar]) -> list[tuple[float, float, float]]:
     """Cover ordinary values, zeros, unequal scales, and extreme magnitudes."""
     if key.startswith("ellip"):
-        return [(p, m, 0.0) for p in (-20.0, -3.0, -0.2, 0.0, 0.3, 1.2, 1.7, 7.0)
+        return [(p, m, 0.0) for p in (-20.0, -3.0, -0.2, 0.0, 0.8, 1.4, 0.3, 1.2, 1.7, 7.0)
                 for m in (-1e6, -2.0, 0.0, 0.5, 0.99, 1-2**-40, 1.0)]
-    limit = 300 if T == np.float64 else 30
+    limit = 300 if T is np.float64 else 30
     values = [(10.0**e, 10.0**e, 10.0**e) for e in
               (-limit, -limit//2, -3, 0, 3, limit//2, limit)]
     values += [(float(i)/7, float(i+1)/3, float(i+2)/5) for i in range(1, 51)]
     values += [(0.0, 1.0, 2.0), (1.0, 0.0, 2.0), (0.0, 10.0**-limit, 10.0**limit)]
     if key == "carlson_rc":
-        values = [(x, y if y else 1.0, z) for x, y, z in values]
+        values = [(x, y or 1.0, z) for x, y, z in values]
         values += [(x, -y, z) for x, y, z in values[:10]]
     return values
 
@@ -142,7 +142,8 @@ def row(key: str, raw: tuple[float, float, float], T: type[Scalar]) -> str:
                    "carlson_rc": special.elliprc, "ellipf": special.ellipkinc,
                    "ellipe_incomplete": special.ellipeinc}
     cross = scipy_funcs[key](*[float(v) for v in a[:arity]])
-    return "\t".join([*prefix, "ok", mp.nstr(value, 25), mp.nstr(scale, 25), str(k), repr(float(cross))])
+    return "\t".join([*prefix, "ok", mp.nstr(value, 25), mp.nstr(scale, 25), str(k), 
+                      repr(float(cross))])
 
 
 def main() -> None:
@@ -154,11 +155,11 @@ def main() -> None:
     root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     for T, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# gen_incomplete.py v1; Python {platform.python_version()}; "
+        lines = [(f"# gen_incomplete.py v1; Python {platform.python_version()}; "
                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
                  f"{date}; 60 digits; key a b c status o scale k x; bound=k*eps*scale; "
                  "eps=2^-52 or 2^-23; k=2^j>=4*mirror_error,>=16; "
-                 "scale=|o| for Carlson, |o|+2|j|K for F/E (|o| at m=1)"]
+                 "scale=|o| for Carlson, |o|+2|j|K for F/E (|o| at m=1)")]
         with np.errstate(over="ignore", under="ignore", invalid="raise"):
             for key in ("carlson_rf", "carlson_rd", "carlson_rc", "ellipf", "ellipe_incomplete"):
                 lines.extend(row(key, a, T) for a in inputs(key, T))
@@ -167,7 +168,8 @@ def main() -> None:
                 if key.startswith("ellip"):
                     bad += [("1", "2", "0", "m")]
                 else:
-                    bad += [("-1", "1", "1", "x"), ("1", "0", "0", "y" if key == "carlson_rc" else "z" if key == "carlson_rd" else "x")]
+                    name = {"carlson_rc": "y", "carlson_rd": "z", "carlson_rf": "x"}[key]
+                    bad += [("-1", "1", "1", "x"), ("1", "0", "0", name)]
                 lines.extend("\t".join((key, *a)) for a in bad)
         (root / "tests" / "data" / f"incomplete{suffix}.tsv").write_text(
             "\n".join(lines)+"\n", encoding="utf-8")

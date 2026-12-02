@@ -146,19 +146,19 @@ fn symmetric_series<T: Float>(d: [T; 3], rd: bool) -> T {
     for (i, delta) in d.into_iter().enumerate() {
         let mut next = [T::ZERO; 6];
         let mut coefficient = T::ONE;
-        for k in 0..6 {
-            for n in k..6 {
-                next[n] = next[n] + p[n - k] * coefficient;
+        for (k, degree) in (0..6).zip(0..6_u32) {
+            for (out, input) in next.iter_mut().skip(k).zip(p) {
+                *out = *out + input * coefficient;
             }
             let exponent = if rd && i == 2 { 1.5 } else { 0.5 };
-            coefficient = coefficient * delta * T::from_f64(k as f64 + exponent)
-                / T::from_f64((k + 1) as f64);
+            coefficient = coefficient * delta * T::from_f64(f64::from(degree) + exponent)
+                / T::from_f64(f64::from(degree + 1));
         }
         p = next;
     }
-    p.into_iter().enumerate().fold(T::ZERO, |s, (n, c)| {
+    p.into_iter().zip(0..6_u32).fold(T::ZERO, |s, (c, n)| {
         s + c * T::from_f64(if rd { 3.0 } else { 1.0 })
-            / T::from_f64((2 * n + if rd { 3 } else { 1 }) as f64)
+            / T::from_f64(f64::from(2 * n + if rd { 3 } else { 1 }))
     })
 }
 
@@ -209,8 +209,8 @@ fn check_carlson<T: Float>(a: [T; 3], rd: bool) -> Result<(), Error> {
 /// # Usage
 /// Pass finite nonnegative arguments, with at most one zero.
 /// # Errors
-/// Returns InvalidInput naming an invalid argument, NoValue on overflow,
-/// or NoConvergence after 1000 steps.
+/// Returns `InvalidInput` naming an invalid argument, `NoValue` on overflow,
+/// or `NoConvergence` after 1000 steps.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_elliptic_modular::complete::carlson_rf(1.0,1.0,1.0).unwrap(), 1.0);
@@ -225,8 +225,8 @@ pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// # Usage
 /// Pass finite nonnegative arguments, at most one zero, and z > 0.
 /// # Errors
-/// Returns InvalidInput naming an invalid argument, NoValue on overflow,
-/// or NoConvergence after 1000 steps.
+/// Returns `InvalidInput` naming an invalid argument, `NoValue` on overflow,
+/// or `NoConvergence` after 1000 steps.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_elliptic_modular::complete::carlson_rd(1.0,1.0,1.0).unwrap(), 1.0);
@@ -241,7 +241,7 @@ pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// # Usage
 /// Pass finite x >= 0 and nonzero y; negative y selects the Cauchy principal value.
 /// # Errors
-/// Returns InvalidInput naming x or y, NoValue on overflow, or NoConvergence.
+/// Returns `InvalidInput` naming x or y, `NoValue` on overflow, or `NoConvergence`.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_elliptic_modular::complete::carlson_rc(1.0,1.0).unwrap(), 1.0);
@@ -320,8 +320,8 @@ fn incomplete<T: Float>(phi: T, m: T, second: bool) -> Result<T, Error> {
 /// Pass a finite amplitude phi in radians and a finite parameter m <= 1.
 /// Amplitudes are reduced by multiples of pi, with complete periods restored.
 /// # Errors
-/// InvalidInput names phi or m. NoValue denotes a singularity at m=1 or overflow;
-/// NoConvergence denotes a failed Carlson or AGM iteration.
+/// `InvalidInput` names phi or m. `NoValue` denotes a singularity at m=1 or overflow;
+/// `NoConvergence` denotes a failed Carlson or AGM iteration.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_elliptic_modular::complete::ellipf(0.5,0.0).unwrap(), 0.5);
@@ -336,8 +336,8 @@ pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
 /// Pass a finite amplitude phi in radians and a finite parameter m <= 1.
 /// Amplitudes are reduced by multiples of pi, with complete periods restored.
 /// # Errors
-/// InvalidInput names phi or m; NoValue denotes overflow;
-/// NoConvergence denotes a failed Carlson or AGM iteration.
+/// `InvalidInput` names phi or m; `NoValue` denotes overflow;
+/// `NoConvergence` denotes a failed Carlson or AGM iteration.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_elliptic_modular::complete::ellipe_incomplete(0.5,0.0).unwrap(), 0.5);

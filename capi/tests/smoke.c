@@ -139,7 +139,7 @@ static void details(void)
     double out = 123;
     rm_elliptic_complex z = {0.1, 0.1};
     rm_elliptic_complex q = {0.1, 0};
-    unsigned char zero[208] = {0};
+    const unsigned char zero[208] = {0};
     unsigned char bytes[sizeof(d)];
     CHECK(sizeof(d) == 208);
     OFFSET(rm_elliptic_error_detail, code, 0); OFFSET(rm_elliptic_error_detail, set, 4);
@@ -162,7 +162,6 @@ int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "unsupported", "no_value",
         "no_convergence", "null_pointer", "panic", "unknown_error"};
-    int32_t k;
     layout(); layout_f32();
     /* Stop before passing an undersized struct if its generated layout is wrong. */
     if (failed == 0) {
@@ -170,7 +169,7 @@ int main(void)
         CHECK(rm_elliptic_theta_q_max() == 0.6);
         CHECK(rm_elliptic_reduce_max_steps() == 1000);
         CHECK(rm_elliptic_error_kind(514) == 2);
-        for (k = 0; k < 8; ++k) {
+        for (int32_t k = 0; k < 8; ++k) {
             CHECK(strcmp(rm_elliptic_error_kind_name(k), names[k]) == 0);
         }
         CHECK(strcmp(rm_elliptic_error_kind_name(514), "unsupported") == 0);

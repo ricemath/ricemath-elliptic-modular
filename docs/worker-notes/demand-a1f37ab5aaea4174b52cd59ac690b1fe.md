@@ -9,3 +9,5 @@ C smoke passed 255 checks. Clippy rejected implicit reference-to-pointer convers
 Deliberate mutation i64 -> int32_t in tools/gen_capi.py, followed by header regeneration, made smoke fail with exit 1 on both reduced layouts; generator and header restored byte for byte.
 Full gate exited 1 after 8.296 seconds.
 First gate stopped at clang-tidy: macro pointer declarations, compound declarations, struct memcmp and macro-loop complexity. Reworked declarations, compared reduced fields individually and compare detail bytes through unsigned-char arrays; no suppression added.
+Strict C checks passed; preprocessed smoke calls all 61 exports. Updated smoke passes 267 checks; cc compile plus smoke run adds 1.614 seconds (warm library). The no-cc branch prints the exact SKIPPED line.
+Cppcheck requested a const zero array and a loop-local counter; applied both while the gate rerun was starting.

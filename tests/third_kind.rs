@@ -57,7 +57,7 @@ fn properties<T: Float>() {
         assert!(
             (a - b).abs() <= t(128.0) * T::EPSILON * (T::ONE + b.abs()),
             "{a} {b}"
-        )
+        );
     };
     for x in [0.001, 1.0, 1e6] {
         close(carlson_rg(t(x), t(x), t(x)).unwrap(), t(x).sqrt());

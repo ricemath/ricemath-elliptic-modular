@@ -11,8 +11,7 @@ import scipy
 from scipy import special
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_incomplete import rc, symmetric 
-
+from gen_incomplete import rc, symmetric
 
 Scalar = np.float64 | np.float32
 
@@ -77,7 +76,8 @@ def inputs(key: str, T: type[Scalar]) -> list[tuple[float, ...]]:
     if key.startswith("carlson"):
         return [(10.**e, 10.**e, 10.**e, 10.**e) for e in (-limit, -3, 0, 3, limit)]+[
             (0, 1, 2, .5), (1, 0, 2, 2), (1e-6, 1, 1e6, .01), (1, 2, 3, 1e-6),
-            (2, 3, 1, 100), (1, 2, 3, .5), (3, 2, 1, 10), (0, 0, 4, 1), (0, 0, 0, 1), (1, 2, 3, 0), (-1, 2, 3, 1),
+            (2, 3, 1, 100), (1, 2, 3, .5), (3, 2, 1, 10), (0, 0, 4, 1), (0, 0, 0, 1),
+            (1, 2, 3, 0), (-1, 2, 3, 1),
             (1, math.inf, 3, 1), (1, 2, 3, math.nan)]
     return [(n, p, m, 0) if key.endswith("incomplete") else (n, m, 0, 0)
             for n, p, m in [(-2, .2, -2), (0, 0, 0), (.5, 1.2, .5), (.99, 1.7, .99),
@@ -105,7 +105,7 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
     if key.endswith("incomplete") and a[2] == 1 and abs(a[1]) >= T(math.pi/2):
         error = "NoValue"
     prefix = [key, *[repr(float(v)) for v in a]]
-    if error:
+    if error is not None:
         return "\t".join([*prefix, error])
     arity = 4 if key == "carlson_rj" else 2 if key == "ellippi" else 3
     funcs = {"carlson_rj": mp.elliprj, "carlson_rg": mp.elliprg,
@@ -117,6 +117,16 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
     approx = measured(key, a)
     err = abs(mp.mpf(float(approx))-o)/(float(np.finfo(T).eps)*scale) if scale else 0
     k = 2**max(4, math.ceil(math.log2(max(1, float(4*err)))))
+    cross = independent(key, args, a, arity)
+    if abs(mp.mpf(float(cross))-o) > mp.mpf("1e-9")*scale:
+        msg = "independent reference disagreement"
+        raise ArithmeticError(msg)
+    return "\t".join([*prefix, "ok", mp.nstr(o, 25), mp.nstr(scale, 25), str(k),
+                      repr(float(cross))])
+
+
+def independent(key: str, args: list[mp.mpf], a: list[Scalar], arity: int) -> mp.mpf:
+    """Calculate route X without using the duplication mirror."""
     if key.startswith("carlson"):
         f = special.elliprj if key.endswith("rj") else special.elliprg
         cross = f(*[float(v) for v in a[:arity]])
@@ -128,11 +138,7 @@ def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
         cross = mp.quad(integrand, [0, phi-j*mp.pi])
         if j != 0:
             cross += 2*j*mp.quad(integrand, [0, mp.pi/2])
-    if abs(mp.mpf(float(cross))-o) > mp.mpf("1e-9")*scale:
-        msg = "independent reference disagreement"
-        raise ArithmeticError(msg)
-    return "\t".join([*prefix, "ok", mp.nstr(o, 25), mp.nstr(scale, 25), str(k), 
-                      repr(float(cross))])
+    return mp.mpf(float(cross))
 
 
 def main() -> None:
@@ -145,9 +151,9 @@ def main() -> None:
         lines = [(f"# gen_third_kind.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {date}; 60 digits"),
-                 "# function a b c d error o scale k x; bound=k*eps*scale; "
+                 ("# function a b c d error o scale k x; bound=k*eps*scale; "
                  "k=power of two >=max(16,4*mirror error units); "
-                 "scale=abs(o)+2abs(j)Pi for reduced phi"]
+                 "scale=abs(o)+2abs(j)Pi for reduced phi")]
         for key in ["carlson_rj", "carlson_rg", "ellippi", "ellippi_incomplete"]:
             lines.extend(row(key, raw, T) for raw in inputs(key, T))
         path = Path(__file__).resolve().parents[2]/"tests"/"data"/f"third_kind{suffix}.tsv"

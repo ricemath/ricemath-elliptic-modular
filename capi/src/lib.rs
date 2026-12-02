@@ -860,10 +860,35 @@ mod tests {
             );
         }};
     }
+    macro_rules! marker {
+        (complex, $t:ty) => {
+            RmEllipticComplex::<$t> {
+                re: -123.0,
+                im: 456.0,
+            }
+        };
+        (complex_triple, $t:ty) => {
+            RmEllipticSnCnDnComplex {
+                sn: marker!(complex, $t),
+                cn: marker!(complex, $t),
+                dn: marker!(complex, $t),
+            }
+        };
+        (reduced, $t:ty) => {
+            RmEllipticReduced {
+                tau: marker!(complex, $t),
+                a: 777,
+                b: 777,
+                c: 777,
+                d: 777,
+                eta_root: 255,
+            }
+        };
+    }
     macro_rules! complex_bits {
         ($c:ident, $core:path, ($($x:expr),+), $kind:ident, $t:ty) => {{
             let expected = <kind!($kind, $t)>::from($core($($x.into()),+).unwrap());
-            let mut out = expected;
+            let mut out = marker!($kind, $t);
             assert_eq!(call!($c($($x,)+ &raw mut out, ptr::null_mut())), 0);
             parts! { $kind, out, expected }
         }};
@@ -891,10 +916,11 @@ mod tests {
                 fn c(re: $t, im: $t) -> RmEllipticComplex<$t> { RmEllipticComplex { re, im } }
                 #[test]
                 fn core_bits_and_exact_values() {
-                    complex_bits! { $sn, math::jacobi_sn_complex, (c(0.3, 0.2), 0.5), complex, $t }
-                    complex_bits! { $cn, math::jacobi_cn_complex, (c(0.3, 0.2), 0.5), complex, $t }
-                    complex_bits! { $dn, math::jacobi_dn_complex, (c(0.3, 0.2), 0.5), complex, $t }
-                    complex_bits! { $triple, math::jacobi_sn_cn_dn_complex, (c(0.3, 0.2), 0.5), complex_triple, $t }
+                    let m: $t = 0.5;
+                    complex_bits! { $sn, math::jacobi_sn_complex, (c(0.3, 0.2), m), complex, $t }
+                    complex_bits! { $cn, math::jacobi_cn_complex, (c(0.3, 0.2), m), complex, $t }
+                    complex_bits! { $dn, math::jacobi_dn_complex, (c(0.3, 0.2), m), complex, $t }
+                    complex_bits! { $triple, math::jacobi_sn_cn_dn_complex, (c(0.3, 0.2), m), complex_triple, $t }
                     for q in [c(0.1, 0.0), c(0.3, 0.2)] {
                         complex_bits! { $t1, math::theta1, (c(0.4, 0.1), q), complex, $t }
                         complex_bits! { $t2, math::theta2, (c(0.4, 0.1), q), complex, $t }

@@ -8,3 +8,4 @@ Focused thread test passed (64 serial calls, four threads, three rounds, all sev
 C smoke passed 255 checks. Clippy rejected implicit reference-to-pointer conversions in the new thread test; changed these to explicit raw pointers without lint exceptions.
 Deliberate mutation i64 -> int32_t in tools/gen_capi.py, followed by header regeneration, made smoke fail with exit 1 on both reduced layouts; generator and header restored byte for byte.
 Full gate exited 1 after 8.296 seconds.
+First gate stopped at clang-tidy: macro pointer declarations, compound declarations, struct memcmp and macro-loop complexity. Reworked declarations, compared reduced fields individually and compare detail bytes through unsigned-char arrays; no suppression added.

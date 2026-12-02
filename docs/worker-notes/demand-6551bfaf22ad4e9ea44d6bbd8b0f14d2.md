@@ -1,2 +1,0 @@
-Plan: tests/jacobi_inverse.rs first, then arc functions + epsilon/zeta in src/jacobi.rs, generator, spec. Gate at end.
-- 2026-12-02T04:02:07Z launcher: no commit for 61 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-6551bfaf22ad4e9ea44d6bbd8b0f14d2.md, spec/jacobi_inverse.yaml, src/jacobi.rs, tests/data/jacobi_inverse.tsv, tests/data/jacobi_inverse_f32.tsv, tests/jacobi_inverse.rs, tools/oracle/gen_jacobi_inverse.py.

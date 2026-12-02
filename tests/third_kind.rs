@@ -4,15 +4,6 @@ use ricemath_elliptic_modular::complete::{
 };
 use ricemath_elliptic_modular::{Error, Float};
 
-fn call<T: Float>(key: &str, a: [T; 4]) -> Result<T, Error> {
-    match key {
-        "carlson_rj" => carlson_rj(a[0], a[1], a[2], a[3]),
-        "carlson_rg" => carlson_rg(a[0], a[1], a[2]),
-        "ellippi" => ellippi(a[0], a[1]),
-        "ellippi_incomplete" => ellippi_incomplete(a[0], a[1], a[2]),
-        _ => panic!("unknown function"),
-    }
-}
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 4];
     for line in data
@@ -21,7 +12,14 @@ fn replay<T: Float>(data: &str) {
     {
         let f: Vec<_> = line.split('\t').collect();
         let n = |i: usize| f[i].parse::<f64>().unwrap();
-        let result = call(f[0], [1, 2, 3, 4].map(|i| T::from_f64(n(i))));
+        let a = [1, 2, 3, 4].map(|i| T::from_f64(n(i)));
+        let result = match f[0] {
+            "carlson_rj" => carlson_rj(a[0], a[1], a[2], a[3]),
+            "carlson_rg" => carlson_rg(a[0], a[1], a[2]),
+            "ellippi" => ellippi(a[0], a[1]),
+            "ellippi_incomplete" => ellippi_incomplete(a[0], a[1], a[2]),
+            _ => panic!("unknown function"),
+        };
         if f[5] != "ok" {
             match f[5] {
                 "NoValue" => assert!(

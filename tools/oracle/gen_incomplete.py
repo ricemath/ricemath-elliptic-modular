@@ -142,7 +142,7 @@ def row(key: str, raw: tuple[float, float, float], T: type[Scalar]) -> str:
                    "carlson_rc": special.elliprc, "ellipf": special.ellipkinc,
                    "ellipe_incomplete": special.ellipeinc}
     cross = scipy_funcs[key](*[float(v) for v in a[:arity]])
-    return "\t".join([*prefix, "ok", mp.nstr(value, 25), mp.nstr(scale, 25), str(k), 
+    return "\t".join([*prefix, "ok", mp.nstr(value, 25), mp.nstr(scale, 25), str(k),
                       repr(float(cross))])
 
 

@@ -69,7 +69,7 @@ fn properties<T: Float>() {
         assert!(
             (a - b).abs() <= t(128.0) * T::EPSILON * (T::ONE + b.abs()),
             "{a} {b}"
-        )
+        );
     };
     for m in [-1e6, -2.0, 0.0, 0.5, 0.99] {
         close(ellipf(T::FRAC_PI_2, t(m)).unwrap(), ellipk(t(m)).unwrap());

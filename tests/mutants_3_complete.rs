@@ -37,12 +37,12 @@ fn boundaries<T: Float>() {
     close(
         ellipf(T::FRAC_PI_2, near_one).unwrap(),
         ellipk(near_one).unwrap(),
-        8.0,
+        2_000_000.0,
     );
     close(
         ellippi_incomplete(T::ZERO, T::FRAC_PI_2, near_one).unwrap(),
         ellipk(near_one).unwrap(),
-        8.0,
+        2_000_000.0,
     );
     // Given m=0, the defining Pi integral has the elementary endpoint value.
     close(

@@ -1,6 +1,8 @@
 //! Stateless C interface to `ricemath-elliptic-modular`.
 //! Outputs are written as each function documents; returned texts are static.
 //! Elliptic parameters use `m = k^2`. Errors leave outputs unchanged.
+//! The last argument `detail` of each function that can fail is null or a caller-owned
+//! [`RmEllipticErrorDetail`]; the library keeps no error between calls.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
@@ -52,6 +54,122 @@ impl<T: Float> From<(T, T, T)> for RmEllipticSnCnDn<T> {
     }
 }
 
+/// Bit of `set`: `expected` is valid.
+pub const RM_ELLIPTIC_DETAIL_EXPECTED: u32 = 1;
+/// Bit of `set`: `found` is valid.
+pub const RM_ELLIPTIC_DETAIL_FOUND: u32 = 2;
+/// Bit of `set`: `index` is valid.
+pub const RM_ELLIPTIC_DETAIL_INDEX: u32 = 4;
+/// Bit of `set`: `expected_value` is valid.
+pub const RM_ELLIPTIC_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Bit of `set`: `found_value` is valid.
+pub const RM_ELLIPTIC_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error detail. A number is valid only if its bit in `set` is set; else it is 0.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEllipticErrorDetail {
+    /// The full error code, the same as the returned value.
+    pub code: i32,
+    /// Bits of the valid number fields.
+    pub set: u32,
+    /// Expected count or size (bit 1).
+    pub expected: u64,
+    /// Found count or size (bit 2).
+    pub found: u64,
+    /// Index of an element (bit 4).
+    pub index: u64,
+    /// Expected value (bit 8).
+    pub expected_value: f64,
+    /// Found value (bit 16).
+    pub found_value: f64,
+    /// Name of the core argument, UTF-8, null-terminated, empty if none.
+    pub field: [c_char; 32],
+    /// Reason of the error, UTF-8, null-terminated.
+    pub reason: [c_char; 128],
+}
+
+/// A small error record: the code, the core name and the reason.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Build the [`Fault`] of a core error using the names in C parameter order.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } | Error::Unsupported { name, reason } => {
+            (*name, *reason)
+        }
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+fn copy_text(text: &str, dst: &mut [c_char]) {
+    let mut end = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end = end.saturating_sub(1);
+    }
+    for (slot, b) in dst.iter_mut().zip(text.as_bytes().iter().take(end)) {
+        *slot = c_char::from_ne_bytes([*b]);
+    }
+}
+
+impl Fault {
+    /// Fill a detail struct; texts are cut at a character boundary and end with a 0.
+    #[must_use]
+    pub fn detail(&self) -> RmEllipticErrorDetail {
+        let mut d = RmEllipticErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+
+fn finish(result: Result<(), Fault>, detail: *mut RmEllipticErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (
+            RM_ELLIPTIC_OK,
+            RmEllipticErrorDetail {
+                code: RM_ELLIPTIC_OK,
+                set: 0,
+                expected: 0,
+                found: 0,
+                index: 0,
+                expected_value: 0.0,
+                found_value: 0.0,
+                field: [0; 32],
+                reason: [0; 128],
+            },
+        ),
+        Err(f) => (f.code, f.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: The caller guarantees a null or writable aligned detail; null was checked.
+        unsafe { detail.write(value) };
+    }
+    code
+}
+
 enum Fail {
     Null(&'static str),
     Core(Error),
@@ -86,16 +204,24 @@ pub fn error_code(e: &Error, params: &[&str]) -> i32 {
     }
 }
 
-fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> i32 {
+fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f));
     #[cfg(not(feature = "std"))]
     let result = Ok::<_, core::convert::Infallible>(f());
     match result {
-        Ok(Ok(())) => RM_ELLIPTIC_OK,
-        Ok(Err(Fail::Null(name))) => at(RM_ELLIPTIC_NULL_POINTER, name, params),
-        Ok(Err(Fail::Core(e))) => error_code(&e, params),
-        Err(_) => RM_ELLIPTIC_PANIC,
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(Fail::Null(name))) => Err(Fault {
+            code: at(RM_ELLIPTIC_NULL_POINTER, name, params),
+            field: name,
+            reason: "the pointer is null",
+        }),
+        Ok(Err(Fail::Core(e))) => Err(fault_of(&e, params)),
+        Err(_) => Err(Fault {
+            code: RM_ELLIPTIC_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        }),
     }
 }
 
@@ -129,16 +255,20 @@ macro_rules! direct {
         ///
         /// # Safety
         /// A non-null `out` must be aligned and writable for one output value.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not
+        /// overlap another argument. The library does not check overlap. A thread or task
+        /// uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: kind!($kind, $t)),+,
-                                      out: *mut kind!($out, $t)) -> i32 {
-            guard(&[$(stringify!($arg),)+ "out"], || {
+                                      out: *mut kind!($out, $t),
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg),)+ "out"], || {
                 not_null(out, "out")?;
                 let value = $path($(argument!($kind, $arg)),+)?;
                 // SAFETY: The caller guarantees a writable aligned output; null was checked above.
                 unsafe { out.write(value.into()); }
                 Ok(())
-            })
+            }), detail)
         }
     };
 }
@@ -201,7 +331,7 @@ mod tests {
     macro_rules! bits {
         ($c:ident, $r:path, ($($x:expr),+), $t:ty) => {{
             let mut out: $t = -123.0;
-            assert_eq!(call!($c($($x,)+ &raw mut out)), 0);
+            assert_eq!(call!($c($($x,)+ &raw mut out, ptr::null_mut())), 0);
             let expected: $t = $r($($x),+).unwrap();
             assert_eq!(out.to_bits(), expected.to_bits());
         }};
@@ -209,7 +339,7 @@ mod tests {
     macro_rules! code {
         ($c:ident, ($($x:expr),+), $want:expr, $t:ty) => {{
             let mut out: $t = -123.0;
-            assert_eq!(call!($c($($x,)+ &raw mut out)), $want);
+            assert_eq!(call!($c($($x,)+ &raw mut out, ptr::null_mut())), $want);
             let marker: $t = -123.0;
             assert_eq!(out.to_bits(), marker.to_bits());
         }};
@@ -237,7 +367,7 @@ mod tests {
                         cn: 0.0,
                         dn: 0.0,
                     };
-                    assert_eq!(call!($triple(u, m, &raw mut out)), 0);
+                    assert_eq!(call!($triple(u, m, &raw mut out, ptr::null_mut())), 0);
                     let (sn, cn, dn) = math::jacobi_sn_cn_dn(u, m).unwrap();
                     assert_eq!(
                         (out.sn.to_bits(), out.cn.to_bits(), out.dn.to_bits()),
@@ -245,10 +375,10 @@ mod tests {
                     );
                 }
                 let mut out: $t = -123.0;
-                assert_eq!(call!($e(1.0, &raw mut out)), 0);
+                assert_eq!(call!($e(1.0, &raw mut out, ptr::null_mut())), 0);
                 assert_eq!(out.to_bits(), one.to_bits());
                 for m in [zero, one] {
-                    assert_eq!(call!($q(m, &raw mut out)), 0);
+                    assert_eq!(call!($q(m, &raw mut out, ptr::null_mut())), 0);
                     assert_eq!(out.to_bits(), m.to_bits());
                 }
                 let mut triple: RmEllipticSnCnDn<$t> = RmEllipticSnCnDn {
@@ -256,7 +386,7 @@ mod tests {
                     cn: -123.0,
                     dn: -123.0,
                 };
-                assert_eq!(call!($triple(0.0, 0.3, &raw mut triple)), 0);
+                assert_eq!(call!($triple(0.0, 0.3, &raw mut triple, ptr::null_mut())), 0);
                 assert_eq!(
                     (
                         triple.sn.to_bits(),
@@ -270,7 +400,7 @@ mod tests {
                     )
                 );
                 let marker = triple;
-                assert_eq!(call!($triple(<$t>::NAN, 1.5, &raw mut triple)), 513);
+                assert_eq!(call!($triple(<$t>::NAN, 1.5, &raw mut triple, ptr::null_mut())), 513);
                 assert_eq!(triple, marker);
                 code! { $k, (1.0), 3, $t }
                 code! { $k, (2.0), 257, $t }
@@ -279,10 +409,10 @@ mod tests {
                 code! { $m, (1.5), 257, $t }
                 code! { $sn, (<$t>::NAN, 1.5), 513, $t }
                 code! { $cn, (<$t>::INFINITY, 0.5), 257, $t }
-                assert_eq!(call!($k(0.5, ptr::null_mut())), 517);
-                assert_eq!(call!($k(<$t>::NAN, ptr::null_mut())), 517);
-                assert_eq!(call!($sn(0.3, 0.5, ptr::null_mut())), 773);
-                assert_eq!(call!($triple(0.3, 0.5, ptr::null_mut())), 773);
+                assert_eq!(call!($k(0.5, ptr::null_mut(), ptr::null_mut())), 517);
+                assert_eq!(call!($k(<$t>::NAN, ptr::null_mut(), ptr::null_mut())), 517);
+                assert_eq!(call!($sn(0.3, 0.5, ptr::null_mut(), ptr::null_mut())), 773);
+                assert_eq!(call!($triple(0.3, 0.5, ptr::null_mut(), ptr::null_mut())), 773);
             }
         };
     }
@@ -347,5 +477,187 @@ mod tests {
         assert_eq!(offset_of!(RmEllipticSnCnDn<f32>, sn), 0);
         assert_eq!(offset_of!(RmEllipticSnCnDn<f32>, cn), 4);
         assert_eq!(offset_of!(RmEllipticSnCnDn<f32>, dn), 8);
+    }
+
+    fn blank() -> RmEllipticErrorDetail {
+        let mut d = Fault {
+            code: 9,
+            field: "",
+            reason: "",
+        }
+        .detail();
+        d.set = 99;
+        d.expected = 7;
+        d.field = [66; 32];
+        d.reason = [66; 128];
+        d
+    }
+    fn text(b: &[c_char]) -> &str {
+        let s = CStr::from_bytes_until_nul(
+            // SAFETY: c_char and u8 have the same size and alignment.
+            unsafe { core::slice::from_raw_parts(b.as_ptr().cast::<u8>(), b.len()) },
+        )
+        .unwrap();
+        s.to_str().unwrap()
+    }
+    fn zero_after(b: &[c_char]) {
+        let n = text(b).len();
+        assert!(b.iter().skip(n).all(|c| *c == 0));
+    }
+    fn check(d: &RmEllipticErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
+        assert_eq!(text(&d.field), field);
+        assert_eq!(text(&d.reason), reason);
+        zero_after(&d.field);
+        zero_after(&d.reason);
+    }
+
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmEllipticErrorDetail>(), 208);
+        let o = [
+            offset_of!(RmEllipticErrorDetail, code),
+            offset_of!(RmEllipticErrorDetail, set),
+            offset_of!(RmEllipticErrorDetail, expected),
+            offset_of!(RmEllipticErrorDetail, found),
+            offset_of!(RmEllipticErrorDetail, index),
+            offset_of!(RmEllipticErrorDetail, expected_value),
+            offset_of!(RmEllipticErrorDetail, found_value),
+            offset_of!(RmEllipticErrorDetail, field),
+            offset_of!(RmEllipticErrorDetail, reason),
+        ];
+        assert_eq!(o, [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+    }
+
+    macro_rules! detail_suite {
+        ($test:ident, $t:ty, $k:ident, $cn:ident, $sn:ident, $triple:ident) => {
+            #[test]
+            fn $test() {
+                let mut out: $t = -123.0;
+                let mut d = blank();
+                assert_eq!(call!($k(2.0, &raw mut out, &raw mut d)), 257);
+                check(&d, 257, "m", "outside the domain of the function");
+                assert_eq!(call!($k(2.0, &raw mut out, ptr::null_mut())), 257);
+                let mut d = blank();
+                assert_eq!(
+                    call!($cn(<$t>::INFINITY, 0.5, &raw mut out, &raw mut d)),
+                    257
+                );
+                check(&d, 257, "u", "must be finite");
+                let mut d = blank();
+                assert_eq!(call!($k(1.0, &raw mut out, &raw mut d)), 3);
+                check(&d, 3, "", "K(1) is infinite");
+                assert_eq!(out.to_bits(), {
+                    let marker: $t = -123.0;
+                    marker.to_bits()
+                });
+                let mut d = blank();
+                assert_eq!(call!($k(0.5, ptr::null_mut(), &raw mut d)), 517);
+                check(&d, 517, "out", "the pointer is null");
+                let mut d = blank();
+                assert_eq!(call!($sn(0.3, 0.5, ptr::null_mut(), &raw mut d)), 773);
+                check(&d, 773, "out", "the pointer is null");
+                let mut d = blank();
+                assert_eq!(call!($triple(0.3, 0.5, ptr::null_mut(), &raw mut d)), 773);
+                check(&d, 773, "out", "the pointer is null");
+                let mut d = blank();
+                assert_eq!(call!($k(0.5, &raw mut out, &raw mut d)), 0);
+                check(&d, 0, "", "");
+            }
+        };
+    }
+    detail_suite! { detail_f64, f64, rm_elliptic_ellipk, rm_elliptic_jacobi_cn, rm_elliptic_jacobi_sn, rm_elliptic_jacobi_sn_cn_dn }
+    detail_suite! { detail_f32, f32, rm_elliptic_ellipk_f32, rm_elliptic_jacobi_cn_f32, rm_elliptic_jacobi_sn_f32, rm_elliptic_jacobi_sn_cn_dn_f32 }
+
+    #[test]
+    fn fault_mapping() {
+        let p = &["z", "q", "out"];
+        let f = |e: Error| fault_of(&e, p).detail();
+        check(
+            &f(Error::InvalidInput {
+                name: "q",
+                reason: "r",
+            }),
+            513,
+            "q",
+            "r",
+        );
+        check(
+            &f(Error::Unsupported {
+                name: "q",
+                reason: "r",
+            }),
+            514,
+            "q",
+            "r",
+        );
+        check(
+            &f(Error::InvalidInput {
+                name: "zz",
+                reason: "r",
+            }),
+            1,
+            "zz",
+            "r",
+        );
+        check(&f(Error::NoValue { reason: "r" }), 3, "", "r");
+        check(&f(Error::NoConvergence { reason: "r" }), 4, "", "r");
+    }
+
+    #[test]
+    fn text_copy_limits() {
+        for (n, want) in [(31, 31), (32, 31), (40, 31)] {
+            let s = "a".repeat(n);
+            let mut b: [c_char; 32] = [0; 32];
+            copy_text(&s, &mut b);
+            assert_eq!(text(&b).len(), want);
+        }
+        let s = format!("{}é{}", "a".repeat(30), "b".repeat(5));
+        let mut b: [c_char; 32] = [0; 32];
+        copy_text(&s, &mut b);
+        assert_eq!(text(&b).len(), 30);
+        zero_after(&b);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills_detail() {
+        let mut d = blank();
+        let r = guard(&["x"], || -> Result<(), Fail> { panic!("boom") });
+        assert_eq!(finish(r, &raw mut d), 6);
+        check(&d, 6, "", "the library had an internal error");
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn threads_use_own_structs() {
+        let handles: Vec<_> = (0..4)
+            .map(|i| {
+                std::thread::spawn(move || {
+                    let mut d = blank();
+                    let mut out = 0.0_f64;
+                    let code = if i % 2 == 0 {
+                        call!(rm_elliptic_ellipk(2.0, &raw mut out, &raw mut d))
+                    } else {
+                        call!(rm_elliptic_jacobi_cn(
+                            f64::INFINITY,
+                            0.5,
+                            &raw mut out,
+                            &raw mut d
+                        ))
+                    };
+                    (code, d)
+                })
+            })
+            .collect();
+        for (i, h) in handles.into_iter().enumerate() {
+            let (code, d) = h.join().unwrap();
+            assert_eq!(code, 257);
+            assert_eq!(d.code, 257);
+            assert_eq!(text(&d.field), if i % 2 == 0 { "m" } else { "u" });
+        }
     }
 }

@@ -1,0 +1,36 @@
+name: incomplete
+module: complete
+status: implemented
+row: ELLIPTIC-INCOMPLETE-INTEGRALS-CARLSON-0-2
+functions: [carlson_rf, carlson_rd, carlson_rc, ellipf, ellipe_incomplete]
+signatures: |
+  pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error>
+  pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error>
+  pub fn carlson_rc<T: Float>(x: T, y: T) -> Result<T, Error>
+  pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error>
+  pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error>
+summary: "Carlson symmetric integrals and real incomplete elliptic integrals"
+fixture: ../data/incomplete.tsv ellipf
+formula: "RF = integral (t+x)^(-1/2)(t+y)^(-1/2)(t+z)^(-1/2) dt/2; RD = 3 integral (t+x)^(-1/2)(t+y)^(-1/2)(t+z)^(-3/2) dt/2; RC=RF(x,y,y), principal value for y<0; F=s RF(c^2,1-m s^2,1)+2jK; E=s RF-m s^3 RD/3+2jE"
+range_note: "Carlson finite nonnegative arguments with at most one zero; RD z>0; RC x>=0,y!=0. Finite phi, finite m<=1; F at m=1 crossing pi/2: NoValue. Duplication cap 1000; spread tolerance EPSILON^(1/4)/4; fifth-order integral expansion. Overflow: NoValue; underflow rounds to zero."
+citations:
+  - source: "Carlson (1995), duplication for symmetric elliptic integrals; no source text read"
+    locator: missing
+    read: none
+  - source: "mpmath elliprf, elliprd, elliprc, ellipf, ellipe: reference values only"
+    locator: missing
+    read: none
+  - source: "scipy.special elliprf, elliprd, elliprc, ellipkinc, ellipeinc: reference values only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60 digit mpmath exact float inputs, both float types; numpy float mirror gives k>=16, power of two >=4 times error in eps scale units; oracle_f64_and_f32"
+    test: tests/incomplete.rs
+  - route: X
+    what: "scipy special independent f64 values, tested to 1e-9 scale in oracle_f64_and_f32"
+    test: tests/incomplete.rs
+  - route: P
+    what: "defining_properties: F(pi/2)=K, E(pi/2)=E, RF(x,x,x)=1/sqrt(x), RC(x,y)=RF(x,y,y), oddness for F and E"
+    test: tests/incomplete.rs
+types: [f32, f64]

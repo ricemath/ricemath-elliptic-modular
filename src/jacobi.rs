@@ -438,8 +438,7 @@ pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error> {
     Ok(am)
 }
 
-/// Maps `s = sin(phi)` style input to the incomplete integral `F(phi | m)`, after the checks
-/// of `m` (finite, in `[0, 1]`) shared by the inverse functions.
+/// The checks of `x` (finite) and `m` (finite, in `[0, 1]`) shared by the inverse functions.
 fn check_inverse<T: Float>(x: T, m: T) -> Result<(), Error> {
     check_finite("x", x)?;
     check_finite("m", m)?;

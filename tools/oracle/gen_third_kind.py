@@ -11,10 +11,13 @@ import scipy
 from scipy import special
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_incomplete import rc, symmetric  # noqa: E402
+from gen_incomplete import rc, symmetric 
 
 
-def rj(a):
+Scalar = np.float64 | np.float32
+
+
+def rj(a: list[Scalar]) -> Scalar:
     """Mirror normalized RJ duplication and its integrated binomial tail."""
     T = type(a[0])
     scale = max(a)
@@ -40,10 +43,11 @@ def rj(a):
         total += weight*rc(alpha*alpha, beta*beta)
         weight *= q
         a = [(v+lam)*q for v in a]
-    raise ArithmeticError("RJ mirror did not converge")
+    msg = "RJ mirror did not converge"
+    raise ArithmeticError(msg)
 
 
-def measured(key, a):
+def measured(key: str, a: list[Scalar]) -> Scalar:
     """Mirror RG and Pi reductions in each requested numpy scalar type."""
     T = type(a[0])
     if key == "carlson_rj":
@@ -67,13 +71,13 @@ def measured(key, a):
     return local if j == 0 else local+T(2)*j*measured("ellippi", [n, m, T(0), T(0)])
 
 
-def inputs(key, T):
+def inputs(key: str, T: type[Scalar]) -> list[tuple[float, ...]]:
     """Twelve to sixteen rows per function, including boundary and scale cases."""
     limit = 100 if T is np.float64 else 10
     if key.startswith("carlson"):
         return [(10.**e, 10.**e, 10.**e, 10.**e) for e in (-limit, -3, 0, 3, limit)]+[
             (0, 1, 2, .5), (1, 0, 2, 2), (1e-6, 1, 1e6, .01), (1, 2, 3, 1e-6),
-            (2, 3, 1, 100), (0, 0, 4, 1), (0, 0, 0, 1), (1, 2, 3, 0), (-1, 2, 3, 1),
+            (2, 3, 1, 100), (1, 2, 3, .5), (3, 2, 1, 10), (0, 0, 4, 1), (0, 0, 0, 1), (1, 2, 3, 0), (-1, 2, 3, 1),
             (1, math.inf, 3, 1), (1, 2, 3, math.nan)]
     return [(n, p, m, 0) if key.endswith("incomplete") else (n, m, 0, 0)
             for n, p, m in [(-2, .2, -2), (0, 0, 0), (.5, 1.2, .5), (.99, 1.7, .99),
@@ -82,14 +86,18 @@ def inputs(key, T):
                 (1, .2, .5), (.5, .2, 2), (math.nan, .2, .5), (.5, math.inf, .5)]]
 
 
-def row(key, raw, T):
+def row(key: str, raw: tuple[float, ...], T: type[Scalar]) -> str:
     """Exact float inputs, O at 60 digits, independent X, and measured k."""
     a = [T(v) for v in raw]
     args = [mp.mpf(float(v)) for v in a]
     error = None
-    names = ["x", "y", "z", "p"] if key.startswith("carlson") else ["n", "phi", "m"] if key.endswith("incomplete") else ["n", "m"]
-    for name, v in zip(names, a):
-        if not np.isfinite(v) or (name in "xyz" and v < 0) or (name == "p" and v <= 0) or (name == "n" and v >= 1) or (name == "m" and (v > 1 or (key == "ellippi" and v == 1))):
+    names = (["x", "y", "z", "p"] if key == "carlson_rj" else ["x", "y", "z"]
+             if key == "carlson_rg" else ["n", "phi", "m"]
+             if key.endswith("incomplete") else ["n", "m"])
+    for name, v in zip(names, a, strict=False):
+        if (not np.isfinite(v) or (name in "xyz" and v < 0)
+                or (name == "p" and v <= 0) or (name == "n" and v >= 1)
+                or (name == "m" and (v > 1 or (key == "ellippi" and v == 1)))):
             error = name
             break
     if key == "carlson_rj" and sum(v == 0 for v in a[:3]) > 1:
@@ -100,7 +108,8 @@ def row(key, raw, T):
     if error:
         return "\t".join([*prefix, error])
     arity = 4 if key == "carlson_rj" else 2 if key == "ellippi" else 3
-    funcs = {"carlson_rj": mp.elliprj, "carlson_rg": mp.elliprg, "ellippi": mp.ellippi, "ellippi_incomplete": mp.ellippi}
+    funcs = {"carlson_rj": mp.elliprj, "carlson_rg": mp.elliprg,
+             "ellippi": mp.ellippi, "ellippi_incomplete": mp.ellippi}
     o = funcs[key](*args[:arity])
     scale = abs(o)
     if key.endswith("incomplete") and a[2] < 1:
@@ -109,31 +118,40 @@ def row(key, raw, T):
     err = abs(mp.mpf(float(approx))-o)/(float(np.finfo(T).eps)*scale) if scale else 0
     k = 2**max(4, math.ceil(math.log2(max(1, float(4*err)))))
     if key.startswith("carlson"):
-        cross = (special.elliprj if key.endswith("rj") else special.elliprg)(*[float(v) for v in a[:arity]])
+        f = special.elliprj if key.endswith("rj") else special.elliprg
+        cross = f(*[float(v) for v in a[:arity]])
     else:
         n, phi, m = args[:3] if arity == 3 else (args[0], mp.pi/2, args[1])
         j = mp.nint(phi/mp.pi)
-        integrand = lambda t: 1/((1-n*mp.sin(t)**2)*mp.sqrt(1-m*mp.sin(t)**2))
+        def integrand(t: mp.mpf) -> mp.mpf:
+            return 1/((1-n*mp.sin(t)**2)*mp.sqrt(1-m*mp.sin(t)**2))
         cross = mp.quad(integrand, [0, phi-j*mp.pi])
         if j != 0:
             cross += 2*j*mp.quad(integrand, [0, mp.pi/2])
     if abs(mp.mpf(float(cross))-o) > mp.mpf("1e-9")*scale:
-        raise ArithmeticError("independent reference disagreement")
-    return "\t".join([*prefix, "ok", mp.nstr(o, 25), mp.nstr(scale, 25), str(k), repr(float(cross))])
+        msg = "independent reference disagreement"
+        raise ArithmeticError(msg)
+    return "\t".join([*prefix, "ok", mp.nstr(o, 25), mp.nstr(scale, 25), str(k), 
+                      repr(float(cross))])
 
 
-def main():
+def main() -> None:
     """Write the two generated files with version and tolerance metadata."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
     for T, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        lines = [f"# gen_third_kind.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; {date}; 60 digits",
-                 "# function a b c d error o scale k x; bound=k*eps*scale; k=power of two >=max(16,4*mirror error units); scale=abs(o)+2abs(j)Pi for reduced phi"]
+        lines = [(f"# gen_third_kind.py v1; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {scipy.__version__}; {date}; 60 digits"),
+                 "# function a b c d error o scale k x; bound=k*eps*scale; "
+                 "k=power of two >=max(16,4*mirror error units); "
+                 "scale=abs(o)+2abs(j)Pi for reduced phi"]
         for key in ["carlson_rj", "carlson_rg", "ellippi", "ellippi_incomplete"]:
             lines.extend(row(key, raw, T) for raw in inputs(key, T))
-        (Path(__file__).resolve().parents[2]/"tests"/"data"/f"third_kind{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
+        path = Path(__file__).resolve().parents[2]/"tests"/"data"/f"third_kind{suffix}.tsv"
+        path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

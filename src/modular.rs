@@ -460,3 +460,28 @@ pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Comp
 pub fn weierstrass_sigma<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass_zeta_sigma(z, tau, true)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{Complex, Error, discriminant_product, eisenstein_series};
+
+    #[test]
+    fn eisenstein_tail_bound_rejects_a_slow_nome() {
+        // Given a slow nome, when the 64-term bound is exhausted, then it reports nonconvergence.
+        assert!(matches!(
+            eisenstein_series(Complex::from_real(0.45_f64), 6, -504.0),
+            Err(Error::NoConvergence { .. })
+        ));
+    }
+
+    #[test]
+    fn discriminant_agrees_with_the_independent_eisenstein_identity() {
+        // Given a real nome, when two independent definitions of Delta are used, then they agree.
+        let q = Complex::from_real(0.125_f64);
+        let e4 = eisenstein_series(q, 4, 240.0).unwrap();
+        let e6 = eisenstein_series(q, 6, -504.0).unwrap();
+        let expected = (e4 * e4 * e4 - e6 * e6).scale(1.0 / 1728.0);
+        let actual = discriminant_product(q).unwrap();
+        assert!((actual - expected).abs() <= 32.0 * f64::EPSILON * actual.abs());
+    }
+}

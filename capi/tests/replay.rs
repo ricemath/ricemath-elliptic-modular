@@ -148,77 +148,53 @@ impl Report {
     }
 }
 
-macro_rules! parts {
-    (real, $v:expr) => {
-        vec![u64::from($v.to_bits())]
-    };
-    (complex, $v:expr) => {
-        vec![u64::from($v.re.to_bits()), u64::from($v.im.to_bits())]
-    };
-    (triple, $v:expr) => {
-        vec![
-            u64::from($v.sn.to_bits()),
-            u64::from($v.cn.to_bits()),
-            u64::from($v.dn.to_bits()),
-        ]
-    };
-    (complex_triple, $v:expr) => {
-        [
-            parts!(complex, $v.sn),
-            parts!(complex, $v.cn),
-            parts!(complex, $v.dn),
-        ]
-        .concat()
-    };
-    (reduced, $v:expr) => {
-        [
-            parts!(complex, $v.tau),
-            vec![
-                u64::from_ne_bytes($v.a.to_ne_bytes()),
-                u64::from_ne_bytes($v.b.to_ne_bytes()),
-                u64::from_ne_bytes($v.c.to_ne_bytes()),
-                u64::from_ne_bytes($v.d.to_ne_bytes()),
-                u64::from($v.eta_root),
-            ],
-        ]
-        .concat()
+trait Parts {
+    fn parts(self) -> Vec<u64>;
+}
+trait Marker {
+    fn marker() -> Self;
+}
+macro_rules! scalar {
+    ($t:ty) => {
+        impl Parts for $t {
+            fn parts(self) -> Vec<u64> {
+                vec![u64::from(self.to_bits())]
+            }
+        }
+        impl Marker for $t {
+            fn marker() -> Self {
+                123.0
+            }
+        }
     };
 }
-
-macro_rules! marker {
-    (real, $t:ty) => {
-        <$t>::from_f64(123.0)
-    };
-    (complex, $t:ty) => {
-        RmEllipticComplex {
-            re: marker!(real, $t),
-            im: <$t>::from_f64(456.0),
-        }
-    };
-    (triple, $t:ty) => {
-        RmEllipticSnCnDn {
-            sn: marker!(real, $t),
-            cn: <$t>::from_f64(456.0),
-            dn: <$t>::from_f64(789.0),
-        }
-    };
-    (complex_triple, $t:ty) => {
-        RmEllipticSnCnDnComplex {
-            sn: marker!(complex, $t),
-            cn: marker!(complex, $t),
-            dn: marker!(complex, $t),
-        }
-    };
-    (reduced, $t:ty) => {
-        RmEllipticReduced {
-            tau: marker!(complex, $t),
-            a: 12,
-            b: 34,
-            c: 56,
-            d: 78,
-            eta_root: 99,
-        }
-    };
+scalar!(f64);
+scalar!(f32);
+macro_rules! layouts {
+    ($($ty:ty => |$v:ident| $bits:expr; $marker:expr;)+) => {$(
+        impl<T: Float + Parts> Parts for $ty { fn parts(self) -> Vec<u64> { let $v = self; $bits } }
+        impl<T: Float + Parts + Marker> Marker for $ty { fn marker() -> Self { $marker } }
+    )+};
+}
+layouts! {
+    RmEllipticComplex<T> => |v| [v.re.parts(), v.im.parts()].concat(); Self { re: T::marker(), im: T::from_f64(456.0) };
+    RmEllipticSnCnDn<T> => |v| [v.sn.parts(), v.cn.parts(), v.dn.parts()].concat(); Self { sn: T::marker(), cn: T::from_f64(456.0), dn: T::from_f64(789.0) };
+    RmEllipticSnCnDnComplex<T> => |v| [v.sn.parts(), v.cn.parts(), v.dn.parts()].concat(); Self { sn: Marker::marker(), cn: Marker::marker(), dn: Marker::marker() };
+    RmEllipticReduced<T> => |v| [v.tau.parts(), matrix(v.a, v.b, v.c, v.d, v.eta_root)].concat(); Self { tau: Marker::marker(), a: 12, b: 34, c: 56, d: 78, eta_root: 99 };
+    Complex<T> => |v| [v.re.parts(), v.im.parts()].concat(); Self::new(T::marker(), T::marker());
+    core_api::Reduced<T> => |v| [v.tau.parts(), matrix(v.a, v.b, v.c, v.d, v.eta_root)].concat(); Self { tau: Marker::marker(), a: 12, b: 34, c: 56, d: 78, eta_root: 99 };
+}
+impl<T: Parts> Parts for (T, T, T) {
+    fn parts(self) -> Vec<u64> {
+        [self.0.parts(), self.1.parts(), self.2.parts()].concat()
+    }
+}
+fn matrix(a: i64, b: i64, c: i64, d: i64, root: u8) -> Vec<u64> {
+    [a, b, c, d]
+        .map(|v| u64::from_ne_bytes(v.to_ne_bytes()))
+        .into_iter()
+        .chain([u64::from(root)])
+        .collect()
 }
 
 macro_rules! input {
@@ -236,37 +212,13 @@ macro_rules! input {
     };
 }
 
-macro_rules! core_parts {
-    (triple, $v:ident) => {
-        parts!(
-            triple,
-            RmEllipticSnCnDn {
-                sn: $v.0,
-                cn: $v.1,
-                dn: $v.2
-            }
-        )
-    };
-    (complex_triple, $v:ident) => {
-        [
-            parts!(complex, $v.0),
-            parts!(complex, $v.1),
-            parts!(complex, $v.2),
-        ]
-        .concat()
-    };
-    ($kind:ident, $v:ident) => {
-        parts!($kind, $v)
-    };
-}
-
 macro_rules! dispatch {
     ($row:ident, $report:ident, $t:ty, $path:path, $c:ident, $kind:ident,
      [$($input:ident),+], [$($param:literal),+], [$($name:literal: $pos:expr),+]) => {{
         let captured = core::cell::Cell::new(None);
-        let result = $path($(input!($input, $row, $t)),+).map(|v| core_parts!($kind, v));
+        let result = $path($(input!($input, $row, $t)),+).map(Parts::parts);
         $report.check($row, (&[$($param,)+ "out"], &[$(($name, $pos)),+]), result,
-            marker!($kind, $t), |v| parts!($kind, v), |out, d| {
+            Marker::marker(), Parts::parts, |out, d| {
                 // SAFETY: The helper supplies distinct live aligned output/detail, or null detail.
                 let code = unsafe { $c($(input!($input, $row, $t).into()),+, out, d) };
                 // SAFETY: out points to the initialized marker supplied by the helper.
@@ -302,8 +254,8 @@ macro_rules! suite {
                 let tau = input!(z, row, $t);
                 let expected = core_api::reduce_tau(tau).unwrap().automorphy_factor(tau);
                 let row = Row { name: "automorphy_factor", status: "-", fields: row.fields.clone(), file: row.file };
-                report.check(&row, (&["r", "tau", "out"], &[]), Ok(parts!(complex, expected)),
-                    marker!(complex, $t), |v| parts!(complex, v), |out, d| {
+                report.check(&row, (&["r", "tau", "out"], &[]), Ok(expected.parts()),
+                    Marker::marker(), Parts::parts, |out, d| {
                         // SAFETY: reduced is live; output/detail are distinct, writable or null detail.
                         unsafe { $auto(&raw const reduced, tau.into(), out, d) }
                     });

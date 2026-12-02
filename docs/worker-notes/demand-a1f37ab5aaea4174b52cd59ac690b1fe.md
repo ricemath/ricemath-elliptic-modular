@@ -12,3 +12,5 @@ First gate stopped at clang-tidy: macro pointer declarations, compound declarati
 Strict C checks passed; preprocessed smoke calls all 61 exports. Updated smoke passes 267 checks; cc compile plus smoke run adds 1.614 seconds (warm library). The no-cc branch prints the exact SKIPPED line.
 Cppcheck requested a const zero array and a loop-local counter; applied both while the gate rerun was starting.
 Gate rerun passed C lint including GCC analyzer, ASan/UBSan, clang-tidy and cppcheck, and reached workspace tests. Final smoke now has 267 checks after splitting reduced-output preservation checks by field.
+Measured thread test executable wall time: 0.009105 seconds, including process startup (harness reports 0.00s); all 768 concurrent comparisons passed.
+Full gate exited 0 after 62.414 seconds.

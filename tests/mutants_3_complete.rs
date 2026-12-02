@@ -102,6 +102,15 @@ fn rg_positive_argument_lost_only_during_normalization() {
 
 #[test]
 fn carlson_tails_near_equal_arguments() {
+    // Given three unit arguments, RJ reduces to an elementary logarithmic integral.
+    let p = 1.0_f32 / 1024.0;
+    let d = 1.0 - f64::from(p);
+    let root = libm::sqrt(d);
+    let reference = 3.0 * (libm::atanh(root) / root - 1.0) / d;
+    assert_eq!(
+        carlson_rj(1.0_f32, 1.0, 1.0, p).unwrap().to_bits(),
+        f32::from_f64(reference).to_bits()
+    );
     // Given RC(0,y)=pi/(2 sqrt(y)), the f64 reference fixes the f32 rounding.
     let y = 3.0_f32 / 128.0;
     assert_eq!(

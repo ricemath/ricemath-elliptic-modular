@@ -6,7 +6,10 @@
 //! no C export. The format is in `docs/wasm.md`.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_elliptic_modular::{Complex, Error, Float, complete, eta, jacobi, jacobi_complex, modular, modular_group, nome, theta};
+use ricemath_elliptic_modular::{
+    Complex, Error, Float, complete, eta, jacobi, jacobi_complex, modular, modular_group, nome,
+    theta,
+};
 use ricemath_elliptic_modular_capi::{
     RM_ELLIPTIC_OK, RmEllipticErrorDetail, fault_of, rm_elliptic_error_kind_name,
 };
@@ -124,7 +127,7 @@ fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
     match function {
         0 => scalar!(args, out, complete::ellipk, [m]),
         1 => scalar!(args, out, complete::ellipe, [m]),
-        2 => scalar!(args, out, nome::nome, [m]),
+        2 => scalar!(args, out, nome, [m]),
         3 => scalar!(args, out, nome::parameter_from_nome, [q]),
         4 => scalar!(args, out, jacobi::jacobi_sn, [u, m]),
         5 => scalar!(args, out, jacobi::jacobi_cn, [u, m]),
@@ -141,9 +144,12 @@ fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
 // preserve the scalar argument position in C error codes.
 macro_rules! complex_call {
     ($args:expr, $out:expr, $f:path, [$re:ident, $im:ident]) => {
-        exec::<T, 2, 2>($args, &[stringify!($re), stringify!($re)], $out, |[$re, $im]| {
-            $f(Complex::new($re, $im)).map(|v| [v.re, v.im])
-        })
+        exec::<T, 2, 2>(
+            $args,
+            &[stringify!($re), stringify!($re)],
+            $out,
+            |[$re, $im]| $f(Complex::new($re, $im)).map(|v| [v.re, v.im]),
+        )
     };
 }
 
@@ -168,10 +174,15 @@ fn call_complex<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
         9..=12 => exec::<T, 3, 6>(args, &["z", "z", "m"], out, |[x, y, m]| {
             jacobi_complex::jacobi_sn_cn_dn_complex(Complex::new(x, y), m)
                 .map(|(s, c, d)| [s.re, s.im, c.re, c.im, d.re, d.im])
-        }).map(|()| {
+        })
+        .map(|()| {
             if function != 12 {
                 let start = out.len() - 6;
-                let pair = match function { 9 => 0, 10 => 2, _ => 4 };
+                let pair = match function {
+                    9 => 0,
+                    10 => 2,
+                    _ => 4,
+                };
                 out.copy_within(start + pair..start + pair + 2, start);
                 out.truncate(start + 2);
             }
@@ -190,9 +201,17 @@ fn call_complex<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
         24 => complex_pair!(args, out, modular::weierstrass_p, "tau"),
         25 => complex_pair!(args, out, modular::weierstrass_p_prime, "tau"),
         26 => exec::<T, 2, 7>(args, &["tau", "tau"], out, |[x, y]| {
-            modular_group::reduce_tau(Complex::new(x, y)).map(|r| [r.tau.re, r.tau.im,
-                matrix_value(r.a), matrix_value(r.b), matrix_value(r.c), matrix_value(r.d),
-                T::from_f64(f64::from(r.eta_root))])
+            modular_group::reduce_tau(Complex::new(x, y)).map(|r| {
+                [
+                    r.tau.re,
+                    r.tau.im,
+                    matrix_value(r.a),
+                    matrix_value(r.b),
+                    matrix_value(r.c),
+                    matrix_value(r.d),
+                    T::from_f64(f64::from(r.eta_root)),
+                ]
+            })
         }),
         46 => complex_call!(args, out, eta::eisenstein_e2, [tau, im]),
         47 => complex_pair!(args, out, theta::theta1_prime, "q"),
@@ -525,43 +544,94 @@ mod tests {
         let pair = |v: Complex<T>| [v.re, v.im];
         same(2, &[0.4], nome(a(0.4)).map(|v| [v]));
         same(3, &[0.2], nome::parameter_from_nome(a(0.2)).map(|v| [v]));
-        same(9, &[0.31, 0.17, 0.4], jc::jacobi_sn_complex(z, a(0.4)).map(pair));
-        same(10, &[0.31, 0.17, 0.4], jc::jacobi_cn_complex(z, a(0.4)).map(pair));
-        same(11, &[0.31, 0.17, 0.4], jc::jacobi_dn_complex(z, a(0.4)).map(pair));
-        same(12, &[0.31, 0.17, 0.4], jc::jacobi_sn_cn_dn_complex(z, a(0.4))
-            .map(|(s, c, d)| [s.re, s.im, c.re, c.im, d.re, d.im]));
+        same(
+            9,
+            &[0.31, 0.17, 0.4],
+            jc::jacobi_sn_complex(z, a(0.4)).map(pair),
+        );
+        same(
+            10,
+            &[0.31, 0.17, 0.4],
+            jc::jacobi_cn_complex(z, a(0.4)).map(pair),
+        );
+        same(
+            11,
+            &[0.31, 0.17, 0.4],
+            jc::jacobi_dn_complex(z, a(0.4)).map(pair),
+        );
+        same(
+            12,
+            &[0.31, 0.17, 0.4],
+            jc::jacobi_sn_cn_dn_complex(z, a(0.4))
+                .map(|(s, c, d)| [s.re, s.im, c.re, c.im, d.re, d.im]),
+        );
         for (number, direct) in [
-            (13, theta::theta1(z, q)), (14, theta::theta2(z, q)),
-            (15, theta::theta3(z, q)), (16, theta::theta4(z, q)),
-            (47, theta::theta1_prime(z, q)), (48, theta::theta2_prime(z, q)),
-            (49, theta::theta3_prime(z, q)), (50, theta::theta4_prime(z, q)),
-        ] { same(number, &[0.31, 0.17, 0.2, 0.03], direct.map(pair)); }
+            (13, theta::theta1(z, q)),
+            (14, theta::theta2(z, q)),
+            (15, theta::theta3(z, q)),
+            (16, theta::theta4(z, q)),
+            (47, theta::theta1_prime(z, q)),
+            (48, theta::theta2_prime(z, q)),
+            (49, theta::theta3_prime(z, q)),
+            (50, theta::theta4_prime(z, q)),
+        ] {
+            same(number, &[0.31, 0.17, 0.2, 0.03], direct.map(pair));
+        }
         for (number, direct) in [
-            (17, eta::dedekind_eta(tau)), (46, eta::eisenstein_e2(tau)),
-            (18, modular::eisenstein_e4(tau)), (19, modular::eisenstein_e6(tau)),
-            (20, modular::modular_discriminant(tau)), (21, modular::klein_j(tau)),
-            (22, modular::weierstrass_g2(tau)), (23, modular::weierstrass_g3(tau)),
-        ] { same(number, &[1.3, 0.4], direct.map(pair)); }
+            (17, eta::dedekind_eta(tau)),
+            (46, eta::eisenstein_e2(tau)),
+            (18, modular::eisenstein_e4(tau)),
+            (19, modular::eisenstein_e6(tau)),
+            (20, modular::modular_discriminant(tau)),
+            (21, modular::klein_j(tau)),
+            (22, modular::weierstrass_g2(tau)),
+            (23, modular::weierstrass_g3(tau)),
+        ] {
+            same(number, &[1.3, 0.4], direct.map(pair));
+        }
         for (number, direct) in [
-            (24, modular::weierstrass_p(z, tau)), (25, modular::weierstrass_p_prime(z, tau)),
-            (52, modular::weierstrass_zeta(z, tau)), (53, modular::weierstrass_sigma(z, tau)),
-        ] { same(number, &[0.31, 0.17, 1.3, 0.4], direct.map(pair)); }
-        same(51, &[0.31, 0.17, 1.3, 0.4], theta::theta_tau(z, tau)
-            .map(|[a, b, c, d]| [a.re, a.im, b.re, b.im, c.re, c.im, d.re, d.im]));
+            (24, modular::weierstrass_p(z, tau)),
+            (25, modular::weierstrass_p_prime(z, tau)),
+            (52, modular::weierstrass_zeta(z, tau)),
+            (53, modular::weierstrass_sigma(z, tau)),
+        ] {
+            same(number, &[0.31, 0.17, 1.3, 0.4], direct.map(pair));
+        }
+        same(
+            51,
+            &[0.31, 0.17, 1.3, 0.4],
+            theta::theta_tau(z, tau)
+                .map(|[a, b, c, d]| [a.re, a.im, b.re, b.im, c.re, c.im, d.re, d.im]),
+        );
         let r = modular_group::reduce_tau(tau).unwrap();
         set(&[1.3, 0.4]);
         assert_eq!(run(26, size_of::<T>() == 4), 0);
         // This input requires both a shift and an inversion; its matrix is exact.
-        assert_eq!((r.a, r.b, r.c, r.d), (0, -1, 1, -1));
-        assert_eq!(results(), [r.tau.re.to_f64(), r.tau.im.to_f64(), 0.0, -1.0, 1.0, -1.0,
-            f64::from(r.eta_root)].map(f64::to_bits));
+        assert_eq!((r.a, r.b, r.c, r.d), (1, -2, 1, -1));
+        assert_eq!(
+            results(),
+            [
+                r.tau.re.to_f64(),
+                r.tau.im.to_f64(),
+                1.0,
+                -2.0,
+                1.0,
+                -1.0,
+                f64::from(r.eta_root)
+            ]
+            .map(f64::to_bits)
+        );
     }
 
     #[test]
-    fn remaining_functions_give_core_bits_f64() { remaining::<f64>(); }
+    fn remaining_functions_give_core_bits_f64() {
+        remaining::<f64>();
+    }
 
     #[test]
-    fn remaining_functions_give_core_bits_f32() { remaining::<f32>(); }
+    fn remaining_functions_give_core_bits_f32() {
+        remaining::<f32>();
+    }
 
     #[test]
     fn remaining_core_errors_give_c_code_and_field() {
@@ -571,19 +641,59 @@ mod tests {
             let z = Complex::new(a(0.3), a(0.2));
             let bad = Complex::new(a(0.0), a(-1.0));
             for (number, args, names, error, field) in [
-                (9, vec![0.3, 0.2, 2.0], vec!["z", "z", "m"], jc::jacobi_sn_complex(z, a(2.0)).unwrap_err(), c"m"),
-                (26, vec![0.0, -1.0], vec!["tau", "tau"], modular_group::reduce_tau(bad).unwrap_err(), c"tau"),
-                (17, vec![0.0, -1.0], vec!["tau", "tau"], eta::dedekind_eta(bad).unwrap_err(), c"tau"),
+                (
+                    9,
+                    vec![0.3, 0.2, 2.0],
+                    vec!["z", "z", "m"],
+                    jc::jacobi_sn_complex(z, a(2.0)).unwrap_err(),
+                    c"m",
+                ),
+                (
+                    26,
+                    vec![0.0, -1.0],
+                    vec!["tau", "tau"],
+                    modular_group::reduce_tau(bad).unwrap_err(),
+                    c"tau",
+                ),
+                (
+                    17,
+                    vec![0.0, -1.0],
+                    vec!["tau", "tau"],
+                    eta::dedekind_eta(bad).unwrap_err(),
+                    c"tau",
+                ),
                 (2, vec![2.0], vec!["m"], nome(a(2.0)).unwrap_err(), c"m"),
-                (13, vec![0.3, 0.2, 0.0, -1.0], vec!["z", "z", "q", "q"], theta::theta1(z, bad).unwrap_err(), c"q"),
-                (24, vec![0.3, 0.2, 0.0, -1.0], vec!["z", "z", "tau", "tau"], modular::weierstrass_p(z, bad).unwrap_err(), c"tau"),
+                (
+                    13,
+                    vec![0.3, 0.2, 0.0, -1.0],
+                    vec!["z", "z", "q", "q"],
+                    theta::theta1(z, bad).unwrap_err(),
+                    c"q",
+                ),
+                (
+                    24,
+                    vec![0.3, 0.2, 0.0, -1.0],
+                    vec!["z", "z", "tau", "tau"],
+                    modular::weierstrass_p(z, bad).unwrap_err(),
+                    c"tau",
+                ),
             ] {
                 set(&args);
                 assert_eq!(run(number, size_of::<T>() == 4), math_code(&error, &names));
                 let d = detail();
                 assert_eq!(d.code, math_code(&error, &names));
-                assert_eq!(d.field.iter().take(field.to_bytes().len() + 1).copied().collect::<Vec<_>>(),
-                    field.to_bytes_with_nul().iter().map(|b| c_char::from_ne_bytes([*b])).collect::<Vec<_>>());
+                assert_eq!(
+                    d.field
+                        .iter()
+                        .take(field.to_bytes().len() + 1)
+                        .copied()
+                        .collect::<Vec<_>>(),
+                    field
+                        .to_bytes_with_nul()
+                        .iter()
+                        .map(|b| c_char::from_ne_bytes([*b]))
+                        .collect::<Vec<_>>()
+                );
                 assert!(results().is_empty());
             }
         }
@@ -596,10 +706,36 @@ mod tests {
 
     #[test]
     fn remaining_wrong_counts_clear_results() {
-        for (number, count) in [(2, 1), (3, 1), (9, 3), (10, 3), (11, 3), (12, 3),
-            (13, 4), (14, 4), (15, 4), (16, 4), (17, 2), (18, 2), (19, 2),
-            (20, 2), (21, 2), (22, 2), (23, 2), (24, 4), (25, 4), (26, 2),
-            (46, 2), (47, 4), (48, 4), (49, 4), (50, 4), (51, 4), (52, 4), (53, 4)] {
+        for (number, count) in [
+            (2, 1),
+            (3, 1),
+            (9, 3),
+            (10, 3),
+            (11, 3),
+            (12, 3),
+            (13, 4),
+            (14, 4),
+            (15, 4),
+            (16, 4),
+            (17, 2),
+            (18, 2),
+            (19, 2),
+            (20, 2),
+            (21, 2),
+            (22, 2),
+            (23, 2),
+            (24, 4),
+            (25, 4),
+            (26, 2),
+            (46, 2),
+            (47, 4),
+            (48, 4),
+            (49, 4),
+            (50, 4),
+            (51, 4),
+            (52, 4),
+            (53, 4),
+        ] {
             for single in [false, true] {
                 for wrong in [count - 1, count + 1] {
                     set(&[0.4]);

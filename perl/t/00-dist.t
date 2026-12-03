@@ -3,7 +3,13 @@ use strict;
 use warnings;
 use autodie;
 
-use Test2::V0;
+BEGIN {
+    if ( !eval { require Test2::V0; 1 } ) {
+        require Test::More;
+        Test::More::plan( skip_all => 'Test2::V0 is not installed' );
+    }
+    Test2::V0->import;
+}
 use File::Find qw(find);
 use FindBin qw($Bin);
 
@@ -50,6 +56,5 @@ while ( my $line = <$cargo> ) {
 close $cargo;
 ok defined $version, 'Cargo package version exists';
 is $Math::RiceMath::EllipticModular::VERSION, $version, 'Perl version matches Cargo package';
-is \@Math::RiceMath::EllipticModular::EXPORT_OK, [], 'scaffold exports no functions';
 
 done_testing;

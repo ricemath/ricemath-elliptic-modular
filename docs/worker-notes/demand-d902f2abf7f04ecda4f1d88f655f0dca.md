@@ -12,3 +12,4 @@ Required mutation experiment: Ellipk output multiplied by 1+2^-40; TestCompleteR
 Mutation experiment completed and restored: 24 float64 value rows rejected, with 41 O/X failures aggregated. Full gate and Go lint now running.
 Go lint found style issues and the need to split replayData; fixed them without changing tolerance formulas. Added direct coverage of complex replay, including imaginary errors and NaN rejection.
 Focused race tests pass. Audited explicit rounding of products feeding sums and restored Rust minimum successful-row checks; added exact error-row counts for incomplete/third-kind tables.
+Full gate reached Go lint, then staticcheck could not write its default cache outside the sandbox. Rerunning the unchanged gate with writable temporary cache directories. Final arithmetic audit preserved left-associated series coefficient updates and Rust NaN handling in worst-error reports.

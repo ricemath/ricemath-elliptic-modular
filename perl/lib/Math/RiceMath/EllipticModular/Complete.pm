@@ -199,15 +199,15 @@ sub _incomplete {
     return $phi if $m == 0;
     my $j = _round( $phi / $PI );
     my $t = $phi - $j * $PI;
-    if ( $m == 1 && !$second && ( $j != 0 || abs($t) >= $HALF_PI ) ) {
+    if ( $m == 1 && !$want_e && ( $j != 0 || abs($t) >= $HALF_PI ) ) {
         _no_value('F crosses a singularity at m=1');
     }
     my $s = sin $t;
-    return _value( $s + 2 * $j ) if $m == 1 && $second;
+    return _value( $s + 2 * $j ) if $m == 1 && $want_e;
     my $c     = cos $t;
     my $y     = $m > 0 ? ( 1 - $m ) + $m * $c * $c : 1 - $m * $s * $s;
     my $local = $s * carlson_rf( $c * $c, $y, 1 );
-    $local = $local - $m * $s * $s * $s * carlson_rd( $c * $c, $y, 1 ) / 3 if $second;
+    $local = $local - $m * $s * $s * $s * carlson_rd( $c * $c, $y, 1 ) / 3 if $want_e;
     return _value($local) if $j == 0;
     return _value( $local + 2 * $j * ( $want_e ? ellipe($m) : ellipk($m) ) );
 }

@@ -278,7 +278,7 @@ func firstInput(b *testing.B, name string) em.Complex[float64] {
 	return em.Complex[float64]{}
 }
 
-func benchmark[A, R any](b *testing.B, input A, f func(A) (R, error)) {
+func bench[A, R any](b *testing.B, input A, f func(A) (R, error)) {
 	b.Helper()
 	b.ResetTimer()
 	for range b.N {
@@ -289,15 +289,15 @@ func benchmark[A, R any](b *testing.B, input A, f func(A) (R, error)) {
 }
 
 func BenchmarkEisensteinE4Go(b *testing.B) {
-	benchmark(b, firstInput(b, "eisenstein_e4"), em.EisensteinE4[float64])
+	bench(b, firstInput(b, "eisenstein_e4"), em.EisensteinE4[float64])
 }
 
 func BenchmarkEisensteinE4Cgo(b *testing.B) {
-	benchmark(b, firstInput(b, "eisenstein_e4"), EisensteinE4)
+	bench(b, firstInput(b, "eisenstein_e4"), EisensteinE4)
 }
 
-func BenchmarkEllipkGo(b *testing.B)  { benchmark(b, firstInput(b, "ellipk").Re, em.Ellipk[float64]) }
-func BenchmarkEllipkCgo(b *testing.B) { benchmark(b, firstInput(b, "ellipk").Re, Ellipk) }
+func BenchmarkEllipkGo(b *testing.B)  { bench(b, firstInput(b, "ellipk").Re, em.Ellipk[float64]) }
+func BenchmarkEllipkCgo(b *testing.B) { bench(b, firstInput(b, "ellipk").Re, Ellipk) }
 
 // Given reduction fixtures, both precisions preserve the matrix, root and automorphy factor.
 func TestReduction(t *testing.T) {

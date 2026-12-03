@@ -3,3 +3,4 @@ I will inspect the wrapper and gate, then update only the six named task files.
 I will run the example, prove that a changed output number fails, and restore it.
 I will run the project gate and record results here; the launcher handles commits.
 The target and Node 22 are installed. The new gate comparison fails because example.mjs does not yet exist, proving the initial failing check. CodeGraph has no relevant indexed source, so task files are read directly.
+Added the 16-line Node example covering complete integrals, nome, f32 Jacobi, theta and modular reduction, plus a core error. Added build/use/rules documentation and the three release-document additions. Building the module next so the expected output comes directly from a run.

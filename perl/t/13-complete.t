@@ -13,16 +13,16 @@ BEGIN {
 }
 use FindBin qw($Bin);
 use lib "$Bin/lib";
-use Fixture                         qw(read_fixture num same_error_kind);
-use Math::RiceMath::EllipticModular ();
+use Fixture                                   qw(read_fixture num same_error_kind);
+use Math::RiceMath::EllipticModular           ();
 use Math::RiceMath::EllipticModular::Complete qw(ellipk ellipe carlson_rf carlson_rd carlson_rc
     ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete);
 
-my $E    = 'Math::RiceMath::EllipticModular::Error';
-my $fix  = "$Bin/../../tests/fixtures";
-my $data = "$Bin/../../tests/data";
-my $PI   = 4 * atan2 1, 1;
-my $EPS  = 2**-52;
+my $E        = 'Math::RiceMath::EllipticModular::Error';
+my $fix      = "$Bin/../../tests/fixtures";
+my $data     = "$Bin/../../tests/data";
+my $PI       = 4 * atan2 1, 1;
+my $EPS      = 2**-52;
 my $replayed = 0;
 
 my %call = (
@@ -50,7 +50,9 @@ sub run_row {
         return ( ref $err && same_error_kind( $kind, $err ) ) ? undef : "$name(@{$args}): $err";
     }
     return "$name(@{$args}): $err" if $err ne q{};
-    return Fixture::within( abs( $got - $want ), $bound ) ? undef : "$name(@{$args}): $got != $want";
+    return Fixture::within( abs( $got - $want ), $bound )
+        ? undef
+        : "$name(@{$args}): $got != $want";
 }
 
 # Given the value rows of ellipk and ellipe, when replayed, then each is within k * eps * scale.
@@ -58,9 +60,12 @@ my @fail;
 for my $r ( @{ read_fixture("$fix/values.tsv") } ) {
     next if $r->{function} !~ /\Aellip[ke]\z/x;
     my $status = $r->{error} eq q{-} ? 'ok' : $r->{error};
-    my $f      = run_row( $r->{function}, [ num( $r->{a} ) ], $status,
+    my $f      = run_row(
+        $r->{function}, [ num( $r->{a} ) ],
+        $status,
         $status eq 'ok' ? num( $r->{o} ) : 0,
-        $r->{k} eq q{-} ? 0 : $r->{k} * $EPS * ( $r->{scale} eq q{-} ? 1 : num( $r->{scale} ) ) );
+        $r->{k} eq q{-} ? 0 : $r->{k} * $EPS * ( $r->{scale} eq q{-} ? 1 : num( $r->{scale} ) )
+    );
     push @fail, $f if defined $f;
     $replayed++;
 }
@@ -70,8 +75,12 @@ is \@fail, [], 'values.tsv ellipk and ellipe rows';
 @fail = ();
 for my $r ( @{ read_fixture_plain("$data/incomplete.tsv") } ) {
     my @f = @{$r};
-    my $x = run_row( $f[0], [ map { num($_) } @f[ 1 .. 3 ] ], $f[4],
-        $f[4] eq 'ok' ? num( $f[5] ) : 0, $f[4] eq 'ok' ? $f[7] * $EPS * num( $f[6] ) : 0 );
+    my $x = run_row(
+        $f[0], [ map { num($_) } @f[ 1 .. 3 ] ],
+        $f[4],
+        $f[4] eq 'ok' ? num( $f[5] )                : 0,
+        $f[4] eq 'ok' ? $f[7] * $EPS * num( $f[6] ) : 0
+    );
     push @fail, $x if defined $x;
     $replayed++;
 }
@@ -81,8 +90,12 @@ is \@fail, [], 'incomplete.tsv rows';
 @fail = ();
 for my $r ( @{ read_fixture_plain("$data/third_kind.tsv") } ) {
     my @f = @{$r};
-    my $x = run_row( $f[0], [ map { num($_) } @f[ 1 .. 4 ] ], $f[5],
-        $f[5] eq 'ok' ? num( $f[6] ) : 0, $f[5] eq 'ok' ? $f[8] * $EPS * num( $f[7] ) : 0 );
+    my $x = run_row(
+        $f[0], [ map { num($_) } @f[ 1 .. 4 ] ],
+        $f[5],
+        $f[5] eq 'ok' ? num( $f[6] )                : 0,
+        $f[5] eq 'ok' ? $f[8] * $EPS * num( $f[7] ) : 0
+    );
     push @fail, $x if defined $x;
     $replayed++;
 }
@@ -108,26 +121,26 @@ sub throws {
 
 ok abs( ellipk(0) - $PI / 2 ) <= 2 * $EPS, 'ellipk(0) = pi/2';
 is ellipe(1), 1, 'ellipe(1) = 1';
-ok throws( sub { ellipk(1.5) }, 'InvalidInput', 'm' ), 'ellipk above 1';
-ok throws( sub { ellipk(1) },   'NoValue' ),           'ellipk(1) has no value';
+ok throws( sub { ellipk(1.5) }, 'InvalidInput', 'm' ),                 'ellipk above 1';
+ok throws( sub { ellipk(1) }, 'NoValue' ),                             'ellipk(1) has no value';
 ok throws( sub { ellipe( 9**9**9 - 9**9**9 ) }, 'InvalidInput', 'm' ), 'ellipe NaN';
 is carlson_rf( 1, 1, 1 ), 1, 'carlson_rf(1,1,1)';
 ok throws( sub { carlson_rf( 0, 0, 1 ) }, 'InvalidInput', 'x' ), 'carlson_rf two zeros';
 is carlson_rd( 1, 1, 1 ), 1, 'carlson_rd(1,1,1)';
 ok throws( sub { carlson_rd( 1, 1, 0 ) }, 'InvalidInput', 'z' ), 'carlson_rd z zero';
-is carlson_rc( 1, 1 ), 1, 'carlson_rc(1,1)';
+is carlson_rc( 1,  1 ), 1, 'carlson_rc(1,1)';
 is carlson_rc( 0, -1 ), 0, 'carlson_rc principal value at x = 0';
 ok throws( sub { carlson_rc( 1, 0 ) }, 'InvalidInput', 'y' ), 'carlson_rc y zero';
 is ellipf( 0.5, 0 ), 0.5, 'ellipf(phi, 0) = phi';
 ok throws( sub { ellipf( $PI, 1 ) }, 'NoValue' ), 'ellipf crosses the singularity at m = 1';
 is ellipe_incomplete( 0.5, 0 ), 0.5, 'ellipe_incomplete(phi, 0) = phi';
-ok abs( carlson_rj( 1, 1, 1, 1 ) - 1 ) <= 16 * $EPS, 'carlson_rj(1,1,1,1)';
+ok abs( carlson_rj( 1, 1, 1, 1 ) - 1 ) <= 16 * $EPS,                'carlson_rj(1,1,1,1)';
 ok throws( sub { carlson_rj( 1, 1, 1, 0 ) }, 'InvalidInput', 'p' ), 'carlson_rj p zero';
-ok abs( carlson_rg( 1, 1, 1 ) - 1 ) <= 16 * $EPS, 'carlson_rg(1,1,1)';
+ok abs( carlson_rg( 1, 1, 1 ) - 1 ) <= 16 * $EPS,                   'carlson_rg(1,1,1)';
 is carlson_rg( 0, 0, 4 ), 1, 'carlson_rg with two zeros';
-ok ellippi( 0.5, 0.5 ) > 2, 'ellippi(0.5, 0.5)';
+ok ellippi( 0.5, 0.5 ) > 2,                                  'ellippi(0.5, 0.5)';
 ok throws( sub { ellippi( 0.5, 1 ) }, 'InvalidInput', 'm' ), 'ellippi at m = 1';
-ok ellippi_incomplete( 0.5, 0.2, 0.5 ) > 0.2, 'ellippi_incomplete(0.5, 0.2, 0.5)';
+ok ellippi_incomplete( 0.5, 0.2, 0.5 ) > 0.2,                'ellippi_incomplete(0.5, 0.2, 0.5)';
 ok throws( sub { ellippi_incomplete( 0.5, $PI, 1 ) }, 'NoValue' ), 'ellippi_incomplete at m = 1';
 
 done_testing;

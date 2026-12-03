@@ -33,8 +33,7 @@ sub value_row {
     my $at = "$f($r->{a},$r->{a_im},$r->{b})";
 
     if ( $r->{error} ne q{-} ) {
-        return
-            ref($err)
+        return ref($err)
             && same_error_kind( $r->{error}, $err ) ? () : "$at: want $r->{error}, got $err";
     }
     return "$at: $err" if $err ne q{};

@@ -7,9 +7,9 @@ use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::ModularGroup qw(reduce_tau value_c);
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(dedekind_eta eisenstein_e2);
-my $E  = 'Math::RiceMath::EllipticModular::Error';
-my $C  = 'Math::RiceMath::EllipticModular::Complex';
-my $PI = 4 * atan2( 1, 1 );
+my $E   = 'Math::RiceMath::EllipticModular::Error';
+my $C   = 'Math::RiceMath::EllipticModular::Complex';
+my $PI  = 4 * atan2( 1, 1 );
 my $EPS = 2**-52;
 
 sub _nome {
@@ -19,10 +19,10 @@ sub _nome {
 
 sub dedekind_eta {
     my ($tau) = @_;
-    my $r  = reduce_tau($tau);
-    my $tp = $r->tau;
-    my $s  = $r->automorphy_factor($tau);
-    my $q  = _nome($tp);
+    my $r     = reduce_tau($tau);
+    my $tp    = $r->tau;
+    my $s     = $r->automorphy_factor($tau);
+    my $q     = _nome($tp);
     my ( $p, $qn, $stopped ) = ( $C->one, $C->one, 0 );
     for ( 1 .. 64 ) {
         $qn = $qn->mul($q);
@@ -31,16 +31,16 @@ sub dedekind_eta {
     }
     "${E}::NoConvergence"->throw( reason => 'the Dedekind eta product' ) if !$stopped;
     my $pre  = $C->new( -( $PI * $tp->im / 12 ), $PI * $tp->re / 12 )->exp;
-    my $root = $C->new( 0, $PI * $r->eta_root / 12 )->exp;
+    my $root = $C->new( 0,                       $PI * $r->eta_root / 12 )->exp;
     return value_c( $pre->mul($p)->div( $root->mul( $s->sqrt ) ) );
 }
 
 sub eisenstein_e2 {
     my ($tau) = @_;
-    my $r = reduce_tau($tau);
-    my $s = $r->automorphy_factor($tau);
-    my $c = $r->automorphy_factor( $C->new( 0, 1 ) )->im;
-    my $q = _nome( $r->tau );
+    my $r     = reduce_tau($tau);
+    my $s     = $r->automorphy_factor($tau);
+    my $c     = $r->automorphy_factor( $C->new( 0, 1 ) )->im;
+    my $q     = _nome( $r->tau );
     my ( $e, $qn ) = ( $C->one, $C->one );
     for my $n ( 1 .. 64 ) {
         $qn = $qn->mul($q);

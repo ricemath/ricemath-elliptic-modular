@@ -12,7 +12,7 @@ my $E   = 'Math::RiceMath::EllipticModular::Error';
 my $C   = 'Math::RiceMath::EllipticModular::Complex';
 my $PI  = 4 * atan2( 1, 1 );
 
-sub _fin { return $_[0] == $_[0] && $_[0] != $INF && $_[0] != -$INF }
+sub _fin { my ($x) = @_; return $x == $x && $x != $INF && $x != -$INF }
 
 # Both parts finite, else InvalidInput on the named input.
 sub check_finite_c {
@@ -37,7 +37,7 @@ sub _fma {
 # Half-way cases away from 0, as the Rust round.
 sub _round {
     my ($x) = @_;
-    my $t = $x < 0 ? POSIX::ceil($x) : POSIX::floor($x);
+    my $t   = $x < 0 ? POSIX::ceil($x) : POSIX::floor($x);
     return CORE::abs( $x - $t ) >= 0.5 ? $t + ( $x < 0 ? -1 : 1 ) : $t;
 }
 
@@ -57,6 +57,7 @@ sub reduce_tau {
     my $thr   = 1 - 8 * 2**-52;
     my @m     = ( 1, 0, 0, 1 );
     my ( $nmod, $phase, $stopped ) = ( 0, 0, 0 );
+
     for ( 1 .. 1000 ) {
         my $t = _mobius( $x, $y, \@m );
         my $n = _round( $t->re );
@@ -94,6 +95,9 @@ sub reduce_tau {
     );
 }
 
+my $fma = \&_fma;
+
+## no critic (Modules::ProhibitMultiplePackages) -- Reduced belongs to its defining module
 package Math::RiceMath::EllipticModular::ModularGroup::Reduced;
 
 sub new {
@@ -101,18 +105,17 @@ sub new {
     return bless {%f}, $class;
 }
 
-sub tau      { return $_[0]{tau} }
-sub a        { return $_[0]{a} }
-sub b        { return $_[0]{b} }
-sub c        { return $_[0]{c} }
-sub d        { return $_[0]{d} }
-sub eta_root { return $_[0]{eta_root} }
+sub tau      { my ($self) = @_; return $self->{tau} }
+sub a        { my ($self) = @_; return $self->{a} }
+sub b        { my ($self) = @_; return $self->{b} }
+sub c        { my ($self) = @_; return $self->{c} }
+sub d        { my ($self) = @_; return $self->{d} }
+sub eta_root { my ($self) = @_; return $self->{eta_root} }
 
 sub automorphy_factor {
     my ( $self, $tau ) = @_;
-    my ( $c, $d ) = @{$self}{qw(c d)};
-    return $C->new( Math::RiceMath::EllipticModular::ModularGroup::_fma( $c, $tau->re, $d ),
-        $c * $tau->im );
+    my ( $c,    $d )   = @{$self}{qw(c d)};
+    return $C->new( $fma->( $c, $tau->re, $d ), $c * $tau->im );
 }
 
 1;

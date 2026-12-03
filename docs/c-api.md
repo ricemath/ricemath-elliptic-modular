@@ -111,6 +111,15 @@ Arguments below omit the final output pointer and optional detail pointer;
 | `complete` | `carlson_rg` | real `x, y, z` | Real Carlson RG(x,y,z). |
 | `complete` | `ellippi` | real `n, m` | Real complete third-kind integral Pi(n\|m). |
 | `complete` | `ellippi_incomplete` | real `n, phi, m` | Real incomplete third-kind integral Pi(n;phi\|m). |
+| `jacobi` | `jacobi_sn_cn_dn_any_m` | real `u, m` | Jacobi sn, cn, dn for every finite parameter m. |
+| `jacobi` | `jacobi_sn_any_m` | real `u, m` | Jacobi sn for every finite parameter m. |
+| `jacobi` | `jacobi_cn_any_m` | real `u, m` | Jacobi cn for every finite parameter m. |
+| `jacobi` | `jacobi_dn_any_m` | real `u, m` | Jacobi dn for every finite parameter m. |
+| `jacobi` | `jacobi_arcsn` | real `x, m` | Principal inverse Jacobi sn, in [-K, K]. |
+| `jacobi` | `jacobi_arccn` | real `x, m` | Principal inverse Jacobi cn, in [0, 2K]. |
+| `jacobi` | `jacobi_arcdn` | real `x, m` | Principal inverse Jacobi dn, in [0, K]. |
+| `jacobi` | `jacobi_epsilon` | real `u, m` | Jacobi epsilon E(am(u | m) | m). |
+| `jacobi` | `jacobi_zeta` | real `u, m` | Jacobi zeta: epsilon minus u E(m)/K(m). |
 
 The parameter convention is `m = k^2`. Theta uses `q = exp(i pi tau)`, with the
 principal fourth root for theta1 and theta2; the modular q-series use

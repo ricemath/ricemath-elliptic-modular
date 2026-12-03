@@ -23,83 +23,52 @@ class ErrorDetail(ct.Structure):
     )
 
 
+def _record(name: str, fields: list) -> type:
+    return type(name, (ct.Structure,), {"_fields_": fields})
+
+
 def _types(real: type) -> dict:
-    complex_type = type("Complex", (ct.Structure,), {"_fields_": [(n, real) for n in ("re", "im")]})
-    triple = type("Triple", (ct.Structure,), {"_fields_": [(n, real) for n in ("sn", "cn", "dn")]})
-    complex_triple = type(
-        "ComplexTriple",
-        (ct.Structure,),
-        {"_fields_": [(n, complex_type) for n in ("sn", "cn", "dn")]},
+    c = _record("Complex", [(n, real) for n in ("re", "im")])
+    t = _record("Triple", [(n, real) for n in ("sn", "cn", "dn")])
+    j = _record("ComplexTriple", [(n, c) for n in ("sn", "cn", "dn")])
+    fields = [("tau", c)] + [(n, ct.c_int64) for n in ("a", "b", "c", "d")]
+    d = _record("Reduced", [*fields, ("eta_root", ct.c_uint8)])
+    return dict(
+        zip(
+            ("real", "complex", "triple", "complex_triple", "reduced", "r"),
+            (real, c, t, j, d, ct.POINTER(d)),
+            strict=True,
+        )
     )
-    reduced = type(
-        "Reduced",
-        (ct.Structure,),
-        {
-            "_fields_": [("tau", complex_type)]
-            + [(n, ct.c_int64) for n in ("a", "b", "c", "d")]
-            + [("eta_root", ct.c_uint8)]
-        },
-    )
-    return {
-        "real": real,
-        "complex": complex_type,
-        "triple": triple,
-        "complex_triple": complex_triple,
-        "reduced": reduced,
-        "r": ct.POINTER(reduced),
-    }
 
 
 TYPES = {"": _types(ct.c_double), "_f32": _types(ct.c_float)}
 
 # C export order; inputs precede the output pointer and optional detail pointer.
-PROTOTYPES = (
-    ("ellipk", "real", "real"),
-    ("ellipe", "real", "real"),
-    ("nome", "real", "real"),
-    ("parameter_from_nome", "real", "real"),
-    ("jacobi_sn", "real real", "real"),
-    ("jacobi_cn", "real real", "real"),
-    ("jacobi_dn", "real real", "real"),
-    ("jacobi_am", "real real", "real"),
-    ("jacobi_sn_cn_dn", "real real", "triple"),
-    ("jacobi_sn_complex", "complex real", "complex"),
-    ("jacobi_cn_complex", "complex real", "complex"),
-    ("jacobi_dn_complex", "complex real", "complex"),
-    ("jacobi_sn_cn_dn_complex", "complex real", "complex_triple"),
-    ("theta1", "complex complex", "complex"),
-    ("theta2", "complex complex", "complex"),
-    ("theta3", "complex complex", "complex"),
-    ("theta4", "complex complex", "complex"),
-    ("dedekind_eta", "complex", "complex"),
-    ("eisenstein_e4", "complex", "complex"),
-    ("eisenstein_e6", "complex", "complex"),
-    ("modular_discriminant", "complex", "complex"),
-    ("klein_j", "complex", "complex"),
-    ("weierstrass_g2", "complex", "complex"),
-    ("weierstrass_g3", "complex", "complex"),
-    ("weierstrass_p", "complex complex", "complex"),
-    ("weierstrass_p_prime", "complex complex", "complex"),
-    ("reduce_tau", "complex", "reduced"),
-    ("automorphy_factor", "r complex", "complex"),
-    ("carlson_rf", "real real real", "real"),
-    ("carlson_rd", "real real real", "real"),
-    ("carlson_rc", "real real", "real"),
-    ("ellipf", "real real", "real"),
-    ("ellipe_incomplete", "real real", "real"),
-    ("carlson_rj", "real real real real", "real"),
-    ("carlson_rg", "real real real", "real"),
-    ("ellippi", "real real", "real"),
-    ("ellippi_incomplete", "real real real", "real"),
-    ("jacobi_sn_cn_dn_any_m", "real real", "triple"),
-    ("jacobi_sn_any_m", "real real", "real"),
-    ("jacobi_cn_any_m", "real real", "real"),
-    ("jacobi_dn_any_m", "real real", "real"),
-    ("jacobi_arcsn", "real real", "real"),
-    ("jacobi_arccn", "real real", "real"),
-    ("jacobi_arcdn", "real real", "real"),
-    ("jacobi_epsilon", "real real", "real"),
-    ("jacobi_zeta", "real real", "real"),
+PROTOTYPES = tuple(
+    (name, inputs.replace(",", " "), output)
+    for entry in """
+ellipk:real:real;ellipe:real:real;nome:real:real;parameter_from_nome:real:real;
+jacobi_sn:real,real:real;jacobi_cn:real,real:real;jacobi_dn:real,real:real;
+jacobi_am:real,real:real;jacobi_sn_cn_dn:real,real:triple;
+jacobi_sn_complex:complex,real:complex;jacobi_cn_complex:complex,real:complex;
+jacobi_dn_complex:complex,real:complex;jacobi_sn_cn_dn_complex:complex,real:complex_triple;
+theta1:complex,complex:complex;theta2:complex,complex:complex;theta3:complex,complex:complex;
+theta4:complex,complex:complex;dedekind_eta:complex:complex;eisenstein_e4:complex:complex;
+eisenstein_e6:complex:complex;modular_discriminant:complex:complex;klein_j:complex:complex;
+weierstrass_g2:complex:complex;weierstrass_g3:complex:complex;
+weierstrass_p:complex,complex:complex;weierstrass_p_prime:complex,complex:complex;
+reduce_tau:complex:reduced;automorphy_factor:r,complex:complex;carlson_rf:real,real,real:real;
+carlson_rd:real,real,real:real;carlson_rc:real,real:real;ellipf:real,real:real;
+ellipe_incomplete:real,real:real;carlson_rj:real,real,real,real:real;
+carlson_rg:real,real,real:real;ellippi:real,real:real;ellippi_incomplete:real,real,real:real;
+jacobi_sn_cn_dn_any_m:real,real:triple;jacobi_sn_any_m:real,real:real;
+jacobi_cn_any_m:real,real:real;jacobi_dn_any_m:real,real:real;jacobi_arcsn:real,real:real;
+jacobi_arccn:real,real:real;jacobi_arcdn:real,real:real;jacobi_epsilon:real,real:real;
+jacobi_zeta:real,real:real;
+""".strip().split(";")
+    if entry.strip()
+    for name, inputs, output in [entry.strip().split(":")]
 )
 FIXED = {
     "theta_q_max": (ct.c_double, []),

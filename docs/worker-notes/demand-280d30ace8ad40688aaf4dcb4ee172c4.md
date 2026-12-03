@@ -8,3 +8,4 @@ Lint identified missing package/final true value in the retained example plus te
 All 342 Perl assertions passed. The gate stopped in Go staticcheck because its default cache is read-only; rerunning with a writable temporary cache, without changing repository configuration.
 Verified negative controls in isolated copies: an output mutation fails at docs/perl.md line 204, and omitting the example from MANIFEST fails distcheck. README comparison shows only the authorized Perl sentence; formatting and focused tests pass.
 Focused tests pass with 73 assertions; the make-missing path emits an explicit skip. The three Perl files total 169 lines, and whitespace validation passes. The full gate has reached Go lint with the temporary cache.
+Go lint now reports zero issues; the gate continues through race tests and cross builds. No distribution-generated files appear in git status.

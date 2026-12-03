@@ -49,9 +49,11 @@ sub same_error_kind {
 # Reads a fixture file into an array ref of hash refs (the column names are the keys).
 sub read_fixture {
     my ($path) = @_;
-    open my $fh, '<', $path;
+    open my $fh, '<', $path or die "$path: $!\n";
+    my @lines = <$fh>;
+    close $fh;
     my ( @columns, @rows );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /\A\#/x;
         my @field = split /\t/x, $line, -1;
@@ -64,7 +66,6 @@ sub read_fixture {
         @row{@columns} = @field;
         push @rows, \%row;
     }
-    close $fh;
     return \@rows;
 }
 

@@ -6,7 +6,7 @@
 //! no C export. The format is in `docs/wasm.md`.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_elliptic_modular::{Error, Float, complete, jacobi};
+use ricemath_elliptic_modular::{Complex, Error, Float, complete, eta, jacobi, jacobi_complex, modular, modular_group, nome, theta};
 use ricemath_elliptic_modular_capi::{
     RM_ELLIPTIC_OK, RmEllipticErrorDetail, fault_of, rm_elliptic_error_kind_name,
 };
@@ -16,7 +16,7 @@ pub const RM_ELLIPTIC_WASM_BAD_CALL: i32 = 100;
 /// The largest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
 /// Number of function numbers that follow the export lines of the C library.
-const APPENDED: usize = 18;
+const APPENDED: usize = 26;
 /// Number of export lines of the C library.
 const C_LINES: usize = 28;
 
@@ -68,6 +68,14 @@ pub const FUNCTION_NAMES: [&CStr; C_LINES + APPENDED] = [
     c"jacobi_arcdn",
     c"jacobi_epsilon",
     c"jacobi_zeta",
+    c"eisenstein_e2",
+    c"theta1_prime",
+    c"theta2_prime",
+    c"theta3_prime",
+    c"theta4_prime",
+    c"theta_tau",
+    c"weierstrass_zeta",
+    c"weierstrass_sigma",
 ];
 
 /// Why a call failed.
@@ -116,6 +124,8 @@ fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
     match function {
         0 => scalar!(args, out, complete::ellipk, [m]),
         1 => scalar!(args, out, complete::ellipe, [m]),
+        2 => scalar!(args, out, nome::nome, [m]),
+        3 => scalar!(args, out, nome::parameter_from_nome, [q]),
         4 => scalar!(args, out, jacobi::jacobi_sn, [u, m]),
         5 => scalar!(args, out, jacobi::jacobi_cn, [u, m]),
         6 => scalar!(args, out, jacobi::jacobi_dn, [u, m]),
@@ -123,6 +133,78 @@ fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
         8 => exec::<T, 2, 3>(args, &["u", "m"], out, |[u, m]| {
             jacobi::jacobi_sn_cn_dn(u, m).map(|(s, c, d)| [s, c, d])
         }),
+        _ => call_complex::<T>(function, args, out),
+    }
+}
+
+// Complex arguments occupy consecutive real and imaginary slots. Repeated names
+// preserve the scalar argument position in C error codes.
+macro_rules! complex_call {
+    ($args:expr, $out:expr, $f:path, [$re:ident, $im:ident]) => {
+        exec::<T, 2, 2>($args, &[stringify!($re), stringify!($re)], $out, |[$re, $im]| {
+            $f(Complex::new($re, $im)).map(|v| [v.re, v.im])
+        })
+    };
+}
+
+macro_rules! complex_pair {
+    ($args:expr, $out:expr, $f:path, $other:literal) => {
+        exec::<T, 4, 2>($args, &["z", "z", $other, $other], $out, |[x, y, u, v]| {
+            $f(Complex::new(x, y), Complex::new(u, v)).map(|v| [v.re, v.im])
+        })
+    };
+}
+
+// The core bounds matrix entries by the precision of T. Split integer conversion
+// avoids an unchecked integer-to-float cast while retaining every significant bit.
+fn matrix_value<T: Float>(n: i64) -> T {
+    let hi = i32::try_from(n >> 32).unwrap_or(0);
+    let lo = u32::try_from(n & 0xffff_ffff).unwrap_or(0);
+    T::from_f64(f64::from(hi) * 4_294_967_296.0 + f64::from(lo))
+}
+
+fn call_complex<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        9..=12 => exec::<T, 3, 6>(args, &["z", "z", "m"], out, |[x, y, m]| {
+            jacobi_complex::jacobi_sn_cn_dn_complex(Complex::new(x, y), m)
+                .map(|(s, c, d)| [s.re, s.im, c.re, c.im, d.re, d.im])
+        }).map(|()| {
+            if function != 12 {
+                let start = out.len() - 6;
+                let pair = match function { 9 => 0, 10 => 2, _ => 4 };
+                out.copy_within(start + pair..start + pair + 2, start);
+                out.truncate(start + 2);
+            }
+        }),
+        13 => complex_pair!(args, out, theta::theta1, "q"),
+        14 => complex_pair!(args, out, theta::theta2, "q"),
+        15 => complex_pair!(args, out, theta::theta3, "q"),
+        16 => complex_pair!(args, out, theta::theta4, "q"),
+        17 => complex_call!(args, out, eta::dedekind_eta, [tau, im]),
+        18 => complex_call!(args, out, modular::eisenstein_e4, [tau, im]),
+        19 => complex_call!(args, out, modular::eisenstein_e6, [tau, im]),
+        20 => complex_call!(args, out, modular::modular_discriminant, [tau, im]),
+        21 => complex_call!(args, out, modular::klein_j, [tau, im]),
+        22 => complex_call!(args, out, modular::weierstrass_g2, [tau, im]),
+        23 => complex_call!(args, out, modular::weierstrass_g3, [tau, im]),
+        24 => complex_pair!(args, out, modular::weierstrass_p, "tau"),
+        25 => complex_pair!(args, out, modular::weierstrass_p_prime, "tau"),
+        26 => exec::<T, 2, 7>(args, &["tau", "tau"], out, |[x, y]| {
+            modular_group::reduce_tau(Complex::new(x, y)).map(|r| [r.tau.re, r.tau.im,
+                matrix_value(r.a), matrix_value(r.b), matrix_value(r.c), matrix_value(r.d),
+                T::from_f64(f64::from(r.eta_root))])
+        }),
+        46 => complex_call!(args, out, eta::eisenstein_e2, [tau, im]),
+        47 => complex_pair!(args, out, theta::theta1_prime, "q"),
+        48 => complex_pair!(args, out, theta::theta2_prime, "q"),
+        49 => complex_pair!(args, out, theta::theta3_prime, "q"),
+        50 => complex_pair!(args, out, theta::theta4_prime, "q"),
+        51 => exec::<T, 4, 8>(args, &["z", "z", "tau", "tau"], out, |[x, y, u, v]| {
+            theta::theta_tau(Complex::new(x, y), Complex::new(u, v))
+                .map(|[a, b, c, d]| [a.re, a.im, b.re, b.im, c.re, c.im, d.re, d.im])
+        }),
+        52 => complex_pair!(args, out, modular::weierstrass_zeta, "tau"),
+        53 => complex_pair!(args, out, modular::weierstrass_sigma, "tau"),
         _ => bad("function of a later part"),
     }
 }
@@ -174,6 +256,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         0..=27 => call_c_part::<T>(function, args, out),
         28..=36 => call_complete::<T>(function, args, out),
         37..=45 => call_jacobi::<T>(function, args, out),
+        46..=53 => call_complex::<T>(function, args, out),
         _ => bad("unknown function"),
     }
 }

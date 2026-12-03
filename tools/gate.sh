@@ -231,4 +231,18 @@ else
   echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly types and fixture replay"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly types and fixture replay"
+else
+  cargo build --offline --locked $J --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm target/wasm/elliptic-modular.wasm
+  node wasm/tests/check-types.mjs
+  cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+fi
+
 printf '\nGATE GREEN\n'

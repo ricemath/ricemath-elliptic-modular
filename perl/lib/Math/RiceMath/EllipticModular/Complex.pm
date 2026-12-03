@@ -115,9 +115,15 @@ sub div {
     );
 }
 
-sub neg { return $_[0]->new( -$_[0]{re}, -$_[0]{im} ) }
+sub neg {
+    my ($x) = @_;
+    return $x->new( -$x->{re}, -$x->{im} );
+}
 
-sub eq_exact { return $_[0]{re} == $_[1]{re} && $_[0]{im} == $_[1]{im} ? 1 : 0 }
+sub eq_exact {
+    my ( $x, $y ) = @_;
+    return $x->{re} == $y->{re} && $x->{im} == $y->{im} ? 1 : 0;
+}
 
 1;
 

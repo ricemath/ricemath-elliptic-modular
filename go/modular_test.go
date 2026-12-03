@@ -340,7 +340,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"theta_tau":               ThetaTau[float64],
 	}
 	// Match definitions; macro input declarations ending in semicolons are not top-level functions.
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)[^{;]*\{`)
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	found := map[string]bool{}
 	for _, module := range []string{"complete", "eta", "jacobi", "jacobi_complex", "modular", "modular_group", "nome", "theta"} {
 		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
@@ -348,8 +348,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			t.Fatal(err)
 		}
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
-		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-			name := match[1]
+		for _, match := range pattern.FindAllStringSubmatchIndex(source, -1) {
+			if !rustFunctionDefinition(source[match[1]:]) {
+				continue
+			}
+			name := source[match[2]:match[3]]
 			found[name] = true
 			if ports[name] == nil {
 				t.Errorf("Rust function %s has no Go port", name)
@@ -364,4 +367,24 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if len(found) != 53 {
 		t.Errorf("public function count=%d", len(found))
 	}
+}
+
+// Array return types may contain semicolons; only a semicolon outside brackets ends a declaration.
+func rustFunctionDefinition(signature string) bool {
+	brackets := 0
+	for _, c := range signature {
+		switch c {
+		case '[':
+			brackets++
+		case ']':
+			brackets--
+		case ';':
+			if brackets == 0 {
+				return false
+			}
+		case '{':
+			return true
+		}
+	}
+	return false
 }

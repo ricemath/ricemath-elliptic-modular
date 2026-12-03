@@ -19,31 +19,17 @@ class SnCnDn:
 
 
 FUNCTIONS = {
-    "ellipk": "m",
-    "ellipe": "m",
-    "carlson_rf": "x y z",
-    "carlson_rd": "x y z",
-    "carlson_rc": "x y",
-    "ellipf": "phi m",
-    "ellipe_incomplete": "phi m",
-    "carlson_rj": "x y z p",
-    "carlson_rg": "x y z",
-    "ellippi": "n m",
-    "ellippi_incomplete": "n phi m",
-    "jacobi_sn_cn_dn": "u m",
-    "jacobi_sn": "u m",
-    "jacobi_cn": "u m",
-    "jacobi_dn": "u m",
-    "jacobi_sn_cn_dn_any_m": "u m",
-    "jacobi_sn_any_m": "u m",
-    "jacobi_cn_any_m": "u m",
-    "jacobi_dn_any_m": "u m",
-    "jacobi_am": "u m",
-    "jacobi_arcsn": "x m",
-    "jacobi_arccn": "x m",
-    "jacobi_arcdn": "x m",
-    "jacobi_epsilon": "u m",
-    "jacobi_zeta": "u m",
+    name: args.replace(",", " ")
+    for entry in """
+ellipk:m;ellipe:m;carlson_rf:x,y,z;carlson_rd:x,y,z;carlson_rc:x,y;ellipf:phi,m;
+ellipe_incomplete:phi,m;carlson_rj:x,y,z,p;carlson_rg:x,y,z;ellippi:n,m;
+ellippi_incomplete:n,phi,m;jacobi_sn_cn_dn:u,m;jacobi_sn:u,m;jacobi_cn:u,m;jacobi_dn:u,m;
+jacobi_sn_cn_dn_any_m:u,m;jacobi_sn_any_m:u,m;jacobi_cn_any_m:u,m;jacobi_dn_any_m:u,m;
+jacobi_am:u,m;jacobi_arcsn:x,m;jacobi_arccn:x,m;jacobi_arcdn:x,m;jacobi_epsilon:u,m;
+jacobi_zeta:u,m;
+""".strip().split(";")
+    if entry.strip()
+    for name, args in [entry.strip().split(":")]
 }
 
 

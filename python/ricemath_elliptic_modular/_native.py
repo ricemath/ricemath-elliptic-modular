@@ -44,7 +44,7 @@ def _types(real: type) -> dict:
 TYPES = {"": _types(ct.c_double), "_f32": _types(ct.c_float)}
 
 # C export order; inputs precede the output pointer and optional detail pointer.
-PROTOTYPES = tuple(
+_EXPORTS = tuple(
     (name, inputs.replace(",", " "), output)
     for entry in """
 ellipk:real:real;ellipe:real:real;nome:real:real;parameter_from_nome:real:real;
@@ -69,13 +69,24 @@ jacobi_zeta:real,real:real;
     if entry.strip()
     for name, inputs, output in [entry.strip().split(":")]
 )
-FIXED = {
-    "theta_q_max": (ct.c_double, []),
-    "reduce_max_steps": (ct.c_size_t, []),
-    "error_kind": (ct.c_int32, [ct.c_int32]),
-    "error_kind_name": (ct.c_char_p, [ct.c_int32]),
-    "version": (ct.c_char_p, []),
-}
+PROTOTYPES = [
+    (
+        "rm_elliptic_" + name + suffix,
+        ct.c_int32,
+        [types[k] for k in inputs.split()] + [ct.POINTER(types[output]), ct.POINTER(ErrorDetail)],
+    )
+    for name, inputs, output in _EXPORTS
+    for suffix, types in TYPES.items()
+] + [
+    ("rm_elliptic_" + name, result, args)
+    for name, result, args in (
+        ("theta_q_max", ct.c_double, []),
+        ("reduce_max_steps", ct.c_size_t, []),
+        ("error_kind", ct.c_int32, [ct.c_int32]),
+        ("error_kind_name", ct.c_char_p, [ct.c_int32]),
+        ("version", ct.c_char_p, []),
+    )
+]
 
 
 def load() -> ct.CDLL:
@@ -94,16 +105,8 @@ def load() -> ct.CDLL:
             f"repository default: {fallback}"
         )
         raise LibraryNotFoundError(message) from error
-    for name, inputs, output in PROTOTYPES:
-        for suffix, types in TYPES.items():
-            function = getattr(library, "rm_elliptic_" + name + suffix)
-            function.restype = ct.c_int32
-            function.argtypes = [types[k] for k in inputs.split()] + [
-                ct.POINTER(types[output]),
-                ct.POINTER(ErrorDetail),
-            ]
-    for name, (result, args) in FIXED.items():
-        function = getattr(library, "rm_elliptic_" + name)
+    for name, result, args in PROTOTYPES:
+        function = getattr(library, name)
         function.restype, function.argtypes = result, args
     return library
 

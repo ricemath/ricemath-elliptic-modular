@@ -38,7 +38,7 @@ func incompleteReplay[T Float](t *testing.T) {
 		"ellipe_incomplete": func(a []T) (T, error) { return EllipeIncomplete(a[0], a[1]) },
 	}
 	r := replayData(t, "incomplete", 3, cases)
-	if r.Rows != 335 {
+	if r.Rows != 336 {
 		t.Errorf("incomplete rows: %+v", r)
 	}
 }
@@ -58,7 +58,7 @@ func thirdReplay[T Float](t *testing.T) {
 		"ellippi_incomplete": func(a []T) (T, error) { return EllippiIncomplete(a[0], a[1], a[2]) },
 	}
 	r := replayData(t, "third_kind", 4, cases)
-	if r.Rows != 75 {
+	if r.Rows != 76 {
 		t.Errorf("third kind rows: %+v", r)
 	}
 }

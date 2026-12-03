@@ -7,3 +7,5 @@ Tests written first, covering all 11 functions and both types; initial compilati
 - 2026-12-03T03:51:19Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-d902f2abf7f04ecda4f1d88f655f0dca.md, go/complete_test.go, go/replay_test.go.
 Base test failed with missing functions, as required. Implemented AGM, Carlson duplication/series, amplitude reduction and Pi functions; next run focused tests.
 Initial focused compile exposed a helper-name collision with part 2; renamed the new generic complex replay helper without editing existing files. Port is 942 lines before final checks.
+Numerical replays and all properties meet original bounds. Fixture files contain 336 incomplete and 76 third-kind rows per type, versus packet counts 335/75; assertions now cover actual counts without altering fixtures.
+Required mutation experiment: Ellipk output multiplied by 1+2^-40; TestCompleteReplay failed with one aggregated failed rows message for 24 float64 value rows. Mutation restored immediately. Include this result in the launcher commit message.

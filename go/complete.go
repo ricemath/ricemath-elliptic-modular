@@ -14,7 +14,7 @@ func maxFloat[T Float]() T {
 
 func value[T Float](v T) (T, error) {
 	if !isFinite(v) {
-		return 0, &NoValueError{Reason: "the result is not finite"}
+		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
 	}
 	return v, nil
 }

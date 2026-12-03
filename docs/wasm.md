@@ -10,7 +10,7 @@ functions of this crate, and it uses the error codes and the detail struct of th
 | --- | --- | --- |
 | 1 | Crate, call exports, the calls of `complete` and `jacobi` | done |
 | 2 | Calls of complex Jacobi, nome, theta, eta and modular functions | done |
-| 3 | JavaScript wrapper | open |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | This document in full, and the example | open |
 
@@ -110,3 +110,116 @@ are returned as exactly representable numbers in both precisions.
 | 51 | `theta_tau` | z.re, z.im, tau.re, tau.im | 8 (theta1.re, theta1.im, ..., theta4.re, theta4.im) |
 | 52 | `weierstrass_zeta` | z.re, z.im, tau.re, tau.im | 2 (re, im) |
 | 53 | `weierstrass_sigma` | z.re, z.im, tau.re, tau.im | 2 (re, im) |
+
+## JavaScript wrapper
+
+`wasm/js/elliptic-modular.js` is an ES module for Node 22 and browsers, with no
+imports, fetching or dependencies. Its exports are frozen `STATUS`,
+`EllipticModularError`, and async `load(source)`. The private package metadata
+points to this module and the hand-written `elliptic-modular.d.ts` declarations.
+
+Build with `nice -n 10 cargo build --offline --locked -j 2 --release
+-p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown` (one command).
+`load` accepts an `ArrayBuffer`, a typed array (respecting its offset and length),
+a `DataView`, or a compiled `WebAssembly.Module`. Supply the bytes yourself;
+the wrapper performs no network access. The returned frozen object has exactly
+`version`, `exports` (raw instance exports), `functionNames` (frozen names in module
+order), `f64`, and `f32`. Each precision has `call(name, args)` returning a frozen
+array of scalar results, plus the following members. Numbers are looked up by
+name in `functionNames`; no numbered dispatch table is copied into JavaScript.
+
+All member arguments are JavaScript numbers in the listed order. Complex inputs
+use two scalar arguments. Complex results are frozen `{re, im}` objects;
+`triple` is `{sn, cn, dn}`; `complexTriple` has complex values in those fields;
+`reduced` is `{tau, a, b, c, d, eta_root}` with complex `tau`; `theta` is a frozen
+array of four complex values in theta1 through theta4 order. Nested objects are
+also frozen. `real` is a number. Both precisions return JavaScript numbers;
+f32 rounding happens inside the module. `reserved` always throws status 100.
+
+| Member | Module function | Arguments | Result |
+| --- | --- | --- | --- |
+| `ellipk` | `ellipk` | m | real |
+| `ellipe` | `ellipe` | m | real |
+| `nome` | `nome` | m | real |
+| `parameterFromNome` | `parameter_from_nome` | q | real |
+| `jacobiSn` | `jacobi_sn` | u, m | real |
+| `jacobiCn` | `jacobi_cn` | u, m | real |
+| `jacobiDn` | `jacobi_dn` | u, m | real |
+| `jacobiAm` | `jacobi_am` | u, m | real |
+| `jacobiSnCnDn` | `jacobi_sn_cn_dn` | u, m | triple |
+| `jacobiSnComplex` | `jacobi_sn_complex` | zRe, zIm, m | complex |
+| `jacobiCnComplex` | `jacobi_cn_complex` | zRe, zIm, m | complex |
+| `jacobiDnComplex` | `jacobi_dn_complex` | zRe, zIm, m | complex |
+| `jacobiSnCnDnComplex` | `jacobi_sn_cn_dn_complex` | zRe, zIm, m | complexTriple |
+| `theta1` | `theta1` | zRe, zIm, qRe, qIm | complex |
+| `theta2` | `theta2` | zRe, zIm, qRe, qIm | complex |
+| `theta3` | `theta3` | zRe, zIm, qRe, qIm | complex |
+| `theta4` | `theta4` | zRe, zIm, qRe, qIm | complex |
+| `dedekindEta` | `dedekind_eta` | tauRe, tauIm | complex |
+| `eisensteinE4` | `eisenstein_e4` | tauRe, tauIm | complex |
+| `eisensteinE6` | `eisenstein_e6` | tauRe, tauIm | complex |
+| `modularDiscriminant` | `modular_discriminant` | tauRe, tauIm | complex |
+| `kleinJ` | `klein_j` | tauRe, tauIm | complex |
+| `weierstrassG2` | `weierstrass_g2` | tauRe, tauIm | complex |
+| `weierstrassG3` | `weierstrass_g3` | tauRe, tauIm | complex |
+| `weierstrassP` | `weierstrass_p` | zRe, zIm, tauRe, tauIm | complex |
+| `weierstrassPPrime` | `weierstrass_p_prime` | zRe, zIm, tauRe, tauIm | complex |
+| `reduceTau` | `reduce_tau` | tauRe, tauIm | reduced |
+| `automorphyFactor` | `automorphy_factor` | none | reserved |
+| `carlsonRf` | `carlson_rf` | x, y, z | real |
+| `carlsonRd` | `carlson_rd` | x, y, z | real |
+| `carlsonRc` | `carlson_rc` | x, y | real |
+| `ellipf` | `ellipf` | phi, m | real |
+| `ellipeIncomplete` | `ellipe_incomplete` | phi, m | real |
+| `carlsonRj` | `carlson_rj` | x, y, z, p | real |
+| `carlsonRg` | `carlson_rg` | x, y, z | real |
+| `ellippi` | `ellippi` | n, m | real |
+| `ellippiIncomplete` | `ellippi_incomplete` | n, phi, m | real |
+| `jacobiSnCnDnAnyM` | `jacobi_sn_cn_dn_any_m` | u, m | triple |
+| `jacobiSnAnyM` | `jacobi_sn_any_m` | u, m | real |
+| `jacobiCnAnyM` | `jacobi_cn_any_m` | u, m | real |
+| `jacobiDnAnyM` | `jacobi_dn_any_m` | u, m | real |
+| `jacobiArcsn` | `jacobi_arcsn` | x, m | real |
+| `jacobiArccn` | `jacobi_arccn` | x, m | real |
+| `jacobiArcdn` | `jacobi_arcdn` | x, m | real |
+| `jacobiEpsilon` | `jacobi_epsilon` | u, m | real |
+| `jacobiZeta` | `jacobi_zeta` | u, m | real |
+| `eisensteinE2` | `eisenstein_e2` | tauRe, tauIm | complex |
+| `theta1Prime` | `theta1_prime` | zRe, zIm, qRe, qIm | complex |
+| `theta2Prime` | `theta2_prime` | zRe, zIm, qRe, qIm | complex |
+| `theta3Prime` | `theta3_prime` | zRe, zIm, qRe, qIm | complex |
+| `theta4Prime` | `theta4_prime` | zRe, zIm, qRe, qIm | complex |
+| `thetaTau` | `theta_tau` | zRe, zIm, tauRe, tauIm | theta |
+| `weierstrassZeta` | `weierstrass_zeta` | zRe, zIm, tauRe, tauIm | complex |
+| `weierstrassSigma` | `weierstrass_sigma` | zRe, zIm, tauRe, tauIm | complex |
+
+Memory views are created after export calls, including argument allocation and
+result allocation, so memory growth cannot leave a cached, detached view.
+Results are copied out and remain valid after later calls or memory growth.
+An unknown `call` name throws locally without calling any module export.
+
+`EllipticModularError extends Error` has `status` (the full C code, including
+argument position), `code` (the module status name, such as `invalid_input`),
+`input` (the detail record field), and `reason` (the detail text). Unknown names,
+wrong argument counts and reserved functions use `STATUS.BAD_CALL` (100).
+
+```js
+import {load, EllipticModularError} from "./wasm/js/elliptic-modular.js";
+// bytes is an ArrayBuffer or typed array supplied by the caller.
+const m = await load(bytes);
+console.log(m.f64.ellipk(0.5));
+console.log(m.f32.jacobiSnCnDn(0.3, 0.5));
+try { m.f64.ellipk(2); } catch (e) {
+  if (e instanceof EllipticModularError) console.log(e.status, e.code, e.input, e.reason);
+  else throw e;
+}
+```
+
+From the repository root, these Node checks prove values, error details and
+member/declaration parity against the built module (each runs in under a minute):
+
+```sh
+node --input-type=module -e 'import {readFileSync} from "node:fs"; import {load} from "./wasm/js/elliptic-modular.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm")); console.log(m.f64.ellipk(0.5), m.f64.ellipe(0.5));'
+node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; import {load,EllipticModularError} from "./wasm/js/elliptic-modular.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm")); for (const [name,args,status,input] of [["ellipk",[2],257,"m"],["missing",[],100,""]]) { assert.throws(() => m.f64.call(name,args), e => e instanceof EllipticModularError && e.status === status && e.input === input); } console.log("error details: PASS");'
+node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; import {load} from "./wasm/js/elliptic-modular.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm")); const d = readFileSync("wasm/js/elliptic-modular.d.ts","utf8").split("export interface Functions {")[1].split("\n}")[0]; assert.deepEqual([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort()); console.log("Functions parity: PASS");'
+```

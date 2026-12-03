@@ -84,34 +84,21 @@ sub jacobi_cn_any_m { my ( $u, $m ) = @_; return ( jacobi_sn_cn_dn_any_m( $u, $m
 sub jacobi_dn_any_m { my ( $u, $m ) = @_; return ( jacobi_sn_cn_dn_any_m( $u, $m ) )[2] }
 
 sub _inverse {
-    my ( $x, $m, $dn ) = @_;
+    my ( $x, $m, $kind ) = @_;
     _finite( 'x', $x );
-    _range( 'x', $x, -1, 1 ) if !$dn;
+    _range( 'x', $x, -1, 1 ) if $kind != 2;
     _finite( 'm', $m );
     _range( 'm', $m, 0, 1 );
-    return                                                                           if !$dn;
+    return asin($x)                                                                  if $kind == 0;
+    return atan2( sqrt( ( 1 - $x ) * ( 1 + $x ) ), $x )                              if $kind == 1;
     "${E}::InvalidInput"->throw( name => 'm', reason => 'm must be greater than 0' ) if $m <= 0;
-    return _range( 'x', $x, sqrt( 1 - $m ), 1 );
-}
-
-sub jacobi_arcsn {
-    my ( $x, $m ) = @_;
-    _inverse( $x, $m, 0 );
-    return ellipf( asin($x), $m );
-}
-
-sub jacobi_arccn {
-    my ( $x, $m ) = @_;
-    _inverse( $x, $m, 0 );
-    return ellipf( atan2( sqrt( ( 1 - $x ) * ( 1 + $x ) ), $x ), $m );
-}
-
-sub jacobi_arcdn {
-    my ( $x, $m ) = @_;
-    _inverse( $x, $m, 1 );
+    _range( 'x', $x, sqrt( 1 - $m ), 1 );
     my $s = sqrt( ( 1 - $x ) * ( 1 + $x ) / $m );
-    return ellipf( asin( $s < 1 ? $s : 1 ), $m );
+    return asin( $s < 1 ? $s : 1 );
 }
+sub jacobi_arcsn   { my ( $x, $m ) = @_; return ellipf( _inverse( $x, $m, 0 ), $m ) }
+sub jacobi_arccn   { my ( $x, $m ) = @_; return ellipf( _inverse( $x, $m, 1 ), $m ) }
+sub jacobi_arcdn   { my ( $x, $m ) = @_; return ellipf( _inverse( $x, $m, 2 ), $m ) }
 sub jacobi_epsilon { my ( $u, $m ) = @_; return ellipe_incomplete( jacobi_am( $u, $m ), $m ) }
 
 sub jacobi_zeta {

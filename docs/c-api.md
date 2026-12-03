@@ -111,7 +111,6 @@ Arguments below omit the final output pointer and optional detail pointer;
 | `complete` | `carlson_rg` | real `x, y, z` | Real Carlson RG(x,y,z). |
 | `complete` | `ellippi` | real `n, m` | Real complete third-kind integral Pi(n\|m). |
 | `complete` | `ellippi_incomplete` | real `n, phi, m` | Real incomplete third-kind integral Pi(n;phi\|m). |
-
 | `jacobi` | `jacobi_sn_cn_dn_any_m` | real `u, m` | Jacobi sn, cn, dn for every finite parameter m. |
 | `jacobi` | `jacobi_sn_any_m` | real `u, m` | Jacobi sn for every finite parameter m. |
 | `jacobi` | `jacobi_cn_any_m` | real `u, m` | Jacobi cn for every finite parameter m. |

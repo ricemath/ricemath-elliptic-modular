@@ -11,3 +11,4 @@ Workspace tests, no_std host tests, rustdoc, microcontroller builds and C smoke/
 The full gate stopped at staticcheck because its default cache is on a read-only filesystem. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE set to writable temporary directories; no repository setting or protected file changes are needed.
 The gate rerun uses only temporary cache environment overrides. The deliberate output mismatch is restored, the document contains actual module output, and no protected implementation or fixture file has changed.
 The cache override resolves staticcheck; Go lint reports zero issues. The rerun has reached Go race tests and benchmarks. The six implementation/document files are complete, with only the full gate result pending.
+Go race tests pass and cross builds are running. The complete change also passes git diff --check. No additional files or source edits were necessary after the initial implementation.

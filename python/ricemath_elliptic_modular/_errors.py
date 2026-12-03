@@ -23,34 +23,24 @@ class EllipticModularError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-InvalidInputError = type(
-    "InvalidInputError", (EllipticModularError, ValueError), {"__doc__": "Invalid input."}
+_NAMES = (
+    "InvalidInputError UnsupportedError NoValueError NoConvergenceError "
+    "NullPointerError PanicError UnknownError"
 )
-UnsupportedError = type(
-    "UnsupportedError", (EllipticModularError, ValueError), {"__doc__": "Unsupported input."}
+_BASES = (
+    ValueError,
+    ValueError,
+    ArithmeticError,
+    ArithmeticError,
+    ValueError,
+    ArithmeticError,
+    Exception,
 )
-NoValueError = type(
-    "NoValueError", (EllipticModularError, ArithmeticError), {"__doc__": "No finite value."}
+ERRORS = tuple(
+    type(n, (EllipticModularError, b), {"__doc__": n})
+    for n, b in zip(_NAMES.split(), _BASES, strict=True)
 )
-NoConvergenceError = type(
-    "NoConvergenceError", (EllipticModularError, ArithmeticError), {"__doc__": "Iteration failed."}
-)
-NullPointerError = type(
-    "NullPointerError", (EllipticModularError, ValueError), {"__doc__": "Null C pointer."}
-)
-PanicError = type(
-    "PanicError", (EllipticModularError, ArithmeticError), {"__doc__": "C boundary panic."}
-)
-UnknownError = type("UnknownError", (EllipticModularError,), {"__doc__": "Unknown C error."})
-ERRORS = (
-    InvalidInputError,
-    UnsupportedError,
-    NoValueError,
-    NoConvergenceError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
+globals().update({e.__name__: e for e in ERRORS})
 
 
 def check(code: int, detail: ErrorDetail) -> None:

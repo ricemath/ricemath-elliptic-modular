@@ -3,4 +3,8 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/EllipticModular.pm
+lib/Math/RiceMath/EllipticModular/Complex.pm
+lib/Math/RiceMath/EllipticModular/Error.pm
 t/00-dist.t
+t/12-complex.t
+t/lib/Fixture.pm

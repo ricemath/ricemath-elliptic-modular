@@ -302,3 +302,21 @@ and `reduceTau`) are also compared with `call` in both precisions.
 The type check compares source value exports with runtime exports and value
 declarations, the `Functions` members with both runtime precision objects,
 and private package metadata with the absence of dependencies.
+
+## Example
+
+[wasm/js/example.mjs](../wasm/js/example.mjs) prints five members from different
+modules and one error. Every printed number comes from the module; the Jacobi
+line uses f32 and the other calls use f64. The gate runs this script and
+compares its output byte for byte with the following block. Without Node or
+the target, the example step reports `SKIPPED:`.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+ellipk: 1.8540746773013717
+nome: 0.04321391826377225
+jacobiSnCnDn f32: {"sn":0.2934127449989319,"cn":0.9559858441352844,"dn":0.9782404899597168}
+theta3: {"re":1.1880593789100358,"im":-0.01573971879464602}
+reduceTau: {"tau":{"re":0.4615384615384614,"im":2.3076923076923075},"a":2,"b":-1,"c":1,"d":0,"eta_root":23}
+ellipk error: status=257 code=invalid_input input=m reason=outside the domain of the function
+```

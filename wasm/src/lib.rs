@@ -19,9 +19,9 @@ pub const RM_ELLIPTIC_WASM_BAD_CALL: i32 = 100;
 /// The largest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
 /// Number of function numbers that follow the export lines of the C library.
-const APPENDED: usize = 17;
+const APPENDED: usize = 8;
 /// Number of export lines of the C library.
-const C_LINES: usize = 37;
+const C_LINES: usize = 46;
 
 /// Function names; the index is the function number.
 pub const FUNCTION_NAMES: [&CStr; C_LINES + APPENDED] = [

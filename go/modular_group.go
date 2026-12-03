@@ -48,20 +48,20 @@ func reduceSteps[T Float](x, y T) (m [4]T, nmod int64, phase T, err error) {
 	for range reduceMaxSteps {
 		t := mobius(x, y, m)
 		if n := round(t.Re); n != 0 {
-			m[0] = m[0] - T(n*m[2])
-			m[1] = m[1] - T(n*m[3])
+			m[0] -= T(n * m[2])
+			m[1] -= T(n * m[3])
 			if abs(m[0]) >= limit || abs(m[1]) >= limit {
 				return m, 0, 0, &UnsupportedError{Name: "tau", Reason: "the matrix of the reduction is not exact in the type"}
 			}
 			nmod = mod24(nmod - mod24(int64(float64(n))))
 			t = mobius(x, y, m)
 		}
-		if !(t.NormSqr() < threshold) { // a NaN norm stops the loop, as in the Rust
-
-			return m, nmod, phase, nil
+		if t.NormSqr() < threshold {
+			phase += T((t.Arg() - T(math.Pi/2)) * 0.5)
+			m = [4]T{-m[2], -m[3], m[0], m[1]}
+			continue
 		}
-		phase = phase + T((t.Arg()-T(math.Pi/2))*0.5)
-		m = [4]T{-m[2], -m[3], m[0], m[1]}
+		return m, nmod, phase, nil
 	}
 	return m, 0, 0, &NoConvergenceError{Reason: "the reduction to the fundamental domain"}
 }
@@ -99,5 +99,5 @@ func ReduceTau[T Float](tau Complex[T]) (Reduced[T], error) {
 		return Reduced[T]{}, err
 	}
 	i := func(v T) int64 { return int64(float64(v)) }
-	return Reduced[T]{Tau: point, A: i(m[0]), B: i(m[1]), C: i(m[2]), D: i(m[3]), EtaRoot: uint8(root)}, nil
+	return Reduced[T]{Tau: point, A: i(m[0]), B: i(m[1]), C: i(m[2]), D: i(m[3]), EtaRoot: uint8(uint64(root) % 24)}, nil
 }

@@ -9,3 +9,4 @@ Base test failed with missing functions, as required. Implemented AGM, Carlson d
 Initial focused compile exposed a helper-name collision with part 2; renamed the new generic complex replay helper without editing existing files. Port is 942 lines before final checks.
 Numerical replays and all properties meet original bounds. Fixture files contain 336 incomplete and 76 third-kind rows per type, versus packet counts 335/75; assertions now cover actual counts without altering fixtures.
 Required mutation experiment: Ellipk output multiplied by 1+2^-40; TestCompleteReplay failed with one aggregated failed rows message for 24 float64 value rows. Mutation restored immediately. Include this result in the launcher commit message.
+Mutation experiment completed and restored: 24 float64 value rows rejected, with 41 O/X failures aggregated. Full gate and Go lint now running.

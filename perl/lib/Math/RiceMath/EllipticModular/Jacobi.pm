@@ -2,108 +2,118 @@ package Math::RiceMath::EllipticModular::Jacobi;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
-use POSIX qw(asin sinh cosh atan ldexp);
+use Exporter                                  qw(import);
+use POSIX                                     qw(asin sinh cosh atan ldexp);
 use Math::RiceMath::EllipticModular::Complete qw(ellipf ellipe_incomplete ellipe ellipk);
-our $VERSION = '0.1.0';
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m
     jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn
     jacobi_arcdn jacobi_epsilon jacobi_zeta);
 my $E = 'Math::RiceMath::EllipticModular::Error';
+
 sub _finite {
-    my ($name, $v) = @_;
-    return Math::RiceMath::EllipticModular::Complete::_finite_or_bad($name, $v);
+    my ( $name, $v ) = @_;
+    return Math::RiceMath::EllipticModular::Complete::_finite_or_bad( $name, $v );
 }
+
 sub _range {
-    my ($name, $v, $lo, $hi) = @_;
-    return Math::RiceMath::EllipticModular::Complete::_range($name, $v, $lo, $hi);
+    my ( $name, $v, $lo, $hi ) = @_;
+    return Math::RiceMath::EllipticModular::Complete::_range( $name, $v, $lo, $hi );
 }
+
 sub _values {
-    my ($u, $m) = @_;
-    _finite('m', $m);
-    _range('m', $m, 0, 1);
-    _finite('u', $u);
-    if ($m == 1) {
-        my $am = atan(sinh($u));
+    my ( $u, $m ) = @_;
+    _finite( 'm', $m );
+    _range( 'm', $m, 0, 1 );
+    _finite( 'u', $u );
+    if ( $m == 1 ) {
+        my $am = atan( sinh($u) );
         my $cn = 1 / cosh($u);
-        return (sin($am), $cn, $cn, $am);
+        return ( sin($am), $cn, $cn, $am );
     }
-    my (@a, @c);
-    ($a[0], $c[0]) = (1, sqrt($m));
-    my $b = sqrt(1-$m);
+    my ( @a, @c );
+    ( $a[0], $c[0] ) = ( 1, sqrt($m) );
+    my $b = sqrt( 1 - $m );
     my $n = 0;
-    while (abs($c[$n]) > 2**-52 * $a[$n]) {
+    while ( abs( $c[$n] ) > 2**-52 * $a[$n] ) {
         $n++;
-        "${E}::NoConvergence"->throw(reason=>'the descending Landen transformation') if $n == 30;
-        $a[$n] = ($a[$n-1]+$b)*0.5;
-        $c[$n] = ($c[$n-1]*$c[$n-1])/(4*$a[$n]);
-        $b = sqrt($a[$n-1]*$b);
+        "${E}::NoConvergence"->throw( reason => 'the descending Landen transformation' )
+            if $n == 30;
+        $a[$n] = ( $a[ $n - 1 ] + $b ) * 0.5;
+        $c[$n] = ( $c[ $n - 1 ] * $c[ $n - 1 ] ) / ( 4 * $a[$n] );
+        $b     = sqrt( $a[ $n - 1 ] * $b );
     }
-    my $phi = ldexp($u*$a[$n], $n);
-    for (my $j=$n; $j>=1; $j--) {
-        $phi = ($phi+asin($c[$j]/$a[$j]*sin($phi)))*0.5;
+    my $phi = ldexp( $u * $a[$n], $n );
+    for ( my $j = $n; $j >= 1; $j-- ) {
+        $phi = ( $phi + asin( $c[$j] / $a[$j] * sin($phi) ) ) * 0.5;
     }
-    my ($sn,$cn) = (sin($phi),cos($phi));
-    return ($sn,$cn,sqrt((1-$m)+$m*$cn*$cn),$phi);
+    my ( $sn, $cn ) = ( sin($phi), cos($phi) );
+    return ( $sn, $cn, sqrt( ( 1 - $m ) + $m * $cn * $cn ), $phi );
 }
-sub jacobi_sn_cn_dn { my ($u,$m)=@_; return (_values($u,$m))[0..2] }
-sub jacobi_sn { my ($u,$m)=@_; return (_values($u,$m))[0] }
-sub jacobi_cn { my ($u,$m)=@_; return (_values($u,$m))[1] }
-sub jacobi_dn { my ($u,$m)=@_; return (_values($u,$m))[2] }
-sub jacobi_am { my ($u,$m)=@_; return (_values($u,$m))[3] }
+sub jacobi_sn_cn_dn { my ( $u, $m ) = @_; return ( _values( $u, $m ) )[ 0 .. 2 ] }
+sub jacobi_sn       { my ( $u, $m ) = @_; return ( _values( $u, $m ) )[0] }
+sub jacobi_cn       { my ( $u, $m ) = @_; return ( _values( $u, $m ) )[1] }
+sub jacobi_dn       { my ( $u, $m ) = @_; return ( _values( $u, $m ) )[2] }
+sub jacobi_am       { my ( $u, $m ) = @_; return ( _values( $u, $m ) )[3] }
+
 sub jacobi_sn_cn_dn_any_m {
-    my ($u,$m)=@_;
-    _finite('m',$m);
-    _finite('u',$u);
-    if ($m > 1) {
+    my ( $u, $m ) = @_;
+    _finite( 'm', $m );
+    _finite( 'u', $u );
+    if ( $m > 1 ) {
         my $r = sqrt($m);
-        my ($s,$c,$d) = jacobi_sn_cn_dn($u*$r,1/$m);
-        return ($s/$r,$d,$c);
+        my ( $s, $c, $d ) = jacobi_sn_cn_dn( $u * $r, 1 / $m );
+        return ( $s / $r, $d, $c );
     }
-    if ($m < 0) {
-        my $n = 1-$m;
+    if ( $m < 0 ) {
+        my $n = 1 - $m;
         my $r = sqrt($n);
-        my ($s,$c,$d) = jacobi_sn_cn_dn($u*$r,-$m/$n);
-        return ($s/($d*$r),$c/$d,1/$d);
+        my ( $s, $c, $d ) = jacobi_sn_cn_dn( $u * $r, -$m / $n );
+        return ( $s / ( $d * $r ), $c / $d, 1 / $d );
     }
-    return jacobi_sn_cn_dn($u,$m);
+    return jacobi_sn_cn_dn( $u, $m );
 }
-sub jacobi_sn_any_m { my ($u,$m)=@_; return (jacobi_sn_cn_dn_any_m($u,$m))[0] }
-sub jacobi_cn_any_m { my ($u,$m)=@_; return (jacobi_sn_cn_dn_any_m($u,$m))[1] }
-sub jacobi_dn_any_m { my ($u,$m)=@_; return (jacobi_sn_cn_dn_any_m($u,$m))[2] }
+sub jacobi_sn_any_m { my ( $u, $m ) = @_; return ( jacobi_sn_cn_dn_any_m( $u, $m ) )[0] }
+sub jacobi_cn_any_m { my ( $u, $m ) = @_; return ( jacobi_sn_cn_dn_any_m( $u, $m ) )[1] }
+sub jacobi_dn_any_m { my ( $u, $m ) = @_; return ( jacobi_sn_cn_dn_any_m( $u, $m ) )[2] }
+
 sub _inverse {
-    my ($x,$m,$dn)=@_;
-    _finite('x',$x);
-    _range('x',$x,-1,1) if !$dn;
-    _finite('m',$m);
-    _range('m',$m,0,1);
-    return if !$dn;
-    "${E}::InvalidInput"->throw(name=>'m',reason=>'m must be greater than 0') if $m <= 0;
-    return _range('x',$x,sqrt(1-$m),1);
+    my ( $x, $m, $dn ) = @_;
+    _finite( 'x', $x );
+    _range( 'x', $x, -1, 1 ) if !$dn;
+    _finite( 'm', $m );
+    _range( 'm', $m, 0, 1 );
+    return                                                                           if !$dn;
+    "${E}::InvalidInput"->throw( name => 'm', reason => 'm must be greater than 0' ) if $m <= 0;
+    return _range( 'x', $x, sqrt( 1 - $m ), 1 );
 }
+
 sub jacobi_arcsn {
-    my ($x,$m)=@_;
-    _inverse($x,$m,0);
-    return ellipf(asin($x),$m);
+    my ( $x, $m ) = @_;
+    _inverse( $x, $m, 0 );
+    return ellipf( asin($x), $m );
 }
+
 sub jacobi_arccn {
-    my ($x,$m)=@_;
-    _inverse($x,$m,0);
-    return ellipf(atan2(sqrt((1-$x)*(1+$x)),$x),$m);
+    my ( $x, $m ) = @_;
+    _inverse( $x, $m, 0 );
+    return ellipf( atan2( sqrt( ( 1 - $x ) * ( 1 + $x ) ), $x ), $m );
 }
+
 sub jacobi_arcdn {
-    my ($x,$m)=@_;
-    _inverse($x,$m,1);
-    my $s = sqrt((1-$x)*(1+$x)/$m);
-    return ellipf(asin($s < 1 ? $s : 1),$m);
+    my ( $x, $m ) = @_;
+    _inverse( $x, $m, 1 );
+    my $s = sqrt( ( 1 - $x ) * ( 1 + $x ) / $m );
+    return ellipf( asin( $s < 1 ? $s : 1 ), $m );
 }
-sub jacobi_epsilon { my ($u,$m)=@_; return ellipe_incomplete(jacobi_am($u,$m),$m) }
+sub jacobi_epsilon { my ( $u, $m ) = @_; return ellipe_incomplete( jacobi_am( $u, $m ), $m ) }
+
 sub jacobi_zeta {
-    my ($u,$m)=@_;
-    my $eps = jacobi_epsilon($u,$m);
+    my ( $u, $m ) = @_;
+    my $eps = jacobi_epsilon( $u, $m );
     return $eps if $m == 1;
-    my $ratio = ellipe($m)/ellipk($m);
-    return $eps-$u*$ratio;
+    my $ratio = ellipe($m) / ellipk($m);
+    return $eps - $u * $ratio;
 }
 1;
 __END__

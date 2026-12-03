@@ -9,7 +9,8 @@ use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::Complete qw(ellipk ellipe carlson_rf carlson_rd carlson_rc
     ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete);
 
-use Math::RiceMath::EllipticModular::Jacobi qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m
+use Math::RiceMath::EllipticModular::Jacobi
+    qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m
     jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn
     jacobi_arcdn jacobi_epsilon jacobi_zeta);
 

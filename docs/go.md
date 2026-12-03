@@ -34,7 +34,7 @@ replace github.com/ricemath/ricemath-elliptic-modular-rust/go => /path/to/clone/
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-elliptic-modular-rust/go"
+import ellipticmodular "github.com/ricemath/ricemath-elliptic-modular-rust/go"
 ```
 
 Call `ellipticmodular.Ellipk(0.5)` for `float64`, or

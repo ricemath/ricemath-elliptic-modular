@@ -3,6 +3,8 @@ package ellipticmodular_test
 import (
 	"errors"
 	"fmt"
+
+	ellipticmodular "github.com/ricemath/ricemath-elliptic-modular-rust/go"
 )
 
 // Each example uses the first successful values.tsv row for its function;

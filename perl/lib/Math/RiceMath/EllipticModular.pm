@@ -4,9 +4,14 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
+use Math::RiceMath::EllipticModular::Error;
+use Math::RiceMath::EllipticModular::Complex;
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = ();
+our @EXPORT_OK = qw(Error Complex);
+
+sub Error   { return 'Math::RiceMath::EllipticModular::Error' }
+sub Complex { return 'Math::RiceMath::EllipticModular::Complex' }
 
 1;
 

@@ -34,13 +34,13 @@ sub _fdiv {
 }
 
 sub _hypot {
-    my ( $x, $y ) = ( abs $_[0], abs $_[1] );
+    my ( $x, $y ) = ( CORE::abs $_[0], CORE::abs $_[1] );
     return $INF if $x == $INF || $y == $INF;
     return $x + $y if _is_nan($x) || _is_nan($y);
     ( $x, $y ) = ( $y, $x ) if $x < $y;
     return $x if $y == 0;
     my $r = $y / $x;
-    return $x * sqrt( 1 + $r * $r );
+    return $x * CORE::sqrt( 1 + $r * $r );
 }
 
 sub conj { return $_[0]->new( $_[0]{re}, -$_[0]{im} ) }
@@ -55,7 +55,7 @@ sub arg { return atan2 $_[0]{im}, $_[0]{re} }
 
 sub is_finite {
     my ($z) = @_;
-    return ( grep { !_is_nan($_) && abs($_) != $INF } $z->{re}, $z->{im} ) == 2 ? 1 : 0;
+    return ( grep { !_is_nan($_) && CORE::abs($_) != $INF } $z->{re}, $z->{im} ) == 2 ? 1 : 0;
 }
 
 sub exp {

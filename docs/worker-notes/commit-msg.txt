@@ -1,0 +1,6 @@
+ELLIPTIC-PERL-3-COMPLETE: fix wasm export-line count after 9 new C exports
+
+C_LINES 28 -> 37, APPENDED 26 -> 17; total and function numbers unchanged.
+tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

@@ -5,13 +5,14 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
+use Carp                            qw(croak);
 use Config                          qw(%Config);
 use Cwd                             qw(abs_path getcwd);
 use File::Copy                      qw(copy);
 use File::Find                      qw(find);
 use File::Path                      qw(make_path);
 use File::Spec                      ();
-use File::Temp                      qw(tempdir tempfile);
+use File::Temp                      qw(tempdir);
 use FindBin                         qw($Bin);
 use Math::RiceMath::EllipticModular ();
 
@@ -33,7 +34,7 @@ find(
                 make_path($target);
             }
             elsif ( -f $File::Find::name ) {
-                copy( $File::Find::name, $target ) or die "copy failed: $!";
+                copy( $File::Find::name, $target ) or croak "copy failed: $!";
             }
             return;
         },
@@ -43,19 +44,21 @@ find(
 
 sub run_command {
     my (@command) = @_;
-    my ( $output, $path ) = tempfile( DIR => $temp );
+    pipe my $output, my $writer;
     my $child = fork;
-    die "fork failed: $!" if !defined $child;
+    croak "fork failed: $!" if !defined $child;
     if ( !$child ) {
-        open STDOUT, '>&', $output;
-        open STDERR, '>&', $output;
-        exec { $command[0] } @command or die "exec failed: $!";
+        close $output;
+        open STDOUT, '>&', $writer;
+        open STDERR, '>&', $writer;
+        close $writer;
+        exec { $command[0] } @command or croak "exec failed: $!";
     }
-    waitpid $child, 0;
-    my $status = $?;
-    seek $output, 0, 0;
+    close $writer;
     my @output = <$output>;
     close $output;
+    waitpid $child, 0;
+    my $status = $?;
     is $status, 0, "@command exits successfully";
     diag @output if $status;
     return join q{}, @output;

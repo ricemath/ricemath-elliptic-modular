@@ -44,9 +44,7 @@ def _types(real: type) -> dict:
 TYPES = {"": _types(ct.c_double), "_f32": _types(ct.c_float)}
 
 # C export order; inputs precede the output pointer and optional detail pointer.
-_EXPORTS = tuple(
-    (name, inputs.replace(",", " "), output)
-    for entry in """\
+_EXPORT_ROWS = """
 ellipk:real:real;ellipe:real:real;nome:real:real;parameter_from_nome:real:real;
 jacobi_sn:real,real:real;jacobi_cn:real,real:real;jacobi_dn:real,real:real;
 jacobi_am:real,real:real;jacobi_sn_cn_dn:real,real:triple;
@@ -64,8 +62,11 @@ carlson_rg:real,real,real:real;ellippi:real,real:real;ellippi_incomplete:real,re
 jacobi_sn_cn_dn_any_m:real,real:triple;jacobi_sn_any_m:real,real:real;
 jacobi_cn_any_m:real,real:real;jacobi_dn_any_m:real,real:real;jacobi_arcsn:real,real:real;
 jacobi_arccn:real,real:real;jacobi_arcdn:real,real:real;jacobi_epsilon:real,real:real;
-jacobi_zeta:real,real:real;\
-""".split(";")
+jacobi_zeta:real,real:real;
+"""
+_EXPORTS = tuple(
+    (name, inputs.replace(",", " "), output)
+    for entry in _EXPORT_ROWS.split(";")
     if entry.strip()
     for name, inputs, output in (entry.strip().split(":"),)
 )

@@ -99,5 +99,6 @@ func ReduceTau[T Float](tau Complex[T]) (Reduced[T], error) {
 		return Reduced[T]{}, err
 	}
 	i := func(v T) int64 { return int64(float64(v)) }
-	return Reduced[T]{Tau: point, A: i(m[0]), B: i(m[1]), C: i(m[2]), D: i(m[3]), EtaRoot: uint8(uint64(root) % 24)}, nil
+	// root is already in [0, 23]; the mask makes the byte conversion explicitly bounded.
+	return Reduced[T]{Tau: point, A: i(m[0]), B: i(m[1]), C: i(m[2]), D: i(m[3]), EtaRoot: uint8(root & 0xff)}, nil
 }

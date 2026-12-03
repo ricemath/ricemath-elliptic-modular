@@ -1,5 +1,3 @@
-"""Typed public API for the ctypes bindings."""
-
 from ._errors import EllipticModularError as EllipticModularError
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import Kind as Kind

@@ -121,7 +121,10 @@ def load() -> ct.CDLL:
     try:
         library = ct.CDLL(str(Path(configured).resolve() if configured else fallback))
     except OSError as error:
-        message = f"Cannot load RICEMATH_ELLIPTIC_MODULAR_LIB={configured!r}; repository default: {fallback}"
+        message = (
+            f"Cannot load RICEMATH_ELLIPTIC_MODULAR_LIB={configured!r}; "
+            f"repository default: {fallback}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, inputs, output in PROTOTYPES:
         for suffix, types in TYPES.items():

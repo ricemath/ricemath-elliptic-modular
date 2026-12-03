@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/elliptic-modular",
+  "private": true,
+  "type": "module",
+  "main": "./elliptic-modular.js",
+  "types": "./elliptic-modular.d.ts",
+  "exports": {".": {"types": "./elliptic-modular.d.ts", "import": "./elliptic-modular.js"}},
+  "license": "MIT OR Apache-2.0"
+}

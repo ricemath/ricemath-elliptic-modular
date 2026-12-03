@@ -1,0 +1,170 @@
+/** Plain WebAssembly adapter; all numerical results come from the module.
+ * @typedef {Readonly<{re: number, im: number}>} Complex
+ * @typedef {Readonly<{sn: number, cn: number, dn: number}>} SnCnDn
+ * @typedef {Readonly<{sn: Complex, cn: Complex, dn: Complex}>} SnCnDnComplex
+ * @typedef {Readonly<{tau: Complex, a: number, b: number, c: number, d: number, eta_root: number}>} Reduced
+ * @typedef {number | Complex | SnCnDn | SnCnDnComplex | Reduced | readonly Complex[]} Result
+ * @typedef {((...args: number[]) => Result)} Member
+ * @typedef {{call: (name: string, args: readonly number[]) => readonly number[]} & Record<string, Member>} Functions
+ * @typedef {{memory: WebAssembly.Memory, rm_elliptic_wasm_args: (n: number) => number,
+ * rm_elliptic_wasm_call: (n: number) => number, rm_elliptic_wasm_call_f32: (n: number) => number,
+ * rm_elliptic_wasm_result_ptr: () => number, rm_elliptic_wasm_result_len: () => number,
+ * rm_elliptic_wasm_error_ptr: () => number, rm_elliptic_wasm_function_count: () => number,
+ * rm_elliptic_wasm_function_name: (n: number) => number,
+ * rm_elliptic_wasm_status_name: (n: number) => number, rm_elliptic_wasm_version: () => number}} ABI
+ */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, UNSUPPORTED: 2, NO_VALUE: 3, NO_CONVERGENCE: 4,
+  NULL_POINTER: 5, PANIC: 6, UNKNOWN_ERROR: 7, BAD_CALL: 100,
+});
+
+/** A full C status, its kind name, core input field and reason. */
+export class EllipticModularError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ""}: ${reason}`);
+    this.name = "EllipticModularError";
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Member, module name, scalar argument names, result layout. No function numbers.
+/** @type {readonly (readonly [string, string, string, string])[]} */
+const MEMBERS = [
+  ["ellipk", "ellipk", "m", "real"],
+  ["ellipe", "ellipe", "m", "real"],
+  ["nome", "nome", "m", "real"],
+  ["parameterFromNome", "parameter_from_nome", "q", "real"],
+  ["jacobiSn", "jacobi_sn", "u m", "real"],
+  ["jacobiCn", "jacobi_cn", "u m", "real"],
+  ["jacobiDn", "jacobi_dn", "u m", "real"],
+  ["jacobiAm", "jacobi_am", "u m", "real"],
+  ["jacobiSnCnDn", "jacobi_sn_cn_dn", "u m", "triple"],
+  ["jacobiSnComplex", "jacobi_sn_complex", "zRe zIm m", "complex"],
+  ["jacobiCnComplex", "jacobi_cn_complex", "zRe zIm m", "complex"],
+  ["jacobiDnComplex", "jacobi_dn_complex", "zRe zIm m", "complex"],
+  ["jacobiSnCnDnComplex", "jacobi_sn_cn_dn_complex", "zRe zIm m", "complexTriple"],
+  ["theta1", "theta1", "zRe zIm qRe qIm", "complex"],
+  ["theta2", "theta2", "zRe zIm qRe qIm", "complex"],
+  ["theta3", "theta3", "zRe zIm qRe qIm", "complex"],
+  ["theta4", "theta4", "zRe zIm qRe qIm", "complex"],
+  ["dedekindEta", "dedekind_eta", "tauRe tauIm", "complex"],
+  ["eisensteinE4", "eisenstein_e4", "tauRe tauIm", "complex"],
+  ["eisensteinE6", "eisenstein_e6", "tauRe tauIm", "complex"],
+  ["modularDiscriminant", "modular_discriminant", "tauRe tauIm", "complex"],
+  ["kleinJ", "klein_j", "tauRe tauIm", "complex"],
+  ["weierstrassG2", "weierstrass_g2", "tauRe tauIm", "complex"],
+  ["weierstrassG3", "weierstrass_g3", "tauRe tauIm", "complex"],
+  ["weierstrassP", "weierstrass_p", "zRe zIm tauRe tauIm", "complex"],
+  ["weierstrassPPrime", "weierstrass_p_prime", "zRe zIm tauRe tauIm", "complex"],
+  ["reduceTau", "reduce_tau", "tauRe tauIm", "reduced"],
+  ["automorphyFactor", "automorphy_factor", "", "reserved"],
+  ["carlsonRf", "carlson_rf", "x y z", "real"],
+  ["carlsonRd", "carlson_rd", "x y z", "real"],
+  ["carlsonRc", "carlson_rc", "x y", "real"],
+  ["ellipf", "ellipf", "phi m", "real"],
+  ["ellipeIncomplete", "ellipe_incomplete", "phi m", "real"],
+  ["carlsonRj", "carlson_rj", "x y z p", "real"],
+  ["carlsonRg", "carlson_rg", "x y z", "real"],
+  ["ellippi", "ellippi", "n m", "real"],
+  ["ellippiIncomplete", "ellippi_incomplete", "n phi m", "real"],
+  ["jacobiSnCnDnAnyM", "jacobi_sn_cn_dn_any_m", "u m", "triple"],
+  ["jacobiSnAnyM", "jacobi_sn_any_m", "u m", "real"],
+  ["jacobiCnAnyM", "jacobi_cn_any_m", "u m", "real"],
+  ["jacobiDnAnyM", "jacobi_dn_any_m", "u m", "real"],
+  ["jacobiArcsn", "jacobi_arcsn", "x m", "real"],
+  ["jacobiArccn", "jacobi_arccn", "x m", "real"],
+  ["jacobiArcdn", "jacobi_arcdn", "x m", "real"],
+  ["jacobiEpsilon", "jacobi_epsilon", "u m", "real"],
+  ["jacobiZeta", "jacobi_zeta", "u m", "real"],
+  ["eisensteinE2", "eisenstein_e2", "tauRe tauIm", "complex"],
+  ["theta1Prime", "theta1_prime", "zRe zIm qRe qIm", "complex"],
+  ["theta2Prime", "theta2_prime", "zRe zIm qRe qIm", "complex"],
+  ["theta3Prime", "theta3_prime", "zRe zIm qRe qIm", "complex"],
+  ["theta4Prime", "theta4_prime", "zRe zIm qRe qIm", "complex"],
+  ["thetaTau", "theta_tau", "zRe zIm tauRe tauIm", "theta"],
+  ["weierstrassZeta", "weierstrass_zeta", "zRe zIm tauRe tauIm", "complex"],
+  ["weierstrassSigma", "weierstrass_sigma", "zRe zIm tauRe tauIm", "complex"],
+];
+
+/** @param {readonly number[]} v @param {string} shape @returns {Result} */
+function result(v, shape) {
+  /** @param {number} i */
+  const complex = (i) => Object.freeze({re: v[i], im: v[i + 1]});
+  switch (shape) {
+    case "real": return v[0];
+    case "complex": return complex(0);
+    case "triple": return Object.freeze({sn: v[0], cn: v[1], dn: v[2]});
+    case "complexTriple": return Object.freeze({sn: complex(0), cn: complex(2), dn: complex(4)});
+    case "reduced": return Object.freeze({tau: complex(0), a: v[2], b: v[3], c: v[4], d: v[5], eta_root: v[6]});
+    case "theta": return Object.freeze([complex(0), complex(2), complex(4), complex(6)]);
+    default: throw new EllipticModularError(100, "bad_call", "", "reserved function");
+  }
+}
+
+/** Instantiate supplied bytes or a compiled module without fetching or imports.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions}>}
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+    ArrayBuffer.isView(source)
+      ? Uint8Array.from(new Uint8Array(source.buffer, source.byteOffset, source.byteLength))
+      : source);
+  const instance = await WebAssembly.instantiate(module, {});
+  const raw = instance.exports;
+  const abi = /** @type {ABI} */ (/** @type {unknown} */ (raw));
+  const decoder = new TextDecoder();
+  // Each reader creates its view only after the export yielding its address has returned.
+  /** @param {number} address @param {number} [limit] */
+  function text(address, limit = Infinity) {
+    const start = address >>> 0;
+    const bytes = new Uint8Array(abi.memory.buffer);
+    let end = start;
+    while (end < bytes.length && end - start < limit && bytes[end] !== 0) end++;
+    return decoder.decode(bytes.subarray(start, end));
+  }
+  const functionNames = Object.freeze(Array.from({length: abi.rm_elliptic_wasm_function_count()},
+    (_, i) => text(abi.rm_elliptic_wasm_function_name(i))));
+  const version = text(abi.rm_elliptic_wasm_version());
+  /** @param {(n: number) => number} invoke @returns {Functions} */
+  function precision(invoke) {
+    /** @param {string} name @param {readonly number[]} args @returns {readonly number[]} */
+    function call(name, args) {
+      const number = functionNames.indexOf(name);
+      if (number < 0) throw new EllipticModularError(100, "bad_call", "", "unknown function");
+      if (args.length > 16777216 || !args.every(v => typeof v === "number")) {
+        throw new EllipticModularError(100, "bad_call", "", "invalid argument list");
+      }
+      const address = abi.rm_elliptic_wasm_args(args.length) >>> 0;
+      const input = new DataView(abi.memory.buffer);
+      args.forEach((v, i) => input.setFloat64(address + i * 8, v, true));
+      const status = invoke(number);
+      if (status !== STATUS.OK) {
+        const detail = abi.rm_elliptic_wasm_error_ptr() >>> 0;
+        const field = text(detail + 48, 32);
+        const reason = text(detail + 80, 128);
+        const code = text(abi.rm_elliptic_wasm_status_name(status));
+        throw new EllipticModularError(status, code, field, reason);
+      }
+      const pointer = abi.rm_elliptic_wasm_result_ptr() >>> 0;
+      const length = abi.rm_elliptic_wasm_result_len();
+      const view = new DataView(abi.memory.buffer);
+      return Object.freeze(Array.from({length}, (_, i) => view.getFloat64(pointer + i * 8, true)));
+    }
+    const functions = /** @type {Functions} */ (/** @type {unknown} */ ({call}));
+    for (const [member, name, argNames, shape] of MEMBERS) {
+      const names = argNames ? argNames.split(" ") : [];
+      functions[member] = (...args) => {
+        if (args.length !== names.length) throw new EllipticModularError(100, "bad_call", "", "wrong argument count");
+        return result(call(name, args), shape);
+      };
+    }
+    return Object.freeze(functions);
+  }
+  return Object.freeze({version, exports: raw, functionNames,
+    f64: precision(abi.rm_elliptic_wasm_call), f32: precision(abi.rm_elliptic_wasm_call_f32)});
+}

@@ -3,7 +3,8 @@
 import ctypes as ct
 from collections.abc import Callable
 from dataclasses import dataclass
-from inspect import Parameter, Signature
+from inspect import Parameter as P
+from inspect import Signature
 
 from ._errors import check
 from ._native import LIB, TYPES, ErrorDetail
@@ -35,7 +36,7 @@ jacobi_zeta:u,m;
 
 def _make(name: str, parameters: str, suffix: str) -> Callable[..., float | SnCnDn]:
     triple = "sn_cn_dn" in name
-    params = [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()]
+    params = [P(p, P.POSITIONAL_OR_KEYWORD, annotation=float) for p in parameters.split()]
     signature = Signature(params, return_annotation=SnCnDn if triple else float)
     native = getattr(LIB, "rm_elliptic_" + name + suffix)
 

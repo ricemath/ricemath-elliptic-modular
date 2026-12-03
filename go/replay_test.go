@@ -291,3 +291,108 @@ func TestReplayComplexValues(t *testing.T) {
 		}
 	}
 }
+
+// replayReduction is the test adapter for the later modular-reduction port.
+// Keeping it private avoids introducing that row's public API in this row.
+type replayReduction[T Float] struct {
+	Tau     Complex[T]
+	Matrix  [4]int64
+	EtaRoot int64
+}
+
+// mobiusF64 returns (a*tau+b)/(c*tau+d) and |tau|/|c*tau+d|².
+func mobiusF64(tau Complex[float64], m [4]int64) (Complex[float64], float64) {
+	a, b, c, d := float64(m[0]), float64(m[1]), float64(m[2]), float64(m[3])
+	nr, ni := math.FMA(a, tau.Re, b), a*tau.Im
+	dr, di := math.FMA(c, tau.Re, d), c*tau.Im
+	den := float64(dr*dr) + float64(di*di)
+	return NewComplex((float64(nr*dr)+float64(ni*di))/den, (float64(ni*dr)-float64(nr*di))/den), math.Hypot(tau.Re, tau.Im) / den
+}
+
+// replayReduce checks error kinds/names, determinant, matrix sign, the domain,
+// the Mobius image, and exact-row matrix/root/oracle values with Rust bounds.
+func replayReduce[T Float](t replayReporter, f func(Complex[T]) (replayReduction[T], error)) replayReport {
+	path := fixturePath[T]("fixtures", "reduce")
+	table, e := fixture.Read(path)
+	if e != nil {
+		panic(e)
+	}
+	report := replayReport{}
+	var failures []string
+	for _, r := range table.Rows {
+		field := func(n string) string { return r[table.Col(n)] }
+		tau := NewComplex(arg[T](field("tau")), arg[T](field("tau_im")))
+		got, err := f(tau)
+		at := fmt.Sprintf("%s tau=%v", path, tau)
+		report.Rows++
+		if field("error") != "-" {
+			report.ErrorRows++
+			if !sameError(err, errorOf(field("error"))) {
+				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, field("error"), err))
+			}
+			continue
+		}
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("%s: unexpected error %v", at, err))
+			continue
+		}
+		checkReduction(at, got, NewComplex(float64(tau.Re), float64(tau.Im)), field, eps[T](), &report, &failures)
+	}
+	if report.Rows == 0 {
+		failures = append(failures, "no rows of reduce_tau")
+	}
+	finish(t, path, failures)
+	t.Logf("%s reduce_tau: %+v", path, report)
+	return report
+}
+
+func checkReduction[T Float](at string, g replayReduction[T], tau Complex[float64], field func(string) string, e float64, report *replayReport, failures *[]string) {
+	k := num(field("k"))
+	y, yi := float64(g.Tau.Re), float64(g.Tau.Im)
+	m := g.Matrix
+	image, scale := mobiusF64(tau, m)
+	valid := m[0]*m[3]-m[1]*m[2] == 1 && (m[2] > 0 || (m[2] == 0 && m[3] == 1)) &&
+		math.Abs(y) <= 0.5+4*e && float64(y*y)+float64(yi*yi) >= 1-16*e &&
+		within(math.Hypot(y-image.Re, yi-image.Im), k*e*(math.Hypot(image.Re, image.Im)+scale))
+	if !valid {
+		*failures = append(*failures, fmt.Sprintf("%s: not a reduction of tau: %+v", at, g))
+	}
+	if field("exact") != "1" {
+		return
+	}
+	want := [5]int64{}
+	for i, name := range []string{"a", "b", "c", "d", "r"} {
+		v, err := strconv.ParseInt(field(name), 10, 64)
+		if err != nil {
+			panic(err)
+		}
+		want[i] = v
+	}
+	if want != [5]int64{m[0], m[1], m[2], m[3], g.EtaRoot} {
+		*failures = append(*failures, fmt.Sprintf("%s: matrix/root: want %v, got %+v", at, want, g))
+	}
+	delta := math.Hypot(y-num(field("t")), yi-num(field("t_im")))
+	unit := e * num(field("scale"))
+	if delta/unit > report.Worst {
+		report.Worst = delta / unit
+	}
+	if !within(delta, k*unit) {
+		*failures = append(*failures, fmt.Sprintf("%s: route O: got (%g,%g)", at, y, yi))
+	}
+}
+
+// Given the identity map for every input, reduction replay rejects unreduced points.
+func TestReplayReduceRejectsIdentity(t *testing.T) {
+	rejectIdentity[float64](t)
+	rejectIdentity[float32](t)
+}
+
+func rejectIdentity[T Float](t *testing.T) {
+	c := &replayCapture{}
+	r := replayReduce(c, func(tau Complex[T]) (replayReduction[T], error) {
+		return replayReduction[T]{Tau: tau, Matrix: [4]int64{1, 0, 0, 1}}, nil
+	})
+	if r.Rows != 44 || r.ErrorRows != 5 || len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
+		t.Fatalf("%+v: %v", r, c.messages)
+	}
+}

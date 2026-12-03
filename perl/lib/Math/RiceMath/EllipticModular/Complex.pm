@@ -11,7 +11,7 @@ my $INF = 9**9**9;
 sub new {
     my ( $class, $re, $im ) = @_;
     $class = ref $class || $class;
-    return bless { re => $re + 0, im => $im + 0 }, $class;
+    return bless { re => $re * 1, im => $im * 1 }, $class;
 }
 
 sub from_real { my ( $class, $re ) = @_; return $class->new( $re, 0 ) }

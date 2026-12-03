@@ -603,6 +603,10 @@ mod tests {
             theta::theta_tau(z, tau)
                 .map(|[a, b, c, d]| [a.re, a.im, b.re, b.im, c.re, c.im, d.re, d.im]),
         );
+        reduction::<T>(tau);
+    }
+
+    fn reduction<T: Float>(tau: Complex<T>) {
         let r = modular_group::reduce_tau(tau).unwrap();
         set(&[1.3, 0.4]);
         assert_eq!(run(26, size_of::<T>() == 4), 0);
@@ -694,7 +698,7 @@ mod tests {
                         .map(|b| c_char::from_ne_bytes([*b]))
                         .collect::<Vec<_>>()
                 );
-                assert!(results().is_empty());
+                assert_eq!(results(), Vec::<u64>::new());
             }
         }
         fn math_code(e: &Error, names: &[&str]) -> i32 {
@@ -742,7 +746,7 @@ mod tests {
                     assert_eq!(run(0, single), 0);
                     set(&vec![0.1; wrong]);
                     assert_eq!(run(number, single), 100);
-                    assert!(results().is_empty());
+                    assert_eq!(results(), Vec::<u64>::new());
                     assert_eq!(detail().code, 100);
                 }
             }

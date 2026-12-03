@@ -83,6 +83,29 @@ fn emit<T: Float>(
     Ok(())
 }
 
+fn value_calls<'a>(row: &[&'a str]) -> Result<(Vec<&'a str>, Vec<f64>, &'a str)> {
+    let key = field(row, 0)?;
+    let indices: &[usize] = match key {
+        "ellipk" | "ellipe" | "nome" | "parameter_from_nome" => &[1],
+        "jacobi_sn" | "jacobi_cn" | "jacobi_dn" | "jacobi_am" => &[1, 3],
+        "jacobi_sn_complex" | "jacobi_cn_complex" | "jacobi_dn_complex" => &[1, 2, 3],
+        "theta1" | "theta2" | "theta3" | "theta4" => &[1, 2, 3, 4],
+        _ => &[1, 2],
+    };
+    let mut names = vec![key];
+    if key == "jacobi_sn" {
+        names.push("jacobi_sn_cn_dn");
+    }
+    if key == "jacobi_sn_complex" {
+        names.push("jacobi_sn_cn_dn_complex");
+    }
+    let args = indices
+        .iter()
+        .map(|i| number(row, *i))
+        .collect::<Result<Vec<_>>>()?;
+    Ok((names, args, field(row, 10)?))
+}
+
 fn replay<T: Float>(out: &mut impl Write, table: &str, data: &str) -> Result<usize> {
     let mut count = 0;
     for (line, text) in data.lines().enumerate() {
@@ -103,23 +126,7 @@ fn replay<T: Float>(out: &mut impl Write, table: &str, data: &str) -> Result<usi
         };
         let (names, args, expected): (Vec<&str>, Vec<f64>, &str) = match table {
             "reduce" => (vec!["reduce_tau"], nums(&[0, 1])?, field(&row, 12)?),
-            "values" | "e2" => {
-                let indices: &[usize] = match key {
-                    "ellipk" | "ellipe" | "nome" | "parameter_from_nome" => &[1],
-                    "jacobi_sn" | "jacobi_cn" | "jacobi_dn" | "jacobi_am" => &[1, 3],
-                    "jacobi_sn_complex" | "jacobi_cn_complex" | "jacobi_dn_complex" => &[1, 2, 3],
-                    "theta1" | "theta2" | "theta3" | "theta4" => &[1, 2, 3, 4],
-                    _ => &[1, 2],
-                };
-                let mut names = vec![key];
-                if key == "jacobi_sn" {
-                    names.push("jacobi_sn_cn_dn");
-                }
-                if key == "jacobi_sn_complex" {
-                    names.push("jacobi_sn_cn_dn_complex");
-                }
-                (names, nums(indices)?, field(&row, 10)?)
-            }
+            "values" | "e2" => value_calls(&row)?,
             "incomplete" => {
                 let indices: &[usize] = if matches!(key, "carlson_rf" | "carlson_rd") {
                     &[1, 2, 3]

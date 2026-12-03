@@ -1,6 +1,7 @@
 """Table-driven real complete-integral and Jacobi wrappers."""
 
 import ctypes as ct
+from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import Parameter, Signature
 
@@ -46,7 +47,7 @@ FUNCTIONS = {
 }
 
 
-def _make(name: str, parameters: str, suffix: str):
+def _make(name: str, parameters: str, suffix: str) -> Callable[..., float | SnCnDn]:
     triple = "sn_cn_dn" in name
     signature = Signature(
         [

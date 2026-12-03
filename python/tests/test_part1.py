@@ -13,16 +13,16 @@ from pathlib import Path
 
 import pytest
 import ricemath_elliptic_modular as em
-from ricemath_elliptic_modular import _native
+from ricemath_elliptic_modular import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("/// Why")[0])
 RESULTS = Path(os.environ["RICEMATH_ELLIPTIC_MODULAR_RESULTS"]).read_text().splitlines()
 
 
-@pytest.mark.parametrize("name", em._functions.FUNCTIONS)
+@pytest.mark.parametrize("name", _functions.FUNCTIONS)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_core_bits(name, suffix):
+def test_core_bits(name: str, suffix: str) -> None:
     """Given Rust results, when calling Python, then at least two inputs match bits."""
     count = 0
     for line in RESULTS:
@@ -41,13 +41,16 @@ def test_core_bits(name, suffix):
     assert count >= 2
 
 
-def test_surface():
+def test_surface() -> None:
     """Given the package, when inspecting it, then stubs and version agree."""
     tree = ast.parse((ROOT / "python/ricemath_elliptic_modular/__init__.pyi").read_text())
     declarations = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    declarations.update(
+        {a.asname or a.name: n for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
+    )
     for name in em.__all__:
         assert name in declarations
-        if name in em._functions.EXPORTED:
+        if name in _functions.EXPORTED:
             assert [a.arg for a in declarations[name].args.args] == list(
                 inspect.signature(getattr(em, name)).parameters
             )
@@ -60,9 +63,9 @@ def test_surface():
     assert em.ellipk(m=0.2) == em.ellipk(0.2)
 
 
-@pytest.mark.parametrize("name,args", [("ellipk", (2,)), ("jacobi_sn", (0.3, 2))])
+@pytest.mark.parametrize(("name", "args"), [("ellipk", (2,)), ("jacobi_sn", (0.3, 2))])
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_error(name, args, suffix):
+def test_error(name: str, args: tuple[float, ...], suffix: str) -> None:
     """Given invalid input, when calling Python, then the C detail is preserved."""
     detail, out = _native.ErrorDetail(), (_native.Real32 if suffix else ct.c_double)()
     code = getattr(_native.LIB, "rm_elliptic_" + name + suffix)(
@@ -78,10 +81,11 @@ def test_error(name, args, suffix):
         detail.reason.decode(),
         (code >> 8) - 1,
     )
-    assert error.kind == 1 and error.kind_name == "invalid_input"
+    assert error.kind == 1
+    assert error.kind_name == "invalid_input"
 
 
-def test_missing_library(tmp_path):
+def test_missing_library(tmp_path: Path) -> None:
     """Given a missing explicit library, when importing, then the loader explains both paths."""
     missing = str(tmp_path / "absent.so")
     run = subprocess.run(
@@ -92,5 +96,6 @@ def test_missing_library(tmp_path):
         check=False,
     )
     assert run.returncode != 0
-    assert "LibraryNotFoundError" in run.stderr and missing in run.stderr
+    assert "LibraryNotFoundError" in run.stderr
+    assert missing in run.stderr
     assert "target/release" in run.stderr

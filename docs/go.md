@@ -16,7 +16,7 @@ It has no runtime dependency on Rust or a C compiler.
 | 6 | Theta functions and modular reduction | Done |
 | 7 | Eta, Eisenstein series and modular functions | Done |
 | 8 | This document, checked examples and README link | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -282,3 +282,43 @@ no value: true
 reason: K(1) is infinite
 error: no value: K(1) is infinite
 ```
+
+## cgo package
+
+The optional package `ellipticmodularcgo` imports as
+`github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo`.
+It returns Rust results through the C library, using the same complex and
+reduction types and typed errors as the pure Go package. Build the static
+library from the repository root first:
+
+```sh
+cargo build --release -p ricemath-elliptic-modular-capi
+```
+
+Enable cgo and use a C compiler on the native host. Functions use float64;
+append `F32` for float32, for example `EllipkF32(float32(0.5))`.
+`Complex`, `ComplexF32`, `Reduced` and `ReducedF32` are aliases of the pure Go
+types. The package covers every mathematical entry point in the current C
+header. EisensteinE2, Theta1Prime through Theta4Prime, ThetaTau,
+WeierstrassZeta and WeierstrassSigma remain available in pure Go only.
+With `CGO_ENABLED=0`, only the package documentation builds.
+The specified static link flags target hosts with `dl`, `pthread` and `m`.
+
+One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/` on an
+Intel Xeon E5-2650 v4 CPU gave the following measurements. Each benchmark uses
+the first successful fixture input. These single-iteration measurements include
+cold-call overhead and are observations, not stable throughput guarantees.
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkEisensteinE4Go | 17036 |
+| BenchmarkEisensteinE4Cgo | 34893 |
+| BenchmarkEllipkGo | 1183 |
+| BenchmarkEllipkCgo | 14917 |
+
+Choose the pure Go package by default for portable builds without Rust or a C
+compiler. Choose cgo when results must have the Rust implementation's bits;
+measure representative inputs before choosing it for performance.
+The agreement test found equal bits on 988 of 1492 successful float64 fixture
+rows and 1264 of 1384 float32 rows; both implementations met every row's oracle
+bound and their mutual bound of twice that tolerance.

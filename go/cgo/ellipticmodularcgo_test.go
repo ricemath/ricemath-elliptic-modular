@@ -324,7 +324,7 @@ func TestReduction(t *testing.T) {
 	checkReduction[float32](t, "_f32", ReduceTauF32, AutomorphyFactorF32, 0x1p-23)
 }
 
-func checkReduction[T em.Float](t *testing.T, suffix string, reduce func(Complex[T]) (Reduced[T], error), factor func(Reduced[T], Complex[T]) (Complex[T], error), eps float64) {
+func checkReduction[T em.Float](t *testing.T, suffix string, reduce func(em.Complex[T]) (em.Reduced[T], error), factor func(em.Reduced[T], em.Complex[T]) (em.Complex[T], error), eps float64) {
 	t.Helper()
 	data := table(t, "reduce"+suffix)
 	for _, row := range data.Rows {

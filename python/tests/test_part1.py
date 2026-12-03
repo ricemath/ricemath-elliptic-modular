@@ -70,9 +70,9 @@ def test_surface() -> None:
         assert function.argtypes == arg_types
     result = em.jacobi_sn_cn_dn(0, 0.5)
     with pytest.raises(FrozenInstanceError):
-        setattr(result, "sn", 2)
+        result.__setattr__("sn", 2)
     with pytest.raises(TypeError):
-        getattr(em, "ellipk")(0.2, unexpected=0.1)
+        em.ellipk(0.2, **{"unexpected": 0.1})
     assert em.ellipk(m=0.2) == em.ellipk(0.2)
 
 

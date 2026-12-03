@@ -13,13 +13,19 @@ use Math::RiceMath::EllipticModular::Jacobi
     qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m
     jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn
     jacobi_arcdn jacobi_epsilon jacobi_zeta);
+use Math::RiceMath::EllipticModular::JacobiComplex
+    qw(jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex);
+use Math::RiceMath::EllipticModular::ModularGroup qw(reduce_tau);
+use Math::RiceMath::EllipticModular::Eta          qw(dedekind_eta eisenstein_e2);
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(Error Complex Complete ellipk ellipe carlson_rf carlson_rd carlson_rc
     ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete
     jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m
     jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn
-    jacobi_arcdn jacobi_epsilon jacobi_zeta);
+    jacobi_arcdn jacobi_epsilon jacobi_zeta
+    jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex
+    reduce_tau dedekind_eta eisenstein_e2);
 
 sub Error    { return 'Math::RiceMath::EllipticModular::Error' }
 sub Complex  { return 'Math::RiceMath::EllipticModular::Complex' }
@@ -65,6 +71,18 @@ Re-exported on request from L<Math::RiceMath::EllipticModular::Complete>.
 =head2 jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn jacobi_arcdn jacobi_epsilon jacobi_zeta
 
 Re-exported on request from L<Math::RiceMath::EllipticModular::Jacobi>.
+
+=head2 jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex
+
+Re-exported on request from L<Math::RiceMath::EllipticModular::JacobiComplex>.
+
+=head2 reduce_tau
+
+Re-exported on request from L<Math::RiceMath::EllipticModular::ModularGroup>.
+
+=head2 dedekind_eta eisenstein_e2
+
+Re-exported on request from L<Math::RiceMath::EllipticModular::Eta>.
 
 =head1 LICENSE
 

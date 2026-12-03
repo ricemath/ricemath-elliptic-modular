@@ -191,13 +191,21 @@ func replayData[T Float](t replayReporter, base string, arity int, functions map
 		if !ok {
 			panic("unknown function " + r[0])
 		}
-		counts[r[0]]++
+		if r[arity+1] == "ok" {
+			counts[r[0]]++
+		}
 		checkDataRow(r, arity, f, &report, &failures)
 	}
 	for name := range functions {
 		if counts[name] == 0 {
-			failures = append(failures, "no rows of "+name)
+			failures = append(failures, "no value rows of "+name)
 		}
+		if base == "incomplete" && counts[name] < 50 {
+			failures = append(failures, "fewer than 50 value rows of "+name)
+		}
+	}
+	if base == "third_kind" && report.Rows-report.ErrorRows < 48 {
+		failures = append(failures, "fewer than 48 value rows")
 	}
 	finish(t, path, failures)
 	t.Logf("%s: %+v", path, report)

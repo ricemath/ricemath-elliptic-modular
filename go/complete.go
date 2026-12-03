@@ -240,7 +240,7 @@ func CarlsonRc[T Float](x, y T) (T, error) {
 		if fmax(abs(dx), abs(dy)) <= sqrt(sqrt(epsilon[T]()))*q {
 			return value(symmetricSeries([]T{dx, dy, dy}, false) / sqrt(mean))
 		}
-		lambda4 := T((sqrt(x)*0.5)*sqrt(y)) + y*q
+		lambda4 := T((sqrt(x)*0.5)*sqrt(y)) + T(y*q)
 		x = T(x*q) + lambda4
 		y = T(y*q) + lambda4
 	}
@@ -258,7 +258,7 @@ func incomplete[T Float](phi, m T, second bool) (T, error) {
 		return phi, nil
 	}
 	j := round(phi / T(math.Pi))
-	t := phi - j*T(math.Pi)
+	t := phi - T(j*T(math.Pi))
 	if m == 1 && !second && (j != 0 || abs(t) >= T(math.Pi/2)) {
 		return 0, &NoValueError{Reason: "F crosses a singularity at m=1"}
 	}
@@ -267,7 +267,7 @@ func incomplete[T Float](phi, m T, second bool) (T, error) {
 		return value(s + 2*j)
 	}
 	c := cos(t)
-	y := 1 - m*s*s
+	y := 1 - T(m*s*s)
 	if m > 0 {
 		y = (1 - m) + T(m*c*c)
 	}
@@ -342,7 +342,7 @@ func CarlsonRj[T Float](x, y, z, p T) (T, error) {
 		}
 		rx, ry, rz, rp := sqrt(a[0]), sqrt(a[1]), sqrt(a[2]), sqrt(a[3])
 		lambda := T(rx*ry) + T(ry*rz) + T(rz*rx)
-		alpha := T(a[3]*(rx+ry+rz)) + rx*ry*rz
+		alpha := T(a[3]*(rx+ry+rz)) + T(rx*ry*rz)
 		betaRoot := rp * (a[3] + lambda)
 		rc, e := CarlsonRc(alpha*alpha, betaRoot*betaRoot)
 		if e != nil {
@@ -438,16 +438,16 @@ func EllippiIncomplete[T Float](n, phi, m T) (T, error) {
 		return 0, e
 	}
 	j := round(phi / T(math.Pi))
-	t := phi - j*T(math.Pi)
+	t := phi - T(j*T(math.Pi))
 	if m == 1 && (j != 0 || abs(t) >= T(math.Pi/2)) {
 		return 0, &NoValueError{Reason: "Pi crosses a singularity at m=1"}
 	}
 	s, c := sin(t), cos(t)
-	y := 1 - m*s*s
+	y := 1 - T(m*s*s)
 	if m > 0 {
 		y = (1 - m) + T(m*c*c)
 	}
-	p := 1 - n*s*s
+	p := 1 - T(n*s*s)
 	if n > 0 {
 		p = (1 - n) + T(n*c*c)
 	}

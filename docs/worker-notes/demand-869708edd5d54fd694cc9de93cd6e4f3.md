@@ -14,3 +14,4 @@ All four cgo tests pass under the race detector, including reduction and eight c
 Configured lint is clean and both precision/reduction suites pass. Consolidating benchmark setup and repeated type notation; next run is the complete project gate with its cache redirected to writable temporary storage.
 The full gate is running. Shared benchmark setup and type aliases keep the expanded 46-function interface compact; all source edits remain in go/cgo and docs/go.md, plus this launcher-required notes file.
 The first full gate stopped in its existing lint self-test: temporary-directory placement caused a recursive repository copy. Retrying with TMPDIR=/tmp, without changing the protected gate or lint tools.
+The implementation and tests total 799 lines excluding package documentation, within the 800-line waiver. The gate retry uses external temporary storage; fixture values and all protected project files remain unchanged.

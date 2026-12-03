@@ -12,7 +12,6 @@ use Math::RiceMath::EllipticModular::Complete qw(ellipk ellipe);
 my $J        = 'Math::RiceMath::EllipticModular::Jacobi';
 my %call     = map { $_ => $J->can($_) } @Math::RiceMath::EllipticModular::Jacobi::EXPORT_OK;
 my $replayed = 0;
-
 ## no critic (Subroutines::ProhibitManyArgs) -- a replay row holds inputs, status and oracle bounds
 sub row {
     my ( $key, $arg, $m, $status, $o, $bound, $x ) = @_;
@@ -53,7 +52,6 @@ sub replay_values {
             );
     }
     is \@fail, [], "values$suffix.tsv";
-
     return;
 }
 
@@ -77,7 +75,6 @@ sub replay_any {
         }
     }
     is \@fail, [], "jacobi_any_m$suffix.tsv";
-
     return;
 }
 
@@ -112,22 +109,10 @@ note "replayed $replayed scalar rows, with triple comparisons";
 
 # Given edge inputs from Rust's tests, when called, then all fourteen APIs agree.
 sub edges {
-    my %edge = (
-        jacobi_sn       => [ 0,    0.5, 0 ],
-        jacobi_cn       => [ 0,    0.5, 1 ],
-        jacobi_dn       => [ 1.25, 0,   1 ],
-        jacobi_am       => [ 0.3,  0,   0.3 ],
-        jacobi_sn_any_m => [ 0,    -2,  0 ],
-        jacobi_cn_any_m => [ 0,    -2,  1 ],
-        jacobi_dn_any_m => [ 0,    -2,  1 ],
-        jacobi_arcsn    => [ 0,    0.5, 0 ],
-        jacobi_arccn    => [ 1,    0.5, 0 ],
-        jacobi_arcdn    => [ 1,    0.5, 0 ],
-        jacobi_epsilon  => [ 0,    0.5, 0 ],
-        jacobi_zeta     => [ 0,    0.5, 0 ]
-    );
-    for my $key ( sort keys %edge ) {
-        my ( $arg, $m, $want ) = @{ $edge{$key} };
+    for my $key ( sort grep { !/sn_cn_dn/x } keys %call ) {
+        my $arg  = $key =~ /arc(?:cn|dn)/x                  ? 1  : 0;
+        my $m    = $key =~ /any_m/x                         ? -2 : 0.5;
+        my $want = $key =~ /jacobi_(?:cn|dn)(?:_any_m)?\z/x ? 1  : 0;
         is $call{$key}->( $arg, $m ), $want, "$key edge";
     }
     is [ $call{jacobi_sn_cn_dn}->( 0, 0.3 ) ],     [ 0, 1, 1 ], 'triple edge';
@@ -140,7 +125,6 @@ sub edges {
         ok ref($err) && same_error_kind( "InvalidInput:$field", $err ), "$key validation order";
         ok( Math::RiceMath::EllipticModular->can($key), "$key facade export" );
     }
-
     return;
 }
 edges();

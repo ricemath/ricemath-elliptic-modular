@@ -9,6 +9,7 @@ lib/Math/RiceMath/EllipticModular/Error.pm
 lib/Math/RiceMath/EllipticModular/Eta.pm
 lib/Math/RiceMath/EllipticModular/Jacobi.pm
 lib/Math/RiceMath/EllipticModular/JacobiComplex.pm
+lib/Math/RiceMath/EllipticModular/Modular.pm
 lib/Math/RiceMath/EllipticModular/ModularGroup.pm
 lib/Math/RiceMath/EllipticModular/Nome.pm
 lib/Math/RiceMath/EllipticModular/Theta.pm
@@ -18,4 +19,5 @@ t/13-complete.t
 t/14-jacobi.t
 t/15-jacobi_complex.t
 t/16-nome.t
+t/17-modular.t
 t/lib/Fixture.pm

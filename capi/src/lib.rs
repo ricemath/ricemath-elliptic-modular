@@ -497,6 +497,8 @@ direct! { "The z derivative of theta2, with nome modulus at most 0.6.", rm_ellip
 direct! { "The z derivative of theta3, with nome modulus at most 0.6.", rm_elliptic_theta3_prime, rm_elliptic_theta3_prime_f32, theta::theta3_prime, (z: complex, q: complex) -> complex }
 direct! { "The z derivative of theta4, with nome modulus at most 0.6.", rm_elliptic_theta4_prime, rm_elliptic_theta4_prime_f32, theta::theta4_prime, (z: complex, q: complex) -> complex }
 direct! { "Four theta values with continuous tau phase and modular transformation.", rm_elliptic_theta_tau, rm_elliptic_theta_tau_f32, theta::theta_tau, (z: complex, tau: complex) -> theta_quad }
+direct! { "Weierstrass zeta for periods 1 and tau.", rm_elliptic_weierstrass_zeta, rm_elliptic_weierstrass_zeta_f32, modular::weierstrass_zeta, (z: complex, tau: complex) -> complex }
+direct! { "Weierstrass sigma for periods 1 and tau.", rm_elliptic_weierstrass_sigma, rm_elliptic_weierstrass_sigma_f32, modular::weierstrass_sigma, (z: complex, tau: complex) -> complex }
 
 /// The largest supported modulus of the theta nome `q = exp(i pi tau)`.
 #[unsafe(no_mangle)]

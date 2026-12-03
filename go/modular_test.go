@@ -61,21 +61,10 @@ func weierstrassReplay[T Float](t *testing.T, zeta bool) {
 			continue
 		}
 		c := strings.Split(line, "\t")
-		z, tau := NewComplex(T(num(c[1])), T(num(c[2]))), NewComplex(T(num(c[3])), T(num(c[4])))
-		var pair [2]Complex[T]
-		var errs [2]error
-		switch {
-		case zeta:
-			pair[0], errs[0] = WeierstrassZeta(z, tau)
-			pair[1], errs[1] = WeierstrassSigma(z, tau)
-		case c[0] == "weierstrass_g2":
+		if c[0] == "weierstrass_g2" {
 			invariants++
-			pair[0], errs[0] = WeierstrassG2(tau)
-			pair[1], errs[1] = WeierstrassG3(tau)
-		default:
-			pair[0], errs[0] = WeierstrassP(z, tau)
-			pair[1], errs[1] = WeierstrassPPrime(z, tau)
 		}
+		pair, errs := weierstrassPair[T](c, zeta)
 		for j, v := range pair {
 			if c[5] != "ok" {
 				want := c[5]
@@ -106,6 +95,22 @@ func weierstrassReplay[T Float](t *testing.T, zeta bool) {
 	if r.Rows != wantRows || r.ErrorRows != wantErrors {
 		t.Errorf("counts: %+v", r)
 	}
+}
+
+func weierstrassPair[T Float](c []string, zeta bool) (pair [2]Complex[T], errs [2]error) {
+	z, tau := NewComplex(T(num(c[1])), T(num(c[2]))), NewComplex(T(num(c[3])), T(num(c[4])))
+	switch {
+	case zeta:
+		pair[0], errs[0] = WeierstrassZeta(z, tau)
+		pair[1], errs[1] = WeierstrassSigma(z, tau)
+	case c[0] == "weierstrass_g2":
+		pair[0], errs[0] = WeierstrassG2(tau)
+		pair[1], errs[1] = WeierstrassG3(tau)
+	default:
+		pair[0], errs[0] = WeierstrassP(z, tau)
+		pair[1], errs[1] = WeierstrassPPrime(z, tau)
+	}
+	return pair, errs
 }
 
 func modularEval[T Float](t *testing.T, f func(Complex[T]) (Complex[T], error), tau Complex[T]) Complex[T] {
@@ -334,7 +339,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"theta_tau":               ThetaTau[float64],
 	}
 	// Match definitions; macro input declarations ending in semicolons are not top-level functions.
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)[^\n]*\{`)
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)[^{;]*\{`)
 	found := map[string]bool{}
 	for _, module := range []string{"complete", "eta", "jacobi", "jacobi_complex", "modular", "modular_group", "nome", "theta"} {
 		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")

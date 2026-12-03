@@ -223,3 +223,15 @@ ellipk_f32: 1.8540746
 theta3 error: code=514 kind=2 name=unsupported position=1 field=q reason=modulus exceeds THETA_Q_MAX
 ellipk error: code=3 kind=3 name=no_value
 ```
+
+The appended `rm_elliptic_theta1_prime` through `rm_elliptic_theta4_prime` exports
+(and their `_f32` versions) take complex `z`, complex nome `q`, an output pointer
+and optional error detail. They differentiate with respect to `z` and use the
+same principal branch, input checks and `|q| <= 0.6` limit as the theta values.
+
+`rm_elliptic_theta_tau(z, tau, out, detail)` and its `_f32` version instead take
+an upper-half-plane `tau`. They support nomes above 0.6 by modular transformation
+and preserve the continuous root `exp(i*pi*tau/4)`. Their output types are
+`rm_elliptic_theta` and `rm_elliptic_theta_f32`, with complex fields `theta1`,
+`theta2`, `theta3`, `theta4` in that order. Null outputs and failing inputs follow
+the existing error and output-preservation rules.

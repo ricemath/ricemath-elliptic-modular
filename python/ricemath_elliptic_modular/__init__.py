@@ -3,17 +3,73 @@
 from . import _errors, _functions, _native
 
 __version__ = _native.LIB.rm_elliptic_version().decode()
-_public_names = (
-    ["EllipticModularError", "Kind", "LibraryNotFoundError", "SnCnDn"]
-    + [e.__name__ for e in _errors.ERRORS]
-    + list(_functions.EXPORTED)
-)
+__all__ = [
+    "EllipticModularError",
+    "Kind",
+    "LibraryNotFoundError",
+    "SnCnDn",
+    "InvalidInputError",
+    "UnsupportedError",
+    "NoValueError",
+    "NoConvergenceError",
+    "NullPointerError",
+    "PanicError",
+    "UnknownError",
+    "ellipk",
+    "ellipk_f32",
+    "ellipe",
+    "ellipe_f32",
+    "carlson_rf",
+    "carlson_rf_f32",
+    "carlson_rd",
+    "carlson_rd_f32",
+    "carlson_rc",
+    "carlson_rc_f32",
+    "ellipf",
+    "ellipf_f32",
+    "ellipe_incomplete",
+    "ellipe_incomplete_f32",
+    "carlson_rj",
+    "carlson_rj_f32",
+    "carlson_rg",
+    "carlson_rg_f32",
+    "ellippi",
+    "ellippi_f32",
+    "ellippi_incomplete",
+    "ellippi_incomplete_f32",
+    "jacobi_sn_cn_dn",
+    "jacobi_sn_cn_dn_f32",
+    "jacobi_sn",
+    "jacobi_sn_f32",
+    "jacobi_cn",
+    "jacobi_cn_f32",
+    "jacobi_dn",
+    "jacobi_dn_f32",
+    "jacobi_sn_cn_dn_any_m",
+    "jacobi_sn_cn_dn_any_m_f32",
+    "jacobi_sn_any_m",
+    "jacobi_sn_any_m_f32",
+    "jacobi_cn_any_m",
+    "jacobi_cn_any_m_f32",
+    "jacobi_dn_any_m",
+    "jacobi_dn_any_m_f32",
+    "jacobi_am",
+    "jacobi_am_f32",
+    "jacobi_arcsn",
+    "jacobi_arcsn_f32",
+    "jacobi_arccn",
+    "jacobi_arccn_f32",
+    "jacobi_arcdn",
+    "jacobi_arcdn_f32",
+    "jacobi_epsilon",
+    "jacobi_epsilon_f32",
+    "jacobi_zeta",
+    "jacobi_zeta_f32",
+]
 globals().update(
-    {n: getattr(_errors, n) for n in _public_names[:2]}
+    {n: getattr(_errors, n) for n in __all__[:2]}
     | {e.__name__: e for e in _errors.ERRORS}
     | _functions.EXPORTED
 )
 LibraryNotFoundError = _native.LibraryNotFoundError
 SnCnDn = _functions.SnCnDn
-
-__all__ = _public_names

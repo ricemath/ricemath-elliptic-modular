@@ -49,11 +49,7 @@ func thetaData[T Float](t *testing.T, tau bool) {
 		wantRows, wantErrors = 57, 7
 	}
 	path := fixturePath[T]("data", base)
-	name := base + ".tsv"
-	if is32[T]() {
-		name = base + "_f32.tsv"
-	}
-	data, e := fs.ReadFile(os.DirFS("../tests/data"), name)
+	data, e := fs.ReadFile(os.DirFS("../tests/data"), strings.TrimPrefix(path, "../tests/data/"))
 	if e != nil {
 		t.Fatal(e)
 	}

@@ -81,6 +81,30 @@ pub struct RmEllipticSnCnDnComplex<T> {
     pub dn: RmEllipticComplex<T>,
 }
 
+/// Four theta values in theta1 through theta4 order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEllipticTheta<T> {
+    /// The odd theta value.
+    pub theta1: RmEllipticComplex<T>,
+    /// The half-integer cosine value.
+    pub theta2: RmEllipticComplex<T>,
+    /// The integer cosine value.
+    pub theta3: RmEllipticComplex<T>,
+    /// The alternating integer cosine value.
+    pub theta4: RmEllipticComplex<T>,
+}
+impl<T> From<[Complex<T>; 4]> for RmEllipticTheta<T> {
+    fn from([a, b, c, d]: [Complex<T>; 4]) -> Self {
+        Self {
+            theta1: a.into(),
+            theta2: b.into(),
+            theta3: c.into(),
+            theta4: d.into(),
+        }
+    }
+}
+
 /// A reduced point, its modular matrix and eta root index.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -345,6 +369,7 @@ macro_rules! kind {
     (triple, $t:ty) => { RmEllipticSnCnDn<$t> };
     (complex, $t:ty) => { RmEllipticComplex<$t> };
     (complex_triple, $t:ty) => { RmEllipticSnCnDnComplex<$t> };
+    (theta_quad, $t:ty) => { RmEllipticTheta<$t> };
     (reduced, $t:ty) => { RmEllipticReduced<$t> };
 }
 macro_rules! argument {
@@ -466,6 +491,12 @@ direct! { "Principal inverse Jacobi cn, in [0, 2K].", rm_elliptic_jacobi_arccn, 
 direct! { "Principal inverse Jacobi dn, in [0, K].", rm_elliptic_jacobi_arcdn, rm_elliptic_jacobi_arcdn_f32, jacobi::jacobi_arcdn, (x: real, m: real) -> real }
 direct! { "Jacobi epsilon E(am(u | m) | m).", rm_elliptic_jacobi_epsilon, rm_elliptic_jacobi_epsilon_f32, jacobi::jacobi_epsilon, (u: real, m: real) -> real }
 direct! { "Jacobi zeta: epsilon minus u E(m)/K(m).", rm_elliptic_jacobi_zeta, rm_elliptic_jacobi_zeta_f32, jacobi::jacobi_zeta, (u: real, m: real) -> real }
+
+direct! { "The z derivative of theta1, with nome modulus at most 0.6.", rm_elliptic_theta1_prime, rm_elliptic_theta1_prime_f32, theta::theta1_prime, (z: complex, q: complex) -> complex }
+direct! { "The z derivative of theta2, with nome modulus at most 0.6.", rm_elliptic_theta2_prime, rm_elliptic_theta2_prime_f32, theta::theta2_prime, (z: complex, q: complex) -> complex }
+direct! { "The z derivative of theta3, with nome modulus at most 0.6.", rm_elliptic_theta3_prime, rm_elliptic_theta3_prime_f32, theta::theta3_prime, (z: complex, q: complex) -> complex }
+direct! { "The z derivative of theta4, with nome modulus at most 0.6.", rm_elliptic_theta4_prime, rm_elliptic_theta4_prime_f32, theta::theta4_prime, (z: complex, q: complex) -> complex }
+direct! { "Four theta values with continuous tau phase and modular transformation.", rm_elliptic_theta_tau, rm_elliptic_theta_tau_f32, theta::theta_tau, (z: complex, tau: complex) -> theta_quad }
 
 /// The largest supported modulus of the theta nome `q = exp(i pi tau)`.
 #[unsafe(no_mangle)]

@@ -12,6 +12,7 @@ STRUCTS = {
     "RmEllipticSnCnDn": "rm_elliptic_sn_cn_dn",
     "RmEllipticComplex": "rm_elliptic_complex",
     "RmEllipticSnCnDnComplex": "rm_elliptic_sn_cn_dn_complex",
+    "RmEllipticTheta": "rm_elliptic_theta",
     "RmEllipticReduced": "rm_elliptic_reduced",
     "RmEllipticErrorDetail": "rm_elliptic_error_detail",
 }
@@ -25,6 +26,7 @@ KINDS = {
     "real": "{r} {a}", "complex": "rm_elliptic_complex{s} {a}",
     "triple": "rm_elliptic_sn_cn_dn{s} {a}",
     "complex_triple": "rm_elliptic_sn_cn_dn_complex{s} {a}",
+    "theta_quad": "rm_elliptic_theta{s} {a}",
     "reduced": "rm_elliptic_reduced{s} {a}", "r": "const rm_elliptic_reduced{s} *{a}",
 }
 FIXED = {

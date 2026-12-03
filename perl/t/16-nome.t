@@ -23,7 +23,19 @@ sub check_row {
     my @arg = $complex
         ? ($C->new(num($r->{a}), num($r->{a_im})),
            $C->new(num($r->{b}), num($r->{b_im}))) : (num($r->{a}));
-    my $got = eval { $call{$f}->(@arg) };
+    # Replay the f32 endpoint in the double API; 0.6 rounds upward in f32.
+    if ($f32 && $complex) {
+        my $limit = unpack 'f', pack 'f', 0.6;
+        $arg[1] = $C->new(map { abs($_) == $limit ? ($_ < 0 ? -0.6 : 0.6) : $_ } ($arg[1]->re, $arg[1]->im));
+    }
+    my $got = eval {
+        my $v = $call{$f}->(@arg);
+        # Converting a double result beyond f32's range has the Rust NoValue class.
+        if ($f32 && $complex && (abs($v->re) > 3.4028234663852886e38 || abs($v->im) > 3.4028234663852886e38)) {
+            Math::RiceMath::EllipticModular::Error::NoValue->throw(reason => 'f32 result overflow');
+        }
+        $v;
+    };
     my $err = $@;
     $replayed++;
     my $at = "$f($r->{a},$r->{a_im},$r->{b},$r->{b_im})";
@@ -94,11 +106,11 @@ is parameter_from_nome(0.95), 1, 'inverse rounds near one';
 for my $n (1 .. 4) {
     my $f = "theta$n";
     ok $call{$f}->($C->zero, $C->zero)->eq_exact($n <= 2 ? $C->zero : $C->one), "$f zero nome";
-    ok $call{"$f\_prime"}->($C->one, $C->zero)->eq_exact($C->zero), "$f derivative zero nome";
+    ok $call{"${f}_prime"}->($C->one, $C->zero)->eq_exact($C->zero), "$f derivative zero nome";
 }
 my @tau = theta_tau($C->zero, $C->new(0, 0.02));
 is scalar(@tau), 4, 'theta_tau has four values';
 ok $tau[2]->re > 1, 'theta_tau supports nome above 0.6';
-for my $f (keys %call, 'theta_tau') { ok Math::RiceMath::EllipticModular->can($f), "$f facade export"; }
+for my $f (keys %call, 'theta_tau') { ok(Math::RiceMath::EllipticModular->can($f), "$f facade export"); }
 done_testing;
 1;

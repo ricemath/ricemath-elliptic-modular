@@ -15,6 +15,10 @@ fn number(row: &[&str], i: usize) -> Result<f64> {
     Ok(if text == "-" { 0.0 } else { text.parse()? })
 }
 
+fn numbers(row: &[&str], indices: &[usize]) -> Result<Vec<f64>> {
+    indices.iter().map(|i| number(row, *i)).collect()
+}
+
 fn bits(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_owned();
@@ -118,12 +122,7 @@ fn replay<T: Float>(out: &mut impl Write, table: &str, data: &str) -> Result<usi
             continue;
         }
         let case = format!("{table}:{}", line + 1);
-        let nums = |indices: &[usize]| {
-            indices
-                .iter()
-                .map(|i| number(&row, *i))
-                .collect::<Result<Vec<_>>>()
-        };
+        let nums = |indices: &[usize]| numbers(&row, indices);
         let (names, args, expected): (Vec<&str>, Vec<f64>, &str) = match table {
             "reduce" => (vec!["reduce_tau"], nums(&[0, 1])?, field(&row, 12)?),
             "values" | "e2" => value_calls(&row)?,

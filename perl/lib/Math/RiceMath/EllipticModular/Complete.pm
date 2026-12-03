@@ -43,9 +43,15 @@ sub _value {
     return "${E}::NoValue"->throw( reason => 'the result is not a finite value of the type' );
 }
 
-sub _no_value { return "${E}::NoValue"->throw( reason => $_[0] ) }
+sub _no_value {
+    my ($reason) = @_;
+    return "${E}::NoValue"->throw( reason => $reason );
+}
 
-sub _no_conv { return "${E}::NoConvergence"->throw( reason => $_[0] ) }
+sub _no_conv {
+    my ($reason) = @_;
+    return "${E}::NoConvergence"->throw( reason => $reason );
+}
 
 # Rust f64::round: half away from zero.
 sub _round {
@@ -142,7 +148,7 @@ sub _check_carlson {
         _finite_or_bad( $name, $v[$i] );
         _range( $name, $v[$i], 0, $MAX );
     }
-    return 1 if 1 >= grep { $_ == 0 } @v and !( $rd and $z == 0 );
+    return 1 if ( 1 >= grep { $_ == 0 } @v ) && !( $rd && $z == 0 );
     return _bad( ( $rd && $z == 0 ) ? 'z' : 'x', 'singular Carlson arguments' );
 }
 
@@ -187,7 +193,7 @@ sub carlson_rc {
 }
 
 sub _incomplete {
-    my ( $phi, $m, $second ) = @_;
+    my ( $phi, $m, $want_e ) = @_;
     _finite_or_bad( 'phi', $phi );
     _check_m($m);
     return $phi if $m == 0;
@@ -203,12 +209,18 @@ sub _incomplete {
     my $local = $s * carlson_rf( $c * $c, $y, 1 );
     $local = $local - $m * $s * $s * $s * carlson_rd( $c * $c, $y, 1 ) / 3 if $second;
     return _value($local) if $j == 0;
-    return _value( $local + 2 * $j * ( $second ? ellipe($m) : ellipk($m) ) );
+    return _value( $local + 2 * $j * ( $want_e ? ellipe($m) : ellipk($m) ) );
 }
 
-sub ellipf { return _incomplete( $_[0], $_[1], 0 ) }
+sub ellipf {
+    my ( $phi, $m ) = @_;
+    return _incomplete( $phi, $m, 0 );
+}
 
-sub ellipe_incomplete { return _incomplete( $_[0], $_[1], 1 ) }
+sub ellipe_incomplete {
+    my ( $phi, $m ) = @_;
+    return _incomplete( $phi, $m, 1 );
+}
 
 sub carlson_rj {
     my ( $x, $y, $z, $p ) = @_;

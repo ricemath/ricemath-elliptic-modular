@@ -10,9 +10,7 @@ functions of this crate, and it uses the error codes and the detail struct of th
 | --- | --- | --- |
 | 1 | Crate, call exports, the calls of `complete` and `jacobi` | done |
 | 2 | Calls of complex Jacobi, nome, theta, eta and modular functions | done |
-| 2 | `nome` | m | 1 |
 | 3 | JavaScript wrapper | open |
-| 3 | `parameter_from_nome` | q | 1 |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | This document in full, and the example | open |
 
@@ -50,7 +48,8 @@ Status codes: 0 is success. A core error gives its C code (kind in the low 8 bit
 list above 16777216 values; the result list is empty.
 
 Function numbers: 0 to 27 follow the export lines of `capi/src/lib.rs`; 28 and up are core
-functions that have no C export, in module order. The module has 54 numbers. Number 27 (`automorphy_factor`) remains reserved and gives
+functions that have no C export, in module order. The module has 54 numbers.
+Number 27 (`automorphy_factor`) remains reserved and gives
 status 100. Complex values occupy consecutive real and imaginary slots. Named error positions
 refer to these scalar slots: `m` in a complex Jacobi call is position 2; `q` or `tau`
 in a two-complex-argument call starts at position 2. Matrix entries and the eta-root index
@@ -60,6 +59,8 @@ are returned as exactly representable numbers in both precisions.
 | --- | --- | --- | --- |
 | 0 | `ellipk` | m | 1 |
 | 1 | `ellipe` | m | 1 |
+| 2 | `nome` | m | 1 |
+| 3 | `parameter_from_nome` | q | 1 |
 | 4 | `jacobi_sn` | u, m | 1 |
 | 5 | `jacobi_cn` | u, m | 1 |
 | 6 | `jacobi_dn` | u, m | 1 |

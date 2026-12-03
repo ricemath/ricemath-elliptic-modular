@@ -64,11 +64,11 @@ static void CAT(values, S)(void) \
     CJ cj; \
     CAT(rm_elliptic_theta, S) th; \
     R r; \
-    CHECK(CAT(FN(theta1_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
-    CHECK(CAT(FN(theta2_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
-    CHECK(CAT(FN(theta3_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
-    CHECK(CAT(FN(theta4_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
-    CHECK(CAT(FN(theta_tau), S)(z, tau, &th, NULL) == 0); \
+    CHECK(FN(theta1_prime##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(theta2_prime##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(theta3_prime##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(theta4_prime##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(theta_tau##S)(z, tau, &th, NULL) == 0); \
     COMPLEX_FINITE(th.theta1); COMPLEX_FINITE(th.theta2); \
     COMPLEX_FINITE(th.theta3); COMPLEX_FINITE(th.theta4); \
     CHECK(FN(ellipe##S)((T)1, &out, NULL) == 0); CHECK(out == (T)1); \

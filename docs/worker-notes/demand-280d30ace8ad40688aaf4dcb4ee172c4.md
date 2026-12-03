@@ -3,3 +3,4 @@ Read repository rules and inspect the existing example, documentation, and tests
 Reproduce the gate failure, fix only authorized task files, and run focused checks plus the gate.
 Preserve the acceptance criteria and leave distribution checks outside the checkout.
 Added acceptance tests; the documentation test fails because docs/perl.md is absent. The retained example is missing from MANIFEST; next complete the guide and packaging entries.
+Completed the API guide, captured example output from a run, and added the README line and MANIFEST entries. Focused tests pass; tightening subprocess capture and checking formatting before the full gate finishes.

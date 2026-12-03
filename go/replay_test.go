@@ -28,6 +28,7 @@ func num(field string) float64 {
 	}
 	return v
 }
+
 func opt(field string) (float64, bool) {
 	if field == "-" {
 		return 0, false
@@ -41,6 +42,7 @@ func finish(t replayReporter, file string, failures []string) {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
 }
+
 func inputName(name string) string {
 	switch name {
 	case "m", "u", "z", "q", "tau", "x", "y", "p", "n", "phi":
@@ -49,6 +51,7 @@ func inputName(name string) string {
 		panic("unknown input name " + name)
 	}
 }
+
 func errorOf(field string) error {
 	if field == "NoValue" {
 		return &NoValueError{Reason: "fixture"}
@@ -164,8 +167,8 @@ func replayReal[T Float](t replayReporter, name string, f func(T, T) (T, error))
 	return replayValues(t, name, true, func(a, b Complex[T]) (Complex[T], error) { v, e := f(a.Re, b.Re); return ComplexFromReal(v), e })
 }
 
-// replayComplex accepts complex inputs; real or absent parts become zero.
-func replayComplex[T Float](t replayReporter, name string, f func(Complex[T], Complex[T]) (Complex[T], error)) replayReport {
+// replayComplexValues accepts complex inputs; real or absent parts become zero.
+func replayComplexValues[T Float](t replayReporter, name string, f func(Complex[T], Complex[T]) (Complex[T], error)) replayReport {
 	return replayValues(t, name, false, f)
 }
 

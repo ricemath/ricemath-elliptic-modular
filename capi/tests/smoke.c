@@ -62,7 +62,15 @@ static void CAT(values, S)(void) \
     C v = {(T)123, (T)456}; \
     J j = {(T)123, (T)123, (T)123}; \
     CJ cj; \
+    CAT(rm_elliptic_theta, S) th; \
     R r; \
+    CHECK(CAT(FN(theta1_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(CAT(FN(theta2_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(CAT(FN(theta3_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(CAT(FN(theta4_prime), S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(CAT(FN(theta_tau), S)(z, tau, &th, NULL) == 0); \
+    COMPLEX_FINITE(th.theta1); COMPLEX_FINITE(th.theta2); \
+    COMPLEX_FINITE(th.theta3); COMPLEX_FINITE(th.theta4); \
     CHECK(FN(ellipe##S)((T)1, &out, NULL) == 0); CHECK(out == (T)1); \
     CHECK(FN(ellipk##S)((T)0, &out, NULL) == 0); \
     CHECK(fabs((double)out - 1.5707963267948966) <= (tol)); \

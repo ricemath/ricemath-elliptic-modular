@@ -1,0 +1,5 @@
+Perl part 2: fix perlcritic findings (arg unpacking, brief open)
+
+Gate green; 66 Perl tests pass including the replayed fixture rows.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

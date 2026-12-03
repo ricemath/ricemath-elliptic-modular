@@ -19,7 +19,11 @@ fn bits(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_owned();
     }
-    values.iter().map(|v| format!("{:016x}", v.to_bits())).collect::<Vec<_>>().join(",")
+    values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn emit<T: Float>(
@@ -29,7 +33,9 @@ fn emit<T: Float>(
     args: &[f64],
     expected: &str,
 ) -> Result<()> {
-    let function = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes())
+    let function = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_bytes() == name.as_bytes())
         .ok_or("unknown fixture function")?;
     let mut results = Vec::new();
     let (status, input) = match call::<T>(u32::try_from(function)?, args, &mut results) {
@@ -37,8 +43,12 @@ fn emit<T: Float>(
         Err(Fault::BadCall(why)) => return Err(format!("{case} {name}: BadCall: {why}").into()),
         Err(Fault::Core(fault)) => {
             let detail = fault.detail();
-            let bytes: Vec<_> = detail.field.iter().take_while(|c| **c != 0)
-                .map(|c| c.to_ne_bytes()[0]).collect();
+            let bytes: Vec<_> = detail
+                .field
+                .iter()
+                .take_while(|c| **c != 0)
+                .map(|c| c.to_ne_bytes()[0])
+                .collect();
             (detail.code, String::from_utf8(bytes)?)
         }
     };
@@ -58,9 +68,18 @@ fn emit<T: Float>(
     if actual != want {
         return Err(format!("{case} {name}: expected {want}, got {actual}").into());
     }
-    let kind = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
+    let kind = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
     let input = if input.is_empty() { "-" } else { &input };
-    writeln!(out, "R\t{kind}\t{function}\t{case}\t{}\t{}\t{status}\t{input}", bits(args), bits(&results))?;
+    writeln!(
+        out,
+        "R\t{kind}\t{function}\t{case}\t{}\t{}\t{status}\t{input}",
+        bits(args),
+        bits(&results)
+    )?;
     Ok(())
 }
 
@@ -76,7 +95,12 @@ fn replay<T: Float>(out: &mut impl Write, table: &str, data: &str) -> Result<usi
             continue;
         }
         let case = format!("{table}:{}", line + 1);
-        let nums = |indices: &[usize]| indices.iter().map(|i| number(&row, *i)).collect::<Result<Vec<_>>>();
+        let nums = |indices: &[usize]| {
+            indices
+                .iter()
+                .map(|i| number(&row, *i))
+                .collect::<Result<Vec<_>>>()
+        };
         let (names, args, expected): (Vec<&str>, Vec<f64>, &str) = match table {
             "reduce" => (vec!["reduce_tau"], nums(&[0, 1])?, field(&row, 12)?),
             "values" | "e2" => {
@@ -88,12 +112,20 @@ fn replay<T: Float>(out: &mut impl Write, table: &str, data: &str) -> Result<usi
                     _ => &[1, 2],
                 };
                 let mut names = vec![key];
-                if key == "jacobi_sn" { names.push("jacobi_sn_cn_dn"); }
-                if key == "jacobi_sn_complex" { names.push("jacobi_sn_cn_dn_complex"); }
+                if key == "jacobi_sn" {
+                    names.push("jacobi_sn_cn_dn");
+                }
+                if key == "jacobi_sn_complex" {
+                    names.push("jacobi_sn_cn_dn_complex");
+                }
                 (names, nums(indices)?, field(&row, 10)?)
             }
             "incomplete" => {
-                let indices: &[usize] = if matches!(key, "carlson_rf" | "carlson_rd") { &[1, 2, 3] } else { &[1, 2] };
+                let indices: &[usize] = if matches!(key, "carlson_rf" | "carlson_rd") {
+                    &[1, 2, 3]
+                } else {
+                    &[1, 2]
+                };
                 (vec![key], nums(indices)?, field(&row, 4)?)
             }
             "third_kind" => {
@@ -105,12 +137,42 @@ fn replay<T: Float>(out: &mut impl Write, table: &str, data: &str) -> Result<usi
                 (vec![key], nums(indices)?, field(&row, 5)?)
             }
             "jacobi_inverse" => (vec![key], nums(&[1, 2])?, field(&row, 3)?),
-            "jacobi_any_m" => (vec!["jacobi_sn_cn_dn_any_m", "jacobi_sn_any_m", "jacobi_cn_any_m", "jacobi_dn_any_m"], nums(&[1, 2])?, field(&row, 12)?),
-            "theta_prime" => (vec!["theta1_prime", "theta2_prime", "theta3_prime", "theta4_prime"], nums(&[1, 2, 3, 4])?, field(&row, 5)?),
+            "jacobi_any_m" => (
+                vec![
+                    "jacobi_sn_cn_dn_any_m",
+                    "jacobi_sn_any_m",
+                    "jacobi_cn_any_m",
+                    "jacobi_dn_any_m",
+                ],
+                nums(&[1, 2])?,
+                field(&row, 12)?,
+            ),
+            "theta_prime" => (
+                vec![
+                    "theta1_prime",
+                    "theta2_prime",
+                    "theta3_prime",
+                    "theta4_prime",
+                ],
+                nums(&[1, 2, 3, 4])?,
+                field(&row, 5)?,
+            ),
             "theta_tau" => (vec!["theta_tau"], nums(&[1, 2, 3, 4])?, field(&row, 5)?),
-            "weierstrass" if key == "weierstrass_g2" => (vec!["weierstrass_g2", "weierstrass_g3"], nums(&[3, 4])?, field(&row, 5)?),
-            "weierstrass" => (vec!["weierstrass_p", "weierstrass_p_prime"], nums(&[1, 2, 3, 4])?, field(&row, 5)?),
-            "weierstrass_zeta" => (vec!["weierstrass_zeta", "weierstrass_sigma"], nums(&[1, 2, 3, 4])?, field(&row, 5)?),
+            "weierstrass" if key == "weierstrass_g2" => (
+                vec!["weierstrass_g2", "weierstrass_g3"],
+                nums(&[3, 4])?,
+                field(&row, 5)?,
+            ),
+            "weierstrass" => (
+                vec!["weierstrass_p", "weierstrass_p_prime"],
+                nums(&[1, 2, 3, 4])?,
+                field(&row, 5)?,
+            ),
+            "weierstrass_zeta" => (
+                vec!["weierstrass_zeta", "weierstrass_sigma"],
+                nums(&[1, 2, 3, 4])?,
+                field(&row, 5)?,
+            ),
             _ => return Err("unknown fixture table".into()),
         };
         for name in names {
@@ -126,8 +188,16 @@ fn main() -> Result<()> {
     let mut count = 0;
     macro_rules! table {
         ($folder:literal, $name:literal) => {
-            count += replay::<f64>(&mut out, $name, include_str!(concat!("../../tests/", $folder, "/", $name, ".tsv")))?;
-            count += replay::<f32>(&mut out, $name, include_str!(concat!("../../tests/", $folder, "/", $name, "_f32.tsv")))?;
+            count += replay::<f64>(
+                &mut out,
+                $name,
+                include_str!(concat!("../../tests/", $folder, "/", $name, ".tsv")),
+            )?;
+            count += replay::<f32>(
+                &mut out,
+                $name,
+                include_str!(concat!("../../tests/", $folder, "/", $name, "_f32.tsv")),
+            )?;
         };
     }
     table!("fixtures", "reduce");

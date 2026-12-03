@@ -1,12 +1,14 @@
 .perlcriticrc
 .perltidyrc
-Makefile.PL
 MANIFEST
+Makefile.PL
 lib/Math/RiceMath/EllipticModular.pm
 lib/Math/RiceMath/EllipticModular/Complete.pm
 lib/Math/RiceMath/EllipticModular/Complex.pm
 lib/Math/RiceMath/EllipticModular/Error.pm
+lib/Math/RiceMath/EllipticModular/Jacobi.pm
 t/00-dist.t
 t/12-complex.t
 t/13-complete.t
+t/14-jacobi.t
 t/lib/Fixture.pm

@@ -536,7 +536,7 @@ mod tests {
     }
 
     fn remaining<T: Float>() {
-        use math::{Complex, eta, jacobi_complex as jc, modular, modular_group, nome, theta};
+        use math::{Complex, eta, jacobi_complex as jc, modular, nome, theta};
         let a = T::from_f64;
         let z = Complex::new(a(0.31), a(0.17));
         let q = Complex::new(a(0.2), a(0.03));
@@ -639,7 +639,7 @@ mod tests {
 
     #[test]
     fn remaining_core_errors_give_c_code_and_field() {
-        use math::{Complex, eta, jacobi_complex as jc, modular, modular_group, nome, theta};
+        use math::{Complex, eta, jacobi_complex as jc, modular, nome, theta};
         fn errors<T: Float>() {
             let a = T::from_f64;
             let z = Complex::new(a(0.3), a(0.2));

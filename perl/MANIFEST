@@ -2,6 +2,7 @@
 .perltidyrc
 MANIFEST
 Makefile.PL
+examples/example.pl
 lib/Math/RiceMath/EllipticModular.pm
 lib/Math/RiceMath/EllipticModular/Complete.pm
 lib/Math/RiceMath/EllipticModular/Complex.pm
@@ -20,4 +21,6 @@ t/14-jacobi.t
 t/15-jacobi_complex.t
 t/16-nome.t
 t/17-modular.t
+t/20-docs.t
+t/21-dist.t
 t/lib/Fixture.pm

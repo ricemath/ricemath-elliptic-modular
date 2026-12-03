@@ -16,10 +16,10 @@ use overload
 our $VERSION = '0.1.0';
 
 my %TEXT = (
-    InvalidInput  => sub { "invalid input $_[0]{name}: $_[0]{reason}" },
-    Unsupported   => sub { "unsupported input $_[0]{name}: $_[0]{reason}" },
-    NoValue       => sub { "no value: $_[0]{reason}" },
-    NoConvergence => sub { "no convergence: $_[0]{reason}" },
+    InvalidInput  => sub {"invalid input $_[0]{name}: $_[0]{reason}"},
+    Unsupported   => sub {"unsupported input $_[0]{name}: $_[0]{reason}"},
+    NoValue       => sub {"no value: $_[0]{reason}"},
+    NoConvergence => sub {"no convergence: $_[0]{reason}"},
 );
 
 sub new {

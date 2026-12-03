@@ -4,3 +4,5 @@ Validate the focused Go tests and benchmarks, document measured results, and run
 The launcher owns commits; this run will leave reviewed files on disk.
 Read the plan, header, C ownership rules and Go replay helpers; the current header has newer functions, so coverage will follow its declarations rather than the stale count.
 The new agreement test failed against the base with undefined wrapper functions, as expected. Implemented typed C trampolines and per-call error records; now compiling and checking every header wrapper in both precisions.
+Both fixture suites pass: equal bits on 988/1492 successful float64 rows and 1264/1384 float32 rows. The all-wrapper smoke test exposed an invalid inverse-dn test input; corrected its domain point before race and lint checks.
+Typed C trampolines compile and use no Go unsafe operations. Checking the configured Go lint rules and reducing repeated wrapper plumbing to fit the row line limit.

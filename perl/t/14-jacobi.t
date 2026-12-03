@@ -35,65 +35,79 @@ sub row {
     return ();
 }
 
-sub replay {
-
-    # Given both precisions' value rows, when replayed, then Rust's O and X bounds hold.
-    for my $f32 ( 0, 1 ) {
-        my $suffix = $f32 ? '_f32' : q{};
-        my @fail;
-        for my $r ( @{ read_fixture("$Bin/../../tests/fixtures/values$suffix.tsv") } ) {
-            next if !exists $call{ $r->{function} };
-            push @fail,
-                row(
-                $r->{function},
-                num( $r->{a} ),
-                num( $r->{b} ),
-                $r->{error},
-                $r->{error} eq q{-}      ? num( $r->{o} )                           : 0,
-                $r->{error} eq q{-}      ? $r->{k} * eps($f32) * num( $r->{scale} ) : 0,
-                !$f32 && $r->{x} ne q{-} ? num( $r->{x} )                           : undef
-                );
-        }
-        is \@fail, [], "values$suffix.tsv";
-        @fail = ();
-        for my $r ( @{ read_fixture("$Bin/../../tests/data/jacobi_any_m$suffix.tsv") } ) {
-            for my $part (qw(sn cn dn)) {
-                push @fail,
-                    row(
-                    "jacobi_${part}_any_m",
-                    num( $r->{u} ),
-                    num( $r->{m} ),
-                    $r->{error},
-                    $r->{error} eq q{-} ? num( $r->{$part} ) : 0,
-                    $r->{error} eq q{-}
-                    ? $r->{"${part}_k"} * eps($f32) * num( $r->{"${part}_scale"} )
-                    : 0
-                    );
-            }
-        }
-        is \@fail, [], "jacobi_any_m$suffix.tsv";
-        next if $f32;    # Perl uses f64; float32 inverse singularity rounding is not its contract.
-        @fail = ();
-        open my $fh, '<', "$Bin/../../tests/data/jacobi_inverse$suffix.tsv" or die "$!\n";
-        my @lines = <$fh>;
-        close $fh;
-        for my $line (@lines) {
-            next if $line =~ /\A\#/x || $line !~ /\S/x;
-            chomp $line;
-            my ( $key, $a, $m, $status, $o, $scale, $k, $x ) = split /\t/x, $line;
-            $status = "InvalidInput:$status" if $status ne 'ok' && $status ne 'NoValue';
-            push @fail,
-                row(
-                $key, num($a), num($m),
-                $status eq 'ok' ? q{-}                         : $status,
-                $status eq 'ok' ? num($o)                      : 0,
-                $status eq 'ok' ? $k * eps($f32) * num($scale) : 0
-                );
-        }
-        is \@fail, [], "jacobi_inverse$suffix.tsv";
+sub replay_values {
+    my ($f32) = @_;
+    my $suffix = $f32 ? "_f32" : q{};
+    my @fail;
+    for my $r ( @{ read_fixture("$Bin/../../tests/fixtures/values$suffix.tsv") } ) {
+        next if !exists $call{ $r->{function} };
+        push @fail,
+            row(
+            $r->{function},
+            num( $r->{a} ),
+            num( $r->{b} ),
+            $r->{error},
+            $r->{error} eq q{-}      ? num( $r->{o} )                           : 0,
+            $r->{error} eq q{-}      ? $r->{k} * eps($f32) * num( $r->{scale} ) : 0,
+            !$f32 && $r->{x} ne q{-} ? num( $r->{x} )                           : undef
+            );
     }
+    is \@fail, [], "values$suffix.tsv";
+
+    return;
 }
-replay();
+
+sub replay_any {
+    my ($f32) = @_;
+    my $suffix = $f32 ? "_f32" : q{};
+    my @fail;
+    for my $r ( @{ read_fixture("$Bin/../../tests/data/jacobi_any_m$suffix.tsv") } ) {
+        for my $part (qw(sn cn dn)) {
+            push @fail,
+                row(
+                "jacobi_${part}_any_m",
+                num( $r->{u} ),
+                num( $r->{m} ),
+                $r->{error},
+                $r->{error} eq q{-} ? num( $r->{$part} ) : 0,
+                $r->{error} eq q{-}
+                ? $r->{"${part}_k"} * eps($f32) * num( $r->{"${part}_scale"} )
+                : 0
+                );
+        }
+    }
+    is \@fail, [], "jacobi_any_m$suffix.tsv";
+
+    return;
+}
+
+sub replay_inverse {
+    my ($f32) = @_;
+    my $suffix = $f32 ? "_f32" : q{};
+    my @fail;
+    open my $fh, '<', "$Bin/../../tests/data/jacobi_inverse$suffix.tsv" or die "$!\n";
+    my @lines = <$fh>;
+    close $fh;
+    for my $line (@lines) {
+        next if $line =~ /\A\#/x || $line !~ /\S/x;
+        chomp $line;
+        my ( $key, $a, $m, $status, $o, $scale, $k, $x ) = split /\t/x, $line;
+        $status = "InvalidInput:$status" if $status ne 'ok' && $status ne 'NoValue';
+        push @fail,
+            row(
+            $key, num($a), num($m),
+            $status eq 'ok' ? q{-}                         : $status,
+            $status eq 'ok' ? num($o)                      : 0,
+            $status eq 'ok' ? $k * eps($f32) * num($scale) : 0
+            );
+    }
+    is \@fail, [], "jacobi_inverse$suffix.tsv";
+    return;
+}
+for my $f32 ( 0, 1 ) { replay_values($f32); replay_any($f32); }
+
+# Inverse fixtures use native f64, matching the Perl NV type and Complete replay.
+replay_inverse(0);
 note "replayed $replayed scalar rows, with triple comparisons";
 
 # Given edge inputs from Rust's tests, when called, then all fourteen APIs agree.
@@ -127,6 +141,7 @@ sub edges {
         ok( Math::RiceMath::EllipticModular->can($key), "$key facade export" );
     }
 
+    return;
 }
 edges();
 
@@ -151,6 +166,7 @@ sub properties {
                 'cn inverse';
         }
     }
+    return;
 }
 properties();
 done_testing;

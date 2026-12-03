@@ -295,6 +295,7 @@ func BenchmarkEisensteinE4Go(b *testing.B) {
 func BenchmarkEisensteinE4Cgo(b *testing.B) {
 	benchmark(b, firstInput(b, "eisenstein_e4"), EisensteinE4)
 }
+
 func BenchmarkEllipkGo(b *testing.B)  { benchmark(b, firstInput(b, "ellipk").Re, em.Ellipk[float64]) }
 func BenchmarkEllipkCgo(b *testing.B) { benchmark(b, firstInput(b, "ellipk").Re, Ellipk) }
 

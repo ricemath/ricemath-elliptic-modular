@@ -6,3 +6,4 @@ Added acceptance tests; the documentation test fails because docs/perl.md is abs
 Completed the API guide, captured example output from a run, and added the README line and MANIFEST entries. Focused tests pass; tightening subprocess capture and checking formatting before the full gate finishes.
 Lint identified missing package/final true value in the retained example plus test-style issues; fixed these and refreshed the guide block. Running the complete Perl suite and mutation checks while the gate proceeds.
 All 342 Perl assertions passed. The gate stopped in Go staticcheck because its default cache is read-only; rerunning with a writable temporary cache, without changing repository configuration.
+Verified negative controls in isolated copies: an output mutation fails at docs/perl.md line 204, and omitting the example from MANIFEST fails distcheck. README comparison shows only the authorized Perl sentence; formatting and focused tests pass.

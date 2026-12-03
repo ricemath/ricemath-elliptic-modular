@@ -71,8 +71,9 @@ def test_surface() -> None:
     result = em.jacobi_sn_cn_dn(0, 0.5)
     with pytest.raises(FrozenInstanceError):
         result.__setattr__("sn", 2)
+    kwargs = {"unexpected": 0.1}
     with pytest.raises(TypeError):
-        em.ellipk(0.2, **{"unexpected": 0.1})
+        em.ellipk(0.2, **kwargs)
     assert em.ellipk(m=0.2) == em.ellipk(0.2)
 
 
@@ -101,7 +102,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "absent.so")
     run = subprocess.run(
         [sys.executable, "-c", "import ricemath_elliptic_modular"],
-        env={**os.environ, "RICEMATH_ELLIPTIC_MODULAR_LIB": missing},
+        env=os.environ | {"RICEMATH_ELLIPTIC_MODULAR_LIB": missing},
         capture_output=True,
         text=True,
         check=False,

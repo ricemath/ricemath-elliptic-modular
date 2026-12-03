@@ -206,6 +206,12 @@ int32_t rm_elliptic_theta4_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_comp
 /* Four theta values with continuous tau phase and modular transformation. */
 int32_t rm_elliptic_theta_tau(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_theta *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_theta_tau_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_theta_f32 *out, rm_elliptic_error_detail *detail);
+/* Weierstrass zeta for periods 1 and tau. */
+int32_t rm_elliptic_weierstrass_zeta(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_weierstrass_zeta_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* Weierstrass sigma for periods 1 and tau. */
+int32_t rm_elliptic_weierstrass_sigma(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_weierstrass_sigma_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
 double rm_elliptic_theta_q_max(void);
 size_t rm_elliptic_reduce_max_steps(void);
 int32_t rm_elliptic_error_kind(int32_t code);

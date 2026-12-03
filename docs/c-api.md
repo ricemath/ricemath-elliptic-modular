@@ -245,3 +245,10 @@ and preserve the continuous root `exp(i*pi*tau/4)`. Their output types are
 `rm_elliptic_theta` and `rm_elliptic_theta_f32`, with complex fields `theta1`,
 `theta2`, `theta3`, `theta4` in that order. Null outputs and failing inputs follow
 the existing error and output-preservation rules.
+
+The appended `rm_elliptic_weierstrass_zeta(z, tau, out, detail)` and
+`rm_elliptic_weierstrass_sigma(z, tau, out, detail)` exports and their `_f32`
+versions take finite complex `z` and upper-half-plane `tau`, for periods 1 and
+`tau`. Zeta is quasi-periodic and returns `no_value` at lattice poles. Sigma
+is normalized by `sigma(z) ~ z` and returns zero at lattice points. Both use
+complex outputs, optional error detail, and the usual output-preservation rules.

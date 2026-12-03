@@ -22,7 +22,8 @@ use Math::RiceMath::EllipticModular::Nome  qw(nome parameter_from_nome);
 use Math::RiceMath::EllipticModular::Theta qw(theta1 theta2 theta3 theta4
     theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
 
-use Math::RiceMath::EllipticModular::Modular qw(eisenstein_e4 eisenstein_e6 modular_discriminant klein_j
+use Math::RiceMath::EllipticModular::Modular
+    qw(eisenstein_e4 eisenstein_e6 modular_discriminant klein_j
     weierstrass_g2 weierstrass_g3 weierstrass_p weierstrass_p_prime weierstrass_zeta weierstrass_sigma);
 
 our $VERSION   = '0.1.0';

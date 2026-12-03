@@ -5,22 +5,13 @@ use warnings;
 use Test2::V0 qw(!within);
 use FindBin   qw($Bin);
 use lib "$Bin/lib";
-use Fixture                         qw(read_fixture num opt within eps same_error_kind);
+use Fixture                         qw(read_fixture num within eps same_error_kind);
 use Math::RiceMath::EllipticModular qw(nome parameter_from_nome theta1 theta2 theta3 theta4
     theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
 my $C    = 'Math::RiceMath::EllipticModular::Complex';
-my %call = (
-    nome                => \&nome,
-    parameter_from_nome => \&parameter_from_nome,
-    theta1              => \&theta1,
-    theta2              => \&theta2,
-    theta3              => \&theta3,
-    theta4              => \&theta4,
-    theta1_prime        => \&theta1_prime,
-    theta2_prime        => \&theta2_prime,
-    theta3_prime        => \&theta3_prime,
-    theta4_prime        => \&theta4_prime
-);
+my %call = map { $_ => Math::RiceMath::EllipticModular->can($_) }
+    qw(nome parameter_from_nome theta1 theta2 theta3 theta4
+    theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
 my $replayed = 0;
 
 # Given a fixture row, when evaluated, then its value or named error matches Rust.
@@ -43,7 +34,8 @@ sub check_row {
                 ( $arg[1]->re, $arg[1]->im ) );
     }
     my $got = eval {
-        my $v = $call{$f}->(@arg);
+        my @values = $call{$f}->(@arg);
+        my $v      = $values[ $r->{index} // 0 ];
 
         # Converting a double result beyond f32's range has the Rust NoValue class.
         if (   $f32
@@ -92,24 +84,8 @@ sub replay_four {
         next if $line =~ /\A\#/x;
         chomp $line;
         my @v = split /\t/x, $line, -1;
-        my @all;
-        if ( $kind eq 'tau' ) {
-            @all = eval {
-                theta_tau(
-                    $C->new( num( $v[1] ), num( $v[2] ) ),
-                    $C->new( num( $v[3] ), num( $v[4] ) )
-                );
-            };
-            if ( $v[5] ne 'ok' ) {
-                my $err = $@;
-                push @fail, "$line: $err" if !ref($err) || !same_error_kind( $v[5], $err );
-                $replayed++;
-                next;
-            }
-            push @fail, "$line: $@" if $@;
-        }
         for my $i ( 0 .. 3 ) {
-            my $f      = 'theta' . ( $i + 1 ) . '_prime';
+            my $f      = $kind eq 'tau' ? 'theta_tau' : 'theta' . ( $i + 1 ) . '_prime';
             my $offset = 6 + 4 * $i;
             my %r;
             @r{qw(function a a_im b b_im)} = ( $f, @v[ 1 .. 4 ] );
@@ -117,12 +93,8 @@ sub replay_four {
                 = $v[5] eq 'ok'
                 ? ( @v[ $offset .. $offset + 3 ], q{-} )
                 : ( q{-}, q{-}, 0, 0, $v[5] );
-            if ( $kind eq 'prime' ) { push @fail, check_row( \%r, $f32 ); next; }
-            $replayed++;
-            my $o     = $C->new( num( $r{o} ), num( $r{o_im} ) );
-            my $bound = num( $r{k} ) * eps($f32) * num( $r{scale} );
-            push @fail, "$line: component $i"
-                if !defined $all[$i] || !within( $all[$i]->sub($o)->abs, $bound );
+            $r{index} = $i if $kind eq 'tau';
+            push @fail, check_row( \%r, $f32 );
         }
     }
     is \@fail, [], "Given $kind rows, when replayed, then Rust results: $suffix";
@@ -145,7 +117,7 @@ for my $n ( 1 .. 4 ) {
 my @tau = theta_tau( $C->zero, $C->new( 0, 0.02 ) );
 is scalar(@tau), 4, 'theta_tau has four values';
 ok $tau[2]->re > 1, 'theta_tau supports nome above 0.6';
-for my $f ( keys %call, 'theta_tau' ) {
+for my $f ( keys %call ) {
     ok( Math::RiceMath::EllipticModular->can($f), "$f facade export" );
 }
 done_testing;

@@ -13,7 +13,7 @@ sub _agm {
     my ( $arithmetic, $geometric ) = @_;
     for ( 1 .. 40 ) {
         my $next = ( $arithmetic + $geometric ) * 0.5;
-        return $next if abs( $arithmetic - $geometric ) <= 2**-52 * $next;
+        return $next if abs( $arithmetic - $geometric ) <= 2**-52 * $arithmetic;
         $geometric  = sqrt( $arithmetic * $geometric );
         $arithmetic = $next;
     }

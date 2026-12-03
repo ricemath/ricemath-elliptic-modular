@@ -6,12 +6,16 @@ use warnings;
 use Exporter qw(import);
 use Math::RiceMath::EllipticModular::Error;
 use Math::RiceMath::EllipticModular::Complex;
+use Math::RiceMath::EllipticModular::Complete qw(ellipk ellipe carlson_rf carlson_rd carlson_rc
+    ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete);
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = qw(Error Complex);
+our @EXPORT_OK = qw(Error Complex Complete ellipk ellipe carlson_rf carlson_rd carlson_rc
+    ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete);
 
-sub Error   { return 'Math::RiceMath::EllipticModular::Error' }
-sub Complex { return 'Math::RiceMath::EllipticModular::Complex' }
+sub Error    { return 'Math::RiceMath::EllipticModular::Error' }
+sub Complex  { return 'Math::RiceMath::EllipticModular::Complex' }
+sub Complete { return 'Math::RiceMath::EllipticModular::Complete' }
 
 1;
 
@@ -40,6 +44,15 @@ Gives the class name of the base error class, C<Math::RiceMath::EllipticModular:
 =head2 Complex
 
 Gives the class name of the complex number class, C<Math::RiceMath::EllipticModular::Complex>.
+
+=head2 Complete
+
+Gives the class name of the module with the complete and incomplete integrals,
+C<Math::RiceMath::EllipticModular::Complete>.
+
+=head2 ellipk, ellipe, carlson_rf, carlson_rd, carlson_rc, ellipf, ellipe_incomplete, carlson_rj, carlson_rg, ellippi, ellippi_incomplete
+
+Re-exported on request from L<Math::RiceMath::EllipticModular::Complete>.
 
 =head1 LICENSE
 

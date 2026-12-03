@@ -13,3 +13,4 @@ Mutation experiment completed and restored: 24 float64 value rows rejected, with
 Go lint found style issues and the need to split replayData; fixed them without changing tolerance formulas. Added direct coverage of complex replay, including imaginary errors and NaN rejection.
 Focused race tests pass. Audited explicit rounding of products feeding sums and restored Rust minimum successful-row checks; added exact error-row counts for incomplete/third-kind tables.
 Full gate reached Go lint, then staticcheck could not write its default cache outside the sandbox. Rerunning the unchanged gate with writable temporary cache directories. Final arithmetic audit preserved left-associated series coefficient updates and Rust NaN handling in worst-error reports.
+Gate rerun has passed Rust, C, formatting and Go build/vet; Go lint is in progress with writable caches. Reviewing the remaining shared reduction-replay helper for later Go rows.

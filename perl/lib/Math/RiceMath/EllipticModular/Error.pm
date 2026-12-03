@@ -5,12 +5,12 @@ use strict;
 use warnings;
 ## no critic (Subroutines::RequireArgUnpacking) -- one-line accessors read $_[0] directly
 ## no critic (Modules::ProhibitMultiplePackages) -- subclasses are one-line stubs of the base class
-use Carp qw(croak);
+use Carp         qw(croak);
 use Scalar::Util qw(blessed);
 
 use overload
     q{""}    => \&to_string,
-    'bool'   => sub { 1 },
+    'bool'   => sub {1},
     fallback => 1;
 
 our $VERSION = '0.1.0';

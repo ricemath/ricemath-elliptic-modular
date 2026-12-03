@@ -11,7 +11,7 @@ use File::Copy qw(copy);
 use File::Find qw(find);
 use File::Path qw(make_path);
 use File::Spec ();
-use File::Temp qw(tempdir);
+use File::Temp qw(tempdir tempfile);
 use FindBin    qw($Bin);
 use Math::RiceMath::EllipticModular ();
 
@@ -43,10 +43,18 @@ find(
 
 sub run_command {
     my (@command) = @_;
-    open my $process, '-|', @command;
-    my @output = <$process>;
-    close $process;
-    my $status = $?;
+    my ( $output, $path ) = tempfile( DIR => $temp );
+    my $status;
+    {
+        local *STDOUT;
+        local *STDERR;
+        open STDOUT, '>', $path;
+        open STDERR, '>&', \*STDOUT;
+        $status = system @command;
+    }
+    seek $output, 0, 0;
+    my @output = <$output>;
+    close $output;
     is $status, 0, "@command exits successfully";
     diag @output if $status;
     return join q{}, @output;

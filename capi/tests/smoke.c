@@ -105,6 +105,8 @@ static void CAT(values, S)(void) \
     CHECK(FN(weierstrass_g3##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(weierstrass_p##S)(z, tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(weierstrass_p_prime##S)(z, tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(weierstrass_zeta##S)(z, tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(weierstrass_sigma##S)(zero, tau, &v, NULL) == 0); CHECK(v.re == (T)0 && v.im == (T)0); \
     CHECK(FN(carlson_rf##S)((T)1, (T)1, (T)1, &out, NULL) == 0); CHECK(out == (T)1); \
     CHECK(FN(carlson_rd##S)((T)1, (T)1, (T)1, &out, NULL) == 0); CHECK(out == (T)1); \
     CHECK(FN(carlson_rc##S)((T)1, (T)1, &out, NULL) == 0); CHECK(out == (T)1); \

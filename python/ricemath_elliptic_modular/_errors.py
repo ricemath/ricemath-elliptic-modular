@@ -27,15 +27,7 @@ _NAMES = (
     "InvalidInputError UnsupportedError NoValueError NoConvergenceError "
     "NullPointerError PanicError UnknownError"
 )
-_BASES = (
-    ValueError,
-    ValueError,
-    ArithmeticError,
-    ArithmeticError,
-    ValueError,
-    ArithmeticError,
-    Exception,
-)
+_BASES = (ValueError,) * 2 + (ArithmeticError,) * 2 + (ValueError, ArithmeticError, Exception)
 ERRORS = tuple(
     type(n, (EllipticModularError, b), {"__doc__": n})
     for n, b in zip(_NAMES.split(), _BASES, strict=True)

@@ -1,0 +1,510 @@
+//! WebAssembly module of `ricemath-elliptic-modular` with a plain C ABI.
+//! No import, no `wasm-bindgen`. The host writes the argument list with
+//! `rm_elliptic_wasm_args`, calls a numbered function, then reads the result list and the
+//! error record. Arguments and results are `f64`; the `f32` form rounds each argument to `f32`.
+//! Function numbers: the export order of the C library, then the core functions that have
+//! no C export. The format is in `docs/wasm.md`.
+use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
+use ricemath_elliptic_modular::{Error, Float, complete, jacobi};
+use ricemath_elliptic_modular_capi::{
+    RM_ELLIPTIC_OK, RmEllipticErrorDetail, fault_of, rm_elliptic_error_kind_name,
+};
+
+/// Status of a call with a wrong count, an unknown function number or a function of a later part.
+pub const RM_ELLIPTIC_WASM_BAD_CALL: i32 = 100;
+/// The largest argument list, in values.
+pub const MAX_VALUES: usize = 16_777_216;
+/// Number of function numbers that follow the export lines of the C library.
+const APPENDED: usize = 18;
+/// Number of export lines of the C library.
+const C_LINES: usize = 28;
+
+/// Function names; the index is the function number.
+pub const FUNCTION_NAMES: [&CStr; C_LINES + APPENDED] = [
+    c"ellipk",
+    c"ellipe",
+    c"nome",
+    c"parameter_from_nome",
+    c"jacobi_sn",
+    c"jacobi_cn",
+    c"jacobi_dn",
+    c"jacobi_am",
+    c"jacobi_sn_cn_dn",
+    c"jacobi_sn_complex",
+    c"jacobi_cn_complex",
+    c"jacobi_dn_complex",
+    c"jacobi_sn_cn_dn_complex",
+    c"theta1",
+    c"theta2",
+    c"theta3",
+    c"theta4",
+    c"dedekind_eta",
+    c"eisenstein_e4",
+    c"eisenstein_e6",
+    c"modular_discriminant",
+    c"klein_j",
+    c"weierstrass_g2",
+    c"weierstrass_g3",
+    c"weierstrass_p",
+    c"weierstrass_p_prime",
+    c"reduce_tau",
+    c"automorphy_factor",
+    c"carlson_rf",
+    c"carlson_rd",
+    c"carlson_rc",
+    c"ellipf",
+    c"ellipe_incomplete",
+    c"carlson_rj",
+    c"carlson_rg",
+    c"ellippi",
+    c"ellippi_incomplete",
+    c"jacobi_sn_cn_dn_any_m",
+    c"jacobi_sn_any_m",
+    c"jacobi_cn_any_m",
+    c"jacobi_dn_any_m",
+    c"jacobi_arcsn",
+    c"jacobi_arccn",
+    c"jacobi_arcdn",
+    c"jacobi_epsilon",
+    c"jacobi_zeta",
+];
+
+/// Why a call failed.
+#[derive(Clone, Copy, Debug)]
+pub enum Fault {
+    /// A wrong count, an unknown number or a function that a later part adds.
+    BadCall(&'static str),
+    /// An error of the core, with its C code and detail.
+    Core(ricemath_elliptic_modular_capi::Fault),
+}
+
+fn exec<T: Float, const N: usize, const R: usize>(
+    args: &[f64],
+    names: &[&str; N],
+    out: &mut Vec<f64>,
+    f: impl FnOnce([T; N]) -> Result<[T; R], Error>,
+) -> Result<(), Fault> {
+    if args.len() != N {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let mut a = [T::from_f64(0.0); N];
+    for (slot, v) in a.iter_mut().zip(args) {
+        *slot = T::from_f64(*v);
+    }
+    match f(a) {
+        Ok(r) => {
+            out.extend(r.iter().map(|v| v.to_f64()));
+            Ok(())
+        }
+        Err(e) => Err(Fault::Core(fault_of(&e, names))),
+    }
+}
+
+// One call of a function with real arguments and one real result.
+macro_rules! scalar {
+    ($args:expr, $out:expr, $f:path, [$($n:ident),+]) => {
+        exec::<T, _, 1>($args, &[$(stringify!($n)),+], $out, |[$($n),+]| $f($($n),+).map(|v| [v]))
+    };
+}
+
+fn bad(why: &'static str) -> Result<(), Fault> {
+    Err(Fault::BadCall(why))
+}
+
+fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        0 => scalar!(args, out, complete::ellipk, [m]),
+        1 => scalar!(args, out, complete::ellipe, [m]),
+        4 => scalar!(args, out, jacobi::jacobi_sn, [u, m]),
+        5 => scalar!(args, out, jacobi::jacobi_cn, [u, m]),
+        6 => scalar!(args, out, jacobi::jacobi_dn, [u, m]),
+        7 => scalar!(args, out, jacobi::jacobi_am, [u, m]),
+        8 => exec::<T, 2, 3>(args, &["u", "m"], out, |[u, m]| {
+            jacobi::jacobi_sn_cn_dn(u, m).map(|(s, c, d)| [s, c, d])
+        }),
+        _ => bad("function of a later part"),
+    }
+}
+
+fn call_complete<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        28 => scalar!(args, out, complete::carlson_rf, [x, y, z]),
+        29 => scalar!(args, out, complete::carlson_rd, [x, y, z]),
+        30 => scalar!(args, out, complete::carlson_rc, [x, y]),
+        31 => scalar!(args, out, complete::ellipf, [phi, m]),
+        32 => scalar!(args, out, complete::ellipe_incomplete, [phi, m]),
+        33 => scalar!(args, out, complete::carlson_rj, [x, y, z, p]),
+        34 => scalar!(args, out, complete::carlson_rg, [x, y, z]),
+        35 => scalar!(args, out, complete::ellippi, [n, m]),
+        36 => scalar!(args, out, complete::ellippi_incomplete, [n, phi, m]),
+        _ => bad("unknown function"),
+    }
+}
+
+fn call_jacobi<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        37 => exec::<T, 2, 3>(args, &["u", "m"], out, |[u, m]| {
+            jacobi::jacobi_sn_cn_dn_any_m(u, m).map(|(s, c, d)| [s, c, d])
+        }),
+        38 => scalar!(args, out, jacobi::jacobi_sn_any_m, [u, m]),
+        39 => scalar!(args, out, jacobi::jacobi_cn_any_m, [u, m]),
+        40 => scalar!(args, out, jacobi::jacobi_dn_any_m, [u, m]),
+        41 => scalar!(args, out, jacobi::jacobi_arcsn, [x, m]),
+        42 => scalar!(args, out, jacobi::jacobi_arccn, [x, m]),
+        43 => scalar!(args, out, jacobi::jacobi_arcdn, [x, m]),
+        44 => scalar!(args, out, jacobi::jacobi_epsilon, [u, m]),
+        45 => scalar!(args, out, jacobi::jacobi_zeta, [u, m]),
+        _ => bad("unknown function"),
+    }
+}
+
+/// Call the core function with the number `function`; the result values are appended to `out`.
+///
+/// `out` is unchanged on an error.
+///
+/// # Errors
+/// [`Fault::BadCall`] for a wrong count, an unknown number or a list above 16777216 values;
+/// [`Fault::Core`] for an error of the core.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if args.len() > MAX_VALUES {
+        return bad("argument list too long");
+    }
+    match function {
+        0..=27 => call_c_part::<T>(function, args, out),
+        28..=36 => call_complete::<T>(function, args, out),
+        37..=45 => call_jacobi::<T>(function, args, out),
+        _ => bad("unknown function"),
+    }
+}
+
+struct State {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    detail: RmEllipticErrorDetail,
+}
+
+fn empty_detail(code: i32) -> RmEllipticErrorDetail {
+    RmEllipticErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
+thread_local! {
+    static STATE: RefCell<State> = const {
+        RefCell::new(State {
+            args: Vec::new(),
+            result: Vec::new(),
+            detail: RmEllipticErrorDetail {
+                code: 0,
+                set: 0,
+                expected: 0,
+                found: 0,
+                index: 0,
+                expected_value: 0.0,
+                found_value: 0.0,
+                field: [0; 32],
+                reason: [0; 128],
+            },
+        })
+    };
+}
+
+/// Run the function on the argument list of the state; `single` rounds to `f32`.
+/// Returns the status: 0, the C code of a core error, or 100.
+#[must_use]
+pub fn run(function: u32, single: bool) -> i32 {
+    STATE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        let state = &mut *guard;
+        state.result.clear();
+        let outcome = if single {
+            call::<f32>(function, &state.args, &mut state.result)
+        } else {
+            call::<f64>(function, &state.args, &mut state.result)
+        };
+        match outcome {
+            Ok(()) => {
+                state.detail = empty_detail(RM_ELLIPTIC_OK);
+                RM_ELLIPTIC_OK
+            }
+            Err(Fault::Core(f)) => {
+                state.detail = f.detail();
+                state.detail.code
+            }
+            Err(Fault::BadCall(why)) => {
+                let mut d = empty_detail(RM_WASM_BAD);
+                for (slot, b) in d.reason.iter_mut().zip(why.bytes().take(127)) {
+                    *slot = c_char::from_ne_bytes([b]);
+                }
+                state.detail = d;
+                RM_WASM_BAD
+            }
+        }
+    })
+}
+
+const RM_WASM_BAD: i32 = RM_ELLIPTIC_WASM_BAD_CALL;
+
+fn address<T>(p: *const T) -> u32 {
+    u32::try_from(p.addr()).unwrap_or(0)
+}
+
+/// Set the argument list to `count` zeros and return the address of the first value (0 if
+/// `count` is above 16777216).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_args(count: u32) -> u32 {
+    let Ok(n) = usize::try_from(count) else {
+        return 0;
+    };
+    if n > MAX_VALUES {
+        return 0;
+    }
+    STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        state.args.clear();
+        state.args.resize(n, 0.0);
+        address(state.args.as_ptr())
+    })
+}
+
+/// Call a function in `f64`; returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_call(function: u32) -> i32 {
+    run(function, false)
+}
+
+/// Call a function after rounding each argument to `f32`; returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_call_f32(function: u32) -> i32 {
+    run(function, true)
+}
+
+/// Address of the first result value.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_result_ptr() -> u32 {
+    STATE.with(|cell| address(cell.borrow().result.as_ptr()))
+}
+
+/// Number of result values.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_result_len() -> u32 {
+    STATE.with(|cell| u32::try_from(cell.borrow().result.len()).unwrap_or(0))
+}
+
+/// Address of the error record (the detail struct of the C library) of the last call.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_error_ptr() -> u32 {
+    STATE.with(|cell| address(&raw const cell.borrow().detail))
+}
+
+/// Number of function numbers.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_function_count() -> u32 {
+    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
+}
+
+/// Address of the null-terminated name of a function, or 0 for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_function_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .map_or(0, |name| address(name.as_ptr()))
+}
+
+/// Address of the null-terminated name of a status: `bad_call` for 100, else the kind name.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_status_name(status: i32) -> u32 {
+    if status == RM_ELLIPTIC_WASM_BAD_CALL {
+        address(c"bad_call".as_ptr())
+    } else {
+        address(rm_elliptic_error_kind_name(status))
+    }
+}
+
+/// Address of the null-terminated version of the crate.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_wasm_version() -> u32 {
+    address(concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ricemath_elliptic_modular as math;
+
+    fn set(args: &[f64]) {
+        let p = rm_elliptic_wasm_args(u32::try_from(args.len()).unwrap());
+        assert!(p != 0 || cfg!(not(target_arch = "wasm32")));
+        STATE.with(|c| c.borrow_mut().args.copy_from_slice(args));
+    }
+    fn results() -> Vec<u64> {
+        STATE.with(|c| c.borrow().result.iter().map(|v| v.to_bits()).collect())
+    }
+    fn detail() -> RmEllipticErrorDetail {
+        STATE.with(|c| c.borrow().detail)
+    }
+
+    // One valid call; the result bits equal the bits of the core called directly.
+    fn same<T: Float, const R: usize>(function: u32, args: &[f64], direct: Result<[T; R], Error>) {
+        set(args);
+        let status = run(function, size_of::<T>() == 4);
+        assert_eq!(status, 0, "function {function}");
+        let want: Vec<u64> = direct
+            .unwrap()
+            .iter()
+            .map(|v| v.to_f64().to_bits())
+            .collect();
+        assert_eq!(results(), want, "function {function}");
+    }
+
+    fn all<T: Float>() {
+        let a = T::from_f64;
+        let (x, y, z, p, m) = (a(0.3), a(0.5), a(0.7), a(0.2), a(0.4));
+        let w = |v: T| Ok([v]);
+        let triple = |r: Result<(T, T, T), Error>| r.map(|(s, c, d)| [s, c, d]);
+        same::<T, 1>(0, &[0.4], complete::ellipk(m).and_then(w));
+        same::<T, 1>(1, &[0.4], complete::ellipe(m).and_then(w));
+        same::<T, 1>(4, &[0.3, 0.4], jacobi::jacobi_sn(x, m).and_then(w));
+        same::<T, 1>(5, &[0.3, 0.4], jacobi::jacobi_cn(x, m).and_then(w));
+        same::<T, 1>(6, &[0.3, 0.4], jacobi::jacobi_dn(x, m).and_then(w));
+        same::<T, 1>(7, &[0.3, 0.4], jacobi::jacobi_am(x, m).and_then(w));
+        same::<T, 3>(8, &[0.3, 0.4], triple(jacobi::jacobi_sn_cn_dn(x, m)));
+        same::<T, 1>(
+            28,
+            &[0.3, 0.5, 0.7],
+            complete::carlson_rf(x, y, z).and_then(w),
+        );
+        same::<T, 1>(
+            29,
+            &[0.3, 0.5, 0.7],
+            complete::carlson_rd(x, y, z).and_then(w),
+        );
+        same::<T, 1>(30, &[0.3, 0.5], complete::carlson_rc(x, y).and_then(w));
+        same::<T, 1>(31, &[0.3, 0.4], complete::ellipf(x, m).and_then(w));
+        same::<T, 1>(
+            32,
+            &[0.3, 0.4],
+            complete::ellipe_incomplete(x, m).and_then(w),
+        );
+        same::<T, 1>(
+            33,
+            &[0.3, 0.5, 0.7, 0.2],
+            complete::carlson_rj(x, y, z, p).and_then(w),
+        );
+        same::<T, 1>(
+            34,
+            &[0.3, 0.5, 0.7],
+            complete::carlson_rg(x, y, z).and_then(w),
+        );
+        same::<T, 1>(35, &[0.2, 0.4], complete::ellippi(p, m).and_then(w));
+        same::<T, 1>(
+            36,
+            &[0.2, 0.3, 0.4],
+            complete::ellippi_incomplete(p, x, m).and_then(w),
+        );
+        same::<T, 3>(37, &[0.3, 0.4], triple(jacobi::jacobi_sn_cn_dn_any_m(x, m)));
+        same::<T, 1>(38, &[0.3, 0.4], jacobi::jacobi_sn_any_m(x, m).and_then(w));
+        same::<T, 1>(39, &[0.3, 0.4], jacobi::jacobi_cn_any_m(x, m).and_then(w));
+        same::<T, 1>(40, &[0.3, 0.4], jacobi::jacobi_dn_any_m(x, m).and_then(w));
+        same::<T, 1>(41, &[0.3, 0.4], jacobi::jacobi_arcsn(x, m).and_then(w));
+        same::<T, 1>(42, &[0.3, 0.4], jacobi::jacobi_arccn(x, m).and_then(w));
+        same::<T, 1>(43, &[0.9, 0.4], jacobi::jacobi_arcdn(a(0.9), m).and_then(w));
+        same::<T, 1>(44, &[0.3, 0.4], jacobi::jacobi_epsilon(x, m).and_then(w));
+        same::<T, 1>(45, &[0.3, 0.4], jacobi::jacobi_zeta(x, m).and_then(w));
+    }
+
+    #[test]
+    fn row_functions_give_core_bits_f64() {
+        all::<f64>();
+    }
+
+    #[test]
+    fn row_functions_give_core_bits_f32() {
+        all::<f32>();
+    }
+
+    #[test]
+    fn core_error_gives_c_code_and_field() {
+        for (function, args, names) in [
+            (0_u32, vec![2.0], vec!["m"]),
+            (4, vec![0.3, 2.0], vec!["u", "m"]),
+        ] {
+            set(&args);
+            let status = run(function, false);
+            let e = match function {
+                0 => complete::ellipk(2.0_f64).unwrap_err(),
+                _ => jacobi::jacobi_sn(0.3_f64, 2.0).unwrap_err(),
+            };
+            assert_eq!(
+                status,
+                ricemath_elliptic_modular_capi::error_code(&e, &names)
+            );
+            assert_ne!(status, 0);
+            assert_eq!(results(), Vec::<u64>::new());
+            let d = detail();
+            assert_eq!(d.code, status);
+            assert_eq!(d.field.first().copied(), Some(c_char::from_ne_bytes(*b"m")));
+        }
+    }
+
+    #[test]
+    fn wrong_count_or_number_gives_100_and_empty_result() {
+        set(&[0.4]);
+        assert_eq!(run(0, false), 0);
+        assert_eq!(results().len(), 1);
+        for (function, args) in [
+            (0_u32, vec![0.4, 0.5]),
+            (4, vec![0.1]),
+            (999, vec![0.4]),
+            (2, vec![0.4]),
+        ] {
+            set(&args);
+            assert_eq!(run(function, false), RM_ELLIPTIC_WASM_BAD_CALL);
+            assert_eq!(results(), Vec::<u64>::new());
+            assert_eq!(run(function, true), RM_ELLIPTIC_WASM_BAD_CALL);
+            assert_eq!(detail().code, 100);
+        }
+    }
+
+    #[test]
+    fn long_list_is_bad_call() {
+        let mut out = Vec::new();
+        let args = vec![0.0; MAX_VALUES + 1];
+        assert!(matches!(
+            call::<f64>(0, &args, &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert_eq!(out, Vec::<f64>::new());
+        assert_eq!(rm_elliptic_wasm_args(u32::MAX), 0);
+    }
+
+    #[test]
+    fn function_names_count_matches_c_export_lines() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let lines = source
+            .lines()
+            .filter(|l| l.starts_with("direct! {") || l.starts_with("reduced_call! {"))
+            .count();
+        assert_eq!(lines, C_LINES);
+        assert_eq!(lines + APPENDED, FUNCTION_NAMES.len());
+        assert_eq!(
+            rm_elliptic_wasm_function_count() as usize,
+            FUNCTION_NAMES.len()
+        );
+        assert_eq!(
+            FUNCTION_NAMES.get(28).map(|n| n.to_bytes()),
+            Some(&b"carlson_rf"[..])
+        );
+        let _ = math::VERSION;
+    }
+}

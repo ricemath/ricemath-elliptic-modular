@@ -97,6 +97,15 @@ static void CAT(values, S)(void) \
     CHECK(FN(weierstrass_g3##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(weierstrass_p##S)(z, tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(weierstrass_p_prime##S)(z, tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(carlson_rf##S)((T)1, (T)1, (T)1, &out, NULL) == 0); CHECK(out == (T)1); \
+    CHECK(FN(carlson_rd##S)((T)1, (T)1, (T)1, &out, NULL) == 0); CHECK(out == (T)1); \
+    CHECK(FN(carlson_rc##S)((T)1, (T)1, &out, NULL) == 0); CHECK(out == (T)1); \
+    CHECK(FN(ellipf##S)((T)0.5, (T)0, &out, NULL) == 0); CHECK(out == (T)0.5); \
+    CHECK(FN(ellipe_incomplete##S)((T)0.5, (T)0, &out, NULL) == 0); CHECK(out == (T)0.5); \
+    CHECK(FN(carlson_rj##S)((T)1, (T)1, (T)1, (T)1, &out, NULL) == 0); FINITE(out); \
+    CHECK(FN(carlson_rg##S)((T)1, (T)1, (T)1, &out, NULL) == 0); FINITE(out); \
+    CHECK(FN(ellippi##S)((T)0.5, (T)0.5, &out, NULL) == 0); FINITE(out); \
+    CHECK(FN(ellippi_incomplete##S)((T)0.5, (T)0.2, (T)0.5, &out, NULL) == 0); FINITE(out); \
     CAT(errors, S)(&out, &v, &r, z, zero, unit); \
 } \
 static void CAT(errors, S)(CAT(real, S) *out, CAT(complex, S) *v, CAT(reduced, S) *r, C z, C zero, C unit) \

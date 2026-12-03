@@ -181,4 +181,54 @@ if have_go "cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+perl_files=()
+while IFS= read -r -d '' f; do
+  perl_files+=("$f")
+  perl -Iperl/lib -c "$f"
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)
+for f in "${perl_files[@]}"; do
+  if [[ "$f" == *.pm ]]; then
+    if out=$(podchecker -warnings -warnings "$f" 2>&1); then
+      if [[ "$out" == *WARNING* || "$out" == *ERROR* ]]; then
+        printf '%s\n' "$out"; exit 1
+      fi
+    else
+      printf '%s\n' "$out"; exit 1
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Check exceptions even when perlcritic is unavailable.
+perl -ne '
+  if (/\#\#\s*no\s+critic\b/x
+      && !/\#\#\ no\ critic\ \([A-Za-z]\w*(?:::\w+)+\)\ --\ \S[^\r\n]*\s*$/x) {
+    print "$ARGV:$.: lint exception needs a named policy and a reason\n";
+    $bad = 1;
+  }
+  close ARGV if eof;
+  END { exit($bad ? 1 : 0) }
+' "${perl_files[@]}"
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${perl_files[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  prove -I perl/lib -r perl/t
+else
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
+fi
+
 printf '\nGATE GREEN\n'

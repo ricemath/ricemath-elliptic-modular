@@ -1,3 +1,5 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -11,23 +13,23 @@ BEGIN {
     Test2::V0->import;
 }
 use File::Find qw(find);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 # Given the distribution, when loaded, then its package is available.
 use Math::RiceMath::EllipticModular ();
 
 my $dist = "$Bin/..";
 open my $manifest, '<', "$dist/MANIFEST";
-my @listed = map { chomp; $_ } <$manifest>;
+my @listed = <$manifest>;
 close $manifest;
+chomp @listed;
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
-            $name =~ s{\A\Q$dist\E/}{};
+            $name =~ s{\A\Q$dist\E/}{}x;
             push @files, $name;
         },
     },
@@ -42,19 +44,22 @@ for my $name (@listed) {
 
 # Given Cargo package metadata, when loaded, then the Perl version agrees.
 open my $cargo, '<', "$dist/../Cargo.toml";
+my @cargo = <$cargo>;
+close $cargo;
 my $in_package = 0;
 my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\A\[(.+)\]/ ) {
+for my $line (@cargo) {
+    if ( $line =~ /\A\[(.+)\]/x ) {
         $in_package = $1 eq 'package';
     }
-    if ( $in_package && $line =~ /\Aversion\s*=\s*"([^"]+)"/ ) {
+    if ( $in_package && $line =~ /\Aversion\s*=\s*"([^"]+)"/x ) {
         $version = $1;
         last;
     }
 }
-close $cargo;
 ok defined $version, 'Cargo package version exists';
 is $Math::RiceMath::EllipticModular::VERSION, $version, 'Perl version matches Cargo package';
 
 done_testing;
+
+1;

@@ -18,6 +18,10 @@ use Math::RiceMath::EllipticModular::JacobiComplex
 use Math::RiceMath::EllipticModular::ModularGroup qw(reduce_tau);
 use Math::RiceMath::EllipticModular::Eta          qw(dedekind_eta eisenstein_e2);
 
+use Math::RiceMath::EllipticModular::Nome  qw(nome parameter_from_nome);
+use Math::RiceMath::EllipticModular::Theta qw(theta1 theta2 theta3 theta4
+    theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
+
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(Error Complex Complete ellipk ellipe carlson_rf carlson_rd carlson_rc
     ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete
@@ -25,7 +29,8 @@ our @EXPORT_OK = qw(Error Complex Complete ellipk ellipe carlson_rf carlson_rd c
     jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn
     jacobi_arcdn jacobi_epsilon jacobi_zeta
     jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex
-    reduce_tau dedekind_eta eisenstein_e2);
+    reduce_tau dedekind_eta eisenstein_e2 nome parameter_from_nome
+    theta1 theta2 theta3 theta4 theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
 
 sub Error    { return 'Math::RiceMath::EllipticModular::Error' }
 sub Complex  { return 'Math::RiceMath::EllipticModular::Complex' }
@@ -83,6 +88,14 @@ Re-exported on request from L<Math::RiceMath::EllipticModular::ModularGroup>.
 =head2 dedekind_eta eisenstein_e2
 
 Re-exported on request from L<Math::RiceMath::EllipticModular::Eta>.
+
+=head2 nome parameter_from_nome
+
+Re-exported on request from L<Math::RiceMath::EllipticModular::Nome>.
+
+=head2 theta1 theta2 theta3 theta4 theta1_prime theta2_prime theta3_prime theta4_prime theta_tau
+
+Re-exported on request from L<Math::RiceMath::EllipticModular::Theta>.
 
 =head1 LICENSE
 

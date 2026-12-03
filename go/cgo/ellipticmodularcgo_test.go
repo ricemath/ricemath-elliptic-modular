@@ -238,6 +238,9 @@ func TestAllWrappers(t *testing.T) {
 	for _, registry := range []map[string]pair{ports(), portsF32()} {
 		for name, p := range registry {
 			a, b := em.NewComplex(0.2, 0.1), em.NewComplex(0.3, 0.8)
+			if name == "jacobi_arcdn" {
+				a.Re = 0.9
+			}
 			if strings.HasPrefix(name, "theta") {
 				b = em.NewComplex(0.1, 0.05)
 			}

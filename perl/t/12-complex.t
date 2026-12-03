@@ -75,7 +75,6 @@ ok close_to( $C->new( -3, 4 )->sqrt, $C->new( 1, 2 ), 4e-16 ), 'sqrt upper half 
 ok close_to( $C->new( 3, -4 )->sqrt, $C->new( 2, -1 ), 4e-16 ), 'sqrt right half plane';
 is $C->new( -4, 0 )->sqrt->eq_exact( $C->new( 0, 2 ) ),   1, 'sqrt on the cut, +0';
 is $C->new( -4, $NZ )->sqrt->eq_exact( $C->new( 0, -2 ) ), 1, 'sqrt on the cut, -0';
-diag sprintf '%g %g', $NZ, $C->new( -4, $NZ )->sqrt->im;
 is $C->new( 0, 0 )->sqrt->eq_exact( $C->zero ), 1, 'sqrt of zero';
 is $C->zero->ln->re, -9**9**9, 'ln of zero is -inf';
 my $w = $C->new( 0.3, -1.7 );

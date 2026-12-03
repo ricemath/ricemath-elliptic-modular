@@ -85,10 +85,11 @@ func closeComplete[T Float](t *testing.T, a, b T) {
 func TestEllipeLegendreRelation(t *testing.T) {
 	for i := 1; i < 200; i++ {
 		m := float64(i) / 200
-		k, _ := Ellipk(m)
-		e, _ := Ellipe(m)
-		k1, _ := Ellipk(1 - m)
-		e1, _ := Ellipe(1 - m)
+		val := func(v float64, e error) float64 { return mustValue(t, v, e) }
+		k := val(Ellipk(m))
+		e := val(Ellipe(m))
+		k1 := val(Ellipk(1 - m))
+		e1 := val(Ellipe(1 - m))
 		if math.Abs(e*k1+e1*k-k*k1-math.Pi/2) > 32*epsilon[float64]()*k*k1 {
 			t.Errorf("m=%g", m)
 		}

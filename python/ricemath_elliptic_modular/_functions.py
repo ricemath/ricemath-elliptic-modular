@@ -35,13 +35,8 @@ jacobi_zeta:u,m;
 
 def _make(name: str, parameters: str, suffix: str) -> Callable[..., float | SnCnDn]:
     triple = "sn_cn_dn" in name
-    signature = Signature(
-        [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
-            for p in parameters.split()
-        ],
-        return_annotation=SnCnDn if triple else float,
-    )
+    params = [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()]
+    signature = Signature(params, return_annotation=SnCnDn if triple else float)
     native = getattr(LIB, "rm_elliptic_" + name + suffix)
 
     def call(*args: float, **kwargs: float) -> float | SnCnDn:
@@ -50,10 +45,8 @@ def _make(name: str, parameters: str, suffix: str) -> Callable[..., float | SnCn
         check(native(*bound.arguments.values(), ct.byref(out), ct.byref(detail)), detail)
         return SnCnDn(out.sn, out.cn, out.dn) if triple else out.value
 
-    call.__name__, call.__doc__ = (
-        name + suffix,
-        f"Compute {name}({', '.join(parameters.split())}) using the C library.",
-    )
+    call.__name__ = name + suffix
+    call.__doc__ = f"Compute {name}({parameters}) using the C library."
     call.__signature__ = signature
     return call
 

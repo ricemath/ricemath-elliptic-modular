@@ -67,7 +67,7 @@ def test_surface() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_error(name: str, args: tuple[float, ...], suffix: str) -> None:
     """Given invalid input, when calling Python, then the C detail is preserved."""
-    detail, out = _native.ErrorDetail(), (_native.Real32 if suffix else ct.c_double)()
+    detail, out = _native.ErrorDetail(), (ct.c_float if suffix else ct.c_double)()
     code = getattr(_native.LIB, "rm_elliptic_" + name + suffix)(
         *args, ct.byref(out), ct.byref(detail)
     )
@@ -75,12 +75,10 @@ def test_error(name: str, args: tuple[float, ...], suffix: str) -> None:
         getattr(em, name + suffix)(*args)
     error = caught.value
     assert isinstance(error, ValueError)
-    assert (error.status, error.name, error.reason, error.position) == (
-        code,
-        detail.field.decode(),
-        detail.reason.decode(),
-        (code >> 8) - 1,
-    )
+    assert error.status == code
+    assert error.position == (code >> 8) - 1
+    assert error.name == detail.field.decode()
+    assert error.reason == detail.reason.decode()
     assert error.kind == 1
     assert error.kind_name == "invalid_input"
 

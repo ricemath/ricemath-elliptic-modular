@@ -457,6 +457,16 @@ direct! { "Carlson symmetric integral `RG(x, y, z)`.", rm_elliptic_carlson_rg, r
 direct! { "The complete elliptic integral of the third kind `Pi(n | m)`.", rm_elliptic_ellippi, rm_elliptic_ellippi_f32, complete::ellippi, (n: real, m: real) -> real }
 direct! { "The incomplete elliptic integral of the third kind `Pi(n; phi | m)`.", rm_elliptic_ellippi_incomplete, rm_elliptic_ellippi_incomplete_f32, complete::ellippi_incomplete, (n: real, phi: real, m: real) -> real }
 
+direct! { "Jacobi function `jacobi_sn_cn_dn_any_m` with parameter `m = k^2`.", rm_elliptic_jacobi_sn_cn_dn_any_m, rm_elliptic_jacobi_sn_cn_dn_any_m_f32, jacobi::jacobi_sn_cn_dn_any_m, (u: real, m: real) -> triple }
+direct! { "Jacobi function `jacobi_sn_any_m` with parameter `m = k^2`.", rm_elliptic_jacobi_sn_any_m, rm_elliptic_jacobi_sn_any_m_f32, jacobi::jacobi_sn_any_m, (u: real, m: real) -> real }
+direct! { "Jacobi function `jacobi_cn_any_m` with parameter `m = k^2`.", rm_elliptic_jacobi_cn_any_m, rm_elliptic_jacobi_cn_any_m_f32, jacobi::jacobi_cn_any_m, (u: real, m: real) -> real }
+direct! { "Jacobi function `jacobi_dn_any_m` with parameter `m = k^2`.", rm_elliptic_jacobi_dn_any_m, rm_elliptic_jacobi_dn_any_m_f32, jacobi::jacobi_dn_any_m, (u: real, m: real) -> real }
+direct! { "Jacobi function `jacobi_arcsn` with parameter `m = k^2`.", rm_elliptic_jacobi_arcsn, rm_elliptic_jacobi_arcsn_f32, jacobi::jacobi_arcsn, (x: real, m: real) -> real }
+direct! { "Jacobi function `jacobi_arccn` with parameter `m = k^2`.", rm_elliptic_jacobi_arccn, rm_elliptic_jacobi_arccn_f32, jacobi::jacobi_arccn, (x: real, m: real) -> real }
+direct! { "Jacobi function `jacobi_arcdn` with parameter `m = k^2`.", rm_elliptic_jacobi_arcdn, rm_elliptic_jacobi_arcdn_f32, jacobi::jacobi_arcdn, (x: real, m: real) -> real }
+direct! { "Jacobi function `jacobi_epsilon` with parameter `m = k^2`.", rm_elliptic_jacobi_epsilon, rm_elliptic_jacobi_epsilon_f32, jacobi::jacobi_epsilon, (u: real, m: real) -> real }
+direct! { "Jacobi function `jacobi_zeta` with parameter `m = k^2`.", rm_elliptic_jacobi_zeta, rm_elliptic_jacobi_zeta_f32, jacobi::jacobi_zeta, (u: real, m: real) -> real }
+
 /// The largest supported modulus of the theta nome `q = exp(i pi tau)`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_elliptic_theta_q_max() -> f64 {

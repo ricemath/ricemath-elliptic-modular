@@ -16,3 +16,4 @@ The full gate is running. Shared benchmark setup and type aliases keep the expan
 The first full gate stopped in its existing lint self-test: temporary-directory placement caused a recursive repository copy. Retrying with TMPDIR=/tmp, without changing the protected gate or lint tools.
 The implementation and tests total 799 lines excluding package documentation, within the 800-line waiver. The gate retry uses external temporary storage; fixture values and all protected project files remain unchanged.
 The external-temp retry passed the lint self-test and C/JavaScript/Python/shell checks and has reached the Rust test stages. No property-test ports were omitted from the requested cgo scope.
+Independent CGO_ENABLED=0 build and final configured lint checks are running alongside the gate. git diff --check is clean; the launcher is saving interim snapshots as expected.

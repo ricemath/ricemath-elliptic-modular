@@ -95,13 +95,16 @@ func table(t testing.TB, name string) *fixture.Table {
 	return v
 }
 
-func invoke(fn any, a, b em.Complex[float64]) ([]float64, error) {
+func invoke(fn any, a, b em.Complex[float64], bad ...int) ([]float64, error) {
 	f := reflect.ValueOf(fn)
 	args := make([]reflect.Value, f.Type().NumIn())
 	for i := range args {
 		z := a
 		if i > 0 {
 			z = b
+		}
+		if len(bad) > 0 && i == bad[0] {
+			z.Re = math.NaN()
 		}
 		v := reflect.New(f.Type().In(i)).Elem()
 		if v.Kind() == reflect.Struct {
@@ -221,14 +224,8 @@ func TestAllWrappers(t *testing.T) {
 				}
 			}
 			for i := 0; i < reflect.TypeOf(p.native).NumIn(); i++ {
-				x, y := a, b
-				if i == 0 {
-					x.Re = math.NaN()
-				} else {
-					y.Re = math.NaN()
-				}
-				_, ne = invoke(p.native, x, y)
-				_, ge = invoke(p.pure, x, y)
+				_, ne = invoke(p.native, a, b, i)
+				_, ge = invoke(p.pure, a, b, i)
 				if ne == nil || errorKey(ne) != errorKey(ge) || ne.Error() != ge.Error() {
 					t.Errorf("%s argument %d: %v / %v", name, i, ne, ge)
 				}
@@ -317,6 +314,49 @@ func BenchmarkEllipkCgo(b *testing.B) {
 	for range b.N {
 		if _, err := Ellipk(z.Re); err != nil {
 			b.Fatal(err)
+		}
+	}
+}
+
+// Given reduction fixtures, both precisions preserve the matrix, root and automorphy factor.
+func TestReduction(t *testing.T) {
+	checkReduction[float64](t, "", ReduceTau, AutomorphyFactor, 0x1p-52)
+	checkReduction[float32](t, "_f32", ReduceTauF32, AutomorphyFactorF32, 0x1p-23)
+}
+
+func checkReduction[T em.Float](t *testing.T, suffix string, reduce func(Complex[T]) (Reduced[T], error), factor func(Reduced[T], Complex[T]) (Complex[T], error), eps float64) {
+	t.Helper()
+	data := table(t, "reduce"+suffix)
+	for _, row := range data.Rows {
+		col := func(n string) string { return row[data.Col(n)] }
+		tau := em.NewComplex(T(number(col("tau"))), T(number(col("tau_im"))))
+		r, err := reduce(tau)
+		g, ge := em.ReduceTau(tau)
+		if errorKey(err) != col("error") || errorKey(ge) != col("error") {
+			t.Errorf("%s tau %v: %v / %v", suffix, tau, err, ge)
+			continue
+		}
+		if err != nil {
+			continue
+		}
+		if r != g {
+			t.Errorf("%s tau %v: %+v / %+v", suffix, tau, r, g)
+		}
+		if col("exact") == "1" {
+			matrix := [5]int64{r.A, r.B, r.C, r.D, int64(r.EtaRoot)}
+			for i, n := range []string{"a", "b", "c", "d", "r"} {
+				if matrix[i] != int64(number(col(n))) {
+					t.Errorf("%s %s: %d != %s", suffix, n, matrix[i], col(n))
+				}
+			}
+			if !(math.Hypot(float64(r.Tau.Re)-number(col("t")), float64(r.Tau.Im)-number(col("t_im"))) <= number(col("k"))*eps*number(col("scale"))) {
+				t.Errorf("%s oracle tau %v: %+v", suffix, tau, r)
+			}
+		}
+		v, e := factor(r, tau)
+		want := g.AutomorphyFactor(tau)
+		if e != nil || v != want {
+			t.Errorf("%s factor tau %v: %v %v / %v", suffix, tau, v, e, want)
 		}
 	}
 }

@@ -11,3 +11,4 @@ Race tests pass. Replacing duplicated per-precision plumbing with generic Go hel
 Generic helpers now share both precision paths; the C dispatcher calls only declared header functions and uses exact float32-to-double result storage. Rechecking fixture bounds after this refactor.
 The refactored wrappers pass all fixture rows and lint with zero issues. Added reduction-matrix/root and automorphy-factor checks, and strengthened invalid-input checks to target every actual argument position.
 All four cgo tests pass under the race detector, including reduction and eight concurrent callers. Recorded the requested four one-iteration benchmark results and CPU model in docs/go.md; continuing line-budget cleanup before the full gate.
+Configured lint is clean and both precision/reduction suites pass. Consolidating benchmark setup and repeated type notation; next run is the complete project gate with its cache redirected to writable temporary storage.

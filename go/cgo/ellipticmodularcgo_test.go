@@ -278,45 +278,25 @@ func firstInput(b *testing.B, name string) em.Complex[float64] {
 	return em.Complex[float64]{}
 }
 
-func BenchmarkEisensteinE4Go(b *testing.B) {
-	z := firstInput(b, "eisenstein_e4")
+func benchmark[A, R any](b *testing.B, input A, f func(A) (R, error)) {
+	b.Helper()
 	b.ResetTimer()
 	for range b.N {
-		if _, err := em.EisensteinE4(z); err != nil {
+		if _, err := f(input); err != nil {
 			b.Fatal(err)
 		}
 	}
+}
+
+func BenchmarkEisensteinE4Go(b *testing.B) {
+	benchmark(b, firstInput(b, "eisenstein_e4"), em.EisensteinE4[float64])
 }
 
 func BenchmarkEisensteinE4Cgo(b *testing.B) {
-	z := firstInput(b, "eisenstein_e4")
-	b.ResetTimer()
-	for range b.N {
-		if _, err := EisensteinE4(z); err != nil {
-			b.Fatal(err)
-		}
-	}
+	benchmark(b, firstInput(b, "eisenstein_e4"), EisensteinE4)
 }
-
-func BenchmarkEllipkGo(b *testing.B) {
-	z := firstInput(b, "ellipk")
-	b.ResetTimer()
-	for range b.N {
-		if _, err := em.Ellipk(z.Re); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkEllipkCgo(b *testing.B) {
-	z := firstInput(b, "ellipk")
-	b.ResetTimer()
-	for range b.N {
-		if _, err := Ellipk(z.Re); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
+func BenchmarkEllipkGo(b *testing.B)  { benchmark(b, firstInput(b, "ellipk").Re, em.Ellipk[float64]) }
+func BenchmarkEllipkCgo(b *testing.B) { benchmark(b, firstInput(b, "ellipk").Re, Ellipk) }
 
 // Given reduction fixtures, both precisions preserve the matrix, root and automorphy factor.
 func TestReduction(t *testing.T) {

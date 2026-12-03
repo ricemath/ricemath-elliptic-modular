@@ -11,3 +11,4 @@ Numerical replays and all properties meet original bounds. Fixture files contain
 Required mutation experiment: Ellipk output multiplied by 1+2^-40; TestCompleteReplay failed with one aggregated failed rows message for 24 float64 value rows. Mutation restored immediately. Include this result in the launcher commit message.
 Mutation experiment completed and restored: 24 float64 value rows rejected, with 41 O/X failures aggregated. Full gate and Go lint now running.
 Go lint found style issues and the need to split replayData; fixed them without changing tolerance formulas. Added direct coverage of complex replay, including imaginary errors and NaN rejection.
+Focused race tests pass. Audited explicit rounding of products feeding sums and restored Rust minimum successful-row checks; added exact error-row counts for incomplete/third-kind tables.

@@ -37,21 +37,21 @@ sub _values {
         my $cn = 1 / cosh($u);
         return ( sin($am), $cn, $cn, $am );
     }
-    my ( @a, @c );
-    ( $a[0], $c[0] ) = ( 1, sqrt($m) );
-    my $b = sqrt( 1 - $m );
-    my $n = 0;
-    while ( abs( $c[$n] ) > 2**-52 * $a[$n] ) {
+    my ( @mean, @c );
+    ( $mean[0], $c[0] ) = ( 1, sqrt($m) );
+    my $geom = sqrt( 1 - $m );
+    my $n    = 0;
+    while ( abs( $c[$n] ) > 2**-52 * $mean[$n] ) {
         $n++;
         "${E}::NoConvergence"->throw( reason => 'the descending Landen transformation' )
             if $n == 30;
-        $a[$n] = ( $a[ $n - 1 ] + $b ) * 0.5;
-        $c[$n] = ( $c[ $n - 1 ] * $c[ $n - 1 ] ) / ( 4 * $a[$n] );
-        $b     = sqrt( $a[ $n - 1 ] * $b );
+        $mean[$n] = ( $mean[ $n - 1 ] + $geom ) * 0.5;
+        $c[$n]    = ( $c[ $n - 1 ] * $c[ $n - 1 ] ) / ( 4 * $mean[$n] );
+        $geom     = sqrt( $mean[ $n - 1 ] * $geom );
     }
-    my $phi = ldexp( $u * $a[$n], $n );
+    my $phi = ldexp( $u * $mean[$n], $n );
     for ( my $j = $n; $j >= 1; $j-- ) {
-        $phi = ( $phi + asin( $c[$j] / $a[$j] * sin($phi) ) ) * 0.5;
+        $phi = ( $phi + asin( $c[$j] / $mean[$j] * sin($phi) ) ) * 0.5;
     }
     my ( $sn, $cn ) = ( sin($phi), cos($phi) );
     return ( $sn, $cn, sqrt( ( 1 - $m ) + $m * $cn * $cn ), $phi );

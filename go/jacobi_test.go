@@ -9,7 +9,7 @@ import (
 )
 
 // Given the unchanged oracle tables, when Jacobi functions run, then O/X bounds and errors hold.
-func TestJacobiSnCnDnAmReplay(t *testing.T) {
+func TestJacobiAmSnCnDnReplay(t *testing.T) {
 	jacobiReplay[float64](t)
 	jacobiReplay[float32](t)
 }
@@ -87,7 +87,7 @@ func jacobiInverseReplay[T Float](t *testing.T) {
 	}
 }
 
-func TestJacobiSnCnDnAnyMReplay(t *testing.T) {
+func TestJacobiCnAnyMReplay(t *testing.T) {
 	jacobiAnyReplay[float64](t)
 	jacobiAnyReplay[float32](t)
 }
@@ -131,7 +131,7 @@ func jacobiClose[T Float](t *testing.T, a, b, k T) {
 	}
 }
 
-func TestJacobiIdentitiesTripleAmplitude(t *testing.T) {
+func TestJacobiAmIdentitiesTriple(t *testing.T) {
 	jacobiProperties[float64](t)
 	jacobiProperties[float32](t)
 }
@@ -171,7 +171,7 @@ func jacobiProperties[T Float](t *testing.T) {
 	}
 }
 
-func TestJacobiSnCnDnAnyMProperties(t *testing.T) {
+func TestJacobiDnAnyMProperties(t *testing.T) {
 	jacobiAnyProperties[float64](t)
 	jacobiAnyProperties[float32](t)
 }
@@ -241,7 +241,7 @@ func jacobiInverseProperties[T Float](t *testing.T) {
 }
 
 // Given invalid arguments, when checked, then errors.As exposes Rust's first failing input.
-func TestJacobiSnCnDnRejectsBadInputs(t *testing.T) {
+func TestJacobiDnRejectsBadInputs(t *testing.T) {
 	nan, inf := math.NaN(), math.Inf(1)
 	for _, tc := range []struct {
 		u, m float64

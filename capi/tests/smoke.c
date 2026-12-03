@@ -106,6 +106,15 @@ static void CAT(values, S)(void) \
     CHECK(FN(carlson_rg##S)((T)1, (T)1, (T)1, &out, NULL) == 0); FINITE(out); \
     CHECK(FN(ellippi##S)((T)0.5, (T)0.5, &out, NULL) == 0); FINITE(out); \
     CHECK(FN(ellippi_incomplete##S)((T)0.5, (T)0.2, (T)0.5, &out, NULL) == 0); FINITE(out); \
+    CHECK(FN(jacobi_sn_cn_dn_any_m##S)((T)0.5, (T)0.5, &j, NULL) == 0); \
+    CHECK(FN(jacobi_sn_any_m##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_cn_any_m##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_dn_any_m##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_arcsn##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_arccn##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_arcdn##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_epsilon##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_zeta##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
     CAT(errors, S)(&out, &v, &r, z, zero, unit); \
 } \
 static void CAT(errors, S)(CAT(real, S) *out, CAT(complex, S) *v, CAT(reduced, S) *r, C z, C zero, C unit) \

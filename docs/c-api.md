@@ -67,7 +67,7 @@ Use the generated declarations for alignment and padding.
 The methods and operators of Rust `Complex` are left out: C callers supply
 complex arithmetic themselves.
 
-The following table lists the 36 functions and `rm_elliptic_automorphy_factor`.
+The following table lists the 45 functions and `rm_elliptic_automorphy_factor`.
 Names omit the common `rm_elliptic_` prefix. All have an `_f32` version.
 Arguments below omit the final output pointer and optional detail pointer;
 “real” means `double` and “complex” means `rm_elliptic_complex` in the f64 API.
@@ -111,6 +111,16 @@ Arguments below omit the final output pointer and optional detail pointer;
 | `complete` | `carlson_rg` | real `x, y, z` | Real Carlson RG(x,y,z). |
 | `complete` | `ellippi` | real `n, m` | Real complete third-kind integral Pi(n\|m). |
 | `complete` | `ellippi_incomplete` | real `n, phi, m` | Real incomplete third-kind integral Pi(n;phi\|m). |
+
+| `jacobi` | `jacobi_sn_cn_dn_any_m` | real `u, m` | `rm_elliptic_sn_cn_dn`. |
+| `jacobi` | `jacobi_sn_any_m` | real `u, m` | Real value. |
+| `jacobi` | `jacobi_cn_any_m` | real `u, m` | Real value. |
+| `jacobi` | `jacobi_dn_any_m` | real `u, m` | Real value. |
+| `jacobi` | `jacobi_arcsn` | real `x, m` | Real value. |
+| `jacobi` | `jacobi_arccn` | real `x, m` | Real value. |
+| `jacobi` | `jacobi_arcdn` | real `x, m` | Real value. |
+| `jacobi` | `jacobi_epsilon` | real `u, m` | Real value. |
+| `jacobi` | `jacobi_zeta` | real `u, m` | Real value. |
 
 The parameter convention is `m = k^2`. Theta uses `q = exp(i pi tau)`, with the
 principal fourth root for theta1 and theta2; the modular q-series use

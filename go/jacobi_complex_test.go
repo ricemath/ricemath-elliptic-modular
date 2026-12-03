@@ -92,8 +92,12 @@ func TestJacobiComplexRejectsInvalidInputsInOrder(t *testing.T) {
 			m    float64
 			name string
 		}{
-			{NewComplex(nan, 0), -0.1, "m"}, {NewComplex(nan, 0), 1.5, "m"}, {NewComplex(nan, 0), nan, "m"},
-			{NewComplex(nan, 0), inf, "m"}, {NewComplex(nan, 0), 0.3, "z"}, {NewComplex(0, inf), 0.3, "z"},
+			{NewComplex(nan, 0), -0.1, "m"},
+			{NewComplex(nan, 0), 1.5, "m"},
+			{NewComplex(nan, 0), nan, "m"},
+			{NewComplex(nan, 0), inf, "m"},
+			{NewComplex(nan, 0), 0.3, "z"},
+			{NewComplex(0, inf), 0.3, "z"},
 		} {
 			var e *InvalidInputError
 			if _, err := f(tc.z, tc.m); !errors.As(err, &e) || e.Name != tc.name {

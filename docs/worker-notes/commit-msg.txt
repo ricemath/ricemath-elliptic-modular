@@ -1,3 +1,0 @@
-ELLIPTIC-GO-5: port jacobi_complex, modular_group and eta to Go with replay tests
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

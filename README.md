@@ -116,6 +116,11 @@ It is not published.
 
 A pure Go port of every function is in `go/` (package `ellipticmodular`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` and its JavaScript wrapper expose the Rust functions in both precisions to Node and browsers.
+The package is private and not published; build and run it from a local checkout as described in [docs/wasm.md](docs/wasm.md).
+
 ## Check citations and licence
 
 The [specifications](spec/) record every citation with its source, locator and read state.

@@ -1,6 +1,7 @@
 package ellipticmodular
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -70,20 +71,18 @@ func errorOf(field string) error {
 
 // sameError compares the variant and input name; reasons are deliberately free.
 func sameError(got, want error) bool {
-	switch w := want.(type) {
-	case *NoValueError:
-		_, ok := got.(*NoValueError)
-		return ok
-	case *InvalidInputError:
-		g, ok := got.(*InvalidInputError)
-		return ok && g.Name == w.Name
-	case *UnsupportedError:
-		g, ok := got.(*UnsupportedError)
-		return ok && g.Name == w.Name
-	default:
-		return false
+	var wv, gv *NoValueError
+	if errors.As(want, &wv) {
+		return errors.As(got, &gv)
 	}
+	var wi, gi *InvalidInputError
+	if errors.As(want, &wi) {
+		return errors.As(got, &gi) && gi.Name == wi.Name
+	}
+	var wu, gu *UnsupportedError
+	return errors.As(want, &wu) && errors.As(got, &gu) && gu.Name == wu.Name
 }
+
 func arg[T Float](field string) T { v, _ := opt(field); return T(v) }
 func fixturePath[T Float](dir, base string) string {
 	if is32[T]() {
@@ -176,7 +175,7 @@ func replayComplexValues[T Float](t replayReporter, name string, f func(Complex[
 // error rows. Their route X bound is 1e-9*scale, and only applies to float64.
 func replayData[T Float](t replayReporter, base string, arity int, functions map[string]func([]T) (T, error)) replayReport {
 	path := fixturePath[T]("data", base)
-	data, e := os.ReadFile(path)
+	data, e := os.ReadFile(path) //nolint:gosec // The caller selects a repository fixture path.
 	if e != nil {
 		panic(e)
 	}
@@ -192,41 +191,8 @@ func replayData[T Float](t replayReporter, base string, arity int, functions map
 		if !ok {
 			panic("unknown function " + r[0])
 		}
-		a := make([]T, arity)
-		for i := range a {
-			a[i] = T(num(r[i+1]))
-		}
-		y, err := f(a)
-		status := r[arity+1]
-		report.Rows++
 		counts[r[0]]++
-		if status != "ok" {
-			report.ErrorRows++
-			want := status
-			if want != "NoValue" {
-				want = "InvalidInput:" + want
-			}
-			if !sameError(err, errorOf(want)) {
-				failures = append(failures, fmt.Sprintf("%s: got %v", line, err))
-			}
-			continue
-		}
-		o, scale, k := num(r[arity+2]), num(r[arity+3]), num(r[arity+4])
-		unit := scale * eps[T]()
-		delta := math.Abs(float64(y) - o)
-		if unit > 0 {
-			report.Worst = math.Max(report.Worst, delta/unit)
-		}
-		if err != nil || !within(delta, k*unit) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %g, error %v", line, y, err))
-		}
-		x := num(r[arity+5])
-		if !is32[T]() && isFinite(x) {
-			report.XRows++
-			if !within(math.Abs(float64(y)-x), 1e-9*scale) {
-				failures = append(failures, fmt.Sprintf("%s: route X: got %g", line, y))
-			}
-		}
+		checkDataRow(r, arity, f, &report, &failures)
 	}
 	for name := range functions {
 		if counts[name] == 0 {
@@ -236,6 +202,44 @@ func replayData[T Float](t replayReporter, base string, arity int, functions map
 	finish(t, path, failures)
 	t.Logf("%s: %+v", path, report)
 	return report
+}
+
+func checkDataRow[T Float](r []string, arity int, f func([]T) (T, error), report *replayReport, failures *[]string) {
+	a := make([]T, arity)
+	for i := range a {
+		a[i] = T(num(r[i+1]))
+	}
+	y, err := f(a)
+	status := r[arity+1]
+	report.Rows++
+
+	if status != "ok" {
+		report.ErrorRows++
+		want := status
+		if want != "NoValue" {
+			want = "InvalidInput:" + want
+		}
+		if !sameError(err, errorOf(want)) {
+			*failures = append(*failures, fmt.Sprintf("%v: got %v", r, err))
+		}
+		return
+	}
+	o, scale, k := num(r[arity+2]), num(r[arity+3]), num(r[arity+4])
+	unit := scale * eps[T]()
+	delta := math.Abs(float64(y) - o)
+	if unit > 0 {
+		report.Worst = math.Max(report.Worst, delta/unit)
+	}
+	if err != nil || !within(delta, k*unit) {
+		*failures = append(*failures, fmt.Sprintf("%v: route O: got %g, error %v", r, y, err))
+	}
+	x := num(r[arity+5])
+	if !is32[T]() && isFinite(x) {
+		report.XRows++
+		if !within(math.Abs(float64(y)-x), 1e-9*scale) {
+			*failures = append(*failures, fmt.Sprintf("%v: route X: got %g", r, y))
+		}
+	}
 }
 
 type replayCapture struct{ messages []string }
@@ -249,19 +253,33 @@ func (c *replayCapture) Logf(string, ...any) {}
 func TestReplayRejectsWrongResults(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40, math.NaN()} {
 		c := &replayCapture{}
-		replayReal(c, "ellipk", func(a, b float64) (float64, error) { v, e := Ellipk(a); return v * factor, e })
+		replayReal(c, "ellipk", func(a, _ float64) (float64, error) { v, e := Ellipk(a); return v * factor, e })
 		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
 			t.Fatalf("factor %g: %v", factor, c.messages)
 		}
 	}
 	c := &replayCapture{}
-	replayReal(c, "missing", func(a, b float64) (float64, error) { return a, nil })
+	replayReal(c, "missing", func(a, _ float64) (float64, error) { return a, nil })
 	if len(c.messages) != 1 || !strings.Contains(c.messages[0], "no rows") {
 		t.Fatal(c.messages)
 	}
 	c = &replayCapture{}
-	replayReal(c, "ellipk", func(a, b float64) (float64, error) { return 0, &InvalidInputError{Name: "u"} })
+	replayReal(c, "ellipk", func(_, _ float64) (float64, error) { return 0, &InvalidInputError{Name: "u"} })
 	if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
 		t.Fatal(c.messages)
+	}
+}
+
+// Given a complex function of real inputs, its modulus bound and errors are checked.
+func TestReplayComplexValues(t *testing.T) {
+	for _, imaginary := range []float64{0, 1e-6, math.NaN()} {
+		c := &replayCapture{}
+		r := replayComplexValues(c, "ellipk", func(a, _ Complex[float64]) (Complex[float64], error) {
+			v, e := Ellipk(a.Re)
+			return NewComplex(v, imaginary), e
+		})
+		if r.Rows != 30 || r.ErrorRows != 6 || (imaginary == 0 && len(c.messages) != 0) || (imaginary != 0 && len(c.messages) != 1) {
+			t.Fatalf("imaginary %g: %+v %v", imaginary, r, c.messages)
+		}
 	}
 }

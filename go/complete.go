@@ -73,8 +73,8 @@ func Ellipe[T Float](m T) (T, error) {
 		b = sqrt(a * b)
 		a = a1
 		csq = c1 * c1
-		p = p * 2
-		s = s + T(p*csq)
+		p *= 2
+		s += T(p * csq)
 		if abs(c1) <= epsilon[T]()*a {
 			k := T(math.Pi/2) / a
 			return value(k * (1 - s))
@@ -92,7 +92,7 @@ func symmetricSeries[T Float](d []T, rd bool) T {
 		coefficient := T(1)
 		for k := 0; k < 6; k++ {
 			for j := k; j < 6; j++ {
-				next[j] = next[j] + T(p[j-k]*coefficient)
+				next[j] += T(p[j-k] * coefficient)
 			}
 			exponent := 0.5
 			if i == 3 {
@@ -100,7 +100,7 @@ func symmetricSeries[T Float](d []T, rd bool) T {
 			} else if rd && i == 2 && len(d) == 3 {
 				exponent = 1.5
 			}
-			coefficient = coefficient * delta * T(float64(k)+exponent) / T(k+1)
+			coefficient *= delta * T(float64(k)+exponent) / T(k+1)
 		}
 		p = next
 	}
@@ -110,7 +110,7 @@ func symmetricSeries[T Float](d []T, rd bool) T {
 		numerator, offset = 3, 3
 	}
 	for n, c := range p {
-		s = s + T(c*T(numerator)/T(2*n+offset))
+		s += T(c * T(numerator) / T(2*n+offset))
 	}
 	return s
 }
@@ -125,9 +125,7 @@ func symmetric[T Float](a [3]T, rd bool) (T, error) {
 		converged := true
 		for j, v := range a {
 			d[j] = (mean - v) / mean
-			if !(abs(d[j]) <= tolerance) {
-				converged = false
-			}
+			converged = converged && abs(d[j]) <= tolerance
 		}
 		if converged {
 			tail := symmetricSeries(d[:], rd) / sqrt(mean)
@@ -141,8 +139,8 @@ func symmetric[T Float](a [3]T, rd bool) (T, error) {
 		}
 		lambda4 := T((roots[0]*q)*roots[1]) + T((roots[1]*q)*roots[2]) + T((roots[2]*q)*roots[0])
 		if rd {
-			sum = sum + T((weight/roots[2])*q/(T(a[2]*q)+lambda4))
-			weight = weight * q
+			sum += T((weight / roots[2]) * q / (T(a[2]*q) + lambda4))
+			weight *= q
 		}
 		for j, v := range a {
 			a[j] = T(v*q) + lambda4
@@ -283,7 +281,7 @@ func incomplete[T Float](phi, m T, second bool) (T, error) {
 		if e != nil {
 			return 0, e
 		}
-		local = local - m*s*s*s*rd/3
+		local -= m * s * s * s * rd / 3
 	}
 	if j == 0 {
 		return value(local)
@@ -331,15 +329,13 @@ func CarlsonRj[T Float](x, y, z, p T) (T, error) {
 	for i := 0; i < 1000; i++ {
 		mean := T(0)
 		for _, v := range a {
-			mean = mean + T(v*q)
+			mean += T(v * q)
 		}
 		var d [4]T
 		converged := true
 		for j, v := range a {
 			d[j] = (mean - v) / mean
-			if !(abs(d[j]) <= sqrt(sqrt(epsilon[T]()))*q) {
-				converged = false
-			}
+			converged = converged && abs(d[j]) <= sqrt(sqrt(epsilon[T]()))*q
 		}
 		if converged {
 			return value((3*sum + T(weight*symmetricSeries(d[:], true)/sqrt(mean)/mean)) / sqrt(scale) / scale)
@@ -352,8 +348,8 @@ func CarlsonRj[T Float](x, y, z, p T) (T, error) {
 		if e != nil {
 			return 0, e
 		}
-		sum = sum + T(weight*rc)
-		weight = weight * q
+		sum += T(weight * rc)
+		weight *= q
 		for j, v := range a {
 			a[j] = (v + lambda) * q
 		}

@@ -1,0 +1,7 @@
+ELLIPTIC-PERL-2-ERRORS-COMPLEX: Perl error classes, fixture reader, Complex port
+
+Replayed fixture rows: 0 (no row of values.tsv names a Complex method); the test reads
+reduce.tsv 44, reduce_f32.tsv 44 and values.tsv 1605 rows with the new reader and checks
+the edge inputs of the Rust unit tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

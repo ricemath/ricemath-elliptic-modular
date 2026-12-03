@@ -132,10 +132,6 @@ func value[T em.Float](fn int, names string, a, b em.Complex[T]) (em.Complex[T],
 	return fromC[T](out.v[0]), err
 }
 
-func single[T em.Float](fn int, tau em.Complex[T]) (em.Complex[T], error) {
-	return value(fn, "tau", tau, em.Complex[T]{})
-}
-
 func triple[T em.Float](fn int, names string, a, b em.Complex[T]) (em.Complex[T], em.Complex[T], em.Complex[T], error) {
 	out, err := run(fn, names, a, b, 0, 0)
 	return fromC[T](out.v[0]), fromC[T](out.v[1]), fromC[T](out.v[2]), err
@@ -264,46 +260,48 @@ func Theta4(z, q Complex) (Complex, error) { return value(32, "z,q", z, q) }
 func Theta4F32(z, q ComplexF32) (ComplexF32, error) { return value(33, "z,q", z, q) }
 
 // DedekindEta calls Rust dedekind_eta with float64 inputs.
-func DedekindEta(tau Complex) (Complex, error) { return single(34, tau) }
+func DedekindEta(tau Complex) (Complex, error) { return value(34, "tau", tau, Complex{}) }
 
 // DedekindEtaF32 calls Rust dedekind_eta with float32 inputs.
-func DedekindEtaF32(tau ComplexF32) (ComplexF32, error) { return single(35, tau) }
+func DedekindEtaF32(tau ComplexF32) (ComplexF32, error) { return value(35, "tau", tau, ComplexF32{}) }
 
 // EisensteinE4 calls Rust eisenstein_e4 with float64 inputs.
-func EisensteinE4(tau Complex) (Complex, error) { return single(36, tau) }
+func EisensteinE4(tau Complex) (Complex, error) { return value(36, "tau", tau, Complex{}) }
 
 // EisensteinE4F32 calls Rust eisenstein_e4 with float32 inputs.
-func EisensteinE4F32(tau ComplexF32) (ComplexF32, error) { return single(37, tau) }
+func EisensteinE4F32(tau ComplexF32) (ComplexF32, error) { return value(37, "tau", tau, ComplexF32{}) }
 
 // EisensteinE6 calls Rust eisenstein_e6 with float64 inputs.
-func EisensteinE6(tau Complex) (Complex, error) { return single(38, tau) }
+func EisensteinE6(tau Complex) (Complex, error) { return value(38, "tau", tau, Complex{}) }
 
 // EisensteinE6F32 calls Rust eisenstein_e6 with float32 inputs.
-func EisensteinE6F32(tau ComplexF32) (ComplexF32, error) { return single(39, tau) }
+func EisensteinE6F32(tau ComplexF32) (ComplexF32, error) { return value(39, "tau", tau, ComplexF32{}) }
 
 // ModularDiscriminant calls Rust modular_discriminant with float64 inputs.
-func ModularDiscriminant(tau Complex) (Complex, error) { return single(40, tau) }
+func ModularDiscriminant(tau Complex) (Complex, error) { return value(40, "tau", tau, Complex{}) }
 
 // ModularDiscriminantF32 calls Rust modular_discriminant with float32 inputs.
-func ModularDiscriminantF32(tau ComplexF32) (ComplexF32, error) { return single(41, tau) }
+func ModularDiscriminantF32(tau ComplexF32) (ComplexF32, error) {
+	return value(41, "tau", tau, ComplexF32{})
+}
 
 // KleinJ calls Rust klein_j with float64 inputs.
-func KleinJ(tau Complex) (Complex, error) { return single(42, tau) }
+func KleinJ(tau Complex) (Complex, error) { return value(42, "tau", tau, Complex{}) }
 
 // KleinJF32 calls Rust klein_j with float32 inputs.
-func KleinJF32(tau ComplexF32) (ComplexF32, error) { return single(43, tau) }
+func KleinJF32(tau ComplexF32) (ComplexF32, error) { return value(43, "tau", tau, ComplexF32{}) }
 
 // WeierstrassG2 calls Rust weierstrass_g2 with float64 inputs.
-func WeierstrassG2(tau Complex) (Complex, error) { return single(44, tau) }
+func WeierstrassG2(tau Complex) (Complex, error) { return value(44, "tau", tau, Complex{}) }
 
 // WeierstrassG2F32 calls Rust weierstrass_g2 with float32 inputs.
-func WeierstrassG2F32(tau ComplexF32) (ComplexF32, error) { return single(45, tau) }
+func WeierstrassG2F32(tau ComplexF32) (ComplexF32, error) { return value(45, "tau", tau, ComplexF32{}) }
 
 // WeierstrassG3 calls Rust weierstrass_g3 with float64 inputs.
-func WeierstrassG3(tau Complex) (Complex, error) { return single(46, tau) }
+func WeierstrassG3(tau Complex) (Complex, error) { return value(46, "tau", tau, Complex{}) }
 
 // WeierstrassG3F32 calls Rust weierstrass_g3 with float32 inputs.
-func WeierstrassG3F32(tau ComplexF32) (ComplexF32, error) { return single(47, tau) }
+func WeierstrassG3F32(tau ComplexF32) (ComplexF32, error) { return value(47, "tau", tau, ComplexF32{}) }
 
 // WeierstrassP calls Rust weierstrass_p with float64 inputs.
 func WeierstrassP(z, tau Complex) (Complex, error) { return value(48, "z,tau", z, tau) }

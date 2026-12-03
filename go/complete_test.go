@@ -8,6 +8,7 @@ import (
 
 // Given the oracle tables, replay both precisions with unchanged route O/X bounds.
 func TestCompleteReplay(t *testing.T) { completeReplay[float64](t, 30); completeReplay[float32](t, 25) }
+
 func completeReplay[T Float](t *testing.T, rows int) {
 	for _, tc := range []struct {
 		name   string
@@ -27,6 +28,7 @@ func TestIncompleteReplayOracleF64AndF32(t *testing.T) {
 	incompleteReplay[float64](t)
 	incompleteReplay[float32](t)
 }
+
 func incompleteReplay[T Float](t *testing.T) {
 	cases := map[string]func([]T) (T, error){
 		"carlson_rf":        func(a []T) (T, error) { return CarlsonRf(a[0], a[1], a[2]) },
@@ -40,12 +42,14 @@ func incompleteReplay[T Float](t *testing.T) {
 		t.Errorf("incomplete rows: %+v", r)
 	}
 }
+
 func TestThirdKindReplayOracleAndPropertiesF64F32(t *testing.T) {
 	thirdReplay[float64](t)
 	thirdReplay[float32](t)
 	thirdProperties[float64](t)
 	thirdProperties[float32](t)
 }
+
 func thirdReplay[T Float](t *testing.T) {
 	cases := map[string]func([]T) (T, error){
 		"carlson_rj":         func(a []T) (T, error) { return CarlsonRj(a[0], a[1], a[2], a[3]) },
@@ -58,6 +62,7 @@ func thirdReplay[T Float](t *testing.T) {
 		t.Errorf("third kind rows: %+v", r)
 	}
 }
+
 func mustValue[T Float](t *testing.T, v T, err error) T {
 	t.Helper()
 	if err != nil {
@@ -65,12 +70,14 @@ func mustValue[T Float](t *testing.T, v T, err error) T {
 	}
 	return v
 }
+
 func closeComplete[T Float](t *testing.T, a, b T) {
 	t.Helper()
 	if !(abs(a-b) <= T(128)*epsilon[T]()*(1+abs(b))) {
 		t.Errorf("%g != %g", a, b)
 	}
 }
+
 func TestEllipeLegendreRelation(t *testing.T) {
 	for i := 1; i < 200; i++ {
 		m := float64(i) / 200
@@ -83,6 +90,7 @@ func TestEllipeLegendreRelation(t *testing.T) {
 		}
 	}
 }
+
 func TestEllipeValuesAtZeroAndMonotonic(t *testing.T) {
 	for _, f := range []func(float64) (float64, error){Ellipk[float64], Ellipe[float64]} {
 		v, e := f(0)
@@ -112,6 +120,7 @@ func TestEllipeValuesAtZeroAndMonotonic(t *testing.T) {
 		pk, pe = k, e
 	}
 }
+
 func TestEllipeF32AgreesWithF64(t *testing.T) {
 	for _, m := range []float32{-50, -1, 0, 0.3, 0.9, 0.999, 1 - 1e-6} {
 		for _, tc := range []struct {
@@ -133,10 +142,12 @@ func TestEllipeF32AgreesWithF64(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
 func TestEllipfDefiningProperties(t *testing.T) {
 	incompleteProperties[float64](t)
 	incompleteProperties[float32](t)
 }
+
 func incompleteProperties[T Float](t *testing.T) {
 	// Check every error before using values in a defining identity.
 	val := func(v T, e error) T { return mustValue(t, v, e) }
@@ -155,6 +166,7 @@ func incompleteProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func thirdProperties[T Float](t *testing.T) {
 	val := func(v T, e error) T { return mustValue(t, v, e) }
 	for _, x := range []T{0.001, 1, 1e6} {
@@ -177,6 +189,7 @@ func thirdProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestEllipkAGMValuesAndLimit(t *testing.T) {
 	g, e := agm(1.0, sqrt(2.0))
 	if e != nil || math.Abs(g-1.1981402347355922) > 2*epsilon[float64]() {
@@ -191,6 +204,7 @@ func TestEllipkAGMValuesAndLimit(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
 func TestEllipkInputRules(t *testing.T) {
 	_, a := Ellipk(1.5)
 	_, b := Ellipe(float32(math.NaN()))

@@ -11,12 +11,14 @@ func maxFloat[T Float]() T {
 	v := math.MaxFloat64
 	return T(v)
 }
+
 func value[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NoValueError{Reason: "the result is not finite"}
 	}
 	return v, nil
 }
+
 func agm[T Float](a, b T) (T, error) {
 	for i := 0; i < agmMaxSteps; i++ {
 		if abs(a-b) <= epsilon[T]()*a {
@@ -28,6 +30,7 @@ func agm[T Float](a, b T) (T, error) {
 	}
 	return 0, &NoConvergenceError{Reason: "the arithmetic-geometric mean"}
 }
+
 func checkM[T Float](m T) error {
 	if e := checkFinite("m", m); e != nil {
 		return e
@@ -111,6 +114,7 @@ func symmetricSeries[T Float](d []T, rd bool) T {
 	}
 	return s
 }
+
 func symmetric[T Float](a [3]T, rd bool) (T, error) {
 	q := T(0.25)
 	sum, weight := T(0), T(1)
@@ -146,6 +150,7 @@ func symmetric[T Float](a [3]T, rd bool) (T, error) {
 	}
 	return 0, &NoConvergenceError{Reason: "Carlson duplication after 1000 steps"}
 }
+
 func checkNonnegative[T Float](a [3]T) error {
 	for i, name := range [3]string{"x", "y", "z"} {
 		if e := checkFinite(name, a[i]); e != nil {
@@ -157,6 +162,7 @@ func checkNonnegative[T Float](a [3]T) error {
 	}
 	return nil
 }
+
 func checkCarlson[T Float](a [3]T, rd bool) error {
 	if e := checkNonnegative(a); e != nil {
 		return e
@@ -242,6 +248,7 @@ func CarlsonRc[T Float](x, y T) (T, error) {
 	}
 	return 0, &NoConvergenceError{Reason: "RC duplication after 1000 steps"}
 }
+
 func incomplete[T Float](phi, m T, second bool) (T, error) {
 	if e := checkFinite("phi", phi); e != nil {
 		return 0, e
@@ -388,6 +395,7 @@ func CarlsonRg[T Float](x, y, z T) (T, error) {
 	}
 	return value((rf - (x-1)*(y-1)*rd/3 + T(sqrt(x)*sqrt(y))) * 0.5 * sqrt(z))
 }
+
 func checkN[T Float](n T) error {
 	if e := checkFinite("n", n); e != nil {
 		return e

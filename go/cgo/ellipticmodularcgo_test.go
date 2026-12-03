@@ -16,104 +16,66 @@ import (
 
 type pair struct{ native, pure any }
 
-func ports() map[string]pair {
-	return map[string]pair{
-		"ellipk":                  {Ellipk, em.Ellipk[float64]},
-		"ellipe":                  {Ellipe, em.Ellipe[float64]},
-		"nome":                    {Nome, em.Nome[float64]},
-		"parameter_from_nome":     {ParameterFromNome, em.ParameterFromNome[float64]},
-		"jacobi_sn":               {JacobiSn, em.JacobiSn[float64]},
-		"jacobi_cn":               {JacobiCn, em.JacobiCn[float64]},
-		"jacobi_dn":               {JacobiDn, em.JacobiDn[float64]},
-		"jacobi_am":               {JacobiAm, em.JacobiAm[float64]},
-		"jacobi_sn_cn_dn":         {JacobiSnCnDn, em.JacobiSnCnDn[float64]},
-		"jacobi_sn_complex":       {JacobiSnComplex, em.JacobiSnComplex[float64]},
-		"jacobi_cn_complex":       {JacobiCnComplex, em.JacobiCnComplex[float64]},
-		"jacobi_dn_complex":       {JacobiDnComplex, em.JacobiDnComplex[float64]},
-		"jacobi_sn_cn_dn_complex": {JacobiSnCnDnComplex, em.JacobiSnCnDnComplex[float64]},
-		"theta1":                  {Theta1, em.Theta1[float64]},
-		"theta2":                  {Theta2, em.Theta2[float64]},
-		"theta3":                  {Theta3, em.Theta3[float64]},
-		"theta4":                  {Theta4, em.Theta4[float64]},
-		"dedekind_eta":            {DedekindEta, em.DedekindEta[float64]},
-		"eisenstein_e4":           {EisensteinE4, em.EisensteinE4[float64]},
-		"eisenstein_e6":           {EisensteinE6, em.EisensteinE6[float64]},
-		"modular_discriminant":    {ModularDiscriminant, em.ModularDiscriminant[float64]},
-		"klein_j":                 {KleinJ, em.KleinJ[float64]},
-		"weierstrass_g2":          {WeierstrassG2, em.WeierstrassG2[float64]},
-		"weierstrass_g3":          {WeierstrassG3, em.WeierstrassG3[float64]},
-		"weierstrass_p":           {WeierstrassP, em.WeierstrassP[float64]},
-		"weierstrass_p_prime":     {WeierstrassPPrime, em.WeierstrassPPrime[float64]},
-		"reduce_tau":              {ReduceTau, em.ReduceTau[float64]},
-		"carlson_rf":              {CarlsonRf, em.CarlsonRf[float64]},
-		"carlson_rd":              {CarlsonRd, em.CarlsonRd[float64]},
-		"carlson_rc":              {CarlsonRc, em.CarlsonRc[float64]},
-		"ellipf":                  {Ellipf, em.Ellipf[float64]},
-		"ellipe_incomplete":       {EllipeIncomplete, em.EllipeIncomplete[float64]},
-		"carlson_rj":              {CarlsonRj, em.CarlsonRj[float64]},
-		"carlson_rg":              {CarlsonRg, em.CarlsonRg[float64]},
-		"ellippi":                 {Ellippi, em.Ellippi[float64]},
-		"ellippi_incomplete":      {EllippiIncomplete, em.EllippiIncomplete[float64]},
-		"jacobi_sn_cn_dn_any_m":   {JacobiSnCnDnAnyM, em.JacobiSnCnDnAnyM[float64]},
-		"jacobi_sn_any_m":         {JacobiSnAnyM, em.JacobiSnAnyM[float64]},
-		"jacobi_cn_any_m":         {JacobiCnAnyM, em.JacobiCnAnyM[float64]},
-		"jacobi_dn_any_m":         {JacobiDnAnyM, em.JacobiDnAnyM[float64]},
-		"jacobi_arcsn":            {JacobiArcsn, em.JacobiArcsn[float64]},
-		"jacobi_arccn":            {JacobiArccn, em.JacobiArccn[float64]},
-		"jacobi_arcdn":            {JacobiArcdn, em.JacobiArcdn[float64]},
-		"jacobi_epsilon":          {JacobiEpsilon, em.JacobiEpsilon[float64]},
-		"jacobi_zeta":             {JacobiZeta, em.JacobiZeta[float64]},
+func ports(f32 bool) map[string]pair {
+	entries := []struct {
+		name     string
+		f64, f32 pair
+	}{
+		{"ellipk", pair{Ellipk, em.Ellipk[float64]}, pair{EllipkF32, em.Ellipk[float32]}},
+		{"ellipe", pair{Ellipe, em.Ellipe[float64]}, pair{EllipeF32, em.Ellipe[float32]}},
+		{"nome", pair{Nome, em.Nome[float64]}, pair{NomeF32, em.Nome[float32]}},
+		{"parameter_from_nome", pair{ParameterFromNome, em.ParameterFromNome[float64]}, pair{ParameterFromNomeF32, em.ParameterFromNome[float32]}},
+		{"jacobi_sn", pair{JacobiSn, em.JacobiSn[float64]}, pair{JacobiSnF32, em.JacobiSn[float32]}},
+		{"jacobi_cn", pair{JacobiCn, em.JacobiCn[float64]}, pair{JacobiCnF32, em.JacobiCn[float32]}},
+		{"jacobi_dn", pair{JacobiDn, em.JacobiDn[float64]}, pair{JacobiDnF32, em.JacobiDn[float32]}},
+		{"jacobi_am", pair{JacobiAm, em.JacobiAm[float64]}, pair{JacobiAmF32, em.JacobiAm[float32]}},
+		{"jacobi_sn_cn_dn", pair{JacobiSnCnDn, em.JacobiSnCnDn[float64]}, pair{JacobiSnCnDnF32, em.JacobiSnCnDn[float32]}},
+		{"jacobi_sn_complex", pair{JacobiSnComplex, em.JacobiSnComplex[float64]}, pair{JacobiSnComplexF32, em.JacobiSnComplex[float32]}},
+		{"jacobi_cn_complex", pair{JacobiCnComplex, em.JacobiCnComplex[float64]}, pair{JacobiCnComplexF32, em.JacobiCnComplex[float32]}},
+		{"jacobi_dn_complex", pair{JacobiDnComplex, em.JacobiDnComplex[float64]}, pair{JacobiDnComplexF32, em.JacobiDnComplex[float32]}},
+		{"jacobi_sn_cn_dn_complex", pair{JacobiSnCnDnComplex, em.JacobiSnCnDnComplex[float64]}, pair{JacobiSnCnDnComplexF32, em.JacobiSnCnDnComplex[float32]}},
+		{"theta1", pair{Theta1, em.Theta1[float64]}, pair{Theta1F32, em.Theta1[float32]}},
+		{"theta2", pair{Theta2, em.Theta2[float64]}, pair{Theta2F32, em.Theta2[float32]}},
+		{"theta3", pair{Theta3, em.Theta3[float64]}, pair{Theta3F32, em.Theta3[float32]}},
+		{"theta4", pair{Theta4, em.Theta4[float64]}, pair{Theta4F32, em.Theta4[float32]}},
+		{"dedekind_eta", pair{DedekindEta, em.DedekindEta[float64]}, pair{DedekindEtaF32, em.DedekindEta[float32]}},
+		{"eisenstein_e4", pair{EisensteinE4, em.EisensteinE4[float64]}, pair{EisensteinE4F32, em.EisensteinE4[float32]}},
+		{"eisenstein_e6", pair{EisensteinE6, em.EisensteinE6[float64]}, pair{EisensteinE6F32, em.EisensteinE6[float32]}},
+		{"modular_discriminant", pair{ModularDiscriminant, em.ModularDiscriminant[float64]}, pair{ModularDiscriminantF32, em.ModularDiscriminant[float32]}},
+		{"klein_j", pair{KleinJ, em.KleinJ[float64]}, pair{KleinJF32, em.KleinJ[float32]}},
+		{"weierstrass_g2", pair{WeierstrassG2, em.WeierstrassG2[float64]}, pair{WeierstrassG2F32, em.WeierstrassG2[float32]}},
+		{"weierstrass_g3", pair{WeierstrassG3, em.WeierstrassG3[float64]}, pair{WeierstrassG3F32, em.WeierstrassG3[float32]}},
+		{"weierstrass_p", pair{WeierstrassP, em.WeierstrassP[float64]}, pair{WeierstrassPF32, em.WeierstrassP[float32]}},
+		{"weierstrass_p_prime", pair{WeierstrassPPrime, em.WeierstrassPPrime[float64]}, pair{WeierstrassPPrimeF32, em.WeierstrassPPrime[float32]}},
+		{"reduce_tau", pair{ReduceTau, em.ReduceTau[float64]}, pair{ReduceTauF32, em.ReduceTau[float32]}},
+		{"carlson_rf", pair{CarlsonRf, em.CarlsonRf[float64]}, pair{CarlsonRfF32, em.CarlsonRf[float32]}},
+		{"carlson_rd", pair{CarlsonRd, em.CarlsonRd[float64]}, pair{CarlsonRdF32, em.CarlsonRd[float32]}},
+		{"carlson_rc", pair{CarlsonRc, em.CarlsonRc[float64]}, pair{CarlsonRcF32, em.CarlsonRc[float32]}},
+		{"ellipf", pair{Ellipf, em.Ellipf[float64]}, pair{EllipfF32, em.Ellipf[float32]}},
+		{"ellipe_incomplete", pair{EllipeIncomplete, em.EllipeIncomplete[float64]}, pair{EllipeIncompleteF32, em.EllipeIncomplete[float32]}},
+		{"carlson_rj", pair{CarlsonRj, em.CarlsonRj[float64]}, pair{CarlsonRjF32, em.CarlsonRj[float32]}},
+		{"carlson_rg", pair{CarlsonRg, em.CarlsonRg[float64]}, pair{CarlsonRgF32, em.CarlsonRg[float32]}},
+		{"ellippi", pair{Ellippi, em.Ellippi[float64]}, pair{EllippiF32, em.Ellippi[float32]}},
+		{"ellippi_incomplete", pair{EllippiIncomplete, em.EllippiIncomplete[float64]}, pair{EllippiIncompleteF32, em.EllippiIncomplete[float32]}},
+		{"jacobi_sn_cn_dn_any_m", pair{JacobiSnCnDnAnyM, em.JacobiSnCnDnAnyM[float64]}, pair{JacobiSnCnDnAnyMF32, em.JacobiSnCnDnAnyM[float32]}},
+		{"jacobi_sn_any_m", pair{JacobiSnAnyM, em.JacobiSnAnyM[float64]}, pair{JacobiSnAnyMF32, em.JacobiSnAnyM[float32]}},
+		{"jacobi_cn_any_m", pair{JacobiCnAnyM, em.JacobiCnAnyM[float64]}, pair{JacobiCnAnyMF32, em.JacobiCnAnyM[float32]}},
+		{"jacobi_dn_any_m", pair{JacobiDnAnyM, em.JacobiDnAnyM[float64]}, pair{JacobiDnAnyMF32, em.JacobiDnAnyM[float32]}},
+		{"jacobi_arcsn", pair{JacobiArcsn, em.JacobiArcsn[float64]}, pair{JacobiArcsnF32, em.JacobiArcsn[float32]}},
+		{"jacobi_arccn", pair{JacobiArccn, em.JacobiArccn[float64]}, pair{JacobiArccnF32, em.JacobiArccn[float32]}},
+		{"jacobi_arcdn", pair{JacobiArcdn, em.JacobiArcdn[float64]}, pair{JacobiArcdnF32, em.JacobiArcdn[float32]}},
+		{"jacobi_epsilon", pair{JacobiEpsilon, em.JacobiEpsilon[float64]}, pair{JacobiEpsilonF32, em.JacobiEpsilon[float32]}},
+		{"jacobi_zeta", pair{JacobiZeta, em.JacobiZeta[float64]}, pair{JacobiZetaF32, em.JacobiZeta[float32]}},
 	}
-}
-
-func portsF32() map[string]pair {
-	return map[string]pair{
-		"ellipk":                  {EllipkF32, em.Ellipk[float32]},
-		"ellipe":                  {EllipeF32, em.Ellipe[float32]},
-		"nome":                    {NomeF32, em.Nome[float32]},
-		"parameter_from_nome":     {ParameterFromNomeF32, em.ParameterFromNome[float32]},
-		"jacobi_sn":               {JacobiSnF32, em.JacobiSn[float32]},
-		"jacobi_cn":               {JacobiCnF32, em.JacobiCn[float32]},
-		"jacobi_dn":               {JacobiDnF32, em.JacobiDn[float32]},
-		"jacobi_am":               {JacobiAmF32, em.JacobiAm[float32]},
-		"jacobi_sn_cn_dn":         {JacobiSnCnDnF32, em.JacobiSnCnDn[float32]},
-		"jacobi_sn_complex":       {JacobiSnComplexF32, em.JacobiSnComplex[float32]},
-		"jacobi_cn_complex":       {JacobiCnComplexF32, em.JacobiCnComplex[float32]},
-		"jacobi_dn_complex":       {JacobiDnComplexF32, em.JacobiDnComplex[float32]},
-		"jacobi_sn_cn_dn_complex": {JacobiSnCnDnComplexF32, em.JacobiSnCnDnComplex[float32]},
-		"theta1":                  {Theta1F32, em.Theta1[float32]},
-		"theta2":                  {Theta2F32, em.Theta2[float32]},
-		"theta3":                  {Theta3F32, em.Theta3[float32]},
-		"theta4":                  {Theta4F32, em.Theta4[float32]},
-		"dedekind_eta":            {DedekindEtaF32, em.DedekindEta[float32]},
-		"eisenstein_e4":           {EisensteinE4F32, em.EisensteinE4[float32]},
-		"eisenstein_e6":           {EisensteinE6F32, em.EisensteinE6[float32]},
-		"modular_discriminant":    {ModularDiscriminantF32, em.ModularDiscriminant[float32]},
-		"klein_j":                 {KleinJF32, em.KleinJ[float32]},
-		"weierstrass_g2":          {WeierstrassG2F32, em.WeierstrassG2[float32]},
-		"weierstrass_g3":          {WeierstrassG3F32, em.WeierstrassG3[float32]},
-		"weierstrass_p":           {WeierstrassPF32, em.WeierstrassP[float32]},
-		"weierstrass_p_prime":     {WeierstrassPPrimeF32, em.WeierstrassPPrime[float32]},
-		"reduce_tau":              {ReduceTauF32, em.ReduceTau[float32]},
-		"carlson_rf":              {CarlsonRfF32, em.CarlsonRf[float32]},
-		"carlson_rd":              {CarlsonRdF32, em.CarlsonRd[float32]},
-		"carlson_rc":              {CarlsonRcF32, em.CarlsonRc[float32]},
-		"ellipf":                  {EllipfF32, em.Ellipf[float32]},
-		"ellipe_incomplete":       {EllipeIncompleteF32, em.EllipeIncomplete[float32]},
-		"carlson_rj":              {CarlsonRjF32, em.CarlsonRj[float32]},
-		"carlson_rg":              {CarlsonRgF32, em.CarlsonRg[float32]},
-		"ellippi":                 {EllippiF32, em.Ellippi[float32]},
-		"ellippi_incomplete":      {EllippiIncompleteF32, em.EllippiIncomplete[float32]},
-		"jacobi_sn_cn_dn_any_m":   {JacobiSnCnDnAnyMF32, em.JacobiSnCnDnAnyM[float32]},
-		"jacobi_sn_any_m":         {JacobiSnAnyMF32, em.JacobiSnAnyM[float32]},
-		"jacobi_cn_any_m":         {JacobiCnAnyMF32, em.JacobiCnAnyM[float32]},
-		"jacobi_dn_any_m":         {JacobiDnAnyMF32, em.JacobiDnAnyM[float32]},
-		"jacobi_arcsn":            {JacobiArcsnF32, em.JacobiArcsn[float32]},
-		"jacobi_arccn":            {JacobiArccnF32, em.JacobiArccn[float32]},
-		"jacobi_arcdn":            {JacobiArcdnF32, em.JacobiArcdn[float32]},
-		"jacobi_epsilon":          {JacobiEpsilonF32, em.JacobiEpsilon[float32]},
-		"jacobi_zeta":             {JacobiZetaF32, em.JacobiZeta[float32]},
+	result := make(map[string]pair, len(entries))
+	for _, entry := range entries {
+		p := entry.f64
+		if f32 {
+			p = entry.f32
+		}
+		result[entry.name] = p
 	}
+	return result
 }
 
 func number(s string) float64 {
@@ -196,7 +158,7 @@ func TestAgreement(t *testing.T) {
 		suffix string
 		ports  map[string]pair
 		eps    float64
-	}{{"", ports(), 0x1p-52}, {"_f32", portsF32(), 0x1p-23}} {
+	}{{"", ports(false), 0x1p-52}, {"_f32", ports(true), 0x1p-23}} {
 		data := table(t, "values"+tc.suffix)
 		equal, total := 0, 0
 		for _, row := range data.Rows {
@@ -235,7 +197,7 @@ func TestAgreement(t *testing.T) {
 
 // Given each wrapper, valid calls and invalid arguments retain values and typed input names.
 func TestAllWrappers(t *testing.T) {
-	for _, registry := range []map[string]pair{ports(), portsF32()} {
+	for _, registry := range []map[string]pair{ports(false), ports(true)} {
 		for name, p := range registry {
 			a, b := em.NewComplex(0.2, 0.1), em.NewComplex(0.3, 0.8)
 			if name == "jacobi_arcdn" {

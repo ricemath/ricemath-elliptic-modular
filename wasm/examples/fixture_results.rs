@@ -6,7 +6,7 @@ use std::io::{self, Write};
 
 type Result<T> = core::result::Result<T, Box<dyn Error>>;
 
-fn field<'a>(row: &'a [&str], i: usize) -> Result<&'a str> {
+fn field<'a>(row: &[&'a str], i: usize) -> Result<&'a str> {
     row.get(i).copied().ok_or_else(|| "missing column".into())
 }
 

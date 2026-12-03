@@ -92,7 +92,9 @@ note "replayed $replayed rows";
 sub read_fixture_plain {
     my ($path) = @_;
     open my $fh, '<', $path or die "$path: $!\n";
-    my @rows = map { [ split /\t/x, $_, -1 ] } grep { !/\A\#/x && /\S/x } map { chomp; $_ } <$fh>;
+    my @lines = <$fh>;
+    chomp @lines;
+    my @rows = map { [ split /\t/x, $_, -1 ] } grep { !/\A\#/x && /\S/x } @lines;
     close $fh;
     return \@rows;
 }

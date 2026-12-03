@@ -33,13 +33,7 @@ def _types(real: type) -> dict:
     j = _record("ComplexTriple", [(n, c) for n in ("sn", "cn", "dn")])
     fields = [("tau", c)] + [(n, ct.c_int64) for n in ("a", "b", "c", "d")]
     d = _record("Reduced", [*fields, ("eta_root", ct.c_uint8)])
-    return dict(
-        zip(
-            ("real", "complex", "triple", "complex_triple", "reduced", "r"),
-            (real, c, t, j, d, ct.POINTER(d)),
-            strict=True,
-        )
-    )
+    return dict(real=real, complex=c, triple=t, complex_triple=j, reduced=d, r=ct.POINTER(d))
 
 
 TYPES = {"": _types(ct.c_double), "_f32": _types(ct.c_float)}

@@ -112,7 +112,7 @@ static void CAT(values, S)(void) \
     CHECK(FN(jacobi_dn_any_m##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
     CHECK(FN(jacobi_arcsn##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
     CHECK(FN(jacobi_arccn##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
-    CHECK(FN(jacobi_arcdn##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
+    CHECK(FN(jacobi_arcdn##S)((T)0.9, (T)0.5, &out, NULL) == 0); \
     CHECK(FN(jacobi_epsilon##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
     CHECK(FN(jacobi_zeta##S)((T)0.5, (T)0.5, &out, NULL) == 0); \
     CAT(errors, S)(&out, &v, &r, z, zero, unit); \

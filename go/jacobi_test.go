@@ -62,8 +62,27 @@ func jacobiInverseReplay[T Float](t *testing.T) {
 		"jacobi_epsilon": func(a []T) (T, error) { return JacobiEpsilon(a[0], a[1]) },
 		"jacobi_zeta":    func(a []T) (T, error) { return JacobiZeta(a[0], a[1]) },
 	}
+	counts := map[string]int{}
+	for name, f := range cases {
+		cases[name] = func(a []T) (T, error) {
+			v, e := f(a)
+			if e == nil {
+				counts[name]++
+			}
+			return v, e
+		}
+	}
 	r := replayData(t, "jacobi_inverse", 2, cases)
-	if r.Rows != 69 || r.ErrorRows != 15 {
+	for name, n := range counts {
+		if n < 10 {
+			t.Errorf("%s has only %d value rows", name, n)
+		}
+	}
+	wantErrors := 9
+	if is32[T]() {
+		wantErrors = 12
+	}
+	if r.Rows != 70 || r.ErrorRows != wantErrors {
 		t.Errorf("inverse: %+v", r)
 	}
 }
@@ -107,7 +126,7 @@ func jacobiAnyReplay[T Float](t *testing.T) {
 
 func jacobiClose[T Float](t *testing.T, a, b, k T) {
 	t.Helper()
-	if !(abs(a-b) <= k*epsilon[T]()*(1+abs(b))) {
+	if !within(float64(abs(a-b)), float64(k*epsilon[T]()*(1+abs(b)))) {
 		t.Errorf("%g != %g (k=%g)", a, b, k)
 	}
 }
@@ -191,32 +210,32 @@ func TestJacobiArcsnArccnArcdnDefiningProperties(t *testing.T) {
 
 func jacobiInverseProperties[T Float](t *testing.T) {
 	val := func(v T, e error) T { return mustValue(t, v, e) }
-	close := func(a, b T) { jacobiClose(t, a, b, 256) }
+	checkClose := func(a, b T) { jacobiClose(t, a, b, 256) }
 	for _, m := range []T{0, 0.3, 0.9} {
 		k, e := val(Ellipk(m)), val(Ellipe(m))
-		close(val(JacobiArcsn(T(1), m)), k)
-		close(val(JacobiArcsn(T(-1), m)), -k)
-		close(val(JacobiArccn(T(-1), m)), 2*k)
-		close(val(JacobiArccn(T(1), m)), 0)
-		close(val(JacobiArcsn(T(0), m)), 0)
+		checkClose(val(JacobiArcsn(T(1), m)), k)
+		checkClose(val(JacobiArcsn(T(-1), m)), -k)
+		checkClose(val(JacobiArccn(T(-1), m)), 2*k)
+		checkClose(val(JacobiArccn(T(1), m)), 0)
+		checkClose(val(JacobiArcsn(T(0), m)), 0)
 		if m > 0 {
-			close(val(JacobiArcdn(sqrt(1-m), m)), k)
-			close(val(JacobiArcdn(T(1), m)), 0)
+			checkClose(val(JacobiArcdn(sqrt(1-m), m)), k)
+			checkClose(val(JacobiArcdn(T(1), m)), 0)
 		}
-		close(val(JacobiZeta(k, m)), 0)
-		close(val(JacobiEpsilon(k, m)), e)
+		checkClose(val(JacobiZeta(k, m)), 0)
+		checkClose(val(JacobiEpsilon(k, m)), e)
 		for _, u := range []T{0.2, 1.1, 2.5, 7} {
-			close(val(JacobiEpsilon(-u, m)), -val(JacobiEpsilon(u, m)))
-			close(val(JacobiZeta(-u, m)), -val(JacobiZeta(u, m)))
-			close(val(JacobiZeta(u+2*k, m)), val(JacobiZeta(u, m)))
+			checkClose(val(JacobiEpsilon(-u, m)), -val(JacobiEpsilon(u, m)))
+			checkClose(val(JacobiZeta(-u, m)), -val(JacobiZeta(u, m)))
+			checkClose(val(JacobiZeta(u+2*k, m)), val(JacobiZeta(u, m)))
 		}
 		for _, x := range []T{-0.7, 0.2, 0.9} {
-			close(val(JacobiSn(val(JacobiArcsn(x, m)), m)), x)
-			close(val(JacobiCn(val(JacobiArccn(x, m)), m)), x)
+			checkClose(val(JacobiSn(val(JacobiArcsn(x, m)), m)), x)
+			checkClose(val(JacobiCn(val(JacobiArccn(x, m)), m)), x)
 		}
 		if m > 0 {
 			x := (1 + sqrt(1-m)) / 2
-			close(val(JacobiDn(val(JacobiArcdn(x, m)), m)), x)
+			checkClose(val(JacobiDn(val(JacobiArcdn(x, m)), m)), x)
 		}
 	}
 }

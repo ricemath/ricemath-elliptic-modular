@@ -447,6 +447,16 @@ macro_rules! reduced_call {
 }
 reduced_call! { "The factor `c tau + d` at the original period ratio tau.", rm_elliptic_automorphy_factor, rm_elliptic_automorphy_factor_f32, Reduced::automorphy_factor, (tau: complex) -> complex }
 
+direct! { "Carlson symmetric first-kind integral `RF(x, y, z)`.", rm_elliptic_carlson_rf, rm_elliptic_carlson_rf_f32, complete::carlson_rf, (x: real, y: real, z: real) -> real }
+direct! { "Carlson symmetric second-kind integral `RD(x, y, z)`.", rm_elliptic_carlson_rd, rm_elliptic_carlson_rd_f32, complete::carlson_rd, (x: real, y: real, z: real) -> real }
+direct! { "Carlson degenerate integral `RC(x, y)`, with the principal value for negative y.", rm_elliptic_carlson_rc, rm_elliptic_carlson_rc_f32, complete::carlson_rc, (x: real, y: real) -> real }
+direct! { "The incomplete elliptic integral of the first kind `F(phi | m)`.", rm_elliptic_ellipf, rm_elliptic_ellipf_f32, complete::ellipf, (phi: real, m: real) -> real }
+direct! { "The incomplete elliptic integral of the second kind `E(phi | m)`.", rm_elliptic_ellipe_incomplete, rm_elliptic_ellipe_incomplete_f32, complete::ellipe_incomplete, (phi: real, m: real) -> real }
+direct! { "Carlson symmetric third-kind integral `RJ(x, y, z, p)`.", rm_elliptic_carlson_rj, rm_elliptic_carlson_rj_f32, complete::carlson_rj, (x: real, y: real, z: real, p: real) -> real }
+direct! { "Carlson symmetric integral `RG(x, y, z)`.", rm_elliptic_carlson_rg, rm_elliptic_carlson_rg_f32, complete::carlson_rg, (x: real, y: real, z: real) -> real }
+direct! { "The complete elliptic integral of the third kind `Pi(n | m)`.", rm_elliptic_ellippi, rm_elliptic_ellippi_f32, complete::ellippi, (n: real, m: real) -> real }
+direct! { "The incomplete elliptic integral of the third kind `Pi(n; phi | m)`.", rm_elliptic_ellippi_incomplete, rm_elliptic_ellippi_incomplete_f32, complete::ellippi_incomplete, (n: real, phi: real, m: real) -> real }
+
 /// The largest supported modulus of the theta nome `q = exp(i pi tau)`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_elliptic_theta_q_max() -> f64 {

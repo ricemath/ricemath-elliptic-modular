@@ -4,3 +4,4 @@ I will start with the distribution test, demonstrate its initial failure, and th
 I will run focused Perl checks and the project gate, recording any unavailable optional tools.
 The initial prove run failed on the missing module as intended; adding the six distribution files and a core-only skip path for Test2 absence.
 The scaffold now passes all nine distribution assertions and severity-3 perlcritic; the gate checks were appended without changing existing steps. Starting the full gate and checking optional-tool absence separately.
+The missing-tool simulation reaches GATE GREEN with all required SKIPPED messages. The first isolated Test2-absence harness used do without setting the test script path, so FindBin resolved the wrong directory; correcting the harness, not the distribution.

@@ -162,6 +162,33 @@ int32_t rm_elliptic_ellippi_f32(float n, float m, float *out, rm_elliptic_error_
 /* The incomplete elliptic integral of the third kind `Pi(n; phi | m)`. */
 int32_t rm_elliptic_ellippi_incomplete(double n, double phi, double m, double *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_ellippi_incomplete_f32(float n, float phi, float m, float *out, rm_elliptic_error_detail *detail);
+/* Jacobi sn, cn, dn for every finite parameter m. */
+int32_t rm_elliptic_jacobi_sn_cn_dn_any_m(double u, double m, rm_elliptic_sn_cn_dn *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_sn_cn_dn_any_m_f32(float u, float m, rm_elliptic_sn_cn_dn_f32 *out, rm_elliptic_error_detail *detail);
+/* Jacobi sn for every finite parameter m. */
+int32_t rm_elliptic_jacobi_sn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_sn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+/* Jacobi cn for every finite parameter m. */
+int32_t rm_elliptic_jacobi_cn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_cn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+/* Jacobi dn for every finite parameter m. */
+int32_t rm_elliptic_jacobi_dn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_dn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+/* Principal inverse Jacobi sn, in [-K, K]. */
+int32_t rm_elliptic_jacobi_arcsn(double x, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_arcsn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);
+/* Principal inverse Jacobi cn, in [0, 2K]. */
+int32_t rm_elliptic_jacobi_arccn(double x, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_arccn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);
+/* Principal inverse Jacobi dn, in [0, K]. */
+int32_t rm_elliptic_jacobi_arcdn(double x, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_arcdn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);
+/* Jacobi epsilon E(am(u | m) | m). */
+int32_t rm_elliptic_jacobi_epsilon(double u, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_epsilon_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+/* Jacobi zeta: epsilon minus u E(m)/K(m). */
+int32_t rm_elliptic_jacobi_zeta(double u, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_jacobi_zeta_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
 double rm_elliptic_theta_q_max(void);
 size_t rm_elliptic_reduce_max_steps(void);
 int32_t rm_elliptic_error_kind(int32_t code);

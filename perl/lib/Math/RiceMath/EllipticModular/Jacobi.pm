@@ -9,16 +9,22 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m
     jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn
     jacobi_arcdn jacobi_epsilon jacobi_zeta);
-my $E = 'Math::RiceMath::EllipticModular::Error';
+my $INF = 9**9**9;
+my $E   = 'Math::RiceMath::EllipticModular::Error';
 
 sub _finite {
     my ( $name, $v ) = @_;
-    return Math::RiceMath::EllipticModular::Complete::_finite_or_bad( $name, $v );
+    return 1 if $v == $v && $v != $INF && $v != -$INF;
+    return "${E}::InvalidInput"->throw( name => $name, reason => 'must be finite' );
 }
 
 sub _range {
     my ( $name, $v, $lo, $hi ) = @_;
-    return Math::RiceMath::EllipticModular::Complete::_range( $name, $v, $lo, $hi );
+    return 1 if $v >= $lo && $v <= $hi;
+    return "${E}::InvalidInput"->throw(
+        name   => $name,
+        reason => 'outside the domain of the function'
+    );
 }
 
 sub _values {

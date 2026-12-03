@@ -12,7 +12,57 @@ functions of this crate, and it uses the error codes and the detail struct of th
 | 2 | Calls of complex Jacobi, nome, theta, eta and modular functions | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | done |
-| 5 | This document in full, and the example | open |
+| 5 | This document in full, and the example | done |
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the module:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm`.
+The gate also copies it to `target/wasm/elliptic-modular.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Read the module bytes and pass them to `load`:
+
+```js
+import {readFile} from "node:fs/promises";
+import {load} from "./wasm/js/elliptic-modular.js";
+
+const bytes = await readFile("target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm");
+const module = await load(bytes);
+console.log(module.f64.ellipk(0.5));
+```
+
+Save this snippet as an `.mjs` file in the repository root, or use it with
+`node --input-type=module`. The wrapper accepts bytes rather than a path.
+The runnable [example](../wasm/js/example.mjs) reads the path from `process.argv[2]`:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm
+```
+
+## Rules
+
+- Use one instance per thread. Calls replace the instance's argument list,
+  result list and error record; do not share that mutable state between threads.
+- The module import list is empty (`[]`): no WASI, JavaScript math imports or
+  `wasm-bindgen`. The wrapper has no imports or dependencies; the Node example
+  uses only the Node standard library and the wrapper.
+- Both precisions accept and return JavaScript numbers. An `f32` call rounds
+  each input inside the module, computes in `f32`, then widens results to `f64`.
+- The argument list limit is 16,777,216 scalar values. A larger list gives
+  `bad_call` (status 100). Complex values use two scalar slots.
+- A panic traps and becomes a `WebAssembly.RuntimeError`; it is not caught as
+  an `EllipticModularError`. Normal domain errors provide `status`, `code`,
+  `input` and `reason` in `EllipticModularError`.
+- The JavaScript package is private (`private: true`), and neither the package
+  nor the WebAssembly crate is published. Use the local checkout.
 
 ## Module ABI
 
@@ -118,8 +168,6 @@ imports, fetching or dependencies. Its exports are frozen `STATUS`,
 `EllipticModularError`, and async `load(source)`. The private package metadata
 points to this module and the hand-written `elliptic-modular.d.ts` declarations.
 
-Build with `nice -n 10 cargo build --offline --locked -j 2 --release
--p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown` (one command).
 `load` accepts an `ArrayBuffer`, a typed array (respecting its offset and length),
 a `DataView`, or a compiled `WebAssembly.Module`. Supply the bytes yourself;
 the wrapper performs no network access. The returned frozen object has exactly

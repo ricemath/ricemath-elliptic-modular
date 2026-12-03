@@ -79,15 +79,15 @@ sub ellipe {
     my ($m) = @_;
     _check_m($m);
     return 1 if $m == 1;
-    my ( $a, $b ) = ( 1, sqrt( 1 - $m ) );
+    my ( $u, $w ) = ( 1, sqrt( 1 - $m ) );
     my ( $csq, $s, $p ) = ( $m, $m * 0.5, 0.5 );
     for ( 1 .. $STEPS ) {
-        my $a1 = ( $a + $b ) * 0.5;
-        my $c1 = $csq / ( 4 * $a1 );
-        ( $b, $a, $csq ) = ( sqrt( $a * $b ), $a1, $c1 * $c1 );
+        my $u1 = ( $u + $w ) * 0.5;
+        my $c1 = $csq / ( 4 * $u1 );
+        ( $w, $u, $csq ) = ( sqrt( $u * $w ), $u1, $c1 * $c1 );
         $p = $p * 2;
         $s = $s + $p * $csq;
-        return _value( ( $HALF_PI / $a ) * ( 1 - $s ) ) if abs($c1) <= $EPS * $a;
+        return _value( ( $HALF_PI / $u ) * ( 1 - $s ) ) if abs($c1) <= $EPS * $u;
     }
     return _no_conv('the arithmetic-geometric mean of E(m)');
 }

@@ -106,9 +106,10 @@ for my $f32 ( 0, 1 ) {
     replay_four( 'tau',   $f32 );
 }
 note "replayed $replayed function rows";
-is nome(0),                   0, 'nome zero endpoint';
-is nome(1),                   1, 'nome one endpoint';
-is parameter_from_nome(0.95), 1, 'inverse rounds near one';
+is $replayed,                 1724, 'all selected fixture results replayed';
+is nome(0),                   0,    'nome zero endpoint';
+is nome(1),                   1,    'nome one endpoint';
+is parameter_from_nome(0.95), 1,    'inverse rounds near one';
 for my $n ( 1 .. 4 ) {
     my $f = "theta$n";
     ok $call{$f}->( $C->zero, $C->zero )->eq_exact( $n <= 2 ? $C->zero : $C->one ), "$f zero nome";
@@ -120,5 +121,11 @@ ok $tau[2]->re > 1, 'theta_tau supports nome above 0.6';
 for my $f ( keys %call ) {
     ok( Math::RiceMath::EllipticModular->can($f), "$f facade export" );
 }
+
+# Given theta-null values, when multiplied, then they equal the odd derivative.
+my $q       = $C->new( 0.1, 0 );
+my $product = theta2( $C->zero, $q )->mul( theta3( $C->zero, $q ) )->mul( theta4( $C->zero, $q ) );
+ok within( theta1_prime( $C->zero, $q )->sub($product)->abs, 256 * eps(0) * ( 1 + $product->abs ) ),
+    'theta derivative identity';
 done_testing;
 1;

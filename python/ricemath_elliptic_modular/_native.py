@@ -15,19 +15,39 @@ class LibraryNotFoundError(OSError):
 class ErrorDetail(ct.Structure):
     """Caller-owned C error detail; valid number fields are selected by set."""
 
-    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32)] + [
-        (n, ct.c_uint64) for n in ("expected", "found", "index")
-    ] + [(n, ct.c_double) for n in ("expected_value", "found_value")] + [
-        ("field", ct.c_char * 32), ("reason", ct.c_char * 128)
-    ]
+    _fields_ = (
+        [("code", ct.c_int32), ("set", ct.c_uint32)]
+        + [(n, ct.c_uint64) for n in ("expected", "found", "index")]
+        + [(n, ct.c_double) for n in ("expected_value", "found_value")]
+        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
+    )
 
 
 def _types(real: type) -> dict:
     complex_type = type("Complex", (ct.Structure,), {"_fields_": [(n, real) for n in ("re", "im")]})
     triple = type("Triple", (ct.Structure,), {"_fields_": [(n, real) for n in ("sn", "cn", "dn")]})
-    complex_triple = type("ComplexTriple", (ct.Structure,), {"_fields_": [(n, complex_type) for n in ("sn", "cn", "dn")]})
-    reduced = type("Reduced", (ct.Structure,), {"_fields_": [("tau", complex_type)] + [(n, ct.c_int64) for n in ("a", "b", "c", "d")] + [("eta_root", ct.c_uint8)]})
-    return {"real": real, "complex": complex_type, "triple": triple, "complex_triple": complex_triple, "reduced": reduced, "r": ct.POINTER(reduced)}
+    complex_triple = type(
+        "ComplexTriple",
+        (ct.Structure,),
+        {"_fields_": [(n, complex_type) for n in ("sn", "cn", "dn")]},
+    )
+    reduced = type(
+        "Reduced",
+        (ct.Structure,),
+        {
+            "_fields_": [("tau", complex_type)]
+            + [(n, ct.c_int64) for n in ("a", "b", "c", "d")]
+            + [("eta_root", ct.c_uint8)]
+        },
+    )
+    return {
+        "real": real,
+        "complex": complex_type,
+        "triple": triple,
+        "complex_triple": complex_triple,
+        "reduced": reduced,
+        "r": ct.POINTER(reduced),
+    }
 
 
 TYPES = {"": _types(ct.c_double), "_f32": _types(ct.c_float)}
@@ -82,15 +102,20 @@ PROTOTYPES = (
     ("jacobi_zeta", "real real", "real"),
 )
 FIXED = {
-    "theta_q_max": (ct.c_double, []), "reduce_max_steps": (ct.c_size_t, []),
+    "theta_q_max": (ct.c_double, []),
+    "reduce_max_steps": (ct.c_size_t, []),
     "error_kind": (ct.c_int32, [ct.c_int32]),
-    "error_kind_name": (ct.c_char_p, [ct.c_int32]), "version": (ct.c_char_p, []),
+    "error_kind_name": (ct.c_char_p, [ct.c_int32]),
+    "version": (ct.c_char_p, []),
 }
 
 
 def load() -> ct.CDLL:
     """Load the explicit path, or the platform library beneath the repository root."""
-    filename = {"darwin": "libricemath_elliptic_modular_capi.dylib", "win32": "ricemath_elliptic_modular_capi.dll"}.get(sys.platform, "libricemath_elliptic_modular_capi.so")
+    filename = {
+        "darwin": "libricemath_elliptic_modular_capi.dylib",
+        "win32": "ricemath_elliptic_modular_capi.dll",
+    }.get(sys.platform, "libricemath_elliptic_modular_capi.so")
     fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
     configured = os.environ.get("RICEMATH_ELLIPTIC_MODULAR_LIB")
     try:
@@ -102,7 +127,10 @@ def load() -> ct.CDLL:
         for suffix, types in TYPES.items():
             function = getattr(library, "rm_elliptic_" + name + suffix)
             function.restype = ct.c_int32
-            function.argtypes = [types[k] for k in inputs.split()] + [ct.POINTER(types[output]), ct.POINTER(ErrorDetail)]
+            function.argtypes = [types[k] for k in inputs.split()] + [
+                ct.POINTER(types[output]),
+                ct.POINTER(ErrorDetail),
+            ]
     for name, (result, args) in FIXED.items():
         function = getattr(library, "rm_elliptic_" + name)
         function.restype, function.argtypes = result, args

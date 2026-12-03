@@ -284,7 +284,59 @@ func TestModularDiscriminantAgreesWithIndependentEtaIdentity(t *testing.T) {
 
 // Given the Rust API, when compared with callable Go ports, then both name sets are identical.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
+	ports := rustGoPorts()
+	// Match definitions; macro input declarations ending in semicolons are not top-level functions.
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
+	found := map[string]bool{}
+	for _, module := range []string{"complete", "eta", "jacobi", "jacobi_complex", "modular", "modular_group", "nome", "theta"} {
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		if err != nil {
+			t.Fatal(err)
+		}
+		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
+		for _, match := range pattern.FindAllStringSubmatchIndex(source, -1) {
+			if !rustFunctionDefinition(source[match[1]:]) {
+				continue
+			}
+			name := source[match[2]:match[3]]
+			found[name] = true
+			if ports[name] == nil {
+				t.Errorf("Rust function %s has no Go port", name)
+			}
+		}
+	}
+	for name := range ports {
+		if !found[name] {
+			t.Errorf("Go port %s has no Rust function", name)
+		}
+	}
+	if len(found) != 53 {
+		t.Errorf("public function count=%d", len(found))
+	}
+}
+
+// Array return types may contain semicolons; only a semicolon outside brackets ends a declaration.
+func rustFunctionDefinition(signature string) bool {
+	brackets := 0
+	for _, c := range signature {
+		switch c {
+		case '[':
+			brackets++
+		case ']':
+			brackets--
+		case ';':
+			if brackets == 0 {
+				return false
+			}
+		case '{':
+			return true
+		}
+	}
+	return false
+}
+
+func rustGoPorts() map[string]any {
+	return map[string]any{
 		"ellipk":                  Ellipk[float64],
 		"ellipe":                  Ellipe[float64],
 		"carlson_rf":              CarlsonRf[float64],
@@ -339,52 +391,4 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"theta4_prime":            Theta4Prime[float64],
 		"theta_tau":               ThetaTau[float64],
 	}
-	// Match definitions; macro input declarations ending in semicolons are not top-level functions.
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	found := map[string]bool{}
-	for _, module := range []string{"complete", "eta", "jacobi", "jacobi_complex", "modular", "modular_group", "nome", "theta"} {
-		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
-		if err != nil {
-			t.Fatal(err)
-		}
-		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
-		for _, match := range pattern.FindAllStringSubmatchIndex(source, -1) {
-			if !rustFunctionDefinition(source[match[1]:]) {
-				continue
-			}
-			name := source[match[2]:match[3]]
-			found[name] = true
-			if ports[name] == nil {
-				t.Errorf("Rust function %s has no Go port", name)
-			}
-		}
-	}
-	for name := range ports {
-		if !found[name] {
-			t.Errorf("Go port %s has no Rust function", name)
-		}
-	}
-	if len(found) != 53 {
-		t.Errorf("public function count=%d", len(found))
-	}
-}
-
-// Array return types may contain semicolons; only a semicolon outside brackets ends a declaration.
-func rustFunctionDefinition(signature string) bool {
-	brackets := 0
-	for _, c := range signature {
-		switch c {
-		case '[':
-			brackets++
-		case ']':
-			brackets--
-		case ';':
-			if brackets == 0 {
-				return false
-			}
-		case '{':
-			return true
-		}
-	}
-	return false
 }

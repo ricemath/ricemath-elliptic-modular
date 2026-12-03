@@ -23,16 +23,43 @@ class EllipticModularError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-_NAMES = (
-    "InvalidInputError UnsupportedError NoValueError NoConvergenceError "
-    "NullPointerError PanicError UnknownError"
+class InvalidInputError(EllipticModularError, ValueError):
+    """Invalid input to the C API."""
+
+
+class UnsupportedError(EllipticModularError, ValueError):
+    """Valid input outside the implemented domain."""
+
+
+class NoValueError(EllipticModularError, ArithmeticError):
+    """A result with no finite value."""
+
+
+class NoConvergenceError(EllipticModularError, ArithmeticError):
+    """A numerical iteration did not converge."""
+
+
+class NullPointerError(EllipticModularError, ValueError):
+    """A required C pointer is null."""
+
+
+class PanicError(EllipticModularError, ArithmeticError):
+    """The C boundary caught a panic."""
+
+
+class UnknownError(EllipticModularError, Exception):
+    """An unknown C failure."""
+
+
+ERRORS = (
+    InvalidInputError,
+    UnsupportedError,
+    NoValueError,
+    NoConvergenceError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
 )
-_BASES = (ValueError,) * 2 + (ArithmeticError,) * 2 + (ValueError, ArithmeticError, Exception)
-ERRORS = tuple(
-    type(n, (EllipticModularError, b), {"__doc__": n})
-    for n, b in zip(_NAMES.split(), _BASES, strict=True)
-)
-globals().update({e.__name__: e for e in ERRORS})
 
 
 def check(code: int, detail: ErrorDetail) -> None:

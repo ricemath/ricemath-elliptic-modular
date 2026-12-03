@@ -44,22 +44,35 @@ def test_core_bits(name: str, suffix: str) -> None:
 def test_surface() -> None:
     """Given the package, when inspecting it, then stubs and version agree."""
     tree = ast.parse((ROOT / "python/ricemath_elliptic_modular/__init__.pyi").read_text())
-    declarations = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    declarations: dict[str, ast.AST] = {
+        n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
+    }
     declarations.update(
         {a.asname or a.name: n for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
     )
     for name in em.__all__:
         assert name in declarations
         if name in _functions.EXPORTED:
-            assert [a.arg for a in declarations[name].args.args] == list(
+            node = declarations[name]
+            assert isinstance(node, ast.FunctionDef)
+            function = getattr(em, name)
+            assert function.__doc__
+            assert function.__signature__ == inspect.signature(function)
+            assert [a.arg for a in node.args.args] == list(
                 inspect.signature(getattr(em, name)).parameters
             )
-    assert em.__version__ == re.search(r'version = "([^"]+)"', (ROOT / "Cargo.toml").read_text())[1]
+    version = re.search(r'version = "([^"]+)"', (ROOT / "Cargo.toml").read_text())
+    assert version is not None
+    assert em.__version__ == version[1]
+    for name, result_type, arg_types in _native.PROTOTYPES:
+        function = getattr(_native.LIB, name)
+        assert function.restype == result_type
+        assert function.argtypes == arg_types
     result = em.jacobi_sn_cn_dn(0, 0.5)
     with pytest.raises(FrozenInstanceError):
-        result.sn = 2
+        setattr(result, "sn", 2)
     with pytest.raises(TypeError):
-        em.ellipk(0.2, unexpected=0.1)
+        getattr(em, "ellipk")(0.2, unexpected=0.1)
     assert em.ellipk(m=0.2) == em.ellipk(0.2)
 
 

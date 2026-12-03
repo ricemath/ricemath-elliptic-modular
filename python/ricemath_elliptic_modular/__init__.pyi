@@ -10,6 +10,7 @@ from ._errors import UnsupportedError as UnsupportedError
 from ._functions import SnCnDn as SnCnDn
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
+__all__: list[str]
 __version__: str
 
 def ellipk(m: float) -> float: ...

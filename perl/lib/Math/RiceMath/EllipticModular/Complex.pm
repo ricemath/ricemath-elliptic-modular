@@ -3,6 +3,8 @@ package Math::RiceMath::EllipticModular::Complex;
 use 5.020;
 use strict;
 use warnings;
+## no critic (Subroutines::RequireArgUnpacking) -- one-line methods read $_[0] directly
+## no critic (Subroutines::ProhibitBuiltinHomonyms) -- method names abs, exp, sqrt and sub are the public API
 
 our $VERSION = '0.1.0';
 

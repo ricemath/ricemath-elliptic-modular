@@ -3,6 +3,9 @@ package Math::RiceMath::EllipticModular::Error;
 use 5.020;
 use strict;
 use warnings;
+## no critic (Subroutines::RequireArgUnpacking) -- one-line accessors read $_[0] directly
+## no critic (Modules::ProhibitMultiplePackages) -- subclasses are one-line stubs of the base class
+use Carp qw(croak);
 use Scalar::Util qw(blessed);
 
 use overload
@@ -29,7 +32,7 @@ sub new {
 
 sub throw {
     my ( $class, %field ) = @_;
-    die $class->new(%field);
+    croak $class->new(%field);
 }
 
 sub kind    { return $_[0]{kind} }

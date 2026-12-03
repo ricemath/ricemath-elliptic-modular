@@ -11,7 +11,7 @@ functions of this crate, and it uses the error codes and the detail struct of th
 | 1 | Crate, call exports, the calls of `complete` and `jacobi` | done |
 | 2 | Calls of complex Jacobi, nome, theta, eta and modular functions | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate step: types check and fixture replay | open |
+| 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | open |
 
 ## Module ABI
@@ -223,3 +223,33 @@ node --input-type=module -e 'import {readFileSync} from "node:fs"; import {load}
 node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; import {load,EllipticModularError} from "./wasm/js/elliptic-modular.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm")); for (const [name,args,status,input] of [["ellipk",[2],257,"m"],["missing",[],100,""]]) { assert.throws(() => m.f64.call(name,args), e => e instanceof EllipticModularError && e.status === status && e.input === input); } console.log("error details: PASS");'
 node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; import {load} from "./wasm/js/elliptic-modular.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm")); const d = readFileSync("wasm/js/elliptic-modular.d.ts","utf8").split("export interface Functions {")[1].split("\n}")[0]; assert.deepEqual([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort()); console.log("Functions parity: PASS");'
 ```
+
+## Tests and proof of equal bits
+
+Given Node and the `wasm32-unknown-unknown` target, `nice -n 10 tools/gate.sh`
+builds the release module in `target/wasm/elliptic-modular.wasm`, runs
+`wasm/tests/check-types.mjs`, writes the native example output to
+`target/wasm/fixture_results.tsv`, and runs `wasm/tests/replay.mjs` on it.
+The checks print `types check:` and `wasm replay:` on success. Without Node
+or the target this step prints `SKIPPED:`; the other gate checks still run.
+
+The native `wasm/examples/fixture_results.rs` includes all 22 fixture tables:
+`values`, `reduce`, and the nine `tests/data/` tables, each in both precisions.
+Each source row is replayed; rows with several function results expand into
+separate calls so all 53 callable function numbers have coverage in both types.
+The reserved `automorphy_factor` number is checked separately for status 100.
+The example rejects unexpected success, an incorrect error kind or input field,
+and every `BadCall`. It emits tab-separated `R` records: precision, function
+number, source table and line, comma-separated argument bits, result bits,
+status, and detail field (`-` for an empty list or field). Each number occupies
+16 hexadecimal digits of the transported f64, including widened f32 values.
+The last line is `END <count>`.
+
+The Node replay checks an empty module import list and compares status, every
+result bit (including NaN bits), and the detail input field with native Rust.
+It rejects missing function coverage, missing or inconsistent `END`, and prints
+at most 20 differences before failing. Three named members (`ellipk`, `theta3`,
+and `reduceTau`) are also compared with `call` in both precisions.
+The type check compares source value exports with runtime exports and value
+declarations, the `Functions` members with both runtime precision objects,
+and private package metadata with the absence of dependencies.

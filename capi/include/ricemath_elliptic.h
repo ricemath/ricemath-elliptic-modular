@@ -48,6 +48,8 @@ typedef struct { double re; double im; } rm_elliptic_complex;
 typedef struct { float re; float im; } rm_elliptic_complex_f32;
 typedef struct { rm_elliptic_complex sn; rm_elliptic_complex cn; rm_elliptic_complex dn; } rm_elliptic_sn_cn_dn_complex;
 typedef struct { rm_elliptic_complex_f32 sn; rm_elliptic_complex_f32 cn; rm_elliptic_complex_f32 dn; } rm_elliptic_sn_cn_dn_complex_f32;
+typedef struct { rm_elliptic_complex theta1; rm_elliptic_complex theta2; rm_elliptic_complex theta3; rm_elliptic_complex theta4; } rm_elliptic_theta;
+typedef struct { rm_elliptic_complex_f32 theta1; rm_elliptic_complex_f32 theta2; rm_elliptic_complex_f32 theta3; rm_elliptic_complex_f32 theta4; } rm_elliptic_theta_f32;
 typedef struct { rm_elliptic_complex tau; int64_t a; int64_t b; int64_t c; int64_t d; uint8_t eta_root; } rm_elliptic_reduced;
 typedef struct { rm_elliptic_complex_f32 tau; int64_t a; int64_t b; int64_t c; int64_t d; uint8_t eta_root; } rm_elliptic_reduced_f32;
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_elliptic_error_detail;
@@ -189,6 +191,21 @@ int32_t rm_elliptic_jacobi_epsilon_f32(float u, float m, float *out, rm_elliptic
 /* Jacobi zeta: epsilon minus u E(m)/K(m). */
 int32_t rm_elliptic_jacobi_zeta(double u, double m, double *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_jacobi_zeta_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+/* The z derivative of theta1, with nome modulus at most 0.6. */
+int32_t rm_elliptic_theta1_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_theta1_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* The z derivative of theta2, with nome modulus at most 0.6. */
+int32_t rm_elliptic_theta2_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_theta2_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* The z derivative of theta3, with nome modulus at most 0.6. */
+int32_t rm_elliptic_theta3_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_theta3_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* The z derivative of theta4, with nome modulus at most 0.6. */
+int32_t rm_elliptic_theta4_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_theta4_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* Four theta values with continuous tau phase and modular transformation. */
+int32_t rm_elliptic_theta_tau(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_theta *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_theta_tau_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_theta_f32 *out, rm_elliptic_error_detail *detail);
 double rm_elliptic_theta_q_max(void);
 size_t rm_elliptic_reduce_max_steps(void);
 int32_t rm_elliptic_error_kind(int32_t code);

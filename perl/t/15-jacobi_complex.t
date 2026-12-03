@@ -2,7 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Test2::V0;
+use Test2::V0 qw(!within);
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Fixture qw(read_fixture num opt within eps same_error_kind);
@@ -140,7 +140,7 @@ sub edges {
     ok abs( $e2->re - 3 / ( 4 * atan2( 1, 1 ) ) ) < 1e-14, 'e2(i)';
     my $err = eval { reduce_tau( $C->new( 1e20, 1 ) ); 1 } ? undef : $@;
     ok ref($err) && same_error_kind( 'Unsupported:tau', $err ), 'Unsupported';
-    ok Math::RiceMath::EllipticModular->can($_), "$_ facade export" for keys %call;
+    ok( Math::RiceMath::EllipticModular->can($_), "$_ facade export" ) for keys %call;
     return;
 }
 edges();

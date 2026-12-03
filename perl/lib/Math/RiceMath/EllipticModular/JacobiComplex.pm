@@ -4,11 +4,10 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::EllipticModular::Complex;
-use Math::RiceMath::EllipticModular::Jacobi qw(jacobi_sn_cn_dn);
+use Math::RiceMath::EllipticModular::Jacobi       qw(jacobi_sn_cn_dn);
 use Math::RiceMath::EllipticModular::ModularGroup qw(check_finite_c value_c);
-our $VERSION = '0.1.0';
-our @EXPORT_OK
-    = qw(jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex);
+our $VERSION   = '0.1.0';
+our @EXPORT_OK = qw(jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex);
 my $INF = 9**9**9;
 my $E   = 'Math::RiceMath::EllipticModular::Error';
 my $C   = 'Math::RiceMath::EllipticModular::Complex';
@@ -30,8 +29,8 @@ sub jacobi_sn_cn_dn_complex {
     my ( $s1, $c1, $d1 ) = jacobi_sn_cn_dn( $z->im, 1 - $m );
     my $den = $c1 * $c1 + $m * ( $s * $s ) * ( $s1 * $s1 );
     "${E}::NoValue"->throw( reason => 'a pole of the complex Jacobi functions' ) if $den == 0;
-    my $sn = value_c( $C->new( $s * $d1 / $den, $c * $d * $s1 * $c1 / $den ) );
-    my $cn = value_c( $C->new( $c * $c1 / $den, -( $s * $d * $s1 * $d1 ) / $den ) );
+    my $sn = value_c( $C->new( $s * $d1 / $den,       $c * $d * $s1 * $c1 / $den ) );
+    my $cn = value_c( $C->new( $c * $c1 / $den,       -( $s * $d * $s1 * $d1 ) / $den ) );
     my $dn = value_c( $C->new( $d * $c1 * $d1 / $den, -( $m * $s * $c * $s1 ) / $den ) );
     return ( $sn, $cn, $dn );
 }

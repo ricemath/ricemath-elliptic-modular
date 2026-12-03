@@ -20,6 +20,7 @@ func TestTheta1Theta2Theta3Theta4Replays(t *testing.T) {
 	thetaReplay[float64](t, 9)
 	thetaReplay[float32](t, 16)
 }
+
 func thetaReplay[T Float](t *testing.T, errors int) {
 	t.Helper()
 	for i, f := range thetaFunctions[T](false) {
@@ -37,6 +38,7 @@ func TestTheta1PrimeAndThetaTauReplays(t *testing.T) {
 	thetaData[float64](t, true)
 	thetaData[float32](t, true)
 }
+
 func thetaData[T Float](t *testing.T, tau bool) {
 	t.Helper()
 	base := "theta_prime"
@@ -102,6 +104,7 @@ func thetaClose[T Float](t *testing.T, a, b Complex[T], k T) {
 		t.Errorf("%v != %v", a, b)
 	}
 }
+
 func thetaMust[T Float](t *testing.T, v Complex[T], e error) Complex[T] {
 	t.Helper()
 	if e != nil {
@@ -109,6 +112,7 @@ func thetaMust[T Float](t *testing.T, v Complex[T], e error) Complex[T] {
 	}
 	return v
 }
+
 func thetaEval[T Float](t *testing.T, n int, z, q Complex[T], prime bool) Complex[T] {
 	t.Helper()
 	v, e := thetaFunctions[T](prime)[n](z, q)
@@ -166,8 +170,11 @@ func TestThetaInputErrorsAndOrder(t *testing.T) {
 				z, q Complex[float64]
 				want string
 			}{
-				{z, ComplexFromReal(0.7), "Unsupported:q"}, {z, ComplexOne[float64](), "InvalidInput:q"},
-				{nan, ComplexFromReal(0.5), "InvalidInput:z"}, {nan, ComplexOne[float64](), "InvalidInput:q"}, {nan, ComplexFromReal(0.7), "InvalidInput:z"},
+				{z, ComplexFromReal(0.7), "Unsupported:q"},
+				{z, ComplexOne[float64](), "InvalidInput:q"},
+				{nan, ComplexFromReal(0.5), "InvalidInput:z"},
+				{nan, ComplexOne[float64](), "InvalidInput:q"},
+				{nan, ComplexFromReal(0.7), "InvalidInput:z"},
 				{nan, ComplexZero[float64](), "InvalidInput:z"},
 			} {
 				_, e := f(tc.z, tc.q)
@@ -184,6 +191,7 @@ func TestTheta1PrimeOracleAndProperties(t *testing.T) {
 	thetaPrimeProperties[float64](t)
 	thetaPrimeProperties[float32](t)
 }
+
 func thetaPrimeProperties[T Float](t *testing.T) {
 	t.Helper()
 	zero := ComplexZero[T]()
@@ -230,6 +238,7 @@ func TestThetaTauBoundsAndIdentities(t *testing.T) {
 	thetaTauProperties[float64](t)
 	thetaTauProperties[float32](t)
 }
+
 func thetaTauProperties[T Float](t *testing.T) {
 	t.Helper()
 	c := func(r, i float64) Complex[T] { return NewComplex(T(r), T(i)) }

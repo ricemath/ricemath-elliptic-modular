@@ -13,7 +13,7 @@ BEGIN {
 }
 use FindBin qw($Bin);
 use lib "$Bin/lib";
-use Fixture                         qw(read_fixture num within same_error_kind);
+use Fixture                         qw(read_fixture num same_error_kind);
 use Math::RiceMath::EllipticModular ();
 use Math::RiceMath::EllipticModular::Complete qw(ellipk ellipe carlson_rf carlson_rd carlson_rc
     ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete);
@@ -50,7 +50,7 @@ sub run_row {
         return ( ref $err && same_error_kind( $kind, $err ) ) ? undef : "$name(@{$args}): $err";
     }
     return "$name(@{$args}): $err" if $err ne q{};
-    return within( abs( $got - $want ), $bound ) ? undef : "$name(@{$args}): $got != $want";
+    return Fixture::within( abs( $got - $want ), $bound ) ? undef : "$name(@{$args}): $got != $want";
 }
 
 # Given the value rows of ellipk and ellipe, when replayed, then each is within k * eps * scale.

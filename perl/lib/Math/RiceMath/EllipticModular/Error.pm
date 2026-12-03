@@ -44,11 +44,17 @@ sub is_error {
     return blessed($value) && $value->isa(__PACKAGE__) ? 1 : 0;
 }
 
-for my $kind (qw(InvalidInput Unsupported NoValue NoConvergence)) {
-    my $package = __PACKAGE__ . "::$kind";
-    no strict 'refs';    ## no critic (ProhibitNoStrict)
-    @{"${package}::ISA"} = (__PACKAGE__);
-}
+package Math::RiceMath::EllipticModular::Error::InvalidInput;
+use parent -norequire, 'Math::RiceMath::EllipticModular::Error';
+
+package Math::RiceMath::EllipticModular::Error::Unsupported;
+use parent -norequire, 'Math::RiceMath::EllipticModular::Error';
+
+package Math::RiceMath::EllipticModular::Error::NoValue;
+use parent -norequire, 'Math::RiceMath::EllipticModular::Error';
+
+package Math::RiceMath::EllipticModular::Error::NoConvergence;
+use parent -norequire, 'Math::RiceMath::EllipticModular::Error';
 
 1;
 

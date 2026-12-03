@@ -13,7 +13,7 @@ BEGIN {
 }
 use FindBin qw($Bin);
 use lib "$Bin/lib";
-use Fixture qw(read_fixture num opt within same_error_kind);
+use Fixture qw(read_fixture num opt same_error_kind);
 use Math::RiceMath::EllipticModular ();
 use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::Error;
@@ -29,7 +29,7 @@ sub close_to {
     my ( $got, $want, $tol ) = @_;
     my $scale = $want->abs;
     $scale = 1 if $scale < 1;
-    return within( $got->sub($want)->abs, $tol * $scale );
+    return Fixture::within( $got->sub($want)->abs, $tol * $scale );
 }
 
 # Given the fixture files, when read, then the row counts equal the Rust files.

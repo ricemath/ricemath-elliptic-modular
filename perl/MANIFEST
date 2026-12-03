@@ -1,7 +1,7 @@
 .perlcriticrc
 .perltidyrc
-MANIFEST
 Makefile.PL
+MANIFEST
 lib/Math/RiceMath/EllipticModular.pm
 lib/Math/RiceMath/EllipticModular/Complete.pm
 lib/Math/RiceMath/EllipticModular/Complex.pm

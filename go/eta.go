@@ -34,7 +34,7 @@ func DedekindEta[T Float](tau Complex[T]) (Complex[T], error) {
 		return Complex[T]{}, &NoConvergenceError{Reason: "the Dedekind eta product"}
 	}
 	pi := T(math.Pi)
-	pre := NewComplex(-(pi*tp.Im/12), pi*tp.Re/12).Exp()
+	pre := NewComplex(-(pi * tp.Im / 12), pi*tp.Re/12).Exp()
 	root := NewComplex(0, pi*T(r.EtaRoot)/12).Exp()
 	return valueC(pre.Mul(p).Div(root.Mul(s.Sqrt())))
 }

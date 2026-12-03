@@ -100,7 +100,7 @@ func symmetricSeries[T Float](d []T, rd bool) T {
 			} else if rd && i == 2 && len(d) == 3 {
 				exponent = 1.5
 			}
-			coefficient *= delta * T(float64(k)+exponent) / T(k+1)
+			coefficient = coefficient * delta * T(float64(k)+exponent) / T(k+1)
 		}
 		p = next
 	}
@@ -130,7 +130,7 @@ func symmetric[T Float](a [3]T, rd bool) (T, error) {
 		if converged {
 			tail := symmetricSeries(d[:], rd) / sqrt(mean)
 			if rd {
-				return value(3*sum + T(weight*(tail/mean)))
+				return value(T(3*sum) + T(weight*(tail/mean)))
 			}
 			return value(tail)
 		}
@@ -338,7 +338,7 @@ func CarlsonRj[T Float](x, y, z, p T) (T, error) {
 			converged = converged && abs(d[j]) <= sqrt(sqrt(epsilon[T]()))*q
 		}
 		if converged {
-			return value((3*sum + T(weight*symmetricSeries(d[:], true)/sqrt(mean)/mean)) / sqrt(scale) / scale)
+			return value((T(3*sum) + T(weight*symmetricSeries(d[:], true)/sqrt(mean)/mean)) / sqrt(scale) / scale)
 		}
 		rx, ry, rz, rp := sqrt(a[0]), sqrt(a[1]), sqrt(a[2]), sqrt(a[3])
 		lambda := T(rx*ry) + T(ry*rz) + T(rz*rx)

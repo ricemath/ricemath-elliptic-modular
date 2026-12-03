@@ -109,8 +109,8 @@ func checkRow(at string, o, oi, scale, k float64, x string, want string, y, yi f
 	unit := e * scale
 	bound := k * unit
 	delta := math.Hypot(y-o, yi-oi)
-	if unit > 0 {
-		r.Worst = math.Max(r.Worst, delta/unit)
+	if unit > 0 && delta/unit > r.Worst {
+		r.Worst = delta / unit
 	}
 	if !within(delta, bound) {
 		*failures = append(*failures, fmt.Sprintf("%s: route O: got (%g,%g), oracle (%g,%g), error %g, bound %g", at, y, yi, o, oi, delta, bound))
@@ -235,8 +235,8 @@ func checkDataRow[T Float](r []string, arity int, f func([]T) (T, error), report
 	o, scale, k := num(r[arity+2]), num(r[arity+3]), num(r[arity+4])
 	unit := scale * eps[T]()
 	delta := math.Abs(float64(y) - o)
-	if unit > 0 {
-		report.Worst = math.Max(report.Worst, delta/unit)
+	if unit > 0 && delta/unit > report.Worst {
+		report.Worst = delta / unit
 	}
 	if err != nil || !within(delta, k*unit) {
 		*failures = append(*failures, fmt.Sprintf("%v: route O: got %g, error %v", r, y, err))

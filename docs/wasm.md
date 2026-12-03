@@ -235,7 +235,8 @@ or the target this step prints `SKIPPED:`; the other gate checks still run.
 
 The native `wasm/examples/fixture_results.rs` includes all 22 fixture tables:
 `values`, `reduce`, and the nine `tests/data/` tables, each in both precisions.
-Each source row is replayed; rows with several function results expand into
+The 4,580 source rows produce 5,546 replay records. Each source row is replayed;
+rows with several function results expand into
 separate calls so all 53 callable function numbers have coverage in both types.
 The reserved `automorphy_factor` number is checked separately for status 100.
 The example rejects unexpected success, an incorrect error kind or input field,

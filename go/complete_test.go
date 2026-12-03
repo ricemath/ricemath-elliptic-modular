@@ -17,7 +17,7 @@ func completeReplay[T Float](t *testing.T, rows int) {
 	}{
 		{"ellipk", Ellipk[T], 6}, {"ellipe", Ellipe[T], 5},
 	} {
-		r := replayReal(t, tc.name, func(a, b T) (T, error) { return tc.f(a) })
+		r := replayReal(t, tc.name, func(a, _ T) (T, error) { return tc.f(a) })
 		if r.Rows != rows || r.ErrorRows != tc.errors {
 			t.Errorf("%s: %+v", tc.name, r)
 		}
@@ -73,7 +73,7 @@ func mustValue[T Float](t *testing.T, v T, err error) T {
 
 func closeComplete[T Float](t *testing.T, a, b T) {
 	t.Helper()
-	if !(abs(a-b) <= T(128)*epsilon[T]()*(1+abs(b))) {
+	if !within(float64(abs(a-b)), float64(T(128)*epsilon[T]()*(1+abs(b)))) {
 		t.Errorf("%g != %g", a, b)
 	}
 }

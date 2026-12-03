@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use POSIX ();
+use POSIX    ();
 use Math::RiceMath::EllipticModular::Error;
 
 our $VERSION   = '0.1.0';
@@ -129,10 +129,10 @@ sub _symmetric {
             my $tail = _series( \@d, $rd ) / sqrt($mean);
             return _value( $rd ? 3 * $sum + $weight * ( $tail / $mean ) : $tail );
         }
-        my @r = map { sqrt } @v;
+        my @r  = map {sqrt} @v;
         my $l4 = ( $r[0] * 0.25 ) * $r[1] + ( $r[1] * 0.25 ) * $r[2] + ( $r[2] * 0.25 ) * $r[0];
         if ($rd) {
-            $sum = $sum + ( ( $weight / $r[2] ) * 0.25 ) / ( $v[2] * 0.25 + $l4 );
+            $sum    = $sum + ( ( $weight / $r[2] ) * 0.25 ) / ( $v[2] * 0.25 + $l4 );
             $weight = $weight * 0.25;
         }
         @v = map { $_ * 0.25 + $l4 } @v;
@@ -167,7 +167,7 @@ sub carlson_rd {
 sub _rc_negative {
     my ( $x, $y ) = @_;
     return 0 if $x == 0;
-    my $big   = $x > -$y ? $x : -$y;
+    my $big   = $x > -$y          ? $x  : -$y;
     my $scale = $big > $MAX * 0.5 ? 0.5 : 1;
     my $d     = $x * $scale - $y * $scale;
     return _value( ( sqrt($x) / sqrt($d) ) * carlson_rc( $d, -$y * $scale ) * $scale );
@@ -179,7 +179,7 @@ sub carlson_rc {
     _range( 'x', $x, 0, $MAX );
     _finite_or_bad( 'y', $y );
     _bad( 'y', 'must be nonzero' ) if $y == 0;
-    return _rc_negative( $x, $y ) if $y < 0;
+    return _rc_negative( $x, $y )  if $y < 0;
     for ( 1 .. 1000 ) {
         my $mean = $x / 3 + ( $y / 3 ) * 2;
         my ( $dx, $dy ) = ( ( $mean - $x ) / $mean, ( $mean - $y ) / $mean );
@@ -238,13 +238,13 @@ sub carlson_rj {
             my $tail = $weight * _series( \@d, 1 ) / sqrt($mean) / $mean;
             return _value( ( 3 * $sum + $tail ) / sqrt($scale) / $scale );
         }
-        my ( $rx, $ry, $rz, $rp ) = map { sqrt } @v;
+        my ( $rx, $ry, $rz, $rp ) = map {sqrt} @v;
         my $lambda = $rx * $ry + $ry * $rz + $rz * $rx;
         my $alpha  = $v[3] * ( $rx + $ry + $rz ) + $rx * $ry * $rz;
         my $beta   = $rp * ( $v[3] + $lambda );
         $sum    = $sum + $weight * carlson_rc( $alpha * $alpha, $beta * $beta );
         $weight = $weight * 0.25;
-        @v = map { ( $_ + $lambda ) * 0.25 } @v;
+        @v      = map { ( $_ + $lambda ) * 0.25 } @v;
     }
     return _no_conv('RJ duplication after 1000 steps');
 }
@@ -252,8 +252,8 @@ sub carlson_rj {
 sub carlson_rg {
     my @in = @_;
     for my $i ( 0 .. 2 ) {
-        _finite_or_bad( ( qw(x y z) )[$i], $in[$i] );
-        _range( ( qw(x y z) )[$i], $in[$i], 0, $MAX );
+        _finite_or_bad( (qw(x y z))[$i], $in[$i] );
+        _range( (qw(x y z))[$i], $in[$i], 0, $MAX );
     }
     my ( $x, $y, $z ) = sort { $a <=> $b } @in;
     return sqrt($z) * 0.5 if $y == 0;
@@ -261,7 +261,8 @@ sub carlson_rg {
     return sqrt($z) * 0.5 if $y == 0;
     my $rf = carlson_rf( $x, $y, 1 );
     my $rd = carlson_rd( $x, $y, 1 );
-    return _value( ( $rf - ( $x - 1 ) * ( $y - 1 ) * $rd / 3 + sqrt($x) * sqrt($y) ) * 0.5 * sqrt($z) );
+    return _value(
+        ( $rf - ( $x - 1 ) * ( $y - 1 ) * $rd / 3 + sqrt($x) * sqrt($y) ) * 0.5 * sqrt($z) );
 }
 
 sub _check_n {

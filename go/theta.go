@@ -87,7 +87,7 @@ func theta[T Float](n int, z, q Complex[T], derivative bool, logFactor *Complex[
 	k := round(z.Im / lam)
 	w := z.Add(NewComplex(T(0), k).Mul(l))
 	n1 := round(w.Re / T(math.Pi))
-	w.Re = w.Re - T(n1*T(math.Pi))
+	w.Re -= T(n1 * T(math.Pi))
 	sum, prime, e := thetaSeries(n, l, w, derivative)
 	if e != nil {
 		return Complex[T]{}, e
@@ -141,7 +141,7 @@ func Theta4Prime[T Float](z, q Complex[T]) (Complex[T], error) { return theta(4,
 
 func thetaTauShift[T Float](tau *Complex[T], orders *[4]int, factors *[4]Complex[T]) {
 	shift := round(tau.Re)
-	tau.Re = tau.Re - shift
+	tau.Re -= shift
 	residue := shift - T(8*floor(shift/8))
 	for j, order := range orders {
 		if order <= 2 {
@@ -157,9 +157,10 @@ func thetaTauInvert[T Float](z, tau Complex[T], orders *[4]int, factors *[4]Comp
 	common := i.Neg().Mul(tau).Ln().Neg().Scale(0.5).Sub(i.Mul(z.Div(tau)).Mul(z.Scale(1 / T(math.Pi))))
 	for j, order := range orders {
 		factors[j] = factors[j].Add(common)
-		if order == 1 {
+		switch order {
+		case 1:
 			factors[j] = factors[j].Add(i.Scale(T(math.Pi / 2)))
-		} else if order == 2 || order == 4 {
+		case 2, 4:
 			orders[j] = 6 - order
 		}
 	}

@@ -7,6 +7,16 @@ use Math::RiceMath::EllipticModular::Complete ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK = qw(nome parameter_from_nome);
 my $PI = 4 * atan2 1, 1;
+sub _agm {
+    my ($a, $b) = @_;
+    for (1 .. 40) {
+        my $next = ($a + $b) * 0.5;
+        return $next if abs($a - $b) <= 2**-52 * $next;
+        $b = sqrt($a * $b);
+        $a = $next;
+    }
+    return Math::RiceMath::EllipticModular::Complete::_no_conv('the arithmetic-geometric mean');
+}
 sub nome {
     my ($m) = @_;
     Math::RiceMath::EllipticModular::Complete::_finite_or_bad('m', $m);
@@ -20,8 +30,8 @@ sub nome {
         my $l4 = $l2 * $l2;
         return $lam * (1 + $l4 * (2 + $l4 * (15 + $l4 * (150 + $l4 * 1707))));
     }
-    my $g1 = Math::RiceMath::EllipticModular::Complete::_agm(1, sqrt(1 - $m));
-    my $g2 = Math::RiceMath::EllipticModular::Complete::_agm(1, sqrt($m));
+    my $g1 = _agm(1, sqrt(1 - $m));
+    my $g2 = _agm(1, sqrt($m));
     return Math::RiceMath::EllipticModular::Complete::_value(exp(-$PI * $g1 / $g2));
 }
 sub parameter_from_nome {

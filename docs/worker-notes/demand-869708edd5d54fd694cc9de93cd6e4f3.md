@@ -6,3 +6,4 @@ Read the plan, header, C ownership rules and Go replay helpers; the current head
 The new agreement test failed against the base with undefined wrapper functions, as expected. Implemented typed C trampolines and per-call error records; now compiling and checking every header wrapper in both precisions.
 Both fixture suites pass: equal bits on 988/1492 successful float64 rows and 1264/1384 float32 rows. The all-wrapper smoke test exposed an invalid inverse-dn test input; corrected its domain point before race and lint checks.
 Typed C trampolines compile and use no Go unsafe operations. Checking the configured Go lint rules and reducing repeated wrapper plumbing to fit the row line limit.
+- 2026-12-03T13:31:58Z launcher: no commit for 60 s; 834 s elapsed. Files changed so far: docs/worker-notes/demand-869708edd5d54fd694cc9de93cd6e4f3.md, go/cgo/doc.go, go/cgo/ellipticmodularcgo.go, go/cgo/ellipticmodularcgo_test.go.

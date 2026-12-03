@@ -167,6 +167,8 @@ are left in the checkout.
 This is `perl/examples/example.pl`. Run it with the command in Setup.
 
 ```perl
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -193,6 +195,8 @@ my $ok = eval { ellipk(2); 1 };
 if ( !$ok && ref $@ && $@->isa($error) ) {
     printf "error kind %s: %s\n", $@->kind, $@->message;
 }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->

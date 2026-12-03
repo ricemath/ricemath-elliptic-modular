@@ -27,10 +27,11 @@ my ($script) = $doc =~ / ^ ```perl \n (.*?) ^ ``` $ /xms;
 # Given the guide, when its Perl block is read, then it equals the runnable example.
 is $script, read_text("$Bin/../examples/example.pl"), 'documented script equals example';
 
-my ($expected) = $doc =~ m{
-    ^ <!--[ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]--> \n
-    ```text \n (.*?) ^ ``` $
-}xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my $start  = index $doc, $marker;
+ok $start >= 0, 'expected output marker exists' or bail_out('missing output marker');
+my $after_marker = substr $doc, $start + length $marker;
+my ($expected)   = $after_marker =~ / \A \n ```text \n (.*?) ^ ``` $ /xms;
 ok defined $expected, 'expected output marker and text block exist'
     or bail_out('missing example output block');
 open my $example, '-|', $^X, "-I$Bin/../lib", "$Bin/../examples/example.pl";

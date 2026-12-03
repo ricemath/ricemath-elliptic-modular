@@ -92,19 +92,12 @@ fn exec<T: Float, const N: usize, const R: usize>(
     for (slot, v) in a.iter_mut().zip(args) {
         *slot = T::from_f64(*v);
     }
-    let mut params = [""; 8];
-    for (slot, name) in params.iter_mut().zip(names) {
-        *slot = name;
-    }
     match f(a) {
         Ok(r) => {
             out.extend(r.iter().map(|v| v.to_f64()));
             Ok(())
         }
-        Err(e) => Err(Fault::Core(fault_of(
-            &e,
-            params.get(..N.min(8)).unwrap_or(&[]),
-        ))),
+        Err(e) => Err(Fault::Core(fault_of(&e, names))),
     }
 }
 
@@ -227,6 +220,7 @@ thread_local! {
 
 /// Run the function on the argument list of the state; `single` rounds to `f32`.
 /// Returns the status: 0, the C code of a core error, or 100.
+#[must_use]
 pub fn run(function: u32, single: bool) -> i32 {
     STATE.with(|cell| {
         let mut guard = cell.borrow_mut();
@@ -363,9 +357,13 @@ mod tests {
     // One valid call; the result bits equal the bits of the core called directly.
     fn same<T: Float, const R: usize>(function: u32, args: &[f64], direct: Result<[T; R], Error>) {
         set(args);
-        let status = run(function, core::mem::size_of::<T>() == 4);
+        let status = run(function, size_of::<T>() == 4);
         assert_eq!(status, 0, "function {function}");
-        let want: Vec<u64> = direct.unwrap().iter().map(|v| v.to_f64().to_bits()).collect();
+        let want: Vec<u64> = direct
+            .unwrap()
+            .iter()
+            .map(|v| v.to_f64().to_bits())
+            .collect();
         assert_eq!(results(), want, "function {function}");
     }
 
@@ -381,22 +379,46 @@ mod tests {
         same::<T, 1>(6, &[0.3, 0.4], jacobi::jacobi_dn(x, m).and_then(w));
         same::<T, 1>(7, &[0.3, 0.4], jacobi::jacobi_am(x, m).and_then(w));
         same::<T, 3>(8, &[0.3, 0.4], triple(jacobi::jacobi_sn_cn_dn(x, m)));
-        same::<T, 1>(28, &[0.3, 0.5, 0.7], complete::carlson_rf(x, y, z).and_then(w));
-        same::<T, 1>(29, &[0.3, 0.5, 0.7], complete::carlson_rd(x, y, z).and_then(w));
+        same::<T, 1>(
+            28,
+            &[0.3, 0.5, 0.7],
+            complete::carlson_rf(x, y, z).and_then(w),
+        );
+        same::<T, 1>(
+            29,
+            &[0.3, 0.5, 0.7],
+            complete::carlson_rd(x, y, z).and_then(w),
+        );
         same::<T, 1>(30, &[0.3, 0.5], complete::carlson_rc(x, y).and_then(w));
         same::<T, 1>(31, &[0.3, 0.4], complete::ellipf(x, m).and_then(w));
-        same::<T, 1>(32, &[0.3, 0.4], complete::ellipe_incomplete(x, m).and_then(w));
-        same::<T, 1>(33, &[0.3, 0.5, 0.7, 0.2], complete::carlson_rj(x, y, z, p).and_then(w));
-        same::<T, 1>(34, &[0.3, 0.5, 0.7], complete::carlson_rg(x, y, z).and_then(w));
+        same::<T, 1>(
+            32,
+            &[0.3, 0.4],
+            complete::ellipe_incomplete(x, m).and_then(w),
+        );
+        same::<T, 1>(
+            33,
+            &[0.3, 0.5, 0.7, 0.2],
+            complete::carlson_rj(x, y, z, p).and_then(w),
+        );
+        same::<T, 1>(
+            34,
+            &[0.3, 0.5, 0.7],
+            complete::carlson_rg(x, y, z).and_then(w),
+        );
         same::<T, 1>(35, &[0.2, 0.4], complete::ellippi(p, m).and_then(w));
-        same::<T, 1>(36, &[0.2, 0.3, 0.4], complete::ellippi_incomplete(p, x, m).and_then(w));
+        same::<T, 1>(
+            36,
+            &[0.2, 0.3, 0.4],
+            complete::ellippi_incomplete(p, x, m).and_then(w),
+        );
         same::<T, 3>(37, &[0.3, 0.4], triple(jacobi::jacobi_sn_cn_dn_any_m(x, m)));
         same::<T, 1>(38, &[0.3, 0.4], jacobi::jacobi_sn_any_m(x, m).and_then(w));
         same::<T, 1>(39, &[0.3, 0.4], jacobi::jacobi_cn_any_m(x, m).and_then(w));
         same::<T, 1>(40, &[0.3, 0.4], jacobi::jacobi_dn_any_m(x, m).and_then(w));
         same::<T, 1>(41, &[0.3, 0.4], jacobi::jacobi_arcsn(x, m).and_then(w));
         same::<T, 1>(42, &[0.3, 0.4], jacobi::jacobi_arccn(x, m).and_then(w));
-        same::<T, 1>(43, &[0.7, 0.4], jacobi::jacobi_arcdn(z, m).and_then(w));
+        same::<T, 1>(43, &[0.9, 0.4], jacobi::jacobi_arcdn(a(0.9), m).and_then(w));
         same::<T, 1>(44, &[0.3, 0.4], jacobi::jacobi_epsilon(x, m).and_then(w));
         same::<T, 1>(45, &[0.3, 0.4], jacobi::jacobi_zeta(x, m).and_then(w));
     }
@@ -423,12 +445,15 @@ mod tests {
                 0 => complete::ellipk(2.0_f64).unwrap_err(),
                 _ => jacobi::jacobi_sn(0.3_f64, 2.0).unwrap_err(),
             };
-            assert_eq!(status, ricemath_elliptic_modular_capi::error_code(&e, &names));
+            assert_eq!(
+                status,
+                ricemath_elliptic_modular_capi::error_code(&e, &names)
+            );
             assert_ne!(status, 0);
-            assert!(results().is_empty());
+            assert_eq!(results(), Vec::<u64>::new());
             let d = detail();
             assert_eq!(d.code, status);
-            assert_eq!(d.field.first().copied(), Some(c_char::from_ne_bytes([b'm'])));
+            assert_eq!(d.field.first().copied(), Some(c_char::from_ne_bytes(*b"m")));
         }
     }
 
@@ -437,10 +462,15 @@ mod tests {
         set(&[0.4]);
         assert_eq!(run(0, false), 0);
         assert_eq!(results().len(), 1);
-        for (function, args) in [(0_u32, vec![0.4, 0.5]), (4, vec![0.1]), (999, vec![0.4]), (2, vec![0.4])] {
+        for (function, args) in [
+            (0_u32, vec![0.4, 0.5]),
+            (4, vec![0.1]),
+            (999, vec![0.4]),
+            (2, vec![0.4]),
+        ] {
             set(&args);
             assert_eq!(run(function, false), RM_ELLIPTIC_WASM_BAD_CALL);
-            assert!(results().is_empty());
+            assert_eq!(results(), Vec::<u64>::new());
             assert_eq!(run(function, true), RM_ELLIPTIC_WASM_BAD_CALL);
             assert_eq!(detail().code, 100);
         }
@@ -450,8 +480,11 @@ mod tests {
     fn long_list_is_bad_call() {
         let mut out = Vec::new();
         let args = vec![0.0; MAX_VALUES + 1];
-        assert!(matches!(call::<f64>(0, &args, &mut out), Err(Fault::BadCall(_))));
-        assert!(out.is_empty());
+        assert!(matches!(
+            call::<f64>(0, &args, &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert_eq!(out, Vec::<f64>::new());
         assert_eq!(rm_elliptic_wasm_args(u32::MAX), 0);
     }
 
@@ -464,8 +497,14 @@ mod tests {
             .count();
         assert_eq!(lines, C_LINES);
         assert_eq!(lines + APPENDED, FUNCTION_NAMES.len());
-        assert_eq!(rm_elliptic_wasm_function_count() as usize, FUNCTION_NAMES.len());
-        assert_eq!(FUNCTION_NAMES.get(28).map(|n| n.to_bytes()), Some(&b"carlson_rf"[..]));
+        assert_eq!(
+            rm_elliptic_wasm_function_count() as usize,
+            FUNCTION_NAMES.len()
+        );
+        assert_eq!(
+            FUNCTION_NAMES.get(28).map(|n| n.to_bytes()),
+            Some(&b"carlson_rf"[..])
+        );
         let _ = math::VERSION;
     }
 }

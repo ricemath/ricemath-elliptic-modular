@@ -13,9 +13,9 @@ my $INF = 9**9**9;
 # A number field: nan, inf, -inf or decimal text.
 sub num {
     my ($field) = @_;
-    return 9**9**9 - 9**9**9 if $field =~ /\A[+-]?nan\z/ix;
-    return $INF  if $field =~ /\A\+?inf(?:inity)?\z/ix;
-    return -$INF if $field =~ /\A-inf(?:inity)?\z/ix;
+    return 9**9**9 - 9**9**9    if $field =~ /\A[+-]?nan\z/ix;
+    return $INF                 if $field =~ /\A\+?inf(?:inity)?\z/ix;
+    return -$INF                if $field =~ /\A-inf(?:inity)?\z/ix;
     die "bad number '$field'\n" if $field !~ /\A[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?\z/x;
     return $field + 0;
 }
@@ -41,7 +41,7 @@ sub eps {
 # The error class name of an error field: NoValue, InvalidInput:<name>, Unsupported:<name>.
 sub same_error_kind {
     my ( $field, $error ) = @_;
-    my ( $kind,  $name )  = split /:/x, $field, 2;
+    my ( $kind, $name ) = split /:/x, $field, 2;
     return 0 if !$error->isa("Math::RiceMath::EllipticModular::Error::$kind");
     return defined $name ? ( $error->name eq $name ? 1 : 0 ) : 1;
 }

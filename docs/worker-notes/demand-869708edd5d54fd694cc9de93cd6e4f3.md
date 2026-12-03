@@ -7,3 +7,5 @@ The new agreement test failed against the base with undefined wrapper functions,
 Both fixture suites pass: equal bits on 988/1492 successful float64 rows and 1264/1384 float32 rows. The all-wrapper smoke test exposed an invalid inverse-dn test input; corrected its domain point before race and lint checks.
 Typed C trampolines compile and use no Go unsafe operations. Checking the configured Go lint rules and reducing repeated wrapper plumbing to fit the row line limit.
 - 2026-12-03T13:31:58Z launcher: no commit for 60 s; 834 s elapsed. Files changed so far: docs/worker-notes/demand-869708edd5d54fd694cc9de93cd6e4f3.md, go/cgo/doc.go, go/cgo/ellipticmodularcgo.go, go/cgo/ellipticmodularcgo_test.go.
+Race tests pass. Replacing duplicated per-precision plumbing with generic Go helpers and an explicit C dispatcher to meet the line cap while covering the expanded header; no unsafe conversions or lint exceptions are needed.
+Generic helpers now share both precision paths; the C dispatcher calls only declared header functions and uses exact float32-to-double result storage. Rechecking fixture bounds after this refactor.

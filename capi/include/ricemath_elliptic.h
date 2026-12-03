@@ -135,6 +135,33 @@ int32_t rm_elliptic_reduce_tau_f32(rm_elliptic_complex_f32 tau, rm_elliptic_redu
 /* The factor `c tau + d` at the original period ratio tau. */
 int32_t rm_elliptic_automorphy_factor(const rm_elliptic_reduced *r, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_automorphy_factor_f32(const rm_elliptic_reduced_f32 *r, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* Carlson symmetric first-kind integral `RF(x, y, z)`. */
+int32_t rm_elliptic_carlson_rf(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_carlson_rf_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);
+/* Carlson symmetric second-kind integral `RD(x, y, z)`. */
+int32_t rm_elliptic_carlson_rd(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_carlson_rd_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);
+/* Carlson degenerate integral `RC(x, y)`, with the principal value for negative y. */
+int32_t rm_elliptic_carlson_rc(double x, double y, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_carlson_rc_f32(float x, float y, float *out, rm_elliptic_error_detail *detail);
+/* The incomplete elliptic integral of the first kind `F(phi | m)`. */
+int32_t rm_elliptic_ellipf(double phi, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_ellipf_f32(float phi, float m, float *out, rm_elliptic_error_detail *detail);
+/* The incomplete elliptic integral of the second kind `E(phi | m)`. */
+int32_t rm_elliptic_ellipe_incomplete(double phi, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_ellipe_incomplete_f32(float phi, float m, float *out, rm_elliptic_error_detail *detail);
+/* Carlson symmetric third-kind integral `RJ(x, y, z, p)`. */
+int32_t rm_elliptic_carlson_rj(double x, double y, double z, double p, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_carlson_rj_f32(float x, float y, float z, float p, float *out, rm_elliptic_error_detail *detail);
+/* Carlson symmetric integral `RG(x, y, z)`. */
+int32_t rm_elliptic_carlson_rg(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_carlson_rg_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);
+/* The complete elliptic integral of the third kind `Pi(n | m)`. */
+int32_t rm_elliptic_ellippi(double n, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_ellippi_f32(float n, float m, float *out, rm_elliptic_error_detail *detail);
+/* The incomplete elliptic integral of the third kind `Pi(n; phi | m)`. */
+int32_t rm_elliptic_ellippi_incomplete(double n, double phi, double m, double *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_ellippi_incomplete_f32(float n, float phi, float m, float *out, rm_elliptic_error_detail *detail);
 double rm_elliptic_theta_q_max(void);
 size_t rm_elliptic_reduce_max_steps(void);
 int32_t rm_elliptic_error_kind(int32_t code);

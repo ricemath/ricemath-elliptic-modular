@@ -67,7 +67,7 @@ Use the generated declarations for alignment and padding.
 The methods and operators of Rust `Complex` are left out: C callers supply
 complex arithmetic themselves.
 
-The following table lists the 27 functions and `rm_elliptic_automorphy_factor`.
+The following table lists the 36 functions and `rm_elliptic_automorphy_factor`.
 Names omit the common `rm_elliptic_` prefix. All have an `_f32` version.
 Arguments below omit the final output pointer and optional detail pointer;
 “real” means `double` and “complex” means `rm_elliptic_complex` in the f64 API.
@@ -102,6 +102,15 @@ Arguments below omit the final output pointer and optional detail pointer;
 | `modular` | `weierstrass_p_prime` | complex `z, tau` | Complex derivative of p with respect to z. |
 | `modular_group` | `reduce_tau` | complex `tau` | `rm_elliptic_reduced`, the fundamental-domain reduction. |
 | `modular_group` | `automorphy_factor` | `const rm_elliptic_reduced *r`, complex `tau` | Complex c*tau+d at the original tau. |
+| `complete` | `carlson_rf` | real `x, y, z` | Real Carlson RF(x,y,z). |
+| `complete` | `carlson_rd` | real `x, y, z` | Real Carlson RD(x,y,z). |
+| `complete` | `carlson_rc` | real `x, y` | Real Carlson RC(x,y). |
+| `complete` | `ellipf` | real `phi, m` | Real incomplete first-kind integral F(phi\|m). |
+| `complete` | `ellipe_incomplete` | real `phi, m` | Real incomplete second-kind integral E(phi\|m). |
+| `complete` | `carlson_rj` | real `x, y, z, p` | Real Carlson RJ(x,y,z,p). |
+| `complete` | `carlson_rg` | real `x, y, z` | Real Carlson RG(x,y,z). |
+| `complete` | `ellippi` | real `n, m` | Real complete third-kind integral Pi(n\|m). |
+| `complete` | `ellippi_incomplete` | real `n, phi, m` | Real incomplete third-kind integral Pi(n;phi\|m). |
 
 The parameter convention is `m = k^2`. Theta uses `q = exp(i pi tau)`, with the
 principal fourth root for theta1 and theta2; the modular q-series use

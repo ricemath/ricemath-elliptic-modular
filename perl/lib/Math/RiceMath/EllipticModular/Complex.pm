@@ -31,14 +31,14 @@ sub _is_neg { return $_[0] < 0 || sprintf( '%g', $_[0] ) eq '-0' }
 # IEEE division: a zero divisor gives an infinity or a NaN, as in Rust.
 sub _fdiv {
     my ( $x, $y ) = @_;
-    return $x / $y if $y != 0;
+    return $x / $y           if $y != 0;
     return 9**9**9 - 9**9**9 if $x == 0 || _is_nan($x);
     return _is_neg($x) != _is_neg($y) ? -$INF : $INF;
 }
 
 sub _hypot {
     my ( $x, $y ) = ( CORE::abs $_[0], CORE::abs $_[1] );
-    return $INF if $x == $INF || $y == $INF;
+    return $INF    if $x == $INF  || $y == $INF;
     return $x + $y if _is_nan($x) || _is_nan($y);
     ( $x, $y ) = ( $y, $x ) if $x < $y;
     return $x if $y == 0;
@@ -92,10 +92,8 @@ sub sub { return $_[0]->new( $_[0]{re} - $_[1]{re}, $_[0]{im} - $_[1]{im} ) }
 
 sub mul {
     my ( $x, $y ) = @_;
-    return $x->new(
-        $x->{re} * $y->{re} - $x->{im} * $y->{im},
-        $x->{re} * $y->{im} + $x->{im} * $y->{re}
-    );
+    return $x->new( $x->{re} * $y->{re} - $x->{im} * $y->{im},
+        $x->{re} * $y->{im} + $x->{im} * $y->{re} );
 }
 
 # Smith's scaled division.
@@ -104,17 +102,12 @@ sub div {
     if ( CORE::abs( $o->{re} ) >= CORE::abs( $o->{im} ) ) {
         my $r = _fdiv( $o->{im}, $o->{re} );
         my $d = $o->{re} + $o->{im} * $r;
-        return $x->new(
-            _fdiv( $x->{re} + $x->{im} * $r, $d ),
-            _fdiv( $x->{im} - $x->{re} * $r, $d )
-        );
+        return $x->new( _fdiv( $x->{re} + $x->{im} * $r, $d ),
+            _fdiv( $x->{im} - $x->{re} * $r, $d ) );
     }
     my $r = _fdiv( $o->{re}, $o->{im} );
     my $d = $o->{re} * $r + $o->{im};
-    return $x->new(
-        _fdiv( $x->{re} * $r + $x->{im}, $d ),
-        _fdiv( $x->{im} * $r - $x->{re}, $d )
-    );
+    return $x->new( _fdiv( $x->{re} * $r + $x->{im}, $d ), _fdiv( $x->{im} * $r - $x->{re}, $d ) );
 }
 
 sub neg {

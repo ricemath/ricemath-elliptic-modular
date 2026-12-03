@@ -1,3 +1,0 @@
-ELLIPTIC-PERL-2-ERRORS-COMPLEX: gate check and worker notes (0 fixture rows replayed; Complex has no fixture function)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

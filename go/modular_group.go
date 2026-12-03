@@ -39,9 +39,9 @@ func mod24(v int64) int64 {
 
 // reduceSteps runs the shift and inversion steps; it returns the matrix, the shift sum and the phase.
 func reduceSteps[T Float](x, y T) (m [4]T, nmod int64, phase T, err error) {
-	limit := scalbn(1, 53)
+	limit := scalbn(T(1), 53)
 	if is32[T]() {
-		limit = scalbn(1, 24)
+		limit = scalbn(T(1), 24)
 	}
 	threshold := 1 - T(8*epsilon[T]())
 	m = [4]T{1, 0, 0, 1}
@@ -56,7 +56,8 @@ func reduceSteps[T Float](x, y T) (m [4]T, nmod int64, phase T, err error) {
 			nmod = mod24(nmod - mod24(int64(float64(n))))
 			t = mobius(x, y, m)
 		}
-		if t.NormSqr() >= threshold {
+		if !(t.NormSqr() < threshold) { // a NaN norm stops the loop, as in the Rust
+
 			return m, nmod, phase, nil
 		}
 		phase = phase + T((t.Arg()-T(math.Pi/2))*0.5)

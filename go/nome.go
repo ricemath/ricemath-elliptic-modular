@@ -53,16 +53,16 @@ func ParameterFromNome[T Float](q T) (T, error) {
 	p := q
 	t2, t3, s2, s3 := T(1), T(1), T(1), T(1)
 	for range 60 {
-		t3 = t3 * p
+		t3 *= p
 		t2 = t2 * p * q
-		s2 = s2 + t2
-		s3 = s3 + T(2*t3)
+		s2 += t2
+		s3 += T(2 * t3)
 		if t3 < epsilon[T]()/8 {
 			r := s2 / s3
 			r2 := r * r
 			return value(16 * q * (r2 * r2))
 		}
-		p = p * q2
+		p *= q2
 	}
 	return 0, &NoConvergenceError{Reason: "the theta-null sums of the parameter"}
 }

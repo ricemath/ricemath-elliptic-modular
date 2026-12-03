@@ -2,6 +2,7 @@ package ellipticmodular
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"strings"
@@ -48,7 +49,11 @@ func thetaData[T Float](t *testing.T, tau bool) {
 		wantRows, wantErrors = 57, 7
 	}
 	path := fixturePath[T]("data", base)
-	data, e := os.ReadFile(path)
+	name := base + ".tsv"
+	if is32[T]() {
+		name = base + "_f32.tsv"
+	}
+	data, e := fs.ReadFile(os.DirFS("../tests/data"), name)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -100,7 +105,7 @@ func thetaData[T Float](t *testing.T, tau bool) {
 
 func thetaClose[T Float](t *testing.T, a, b Complex[T], k T) {
 	t.Helper()
-	if !(a.Sub(b).Abs() <= T(k*epsilon[T]())*(1+b.Abs())) {
+	if !within(float64(a.Sub(b).Abs()), float64(T(k*epsilon[T]())*(1+b.Abs()))) {
 		t.Errorf("%v != %v", a, b)
 	}
 }

@@ -34,7 +34,9 @@ for (const line of readFileSync(process.argv[2] ?? 'target/wasm/fixture_results.
   const fn = m.functionNames[Number(number)];
   assert.ok(fn, 'known function number');
   assert.match(status, /^(0|[1-9][0-9]*)$/);
-  const expected = [Number(status), list(output).map(encode), field];
+  const resultBits = output === '-' ? [] : output.split(',');
+  for (const bits of resultBits) assert.match(bits, /^[0-9a-f]{16}$/);
+  const expected = [Number(status), resultBits, field];
   let actual;
   try {
     actual = [0, m[kind].call(fn, list(input)).map(encode), '-'];

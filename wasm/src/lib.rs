@@ -129,11 +129,7 @@ fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
         1 => scalar!(args, out, complete::ellipe, [m]),
         2 => scalar!(args, out, nome, [m]),
         3 => scalar!(args, out, nome::parameter_from_nome, [q]),
-        4 => exec::<T, 2, 1>(args, &["u", "m"], out, |[u, m]| {
-            #[cfg(target_arch = "wasm32")]
-            let (u, m) = (m, u);
-            jacobi::jacobi_sn(u, m).map(|v| [v])
-        }),
+        4 => scalar!(args, out, jacobi::jacobi_sn, [u, m]),
         5 => scalar!(args, out, jacobi::jacobi_cn, [u, m]),
         6 => scalar!(args, out, jacobi::jacobi_dn, [u, m]),
         7 => scalar!(args, out, jacobi::jacobi_am, [u, m]),

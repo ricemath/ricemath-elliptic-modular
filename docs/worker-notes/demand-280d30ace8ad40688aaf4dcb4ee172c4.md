@@ -11,3 +11,4 @@ Focused tests pass with 73 assertions; the make-missing path emits an explicit s
 Go lint now reports zero issues; the gate continues through race tests and cross builds. No distribution-generated files appear in git status.
 Go race tests and benchmark smoke runs passed. Waiting for cross builds, then the gate's Perl and WebAssembly checks; no source changes remain planned.
 The gate is still running its cross-platform Go builds with writable caches. Focused Perl tests, lint, negative controls, and README scope checks are complete.
+Complete: the full gate exited 0 with final line GATE GREEN using temporary writable lint caches. All 342 Perl assertions passed in the gate, output and MANIFEST negative controls failed as intended, and distribution tests left no generated files in the checkout.

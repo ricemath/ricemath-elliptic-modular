@@ -9,3 +9,4 @@ Host Perl also exposes Test2 through system include paths, so the corrected abse
 The full gate passed Rust and C checks, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/tool-cache so optional Go tools can write their caches.
 The cache-adjusted gate has passed the Rust and C checks again and reached Go lint. The complete change remains under 400 lines, with only the six requested Perl files, the two named edits, and this required worker record.
 Go lint now passes with the writable cache; the full gate is running race tests and benchmarks before cross-builds and Perl. The implementation and focused Perl validation are complete.
+The Go race tests and benchmarks passed; cross-builds are still running. Final diff whitespace and changed-path checks passed, with no changes to source functions, fixtures, or Cargo files.

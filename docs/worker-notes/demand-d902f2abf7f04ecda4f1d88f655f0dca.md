@@ -1,0 +1,5 @@
+Implement the Go complete elliptic functions and shared fixture replay helpers.
+Read the project plan and Rust definitions, then write failing Go tests before implementation.
+Preserve numerical operation order and fixture tolerances; validate with focused tests and the project gate.
+Only the three assigned Go files and this required worker record will change.
+Reference files read; CodeGraph index contains no source. Next: write failing replay tests and port the Rust arithmetic without tolerance changes.

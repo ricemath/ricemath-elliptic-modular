@@ -115,6 +115,7 @@ It is stateless and builds without `std`; it uses `unsafe` only at the C boundar
 It is not published.
 
 A pure Go port of every function is in `go/` (package `ellipticmodular`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+A pure-Perl port is in `perl/` (Perl core runtime only, no compiler); see [docs/perl.md](docs/perl.md).
 
 ## JavaScript and WebAssembly
 

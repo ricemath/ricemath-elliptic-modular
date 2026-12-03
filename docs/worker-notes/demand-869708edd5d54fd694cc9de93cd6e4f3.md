@@ -20,3 +20,5 @@ Independent CGO_ENABLED=0 build and final configured lint checks are running alo
 The no-cgo build passed. Final lint caught a helper shadowing Go's builtin real after the line-budget cleanup; renamed the private helper without changing behavior and reran the focused checks.
 The gate passed the Rust workspace tests and validation-report comparison and is compiling the no_std tests. The final helper rename is lint-clean and the cgo race tests still pass with the same agreement counts.
 Consolidated the repeated one-tau complex call into a generic helper so the three package files themselves also fit below 800 lines, including doc.go. Waiting for the gate's no_std compilation before its Go checks.
+The gate passed no_std tests and is building Rust documentation. Final line-count correction: removed redundant test-helper annotations and shortened package prose; checking the precise total after formatting, with all test coverage retained.
+Package source and tests are now exactly 800 formatted lines including doc.go. No further implementation changes are planned; the gate has reached the C no_std build after passing Rust docs and microcontroller compilation.

@@ -87,7 +87,6 @@ func number(s string) float64 {
 }
 
 func table(t testing.TB, name string) *fixture.Table {
-	t.Helper()
 	v, err := fixture.Read("../../tests/fixtures/" + name + ".tsv")
 	if err != nil {
 		t.Fatal(err)
@@ -267,19 +266,16 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func firstInput(b *testing.B, name string) em.Complex[float64] {
-	b.Helper()
 	data := table(b, "values")
 	for _, row := range data.Rows {
 		if row[data.Col("function")] == name && row[data.Col("error")] == "-" {
 			return em.NewComplex(number(row[data.Col("a")]), number(row[data.Col("a_im")]))
 		}
 	}
-	b.Fatal("missing good row")
-	return em.Complex[float64]{}
+	panic("missing good row")
 }
 
 func bench[A, R any](b *testing.B, input A, f func(A) (R, error)) {
-	b.Helper()
 	b.ResetTimer()
 	for range b.N {
 		if _, err := f(input); err != nil {
@@ -306,7 +302,6 @@ func TestReduction(t *testing.T) {
 }
 
 func checkReduction[T em.Float](t *testing.T, suffix string, reduce func(em.Complex[T]) (em.Reduced[T], error), factor func(em.Reduced[T], em.Complex[T]) (em.Complex[T], error), eps float64) {
-	t.Helper()
 	data := table(t, "reduce"+suffix)
 	for _, row := range data.Rows {
 		col := func(n string) string { return row[data.Col(n)] }

@@ -4,7 +4,9 @@ from enum import IntEnum
 
 from ._native import LIB, ErrorDetail
 
-Kind = IntEnum("Kind", "INVALID_INPUT UNSUPPORTED NO_VALUE NO_CONVERGENCE NULL_POINTER PANIC UNKNOWN_ERROR")
+Kind = IntEnum(
+    "Kind", "INVALID_INPUT UNSUPPORTED NO_VALUE NO_CONVERGENCE NULL_POINTER PANIC UNKNOWN_ERROR"
+)
 
 
 class EllipticModularError(Exception):
@@ -21,14 +23,34 @@ class EllipticModularError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-InvalidInputError = type("InvalidInputError", (EllipticModularError, ValueError), {"__doc__": "Invalid input."})
-UnsupportedError = type("UnsupportedError", (EllipticModularError, ValueError), {"__doc__": "Unsupported input."})
-NoValueError = type("NoValueError", (EllipticModularError, ArithmeticError), {"__doc__": "No finite value."})
-NoConvergenceError = type("NoConvergenceError", (EllipticModularError, ArithmeticError), {"__doc__": "Iteration failed."})
-NullPointerError = type("NullPointerError", (EllipticModularError, ValueError), {"__doc__": "Null C pointer."})
-PanicError = type("PanicError", (EllipticModularError, ArithmeticError), {"__doc__": "C boundary panic."})
+InvalidInputError = type(
+    "InvalidInputError", (EllipticModularError, ValueError), {"__doc__": "Invalid input."}
+)
+UnsupportedError = type(
+    "UnsupportedError", (EllipticModularError, ValueError), {"__doc__": "Unsupported input."}
+)
+NoValueError = type(
+    "NoValueError", (EllipticModularError, ArithmeticError), {"__doc__": "No finite value."}
+)
+NoConvergenceError = type(
+    "NoConvergenceError", (EllipticModularError, ArithmeticError), {"__doc__": "Iteration failed."}
+)
+NullPointerError = type(
+    "NullPointerError", (EllipticModularError, ValueError), {"__doc__": "Null C pointer."}
+)
+PanicError = type(
+    "PanicError", (EllipticModularError, ArithmeticError), {"__doc__": "C boundary panic."}
+)
 UnknownError = type("UnknownError", (EllipticModularError,), {"__doc__": "Unknown C error."})
-ERRORS = (InvalidInputError, UnsupportedError, NoValueError, NoConvergenceError, NullPointerError, PanicError, UnknownError)
+ERRORS = (
+    InvalidInputError,
+    UnsupportedError,
+    NoValueError,
+    NoConvergenceError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
+)
 
 
 def check(code: int, detail: ErrorDetail) -> None:

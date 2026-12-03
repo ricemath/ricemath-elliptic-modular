@@ -12,7 +12,6 @@ from dataclasses import FrozenInstanceError, astuple
 from pathlib import Path
 
 import pytest
-
 import ricemath_elliptic_modular as em
 from ricemath_elliptic_modular import _native
 
@@ -49,7 +48,9 @@ def test_surface():
     for name in em.__all__:
         assert name in declarations
         if name in em._functions.EXPORTED:
-            assert [a.arg for a in declarations[name].args.args] == list(inspect.signature(getattr(em, name)).parameters)
+            assert [a.arg for a in declarations[name].args.args] == list(
+                inspect.signature(getattr(em, name)).parameters
+            )
     assert em.__version__ == re.search(r'version = "([^"]+)"', (ROOT / "Cargo.toml").read_text())[1]
     result = em.jacobi_sn_cn_dn(0, 0.5)
     with pytest.raises(FrozenInstanceError):
@@ -64,19 +65,32 @@ def test_surface():
 def test_error(name, args, suffix):
     """Given invalid input, when calling Python, then the C detail is preserved."""
     detail, out = _native.ErrorDetail(), (_native.Real32 if suffix else ct.c_double)()
-    code = getattr(_native.LIB, "rm_elliptic_" + name + suffix)(*args, ct.byref(out), ct.byref(detail))
+    code = getattr(_native.LIB, "rm_elliptic_" + name + suffix)(
+        *args, ct.byref(out), ct.byref(detail)
+    )
     with pytest.raises(em.InvalidInputError) as caught:
         getattr(em, name + suffix)(*args)
     error = caught.value
     assert isinstance(error, ValueError)
-    assert (error.status, error.name, error.reason, error.position) == (code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1)
+    assert (error.status, error.name, error.reason, error.position) == (
+        code,
+        detail.field.decode(),
+        detail.reason.decode(),
+        (code >> 8) - 1,
+    )
     assert error.kind == 1 and error.kind_name == "invalid_input"
 
 
 def test_missing_library(tmp_path):
     """Given a missing explicit library, when importing, then the loader explains both paths."""
     missing = str(tmp_path / "absent.so")
-    run = subprocess.run([sys.executable, "-c", "import ricemath_elliptic_modular"], env={**os.environ, "RICEMATH_ELLIPTIC_MODULAR_LIB": missing}, capture_output=True, text=True, check=False)
+    run = subprocess.run(
+        [sys.executable, "-c", "import ricemath_elliptic_modular"],
+        env={**os.environ, "RICEMATH_ELLIPTIC_MODULAR_LIB": missing},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert run.returncode != 0
     assert "LibraryNotFoundError" in run.stderr and missing in run.stderr
     assert "target/release" in run.stderr

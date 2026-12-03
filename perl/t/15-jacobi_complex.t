@@ -3,9 +3,9 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0 qw(!within);
-use FindBin qw($Bin);
+use FindBin   qw($Bin);
 use lib "$Bin/lib";
-use Fixture qw(read_fixture num opt within eps same_error_kind);
+use Fixture                         qw(read_fixture num opt within eps same_error_kind);
 use Math::RiceMath::EllipticModular ();
 use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::JacobiComplex;
@@ -31,11 +31,14 @@ sub value_row {
     my $err = $@;
     $replayed++;
     my $at = "$f($r->{a},$r->{a_im},$r->{b})";
+
     if ( $r->{error} ne q{-} ) {
-        return ref($err) && same_error_kind( $r->{error}, $err ) ? () : "$at: want $r->{error}, got $err";
+        return
+            ref($err)
+            && same_error_kind( $r->{error}, $err ) ? () : "$at: want $r->{error}, got $err";
     }
     return "$at: $err" if $err ne q{};
-    my $o = $C->new( num( $r->{o} ), opt( $r->{o_im} ) // 0 );
+    my $o     = $C->new( num( $r->{o} ), opt( $r->{o_im} ) // 0 );
     my $bound = $r->{k} * eps($f32) * num( $r->{scale} );
     my $diff  = $got->sub($o)->abs;
     return within( $diff, $bound ) ? () : "$at: error $diff > $bound";
@@ -95,12 +98,18 @@ sub reduce_row {
     my ( $y, $yi ) = ( $g->tau->re, $g->tau->im );
     my $k = $r->{k};
     my @bad;
-    push @bad, "$at: not a reduction"
-        if !( $m[0] * $m[3] - $m[1] * $m[2] == 1
+    push @bad,
+        "$at: not a reduction"
+        if !(
+           $m[0] * $m[3] - $m[1] * $m[2] == 1
         && ( $m[2] > 0 || ( $m[2] == 0 && $m[3] == 1 ) )
         && abs($y) <= 0.5 + 4 * $e
         && $y * $y + $yi * $yi >= 1 - 16 * $e
-        && within( sqrt( ( $y - $mr )**2 + ( $yi - $mi )**2 ), $k * $e * ( sqrt( $mr**2 + $mi**2 ) + $sc ) ) );
+        && within(
+            sqrt( ( $y - $mr )**2 + ( $yi - $mi )**2 ),
+            $k * $e * ( sqrt( $mr**2 + $mi**2 ) + $sc )
+        )
+        );
     return @bad if $r->{exact} ne '1';
     push @bad, "$at: matrix @m r=" . $g->eta_root
         if "@m " . $g->eta_root ne join q{ }, @{$r}{qw(a b c d r)};

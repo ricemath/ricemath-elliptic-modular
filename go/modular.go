@@ -293,7 +293,9 @@ func WeierstrassZeta[T Float](z, tau Complex[T]) (Complex[T], error) {
 	return weierstrassZetaSigma(z, tau, false)
 }
 
-// WeierstrassSigma returns sigma(z;tau), normalized by sigma(z) ~ z, in lattice units, for periods 1 and tau.
+// WeierstrassSigma returns sigma(z) = z prod over nonzero lattice w of
+// (1-z/w) exp(z/w + z^2/(2w^2)), normalized by sigma(z) ~ z.
+// The periods are 1 and tau; z and sigma have lattice units.
 // Errors: reduction/theta errors, InvalidInput named z when nonfinite, NoValue on overflow; lattice points are zeros.
 func WeierstrassSigma[T Float](z, tau Complex[T]) (Complex[T], error) {
 	return weierstrassZetaSigma(z, tau, true)

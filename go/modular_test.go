@@ -77,6 +77,7 @@ func weierstrassReplay[T Float](t *testing.T, zeta bool) {
 			k := 6 + stride*j
 			checkRow(line, num(c[k]), num(c[k+1]), num(c[k+2]), num(c[k+3]), "-", "-", float64(v.Re), float64(v.Im), errs[j], eps[T](), &r, &failures)
 			if zeta {
+				r.XRows++
 				delta := math.Hypot(float64(v.Re)-num(c[k+4]), float64(v.Im)-num(c[k+5]))
 				if !within(delta, num(c[k+2])*num(c[k+3])*eps[T]()) {
 					t.Errorf("route X: %s component %d", line, j)

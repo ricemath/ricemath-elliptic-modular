@@ -114,6 +114,8 @@ The C library `capi/` gives C the functions listed in [docs/c-api.md](docs/c-api
 It is stateless and builds without `std`; it uses `unsafe` only at the C boundary, while the Rust crate has no unsafe code.
 It is not published.
 
+A pure Go port of every function is in `go/` (package `ellipticmodular`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Check citations and licence
 
 The [specifications](spec/) record every citation with its source, locator and read state.

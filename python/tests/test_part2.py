@@ -7,16 +7,38 @@ from dataclasses import astuple, is_dataclass
 import pytest
 import ricemath_elliptic_modular as em
 from ricemath_elliptic_modular import _native
-
 from test_part1 import NAMES, RESULTS
 
-NAMES_PART2 = (
-    "jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex "
-    "reduce_tau dedekind_eta eisenstein_e2 nome parameter_from_nome "
-    "theta1 theta2 theta3 theta4 theta1_prime theta2_prime theta3_prime theta4_prime theta_tau "
-    "eisenstein_e4 eisenstein_e6 modular_discriminant klein_j weierstrass_g2 weierstrass_g3 "
-    "weierstrass_p weierstrass_p_prime weierstrass_zeta weierstrass_sigma"
-).split()
+NAMES_PART2 = [
+    "jacobi_sn_cn_dn_complex",
+    "jacobi_sn_complex",
+    "jacobi_cn_complex",
+    "jacobi_dn_complex",
+    "reduce_tau",
+    "dedekind_eta",
+    "eisenstein_e2",
+    "nome",
+    "parameter_from_nome",
+    "theta1",
+    "theta2",
+    "theta3",
+    "theta4",
+    "theta1_prime",
+    "theta2_prime",
+    "theta3_prime",
+    "theta4_prime",
+    "theta_tau",
+    "eisenstein_e4",
+    "eisenstein_e6",
+    "modular_discriminant",
+    "klein_j",
+    "weierstrass_g2",
+    "weierstrass_g3",
+    "weierstrass_p",
+    "weierstrass_p_prime",
+    "weierstrass_zeta",
+    "weierstrass_sigma",
+]
 
 
 def flatten(value: object) -> tuple:
@@ -40,6 +62,11 @@ def arguments(name: str, values: list[float]) -> list:
     return [z, complex(*values[2:])] if len(values) == 4 else [z]
 
 
+def decode(text: str) -> float:
+    """Decode a hex f64 emitted by Rust, including widened f32 results."""
+    return struct.unpack("<d", bytes.fromhex(text)[::-1])[0]
+
+
 @pytest.mark.parametrize("name", NAMES_PART2)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_core_bits(name: str, suffix: str) -> None:
@@ -51,7 +78,6 @@ def test_core_bits(name: str, suffix: str) -> None:
             continue
         if row[1] != ("f32" if suffix else "f64") or row[6] != "0":
             continue
-        decode = lambda text: struct.unpack("<d", bytes.fromhex(text)[::-1])[0]
         args = arguments(name, [decode(v) for v in row[4].split(",")])
         result = getattr(em, name + suffix)(*args)
         expected = [decode(v) for v in row[5].split(",")]

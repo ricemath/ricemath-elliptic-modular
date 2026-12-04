@@ -78,7 +78,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
-for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
+for f in $(find tools .github/workflows -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
@@ -94,7 +94,7 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -104,65 +104,64 @@ cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-  sed -n 's/^[a-z0-9_ *]*\(rm_elliptic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_elliptic.h | sort > target/capi/header.names
-  nm -g --defined-only target/release/libricemath_elliptic_modular_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_elliptic_/ {print $3}' | sort > target/capi/symbols.names
-  test -s target/capi/header.names
-  diff -u target/capi/header.names target/capi/symbols.names
+sed -n 's/^[a-z0-9_ *]*\(rm_elliptic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_elliptic.h | sort > target/capi/header.names
+nm -g --defined-only target/release/libricemath_elliptic_modular_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_elliptic_/ {print $3}' | sort > target/capi/symbols.names
+test -s target/capi/header.names
+diff -u target/capi/header.names target/capi/symbols.names
 
 step "C library: header is valid C99 and C++11"
-  printf '#include "ricemath_elliptic.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
-  printf '#include "ricemath_elliptic.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+printf '#include "ricemath_elliptic.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+printf '#include "ricemath_elliptic.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
 
 step "C library: no_std static library (thumbv7em-none-eabihf)"
-  cargo rustc --offline --locked $J --release -p ricemath-elliptic-modular-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
-  test -s target/thumbv7em-none-eabihf/release/libricemath_elliptic_modular_capi.a
+cargo rustc --offline --locked $J --release -p ricemath-elliptic-modular-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+test -s target/thumbv7em-none-eabihf/release/libricemath_elliptic_modular_capi.a
 
 step "C library: C99 smoke test"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/example
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_elliptic_modular_capi -lm -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; marker = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-    marker { marker = 0 }
-  ' docs/c-api.md > target/capi/example.expected
-  test -s target/capi/example.expected
-  target/capi/example > target/capi/example.actual
-  diff -u target/capi/example.expected target/capi/example.actual
-  LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
-  diff -u target/capi/example.expected target/capi/example-shared.actual
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_elliptic_modular_capi -lm -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+  marker { marker = 0 }
+' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.actual
+diff -u target/capi/example.expected target/capi/example.actual
+LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
+diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod || { echo 'Go module must use the standard library only'; exit 1; }
-  (cd go && go build ./... && go vet ./...)
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod || { echo 'Go module must use the standard library only'; exit 1; }
+(cd go && go build ./... && go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
-  for tool in gofumpt goimports; do
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-  done
+for tool in gofumpt goimports; do
+    out=$("$tool" -l go)
+    if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 
 step "Go: staticcheck and golangci-lint"
-  (cd go && staticcheck ./...)
-  (cd go && golangci-lint run ./...)
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "Perl: perl -c and podchecker (perl/)"
 perl_files=()
@@ -193,35 +192,35 @@ perl -ne '
   close ARGV if eof;
   END { exit($bad ? 1 : 0) }
 ' "${perl_files[@]}"
-  perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
 
 step "Perl: perltidy -st shows no change"
-  for f in "${perl_files[@]}"; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
+for f in "${perl_files[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 
 step "Perl: tests under prove"
-  prove -I perl/lib -r perl/t
+prove -I perl/lib -r perl/t
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-  cargo build --offline --locked $J --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm target/wasm/elliptic-modular.wasm
-  node wasm/tests/check-types.mjs
-  cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+cargo build --offline --locked $J --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm target/wasm/elliptic-modular.wasm
+node wasm/tests/check-types.mjs
+cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-  node wasm/js/example.mjs target/wasm/elliptic-modular.wasm > target/wasm/example.actual
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; marker = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-    marker { marker = 0 }
-  ' docs/wasm.md > target/wasm/example.expected
-  test -s target/wasm/example.expected
-  diff -u target/wasm/example.expected target/wasm/example.actual
+node wasm/js/example.mjs target/wasm/elliptic-modular.wasm > target/wasm/example.actual
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+  marker { marker = 0 }
+' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -236,21 +235,21 @@ for path in pathlib.Path("matlab").rglob("*.m"):
         if "pragma Justify" in line and not re.search(r'Justify\([^,]+, "[^"]+", "[^"\s][^"]*"\)', line):
             raise SystemExit(f"{path}: missing metric justification")
 PYMATLAB
-for tool in mh_style mh_lint mh_metric; do
-    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
-done
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
 step "MATLAB: MEX gateway C lint"
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-  M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
-  M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
-  gcc -std=c99 $M_WARN $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_SYS"
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC --include="$M_SYS/mex.h" matlab/src/mex_core.c
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+gcc -std=c99 $M_WARN $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_SYS"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC --include="$M_SYS/mex.h" matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
-  cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_ellipticmodular_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_ellipticmodular_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 printf '\nGATE GREEN\n'

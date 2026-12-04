@@ -90,13 +90,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
     code += [f'    {{"{name}", {len(args) - 2}, call_{name}}},' for name, args in functions]
     code += ["};", ""]
     outputs["ricemath_ellipticmodular_mex_table.h"] = "\n".join(code)
-    for name in ("version",):
-        names.append(name)
-        outputs[f"+ricemath/+ellipticmodular/{name}.m"] = (
-            f"function result = {name}()\n% VERSION C library version string.\n"
-            "% Usage: result = ricemath.ellipticmodular.version()\n"
-            f"% Inputs: none. Output: version string. Errors: none.\n% {COPYRIGHT}\n"
-            "    result = ricemath_ellipticmodular_call('version');\nend\n")
+    names.append("version")
+    outputs["+ricemath/+ellipticmodular/version.m"] = (
+        "function result = version()\n% VERSION C library version string.\n"
+        "% Usage: result = ricemath.ellipticmodular.version()\n"
+        f"% Inputs: none. Output: version string. Errors: none.\n% {COPYRIGHT}\n"
+        "    result = ricemath_ellipticmodular_call('version');\nend\n")
     return outputs, names
 
 

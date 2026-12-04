@@ -25,24 +25,24 @@ def generate():
     for kind, (cls, ctype) in types.items():
         reader = ('integer(a, i, nd, dims)' if kind in ('int64_t', 'uint8_t')
                   else 'number(a, i, nd, dims)')
-        code += [f'static {kind} read_{kind}(const mxArray *a, size_t i, size_t nd, '
+        code += [f'static inline {kind} read_{kind}(const mxArray *a, size_t i, size_t nd, '
                  f'const mwSize *dims) {{ return ({ctype}){reader}; }}',
-                 f'static mxArray *make_{kind}(size_t nd, const mwSize *dims) '
+                 f'static inline mxArray *make_{kind}(size_t nd, const mwSize *dims) '
                  f'{{ return mxCreateNumericArray(nd, dims, {cls}, mxREAL); }}',
-                 f'static void put_{kind}(mxArray *a, size_t i, {kind} v) '
+                 f'static inline void put_{kind}(mxArray *a, size_t i, {kind} v) '
                  f'{{ (({ctype} *)mxGetData(a))[i] = v; }}']
     for kind, fields in structs.items():
         names = ', '.join(f'"{name}"' for _, name in fields)
-        code += [f'static {kind} read_{kind}(const mxArray *a, size_t i, size_t nd, '
+        code += [f'static inline {kind} read_{kind}(const mxArray *a, size_t i, size_t nd, '
                  'const mwSize *dims) {', f'    {kind} v;']
         code += [f'    v.{n} = read_{t}(field(a, "{n}"), i, nd, dims);' for t, n in fields]
         code += ['    return v;', '}',
-                 f'static mxArray *make_{kind}(size_t nd, const mwSize *dims) {{',
+                 f'static inline mxArray *make_{kind}(size_t nd, const mwSize *dims) {{',
                  f'    const char *names[] = {{{names}}};',
                  f'    mxArray *a = mxCreateStructMatrix(1, 1, {len(fields)}, names);']
         code += [f'    mxSetField(a, 0, "{n}", make_{t}(nd, dims));' for t, n in fields]
         code += ['    return a;', '}',
-                 f'static void put_{kind}(mxArray *a, size_t i, {kind} v) {{']
+                 f'static inline void put_{kind}(mxArray *a, size_t i, {kind} v) {{']
         code += [f'    put_{t}(mxGetField(a, 0, "{n}"), i, v.{n});' for t, n in fields]
         code += ['}']
     outputs = {"miss_hit.cfg": "enable: false\n"}
@@ -58,16 +58,10 @@ def generate():
                                         ('double', '', 'else')]:
             def typed(kind):
                 return real if kind == 'double' else kind + suffix
-            code += [f'    {condition} {{',
-                     f'        result = make_{typed(out)}(nd, dims);',
-                     '        for (size_t i = 0; i < mxGetNumberOfElements('
-                     'mxIsStruct(result) ? field(result, "' +
-                     (structs[out][0][1] if out in structs else '') +
-                     '") : result); ++i) {'] if out not in structs else [
-                         f'    {condition} {{', f'        result = make_{typed(out)}(nd, dims);',
-                         '        size_t count = 1;',
-                         '        for (size_t d = 0; d < nd; ++d) { count *= dims[d]; }',
-                         '        for (size_t i = 0; i < count; ++i) {']
+            code += [f'    {condition} {{', f'        result = make_{typed(out)}(nd, dims);',
+                     '        size_t count = 1;',
+                     '        for (size_t d = 0; d < nd; ++d) { count *= dims[d]; }',
+                     '        for (size_t i = 0; i < count; ++i) {']
             code += [f'            {typed(t)} a{k} = read_{typed(t)}(args[{k}], i, nd, dims);'
                      for k, (t, _) in enumerate(parameters)]
             callargs = ', '.join(('&' if '*r' in args[k] else '') + f'a{k}'

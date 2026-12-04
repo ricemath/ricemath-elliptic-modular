@@ -35,8 +35,6 @@ def generate() -> tuple[dict[str, str], list[str]]:
                  f"{{ (({ctype} *)mxGetData(a))[i] = v; }}")]
     for kind, fields in structs.items():
         names = ", ".join(f'"{name}"' for _, name in fields)
-        reader = "byte(a, i, nd, dims)" if kind == "uint8_t" else reader
-        cast = "(float)" if kind == "float" else ""
         code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
                  "const mwSize *dims) {"), f"    {kind} v;"]
         code += [f'    v.{n} = read_{t}(field(a, "{n}"), i, nd, dims);' for t, n in fields]
@@ -53,13 +51,17 @@ def generate() -> tuple[dict[str, str], list[str]]:
     names = []
     for name, args in functions:
         names.append(name)
-        parameters = [re.fullmatch(r"(?:const )?(\w+) \*?(\w+)", arg).groups()
-                      for arg in args[:-2]]
+        parameters = []
+        for arg in args[:-2]:
+            match = re.fullmatch(r"(?:const )?(\w+) \*?(\w+)", arg)
+            if match is None:
+                raise ValueError(f"unsupported parameter in {name}: {arg}")
+            parameters.append(match.groups())
         out = args[-2].split()[0]
         code += [(f"static mxArray *call_{name}(const mxArray *const *args, int narrow, "
                  "mwSize nd, const mwSize *dims) {"), "    mxArray *result;"]
-        for real, suffix, condition in [("float", "_f32", "if (narrow)"),
-                                        ("double", "", "else")]:
+        for real, suffix, condition in (("float", "_f32", "if (narrow)"),
+                                        ("double", "", "else")):
             typed = {"double": real, **{t: t + suffix for t in structs}}
             code += [f"    {condition} {{", f"        result = make_{typed[out]}(nd, dims);",
                      "        mwSize count = 1;",

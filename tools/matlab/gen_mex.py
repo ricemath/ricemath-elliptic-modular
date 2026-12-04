@@ -55,7 +55,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         for arg in args[:-2]:
             match = re.fullmatch(r"(?:const )?(\w+) \*?(\w+)", arg)
             if match is None:
-                raise ValueError(f"unsupported parameter in {name}: {arg}")
+                sys.exit(f"unsupported parameter in {name}: {arg}")
             parameters.append(match.groups())
         out = args[-2].split()[0]
         code += [(f"static mxArray *call_{name}(const mxArray *const *args, int narrow, "

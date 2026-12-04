@@ -500,6 +500,8 @@ direct! { "Four theta values with continuous tau phase and modular transformatio
 direct! { "Weierstrass zeta for periods 1 and tau.", rm_elliptic_weierstrass_zeta, rm_elliptic_weierstrass_zeta_f32, modular::weierstrass_zeta, (z: complex, tau: complex) -> complex }
 direct! { "Weierstrass sigma for periods 1 and tau.", rm_elliptic_weierstrass_sigma, rm_elliptic_weierstrass_sigma_f32, modular::weierstrass_sigma, (z: complex, tau: complex) -> complex }
 
+direct! { "Normalized quasimodular Eisenstein E2 for an upper-half-plane period ratio.", rm_elliptic_eisenstein_e2, rm_elliptic_eisenstein_e2_f32, eta::eisenstein_e2, (tau: complex) -> complex }
+
 /// The largest supported modulus of the theta nome `q = exp(i pi tau)`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_elliptic_theta_q_max() -> f64 {

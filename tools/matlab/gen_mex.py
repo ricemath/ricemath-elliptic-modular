@@ -40,12 +40,11 @@ def generate() -> tuple[dict[str, str], list[str]]:
         code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
                  "const mwSize *dims) {"), f"    {kind} v;"]
         code += [f'    v.{n} = read_{t}(field(a, "{n}"), i, nd, dims);' for t, n in fields]
-        code += ["    return v;", "}",
+        code += ["    return v; }",
                  f"static inline mxArray *make_{kind}(mwSize nd, const mwSize *dims) {{",
-                 f"    const char *names[] = {{{names}}};",
-                 f"    mxArray *a = mxCreateStructMatrix(1, 1, {len(fields)}, names);"]
+                 f"    const char *names[] = {{{names}}};", f"    mxArray *a = mxCreateStructMatrix(1, 1, {len(fields)}, names);"]
         code += [f'    mxSetField(a, 0, "{n}", make_{t}(nd, dims));' for t, n in fields]
-        code += ["    return a;", "}",
+        code += ["    return a; }",
                  f"static inline void put_{kind}(const mxArray *a, mwSize i, {kind} v) {{"]
         code += [f'    put_{t}(mxGetField(a, 0, "{n}"), i, v.{n});' for t, n in fields]
         code += ["}"]
@@ -62,8 +61,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                                         ("double", "", "else")]:
             typed = {"double": real, **{t: t + suffix for t in structs}}
             code += [f"    {condition} {{", f"        result = make_{typed[out]}(nd, dims);",
-                     "        mwSize count = 1;",
-                     "        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }",
+                     "        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }",
                      "        for (mwSize i = 0; i < count; ++i) {"]
             code += [f"            {typed[t]} a{k} = read_{typed[t]}(args[{k}], i, nd, dims);"
                      for k, (t, _) in enumerate(parameters)]
@@ -73,8 +71,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
                      "            rm_elliptic_error_detail detail;",
                      (f"            check(rm_elliptic_{name}{suffix}({callargs}, &value, &detail), "
                      "&detail);"), f"            put_{typed[out]}(result, i, value);",
-                     "        }", "    }"]
-        code += ["    return result;", "}"]
+                     "        }    }"]
+        code += ["    return result; }"]
         inputs = ", ".join(n for _, n in parameters)
         help_inputs = "; ".join(f"{n}: " + ("real array" if t == "double" else "C-field struct")
                                 for t, n in parameters)

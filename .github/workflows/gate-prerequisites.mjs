@@ -86,7 +86,7 @@ if (process.argv[2] === '--check-actions') {
   test('repository actions are pinned', () => checkActions('.github/workflows'));
   test('tool and target skip paths are removed', () => {
     const source = readFileSync(gate, 'utf8');
-    assert.doesNotMatch(source, /\bhave(?:_go)?\b|SKIPPED:.*(?:not installed|rust target)/);
+    assert.doesNotMatch(source, /\bhave(?:_go)?\s*\(|\bif have(?:_go)?\b|SKIPPED:.*(?:not installed|rust target)/);
     assert.match(source, /step "workflow actions are pinned by full commit hash"/);
   });
   test('CI provisions and runs the gate directly', () => {

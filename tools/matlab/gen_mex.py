@@ -42,7 +42,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
         code += [f'    v.{n} = read_{t}(field(a, "{n}"), i, nd, dims);' for t, n in fields]
         code += ["    return v; }",
                  f"static inline mxArray *make_{kind}(mwSize nd, const mwSize *dims) {{",
-                 f"    const char *names[] = {{{names}}};", f"    mxArray *a = mxCreateStructMatrix(1, 1, {len(fields)}, names);"]
+                 f"    const char *names[] = {{{names}}};",
+                 f"    mxArray *a = mxCreateStructMatrix(1, 1, {len(fields)}, names);"]
         code += [f'    mxSetField(a, 0, "{n}", make_{t}(nd, dims));' for t, n in fields]
         code += ["    return a; }",
                  f"static inline void put_{kind}(const mxArray *a, mwSize i, {kind} v) {{"]
@@ -61,7 +62,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
                                         ("double", "", "else")]:
             typed = {"double": real, **{t: t + suffix for t in structs}}
             code += [f"    {condition} {{", f"        result = make_{typed[out]}(nd, dims);",
-                     "        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }",
+                     "        mwSize count = 1;",
+                     "        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }",
                      "        for (mwSize i = 0; i < count; ++i) {"]
             code += [f"            {typed[t]} a{k} = read_{typed[t]}(args[{k}], i, nd, dims);"
                      for k, (t, _) in enumerate(parameters)]

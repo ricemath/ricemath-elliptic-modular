@@ -430,6 +430,7 @@ direct! { "Jacobi theta2 with nome `q = exp(i pi tau)` and principal `q^(1/4)`."
 direct! { "Jacobi theta3 with nome `q = exp(i pi tau)` and principal `q^(1/4)`.", rm_elliptic_theta3, rm_elliptic_theta3_f32, theta::theta3, (z: complex, q: complex) -> complex }
 direct! { "Jacobi theta4 with nome `q = exp(i pi tau)` and principal `q^(1/4)`.", rm_elliptic_theta4, rm_elliptic_theta4_f32, theta::theta4, (z: complex, q: complex) -> complex }
 direct! { "Dedekind eta, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_dedekind_eta, rm_elliptic_dedekind_eta_f32, eta::dedekind_eta, (tau: complex) -> complex }
+direct! { "Quasi-modular Eisenstein E2, using `q = exp(2 pi i tau)` in its series.", rm_elliptic_eisenstein_e2, rm_elliptic_eisenstein_e2_f32, eta::eisenstein_e2, (tau: complex) -> complex }
 direct! { "Eisenstein E4, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_eisenstein_e4, rm_elliptic_eisenstein_e4_f32, modular::eisenstein_e4, (tau: complex) -> complex }
 direct! { "Eisenstein E6, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_eisenstein_e6, rm_elliptic_eisenstein_e6_f32, modular::eisenstein_e6, (tau: complex) -> complex }
 direct! { "Modular discriminant, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_modular_discriminant, rm_elliptic_modular_discriminant_f32, modular::modular_discriminant, (tau: complex) -> complex }
@@ -983,8 +984,13 @@ mod tests {
 
                 #[test]
                 fn invalid_tau_preserves_output() {
-                    for (re, im) in [(0.3, 0.0), (0.3, -1.0), (<$t>::NAN, 1.0),
-                        (<$t>::INFINITY, 1.0), (0.1, <$t>::INFINITY)] {
+                    for (re, im) in [
+                        (0.3, 0.0),
+                        (0.3, -1.0),
+                        (<$t>::NAN, 1.0),
+                        (<$t>::INFINITY, 1.0),
+                        (0.1, <$t>::INFINITY),
+                    ] {
                         let tau = RmEllipticComplex::<$t> { re, im };
                         let mut out = marker!(complex, $t);
                         let mut detail = blank();

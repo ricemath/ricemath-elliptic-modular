@@ -1,0 +1,9 @@
+ELLIPTIC-MATLAB-2: two-output error form and Octave fixture replay
+
+Adds test_errors.m, test_replay.m and the [r, err] form of
+ricemath_ellipticmodular_call.m. Octave was not installed on this machine,
+so tools/gate.sh and the Octave step (line count and seconds) were not run.
+The MEX message holds only field, reason and code, so err has no
+expected/found/index fields (the crate sets none).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

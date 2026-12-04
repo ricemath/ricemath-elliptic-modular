@@ -25,16 +25,16 @@ def generate() -> tuple[dict[str, str], list[str]]:
     for kind, (cls, ctype) in types.items():
         reader = ("integer(a, i, nd, dims)" if kind in ("int64_t", "uint8_t")
                   else "number(a, i, nd, dims)")
-        code += [f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
-                 f"const mwSize *dims) {{ return ({ctype}){reader}; }}",
-                 f"static inline mxArray *make_{kind}(mwSize nd, const mwSize *dims) "
-                 f"{{ return mxCreateNumericArray(nd, dims, {cls}, mxREAL); }}",
-                 f"static inline void put_{kind}(mxArray *a, mwSize i, {kind} v) "
-                 f"{{ (({ctype} *)mxGetData(a))[i] = v; }}"]
+        code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
+                 f"const mwSize *dims) {{ return ({ctype}){reader}; }}"),
+                 (f"static inline mxArray *make_{kind}(mwSize nd, const mwSize *dims) "
+                 f"{{ return mxCreateNumericArray(nd, dims, {cls}, mxREAL); }}"),
+                 (f"static inline void put_{kind}(mxArray *a, mwSize i, {kind} v) "
+                 f"{{ (({ctype} *)mxGetData(a))[i] = v; }}")]
     for kind, fields in structs.items():
         names = ", ".join(f'"{name}"' for _, name in fields)
-        code += [f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
-                 "const mwSize *dims) {", f"    {kind} v;"]
+        code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
+                 "const mwSize *dims) {"), f"    {kind} v;"]
         code += [f'    v.{n} = read_{t}(field(a, "{n}"), i, nd, dims);' for t, n in fields]
         code += ["    return v;", "}",
                  f"static inline mxArray *make_{kind}(mwSize nd, const mwSize *dims) {{",
@@ -52,24 +52,23 @@ def generate() -> tuple[dict[str, str], list[str]]:
         parameters = [re.fullmatch(r"(?:const )?(\w+) \*?(\w+)", arg).groups()
                       for arg in args[:-2]]
         out = args[-2].split()[0]
-        code += [f"static mxArray *call_{name}(const mxArray *const *args, int narrow, "
-                 "mwSize nd, const mwSize *dims) {", "    mxArray *result;"]
+        code += [(f"static mxArray *call_{name}(const mxArray *const *args, int narrow, "
+                 "mwSize nd, const mwSize *dims) {"), "    mxArray *result;"]
         for real, suffix, condition in [("float", "_f32", "if (narrow)"),
                                         ("double", "", "else")]:
-            def typed(kind: str) -> str:
-                return real if kind == "double" else kind + suffix
-            code += [f"    {condition} {{", f"        result = make_{typed(out)}(nd, dims);",
+            typed = {"double": real, **{t: t + suffix for t in structs}}
+            code += [f"    {condition} {{", f"        result = make_{typed[out]}(nd, dims);",
                      "        mwSize count = 1;",
                      "        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }",
                      "        for (mwSize i = 0; i < count; ++i) {"]
-            code += [f"            {typed(t)} a{k} = read_{typed(t)}(args[{k}], i, nd, dims);"
+            code += [f"            {typed[t]} a{k} = read_{typed[t]}(args[{k}], i, nd, dims);"
                      for k, (t, _) in enumerate(parameters)]
             callargs = ", ".join(("&" if "*r" in args[k] else "") + f"a{k}"
                                  for k in range(len(parameters)))
-            code += [f"            {typed(out)} value;",
+            code += [f"            {typed[out]} value;",
                      "            rm_elliptic_error_detail detail;",
-                     f"            check(rm_elliptic_{name}{suffix}({callargs}, &value, &detail), "
-                     "&detail);", f"            put_{typed(out)}(result, i, value);",
+                     (f"            check(rm_elliptic_{name}{suffix}({callargs}, &value, &detail), "
+                     "&detail);"), f"            put_{typed[out]}(result, i, value);",
                      "        }", "    }"]
         code += ["    return result;", "}"]
         inputs = ", ".join(n for _, n in parameters)
@@ -115,7 +114,8 @@ def main() -> None:
             if actual != expected or path not in outputs:
                 stale = True
                 print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
-                      expected.splitlines(keepends=True), fromfile=str(target), tofile="generated/" + path)))
+                      expected.splitlines(keepends=True),
+                      fromfile=str(target), tofile="generated/" + path)))
                 print(f"generated mismatch: {path}")
         elif path in outputs:
             target.parent.mkdir(parents=True, exist_ok=True)

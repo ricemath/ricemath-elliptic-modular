@@ -5,3 +5,5 @@ I will leave Git metadata untouched for the launcher.
 Resolved the count conflict to 46 functions plus automorphy_factor; verified distinct table entries and retained E2 and all merged additions. The full project gate is next.
 The first table-count check mishandled pipes in mathematical notation; the corrected check passes with 47 distinct entries including automorphy_factor. Gate is running.
 The resolved document has no remaining combined diff. Gate lint checks pass; workspace tests are compiling.
+Rust workspace and no_std tests pass. C smoke reports 399 checks; the documented C example passes against static and shared libraries. Gate continues through language ports.
+Gate stopped at staticcheck because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME redirected to writable /tmp storage.

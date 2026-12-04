@@ -1,0 +1,54 @@
+import { EllipticModularError, STATUS } from '../../wasm/js/elliptic-modular.js';
+import type { LoadedModule } from '../../wasm/js/elliptic-modular.js';
+
+/** Excel error codes that the custom functions raise. */
+export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+
+/** Builds the error that Excel shows; part 4 passes `CustomFunctions.Error`. */
+export type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
+
+let loaded: LoadedModule | undefined;
+
+const defaultFactory: ErrorFactory = (code, message) => {
+  const error = new Error(`${code} ${message}`);
+  error.name = code;
+  return error;
+};
+
+let factory: ErrorFactory = defaultFactory;
+
+/** Stores the loaded wasm module. */
+export function setEngine(module: LoadedModule): void {
+  loaded = module;
+}
+
+/** Returns the loaded wasm module; throws before `setEngine`. */
+export function engine(): LoadedModule {
+  if (loaded === undefined) {
+    throw new Error('engine is not set: call setEngine first');
+  }
+  return loaded;
+}
+
+/** Replaces the factory that builds Excel errors. */
+export function setErrorFactory(next: ErrorFactory): void {
+  factory = next;
+}
+
+function describe(error: EllipticModularError): string {
+  const input = error.input === '' ? '' : `input ${error.input}: `;
+  return `${input}${error.reason}`;
+}
+
+/** Runs `fn`; maps a wrapper error to an Excel error, and lets other exceptions pass. */
+export function call<T>(fn: () => T): T {
+  try {
+    return fn();
+  } catch (error) {
+    if (!(error instanceof EllipticModularError)) {
+      throw error;
+    }
+    const numeric = error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE;
+    throw factory(numeric ? '#NUM!' : '#VALUE!', describe(error));
+  }
+}

@@ -6,6 +6,8 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -22,14 +24,18 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc; do
+  prettier python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+for package in typescript typescript-eslint @types/node; do
+  [[ -d "$JS_TOOLS/node_modules/$package" ]] || fail "required JavaScript package $package is missing"
+done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
@@ -223,17 +229,12 @@ test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then
-  ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
-fi
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
-if python3 -c 'import pytest' >/dev/null 2>&1; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-else
-  echo "SKIPPED: pytest is not installed"
-fi
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -265,48 +266,22 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ] && have node; then
-  node excel/tools/addin.mjs functions-json --check
-else
-  echo "SKIPPED: excel/tools/addin.mjs or node is missing; functions.json check"
-fi
+node excel/tools/addin.mjs functions-json --check
 step "Excel: tsc --strict --noEmit"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck --noUncheckedIndexedAccess --verbatimModuleSyntax --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/dispatch.test.ts
-  fi
-fi
+tsc -p excel/tsconfig.json --noEmit
+tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck --noUncheckedIndexedAccess --verbatimModuleSyntax --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/dispatch.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-else
-  echo "SKIPPED: eslint or typescript-eslint is not installed"
-fi
-if have prettier; then prettier --config excel/package.json --check excel; fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- \S'; then
   echo "eslint-disable needs a rule and ' -- <reason>'"; exit 1
 fi
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ] && have node; then
-  node excel/tools/addin.mjs check-manifest
-else
-  echo "SKIPPED: excel/manifest.xml or node is missing; manifest check"
-fi
+node excel/tools/addin.mjs check-manifest
 step "Excel: custom functions under Node over the wasm module"
-if ! have node; then :
-elif [ ! -f target/wasm/elliptic-modular.wasm ] || [ ! -f target/wasm/fixture_results.tsv ]; then
-  echo "SKIPPED: target/wasm is not built; Excel custom functions under Node"
-else
-  RICEMATH_ELLIPTIC_MODULAR_WASM="$PWD/target/wasm/elliptic-modular.wasm" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-fi
+RICEMATH_ELLIPTIC_MODULAR_WASM="$PWD/target/wasm/elliptic-modular.wasm" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ] && have tsc && have node; then
-  node excel/tools/addin.mjs build target/excel/dist
-else
-  echo "SKIPPED: excel/tools/addin.mjs or tsc is missing; add-in build"
-fi
+node excel/tools/addin.mjs build target/excel/dist
 
 printf '\nGATE GREEN\n'

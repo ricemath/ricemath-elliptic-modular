@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc'];
+  'prettier', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 const gate = resolve('tools/gate.sh');
 
@@ -43,10 +43,14 @@ if (process.argv[2] === '--check-actions') {
     temporaryFolders.push(folder);
     return folder;
   }
-  function runGate({ missingTool, missingTarget, rustupFails, moduleMissing, component } = {}) {
+  function runGate({ missingTool, missingTarget, rustupFails, moduleMissing, pythonModuleMissing, missingPackage, component } = {}) {
     const home = temporaryFolder('gate-prerequisites-');
     const bin = join(home, 'bin');
     mkdirSync(bin);
+    const jsTools = join(home, '.local/share/ricemath-js-tools');
+    for (const name of ['typescript', 'typescript-eslint', '@types/node']) {
+      if (name !== missingPackage) mkdirSync(join(jsTools, 'node_modules', name), { recursive: true });
+    }
     symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
     for (const tool of tools.filter((name) => name !== missingTool)) {
       let body = 'exit 0';
@@ -56,6 +60,7 @@ if (process.argv[2] === '--check-actions') {
       if (tool === 'rustup') body = rustupFails ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`;
       if (tool === 'perl' && moduleMissing) body = 'exit 9';
+      if (tool === 'python3' && pythonModuleMissing) body = 'exit 9';
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [gate], {
@@ -79,6 +84,11 @@ if (process.argv[2] === '--check-actions') {
   });
   test('rustup failure', () => rejected({ rustupFails: true }, 'cannot list installed Rust targets'));
   test('missing Test2::V0', () => rejected({ moduleMissing: true }, 'required Perl module Test2::V0 is missing'));
+  // Given missing merged prerequisites, when the gate starts, then it fails before build checks.
+  test('missing pytest', () => rejected({ pythonModuleMissing: true }, 'required Python module pytest is missing'));
+  for (const missingPackage of ['typescript', 'typescript-eslint', '@types/node']) test(`missing ${missingPackage} package`, () => {
+    rejected({ missingPackage }, `required JavaScript package ${missingPackage} is missing`);
+  });
   for (const component of ['fmt', 'clippy']) test(`missing ${component} component`, () => {
     rejected({ component }, `required Rust component ${component === 'fmt' ? 'rustfmt' : 'clippy'} is missing`);
   });

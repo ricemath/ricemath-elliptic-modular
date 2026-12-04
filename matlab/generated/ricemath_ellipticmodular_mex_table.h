@@ -8,7 +8,7 @@ static inline void put_float(const mxArray *a, mwSize i, float v) { ((float *)mx
 static inline int64_t read_int64_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return integer(a, i, nd, dims); }
 static inline mxArray *make_int64_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxINT64_CLASS, mxREAL); }
 static inline void put_int64_t(const mxArray *a, mwSize i, int64_t v) { ((int64_t *)mxGetData(a))[i] = v; }
-static inline uint8_t read_uint8_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (uint8_t)integer(a, i, nd, dims); }
+static inline uint8_t read_uint8_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return byte(a, i, nd, dims); }
 static inline mxArray *make_uint8_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxUINT8_CLASS, mxREAL); }
 static inline void put_uint8_t(const mxArray *a, mwSize i, uint8_t v) { ((uint8_t *)mxGetData(a))[i] = v; }
 static inline rm_elliptic_sn_cn_dn read_rm_elliptic_sn_cn_dn(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) {

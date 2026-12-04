@@ -12,29 +12,19 @@ end
 %!     for k = 1:3
 %!         prefix = sprintf('R\t%s\t%d\t', precision{1}, ids(k));
 %!         candidates = rows(strncmp(rows, prefix, numel(prefix)));
-%!         checked = false;
-%!         for row = candidates
-%!             columns = strsplit(row{1}, '\t');
-%!             if ~strcmp(columns{7}, '0')
-%!                 continue;
-%!             end
-%!             input_bits = strsplit(columns{5}, ',');
-%!             args = cellfun(@(x) hex2num(x), input_bits, 'UniformOutput', false);
-%!             expected = hex2num(columns{6});
-%!             if expected == 0 || ~isfinite(expected)
-%!                 continue;
-%!             end
-%!             if strcmp(precision{1}, 'f32')
-%!                 args = cellfun(@single, args, 'UniformOutput', false);
-%!                 expected = single(expected);
-%!             end
-%!             actual = feval(['ricemath.ellipticmodular.' names{k}], args{:});
-%!             assert(strcmp(class(actual), class(expected)));
-%!             assert(isequal(typecast(actual, 'uint8'), typecast(expected, 'uint8')));
-%!             checked = true;
-%!             break;
+%!         columns = cellfun(@(r) strsplit(r, '\t'), candidates, 'UniformOutput', false);
+%!         valid = cellfun(@(c) strcmp(c{7}, '0') && isfinite(hex2num(c{6})) ...
+%!                         && hex2num(c{6}) ~= 0, columns);
+%!         row = columns{find(valid, 1)};
+%!         args = cellfun(@hex2num, strsplit(row{5}, ','), 'UniformOutput', false);
+%!         expected = hex2num(row{6});
+%!         if strcmp(precision{1}, 'f32')
+%!             args = cellfun(@single, args, 'UniformOutput', false);
+%!             expected = single(expected);
 %!         end
-%!         assert(checked);
+%!         actual = feval(['ricemath.ellipticmodular.' names{k}], args{:});
+%!         assert(strcmp(class(actual), class(expected)));
+%!         assert(isequal(typecast(actual, 'uint8'), typecast(expected, 'uint8')));
 %!     end
 %! end
 

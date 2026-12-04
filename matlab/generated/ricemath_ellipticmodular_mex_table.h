@@ -213,7 +213,8 @@ static mxArray *call_ellipk(const mxArray *const *args, int narrow, mwSize nd, c
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float value;
@@ -223,7 +224,8 @@ static mxArray *call_ellipk(const mxArray *const *args, int narrow, mwSize nd, c
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double value;
@@ -236,7 +238,8 @@ static mxArray *call_ellipe(const mxArray *const *args, int narrow, mwSize nd, c
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float value;
@@ -246,7 +249,8 @@ static mxArray *call_ellipe(const mxArray *const *args, int narrow, mwSize nd, c
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double value;
@@ -259,7 +263,8 @@ static mxArray *call_nome(const mxArray *const *args, int narrow, mwSize nd, con
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float value;
@@ -269,7 +274,8 @@ static mxArray *call_nome(const mxArray *const *args, int narrow, mwSize nd, con
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double value;
@@ -282,7 +288,8 @@ static mxArray *call_parameter_from_nome(const mxArray *const *args, int narrow,
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float value;
@@ -292,7 +299,8 @@ static mxArray *call_parameter_from_nome(const mxArray *const *args, int narrow,
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double value;
@@ -305,7 +313,8 @@ static mxArray *call_jacobi_sn(const mxArray *const *args, int narrow, mwSize nd
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -316,7 +325,8 @@ static mxArray *call_jacobi_sn(const mxArray *const *args, int narrow, mwSize nd
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -330,7 +340,8 @@ static mxArray *call_jacobi_cn(const mxArray *const *args, int narrow, mwSize nd
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -341,7 +352,8 @@ static mxArray *call_jacobi_cn(const mxArray *const *args, int narrow, mwSize nd
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -355,7 +367,8 @@ static mxArray *call_jacobi_dn(const mxArray *const *args, int narrow, mwSize nd
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -366,7 +379,8 @@ static mxArray *call_jacobi_dn(const mxArray *const *args, int narrow, mwSize nd
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -380,7 +394,8 @@ static mxArray *call_jacobi_am(const mxArray *const *args, int narrow, mwSize nd
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -391,7 +406,8 @@ static mxArray *call_jacobi_am(const mxArray *const *args, int narrow, mwSize nd
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -405,7 +421,8 @@ static mxArray *call_jacobi_sn_cn_dn(const mxArray *const *args, int narrow, mwS
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_sn_cn_dn_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -416,7 +433,8 @@ static mxArray *call_jacobi_sn_cn_dn(const mxArray *const *args, int narrow, mwS
         }    }
     else {
         result = make_rm_elliptic_sn_cn_dn(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -430,7 +448,8 @@ static mxArray *call_jacobi_sn_complex(const mxArray *const *args, int narrow, m
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -441,7 +460,8 @@ static mxArray *call_jacobi_sn_complex(const mxArray *const *args, int narrow, m
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -455,7 +475,8 @@ static mxArray *call_jacobi_cn_complex(const mxArray *const *args, int narrow, m
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -466,7 +487,8 @@ static mxArray *call_jacobi_cn_complex(const mxArray *const *args, int narrow, m
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -480,7 +502,8 @@ static mxArray *call_jacobi_dn_complex(const mxArray *const *args, int narrow, m
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -491,7 +514,8 @@ static mxArray *call_jacobi_dn_complex(const mxArray *const *args, int narrow, m
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -505,7 +529,8 @@ static mxArray *call_jacobi_sn_cn_dn_complex(const mxArray *const *args, int nar
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_sn_cn_dn_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -516,7 +541,8 @@ static mxArray *call_jacobi_sn_cn_dn_complex(const mxArray *const *args, int nar
         }    }
     else {
         result = make_rm_elliptic_sn_cn_dn_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -530,7 +556,8 @@ static mxArray *call_theta1(const mxArray *const *args, int narrow, mwSize nd, c
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -541,7 +568,8 @@ static mxArray *call_theta1(const mxArray *const *args, int narrow, mwSize nd, c
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -555,7 +583,8 @@ static mxArray *call_theta2(const mxArray *const *args, int narrow, mwSize nd, c
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -566,7 +595,8 @@ static mxArray *call_theta2(const mxArray *const *args, int narrow, mwSize nd, c
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -580,7 +610,8 @@ static mxArray *call_theta3(const mxArray *const *args, int narrow, mwSize nd, c
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -591,7 +622,8 @@ static mxArray *call_theta3(const mxArray *const *args, int narrow, mwSize nd, c
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -605,7 +637,8 @@ static mxArray *call_theta4(const mxArray *const *args, int narrow, mwSize nd, c
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -616,7 +649,8 @@ static mxArray *call_theta4(const mxArray *const *args, int narrow, mwSize nd, c
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -630,7 +664,8 @@ static mxArray *call_dedekind_eta(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 value;
@@ -640,7 +675,8 @@ static mxArray *call_dedekind_eta(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex value;
@@ -653,7 +689,8 @@ static mxArray *call_eisenstein_e4(const mxArray *const *args, int narrow, mwSiz
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 value;
@@ -663,7 +700,8 @@ static mxArray *call_eisenstein_e4(const mxArray *const *args, int narrow, mwSiz
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex value;
@@ -676,7 +714,8 @@ static mxArray *call_eisenstein_e6(const mxArray *const *args, int narrow, mwSiz
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 value;
@@ -686,7 +725,8 @@ static mxArray *call_eisenstein_e6(const mxArray *const *args, int narrow, mwSiz
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex value;
@@ -699,7 +739,8 @@ static mxArray *call_modular_discriminant(const mxArray *const *args, int narrow
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 value;
@@ -709,7 +750,8 @@ static mxArray *call_modular_discriminant(const mxArray *const *args, int narrow
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex value;
@@ -722,7 +764,8 @@ static mxArray *call_klein_j(const mxArray *const *args, int narrow, mwSize nd, 
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 value;
@@ -732,7 +775,8 @@ static mxArray *call_klein_j(const mxArray *const *args, int narrow, mwSize nd, 
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex value;
@@ -745,7 +789,8 @@ static mxArray *call_weierstrass_g2(const mxArray *const *args, int narrow, mwSi
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 value;
@@ -755,7 +800,8 @@ static mxArray *call_weierstrass_g2(const mxArray *const *args, int narrow, mwSi
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex value;
@@ -768,7 +814,8 @@ static mxArray *call_weierstrass_g3(const mxArray *const *args, int narrow, mwSi
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 value;
@@ -778,7 +825,8 @@ static mxArray *call_weierstrass_g3(const mxArray *const *args, int narrow, mwSi
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex value;
@@ -791,7 +839,8 @@ static mxArray *call_weierstrass_p(const mxArray *const *args, int narrow, mwSiz
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -802,7 +851,8 @@ static mxArray *call_weierstrass_p(const mxArray *const *args, int narrow, mwSiz
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -816,7 +866,8 @@ static mxArray *call_weierstrass_p_prime(const mxArray *const *args, int narrow,
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -827,7 +878,8 @@ static mxArray *call_weierstrass_p_prime(const mxArray *const *args, int narrow,
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -841,7 +893,8 @@ static mxArray *call_reduce_tau(const mxArray *const *args, int narrow, mwSize n
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_reduced_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_reduced_f32 value;
@@ -851,7 +904,8 @@ static mxArray *call_reduce_tau(const mxArray *const *args, int narrow, mwSize n
         }    }
     else {
         result = make_rm_elliptic_reduced(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_reduced value;
@@ -864,7 +918,8 @@ static mxArray *call_automorphy_factor(const mxArray *const *args, int narrow, m
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_reduced_f32 a0 = read_rm_elliptic_reduced_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -875,7 +930,8 @@ static mxArray *call_automorphy_factor(const mxArray *const *args, int narrow, m
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_reduced a0 = read_rm_elliptic_reduced(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -889,7 +945,8 @@ static mxArray *call_carlson_rf(const mxArray *const *args, int narrow, mwSize n
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -901,7 +958,8 @@ static mxArray *call_carlson_rf(const mxArray *const *args, int narrow, mwSize n
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -916,7 +974,8 @@ static mxArray *call_carlson_rd(const mxArray *const *args, int narrow, mwSize n
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -928,7 +987,8 @@ static mxArray *call_carlson_rd(const mxArray *const *args, int narrow, mwSize n
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -943,7 +1003,8 @@ static mxArray *call_carlson_rc(const mxArray *const *args, int narrow, mwSize n
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -954,7 +1015,8 @@ static mxArray *call_carlson_rc(const mxArray *const *args, int narrow, mwSize n
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -968,7 +1030,8 @@ static mxArray *call_ellipf(const mxArray *const *args, int narrow, mwSize nd, c
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -979,7 +1042,8 @@ static mxArray *call_ellipf(const mxArray *const *args, int narrow, mwSize nd, c
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -993,7 +1057,8 @@ static mxArray *call_ellipe_incomplete(const mxArray *const *args, int narrow, m
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1004,7 +1069,8 @@ static mxArray *call_ellipe_incomplete(const mxArray *const *args, int narrow, m
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1018,7 +1084,8 @@ static mxArray *call_carlson_rj(const mxArray *const *args, int narrow, mwSize n
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1031,7 +1098,8 @@ static mxArray *call_carlson_rj(const mxArray *const *args, int narrow, mwSize n
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1047,7 +1115,8 @@ static mxArray *call_carlson_rg(const mxArray *const *args, int narrow, mwSize n
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1059,7 +1128,8 @@ static mxArray *call_carlson_rg(const mxArray *const *args, int narrow, mwSize n
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1074,7 +1144,8 @@ static mxArray *call_ellippi(const mxArray *const *args, int narrow, mwSize nd, 
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1085,7 +1156,8 @@ static mxArray *call_ellippi(const mxArray *const *args, int narrow, mwSize nd, 
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1099,7 +1171,8 @@ static mxArray *call_ellippi_incomplete(const mxArray *const *args, int narrow, 
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1111,7 +1184,8 @@ static mxArray *call_ellippi_incomplete(const mxArray *const *args, int narrow, 
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1126,7 +1200,8 @@ static mxArray *call_jacobi_sn_cn_dn_any_m(const mxArray *const *args, int narro
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_sn_cn_dn_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1137,7 +1212,8 @@ static mxArray *call_jacobi_sn_cn_dn_any_m(const mxArray *const *args, int narro
         }    }
     else {
         result = make_rm_elliptic_sn_cn_dn(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1151,7 +1227,8 @@ static mxArray *call_jacobi_sn_any_m(const mxArray *const *args, int narrow, mwS
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1162,7 +1239,8 @@ static mxArray *call_jacobi_sn_any_m(const mxArray *const *args, int narrow, mwS
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1176,7 +1254,8 @@ static mxArray *call_jacobi_cn_any_m(const mxArray *const *args, int narrow, mwS
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1187,7 +1266,8 @@ static mxArray *call_jacobi_cn_any_m(const mxArray *const *args, int narrow, mwS
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1201,7 +1281,8 @@ static mxArray *call_jacobi_dn_any_m(const mxArray *const *args, int narrow, mwS
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1212,7 +1293,8 @@ static mxArray *call_jacobi_dn_any_m(const mxArray *const *args, int narrow, mwS
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1226,7 +1308,8 @@ static mxArray *call_jacobi_arcsn(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1237,7 +1320,8 @@ static mxArray *call_jacobi_arcsn(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1251,7 +1335,8 @@ static mxArray *call_jacobi_arccn(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1262,7 +1347,8 @@ static mxArray *call_jacobi_arccn(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1276,7 +1362,8 @@ static mxArray *call_jacobi_arcdn(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1287,7 +1374,8 @@ static mxArray *call_jacobi_arcdn(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1301,7 +1389,8 @@ static mxArray *call_jacobi_epsilon(const mxArray *const *args, int narrow, mwSi
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1312,7 +1401,8 @@ static mxArray *call_jacobi_epsilon(const mxArray *const *args, int narrow, mwSi
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1326,7 +1416,8 @@ static mxArray *call_jacobi_zeta(const mxArray *const *args, int narrow, mwSize 
     mxArray *result;
     if (narrow) {
         result = make_float(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             float a0 = read_float(args[0], i, nd, dims);
             float a1 = read_float(args[1], i, nd, dims);
@@ -1337,7 +1428,8 @@ static mxArray *call_jacobi_zeta(const mxArray *const *args, int narrow, mwSize 
         }    }
     else {
         result = make_double(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             double a0 = read_double(args[0], i, nd, dims);
             double a1 = read_double(args[1], i, nd, dims);
@@ -1351,7 +1443,8 @@ static mxArray *call_theta1_prime(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -1362,7 +1455,8 @@ static mxArray *call_theta1_prime(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -1376,7 +1470,8 @@ static mxArray *call_theta2_prime(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -1387,7 +1482,8 @@ static mxArray *call_theta2_prime(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -1401,7 +1497,8 @@ static mxArray *call_theta3_prime(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -1412,7 +1509,8 @@ static mxArray *call_theta3_prime(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -1426,7 +1524,8 @@ static mxArray *call_theta4_prime(const mxArray *const *args, int narrow, mwSize
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -1437,7 +1536,8 @@ static mxArray *call_theta4_prime(const mxArray *const *args, int narrow, mwSize
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -1451,7 +1551,8 @@ static mxArray *call_theta_tau(const mxArray *const *args, int narrow, mwSize nd
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_theta_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -1462,7 +1563,8 @@ static mxArray *call_theta_tau(const mxArray *const *args, int narrow, mwSize nd
         }    }
     else {
         result = make_rm_elliptic_theta(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -1476,7 +1578,8 @@ static mxArray *call_weierstrass_zeta(const mxArray *const *args, int narrow, mw
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -1487,7 +1590,8 @@ static mxArray *call_weierstrass_zeta(const mxArray *const *args, int narrow, mw
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);
@@ -1501,7 +1605,8 @@ static mxArray *call_weierstrass_sigma(const mxArray *const *args, int narrow, m
     mxArray *result;
     if (narrow) {
         result = make_rm_elliptic_complex_f32(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
             rm_elliptic_complex_f32 a1 = read_rm_elliptic_complex_f32(args[1], i, nd, dims);
@@ -1512,7 +1617,8 @@ static mxArray *call_weierstrass_sigma(const mxArray *const *args, int narrow, m
         }    }
     else {
         result = make_rm_elliptic_complex(nd, dims);
-        mwSize count = 1; for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
         for (mwSize i = 0; i < count; ++i) {
             rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
             rm_elliptic_complex a1 = read_rm_elliptic_complex(args[1], i, nd, dims);

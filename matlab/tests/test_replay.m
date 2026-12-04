@@ -30,7 +30,8 @@ end
 %!    layout = 'c';
 %!  elseif ~isempty(regexp(name, '^jacobi_(sn|cn|dn|sn_cn_dn)_complex$', 'once'))
 %!    layout = 'cr';
-%!  elseif ~isempty(regexp(name, '^(theta[1-4](_prime)?|theta_tau|weierstrass_(p|p_prime|zeta|sigma))$', 'once'))
+%!  elseif ~isempty(regexp(name, ['^(theta[1-4](_prime)?|theta_tau|', ...
+%!                                'weierstrass_(p|p_prime|zeta|sigma))$'], 'once'))
 %!    layout = 'cc';
 %!  elseif any(strcmp(name, {'ellipk', 'ellipe', 'nome', 'parameter_from_nome'}))
 %!    layout = 'r';
@@ -91,8 +92,9 @@ end
 %!  try
 %!    bits = flat_bits(feval(['ricemath.ellipticmodular.' name], inputs{:}));
 %!  catch fault
-%!    parts = regexp(fault.message, '^(?:invalid input |unsupported input )?([^:]*): .* \(code (\d+)\)$', ...
-%!                   'tokens', 'once');
+%!    pattern = ['^(?:invalid input |unsupported input )?([^:]*): ', ...
+%!               '.* \(code (\d+)\)$'];
+%!    parts = regexp(fault.message, pattern, 'tokens', 'once');
 %!    if isempty(parts)
 %!      problem = ['unexpected error: ' fault.message];
 %!      return;

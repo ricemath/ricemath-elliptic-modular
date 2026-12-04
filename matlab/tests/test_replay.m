@@ -66,6 +66,17 @@ end
 %!  end
 %!endfunction
 
+%!function status = c_status(status, layout)
+%!  % Rust's result stream counts complex parts; C counts each struct as one argument.
+%!  position = floor(status / 256);
+%!  if position > 0
+%!    starts = cumsum([1, 1 + (layout(1:end - 1) == 'c')]);
+%!    argument = find(starts == position);
+%!    assert(numel(argument), 1, 'status position is not an argument start');
+%!    status = mod(status, 256) + 256 * argument;
+%!  end
+%!endfunction
+
 %!function problem = compare_row(cols, name)
 %!  single_mode = strcmp(cols{2}, 'f32');
 %!  args = hex_values(cols{5}, single_mode);
@@ -110,8 +121,9 @@ end
 %!  if ~strcmp(cols{6}, '-')
 %!    want_bits = strsplit(cols{6}, ',');
 %!  end
-%!  if status ~= str2double(cols{7})
-%!    problem = sprintf('status %d, expected %s', status, cols{7});
+%!  want_status = c_status(str2double(cols{7}), layout);
+%!  if status ~= want_status
+%!    problem = sprintf('status %d, expected %d', status, want_status);
 %!  elseif ~strcmp(field, cols{8})
 %!    problem = sprintf('detail field %s, expected %s', field, cols{8});
 %!  elseif ~isequal(bits, want_bits)
@@ -146,6 +158,18 @@ end
 %!    end
 %!  end
 %!endfunction
+
+%!test
+%! % Given flattened argument positions, when converted, then C struct positions are used.
+%! for kind = 1:2
+%!   assert(c_status(3 * 256 + kind, 'cr'), 2 * 256 + kind);
+%!   assert(c_status(3 * 256 + kind, 'cc'), 2 * 256 + kind);
+%!   assert(c_status(256 + kind, 'cc'), 256 + kind);
+%!   assert(c_status(3 * 256 + kind, 'rrr'), 3 * 256 + kind);
+%! end
+%! assert(c_status(0, 'cc'), 0);
+%! assert(c_status(3, 'r'), 3);
+%! assert(c_status(4, 'cc'), 4);
 
 %!test
 %! % Given RICEMATH_ELLIPTIC_MODULAR_RESULTS unset, then the failure message names it.

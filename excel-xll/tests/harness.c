@@ -1,0 +1,78 @@
+/* Given the XLL, opening registers every UDF once; calls preserve C bits and errors. */
+#include "xll_abi.h"
+#include "ricemath_elliptic.h"
+#include <stdio.h>
+#include <string.h>
+static unsigned registrations, frees, failures;
+static int seen[4];
+static const char *const names[] = {"ELLIPK", "ELLIPE", "CARLSON_RF", "CARLSON_RD"};
+static int equal_text(const XLOPER12 *value, const char *text) {
+    size_t length = strlen(text);
+    if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
+    for (size_t i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
+    return 1;
+}
+static void check(int ok, const char *message) {
+    if (!ok) { fprintf(stderr, "FAIL: %s\n", message); ++failures; }
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR module[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
+    if (function == xlGetName && count == 0) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
+    if (function == xlFree && count == 1) { ++frees; return xlretSuccess; }
+    if (function == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
+    if (function != xlfRegister || count != 10) { ++failures; return 1; }
+    ++registrations;
+    for (size_t i = 0; i < 4; ++i) {
+        char name[64];
+        int length = snprintf(name, sizeof(name), "ELLIPTIC.%s", names[i]);
+        check(length > 0 && (size_t)length < sizeof(name), "Excel name fits");
+        if (!equal_text(args[3], name)) { continue; }
+        ++seen[i];
+        check(equal_text(args[2], i < 2 ? "QB$" : "QBBB$"), "thread safe type text");
+        check(equal_text(args[6], "ricemath elliptic"), "category");
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1, "worksheet function");
+        check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0, "function help");
+        result->xltype = xltypeNum; result->val.num = (double)registrations;
+        return xlretSuccess;
+    }
+    ++failures; return 1;
+}
+static FARPROC symbol(HMODULE module, const char *name) {
+    FARPROC address = GetProcAddress(module, name);
+    check(address != NULL, name); return address;
+}
+#define TEST_ONE(name) do { \
+    XLOPER12 *(*call)(double) = NULL; FARPROC address = symbol(module, "xll_" #name); \
+    memcpy(&call, &address, sizeof(call)); \
+    if (call != NULL) { double expected = 0; XLOPER12 *actual; \
+        check(rm_elliptic_##name(0.5, &expected, NULL) == 0, "C success"); \
+        actual = call(0.5); check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof(expected)) == 0, #name " bits"); \
+        actual = call(2); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, #name " invalid"); \
+    } \
+} while (0)
+#define TEST_THREE(name) do { \
+    XLOPER12 *(*call)(double, double, double) = NULL; FARPROC address = symbol(module, "xll_" #name); \
+    memcpy(&call, &address, sizeof(call)); \
+    if (call != NULL) { double expected = 0; XLOPER12 *actual; \
+        check(rm_elliptic_##name(1, 2, 3, &expected, NULL) == 0, "C success"); \
+        actual = call(1, 2, 3); check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof(expected)) == 0, #name " bits"); \
+        actual = call(-1, 2, 3); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, #name " invalid"); \
+    } \
+} while (0)
+int main(int argc, char **argv) {
+    HMODULE module;
+    int (WINAPI *open_addin)(void) = NULL;
+    FARPROC address;
+    if (argc < 2) { return 2; }
+    module = LoadLibraryA(argv[1]);
+    if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
+    address = symbol(module, "xlAutoOpen"); memcpy(&open_addin, &address, sizeof(open_addin));
+    check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
+    check(registrations == 4 && frees == 1, "registration count and module release");
+    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1, "registered once"); }
+    TEST_ONE(ellipk); TEST_ONE(ellipe); TEST_THREE(carlson_rf); TEST_THREE(carlson_rd);
+    check(FreeLibrary(module) != 0, "FreeLibrary");
+    printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
+    return failures == 0 ? 0 : 1;
+}

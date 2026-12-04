@@ -98,6 +98,9 @@ static void CAT(values, S)(void) \
     CHECK(FN(theta3##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(theta4##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(dedekind_eta##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    { C cusp = {(T)0, (T)1000}; \
+      CHECK(FN(eisenstein_e2##S)(cusp, &v, NULL) == 0); \
+      CHECK(v.re == (T)1 && v.im == (T)0); } \
     CHECK(FN(eisenstein_e4##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(eisenstein_e6##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(modular_discriminant##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
@@ -140,6 +143,8 @@ static void CAT(errors, S)(CAT(real, S) *out, CAT(complex, S) *v, CAT(reduced, S
     CHECK(FN(weierstrass_p##S)(zero, unit, v, NULL) == 3); \
     CHECK(v->re == (T)123 && v->im == (T)456); \
     CHECK(FN(theta3##S)(z, badq, v, NULL) == 514); \
+    CHECK(v->re == (T)123 && v->im == (T)456); \
+    CHECK(FN(eisenstein_e2##S)(badtau, v, NULL) == 257); \
     CHECK(v->re == (T)123 && v->im == (T)456); \
     CHECK(FN(reduce_tau##S)(badtau, r, NULL) == 257); \
     CHECK(r->tau.re == saved.tau.re); CHECK(r->tau.im == saved.tau.im); \

@@ -6,17 +6,29 @@ const home = process.env.HOME ?? '';
 const tools = process.env.RICEMATH_JS_TOOLS ?? path.join(home, '.local/share/ricemath-js-tools');
 const require = createRequire(path.join(tools, 'package.json'));
 const tseslint = require('typescript-eslint');
+const ts = require('typescript');
 const here = path.dirname(fileURLToPath(import.meta.url));
+
+const config = ts.readConfigFile(path.join(here, 'tsconfig.json'), ts.sys.readFile);
+const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, here);
+const program = ts.createProgram({
+  rootNames: [...parsed.fileNames, ...ts.sys.readDirectory(path.join(here, 'tests'), ['.ts'])],
+  options: {
+    ...parsed.options,
+    types: ['node'],
+    typeRoots: [path.join(tools, 'node_modules/@types')],
+  },
+});
 
 export default tseslint.config(
   { ignores: ['**/*.mjs'] },
-  ...tseslint.configs.strictTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
   {
+    basePath: here,
+    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     files: ['src/**/*.ts', 'tests/**/*.ts'],
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['tests/*.ts'], maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 16 },
+        programs: [program],
         tsconfigRootDir: here,
       },
     },

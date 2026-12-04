@@ -1,4 +1,0 @@
-- Plan: two-output error form in ricemath_ellipticmodular_call.m (parses the MEX message, mex_core.c is not editable), plus test_errors.m and test_replay.m.
-- Octave is not installed on this machine: the Octave step of tools/gate.sh could not run here; files written by reading the Rust and MEX sources.
-- Limit: the MEX message carries only field, reason and code, so err has no expected/found/index detail fields (the crate sets none).
-- Done: three files written; next: miss_hit check if available, commit.

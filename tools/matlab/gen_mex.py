@@ -25,14 +25,16 @@ def generate() -> tuple[dict[str, str], list[str]]:
     for kind, (cls, ctype) in types.items():
         reader = ("integer(a, i, nd, dims)" if kind in ("int64_t", "uint8_t")
                   else "number(a, i, nd, dims)")
+        cast = f"({ctype})" if kind in ("float", "uint8_t") else ""
         code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
-                 f"const mwSize *dims) {{ return ({ctype}){reader}; }}"),
+                 f"const mwSize *dims) {{ return {cast}{reader}; }}"),
                  (f"static inline mxArray *make_{kind}(mwSize nd, const mwSize *dims) "
                  f"{{ return mxCreateNumericArray(nd, dims, {cls}, mxREAL); }}"),
-                 (f"static inline void put_{kind}(mxArray *a, mwSize i, {kind} v) "
+                 (f"static inline void put_{kind}(const mxArray *a, mwSize i, {kind} v) "
                  f"{{ (({ctype} *)mxGetData(a))[i] = v; }}")]
     for kind, fields in structs.items():
         names = ", ".join(f'"{name}"' for _, name in fields)
+        cast = f"({ctype})" if kind in ("float", "uint8_t") else ""
         code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
                  "const mwSize *dims) {"), f"    {kind} v;"]
         code += [f'    v.{n} = read_{t}(field(a, "{n}"), i, nd, dims);' for t, n in fields]
@@ -42,7 +44,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                  f"    mxArray *a = mxCreateStructMatrix(1, 1, {len(fields)}, names);"]
         code += [f'    mxSetField(a, 0, "{n}", make_{t}(nd, dims));' for t, n in fields]
         code += ["    return a;", "}",
-                 f"static inline void put_{kind}(mxArray *a, mwSize i, {kind} v) {{"]
+                 f"static inline void put_{kind}(const mxArray *a, mwSize i, {kind} v) {{"]
         code += [f'    put_{t}(mxGetField(a, 0, "{n}"), i, v.{n});' for t, n in fields]
         code += ["}"]
     outputs = {"miss_hit.cfg": "enable: false\n"}

@@ -91,21 +91,23 @@ static void check(int32_t code, const rm_elliptic_error_detail *detail) {
     }
 }
 #include "ricemath_ellipticmodular_mex_table.h"
+static mxArray *command(const char *name, int nrhs) {
+    if (strcmp(name, "version") != 0 && strcmp(name, "functions") != 0) { return NULL; }
+    if (nrhs != 1) { invalid("command takes no inputs"); }
+    if (strcmp(name, "version") == 0) { return mxCreateString(rm_elliptic_version()); }
+    const size_t count = sizeof(entries) / sizeof(entries[0]);
+    mxArray *result = mxCreateCellMatrix(1, (mwSize)count + 1);
+    for (size_t k = 0; k < count; ++k) { mxSetCell(result, (mwIndex)k, mxCreateString(entries[k].name)); }
+    mxSetCell(result, (mwIndex)count, mxCreateString("version"));
+    return result;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("expected function name"); }
     const size_t count = sizeof(entries) / sizeof(entries[0]);
-    if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
-        if (nrhs != 1) { invalid("command takes no inputs"); }
-        if (strcmp(name, "version") == 0) { plhs[0] = mxCreateString(rm_elliptic_version()); }
-        else {
-            plhs[0] = mxCreateCellMatrix(1, (mwSize)count + 1);
-            for (size_t k = 0; k < count; ++k) { mxSetCell(plhs[0], (mwIndex)k, mxCreateString(entries[k].name)); }
-            mxSetCell(plhs[0], (mwIndex)count, mxCreateString("version"));
-        }
-        return;
-    }
+    mxArray *special = command(name, nrhs);
+    if (special != NULL) { plhs[0] = special; return; }
     for (size_t k = 0; k < count; ++k) {
         if (strcmp(entries[k].name, name) != 0) { continue; }
         if (nrhs - 1 != entries[k].count) { invalid("wrong argument count"); }

@@ -17,6 +17,9 @@ function [result, err] = ricemath_ellipticmodular_call(name, varargin)
             rethrow(fault);
         end
         field = parts{1}(1:end - 2);
+        if isempty(field)
+            field = '';
+        end
         kind = fault.identifier(numel(prefix) + 1:end);
         text = describe_status(kind, field, parts{2});
         if nargout < 2

@@ -24,6 +24,21 @@ end
 %!endfunction
 
 %!test
+%! % Given a MEX status, when both forms run, then no gateway prefix enters the detail.
+%! [r, err] = ricemath_ellipticmodular_call('ellipk', NaN);
+%! assert(isempty(r));
+%! assert(err.field, 'm');
+%! assert(err.message, ['invalid input m: ' err.reason]);
+%! assert(isempty(strfind(err.reason, '(code ')));
+%! assert(isempty(strfind(err.message, 'ricemath_ellipticmodular_mex:')));
+%! try
+%!   ricemath.ellipticmodular.ellipk(NaN);
+%!   error('test:missing_error', 'expected a C status');
+%! catch fault
+%!   assert(fault.message, sprintf('%s (code %d)', err.message, err.status));
+%! end
+
+%!test
 %! % Given a NaN parameter, when ellipk runs, then invalid_input names the field m.
 %! check_kind('ellipk', {NaN}, 'invalid_input', 1, 'm', 'invalid input m: ');
 

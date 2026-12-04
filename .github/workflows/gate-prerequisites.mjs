@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
@@ -34,8 +34,17 @@ if (process.argv[2] === '--check-actions') {
     process.exitCode = 1;
   }
 } else {
+  const temporaryFolders = [];
+  after(() => {
+    for (const folder of temporaryFolders) rmSync(folder, { recursive: true, force: true });
+  });
+  function temporaryFolder(prefix) {
+    const folder = mkdtempSync(join(tmpdir(), prefix));
+    temporaryFolders.push(folder);
+    return folder;
+  }
   function runGate({ missingTool, missingTarget, rustupFails, moduleMissing, component } = {}) {
-    const home = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+    const home = temporaryFolder('gate-prerequisites-');
     const bin = join(home, 'bin');
     mkdirSync(bin);
     symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
@@ -77,12 +86,12 @@ if (process.argv[2] === '--check-actions') {
     ['unpinned', '      - uses: actions/checkout@v4', 1],
     ['pinned', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', 0],
   ]) test(`${label} workflow action`, () => {
-    const folder = mkdtempSync(join(tmpdir(), 'gate-actions-'));
+    const folder = temporaryFolder('gate-actions-');
     writeFileSync(join(folder, 'test.yml'), `${line}\n`);
     const result = spawnSync(process.execPath, [import.meta.filename, '--check-actions', folder], { encoding: 'utf8' });
     assert.equal(result.status, status, result.stderr);
   });
-  test('absent workflow folder', () => checkActions(join(tmpdir(), 'gate-no-workflows', 'absent')));
+  test('absent workflow folder', () => checkActions(join(temporaryFolder('gate-actions-'), 'absent')));
   test('repository actions are pinned', () => checkActions('.github/workflows'));
   test('tool and target skip paths are removed', () => {
     const source = readFileSync(gate, 'utf8');

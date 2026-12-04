@@ -17,13 +17,13 @@ static const mxArray *field(const mxArray *a, const char *name) {
     if (v == NULL) { invalid("missing C struct field"); }
     return v;
 }
-static void shape(const mxArray *a, mwSize *dims, mwSize nd, int *narrow) {
+static void shape(const mxArray *a, mwSize *dims, int *narrow) {
     if (mxIsStruct(a)) {
         if (mxGetNumberOfElements(a) != 1) { invalid("expected scalar C-field struct"); }
         for (int k = 0; k < mxGetNumberOfFields(a); ++k) {
             const mxArray *v = mxGetFieldByNumber(a, 0, k);
             if (v == NULL) { invalid("empty C struct field"); }
-            shape(v, dims, nd, narrow);
+            shape(v, dims, narrow);
         }
         return;
     }
@@ -32,7 +32,6 @@ static void shape(const mxArray *a, mwSize *dims, mwSize nd, int *narrow) {
     *narrow |= mxIsSingle(a);
     const mwSize *ad = mxGetDimensions(a);
     for (mwSize d = 0; d < mxGetNumberOfDimensions(a); ++d) {
-        if (d >= nd) { invalid("too many dimensions"); }
         if (dims[d] != ad[d] && dims[d] != 1 && ad[d] != 1) { invalid("incompatible shapes"); }
         if (dims[d] == 1) { dims[d] = ad[d]; }
     }
@@ -65,9 +64,7 @@ static mwSize offset(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) 
     return index;
 }
 static double number(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) {
-    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
-        invalid("expected single or double real array");
-    }
+    if (!(mxIsDouble(a) || mxIsSingle(a))) { invalid("expected single or double array"); }
     const mwSize at = offset(a, i, nd, dims);
     return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[at] :
         ((const double *)mxGetData(a))[at];
@@ -124,7 +121,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mwSize *dims = mxCalloc((size_t)nd, sizeof(*dims));
         for (mwSize d = 0; d < nd; ++d) { dims[d] = 1; }
         int narrow = 0;
-        for (int j = 1; j < nrhs; ++j) { shape(prhs[j], dims, nd, &narrow); }
+        for (int j = 1; j < nrhs; ++j) { shape(prhs[j], dims, &narrow); }
         plhs[0] = entries[k].invoke(prhs + 1, narrow, nd, dims);
         mxFree(dims);
         return;

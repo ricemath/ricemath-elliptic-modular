@@ -9,7 +9,9 @@ function [result, err] = ricemath_ellipticmodular_call(name, varargin)
     try
         result = ricemath_ellipticmodular_mex(name, varargin{:});
     catch fault
-        parts = regexp(fault.message, '^([^:]*): (.*) \(code (\d+)\)$', 'tokens', 'once');
+        % Octave adds the MEX function name to errors raised by the gateway.
+        message = regexprep(fault.message, '^ricemath_ellipticmodular_mex: ', '');
+        parts = regexp(message, '^([^:]*): (.*) \(code (\d+)\)$', 'tokens', 'once');
         if isempty(parts) || ~strncmp(fault.identifier, prefix, numel(prefix))
             rethrow(fault);
         end

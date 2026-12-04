@@ -9,36 +9,14 @@ import ricemath_elliptic_modular as em
 from ricemath_elliptic_modular import _native
 from test_part1 import NAMES, RESULTS
 
-NAMES_PART2 = [
-    "jacobi_sn_cn_dn_complex",
-    "jacobi_sn_complex",
-    "jacobi_cn_complex",
-    "jacobi_dn_complex",
-    "reduce_tau",
-    "dedekind_eta",
-    "eisenstein_e2",
-    "nome",
-    "parameter_from_nome",
-    "theta1",
-    "theta2",
-    "theta3",
-    "theta4",
-    "theta1_prime",
-    "theta2_prime",
-    "theta3_prime",
-    "theta4_prime",
-    "theta_tau",
-    "eisenstein_e4",
-    "eisenstein_e6",
-    "modular_discriminant",
-    "klein_j",
-    "weierstrass_g2",
-    "weierstrass_g3",
-    "weierstrass_p",
-    "weierstrass_p_prime",
-    "weierstrass_zeta",
-    "weierstrass_sigma",
-]
+_NAME_ROWS = """
+jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex
+reduce_tau dedekind_eta eisenstein_e2 nome parameter_from_nome
+theta1 theta2 theta3 theta4 theta1_prime theta2_prime theta3_prime theta4_prime theta_tau
+eisenstein_e4 eisenstein_e6 modular_discriminant klein_j weierstrass_g2 weierstrass_g3
+weierstrass_p weierstrass_p_prime weierstrass_zeta weierstrass_sigma
+"""
+NAMES_PART2 = _NAME_ROWS.split()
 
 
 def flatten(value: object) -> tuple:
@@ -122,3 +100,15 @@ def test_error_detail(name: str, args: tuple, suffix: str) -> None:
     assert error.reason == detail.reason.decode()
     assert error.kind == em.Kind.INVALID_INPUT
     assert error.kind_name == "invalid_input"
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_boundaries(suffix: str) -> None:
+    """Given boundary inputs, when called by keyword, then exact identities and errors hold."""
+    assert getattr(em, "jacobi_sn_complex" + suffix)(m=0, z=0) == 0j
+    assert getattr(em, "nome" + suffix)(m=0) == 0
+    assert getattr(em, "parameter_from_nome" + suffix)(q=1) == 1
+    assert getattr(em, "theta3" + suffix)(q=0, z=0) == 1 + 0j
+    with pytest.raises(em.UnsupportedError) as caught:
+        getattr(em, "theta1" + suffix)(z=0, q=0.7)
+    assert (caught.value.status, caught.value.name, caught.value.position) == (514, "q", 1)

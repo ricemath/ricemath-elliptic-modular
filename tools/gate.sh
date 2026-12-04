@@ -3,12 +3,43 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+}
+require_target() {
+  local installed target
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  while IFS= read -r target; do
+    if [[ "$target" == "$1" ]]; then return; fi
+  done <<< "$installed"
+  fail "required Rust target $1 is not installed (rustup target add $1)"
+}
+
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
+  python3 ruff rustup staticcheck tsc; do
+  require_tool "$tool"
+done
+require_target thumbv7em-none-eabihf
+require_target wasm32-unknown-unknown
+perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
+cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
+
 step() { printf '\n== %s\n' "$*"; }
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+node .github/workflows/gate-prerequisites.mjs --check-actions
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -25,29 +56,27 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-# `|| true`: capi/, wasm/ and js/ are absent until later rows. With `set -e` and
-# `pipefail`, a find of a missing directory would abort the gate before SKIPPED.
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+# File guards allow checks for repository content that is not present yet.
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-elif have gcc; then
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do have node && node --check "$f"; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -65,11 +94,7 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
   cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -79,45 +104,24 @@ cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-if command -v nm >/dev/null 2>&1; then
   sed -n 's/^[a-z0-9_ *]*\(rm_elliptic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_elliptic.h | sort > target/capi/header.names
   nm -g --defined-only target/release/libricemath_elliptic_modular_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_elliptic_/ {print $3}' | sort > target/capi/symbols.names
   test -s target/capi/header.names
   diff -u target/capi/header.names target/capi/symbols.names
-else
-  echo "SKIPPED: nm is not installed; C library symbols"
-fi
 
 step "C library: header is valid C99 and C++11"
-if command -v cc >/dev/null 2>&1; then
   printf '#include "ricemath_elliptic.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
-else
-  echo "SKIPPED: cc is not installed; C99 header"
-fi
-if command -v c++ >/dev/null 2>&1; then
   printf '#include "ricemath_elliptic.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
-else
-  echo "SKIPPED: c++ is not installed; C++11 header"
-fi
 
 step "C library: no_std static library (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
   cargo rustc --offline --locked $J --release -p ricemath-elliptic-modular-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
   test -s target/thumbv7em-none-eabihf/release/libricemath_elliptic_modular_capi.a
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C library"
-fi
 
 step "C library: C99 smoke test"
-if command -v cc >/dev/null 2>&1; then
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/smoke
   target/capi/smoke
-else
-  echo "SKIPPED: cc is not installed; C library smoke test"
-fi
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if command -v cc >/dev/null 2>&1; then
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/example
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_elliptic_modular_capi -lm -o target/capi/example-shared
   awk '
@@ -132,57 +136,33 @@ if command -v cc >/dev/null 2>&1; then
   diff -u target/capi/example.expected target/capi/example.actual
   LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
   diff -u target/capi/example.expected target/capi/example-shared.actual
-else
-  echo "SKIPPED: cc is not installed; C library example"
-fi
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
 
 step "Go: build, vet, standard library only (go/)"
-if have_go "build, vet, standard library only"; then
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod || { echo 'Go module must use the standard library only'; exit 1; }
   (cd go && go build ./... && go vet ./...)
-fi
 
 step "Go: gofumpt -l and goimports -l print nothing"
-if have_go "gofumpt and goimports"; then
   for tool in gofumpt goimports; do
-    if have "$tool"; then
       out=$("$tool" -l go)
       if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-    fi
   done
-fi
 
 step "Go: staticcheck and golangci-lint"
-if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
-fi
+  (cd go && staticcheck ./...)
+  (cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-if have_go "race tests and benchmarks"; then
-  if command -v cc >/dev/null 2>&1; then
     (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-if have_go "cross builds"; then
   for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
     (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
 
-PATH="$PATH:$HOME/perl5/bin"
-export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 step "Perl: perl -c and podchecker (perl/)"
 perl_files=()
@@ -203,7 +183,7 @@ for f in "${perl_files[@]}"; do
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# Check exceptions even when perlcritic is unavailable.
+# Check the format of lint exceptions.
 perl -ne '
   if (/\#\#\s*no\s+critic\b/x
       && !/\#\#\ no\ critic\ \([A-Za-z]\w*(?:::\w+)+\)\ --\ \S[^\r\n]*\s*$/x) {
@@ -213,44 +193,25 @@ perl -ne '
   close ARGV if eof;
   END { exit($bad ? 1 : 0) }
 ' "${perl_files[@]}"
-if have perlcritic; then
   perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
-fi
 
 step "Perl: perltidy -st shows no change"
-if have perltidy; then
   for f in "${perl_files[@]}"; do
     perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
   done
-fi
 
 step "Perl: tests under prove"
-if perl -MTest2::V0 -e1 >/dev/null 2>&1; then
   prove -I perl/lib -r perl/t
-else
-  echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
-fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly types and fixture replay"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly types and fixture replay"
-else
   cargo build --offline --locked $J --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
   mkdir -p target/wasm
   cp target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm target/wasm/elliptic-modular.wasm
   node wasm/tests/check-types.mjs
   cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/wasm/fixture_results.tsv
   node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
-fi
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly document example"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly document example"
-else
   node wasm/js/example.mjs target/wasm/elliptic-modular.wasm > target/wasm/example.actual
   awk '
     $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
@@ -261,7 +222,6 @@ else
   ' docs/wasm.md > target/wasm/example.expected
   test -s target/wasm/example.expected
   diff -u target/wasm/example.expected target/wasm/example.actual
-fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -277,26 +237,20 @@ for path in pathlib.Path("matlab").rglob("*.m"):
             raise SystemExit(f"{path}: missing metric justification")
 PYMATLAB
 for tool in mh_style mh_lint mh_metric; do
-  if have "$tool"; then
     if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
-  fi
 done
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
   M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
   M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
   M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
   gcc -std=c99 $M_WARN $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_SYS"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC --include="$M_SYS/mex.h" matlab/src/mex_core.c; fi
-fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_SYS"
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC --include="$M_SYS/mex.h" matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if have octave && have mkoctfile; then
   cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
   mkdir -p target/matlab
   CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_ellipticmodular_mex.mex
   cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/matlab/fixture_results.tsv
   RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
 
 printf '\nGATE GREEN\n'

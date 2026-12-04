@@ -90,6 +90,11 @@ static void check(int32_t code, const rm_elliptic_error_detail *detail) {
         mexErrMsgIdAndTxt(identifier, "%s: %s (code %d)", detail->field, detail->reason, (int)code);
     }
 }
+static uint8_t byte(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) {
+    const int64_t v = integer(a, i, nd, dims);
+    if (v < 0 || v > 255) { invalid("eta_root must fit uint8"); }
+    return (uint8_t)v;
+}
 #include "ricemath_ellipticmodular_mex_table.h"
 static mxArray *command(const char *name, int nrhs) {
     if (strcmp(name, "version") != 0 && strcmp(name, "functions") != 0) { return NULL; }

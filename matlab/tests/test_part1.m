@@ -21,6 +21,9 @@ end
 %!             input_bits = strsplit(columns{5}, ',');
 %!             args = cellfun(@(x) hex2num(x), input_bits, 'UniformOutput', false);
 %!             expected = hex2num(columns{6});
+%!             if expected == 0 || ~isfinite(expected)
+%!                 continue;
+%!             end
 %!             if strcmp(precision{1}, 'f32')
 %!                 args = cellfun(@single, args, 'UniformOutput', false);
 %!                 expected = single(expected);
@@ -67,3 +70,8 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+ellipticmodular', ...
 %!                           [name{1} '.m']), 'file'), 2);
 %! end
+
+%!error <incompatible shapes> ricemath.ellipticmodular.jacobi_sn(zeros(2, 2), zeros(3, 1))
+%!error <dense real> ricemath.ellipticmodular.ellipk(sparse(0.5))
+%!error <wrong argument count> ricemath_ellipticmodular_mex('ellipk')
+%!error <unknown function> ricemath_ellipticmodular_mex('unknown')

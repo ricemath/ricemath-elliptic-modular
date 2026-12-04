@@ -67,7 +67,7 @@ Use the generated declarations for alignment and padding.
 The methods and operators of Rust `Complex` are left out: C callers supply
 complex arithmetic themselves.
 
-The following table lists the functions and `rm_elliptic_automorphy_factor`.
+The following table lists the 46 functions and `rm_elliptic_automorphy_factor`.
 Names omit the common `rm_elliptic_` prefix. All have an `_f32` version.
 Arguments below omit the final output pointer and optional detail pointer;
 “real” means `double` and “complex” means `rm_elliptic_complex` in the f64 API.

@@ -815,8 +815,8 @@ mod tests {
             .lines()
             .filter(|l| l.starts_with("direct! {") || l.starts_with("reduced_call! {"))
             .count();
-        assert_eq!(lines, C_LINES + 7);
-        assert_eq!(lines - 7 + APPENDED, FUNCTION_NAMES.len());
+        assert_eq!(lines, C_LINES + 8);
+        assert_eq!(lines - 8 + APPENDED, FUNCTION_NAMES.len());
         assert_eq!(
             rm_elliptic_wasm_function_count() as usize,
             FUNCTION_NAMES.len()

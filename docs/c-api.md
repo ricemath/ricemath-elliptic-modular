@@ -252,3 +252,7 @@ versions take finite complex `z` and upper-half-plane `tau`, for periods 1 and
 `tau`. Zeta is quasi-periodic and returns `no_value` at lattice poles. Sigma
 is normalized by `sigma(z) ~ z` and returns zero at lattice points. Both use
 complex outputs, optional error detail, and the usual output-preservation rules.
+
+The appended `rm_elliptic_eisenstein_e2(tau, out, detail)` and its `_f32` twin
+return normalized quasimodular E2. The complex `tau` must have positive imaginary
+part. Output and per-call error details follow the same rules as the other series.

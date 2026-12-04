@@ -1628,6 +1628,31 @@ static mxArray *call_weierstrass_sigma(const mxArray *const *args, int narrow, m
             put_rm_elliptic_complex(result, i, value);
         }    }
     return result; }
+static mxArray *call_eisenstein_e2(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (narrow) {
+        result = make_rm_elliptic_complex_f32(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            rm_elliptic_complex_f32 a0 = read_rm_elliptic_complex_f32(args[0], i, nd, dims);
+            rm_elliptic_complex_f32 value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_eisenstein_e2_f32(a0, &value, &detail), &detail);
+            put_rm_elliptic_complex_f32(result, i, value);
+        }    }
+    else {
+        result = make_rm_elliptic_complex(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            rm_elliptic_complex a0 = read_rm_elliptic_complex(args[0], i, nd, dims);
+            rm_elliptic_complex value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_eisenstein_e2(a0, &value, &detail), &detail);
+            put_rm_elliptic_complex(result, i, value);
+        }    }
+    return result; }
 static const Entry entries[] = {
     {"ellipk", 1, call_ellipk},
     {"ellipe", 1, call_ellipe},
@@ -1682,4 +1707,5 @@ static const Entry entries[] = {
     {"theta_tau", 2, call_theta_tau},
     {"weierstrass_zeta", 2, call_weierstrass_zeta},
     {"weierstrass_sigma", 2, call_weierstrass_sigma},
+    {"eisenstein_e2", 1, call_eisenstein_e2},
 };

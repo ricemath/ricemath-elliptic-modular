@@ -97,6 +97,7 @@ static void CAT(values, S)(void) \
     CHECK(FN(theta2##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(theta3##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(theta4##S)(z, q, &v, NULL) == 0); COMPLEX_FINITE(v); \
+    CHECK(FN(eisenstein_e2##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(dedekind_eta##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(eisenstein_e4##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \
     CHECK(FN(eisenstein_e6##S)(tau, &v, NULL) == 0); COMPLEX_FINITE(v); \

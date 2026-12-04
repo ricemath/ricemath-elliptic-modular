@@ -263,4 +263,40 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+python3 -I - <<'PYMATLAB'
+import pathlib
+import re
+for path in pathlib.Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line):
+            raise SystemExit(f"{path}: missing style justification")
+        if "pragma Justify" in line and not re.search(r'Justify\([^,]+, "[^"]+", "[^"\s][^"]*"\)', line):
+            raise SystemExit(f"{path}: missing metric justification")
+PYMATLAB
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  fi
+done
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+  M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+  gcc -std=c99 $M_WARN $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_SYS"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC --include="$M_SYS/mex.h" matlab/src/mex_core.c; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_ellipticmodular_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
 printf '\nGATE GREEN\n'

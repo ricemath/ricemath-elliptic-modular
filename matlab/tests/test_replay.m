@@ -1,5 +1,5 @@
 function test_replay()
-    % Replay every R line of the Rust fixture results through the wrappers.
+    % Replay C-exported R lines of the Rust fixture results through the wrappers.
     % Copyright (c) 2026 Kevin J. Rice
 end
 
@@ -131,13 +131,14 @@ end
 %!  end
 %!endfunction
 
-%!function [count, endcount, diffs, seen] = replay_all(text)
+%!function [count, endcount, diffs, seen, core_only] = replay_all(text)
 %!  rows = strsplit(text, "\n");
 %!  names = function_names();
 %!  count = 0;
 %!  endcount = -1;
 %!  diffs = {};
 %!  seen = {};
+%!  core_only = 0;
 %!  for k = 1:numel(rows)
 %!    row = rows{k};
 %!    if isempty(row)
@@ -152,6 +153,11 @@ end
 %!    count = count + 1;
 %!    name = names{str2double(cols{3}) + 1};
 %!    seen{end + 1} = [cols{2} ':' name];
+%!    % E2 is a core-only function: the C header has no export to wrap.
+%!    if strcmp(name, 'eisenstein_e2')
+%!      core_only = core_only + 1;
+%!      continue;
+%!    end
 %!    problem = compare_row(cols, name);
 %!    if ~isempty(problem)
 %!      diffs{end + 1} = sprintf('line %d, %s: %s', k, name, problem);
@@ -185,16 +191,22 @@ end
 %! assert(~isempty(strfind(message, 'RICEMATH_ELLIPTIC_MODULAR_RESULTS')));
 
 %!test
-%! % Given the fixture results, every R line has the same status, bits and detail field.
-%! [count, endcount, diffs, seen] = replay_all(results_text());
-%! printf('replayed %d R lines (END %d), %d differences\n', count, endcount, numel(diffs));
+%! % Given fixture results, when C-exported rows run, then status, bits and field match.
+%! [count, endcount, diffs, seen, core_only] = replay_all(results_text());
+%! printf('read %d R lines (END %d), replayed %d, %d core-only E2 lines, %d differences\n', ...
+%!        count, endcount, count - core_only, core_only, numel(diffs));
 %! for k = 1:min(10, numel(diffs))
 %!   printf('difference: %s\n', diffs{k});
 %! end
 %! assert(numel(diffs), 0);
 %! assert(count, endcount);
+%! bound = ricemath_ellipticmodular_mex('functions');
+%! assert(~any(strcmp(bound, 'eisenstein_e2')), 'E2 is now exported: enable its replay');
+%! assert(core_only, sum(strcmp(seen, 'f64:eisenstein_e2')) ...
+%!                   + sum(strcmp(seen, 'f32:eisenstein_e2')));
 %! for name = function_names()
 %!   if ~strcmp(name{1}, 'automorphy_factor')
+%!     assert(strcmp(name{1}, 'eisenstein_e2') || any(strcmp(bound, name{1})));
 %!     assert(any(strcmp(seen, ['f64:' name{1}])), 'no f64 line for %s', name{1});
 %!     assert(any(strcmp(seen, ['f32:' name{1}])), 'no f32 line for %s', name{1});
 %!   end

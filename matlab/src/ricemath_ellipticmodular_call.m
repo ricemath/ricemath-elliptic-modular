@@ -11,18 +11,20 @@ function [result, err] = ricemath_ellipticmodular_call(name, varargin)
     catch fault
         % Octave adds the MEX function name to errors raised by the gateway.
         message = regexprep(fault.message, '^ricemath_ellipticmodular_mex: ', '');
-        parts = regexp(message, '^([^:]*): (.*) \(code (\d+)\)$', 'tokens', 'once');
+        % Keep the delimiter in the capture so an empty field remains a token.
+        parts = regexp(message, '^([^:]*: )(.*) \(code (\d+)\)$', 'tokens', 'once');
         if isempty(parts) || ~strncmp(fault.identifier, prefix, numel(prefix))
             rethrow(fault);
         end
+        field = parts{1}(1:end - 2);
         kind = fault.identifier(numel(prefix) + 1:end);
-        text = describe_status(kind, parts{1}, parts{2});
+        text = describe_status(kind, field, parts{2});
         if nargout < 2
             error(fault.identifier, '%s (code %s)', text, parts{3});
         end
         result = [];
         err = struct('status', str2double(parts{3}), 'kind_name', kind, ...
-                     'message', text, 'field', parts{1}, 'reason', parts{2});
+                     'message', text, 'field', field, 'reason', parts{2});
     end
 end
 

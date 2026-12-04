@@ -1,4 +1,4 @@
-import { call, engine } from './engine.ts';
+import { call, engine } from "./engine.ts";
 
 /**
  * Complete elliptic integral of the first kind K(m).
@@ -7,7 +7,7 @@ import { call, engine } from './engine.ts';
  * @returns K(m), dimensionless.
  */
 export function ellipk(m: number): number {
-  return call(() => engine().f64.ellipk(m) as number);
+  return call(() => engine().f64.ellipk(m));
 }
 
 /**
@@ -17,7 +17,7 @@ export function ellipk(m: number): number {
  * @returns E(m), dimensionless.
  */
 export function ellipe(m: number): number {
-  return call(() => engine().f64.ellipe(m) as number);
+  return call(() => engine().f64.ellipe(m));
 }
 
 /**
@@ -29,7 +29,7 @@ export function ellipe(m: number): number {
  * @returns RF(x, y, z), dimensionless.
  */
 export function carlson_rf(x: number, y: number, z: number): number {
-  return call(() => engine().f64.carlsonRf(x, y, z) as number);
+  return call(() => engine().f64.carlsonRf(x, y, z));
 }
 
 /**
@@ -41,5 +41,5 @@ export function carlson_rf(x: number, y: number, z: number): number {
  * @returns RD(x, y, z), dimensionless.
  */
 export function carlson_rd(x: number, y: number, z: number): number {
-  return call(() => engine().f64.carlsonRd(x, y, z) as number);
+  return call(() => engine().f64.carlsonRd(x, y, z));
 }

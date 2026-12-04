@@ -57,7 +57,8 @@ theta4_prime:z,q;theta_tau:z,tau;weierstrass_zeta:z,tau;weierstrass_sigma:z,tau;
 """
 for _suffix, _types in TYPES.items():
     _types["theta_quad"] = type(
-        "Theta", (ct.Structure,),
+        "Theta",
+        (ct.Structure,),
         {"_fields_": [(f"theta{i}", _types["complex"]) for i in range(1, 5)]},
     )
     for _entry in _EXTRA_ROWS.split(";"):
@@ -66,7 +67,8 @@ for _suffix, _types in TYPES.items():
         _name, _args = _entry.strip().split(":")
         _output = "theta_quad" if _name == "theta_tau" else "complex"
         _prototype = (
-            "rm_elliptic_" + _name + _suffix, ct.c_int32,
+            "rm_elliptic_" + _name + _suffix,
+            ct.c_int32,
             [_types["complex"] for _ in _args.split(",")]
             + [ct.POINTER(_types[_output]), ct.POINTER(ErrorDetail)],
         )
@@ -100,19 +102,24 @@ def _make(name: str, parameters: str, suffix: str) -> Callable:
     native = getattr(LIB, "rm_elliptic_" + name + suffix)
     inputs, output = native.argtypes[:-2], native.argtypes[-2]._type_
     records = {
-        "triple": SnCnDn, "complex_triple": SnCnDnComplex,
-        "theta_quad": Theta, "reduced": Reduced,
+        "triple": SnCnDn,
+        "complex_triple": SnCnDnComplex,
+        "theta_quad": Theta,
+        "reduced": Reduced,
     }
     kind = next(k for k, v in TYPES[suffix].items() if v is output)
     result_type = records.get(kind, complex if kind == "complex" else float)
     params = [
-        Param(p, Param.POSITIONAL_OR_KEYWORD,
-              annotation=complex if t is TYPES[suffix]["complex"] else float)
+        Param(
+            p,
+            Param.POSITIONAL_OR_KEYWORD,
+            annotation=complex if t is TYPES[suffix]["complex"] else float,
+        )
         for p, t in zip(parameters.split(), inputs, strict=True)
     ]
     signature = Signature(params, return_annotation=result_type)
 
-    def call(*args: float | complex, **kwargs: float | complex) -> object:
+    def call(*args: complex, **kwargs: complex) -> object:
         bound = signature.bind(*args, **kwargs)
         values = [
             t(complex(v).real, complex(v).imag) if t is TYPES[suffix]["complex"] else v

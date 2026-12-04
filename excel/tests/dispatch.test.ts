@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-import { load } from "../../wasm/js/elliptic-modular.js";
-import { engine, setEngine } from "../src/engine.ts";
+import { EllipticModularError, load, STATUS } from "../../wasm/js/elliptic-modular.js";
+import { call, engine, setEngine } from "../src/engine.ts";
 import { carlson_rd, carlson_rf, ellipe, ellipk } from "../src/functions.ts";
 
 const wasmPath = process.env.RICEMATH_ELLIPTIC_MODULAR_WASM;
@@ -50,5 +50,26 @@ await test("no value maps to #NUM!", (): void => {
   assert.throws(
     () => ellipk(1),
     (error: unknown): boolean => error instanceof Error && error.name === "#NUM!",
+  );
+});
+
+await test("other wrapper errors map to #VALUE! and ordinary exceptions pass through", (): void => {
+  for (const status of [STATUS.UNSUPPORTED, STATUS.NO_CONVERGENCE, STATUS.BAD_CALL]) {
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new EllipticModularError(status, "other", "q", "reason");
+        }),
+      (error: unknown): boolean =>
+        error instanceof Error && error.name === "#VALUE!" && error.message.includes("q"),
+    );
+  }
+  const failure = new Error("unexpected failure");
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw failure;
+      }),
+    (error: unknown): boolean => error === failure,
   );
 });

@@ -48,7 +48,9 @@ export function call<T>(fn: () => T): T {
     if (!(error instanceof EllipticModularError)) {
       throw error;
     }
-    const numeric = error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE;
+    // The wrapper preserves the C argument position above the low-byte error kind.
+    const kind = error.status & 255;
+    const numeric = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE;
     throw factory(numeric ? "#NUM!" : "#VALUE!", describe(error));
   }
 }

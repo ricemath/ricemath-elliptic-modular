@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
 export function bits(value: number): bigint {
   const view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, value);
   return view.getBigUint64(0);
 }
-
 export function numbers(field: string): number[] | null {
   if (field === "-") return null;
   return field.split(",").map((hex): number => {
@@ -15,7 +13,6 @@ export function numbers(field: string): number[] | null {
     return view.getFloat64(0);
   });
 }
-
 export async function fixtures(): Promise<Map<string, string[]>> {
   const rows = new Map<string, string[]>();
   const tables =
@@ -36,7 +33,6 @@ export async function fixtures(): Promise<Map<string, string[]>> {
   }
   return rows;
 }
-
 export async function results(): Promise<string[][]> {
   const path = process.env.RICEMATH_ELLIPTIC_MODULAR_RESULTS;
   assert.ok(path, "RICEMATH_ELLIPTIC_MODULAR_RESULTS is not set");

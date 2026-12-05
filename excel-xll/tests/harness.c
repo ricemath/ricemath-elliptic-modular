@@ -62,7 +62,7 @@ static void test_one(HMODULE module, const char *name,
     XLOPER12 *(*call)(double) = NULL;
     FARPROC address = symbol(module, name);
     double expected = 0;
-    XLOPER12 *actual;
+    const XLOPER12 *actual;
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { return; }
     check(reference(0.5, &expected, NULL) == 0, "C success");
@@ -76,7 +76,7 @@ static void test_three(HMODULE module, const char *name,
     XLOPER12 *(*call)(double, double, double) = NULL;
     FARPROC address = symbol(module, name);
     double expected = 0;
-    XLOPER12 *actual;
+    const XLOPER12 *actual;
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { return; }
     check(reference(1, 2, 3, &expected, NULL) == 0, "C success");

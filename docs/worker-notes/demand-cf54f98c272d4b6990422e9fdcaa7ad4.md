@@ -2,3 +2,5 @@ Continue the retained XLL documentation implementation and resolve the product-f
 Read the repository plan and provenance before inspecting the named files.
 Preserve the harness acceptance checks and limit changes to authorized documentation and XLL tests.
 Run focused XLL validation and tools/gate.sh; record evidence and any environment limits.
+The retained docs.c already checks 52 ids and four exported-UDF example lines, but the guide and README bullet are absent; add those product documents and first demonstrate the missing-guide failure.
+The first gate stopped at the retained harness.c NOLINT missing from the baseline. Applied the packet-authorized single baseline entry, added only the README bullet, and started the focused cross build before adding the guide.

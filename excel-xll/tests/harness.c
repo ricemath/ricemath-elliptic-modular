@@ -1,8 +1,11 @@
 /* Given the XLL, opening registers every UDF once; calls preserve C bits and errors. */
 #include "xll_abi.h"
-#include "ricemath_elliptic.h"
+#include "ricemath_elliptic.h" // NOLINT(misc-include-cleaner): C calls are formed by test macros.
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static unsigned registrations, frees, failures;
 static int seen[4];
 static const char *const names[] = {"ELLIPK", "ELLIPE", "CARLSON_RF", "CARLSON_RD"};
@@ -42,36 +45,47 @@ static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC address = GetProcAddress(module, name);
     check(address != NULL, name); return address;
 }
-#define TEST_ONE(name) do { \
+static int same_bits(double actual, double expected) {
+    uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+    memcpy(&actual_bits, &actual, sizeof(actual)); memcpy(&expected_bits, &expected, sizeof(expected));
+    return actual_bits == expected_bits;
+}
+#define TEST_ONE(name) static void test_##name(HMODULE module) { \
     XLOPER12 *(*call)(double) = NULL; FARPROC address = symbol(module, "xll_" #name); \
-    memcpy(&call, &address, sizeof(call)); \
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; XLOPER12 *actual; \
         check(rm_elliptic_##name(0.5, &expected, NULL) == 0, "C success"); \
-        actual = call(0.5); check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof(expected)) == 0, #name " bits"); \
+        actual = call(0.5); check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #name " bits"); \
         actual = call(2); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, #name " invalid"); \
     } \
-} while (0)
-#define TEST_THREE(name) do { \
+}
+#define TEST_THREE(name) static void test_##name(HMODULE module) { \
     XLOPER12 *(*call)(double, double, double) = NULL; FARPROC address = symbol(module, "xll_" #name); \
-    memcpy(&call, &address, sizeof(call)); \
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; XLOPER12 *actual; \
         check(rm_elliptic_##name(1, 2, 3, &expected, NULL) == 0, "C success"); \
-        actual = call(1, 2, 3); check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof(expected)) == 0, #name " bits"); \
+        actual = call(1, 2, 3); check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #name " bits"); \
         actual = call(-1, 2, 3); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, #name " invalid"); \
     } \
-} while (0)
+}
+TEST_ONE(ellipk)
+TEST_ONE(ellipe)
+TEST_THREE(carlson_rf)
+TEST_THREE(carlson_rd)
 int main(int argc, char **argv) {
     HMODULE module;
     int (WINAPI *open_addin)(void) = NULL;
-    FARPROC address;
+    FARPROC open_address;
+    WCHAR path[32768];
     if (argc < 2) { return 2; }
-    module = LoadLibraryA(argv[1]);
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
+    module = LoadLibraryW(path);
     if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
-    address = symbol(module, "xlAutoOpen"); memcpy(&open_addin, &address, sizeof(open_addin));
+    open_address = symbol(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&open_address, sizeof(open_addin));
     check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     check(registrations == 4 && frees == 1, "registration count and module release");
     for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1, "registered once"); }
-    TEST_ONE(ellipk); TEST_ONE(ellipe); TEST_THREE(carlson_rf); TEST_THREE(carlson_rd);
+    test_ellipk(module); test_ellipe(module); test_carlson_rf(module); test_carlson_rd(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");
     printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;

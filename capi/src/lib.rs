@@ -430,6 +430,7 @@ direct! { "Jacobi theta2 with nome `q = exp(i pi tau)` and principal `q^(1/4)`."
 direct! { "Jacobi theta3 with nome `q = exp(i pi tau)` and principal `q^(1/4)`.", rm_elliptic_theta3, rm_elliptic_theta3_f32, theta::theta3, (z: complex, q: complex) -> complex }
 direct! { "Jacobi theta4 with nome `q = exp(i pi tau)` and principal `q^(1/4)`.", rm_elliptic_theta4, rm_elliptic_theta4_f32, theta::theta4, (z: complex, q: complex) -> complex }
 direct! { "Dedekind eta, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_dedekind_eta, rm_elliptic_dedekind_eta_f32, eta::dedekind_eta, (tau: complex) -> complex }
+direct! { "Quasi-modular Eisenstein E2, using `q = exp(2 pi i tau)` in its series.", rm_elliptic_eisenstein_e2, rm_elliptic_eisenstein_e2_f32, eta::eisenstein_e2, (tau: complex) -> complex }
 direct! { "Eisenstein E4, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_eisenstein_e4, rm_elliptic_eisenstein_e4_f32, modular::eisenstein_e4, (tau: complex) -> complex }
 direct! { "Eisenstein E6, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_eisenstein_e6, rm_elliptic_eisenstein_e6_f32, modular::eisenstein_e6, (tau: complex) -> complex }
 direct! { "Modular discriminant, using `q = exp(2 pi i tau)` in modular q-series.", rm_elliptic_modular_discriminant, rm_elliptic_modular_discriminant_f32, modular::modular_discriminant, (tau: complex) -> complex }
@@ -964,6 +965,64 @@ mod tests {
             assert_eq!(out, $marker);
         }};
     }
+    macro_rules! e2_suite {
+        ($module:ident, $t:ty, $export:ident) => {
+            mod $module {
+                use super::*;
+
+                #[test]
+                fn core_result_bits() {
+                    for (re, im) in [(0.0, 1.0), (0.1, 0.8), (0.3, 0.001)] {
+                        let tau = RmEllipticComplex::<$t> { re, im };
+                        let expected = eta::eisenstein_e2(tau.into()).unwrap();
+                        let mut out = marker!(complex, $t);
+                        let mut detail = blank();
+                        assert_eq!(call!($export(tau, &raw mut out, &raw mut detail)), 0);
+                        assert_eq!(out.re.to_bits(), expected.re.to_bits());
+                        assert_eq!(out.im.to_bits(), expected.im.to_bits());
+                        check(&detail, 0, "", "");
+                    }
+                }
+
+                #[test]
+                fn invalid_tau_preserves_output() {
+                    for (re, im) in [
+                        (0.3, 0.0),
+                        (0.3, -1.0),
+                        (<$t>::NAN, 1.0),
+                        (<$t>::INFINITY, 1.0),
+                        (0.1, <$t>::INFINITY),
+                    ] {
+                        let tau = RmEllipticComplex::<$t> { re, im };
+                        let mut out = marker!(complex, $t);
+                        let mut detail = blank();
+                        assert_eq!(call!($export(tau, &raw mut out, &raw mut detail)), 257);
+                        assert_eq!(detail.code, 257);
+                        assert_eq!(text(&detail.field), "tau");
+                        let marker = marker!(complex, $t);
+                        assert_eq!(out.re.to_bits(), marker.re.to_bits());
+                        assert_eq!(out.im.to_bits(), marker.im.to_bits());
+                        assert_eq!(call!($export(tau, &raw mut out, ptr::null_mut())), 257);
+                        assert_eq!(out, marker!(complex, $t));
+                    }
+                }
+
+                #[test]
+                fn null_output_has_position_one() {
+                    for im in [1.0, 0.0] {
+                        let tau = RmEllipticComplex::<$t> { re: 0.0, im };
+                        let mut detail = blank();
+                        assert_eq!(call!($export(tau, ptr::null_mut(), &raw mut detail)), 517);
+                        assert_eq!(detail.code, 517);
+                        assert_eq!(text(&detail.field), "out");
+                    }
+                }
+            }
+        };
+    }
+    e2_suite! { e2_f64, f64, rm_elliptic_eisenstein_e2 }
+    e2_suite! { e2_f32, f32, rm_elliptic_eisenstein_e2_f32 }
+
     macro_rules! complex_suite {
         ($module:ident, $t:ty, $sn:ident, $cn:ident, $dn:ident, $triple:ident, $t1:ident, $t2:ident, $t3:ident, $t4:ident, $eta:ident, $e4:ident, $e6:ident, $delta:ident, $j:ident, $g2:ident, $g3:ident, $p:ident, $pp:ident, $reduce:ident, $factor:ident) => {
             mod $module {

@@ -24,7 +24,7 @@ end
 %! script = fileread('matlab/examples/example.m');
 %! block = regexp(document, '```matlab\n(.*?)```', 'tokens');
 %! assert(any(cellfun(@(b) strcmp(b{1}, script), block)), 'documented script differs');
-%! actual = evalc("run('matlab/examples/example.m')");
+%! actual = evalc('eval(script)');
 %! check_output(document, actual);
 %! % Given one changed output line, when compared, then the diagnostic names that line.
 %! changed = strrep(document, 'ellipk: ', 'ellipk changed: ');

@@ -1,0 +1,1415 @@
+{
+  "functions": [
+    {
+      "id": "ELLIPK",
+      "name": "ELLIPK",
+      "description": "Complete elliptic integral of the first kind K(m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite and at most 1 (negative is valid).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPE",
+      "name": "ELLIPE",
+      "description": "Complete elliptic integral of the second kind E(m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite and at most 1 (negative is valid).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CARLSON_RF",
+      "name": "CARLSON_RF",
+      "description": "Carlson's symmetric first-kind integral RF(x, y, z).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite and nonnegative, dimensionless; at most one of x, y, z is zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CARLSON_RD",
+      "name": "CARLSON_RD",
+      "description": "Carlson's symmetric second-kind integral RD(x, y, z).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite and nonnegative, dimensionless; at most one of x, y is zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite and greater than zero, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CARLSON_RC",
+      "name": "CARLSON_RC",
+      "description": "Carlson degenerate integral RC, including its real principal value.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite dimensionless argument, nonzero; negative selects principal value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPF",
+      "name": "ELLIPF",
+      "description": "Real incomplete first-kind integral F(phi|m).",
+      "parameters": [
+        {
+          "name": "phi",
+          "description": "Finite amplitude in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPE_INCOMPLETE",
+      "name": "ELLIPE_INCOMPLETE",
+      "description": "Real incomplete second-kind integral E(phi|m).",
+      "parameters": [
+        {
+          "name": "phi",
+          "description": "Finite amplitude in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CARLSON_RJ",
+      "name": "CARLSON_RJ",
+      "description": "Carlson symmetric third-kind integral RJ(x,y,z,p).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite nonnegative dimensionless argument; at most one of x, y, z is zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite nonnegative dimensionless argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite nonnegative dimensionless argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Finite dimensionless argument, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CARLSON_RG",
+      "name": "CARLSON_RG",
+      "description": "Carlson symmetric second-kind integral RG(x,y,z).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite nonnegative dimensionless argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite nonnegative dimensionless argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite nonnegative dimensionless argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPPI",
+      "name": "ELLIPPI",
+      "description": "Complete real third-kind integral Pi(n|m).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Finite dimensionless characteristic, less than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; less than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPPI_INCOMPLETE",
+      "name": "ELLIPPI_INCOMPLETE",
+      "description": "Real incomplete third-kind integral Pi(n;phi|m).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Finite dimensionless characteristic, less than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Finite amplitude in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_SN_CN_DN",
+      "name": "JACOBI_SN_CN_DN",
+      "description": "Jacobi sn, cn, dn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_SN",
+      "name": "JACOBI_SN",
+      "description": "Jacobi sn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_CN",
+      "name": "JACOBI_CN",
+      "description": "Jacobi cn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_DN",
+      "name": "JACOBI_DN",
+      "description": "Jacobi dn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_SN_CN_DN_ANY_M",
+      "name": "JACOBI_SN_CN_DN_ANY_M",
+      "description": "Jacobi sn, cn, dn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; any finite value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_SN_ANY_M",
+      "name": "JACOBI_SN_ANY_M",
+      "description": "Jacobi sn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; any finite value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_CN_ANY_M",
+      "name": "JACOBI_CN_ANY_M",
+      "description": "Jacobi cn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; any finite value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_DN_ANY_M",
+      "name": "JACOBI_DN_ANY_M",
+      "description": "Jacobi dn of a real argument.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; any finite value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_AM",
+      "name": "JACOBI_AM",
+      "description": "Continuous Jacobi amplitude in radians.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_ARCSN",
+      "name": "JACOBI_ARCSN",
+      "description": "Principal inverse Jacobi sine.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless value in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_ARCCN",
+      "name": "JACOBI_ARCCN",
+      "description": "Principal inverse Jacobi cosine.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless value in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_ARCDN",
+      "name": "JACOBI_ARCDN",
+      "description": "Principal inverse Jacobi delta amplitude.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless value in [sqrt(1 - m), 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_EPSILON",
+      "name": "JACOBI_EPSILON",
+      "description": "Jacobi epsilon E(am(u|m)|m).",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_ZETA",
+      "name": "JACOBI_ZETA",
+      "description": "Jacobi zeta epsilon(u) - u E(m) / K(m).",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite dimensionless real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_SN_CN_DN_COMPLEX",
+      "name": "JACOBI_SN_CN_DN_COMPLEX",
+      "description": "Jacobi sn, cn, dn of a complex argument.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite dimensionless real part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite dimensionless imaginary part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_SN_COMPLEX",
+      "name": "JACOBI_SN_COMPLEX",
+      "description": "Jacobi sn of a complex argument.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite dimensionless real part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite dimensionless imaginary part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_CN_COMPLEX",
+      "name": "JACOBI_CN_COMPLEX",
+      "description": "Jacobi cn of a complex argument.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite dimensionless real part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite dimensionless imaginary part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_DN_COMPLEX",
+      "name": "JACOBI_DN_COMPLEX",
+      "description": "Jacobi dn of a complex argument.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite dimensionless real part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite dimensionless imaginary part of z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless parameter m = k^2, finite; [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDUCE_TAU",
+      "name": "REDUCE_TAU",
+      "description": "Reduce a period ratio to the modular fundamental domain.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEDEKIND_ETA",
+      "name": "DEDEKIND_ETA",
+      "description": "Dedekind eta of a period ratio.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EISENSTEIN_E2",
+      "name": "EISENSTEIN_E2",
+      "description": "Normalized weight-2 Eisenstein series.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOME",
+      "name": "NOME",
+      "description": "Elliptic nome q(m), with m = k^2.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite dimensionless parameter m = k^2, in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARAMETER_FROM_NOME",
+      "name": "PARAMETER_FROM_NOME",
+      "description": "Elliptic parameter m(q) from the real nome.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Finite dimensionless nome q, in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THETA1",
+      "name": "THETA1",
+      "description": "Jacobi theta1 with the principal nome branch.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA2",
+      "name": "THETA2",
+      "description": "Jacobi theta2 with the principal nome branch.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA3",
+      "name": "THETA3",
+      "description": "Jacobi theta3 with the principal nome branch.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA4",
+      "name": "THETA4",
+      "description": "Jacobi theta4 with the principal nome branch.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA1_PRIME",
+      "name": "THETA1_PRIME",
+      "description": "Derivative of Jacobi theta1 with respect to z.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA2_PRIME",
+      "name": "THETA2_PRIME",
+      "description": "Derivative of Jacobi theta2 with respect to z.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA3_PRIME",
+      "name": "THETA3_PRIME",
+      "description": "Derivative of Jacobi theta3 with respect to z.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA4_PRIME",
+      "name": "THETA4_PRIME",
+      "description": "Derivative of Jacobi theta4 with respect to z.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRe",
+          "description": "Finite real part of dimensionless q = exp(i pi tau), |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qIm",
+          "description": "Finite imaginary part of dimensionless q, |q| <= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THETA_TAU",
+      "name": "THETA_TAU",
+      "description": "Four Jacobi theta values with continuous tau phase.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EISENSTEIN_E4",
+      "name": "EISENSTEIN_E4",
+      "description": "Normalized weight-4 Eisenstein series.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EISENSTEIN_E6",
+      "name": "EISENSTEIN_E6",
+      "description": "Normalized weight-6 Eisenstein series.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODULAR_DISCRIMINANT",
+      "name": "MODULAR_DISCRIMINANT",
+      "description": "Modular discriminant Delta = eta^24.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KLEIN_J",
+      "name": "KLEIN_J",
+      "description": "Klein invariant normalized by j(i) = 1728.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIERSTRASS_G2",
+      "name": "WEIERSTRASS_G2",
+      "description": "Weierstrass invariant g2 of the lattice Z + Z tau.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIERSTRASS_G3",
+      "name": "WEIERSTRASS_G3",
+      "description": "Weierstrass invariant g3 of the lattice Z + Z tau.",
+      "parameters": [
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIERSTRASS_P",
+      "name": "WEIERSTRASS_P",
+      "description": "Weierstrass p of the lattice Z + Z tau.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, dimensionless lattice units; away from lattice poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, dimensionless lattice units; away from lattice poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIERSTRASS_P_PRIME",
+      "name": "WEIERSTRASS_P_PRIME",
+      "description": "Derivative of Weierstrass p with respect to z.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, dimensionless lattice units; away from lattice poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, dimensionless lattice units; away from lattice poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIERSTRASS_ZETA",
+      "name": "WEIERSTRASS_ZETA",
+      "description": "Weierstrass zeta of the lattice Z + Z tau.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, dimensionless lattice units; away from lattice poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, dimensionless lattice units; away from lattice poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIERSTRASS_SIGMA",
+      "name": "WEIERSTRASS_SIGMA",
+      "description": "Weierstrass sigma normalized by sigma(z) ~ z.",
+      "parameters": [
+        {
+          "name": "zRe",
+          "description": "Finite real part of z, dimensionless lattice units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zIm",
+          "description": "Finite imaginary part of z, dimensionless lattice units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauRe",
+          "description": "Finite real part of the dimensionless period ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauIm",
+          "description": "Finite imaginary part of the dimensionless period ratio, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

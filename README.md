@@ -116,6 +116,7 @@ It is not published.
 
 A pure Go port of every function is in `go/` (package `ellipticmodular`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 A pure-Perl port is in `perl/` (Perl core runtime only, no compiler); see [docs/perl.md](docs/perl.md).
+- MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 
 ## JavaScript and WebAssembly
 

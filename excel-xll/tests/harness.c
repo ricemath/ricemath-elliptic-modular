@@ -1,5 +1,4 @@
 /* Given the XLL, opening registers every UDF once; calls preserve C bits and errors. */
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <stdio.h>
@@ -12,6 +11,7 @@
 #include <errhandlingapi.h>
 
 #include <stdint.h>
+#include <stddef.h>
 static unsigned registrations, frees, failures;
 static int seen[52];
 static const char *const names[] = {

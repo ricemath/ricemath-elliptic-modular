@@ -12,3 +12,4 @@ Perl tests passed; WebAssembly and MATLAB each replayed 5546 fixture rows with z
 The XLL -Werror build, clang-tidy and cppcheck passed. Wine could not create its server directory under the read-only XDG_RUNTIME_DIR; rerun the gate with a private writable target/runtime directory as well as the writable cache.
 - 2026-12-05T02:36:10Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: docs/worker-notes/demand-b421282ebb824c6dac4f7aa6e916e9da.md, excel-xll/tests/replay.c.
 The gate rerun with writable cache/runtime directories has passed the Rust, C, Go, Perl, WebAssembly and Python checks again and reached MATLAB/Excel. Awaiting the XLL Wine replay; no new code failures have appeared.
+Wine ignores both XDG_RUNTIME_DIR and TMPDIR overrides for its server location and still attempts /run/user/1000/wine, which is read-only. The XLL build and lint pass; checking available local isolation before declaring the Wine execution environment blocked.

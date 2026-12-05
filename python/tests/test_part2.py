@@ -2,7 +2,6 @@
 
 import ctypes as ct
 import struct
-from dataclasses import astuple, is_dataclass
 
 import pytest
 import ricemath_elliptic_modular as em
@@ -21,8 +20,12 @@ NAMES_PART2 = _NAME_ROWS.split()
 
 def flatten(value: object) -> tuple:
     """Flatten public records and complex values in Rust output order."""
-    if is_dataclass(value):
-        return flatten(astuple(value))
+    if isinstance(value, (em.SnCnDn, em.SnCnDnComplex)):
+        return flatten((value.sn, value.cn, value.dn))
+    if isinstance(value, em.Theta):
+        return flatten((value.theta1, value.theta2, value.theta3, value.theta4))
+    if isinstance(value, em.Reduced):
+        return flatten((value.tau, value.a, value.b, value.c, value.d, value.eta_root))
     if isinstance(value, tuple):
         return tuple(n for item in value for n in flatten(item))
     if isinstance(value, complex):

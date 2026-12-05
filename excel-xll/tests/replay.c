@@ -51,7 +51,7 @@ static XLOPER12 *invoke(HMODULE module, const char *name, const char *types, con
         operands[i].xltype = xltypeMulti; operands[i].val.array.lparray = &cells[i * 2];
         operands[i].val.array.rows = 1; operands[i].val.array.columns = 2;
     }
-#define CALL(pointer, arguments) memcpy(&(pointer), &address, sizeof(pointer)); return pointer arguments
+#define CALL(pointer, arguments) memcpy((void *)&(pointer), (const void *)&address, sizeof(pointer)); return pointer arguments
     if (strcmp(types, TYPES_ONE) == 0) { CALL(one, (a[0])); }
     if (strcmp(types, TYPES_TWO) == 0) { CALL(two, (a[0], a[1])); }
     if (strcmp(types, TYPES_THREE) == 0) { CALL(three, (a[0], a[1], a[2])); }

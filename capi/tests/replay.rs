@@ -200,12 +200,12 @@ macro_rules! dispatch {
 macro_rules! suite {
     ($($name:ident: $path:path, $c64:ident, $c32:ident, $kind:ident,
        [$($input:ident),+], [$($param:literal),+], [$($field:literal: $pos:expr),+], $counts:expr;)+) => {
-        suite!(@one f64_replay, f64, 0, "values.tsv", "reduce.tsv", "weierstrass.tsv", rm_elliptic_automorphy_factor,
+        suite!(@one f64_replay, f64, 0, "values.tsv", "reduce.tsv", "weierstrass.tsv", "e2.tsv", rm_elliptic_automorphy_factor,
             $($name: $path, $c64, $kind, [$($input),+], [$($param),+], [$($field: $pos),+], $counts;)+);
-        suite!(@one f32_replay, f32, 2, "values_f32.tsv", "reduce_f32.tsv", "weierstrass_f32.tsv", rm_elliptic_automorphy_factor_f32,
+        suite!(@one f32_replay, f32, 2, "values_f32.tsv", "reduce_f32.tsv", "weierstrass_f32.tsv", "e2_f32.tsv", rm_elliptic_automorphy_factor_f32,
             $($name: $path, $c32, $kind, [$($input),+], [$($param),+], [$($field: $pos),+], $counts;)+);
     };
-    (@one $test:ident, $t:ty, $offset:expr, $values:literal, $reduce:literal, $weier:literal, $auto:ident,
+    (@one $test:ident, $t:ty, $offset:expr, $values:literal, $reduce:literal, $weier:literal, $e2:literal, $auto:ident,
      $($name:ident: $path:path, $c:ident, $kind:ident, [$($input:ident),+],
        [$($param:literal),+], [$($field:literal: $pos:expr),+], $counts:expr;)+) => {
         mod $test {
@@ -236,6 +236,7 @@ macro_rules! suite {
                 replay_values(include_str!(concat!("../../tests/fixtures/", $values)), $values,
                     &minima, $offset, run, &mut report);
                 replay_weier(include_str!(concat!("../../tests/data/", $weier)), $weier, run, &mut report);
+                replay_e2(include_str!(concat!("../../tests/data/", $e2)), $e2, run, &mut report);
                 replay_reduce(include_str!(concat!("../../tests/fixtures/", $reduce)), $reduce, run, &mut report);
                 println!("{}: {} skipped; {:.3} seconds", stringify!($test), report.skipped, start.elapsed().as_secs_f64());
                 report.finish();
@@ -296,6 +297,25 @@ fn known_status(status: &str) -> bool {
     matches!(status, "-" | "NoValue" | "NoConvergence")
         || status.starts_with("InvalidInput:")
         || status.starts_with("Unsupported:")
+}
+fn replay_e2(text: &str, file: &str, run: Runner, report: &mut Report) {
+    let mut count = 0;
+    let mut errors = 0;
+    for fields in lines(text) {
+        let Some(status) = fields.last().copied() else {
+            continue;
+        };
+        let name = fields.first().copied().unwrap_or_default();
+        let row = Row::new(file, name, fields.iter().take(5).copied().collect(), status);
+        if !known_status(status) || !run(&row, report) {
+            report.skipped += 1;
+            continue;
+        }
+        count += 1;
+        errors += usize::from(status != "-");
+    }
+    println!("{file}: {count} rows ({errors} errors)");
+    assert!(count >= 25 && errors >= 5, "{file}: counts too small");
 }
 fn replay_weier(text: &str, file: &str, run: Runner, report: &mut Report) {
     let mut counts = [0; 6];
@@ -388,6 +408,7 @@ suite! {
     theta3: core_api::theta::theta3, rm_elliptic_theta3, rm_elliptic_theta3_f32, complex, [z, q], ["z", "q"], ["z": Some(0), "q": Some(1)], [119, 9, 119, 16];
     theta4: core_api::theta::theta4, rm_elliptic_theta4, rm_elliptic_theta4_f32, complex, [z, q], ["z", "q"], ["z": Some(0), "q": Some(1)], [119, 9, 119, 16];
     dedekind_eta: core_api::eta::dedekind_eta, rm_elliptic_dedekind_eta, rm_elliptic_dedekind_eta_f32, complex, [z], ["tau"], ["tau": Some(0)], [23, 5, 23, 5];
+    eisenstein_e2: core_api::eta::eisenstein_e2, rm_elliptic_eisenstein_e2, rm_elliptic_eisenstein_e2_f32, complex, [z], ["tau"], ["tau": Some(0)], [0, 0, 0, 0];
     eisenstein_e4: core_api::modular::eisenstein_e4, rm_elliptic_eisenstein_e4, rm_elliptic_eisenstein_e4_f32, complex, [z], ["tau"], ["tau": Some(0)], [24, 5, 24, 5];
     eisenstein_e6: core_api::modular::eisenstein_e6, rm_elliptic_eisenstein_e6, rm_elliptic_eisenstein_e6_f32, complex, [z], ["tau"], ["tau": Some(0)], [24, 5, 22, 5];
     modular_discriminant: core_api::modular::modular_discriminant, rm_elliptic_modular_discriminant, rm_elliptic_modular_discriminant_f32, complex, [z], ["tau"], ["tau": Some(0)], [22, 5, 20, 5];

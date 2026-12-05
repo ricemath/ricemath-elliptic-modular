@@ -1,6 +1,169 @@
 """Replay every native fixture result through the public Python package."""
 
+import os
+import re
+import struct
+from collections.abc import Callable
+from dataclasses import dataclass, fields, is_dataclass
+from pathlib import Path
+
+import pytest
+import ricemath_elliptic_modular as em
+
+RESULTS_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_RESULTS"
+ROOT = Path(__file__).resolve().parents[2]
+# Order is the stable dispatch numbering in wasm/src/lib.rs. Each entry gives
+# the function, complex-pair starting slots, and integer argument slots.
+_FUNCTION_ROWS = """
+ellipk:-;ellipe:-;nome:-;parameter_from_nome:-;
+jacobi_sn:-;jacobi_cn:-;jacobi_dn:-;jacobi_am:-;jacobi_sn_cn_dn:-;
+jacobi_sn_complex:0;jacobi_cn_complex:0;jacobi_dn_complex:0;jacobi_sn_cn_dn_complex:0;
+theta1:0,2;theta2:0,2;theta3:0,2;theta4:0,2;dedekind_eta:0;
+eisenstein_e4:0;eisenstein_e6:0;modular_discriminant:0;klein_j:0;
+weierstrass_g2:0;weierstrass_g3:0;weierstrass_p:0,2;weierstrass_p_prime:0,2;
+reduce_tau:0;automorphy_factor:-;
+carlson_rf:-;carlson_rd:-;carlson_rc:-;ellipf:-;ellipe_incomplete:-;
+carlson_rj:-;carlson_rg:-;ellippi:-;ellippi_incomplete:-;
+jacobi_sn_cn_dn_any_m:-;jacobi_sn_any_m:-;jacobi_cn_any_m:-;jacobi_dn_any_m:-;
+jacobi_arcsn:-;jacobi_arccn:-;jacobi_arcdn:-;jacobi_epsilon:-;jacobi_zeta:-;
+eisenstein_e2:0;theta1_prime:0,2;theta2_prime:0,2;theta3_prime:0,2;theta4_prime:0,2;
+theta_tau:0,2;weierstrass_zeta:0,2;weierstrass_sigma:0,2;
+"""
+FUNCTION_NAMES = tuple(
+    entry.strip().split(":")[0] for entry in _FUNCTION_ROWS.split(";") if entry.strip()
+)
+# No current fixture-backed function takes an integer input. Keep integer slots
+# explicit so the same decoder can be used by concurrent-call replay tests.
+FUNCTIONS: dict[str, tuple[Callable, tuple[int, ...], tuple[int, ...]]] = {
+    name: (getattr(em, name), tuple(map(int, pairs.split(","))) if pairs != "-" else (), ())
+    for entry in _FUNCTION_ROWS.split(";")
+    if entry.strip()
+    for name, pairs in (entry.strip().split(":"),)
+    if name != "automorphy_factor"
+}
+
+
+@dataclass(frozen=True)
+class Row:
+    """One native call, with f32 results already widened to f64 by Rust."""
+
+    precision: str
+    function: str
+    case: str
+    arguments: tuple[float, ...]
+    result_bits: tuple[str, ...]
+    status: int
+    field: str
+
+
+def decode_bits(text: str) -> float:
+    """Decode exactly one hexadecimal f64 word, preserving signed zero."""
+    assert re.fullmatch(r"[0-9a-f]{16}", text), f"invalid f64 bits: {text!r}"
+    return struct.unpack(">d", bytes.fromhex(text))[0]
+
+
+def decode_line(line: str) -> Row:
+    """Decode one R line, retaining expected results as exact hexadecimal words."""
+    columns = line.split("\t")
+    assert len(columns) == 8, f"expected eight columns: {line!r}"
+    tag, precision, number, case, inputs, outputs, status, field = columns
+    assert tag == "R", f"invalid row tag: {tag!r}"
+    assert precision in {"f32", "f64"}, f"invalid precision: {precision!r}"
+    assert re.fullmatch(r"0|[1-9][0-9]*", number), f"invalid function number: {number!r}"
+    assert int(number) < len(FUNCTION_NAMES), f"unknown function number: {number}"
+    assert re.fullmatch(r"0|[1-9][0-9]*", status), f"invalid status: {status!r}"
+    arguments = () if inputs == "-" else tuple(decode_bits(v) for v in inputs.split(","))
+    result_bits = () if outputs == "-" else tuple(outputs.split(","))
+    for bits in result_bits:
+        decode_bits(bits)
+    return Row(
+        precision, FUNCTION_NAMES[int(number)], case, arguments, result_bits, int(status), field
+    )
+
+
+def read_results() -> tuple[list[Row], int]:
+    """Read the required result stream and validate its terminal count record."""
+    filename = os.environ.get(RESULTS_VARIABLE)
+    assert filename, f"{RESULTS_VARIABLE} must name the native fixture result file"
+    lines = Path(filename).read_text(encoding="utf-8").splitlines()
+    assert lines, "empty result stream: missing END count"
+    assert re.fullmatch(r"END [0-9]+", lines[-1]), "missing terminal END count"
+    return [decode_line(line) for line in lines[:-1]], int(lines[-1][4:])
+
+
+def arguments(row: Row) -> list[complex | float | int]:
+    """Rebuild complex and integer inputs according to the dispatch table."""
+    _, complex_slots, integer_slots = FUNCTIONS[row.function]
+    values: list[complex | float | int] = []
+    slot = 0
+    while slot < len(row.arguments):
+        value = row.arguments[slot]
+        if slot in complex_slots:
+            values.append(complex(value, row.arguments[slot + 1]))
+            slot += 2
+        else:
+            values.append(int(value) if slot in integer_slots else value)
+            slot += 1
+    return values
+
+
+def result_bits(value: object) -> tuple[str, ...]:
+    """Flatten public records in field order and encode widened results as f64."""
+    if is_dataclass(value) and not isinstance(value, type):
+        return tuple(
+            bit for field in fields(value) for bit in result_bits(getattr(value, field.name))
+        )
+    if isinstance(value, complex):
+        return result_bits(value.real) + result_bits(value.imag)
+    assert isinstance(value, (int, float)), f"unexpected result type: {type(value)}"
+    return (struct.pack(">d", value).hex(),)
+
+
+def replay_call(row: Row) -> tuple[int, tuple[str, ...], str]:
+    """Call the public precision twin and return status, bits, and error field."""
+    function = FUNCTIONS[row.function][0]
+    if row.precision == "f32":
+        function = getattr(em, function.__name__ + "_f32")
+    try:
+        value = function(*arguments(row))
+    except em.EllipticModularError as error:
+        return error.status, (), error.name or "-"
+    return 0, result_bits(value), "-"
+
+
+def compare_call(row: Row) -> str | None:
+    """Return a diagnostic for a differing call, or None for an exact match."""
+    expected = (row.status, row.result_bits, row.field)
+    actual = replay_call(row)
+    if actual != expected:
+        return f"{row.precision} {row.function} {row.case}: expected {expected}, got {actual}"
+    return None
+
 
 def test_fixture_rows_replay() -> None:
     """Given Rust rows, when replayed through Python, then bits and errors agree."""
-    assert replay_rows() == []
+    rows, count = read_results()
+    assert len(rows) == count, "R count differs from END count"
+    differences = [difference for row in rows if (difference := compare_call(row)) is not None]
+    assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(
+        differences[:10]
+    )
+
+
+def test_every_function_covered() -> None:
+    """Given a complete stream, when inspected, then every function and END count agree."""
+    rows, count = read_results()
+    native = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8").split("/// Why")[0]
+    assert tuple(re.findall(r'c"(\w+)"', native)) == FUNCTION_NAMES
+    assert len(rows) == count, "R count differs from END count"
+    assert rows, "no R rows"
+    seen = {(row.precision, row.function) for row in rows}
+    expected = {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
+    assert seen == expected, f"missing {expected - seen}; unexpected {seen - expected}"
+
+
+def test_missing_results_variable(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no result path, when loading the replay, then failure names the variable."""
+    monkeypatch.delenv(RESULTS_VARIABLE, raising=False)
+    with pytest.raises(AssertionError, match=RESULTS_VARIABLE):
+        read_results()

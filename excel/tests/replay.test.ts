@@ -5,18 +5,15 @@ import { load } from "../../wasm/js/elliptic-modular.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
-
 const added = `carlson_rc ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete
 jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m jacobi_sn_any_m
 jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn jacobi_arcdn
 jacobi_epsilon jacobi_zeta jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex
 jacobi_dn_complex`.split(/\s+/);
 const bound: Readonly<Record<string, (...args: number[]) => number | number[][]>> = functions;
-
 await test("Given the new bindings, When exported, Then all 25 custom functions exist", (): void => {
   for (const name of added) assert.equal(typeof bound[name], "function", name);
 });
-
 await test("Given native results, When replayed, Then bound f64 values and errors match", async (): Promise<void> => {
   const rows = await results();
   const source = await fixtures();
@@ -68,7 +65,6 @@ await test("Given native results, When replayed, Then bound f64 values and error
     `Excel replay: ${String(replayed)} bound f64 R lines; ${String(rows.length - replayed)} unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
-
 await test("Given absent bit fields, When decoded, Then dash is none and signed zero survives", (): void => {
   assert.equal(numbers("-"), null);
   assert.deepEqual(numbers("8000000000000000,0000000000000000"), [-0, 0]);

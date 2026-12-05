@@ -1,6 +1,7 @@
 /* Given the XLL, opening registers every UDF once; calls preserve C bits and errors. */
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
+#include <corecrt.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -34,6 +35,7 @@ static const char *const required_exports[] = {
     "xll_jacobi_zeta", "xll_theta1_prime", "xll_theta2_prime", "xll_theta3_prime",
     "xll_theta4_prime", "xll_theta_tau", "xll_weierstrass_zeta", "xll_weierstrass_sigma",
 };
+static int same_bits(double actual, double expected);
 #include "replay.c"
 static int equal_text(const XLOPER12 *value, const char *text) {
     const size_t length = strlen(text);

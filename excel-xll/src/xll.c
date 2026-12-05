@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
+#include <corecrt.h>
 #include <string.h>
 #include <stddef.h>
 #include <minwindef.h>
@@ -33,8 +34,12 @@ static XLOPER12 *pack(int32_t code, const double *values, size_t count) {
     result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
 }
 static int complex_arg(const XLOPER12 *input, rm_elliptic_complex *value) {
-    XLOPER12 converted = {0}, target = {0}, ignored = {0}, copy;
-    XLOPER12 *args[] = {&copy, &target}, *release[] = {&converted}; int ok = 0;
+    XLOPER12 converted = {0};
+    XLOPER12 target = {0};
+    XLOPER12 ignored = {0};
+    XLOPER12 copy;
+    XLOPER12 *args[] = {&copy, &target};
+    XLOPER12 *release[] = {&converted}; int ok = 0;
     if (input == NULL || callback == NULL) { return 0; }
     copy = *input; target.xltype = xltypeInt; target.val.w = xltypeMulti;
     if (callback(xlCoerce, 2, args, &converted) != xlretSuccess) { return 0; }
@@ -54,21 +59,34 @@ static int complex_arg(const XLOPER12 *input, rm_elliptic_complex *value) {
 #define FOUR(name) \
     EXPORT XLOPER12 *xll_##name(double x, double y, double z, double p); \
     XLOPER12 *xll_##name(double x, double y, double z, double p) { double value = 0; int32_t code = rm_elliptic_##name(x, y, z, p, &value, NULL); return finish(code, value); }
-#define UNWRAP(...) __VA_ARGS__
-#define STRUCT_UDF(name, parameters, type, prepare, arguments, ...) \
-    EXPORT XLOPER12 *xll_##name parameters; \
-    XLOPER12 *xll_##name parameters { type v = {0}; UNWRAP prepare; \
-        int32_t code = rm_elliptic_##name(UNWRAP arguments, &v, NULL); \
-        const double values[] = {__VA_ARGS__}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
-#define PREP_ONE (rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); })
-#define PREP_PAIR (rm_elliptic_complex z = {0}, q = {0}; if (!complex_arg(input, &z) || !complex_arg(other, &q)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); })
-#define JREAL(name) STRUCT_UDF(name, (double u, double m), rm_elliptic_sn_cn_dn, (), (u, m), v.sn, v.cn, v.dn)
-#define CREAL(name) STRUCT_UDF(name, (const XLOPER12 *input, double m), rm_elliptic_complex, PREP_ONE, (z, m), v.re, v.im)
-#define JCOMP(name) STRUCT_UDF(name, (const XLOPER12 *input, double m), rm_elliptic_sn_cn_dn_complex, PREP_ONE, (z, m), v.sn.re, v.sn.im, v.cn.re, v.cn.im, v.dn.re, v.dn.im)
-#define CUNARY(name) STRUCT_UDF(name, (const XLOPER12 *input), rm_elliptic_complex, PREP_ONE, (z), v.re, v.im)
-#define REDUCE(name) STRUCT_UDF(name, (const XLOPER12 *input), rm_elliptic_reduced, PREP_ONE, (z), v.tau.re, v.tau.im, (double)v.a, (double)v.b, (double)v.c, (double)v.d, v.eta_root)
-#define CPAIR(name) STRUCT_UDF(name, (const XLOPER12 *input, const XLOPER12 *other), rm_elliptic_complex, PREP_PAIR, (z, q), v.re, v.im)
-#define THETA(name) STRUCT_UDF(name, (const XLOPER12 *input, const XLOPER12 *other), rm_elliptic_theta, PREP_PAIR, (z, q), v.theta1.re, v.theta1.im, v.theta2.re, v.theta2.im, v.theta3.re, v.theta3.im, v.theta4.re, v.theta4.im)
+#define JREAL(name) \
+    EXPORT XLOPER12 *xll_##name(double u, double m); \
+    XLOPER12 *xll_##name(double u, double m) { rm_elliptic_sn_cn_dn v = {0};  \
+        int32_t code = rm_elliptic_##name(u, m, &v, NULL); const double values[] = {v.sn, v.cn, v.dn}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define CREAL(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, double m); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, double m) { rm_elliptic_complex v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, m, &v, NULL); const double values[] = {v.re, v.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define JCOMP(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, double m); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, double m) { rm_elliptic_sn_cn_dn_complex v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, m, &v, NULL); const double values[] = {v.sn.re, v.sn.im, v.cn.re, v.cn.im, v.dn.re, v.dn.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define CUNARY(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input); \
+    XLOPER12 *xll_##name(const XLOPER12 *input) { rm_elliptic_complex v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, &v, NULL); const double values[] = {v.re, v.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define REDUCE(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input); \
+    XLOPER12 *xll_##name(const XLOPER12 *input) { rm_elliptic_reduced v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, &v, NULL); const double values[] = {v.tau.re, v.tau.im, (double)v.a, (double)v.b, (double)v.c, (double)v.d, v.eta_root}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define CPAIR(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other) { rm_elliptic_complex v = {0}; rm_elliptic_complex z = {0}; rm_elliptic_complex q = {0}; if (!complex_arg(input, &z) || !complex_arg(other, &q)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, q, &v, NULL); const double values[] = {v.re, v.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define THETA(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other) { rm_elliptic_theta v = {0}; rm_elliptic_complex z = {0}; rm_elliptic_complex q = {0}; if (!complex_arg(input, &z) || !complex_arg(other, &q)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, q, &v, NULL); const double values[] = {v.theta1.re, v.theta1.im, v.theta2.re, v.theta2.im, v.theta3.re, v.theta3.im, v.theta4.re, v.theta4.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
 #define UDF(name, id, shape, help, units) shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -90,7 +108,7 @@ static int register_udf(const XLOPER12 *module, const char *procedure, const cha
 }
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    XLOPER12 module = {0}; XLOPER12 ignored = {0}; XLOPER12 *args[] = {&module}; int ok = 1;
+    XLOPER12 module = {0}; XLOPER12 ignored = {0}; XLOPER12 *args[] = {&module}; int ok = 1; int registered = 0;
     _Static_assert(sizeof(address) == sizeof(callback), "callback pointer size");
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL || callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
@@ -117,7 +135,7 @@ int WINAPI xlAutoOpen(void) {
 #define ARGS_THETA "z,tau"
 #define ARGS_ONE "m"
 #define ARGS_THREE "x,y,z"
-#define UDF(name, id, shape, help, units) ok = register_udf(&module, "xll_" #name, "ELLIPTIC." #id, TYPES_##shape, ARGS_##shape, help " " units) && ok;
+#define UDF(name, id, shape, help, units) registered = register_udf(&module, "xll_" #name, "ELLIPTIC." #id, TYPES_##shape, ARGS_##shape, help " " units); ok &= registered;
 #include "udf_list.h"
 #undef UDF
     if (callback(xlFree, 1, args, &ignored) != xlretSuccess) { ok = 0; }

@@ -38,7 +38,7 @@ static struct replay_entry replay_entries[] = {
 };
 static XLOPER12 *invoke(HMODULE module, const char *name, const char *types, const double *a) {
     FARPROC address = GetProcAddress(module, name);
-    XLOPER12 cells[4] = {0}, operands[2] = {0};
+    static XLOPER12 cells[4]; static XLOPER12 operands[2];
     XLOPER12 *(*one)(double) = NULL; XLOPER12 *(*two)(double, double) = NULL;
     XLOPER12 *(*three)(double, double, double) = NULL;
     XLOPER12 *(*four)(double, double, double, double) = NULL;
@@ -62,7 +62,7 @@ static XLOPER12 *invoke(HMODULE module, const char *name, const char *types, con
 #undef CALL
 }
 static int parse_bits(char *text, double *values, size_t *count) {
-    char *part = NULL, *context = NULL;
+    const char *part = NULL; char *context = NULL;
     *count = 0;
     if (strcmp(text, "-") == 0) { return 1; }
     for (part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
@@ -81,17 +81,21 @@ static int compare_result(const XLOPER12 *actual, const double *expected, size_t
         return count == 0 && actual->xltype == xltypeErr && actual->val.err ==
             (kind == RM_ELLIPTIC_INVALID_INPUT || kind == RM_ELLIPTIC_NO_VALUE ? xlerrNum : xlerrValue);
     }
-    if (count == 1) { return actual->xltype == xltypeNum && memcmp(&actual->val.num, expected, sizeof(double)) == 0; }
+    if (count == 1) { return actual->xltype == xltypeNum && same_bits(actual->val.num, expected[0]); }
     if (actual->xltype != xltypeMulti || actual->val.array.rows != 1 || actual->val.array.columns != (int32_t)count) { return 0; }
     for (size_t i = 0; i < count; ++i) {
         const XLOPER12 *cell = &actual->val.array.lparray[i];
-        if (cell->xltype != xltypeNum || memcmp(&cell->val.num, &expected[i], sizeof(double)) != 0) { return 0; }
+        if (cell->xltype != xltypeNum || !same_bits(cell->val.num, expected[i])) { return 0; }
     }
     return count != 0;
 }
 static int replay_row(HMODULE module, char **field, unsigned *skipped) {
-    char *end = NULL, name[96]; double args[8] = {0}, expected[8] = {0}; size_t inputs = 0, outputs = 0;
-    unsigned long number = strtoul(field[2], &end, 10), status;
+    char *end = NULL;
+    char name[96]; double args[8] = {0};
+    double expected[8] = {0}; size_t inputs = 0;
+    size_t outputs = 0;
+    unsigned long number = strtoul(field[2], &end, 10);
+    unsigned long status;
     if (*end != 0 || number >= sizeof(fixture_names) / sizeof(fixture_names[0])) { return 0; }
     if (strcmp(field[1], "f32") == 0) { ++*skipped; return 1; }
     if (strcmp(field[1], "f64") != 0) { return 0; }
@@ -107,27 +111,37 @@ static int replay_row(HMODULE module, char **field, unsigned *skipped) {
     }
     ++*skipped; return 1;
 }
+static size_t split_fields(char *line, char **fields) {
+    char *context = NULL; size_t count = 0;
+    line[strcspn(line, "\r\n")] = 0;
+    for (char *part = strtok_s(line, "\t", &context); part != NULL; part = strtok_s(NULL, "\t", &context)) {
+        if (count == 8) { return 0; } fields[count++] = part;
+    }
+    return count;
+}
+static unsigned replay_coverage(void) {
+    unsigned missing = 0;
+    for (size_t i = 0; i < sizeof(replay_entries) / sizeof(replay_entries[0]); ++i) {
+        if (replay_entries[i].valid == 0) { fprintf(stderr, "No valid replay: rm_elliptic_%s\n", replay_entries[i].name); ++missing; }
+    }
+    return missing;
+}
 static int replay(HMODULE module, const char *path) {
-    FILE *file = fopen(path, "r"); char line[2048]; unsigned rows = 0, skipped = 0, differences = 0; int ended = 0;
+    FILE *file = fopen(path, "r"); char line[2048]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0; int ended = 0;
     if (file == NULL) { fprintf(stderr, "Missing results: %s\n", path); return 1; }
     while (fgets(line, sizeof(line), file) != NULL) {
-        char *fields[8] = {0}, *context = NULL; size_t count = 0;
+        char *fields[8] = {0}; size_t count;
         if (strncmp(line, "END ", 4) == 0 && !ended) {
             char *end = NULL; unsigned long total = strtoul(line + 4, &end, 10);
             ended = total == rows && strspn(end, "\r\n") == strlen(end); continue;
         }
-        line[strcspn(line, "\r\n")] = 0;
-        for (char *part = strtok_s(line, "\t", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t", &context)) { fields[count++] = part; }
-        ++rows;
+        count = split_fields(line, fields); ++rows;
         if (ended || count != 8 || strcmp(fields[0], "R") != 0 || !replay_row(module, fields, &skipped)) {
-            if (differences++ < 10) { fprintf(stderr, "Replay difference at row %u: %s\n", rows, count > 3 ? fields[3] : "malformed"); }
+            if (differences++ < 10) { fprintf(stderr, "Replay difference at row %u\n", rows); }
         }
     }
     if (ferror(file) || !ended) { ++differences; }
-    (void)fclose(file);
-    for (size_t i = 0; i < sizeof(replay_entries) / sizeof(replay_entries[0]); ++i) {
-        if (replay_entries[i].valid == 0) { fprintf(stderr, "No valid replay: rm_elliptic_%s\n", replay_entries[i].name); ++differences; }
-    }
+    (void)fclose(file); differences += replay_coverage();
     printf("XLL replay: %u rows, %u replayed, %u skipped (f32 or unregistered), %u differences\n", rows, rows - skipped, skipped, differences);
-    return differences == 0 ? 0 : 1;
+    return differences != 0;
 }

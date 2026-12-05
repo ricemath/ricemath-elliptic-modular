@@ -7,3 +7,4 @@ The full gate is running; prerequisite tests, fixture integrity, specs, formatti
 Post-change focused clang-tidy passed for all three XLL translation units with no errors. The full gate has passed lint checks and is compiling the workspace tests.
 The gate passed Rust tests in std and no_std modes, documentation, the microcontroller builds, and C smoke checks; continuing through the language wrappers to the XLL replay.
 The gate stopped in Go staticcheck because its default cache was read-only. Rerunning the unchanged gate with XDG_CACHE_HOME inside target so the analyzer can cache results.
+The rerun passed Go staticcheck and golangci-lint with zero issues using the writable cache; Go race tests and wrapper checks are next.

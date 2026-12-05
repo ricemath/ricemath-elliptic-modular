@@ -7,3 +7,4 @@ Clang-tidy, cppcheck, and syntax checks pass; running the full GCC analyzer comp
 The GCC analyzer also passes for the harness. The full gate is still running; checking its XLL phase before selecting any source fix.
 Rust tests, no_std checks, C smoke tests, and initial lints passed in the full gate; the reported XLL failure has not reproduced in focused checks.
 Full gate stopped because Staticcheck could not write its external cache. Redirecting caches into target/ and running the XLL phase directly before restarting the gate.
+The XLL phase is building directly from the gate commands; a fresh full gate is running with writable tool caches.

@@ -51,15 +51,22 @@ await test("Given native results, When replayed, Then bound f64 values and error
     } else {
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
-      assert.throws(() => fn(...args), (error: unknown): boolean =>
-        error instanceof Error && error.name === code &&
-        (field === "-" || error.message.includes(`input ${field}:`)), label);
+      assert.throws(
+        () => fn(...args),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.name === code &&
+          (field === "-" || error.message.includes(`input ${field}:`)),
+        label,
+      );
     }
     seen.add(name);
     replayed++;
   }
   for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no replay: ${name}`);
-  console.log(`Excel replay: ${String(replayed)} bound f64 R lines; ${String(rows.length - replayed)} unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  console.log(
+    `Excel replay: ${String(replayed)} bound f64 R lines; ${String(rows.length - replayed)} unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
 
 await test("Given absent bit fields, When decoded, Then dash is none and signed zero survives", (): void => {

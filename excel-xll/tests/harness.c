@@ -12,6 +12,9 @@
 #include <errhandlingapi.h>
 
 #include <stdint.h>
+/* The gate compiles this translation unit, including its document checks. */
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c and replay.c.
+
 static unsigned registrations, frees, failures;
 static int seen[52];
 static const char *const names[] = {
@@ -186,6 +189,7 @@ int main(int argc, char **argv) {
         check(GetProcAddress(module, procedure) != NULL, required_exports[i]);
     }
     check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
+    check(xll_docs(module, argc > 4 ? argv[4] : "docs/excel-xll.md"), "document example and function table");
     test_all(module);
     test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");

@@ -107,6 +107,32 @@ static void test_three(HMODULE module, const char *name,
     actual = call(-1, 2, 3);
     check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input");
 }
+/* Given valid arguments, every registered export preserves the direct C result bits. */
+#define SMOKE(name, shape, type, arguments, ...) \
+    static void smoke_##name(HMODULE module) { type v = {0}; const double args[8] = {0.9, 0.5, 0.5, 0.5}; \
+        rm_elliptic_complex z = {0.9, 0.5}; rm_elliptic_complex q = {0.5, 0.5}; \
+        int32_t code = rm_elliptic_##name arguments; const double expected[] = {__VA_ARGS__}; \
+        (void)z; (void)q; check(code == 0, "C valid input: " #name); \
+        check(compare_result(invoke(module, "xll_" #name, TYPES_##shape, args), expected, sizeof(expected) / sizeof(expected[0]), 0), "C bits: " #name); }
+#define S_ONE(name) SMOKE(name, ONE, double, (0.9, &v, NULL), v)
+#define S_TWO(name) SMOKE(name, TWO, double, (0.9, 0.5, &v, NULL), v)
+#define S_THREE(name) SMOKE(name, THREE, double, (0.9, 0.5, 0.5, &v, NULL), v)
+#define S_FOUR(name) SMOKE(name, FOUR, double, (0.9, 0.5, 0.5, 0.5, &v, NULL), v)
+#define S_JREAL(name) SMOKE(name, JREAL, rm_elliptic_sn_cn_dn, (0.9, 0.5, &v, NULL), v.sn, v.cn, v.dn)
+#define S_CREAL(name) SMOKE(name, CREAL, rm_elliptic_complex, (z, 0.5, &v, NULL), v.re, v.im)
+#define S_JCOMP(name) SMOKE(name, JCOMP, rm_elliptic_sn_cn_dn_complex, (z, 0.5, &v, NULL), v.sn.re, v.sn.im, v.cn.re, v.cn.im, v.dn.re, v.dn.im)
+#define S_CUNARY(name) SMOKE(name, CUNARY, rm_elliptic_complex, (z, &v, NULL), v.re, v.im)
+#define S_REDUCE(name) SMOKE(name, REDUCE, rm_elliptic_reduced, (z, &v, NULL), v.tau.re, v.tau.im, (double)v.a, (double)v.b, (double)v.c, (double)v.d, v.eta_root)
+#define S_CPAIR(name) SMOKE(name, CPAIR, rm_elliptic_complex, (z, q, &v, NULL), v.re, v.im)
+#define S_THETA(name) SMOKE(name, THETA, rm_elliptic_theta, (z, q, &v, NULL), v.theta1.re, v.theta1.im, v.theta2.re, v.theta2.im, v.theta3.re, v.theta3.im, v.theta4.re, v.theta4.im)
+#define UDF(name, id, shape, help, units) S_##shape(name)
+#include "udf_list.h"
+#undef UDF
+static void test_all(HMODULE module) {
+#define UDF(name, id, shape, help, units) smoke_##name(module);
+#include "udf_list.h"
+#undef UDF
+}
 static void test_lifecycle(HMODULE module) {
     XLOPER12 * (WINAPI *info)(const XLOPER12 *) = NULL;
     int (WINAPI *close_addin)(void) = NULL;
@@ -145,6 +171,7 @@ int main(int argc, char **argv) {
         (void)symbol(module, required_exports[i]);
     }
     check(argc >= 3 && replay(module, argv[2]) == 0, "fixture replay");
+    test_all(module);
     test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");
     printf("XLL: 52 registrations, fixture bit comparisons, 4 invalid inputs; %u failures\n", failures);

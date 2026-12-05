@@ -54,7 +54,8 @@ static int doc_output(FILE *file, size_t *number, char expected[4][160]) {
         if (i == 0) { want = "```text"; }
         else if (i < 5) { want = expected[i - 1]; }
         if (!doc_line(file, line, sizeof(line), number) || strcmp(line, want) != 0) {
-            fprintf(stderr, "XLL docs line %zu: expected [%s], found [%s]\n", *number, want, line);
+            fprintf(stderr, "XLL docs line %llu: expected [%s], found [%s]\n",
+                    (unsigned long long)*number, want, line);
             return 0;
         }
     }

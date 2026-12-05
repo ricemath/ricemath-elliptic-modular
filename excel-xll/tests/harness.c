@@ -3,6 +3,14 @@
 #include "ricemath_elliptic.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
+#include <corecrt.h>
+
 #include <stdint.h>
 static unsigned registrations, frees, failures;
 static int seen[4];

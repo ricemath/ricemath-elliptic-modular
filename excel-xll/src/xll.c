@@ -1,6 +1,14 @@
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <string.h>
+#include <stddef.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
+#include <corecrt.h>
+
 #include <stdint.h>
 #define EXPORT __declspec(dllexport)
 EXPORT int WINAPI xlAutoOpen(void);

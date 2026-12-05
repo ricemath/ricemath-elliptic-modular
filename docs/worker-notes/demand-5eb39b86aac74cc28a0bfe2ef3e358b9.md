@@ -11,3 +11,5 @@ The XLL phase is building directly from the gate commands; a fresh full gate is 
 The XLL cross build and all XLL lint checks pass. Wine hit a read-only runtime directory; rerunning the existing harness with a checkout-local runtime directory.
 All focused compilation and lint checks pass. Wine still requires its compiled-in read-only runtime directory despite environment overrides; full gate continues through Go cross builds.
 Go checks and cross builds passed; the full gate has reached Perl. No production source change is indicated by the reported XLL diagnostic on the merged checkout.
+Perl, WebAssembly replay, Python wrapper tests, and MATLAB initial checks passed. Waiting for the remaining full-gate stages; Wine remains the known sandbox blocker.
+Final: the reported XLL diagnostic does not reproduce after the launcher merge; XLL compilation and lint pass, and all preceding runnable gate checks passed. No source changes were needed; the Wine harness cannot run because /run/user/1000/wine is read-only in this sandbox.

@@ -12,3 +12,4 @@ Go race tests passed; the gate is now cross-building the Go wrapper. Only the th
 Go cross builds passed; Perl syntax and lint checks passed, and the gate is continuing through wrapper validation.
 Perl tests, WebAssembly replay, Python tests, and MATLAB replay passed; Excel checks and the final XLL checks remain in the full gate.
 The gate passed all checks through XLL cross-build, clang-tidy, and cppcheck. Wine stopped because /run/user/1000 is read-only; rerunning with XDG_RUNTIME_DIR in target as well as the writable cache.
+The gate rerun is in progress with both writable cache and Wine runtime directories; no additional source changes were made.

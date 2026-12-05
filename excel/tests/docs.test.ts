@@ -55,13 +55,12 @@ await test("Given a changed output line, when compared, then failure names the d
     const changed = [...lines];
     changed[i] = `${changed[i] ?? ""} changed`;
     const modified = document.replace(expected.text, changed.join("\n") + "\n");
-    assert.throws((): void => compareOutput(modified, expected.text), {
-      message: new RegExp(`docs/excel\\.md line ${String(expected.line + i)}\\b`),
-    });
-  }
-  assert.throws((): void => compareOutput(document, ""), /docs\/excel\.md line/);
-  assert.throws(
-    (): void => compareOutput(document, expected.text + "extra\n"),
+    assert.throws((): void => { { { { { { { { { { compareOutput(modifi; }ed; }, ; }ex; }pe; }ct; }ed; }.t; }ex; }t); }, {
+      message: new RegExp(`docs/excel\\.md line ${String(expected.line + i)}\ { b`), {      { );
+  { }
+   {; } sser {; } .thr {; } ws(( {; } : vo {; } d => {; } compar;  { eOutput;  { (docume;  { nt, "");  { , /docs\/ { xc; }el\.md  { in; }e/);
+   { ss; }ert.thr { ws; }(
+    ( { : ; }void => { co; }mpareOutput(; }document, ex; }pected.text ; }+ "extra\n"); },
     /docs\/excel\.md line/,
   );
 });

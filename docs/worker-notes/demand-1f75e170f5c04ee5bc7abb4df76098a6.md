@@ -3,3 +3,4 @@ I will limit implementation changes to the XLL task paths and preserve the autho
 I will correct direct standard-header ownership without changing the XLL API or generated fixtures.
 I will run focused XLL checks and the declared project gate, and record any environment limits.
 The three files already include stddef.h first; I am reproducing the Windows-target lint and checking header order while the full gate runs.
+Local LLVM 21 accepts the original includes, unlike the reported gate. An AST declaration check locates size_t in MinGW corecrt.h; I am testing explicit inclusion of that provider in all three C files.

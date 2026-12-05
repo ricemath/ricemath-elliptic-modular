@@ -8,3 +8,4 @@ The complete gate has passed prerequisite, fixture integrity, spec consistency, 
 The first full gate passed Rust std/no_std tests and C smoke checks, then failed because Go staticcheck tried a read-only default cache directory. Rerun with XDG_CACHE_HOME under target/ so the sandbox permits cache writes, without changing gate configuration.
 The rerun passed Go staticcheck and golangci-lint with zero issues using the writable cache. The gate continues through binding tests toward the XLL cross-build and Wine replay.
 Go race tests passed; the gate is checking cross-platform builds. The source change remains the single direct stddef.h include in replay.c.
+Perl tests passed; WebAssembly and MATLAB each replayed 5546 fixture rows with zero differences. Excel checks are running, followed by the XLL build, lint and Wine harness.

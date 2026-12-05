@@ -21,6 +21,9 @@ end
 %! % Given a MEX, when built and installed outside the tree, then the installed copy runs.
 %! saved_path = path();
 %! restore = onCleanup(@() path(saved_path));
+%! paths = cellfun(@make_absolute_filename, strsplit(path(), pathsep()), ...
+%!                 'UniformOutput', false);
+%! path(strjoin(paths, pathsep()));
 %! addpath(fullfile(pwd(), 'matlab/pkg'));
 %! folder = tempname();
 %! mkdir(folder);

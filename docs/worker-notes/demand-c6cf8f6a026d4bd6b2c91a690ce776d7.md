@@ -14,3 +14,4 @@ All three package tests pass, including missing MEX and normalized output paths.
 Implementation is complete at 253 MATLAB/package lines, below the 400-line limit. Final gate rerun uses writable temporary caches; no Git metadata writes or publication.
 Temporary cache override resolved staticcheck; Go lint reports zero issues. Gate is now running Go race tests and the remaining language checks.
 Final source review: no protected files edited; documentation names all wrappers and both error forms. Awaiting the gate race-test phase.
+- 2026-12-05T00:29:27Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-c6cf8f6a026d4bd6b2c91a690ce776d7.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.

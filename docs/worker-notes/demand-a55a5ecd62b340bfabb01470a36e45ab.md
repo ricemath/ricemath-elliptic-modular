@@ -10,3 +10,4 @@ With XDG_CACHE_HOME under target/, the gate passed staticcheck and golangci-lint
 Go race tests and cross builds passed, followed by all 342 Perl tests. The gate has reached WebAssembly checks; I am continuing to wait for the final XLL validation without changing the retained implementation.
 The gate passed WebAssembly replay (5546 rows), all 133 Python tests in 2.64 s, MATLAB/Octave and Excel checks. It has reached the XLL build and lint checks that address the retained review finding.
 XLL clang-tidy and cppcheck passed: the retained missing-header failure is resolved in the merged source. Wine then failed creating runtime state under read-only /run/user/1000; I am rerunning with both cache and runtime directories under target/.
+The final gate rerun uses only environment overrides for writable cache/runtime paths and has again passed all 133 Python tests (2.75 s). It is progressing through MATLAB and the remaining final checks; repository code remains unchanged.

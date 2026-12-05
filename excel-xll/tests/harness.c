@@ -1,11 +1,9 @@
 /* Given the XLL, opening registers every UDF once; calls preserve C bits and errors. */
 #include "xll_abi.h"
-#include "ricemath_elliptic.h" // NOLINT(misc-include-cleaner): C calls are formed by test macros.
+#include "ricemath_elliptic.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 static unsigned registrations, frees, failures;
 static int seen[4];
 static const char *const names[] = {"ELLIPK", "ELLIPE", "CARLSON_RF", "CARLSON_RD"};
@@ -50,28 +48,34 @@ static int same_bits(double actual, double expected) {
     memcpy(&actual_bits, &actual, sizeof(actual)); memcpy(&expected_bits, &expected, sizeof(expected));
     return actual_bits == expected_bits;
 }
-#define TEST_ONE(name) static void test_##name(HMODULE module) { \
-    XLOPER12 *(*call)(double) = NULL; FARPROC address = symbol(module, "xll_" #name); \
-    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
-    if (call != NULL) { double expected = 0; XLOPER12 *actual; \
-        check(rm_elliptic_##name(0.5, &expected, NULL) == 0, "C success"); \
-        actual = call(0.5); check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #name " bits"); \
-        actual = call(2); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, #name " invalid"); \
-    } \
+static void test_one(HMODULE module, const char *name,
+                     int32_t (*reference)(double, double *, rm_elliptic_error_detail *)) {
+    XLOPER12 *(*call)(double) = NULL;
+    FARPROC address = symbol(module, name);
+    double expected = 0;
+    XLOPER12 *actual;
+    memcpy((void *)&call, (const void *)&address, sizeof(call));
+    if (call == NULL) { return; }
+    check(reference(0.5, &expected, NULL) == 0, "C success");
+    actual = call(0.5);
+    check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), name);
+    actual = call(2);
+    check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input");
 }
-#define TEST_THREE(name) static void test_##name(HMODULE module) { \
-    XLOPER12 *(*call)(double, double, double) = NULL; FARPROC address = symbol(module, "xll_" #name); \
-    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
-    if (call != NULL) { double expected = 0; XLOPER12 *actual; \
-        check(rm_elliptic_##name(1, 2, 3, &expected, NULL) == 0, "C success"); \
-        actual = call(1, 2, 3); check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #name " bits"); \
-        actual = call(-1, 2, 3); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, #name " invalid"); \
-    } \
+static void test_three(HMODULE module, const char *name,
+                       int32_t (*reference)(double, double, double, double *, rm_elliptic_error_detail *)) {
+    XLOPER12 *(*call)(double, double, double) = NULL;
+    FARPROC address = symbol(module, name);
+    double expected = 0;
+    XLOPER12 *actual;
+    memcpy((void *)&call, (const void *)&address, sizeof(call));
+    if (call == NULL) { return; }
+    check(reference(1, 2, 3, &expected, NULL) == 0, "C success");
+    actual = call(1, 2, 3);
+    check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), name);
+    actual = call(-1, 2, 3);
+    check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input");
 }
-TEST_ONE(ellipk)
-TEST_ONE(ellipe)
-TEST_THREE(carlson_rf)
-TEST_THREE(carlson_rd)
 int main(int argc, char **argv) {
     HMODULE module;
     int (WINAPI *open_addin)(void) = NULL;
@@ -85,7 +89,10 @@ int main(int argc, char **argv) {
     check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     check(registrations == 4 && frees == 1, "registration count and module release");
     for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1, "registered once"); }
-    test_ellipk(module); test_ellipe(module); test_carlson_rf(module); test_carlson_rd(module);
+    test_one(module, "xll_ellipk", rm_elliptic_ellipk);
+    test_one(module, "xll_ellipe", rm_elliptic_ellipe);
+    test_three(module, "xll_carlson_rf", rm_elliptic_carlson_rf);
+    test_three(module, "xll_carlson_rd", rm_elliptic_carlson_rd);
     check(FreeLibrary(module) != 0, "FreeLibrary");
     printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;

@@ -1,9 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #define EXPORT __declspec(dllexport)
 EXPORT int WINAPI xlAutoOpen(void);
 EXPORT int WINAPI xlAutoClose(void);

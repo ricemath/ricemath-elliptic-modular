@@ -60,12 +60,6 @@ use crate::float::Float;
 /// parameter in `[0, 1)` stops after a few steps; 30 does not occur for a finite input.
 const LANDEN_STEPS: usize = 30;
 
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 /// `(sn, cn, dn, am)` by the descending Landen transformation.
 ///
 /// `m` (finite, in `[0, 1]`) is checked before `u` (finite). The iteration is the one in

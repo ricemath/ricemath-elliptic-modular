@@ -242,10 +242,6 @@ fn f64_to_f64(v: f64) -> f64 {
 }
 
 #[inline]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn f32_from_f64(v: f64) -> f32 {
     v as f32
 }

@@ -4,3 +4,4 @@ Preserve the harness acceptance checks and limit changes to authorized documenta
 Run focused XLL validation and tools/gate.sh; record evidence and any environment limits.
 The retained docs.c already checks 52 ids and four exported-UDF example lines, but the guide and README bullet are absent; add those product documents and first demonstrate the missing-guide failure.
 The first gate stopped at the retained harness.c NOLINT missing from the baseline. Applied the packet-authorized single baseline entry, added only the README bullet, and started the focused cross build before adding the guide.
+- 2026-12-05T03:42:56Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-cf54f98c272d4b6990422e9fdcaa7ad4.md, tools/lint/baseline.txt.

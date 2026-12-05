@@ -65,7 +65,8 @@ int WINAPI xlAutoOpen(void) {
 int WINAPI xlAutoClose(void) { return 1; }
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
-    if (action != NULL && action->xltype == xltypeNum && action->val.num == 1) {
+    if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1) ||
+                           (action->xltype == xltypeInt && action->val.w == 1))) {
         text(&result, buffer, "ricemath elliptic"); return &result;
     }
     return finish(RM_ELLIPTIC_UNSUPPORTED, 0);

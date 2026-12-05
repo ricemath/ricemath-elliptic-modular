@@ -10,3 +10,4 @@ Focused release/workflow scenarios all passed (15 scenarios); complete prerequis
 Scope check confirms .zenodo.json is the only new root file and CITATION.cff is unchanged; 147 added lines so far. Full gate passed no_std host tests and documentation and continues with target builds.
 Full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rust/no_std/C checks passed. Rerunning the unchanged gate with XDG_CACHE_HOME in a writable temporary directory.
 The sandbox-cache rerun again passed all 60 prerequisite tests and the metadata step; waiting for the full gate to finish. No additional source changes needed.
+Writable cache resolved the sandbox failure: Go staticcheck/golangci-lint passed with zero issues, and the full gate is running race tests. All task changes remain complete and within scope.

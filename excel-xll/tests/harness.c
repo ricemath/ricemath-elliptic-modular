@@ -21,19 +21,19 @@ static const char *const names[] = {
 #undef UDF
 };
 static const char *const required_exports[] = {
-    "xll_ellipk", "xll_ellipe", "xll_nome", "xll_parameter_from_nome",
-    "xll_jacobi_sn", "xll_jacobi_cn", "xll_jacobi_dn", "xll_jacobi_am",
-    "xll_jacobi_sn_cn_dn", "xll_jacobi_sn_complex", "xll_jacobi_cn_complex", "xll_jacobi_dn_complex",
-    "xll_jacobi_sn_cn_dn_complex", "xll_theta1", "xll_theta2", "xll_theta3",
-    "xll_theta4", "xll_dedekind_eta", "xll_eisenstein_e4", "xll_eisenstein_e6",
-    "xll_modular_discriminant", "xll_klein_j", "xll_weierstrass_g2", "xll_weierstrass_g3",
-    "xll_weierstrass_p", "xll_weierstrass_p_prime", "xll_reduce_tau", "xll_carlson_rf",
-    "xll_carlson_rd", "xll_carlson_rc", "xll_ellipf", "xll_ellipe_incomplete",
-    "xll_carlson_rj", "xll_carlson_rg", "xll_ellippi", "xll_ellippi_incomplete",
-    "xll_jacobi_sn_cn_dn_any_m", "xll_jacobi_sn_any_m", "xll_jacobi_cn_any_m", "xll_jacobi_dn_any_m",
-    "xll_jacobi_arcsn", "xll_jacobi_arccn", "xll_jacobi_arcdn", "xll_jacobi_epsilon",
-    "xll_jacobi_zeta", "xll_theta1_prime", "xll_theta2_prime", "xll_theta3_prime",
-    "xll_theta4_prime", "xll_theta_tau", "xll_weierstrass_zeta", "xll_weierstrass_sigma",
+    "rm_elliptic_ellipk", "rm_elliptic_ellipe", "rm_elliptic_nome", "rm_elliptic_parameter_from_nome",
+    "rm_elliptic_jacobi_sn", "rm_elliptic_jacobi_cn", "rm_elliptic_jacobi_dn", "rm_elliptic_jacobi_am",
+    "rm_elliptic_jacobi_sn_cn_dn", "rm_elliptic_jacobi_sn_complex", "rm_elliptic_jacobi_cn_complex", "rm_elliptic_jacobi_dn_complex",
+    "rm_elliptic_jacobi_sn_cn_dn_complex", "rm_elliptic_theta1", "rm_elliptic_theta2", "rm_elliptic_theta3",
+    "rm_elliptic_theta4", "rm_elliptic_dedekind_eta", "rm_elliptic_eisenstein_e4", "rm_elliptic_eisenstein_e6",
+    "rm_elliptic_modular_discriminant", "rm_elliptic_klein_j", "rm_elliptic_weierstrass_g2", "rm_elliptic_weierstrass_g3",
+    "rm_elliptic_weierstrass_p", "rm_elliptic_weierstrass_p_prime", "rm_elliptic_reduce_tau", "rm_elliptic_carlson_rf",
+    "rm_elliptic_carlson_rd", "rm_elliptic_carlson_rc", "rm_elliptic_ellipf", "rm_elliptic_ellipe_incomplete",
+    "rm_elliptic_carlson_rj", "rm_elliptic_carlson_rg", "rm_elliptic_ellippi", "rm_elliptic_ellippi_incomplete",
+    "rm_elliptic_jacobi_sn_cn_dn_any_m", "rm_elliptic_jacobi_sn_any_m", "rm_elliptic_jacobi_cn_any_m", "rm_elliptic_jacobi_dn_any_m",
+    "rm_elliptic_jacobi_arcsn", "rm_elliptic_jacobi_arccn", "rm_elliptic_jacobi_arcdn", "rm_elliptic_jacobi_epsilon",
+    "rm_elliptic_jacobi_zeta", "rm_elliptic_theta1_prime", "rm_elliptic_theta2_prime", "rm_elliptic_theta3_prime",
+    "rm_elliptic_theta4_prime", "rm_elliptic_theta_tau", "rm_elliptic_weierstrass_zeta", "rm_elliptic_weierstrass_sigma",
 };
 static int same_bits(double actual, double expected);
 #include "replay.c"
@@ -167,7 +167,9 @@ int main(int argc, char **argv) {
     test_three(module, "xll_carlson_rf", rm_elliptic_carlson_rf);
     test_three(module, "xll_carlson_rd", rm_elliptic_carlson_rd);
     for (size_t i = 0; i < sizeof(required_exports) / sizeof(required_exports[0]); ++i) {
-        (void)symbol(module, required_exports[i]);
+        char procedure[96];
+        (void)snprintf(procedure, sizeof(procedure), "xll_%s", required_exports[i] + strlen("rm_elliptic_"));
+        check(GetProcAddress(module, procedure) != NULL, required_exports[i]);
     }
     check(argc >= 3 && replay(module, argv[2]) == 0, "fixture replay");
     test_all(module);

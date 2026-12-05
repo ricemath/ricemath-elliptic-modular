@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
-#include <corecrt.h>
 #include <string.h>
 #include <stddef.h>
 #include <minwindef.h>

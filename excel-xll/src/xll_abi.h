@@ -2,6 +2,8 @@
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
 #include <stddef.h> // IWYU pragma: export
+/* MinGW declares size_t here; expose its provider to cross-target include checks. */
+#include <corecrt.h> // IWYU pragma: export
 #include <stdint.h>
 #include <windows.h> // IWYU pragma: export
 #ifndef _WIN64

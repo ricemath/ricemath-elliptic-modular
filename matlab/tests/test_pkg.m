@@ -1,51 +1,41 @@
-function test_pkg()
-    % Build and install in isolated package directories, then restore Octave state.
+function test_pkg(folder, archive)
+    % Run package installation in a child process with isolated package state.
     % Copyright (c) 2026 Kevin J. Rice
+    pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
+    pkg('local_list', fullfile(folder, 'packages'));
+    pkg('global_list', fullfile(folder, 'global_packages'));
+    pkg('install', '-local', archive);
+    cd(folder);
+    pkg('load', 'ricemath-ellipticmodular');
+    assert(strncmp(which('ricemath_ellipticmodular_mex'), folder, numel(folder)));
+    assert(strncmp(which('ricemath_ellipticmodular_call'), folder, numel(folder)));
+    assert(ricemath.ellipticmodular.ellipe(1), 1);
+    assert(isa(ricemath.ellipticmodular.ellipk(single(0)), 'single'));
+    pkg('unload', 'ricemath-ellipticmodular');
+    clear ricemath_ellipticmodular_mex;
+    pkg('uninstall', '-local', 'ricemath-ellipticmodular');
+    assert(isempty(pkg('list')));
 end
 
-%!function restore_package(saved, folder)
-%!  cd(saved.cwd);
-%!  pkg('local_list', saved.list);
-%!  pkg('global_list', saved.global_list);
-%!  pkg('prefix', saved.prefix, saved.arch);
-%!  path(saved.path);
-%!  if exist(folder, 'dir')
-%!    rmdir(folder, 's');
-%!  end
-%!endfunction
-
 %!test
-%! % Given a built MEX, when installed in a temporary prefix, then only that copy runs.
-%! root = pwd();
-%! saved.cwd = root;
-%! saved.path = path();
-%! saved.list = pkg('local_list');
-%! saved.global_list = pkg('global_list');
-%! [saved.prefix, saved.arch] = pkg('prefix');
+%! % Given a MEX, when built and installed outside the tree, then the installed copy runs.
+%! saved_path = path();
+%! restore = onCleanup(@() path(saved_path));
+%! addpath(fullfile(pwd(), 'matlab/pkg'));
 %! folder = tempname();
 %! mkdir(folder);
-%! cleanup = onCleanup(@() restore_package(saved, folder));
-%! addpath(fullfile(root, 'matlab/pkg'));
-%! mex_file = fullfile(root, 'target/matlab/ricemath_ellipticmodular_mex.mex');
+%! cleanup = onCleanup(@() rmdir(folder, 's'));
+%! mex_file = fullfile(pwd(), 'target/matlab/ricemath_ellipticmodular_mex.mex');
 %! archive = build_pkg(fullfile(folder, 'build'), mex_file);
 %! assert(exist(archive, 'file'), 2);
-%! pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
-%! pkg('local_list', fullfile(folder, 'packages'));
-%! pkg('global_list', fullfile(folder, 'global_packages'));
-%! pkg('install', '-local', archive);
-%! rmpath(fullfile(root, 'matlab/src'), fullfile(root, 'matlab/generated'), ...
-%!         fullfile(root, 'target/matlab'));
-%! cd(folder);
-%! clear ricemath_ellipticmodular_mex;
-%! pkg('load', 'ricemath-ellipticmodular');
-%! assert(strncmp(which('ricemath_ellipticmodular_mex'), folder, numel(folder)));
-%! assert(strncmp(which('ricemath_ellipticmodular_call'), folder, numel(folder)));
-%! assert(ricemath.ellipticmodular.ellipe(1), 1);
-%! assert(isa(ricemath.ellipticmodular.ellipk(single(0)), 'single'));
-%! pkg('unload', 'ricemath-ellipticmodular');
-%! clear ricemath_ellipticmodular_mex;
-%! pkg('uninstall', '-local', 'ricemath-ellipticmodular');
-%! assert(isempty(pkg('list')));
+%! quote = char(39);
+%! literal = @(s) [quote strrep(s, quote, [quote quote]) quote];
+%! code = ['addpath(' literal(fullfile(pwd(), 'matlab/tests')) '); test_pkg(' ...
+%!         literal(folder) ',' literal(archive) ');'];
+%! shell_code = [quote strrep(code, quote, [quote '"' quote '"' quote]) quote];
+%! [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+%!                            shell_code]);
+%! assert(status == 0, '%s', output);
 %! clear cleanup;
 %! assert(~exist(folder, 'dir'));
 

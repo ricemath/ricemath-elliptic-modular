@@ -242,12 +242,36 @@ fn f64_to_f64(v: f64) -> f64 {
 }
 
 #[inline]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn f32_from_f64(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = if v.is_sign_negative() { 1_u32 << 31 } else { 0 };
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = if exponent == 0x7ff && fraction != 0 {
+        // Preserve the payload's high bits and quiet a signaling NaN.
+        0x7fc0_0000 | u32::try_from(fraction >> 29).unwrap_or(0)
+    } else if exponent >= 1151 {
+        0x7f80_0000 // Infinity, including overflow of a finite value.
+    } else if exponent < 873 {
+        0 // Smaller than half the least f32 subnormal.
+    } else {
+        let significand = fraction | (1_u64 << 52);
+        let shift = if exponent < 897 { 926 - exponent } else { 29 };
+        let retained = significand >> shift;
+        let remainder = significand & ((1_u64 << shift) - 1);
+        let halfway = 1_u64 << (shift - 1);
+        // Round to nearest, ties to even, including subnormal and overflow boundaries.
+        let rounded = retained
+            + u64::from(remainder > halfway || (remainder == halfway && retained & 1 != 0));
+        let biased = if exponent < 897 {
+            0
+        } else {
+            (exponent - 897) << 23
+        };
+        // The packed magnitude is at most the f32 infinity encoding.
+        u32::try_from(biased + rounded).unwrap_or(0)
+    };
+    f32::from_bits(sign | magnitude)
 }
 
 #[inline]
@@ -336,6 +360,67 @@ mod tests {
         let a = 1.0 + p(-30);
         assert_eq!(Float::mul_add(a, a, -1.0), p(-29) + p(-60));
         assert_eq!(a * a - 1.0, p(-29));
+    }
+
+    #[test]
+    fn narrowing_roundtrips_and_ties() {
+        // Given finite f32 values across every exponent, widening then narrowing is exact.
+        // Midpoints between neighbors round to the value with an even low bit.
+        for sign in [0, 1_u32 << 31] {
+            for exponent in 0..255_u32 {
+                for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe, 0x007f_ffff] {
+                    let bits = sign | (exponent << 23) | fraction;
+                    let value = f32::from_bits(bits);
+                    assert_eq!(super::f32_from_f64(f64::from(value)).to_bits(), bits);
+                    if exponent == 254 && fraction == 0x007f_ffff {
+                        continue;
+                    }
+                    let next = f32::from_bits(bits + 1);
+                    let midpoint = f64::midpoint(f64::from(value), f64::from(next));
+                    let even = bits + (bits & 1);
+                    assert_eq!(super::f32_from_f64(midpoint).to_bits(), even);
+                    let gap = Float::abs(f64::from(next) - f64::from(value));
+                    let direction = if sign == 0 { 1.0 } else { -1.0 };
+                    assert_eq!(
+                        super::f32_from_f64(midpoint - direction * gap * 0.25).to_bits(),
+                        bits
+                    );
+                    assert_eq!(
+                        super::f32_from_f64(midpoint + direction * gap * 0.25).to_bits(),
+                        bits + 1
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_extremes_and_nan_payloads() {
+        // Given extreme inputs, narrowing preserves signs, infinity, and NaN payload bits.
+        for sign in [0, 1_u64 << 63] {
+            let negative = sign != 0;
+            for value in [f64::MAX, f64::INFINITY] {
+                let narrowed = super::f32_from_f64(f64::from_bits(value.to_bits() | sign));
+                assert!(narrowed.is_infinite());
+                assert_eq!(narrowed.is_sign_negative(), negative);
+            }
+            let tiny = super::f32_from_f64(f64::from_bits(1 | sign));
+            assert_eq!(tiny.to_bits(), if negative { 1 << 31 } else { 0 });
+            for payload in [1, 1 << 28, 1 << 29, (1_u64 << 52) - 1] {
+                let nan = f64::from_bits(sign | 0x7ff0_0000_0000_0000 | payload);
+                let narrowed = super::f32_from_f64(nan);
+                assert!(narrowed.is_nan());
+                assert_eq!(narrowed.is_sign_negative(), negative);
+                let expected = u32::try_from(payload >> 29).unwrap() | 0x0040_0000;
+                assert_eq!(narrowed.to_bits() & 0x007f_ffff, expected);
+            }
+        }
+        let overflow_midpoint = Float::scalbn(1.0_f64, 128) - Float::scalbn(1.0_f64, 103);
+        assert!(super::f32_from_f64(overflow_midpoint).is_infinite());
+        assert_eq!(
+            super::f32_from_f64(overflow_midpoint - Float::scalbn(1.0_f64, 102)),
+            f32::MAX
+        );
     }
 
     #[test]

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { SpawnSyncReturns } from "node:child_process";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 
@@ -11,14 +12,14 @@ function sandbox(): string {
   cpSync(new URL("excel", root), join(dir, "excel"), { recursive: true });
   return dir;
 }
-function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync<string>> {
+function run(dir: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, ["excel/tools/addin.mjs", ...args], {
     cwd: dir,
     encoding: "utf8",
     timeout: 10000,
   });
 }
-test("Given JSDoc, metadata is current and contains 53 functions", () => {
+await test("Given JSDoc, metadata is current and contains 53 functions", () => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -33,7 +34,7 @@ test("Given JSDoc, metadata is current and contains 53 functions", () => {
     "matrix",
   );
 });
-test("Given changed or incomplete JSDoc, check fails naming the function", () => {
+await test("Given changed or incomplete JSDoc, check fails naming the function", () => {
   const dir = sandbox();
   const path = join(dir, "excel/src/functions.ts");
   const original = readFileSync(path, "utf8");
@@ -46,7 +47,7 @@ test("Given changed or incomplete JSDoc, check fails naming the function", () =>
   writeFileSync(path, original.replace("Complete elliptic integral of the first kind K(m).", ""));
   assert.match(run(dir, "functions-json").stderr, /ELLIPK/);
 });
-test("Given a manifest, wrong namespace, missing resource and malformed XML fail", () => {
+await test("Given a manifest, wrong namespace, missing resource and malformed XML fail", () => {
   const dir = sandbox();
   assert.equal(run(dir, "check-manifest").status, 0);
   const path = join(dir, "excel/manifest.xml");
@@ -61,7 +62,7 @@ test("Given a manifest, wrong namespace, missing resource and malformed XML fail
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
-test("Given Office readiness, registration associates exactly the metadata IDs", async () => {
+await test("Given Office readiness, registration associates exactly the metadata IDs", async () => {
   const callbacks: (() => Promise<void>)[] = [];
   const globals = globalThis as typeof globalThis & {
     Office?: unknown;
@@ -81,16 +82,10 @@ test("Given Office readiness, registration associates exactly the metadata IDs",
     ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
   };
   const previousFetch = globalThis.fetch;
-  globalThis.fetch = (): Promise<Response> =>
-    Promise.resolve(
-      new Response(
-        readFileSync(
-          process.env.RICEMATH_ELLIPTIC_MODULAR_WASM ??
-            new URL("../../target/wasm/elliptic-modular.wasm", import.meta.url),
-        ),
-      ),
-    );
-  await import("../src/register.ts");
+  const wasm =
+    process.env.RICEMATH_ELLIPTIC_MODULAR_WASM ??
+    new URL("../../target/wasm/elliptic-modular.wasm", import.meta.url);
+  globalThis.fetch = (): Promise<Response> => Promise.resolve(new Response(readFileSync(wasm)));
   const { registrations } = await import("../src/register.ts");
   const metadata = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),

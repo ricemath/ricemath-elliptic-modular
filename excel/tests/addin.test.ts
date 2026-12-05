@@ -11,7 +11,7 @@ function sandbox(): string {
   cpSync(new URL("excel", root), join(dir, "excel"), { recursive: true });
   return dir;
 }
-function run(dir: string, ...args: string[]) {
+function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync<string>> {
   return spawnSync(process.execPath, ["excel/tools/addin.mjs", ...args], {
     cwd: dir,
     encoding: "utf8",
@@ -21,12 +21,17 @@ function run(dir: string, ...args: string[]) {
 test("Given JSDoc, metadata is current and contains 53 functions", () => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json", "--check").status, 0);
-  const metadata = JSON.parse(readFileSync(join(dir, "excel/generated/functions.json"), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(join(dir, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
   assert.equal(metadata.functions.length, 53);
   assert.equal(metadata.functions.find((f) => f.id === "ELLIPK")?.result.dimensionality, "scalar");
-  assert.equal(metadata.functions.find((f) => f.id === "REDUCE_TAU")?.result.dimensionality, "matrix");
+  assert.equal(
+    metadata.functions.find((f) => f.id === "REDUCE_TAU")?.result.dimensionality,
+    "matrix",
+  );
 });
 test("Given changed or incomplete JSDoc, check fails naming the function", () => {
   const dir = sandbox();
@@ -46,7 +51,11 @@ test("Given a manifest, wrong namespace, missing resource and malformed XML fail
   assert.equal(run(dir, "check-manifest").status, 0);
   const path = join(dir, "excel/manifest.xml");
   const original = readFileSync(path, "utf8");
-  for (const [from, to] of [["ELLIPTIC", "WRONG"], ["functions.html", "missing.html"], ["</Id>", "</Bad>"]]) {
+  for (const [from, to] of [
+    ["ELLIPTIC", "WRONG"],
+    ["functions.html", "missing.html"],
+    ["</Id>", "</Bad>"],
+  ]) {
     assert.ok(from !== undefined && to !== undefined);
     writeFileSync(path, original.replace(from, to));
     assert.notEqual(run(dir, "check-manifest").status, 0);
@@ -54,16 +63,21 @@ test("Given a manifest, wrong namespace, missing resource and malformed XML fail
 });
 test("Given Office readiness, registration associates exactly the metadata IDs", async () => {
   const callbacks: (() => Promise<void>)[] = [];
-  const associated: string[] = [];
   const globals = globalThis as typeof globalThis & {
     Office?: unknown;
     CustomFunctions?: unknown;
   };
-  globals.Office = { onReady: (callback: () => Promise<void>) => callbacks.push(callback) };
-  globals.CustomFunctions = { associate: (id: string) => associated.push(id) };
+  globals.Office = {
+    onReady: (callback: () => Promise<void>): void => {
+      callbacks.push(callback);
+    },
+  };
+  globals.CustomFunctions = {};
   await import("../src/register.ts");
   const { registrations } = await import("../src/register.ts");
-  const metadata = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as { functions: { id: string }[] };
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
   assert.deepEqual(Object.keys(registrations).sort(), metadata.functions.map((f) => f.id).sort());
   assert.equal(callbacks.length, 1);
   delete globals.Office;

@@ -1,7 +1,6 @@
 /* Given the XLL, opening registers every UDF once; calls preserve C bits and errors. */
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
-#include <corecrt.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -35,8 +34,23 @@ static const char *const required_exports[] = {
     "rm_elliptic_jacobi_zeta", "rm_elliptic_theta1_prime", "rm_elliptic_theta2_prime", "rm_elliptic_theta3_prime",
     "rm_elliptic_theta4_prime", "rm_elliptic_theta_tau", "rm_elliptic_weierstrass_zeta", "rm_elliptic_weierstrass_sigma",
 };
-static int same_bits(double actual, double expected);
-#include "replay.c"
+int xll_replay(HMODULE module, const char *path);
+const char *xll_replay_types(size_t index);
+int xll_check_result(HMODULE module, const char *name, const char *types,
+                     const double *args, const double *expected, size_t count);
+/* Shape metadata mirrors the ABI, not the registration coverage list. */
+#define TYPES_ONE "QB$"
+#define TYPES_TWO "QBB$"
+#define TYPES_THREE "QBBB$"
+#define TYPES_FOUR "QBBBB$"
+#define TYPES_JREAL TYPES_TWO
+#define TYPES_CREAL "QQB$"
+#define TYPES_JCOMP TYPES_CREAL
+#define TYPES_CUNARY "QQ$"
+#define TYPES_REDUCE TYPES_CUNARY
+#define TYPES_CPAIR "QQQ$"
+#define TYPES_THETA TYPES_CPAIR
+
 static int equal_text(const XLOPER12 *value, const char *text) {
     const size_t length = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
@@ -60,7 +74,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         check(length > 0 && (size_t)length < sizeof(name), "Excel name fits");
         if (!equal_text(args[3], name)) { continue; }
         ++seen[i];
-        check(equal_text(args[2], replay_entries[i].types), "thread safe type text");
+        check(equal_text(args[2], xll_replay_types(i)), "thread safe type text");
         check(equal_text(args[6], "ricemath elliptic"), "category");
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1, "worksheet function");
         check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0, "function help");
@@ -112,7 +126,7 @@ static void test_three(HMODULE module, const char *name,
         rm_elliptic_complex z = {0.9, 0.5}; rm_elliptic_complex q = {0.3, 0.2}; \
         int32_t code = rm_elliptic_##name arguments; const double expected[] = {__VA_ARGS__}; \
         (void)z; (void)q; check(code == 0, "C valid input: " #name); \
-        check(compare_result(invoke(module, "xll_" #name, TYPES_##shape, args), expected, sizeof(expected) / sizeof(expected[0]), 0), "C bits: " #name); }
+        check(xll_check_result(module, "xll_" #name, TYPES_##shape, args, expected, sizeof(expected) / sizeof(expected[0])), "C bits: " #name); }
 #define S_ONE(name) SMOKE(name, ONE, double, (0.9, &v, NULL), v)
 #define S_TWO(name) SMOKE(name, TWO, double, (0.9, 0.5, &v, NULL), v)
 #define S_THREE(name) SMOKE(name, THREE, double, (0.9, 0.5, 0.3, &v, NULL), v)
@@ -171,7 +185,7 @@ int main(int argc, char **argv) {
         (void)snprintf(procedure, sizeof(procedure), "xll_%s", required_exports[i] + strlen("rm_elliptic_"));
         check(GetProcAddress(module, procedure) != NULL, required_exports[i]);
     }
-    check(argc >= 3 && replay(module, argv[2]) == 0, "fixture replay");
+    check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
     test_all(module);
     test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");

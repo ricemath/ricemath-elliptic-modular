@@ -1,0 +1,210 @@
+# Excel XLL
+
+## Status
+
+The native add-in supports **64-bit Excel for Windows desktop only**. It is
+not signed and not published. Owner decision D55: this XLL is never code-signed.
+The C layer calls the Rust library in double precision (`f64`).
+
+## Which route
+
+Use the [Office.js add-in](excel.md) on Excel web, Mac and Windows where Office.js
+custom functions are available. It needs the add-in web assets to be served.
+Use this XLL for Windows desktop without a web server; native calls avoid the
+Office.js/wasm dispatch and are the faster route intended for large sheets.
+No timing benchmark is claimed here. Both routes register the same
+`ELLIPTIC.<ID>` names: load only one route in an Excel session.
+The routes have different complex-input conventions and function coverage;
+use the table for the route you load.
+
+## Functions
+
+Enter `=ELLIPTIC.<ID>(arguments)` in a cell. The 52 rows below correspond to
+`excel-xll/src/udf_list.h`. Each C name has the `rm_elliptic_` prefix and uses
+its f64 entry point from [the C interface](c-api.md). All inputs must be finite.
+All quantities are dimensionless unless stated otherwise. The parameter is
+`m = k^2`, rather than the modulus k. `phi` and theta arguments `z` are in radians;
+Jacobi arguments `u` and `z` are dimensionless elliptic arguments. `tau` is the
+dimensionless period ratio with positive imaginary part. Weierstrass uses
+periods 1 and tau, with `z` in those lattice units.
+
+A complex argument is a numeric two-cell row or column, ordered real then
+imaginary; Excel complex strings are not accepted. Pass a range such as A1:B1,
+not two separate scalar arguments. Complex results occupy a two-cell row.
+Real Jacobi tuples return `[sn, cn, dn]`; complex tuples return
+`[sn.re, sn.im, cn.re, cn.im, dn.re, dn.im]`. `THETA_TAU` returns
+`[theta1.re, theta1.im, theta2.re, theta2.im, theta3.re, theta3.im, theta4.re, theta4.im]`.
+`REDUCE_TAU` returns `[tau.re, tau.im, a, b, c, d, eta_root]` with
+`eta_root` an integer residue modulo 24. Leave adjacent cells empty for these
+row results (use an array formula on Excel versions without dynamic arrays).
+
+| Excel name | Arguments, in order (units) | C function |
+|---|---|---|
+| `ELLIPTIC.ELLIPK` | `m` (dimensionless) | `rm_elliptic_ellipk` |
+| `ELLIPTIC.ELLIPE` | `m` (dimensionless) | `rm_elliptic_ellipe` |
+| `ELLIPTIC.CARLSON_RF` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless) | `rm_elliptic_carlson_rf` |
+| `ELLIPTIC.CARLSON_RD` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless) | `rm_elliptic_carlson_rd` |
+| `ELLIPTIC.NOME` | `m` (dimensionless) | `rm_elliptic_nome` |
+| `ELLIPTIC.PARAMETER_FROM_NOME` | `q` (dimensionless) | `rm_elliptic_parameter_from_nome` |
+| `ELLIPTIC.JACOBI_SN` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_sn` |
+| `ELLIPTIC.JACOBI_CN` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_cn` |
+| `ELLIPTIC.JACOBI_DN` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_dn` |
+| `ELLIPTIC.JACOBI_AM` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_am` |
+| `ELLIPTIC.JACOBI_SN_CN_DN` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_sn_cn_dn` |
+| `ELLIPTIC.JACOBI_SN_COMPLEX` | `z` (complex pair; dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_sn_complex` |
+| `ELLIPTIC.JACOBI_CN_COMPLEX` | `z` (complex pair; dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_cn_complex` |
+| `ELLIPTIC.JACOBI_DN_COMPLEX` | `z` (complex pair; dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_dn_complex` |
+| `ELLIPTIC.JACOBI_SN_CN_DN_COMPLEX` | `z` (complex pair; dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_sn_cn_dn_complex` |
+| `ELLIPTIC.THETA1` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta1` |
+| `ELLIPTIC.THETA2` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta2` |
+| `ELLIPTIC.THETA3` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta3` |
+| `ELLIPTIC.THETA4` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta4` |
+| `ELLIPTIC.DEDEKIND_ETA` | `tau` (complex pair; dimensionless) | `rm_elliptic_dedekind_eta` |
+| `ELLIPTIC.EISENSTEIN_E4` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e4` |
+| `ELLIPTIC.EISENSTEIN_E6` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e6` |
+| `ELLIPTIC.MODULAR_DISCRIMINANT` | `tau` (complex pair; dimensionless) | `rm_elliptic_modular_discriminant` |
+| `ELLIPTIC.KLEIN_J` | `tau` (complex pair; dimensionless) | `rm_elliptic_klein_j` |
+| `ELLIPTIC.WEIERSTRASS_G2` | `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_g2` |
+| `ELLIPTIC.WEIERSTRASS_G3` | `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_g3` |
+| `ELLIPTIC.WEIERSTRASS_P` | `z` (complex pair; lattice units), `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_p` |
+| `ELLIPTIC.WEIERSTRASS_P_PRIME` | `z` (complex pair; lattice units), `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_p_prime` |
+| `ELLIPTIC.REDUCE_TAU` | `tau` (complex pair; dimensionless) | `rm_elliptic_reduce_tau` |
+| `ELLIPTIC.CARLSON_RC` | `x` (dimensionless), `y` (dimensionless) | `rm_elliptic_carlson_rc` |
+| `ELLIPTIC.ELLIPF` | `phi` (radians), `m` (dimensionless) | `rm_elliptic_ellipf` |
+| `ELLIPTIC.ELLIPE_INCOMPLETE` | `phi` (radians), `m` (dimensionless) | `rm_elliptic_ellipe_incomplete` |
+| `ELLIPTIC.CARLSON_RJ` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless), `p` (dimensionless) | `rm_elliptic_carlson_rj` |
+| `ELLIPTIC.CARLSON_RG` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless) | `rm_elliptic_carlson_rg` |
+| `ELLIPTIC.ELLIPPI` | `n` (dimensionless), `m` (dimensionless) | `rm_elliptic_ellippi` |
+| `ELLIPTIC.ELLIPPI_INCOMPLETE` | `n` (dimensionless), `phi` (radians), `m` (dimensionless) | `rm_elliptic_ellippi_incomplete` |
+| `ELLIPTIC.JACOBI_SN_CN_DN_ANY_M` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_sn_cn_dn_any_m` |
+| `ELLIPTIC.JACOBI_SN_ANY_M` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_sn_any_m` |
+| `ELLIPTIC.JACOBI_CN_ANY_M` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_cn_any_m` |
+| `ELLIPTIC.JACOBI_DN_ANY_M` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_dn_any_m` |
+| `ELLIPTIC.JACOBI_ARCSN` | `x` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_arcsn` |
+| `ELLIPTIC.JACOBI_ARCCN` | `x` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_arccn` |
+| `ELLIPTIC.JACOBI_ARCDN` | `x` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_arcdn` |
+| `ELLIPTIC.JACOBI_EPSILON` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_epsilon` |
+| `ELLIPTIC.JACOBI_ZETA` | `u` (dimensionless), `m` (dimensionless) | `rm_elliptic_jacobi_zeta` |
+| `ELLIPTIC.THETA1_PRIME` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta1_prime` |
+| `ELLIPTIC.THETA2_PRIME` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta2_prime` |
+| `ELLIPTIC.THETA3_PRIME` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta3_prime` |
+| `ELLIPTIC.THETA4_PRIME` | `z` (complex pair; radians), `q` (complex pair; dimensionless) | `rm_elliptic_theta4_prime` |
+| `ELLIPTIC.THETA_TAU` | `z` (complex pair; radians), `tau` (complex pair; dimensionless) | `rm_elliptic_theta_tau` |
+| `ELLIPTIC.WEIERSTRASS_ZETA` | `z` (complex pair; lattice units), `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_zeta` |
+| `ELLIPTIC.WEIERSTRASS_SIGMA` | `z` (complex pair; lattice units), `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_sigma` |
+
+For `ELLIPK` and `ELLIPE`, m may be any finite value <= 1; K(1) has a pole.
+The ordinary real and complex Jacobi functions use m in [0, 1]; the `ANY_M`
+functions support every finite real m. Nome and inverse nome use [0, 1].
+Theta with nome q uses q = exp(i pi tau), with modulus <= 0.6; `THETA_TAU`
+takes tau directly. See the C interface and Rust function specifications for
+the remaining input domains and principal inverse branches.
+
+No worksheet UDF takes an enum. The underlying C error-kind numbers are:
+
+| Number | C enum/macro name | Meaning |
+|---|---|---|
+| 0 | `RM_ELLIPTIC_OK` | Success |
+| 1 | `RM_ELLIPTIC_INVALID_INPUT` | Nonfinite or out-of-domain input |
+| 2 | `RM_ELLIPTIC_UNSUPPORTED` | Outside the implemented range |
+| 3 | `RM_ELLIPTIC_NO_VALUE` | No finite result |
+| 4 | `RM_ELLIPTIC_NO_CONVERGENCE` | Iteration limit |
+| 5 | `RM_ELLIPTIC_NULL_POINTER` | Required C pointer missing |
+| 6 | `RM_ELLIPTIC_PANIC` | Caught internal panic |
+| 7 | `RM_ELLIPTIC_UNKNOWN_ERROR` | Unrecognized core error |
+
+## Errors
+
+Invalid input (kind 1) and no finite value (kind 3) become `#NUM!`, including
+`ELLIPTIC.ELLIPK(2)` and the pole at m = 1. All other failing C kinds become
+`#VALUE!`, including unsupported theta nomes and convergence failures. An invalid
+complex range shape or nonnumeric complex cell also gives `#VALUE!`.
+The XLL returns Excel error cells; it does not attach the Office.js hover text.
+
+## Build
+
+Run from the repository root on a host with mingw-w64, the Rust
+`x86_64-pc-windows-gnu` target, wine and the other gate prerequisites:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate uses `cargo build --offline --locked -j 2 --release --target
+x86_64-pc-windows-gnu -p ricemath-elliptic-modular-capi`, then links the C XLL
+with `x86_64-w64-mingw32-gcc -shared` and that static library. It discovers the
+native static link libraries with `cargo rustc -- --print native-static-libs`.
+The output is `target/xll/ricemath_ellipticmodular.xll` and the harness is
+`target/xll/harness.exe`. There is no signing step or certificate placeholder.
+
+## Install and unblock (owner steps)
+
+1. Copy the built XLL to a trusted folder on the Windows machine running
+   64-bit Excel. Keep that location stable for Excel to load it on later starts.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock** if present, and select **Apply**, then **OK**, before adding it.
+3. In Excel, use **File > Options > Add-ins**, select **Excel Add-ins** in
+   **Manage**, select **Go**, then **Browse**. Choose the XLL and enable it.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. This XLL is
+   never signed (D55); review the file's origin and follow your organization's
+   add-in policy. Unblocking does not sign the file or override that policy.
+
+Do not load the Office.js route at the same time. Uncheck the XLL in the
+Excel Add-ins dialog before changing routes or replacing the binary.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains this project's own minimal declarations for
+the public Excel C interface. They describe the public reference layout in our
+own text; no Microsoft SDK file is in the tree or fetched by the build.
+No SDK code or SDK licence is bundled. The project's declarations and XLL code
+use the repository's **MIT OR Apache-2.0** licence, like the C and Rust layers.
+The compile-time size checks pin 64-bit pointers, two-byte XCHAR, 32-byte
+XLOPER12 and its type field at offset 24. These checks pin the supported layout;
+the wine harness supplies the callback and checks registration and calls, rather
+than claiming to test the Excel application itself.
+
+## Lint and tests
+
+The gate's gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
+-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
+-Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion
+-Wvla -fanalyzer`, with `-Icapi/include -Iexcel-xll/src`.
+It runs clang-tidy with `excel-xll/.clang-tidy`, target
+`x86_64-w64-mingw32`, C11 and the MinGW system include directory, then cppcheck
+with `--platform=win64 --enable=warning,style,performance,portability
+--error-exitcode=1 --inline-suppr --std=c11`.
+
+Lint exceptions use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>` and are counted in
+`tools/lint/baseline.txt`. The justified docs.c include lets the fixed harness
+compilation include the documentation checks without editing the gate.
+
+The harness checks all 52 registrations once, export presence, lifecycle,
+errors and exact C result bits. The gate produces native fixture results via
+`fixture_results` and replays every registered f64 fixture row through the XLL;
+f32 and unregistered functions are explicitly skipped. No fixture is changed.
+The documentation check in `excel-xll/tests/docs.c` checks every registered id
+appears once in this table and compares the example with exported UDF results,
+printing the first differing document line. A missing guide also fails.
+
+After the gate has built the binaries and fixture results, run the focused check
+from the repository root:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_ellipticmodular.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The isolated wine prefix is `target/xll/wine`; the DLL overrides disable
+mscoree and mshtml. To check an edited guide copy, append its path after the
+`tests/fixtures` argument. A changed example line must fail and name that line.
+The full gate's final line on success is `GATE GREEN`.
+
+## Example
+
+The harness calls three exported UDFs from the complete-integral, Jacobi and
+nome modules, plus an invalid-input case. It prints numbers with `%.12g`
+(12 significant digits). These formulas also work as worksheet scalar calls;
+local Excel settings may require semicolons as argument separators.
+
+<!-- expected output of the XLL harness example -->

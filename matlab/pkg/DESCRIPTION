@@ -1,0 +1,10 @@
+Name: ricemath-ellipticmodular
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Elliptic and modular functions through the Rust C library
+Description: Double and single precision elliptic integrals, Jacobi functions,
+ theta functions and modular functions through a stateless MEX gateway.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

@@ -22,6 +22,7 @@ function run(dir: string, ...args: string[]): SpawnSyncReturns<string> {
 await test("Given JSDoc, metadata is current and contains 53 functions", () => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json", "--check").status, 0);
+  assert.match(run(dir, "build", join(dir, "dist")).stderr, /Required wasm module/);
   const metadata = JSON.parse(
     readFileSync(join(dir, "excel/generated/functions.json"), "utf8"),
   ) as {
@@ -56,6 +57,8 @@ await test("Given a manifest, wrong namespace, missing resource and malformed XM
     ["ELLIPTIC", "WRONG"],
     ["functions.html", "missing.html"],
     ["</Id>", "</Bad>"],
+    ["0.1.0.0", "0.2.0.0"],
+    ["0a716d8e", "invalid"],
   ]) {
     assert.ok(from !== undefined && to !== undefined);
     writeFileSync(path, original.replace(from, to));

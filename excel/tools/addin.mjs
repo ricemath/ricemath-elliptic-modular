@@ -2,7 +2,6 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 const fail = (message) => {
@@ -39,6 +38,8 @@ function metadata() {
       const start = lines.findIndex((line) => line.startsWith("@"));
       const description = lines.slice(0, start).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
+      if (lines.some((line) => line.startsWith("@param") && !/^@param\s+\w+\s+\S/.test(line)))
+        fail(`${id}: missing @param text`);
       const parameters = match[3].trim()
         ? match[3]
             .split(",")
@@ -96,6 +97,8 @@ function checkManifest() {
       token,
     );
     if (!tag) fail("Malformed XML tag");
+    const attrs = [...tag[3].matchAll(/([\w:.-]+)\s*=/g)].map((m) => m[1]);
+    if (new Set(attrs).size !== attrs.length) fail("Duplicate XML attribute");
     if (tag[1]) {
       if (tag[3].trim() || tag[4] || stack.pop() !== tag[2]) fail("Malformed XML nesting");
     } else {

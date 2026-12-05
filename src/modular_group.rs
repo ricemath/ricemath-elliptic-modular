@@ -225,6 +225,31 @@ mod tests {
     use super::{Complex, Error, reduce_tau};
 
     #[test]
+    fn matrix_conversion_boundaries() {
+        // Given signed matrix entries, conversion preserves exact values and nearest rounding.
+        for value in [0, 1, -1, i64::from(i32::MAX), i64::from(i32::MIN)] {
+            assert_eq!(super::matrix_integer(super::matrix_float(value)), value);
+        }
+        let bound = crate::float::Float::scalbn(1.0_f64, 63);
+        assert_eq!(super::matrix_float(i64::MAX), bound);
+        assert_eq!(super::matrix_float(i64::MIN), -bound);
+        assert_eq!(super::matrix_integer(bound), i64::MAX);
+        assert_eq!(super::matrix_integer(-bound), i64::MIN);
+        assert_eq!(super::matrix_integer(f64::NAN), 0);
+        assert_eq!(super::matrix_integer(f64::INFINITY), i64::MAX);
+        assert_eq!(super::matrix_integer(f64::NEG_INFINITY), i64::MIN);
+        for (value, integer) in [(0.0, 0), (-0.0, 0), (0.9, 0), (1.9, 1), (-1.9, -1)] {
+            assert_eq!(super::matrix_integer(value), integer);
+        }
+        let exact_limit = 1_i64 << 53;
+        let exact_float = crate::float::Float::scalbn(1.0_f64, 53);
+        assert_eq!(super::matrix_float(exact_limit + 1), exact_float);
+        assert_eq!(super::matrix_float(-exact_limit - 1), -exact_float);
+        assert_eq!(super::matrix_float(exact_limit + 3), exact_float + 4.0);
+        assert_eq!(super::matrix_float(-exact_limit - 3), -exact_float - 4.0);
+    }
+
+    #[test]
     fn known_points() {
         let r = reduce_tau(Complex::new(0.0_f64, 1.0)).unwrap();
         assert_eq!(

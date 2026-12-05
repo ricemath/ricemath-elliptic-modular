@@ -1,7 +1,7 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <string.h>
-#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 
@@ -25,6 +25,67 @@ static XLOPER12 *finish(int32_t code, double value) {
 #define THREE(name) \
     EXPORT XLOPER12 *xll_##name(double x, double y, double z); \
     XLOPER12 *xll_##name(double x, double y, double z) { double value = 0; int32_t code = rm_elliptic_##name(x, y, z, &value, NULL); return finish(code, value); }
+static _Thread_local XLOPER12 cells[8];
+static XLOPER12 *pack(int32_t code, const double *values, size_t count) {
+    if (code != 0) { return finish(code, 0); }
+    for (size_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
+}
+static int complex_arg(const XLOPER12 *input, rm_elliptic_complex *value) {
+    XLOPER12 converted = {0};
+    XLOPER12 target = {0};
+    XLOPER12 ignored = {0};
+    XLOPER12 copy;
+    XLOPER12 *args[] = {&copy, &target};
+    XLOPER12 *release[] = {&converted}; int ok = 0;
+    if (input == NULL || callback == NULL) { return 0; }
+    copy = *input; target.xltype = xltypeInt; target.val.w = xltypeMulti;
+    if (callback(xlCoerce, 2, args, &converted) != xlretSuccess) { return 0; }
+    if ((converted.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && converted.val.array.lparray != NULL &&
+        ((converted.val.array.rows == 1 && converted.val.array.columns == 2) ||
+         (converted.val.array.rows == 2 && converted.val.array.columns == 1))) {
+        const XLOPER12 *items = converted.val.array.lparray;
+        ok = items[0].xltype == xltypeNum && items[1].xltype == xltypeNum;
+        if (ok) { value->re = items[0].val.num; value->im = items[1].val.num; }
+    }
+    if ((converted.xltype & xlbitXLFree) != 0 && callback(xlFree, 1, release, &ignored) != xlretSuccess) { ok = 0; }
+    return ok;
+}
+#define TWO(name) \
+    EXPORT XLOPER12 *xll_##name(double x, double y); \
+    XLOPER12 *xll_##name(double x, double y) { double value = 0; int32_t code = rm_elliptic_##name(x, y, &value, NULL); return finish(code, value); }
+#define FOUR(name) \
+    EXPORT XLOPER12 *xll_##name(double x, double y, double z, double p); \
+    XLOPER12 *xll_##name(double x, double y, double z, double p) { double value = 0; int32_t code = rm_elliptic_##name(x, y, z, p, &value, NULL); return finish(code, value); }
+#define JREAL(name) \
+    EXPORT XLOPER12 *xll_##name(double u, double m); \
+    XLOPER12 *xll_##name(double u, double m) { rm_elliptic_sn_cn_dn v = {0};  \
+        int32_t code = rm_elliptic_##name(u, m, &v, NULL); const double values[] = {v.sn, v.cn, v.dn}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define CREAL(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, double m); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, double m) { rm_elliptic_complex v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, m, &v, NULL); const double values[] = {v.re, v.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define JCOMP(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, double m); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, double m) { rm_elliptic_sn_cn_dn_complex v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, m, &v, NULL); const double values[] = {v.sn.re, v.sn.im, v.cn.re, v.cn.im, v.dn.re, v.dn.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define CUNARY(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input); \
+    XLOPER12 *xll_##name(const XLOPER12 *input) { rm_elliptic_complex v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, &v, NULL); const double values[] = {v.re, v.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define REDUCE(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input); \
+    XLOPER12 *xll_##name(const XLOPER12 *input) { rm_elliptic_reduced v = {0}; rm_elliptic_complex z = {0}; if (!complex_arg(input, &z)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, &v, NULL); const double values[] = {v.tau.re, v.tau.im, (double)v.a, (double)v.b, (double)v.c, (double)v.d, v.eta_root}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define CPAIR(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other) { rm_elliptic_complex v = {0}; rm_elliptic_complex z = {0}; rm_elliptic_complex q = {0}; if (!complex_arg(input, &z) || !complex_arg(other, &q)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, q, &v, NULL); const double values[] = {v.re, v.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+#define THETA(name) \
+    EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other); \
+    XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other) { rm_elliptic_theta v = {0}; rm_elliptic_complex z = {0}; rm_elliptic_complex q = {0}; if (!complex_arg(input, &z) || !complex_arg(other, &q)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
+        int32_t code = rm_elliptic_##name(z, q, &v, NULL); const double values[] = {v.theta1.re, v.theta1.im, v.theta2.re, v.theta2.im, v.theta3.re, v.theta3.im, v.theta4.re, v.theta4.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
 #define UDF(name, id, shape, help, units) shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -46,16 +107,34 @@ static int register_udf(const XLOPER12 *module, const char *procedure, const cha
 }
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    XLOPER12 module = {0}; XLOPER12 ignored = {0}; XLOPER12 *args[] = {&module}; int ok = 1;
+    XLOPER12 module = {0}; XLOPER12 ignored = {0}; XLOPER12 *args[] = {&module}; int ok = 1; int registered = 0;
     _Static_assert(sizeof(address) == sizeof(callback), "callback pointer size");
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL || callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     if ((module.xltype & ~(uint32_t)xlbitXLFree) != xltypeStr) { return 0; }
 #define TYPES_ONE "QB$"
 #define TYPES_THREE "QBBB$"
+#define TYPES_TWO "QBB$"
+#define TYPES_FOUR "QBBBB$"
+#define TYPES_JREAL TYPES_TWO
+#define TYPES_CREAL "QQB$"
+#define TYPES_JCOMP TYPES_CREAL
+#define TYPES_CUNARY "QQ$"
+#define TYPES_REDUCE TYPES_CUNARY
+#define TYPES_CPAIR "QQQ$"
+#define TYPES_THETA TYPES_CPAIR
+#define ARGS_TWO "x,m"
+#define ARGS_FOUR "x,y,z,p"
+#define ARGS_JREAL "u,m"
+#define ARGS_CREAL "z,m"
+#define ARGS_JCOMP ARGS_CREAL
+#define ARGS_CUNARY "tau"
+#define ARGS_REDUCE ARGS_CUNARY
+#define ARGS_CPAIR "z,q_or_tau"
+#define ARGS_THETA "z,tau"
 #define ARGS_ONE "m"
 #define ARGS_THREE "x,y,z"
-#define UDF(name, id, shape, help, units) ok = register_udf(&module, "xll_" #name, "ELLIPTIC." #id, TYPES_##shape, ARGS_##shape, help " " units) && ok;
+#define UDF(name, id, shape, help, units) registered = register_udf(&module, "xll_" #name, "ELLIPTIC." #id, TYPES_##shape, ARGS_##shape, help " " units); ok &= registered;
 #include "udf_list.h"
 #undef UDF
     if (callback(xlFree, 1, args, &ignored) != xlretSuccess) { ok = 0; }

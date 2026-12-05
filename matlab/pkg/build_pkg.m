@@ -54,12 +54,18 @@ function destination = absolute_destination(value)
     [parent, name, extension] = fileparts(value);
     destination = canonicalize_file_name(value);
     if ~isempty(destination)
-        return;
+        return
     end
     if isempty(parent)
         parent = pwd();
     end
-    destination = fullfile(absolute_destination(parent), [name extension]);
+    destination = absolute_destination(parent);
+    leaf = [name extension];
+    if strcmp(leaf, '..')
+        destination = fileparts(destination);
+    elseif ~strcmp(leaf, '.')
+        destination = fullfile(destination, leaf);
+    end
 end
 
 function value = shell_quote(value)

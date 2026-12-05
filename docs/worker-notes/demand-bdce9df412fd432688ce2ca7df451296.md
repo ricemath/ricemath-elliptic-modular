@@ -6,3 +6,4 @@ The affected files already included stddef.h after project headers; moved it fir
 The full gate is running; prerequisite tests, fixture integrity, specs, formatting, and Rust clippy passed. The focused post-change XLL clang-tidy run is underway.
 Post-change focused clang-tidy passed for all three XLL translation units with no errors. The full gate has passed lint checks and is compiling the workspace tests.
 The gate passed Rust tests in std and no_std modes, documentation, the microcontroller builds, and C smoke checks; continuing through the language wrappers to the XLL replay.
+The gate stopped in Go staticcheck because its default cache was read-only. Rerunning the unchanged gate with XDG_CACHE_HOME inside target so the analyzer can cache results.

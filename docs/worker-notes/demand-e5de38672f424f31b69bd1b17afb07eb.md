@@ -14,3 +14,4 @@ Writable cache resolved the sandbox failure: Go staticcheck/golangci-lint passed
 Go race tests and one-iteration benchmarks passed; full gate now runs cross builds. No gate bypasses or source changes were needed after redirecting the cache.
 Cross-platform Go builds are still running without a reported error; continuing to wait for the required full gate rather than stopping at focused checks.
 Go cross builds and all 342 Perl tests passed. WebAssembly replay matched 5546 fixture rows bit-for-bit, and all 56 Python tests passed; MATLAB gateway checks are running next.
+COMPLETE: full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME=/tmp/ricemath-release-gate-e5de3867. All 60 prerequisite tests passed; DOI rejection and all release edge cases passed. CITATION.cff remains unchanged with blank owner fields; no push or publication performed.

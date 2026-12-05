@@ -15,6 +15,61 @@
 static unsigned registrations, frees, failures;
 static int seen[4];
 static const char *const names[] = {"ELLIPK", "ELLIPE", "CARLSON_RF", "CARLSON_RD"};
+static const char *const required_exports[] = {
+    "xll_ellipk",
+    "xll_ellipe",
+    "xll_nome",
+    "xll_parameter_from_nome",
+    "xll_jacobi_sn",
+    "xll_jacobi_cn",
+    "xll_jacobi_dn",
+    "xll_jacobi_am",
+    "xll_jacobi_sn_cn_dn",
+    "xll_jacobi_sn_complex",
+    "xll_jacobi_cn_complex",
+    "xll_jacobi_dn_complex",
+    "xll_jacobi_sn_cn_dn_complex",
+    "xll_theta1",
+    "xll_theta2",
+    "xll_theta3",
+    "xll_theta4",
+    "xll_dedekind_eta",
+    "xll_eisenstein_e4",
+    "xll_eisenstein_e6",
+    "xll_modular_discriminant",
+    "xll_klein_j",
+    "xll_weierstrass_g2",
+    "xll_weierstrass_g3",
+    "xll_weierstrass_p",
+    "xll_weierstrass_p_prime",
+    "xll_reduce_tau",
+    "xll_carlson_rf",
+    "xll_carlson_rd",
+    "xll_carlson_rc",
+    "xll_ellipf",
+    "xll_ellipe_incomplete",
+    "xll_carlson_rj",
+    "xll_carlson_rg",
+    "xll_ellippi",
+    "xll_ellippi_incomplete",
+    "xll_jacobi_sn_cn_dn_any_m",
+    "xll_jacobi_sn_any_m",
+    "xll_jacobi_cn_any_m",
+    "xll_jacobi_dn_any_m",
+    "xll_jacobi_arcsn",
+    "xll_jacobi_arccn",
+    "xll_jacobi_arcdn",
+    "xll_jacobi_epsilon",
+    "xll_jacobi_zeta",
+    "xll_theta1_prime",
+    "xll_theta2_prime",
+    "xll_theta3_prime",
+    "xll_theta4_prime",
+    "xll_theta_tau",
+    "xll_weierstrass_zeta",
+    "xll_weierstrass_sigma",
+};
+#include "replay.c"
 static int equal_text(const XLOPER12 *value, const char *text) {
     const size_t length = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
@@ -118,6 +173,10 @@ int main(int argc, char **argv) {
     test_one(module, "xll_ellipe", rm_elliptic_ellipe);
     test_three(module, "xll_carlson_rf", rm_elliptic_carlson_rf);
     test_three(module, "xll_carlson_rd", rm_elliptic_carlson_rd);
+    for (size_t i = 0; i < sizeof(required_exports) / sizeof(required_exports[0]); ++i) {
+        (void)symbol(module, required_exports[i]);
+    }
+    check(argc >= 3 && replay(module, argv[2]) == 0, "fixture replay");
     test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");
     printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);

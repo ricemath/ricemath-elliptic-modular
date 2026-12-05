@@ -88,7 +88,10 @@ def read_results() -> tuple[list[Row], int]:
     lines = Path(filename).read_text(encoding="utf-8").splitlines()
     assert lines, "empty result stream: missing END count"
     assert re.fullmatch(r"END [0-9]+", lines[-1]), "missing terminal END count"
-    return [decode_line(line) for line in lines[:-1]], int(lines[-1][4:])
+    rows = [decode_line(line) for line in lines[:-1]]
+    count = int(lines[-1][4:])
+    assert len(rows) == count, "R count differs from END count"
+    return rows, count
 
 
 def arguments(row: Row) -> list[complex | float | int]:
@@ -166,4 +169,16 @@ def test_missing_results_variable(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no result path, when loading the replay, then failure names the variable."""
     monkeypatch.delenv(RESULTS_VARIABLE, raising=False)
     with pytest.raises(AssertionError, match=RESULTS_VARIABLE):
+        read_results()
+
+
+def test_mismatched_end_count(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Given a wrong END count, when decoding for reuse, then reject the stream."""
+    source = Path(os.environ[RESULTS_VARIABLE]).read_text(encoding="utf-8")
+    records = source.splitlines()
+    records[-1] = f"END {len(records)}"
+    filename = tmp_path / "wrong-count.tsv"
+    filename.write_text("\n".join(records) + "\n", encoding="utf-8")
+    monkeypatch.setenv(RESULTS_VARIABLE, str(filename))
+    with pytest.raises(AssertionError, match="R count differs from END count"):
         read_results()

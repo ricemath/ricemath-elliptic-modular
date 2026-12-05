@@ -115,3 +115,57 @@ if (process.argv[2] === '--check-actions') {
     assert.match(source, /run: nice -n 10 tools\/gate\.sh\n/);
   });
 }
+
+// Given release metadata, when the gate step runs, then only blank owner fields pass.
+function releaseCheck(folder) {
+  const source = readFileSync(gate, 'utf8');
+  const block = source.match(/step "release files: CITATION\.cff and \.zenodo\.json"\n([\s\S]*?)(?=\nstep ")/);
+  assert.ok(block, 'release metadata gate step exists');
+  return spawnSync('/bin/bash', ['-euc', block[1]], {
+    cwd: folder, encoding: 'utf8', timeout: 5000,
+  });
+}
+
+if (!process.argv[2]) {
+  test('real release files pass the gate step', () => {
+    const result = releaseCheck(resolve('.'));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+  for (const file of ['CITATION.cff', '.zenodo.json']) {
+    test(`filled doi in ${file} fails the gate step`, (context) => {
+      const folder = mkdtempSync(join(tmpdir(), 'gate-release-'));
+      context.after(() => rmSync(folder, { recursive: true, force: true }));
+      for (const name of ['CITATION.cff', '.zenodo.json']) {
+        let source = readFileSync(name, 'utf8');
+        if (name === file) {
+          if (name === 'CITATION.cff') source += '\ndoi: "10.example/filled"\n';
+          else {
+            const metadata = JSON.parse(source);
+            metadata.doi = '10.example/filled';
+            source = JSON.stringify(metadata);
+          }
+        }
+        writeFileSync(join(folder, name), source);
+      }
+      const result = releaseCheck(folder);
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /owner field.*doi/);
+    });
+  }
+  test('push and pull request workflow provisions and runs the gate', () => {
+    const source = readFileSync('.github/workflows/ci.yml', 'utf8');
+    assert.match(source, /^name: gate$/m);
+    assert.match(source, /^on: \[push, pull_request\]$/m);
+    assert.match(source, /permissions:\n  contents: read/);
+    assert.match(source, /runs-on: ubuntu-24\.04/);
+    assert.match(source, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n/);
+    assert.match(source, /rustup default 1\.100\.1\n/);
+    assert.doesNotMatch(source, /dtolnay\/rust-toolchain/);
+    assert.match(source, /run: bash \.github\/workflows\/gate-setup\.sh/);
+    assert.match(source, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+    assert.match(source, /run: nice -n 10 tools\/gate\.sh\n/);
+    checkActions('.github/workflows');
+  });
+}

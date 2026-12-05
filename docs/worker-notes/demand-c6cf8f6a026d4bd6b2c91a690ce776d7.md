@@ -15,3 +15,5 @@ Implementation is complete at 253 MATLAB/package lines, below the 400-line limit
 Temporary cache override resolved staticcheck; Go lint reports zero issues. Gate is now running Go race tests and the remaining language checks.
 Final source review: no protected files edited; documentation names all wrappers and both error forms. Awaiting the gate race-test phase.
 - 2026-12-05T00:29:27Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-c6cf8f6a026d4bd6b2c91a690ce776d7.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
+Gate passed Go cross builds, Perl tests, WebAssembly bit replay, Python tests, MATLAB lint and MEX compilation. MATLAB fixture replay is running with the new documentation/package tests included.
+Completed: gate exited 0 and ended GATE GREEN with writable temporary lint caches. MATLAB replay checked 5,546 rows with zero differences; documentation and all package tests pass. README adds only the requested bullet. No commit or publish command was run; launcher snapshots the work.

@@ -92,7 +92,7 @@ pub enum Fault {
 
 fn exec<T: Float, const N: usize, const R: usize>(
     args: &[f64],
-    names: &[&str; N],
+    names: &[&str],
     out: &mut Vec<f64>,
     f: impl FnOnce([T; N]) -> Result<[T; R], Error>,
 ) -> Result<(), Fault> {
@@ -140,22 +140,19 @@ fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
     }
 }
 
-// Complex arguments occupy consecutive real and imaginary slots. Repeated names
-// preserve the scalar argument position in C error codes.
+// Complex arguments occupy consecutive real and imaginary slots. Error names
+// list logical arguments so their positions match the C ABI.
 macro_rules! complex_call {
     ($args:expr, $out:expr, $f:path, [$re:ident, $im:ident]) => {
-        exec::<T, 2, 2>(
-            $args,
-            &[stringify!($re), stringify!($re)],
-            $out,
-            |[$re, $im]| $f(Complex::new($re, $im)).map(|v| [v.re, v.im]),
-        )
+        exec::<T, 2, 2>($args, &[stringify!($re)], $out, |[$re, $im]| {
+            $f(Complex::new($re, $im)).map(|v| [v.re, v.im])
+        })
     };
 }
 
 macro_rules! complex_pair {
     ($args:expr, $out:expr, $f:path, $other:literal) => {
-        exec::<T, 4, 2>($args, &["z", "z", $other, $other], $out, |[x, y, u, v]| {
+        exec::<T, 4, 2>($args, &["z", $other], $out, |[x, y, u, v]| {
             $f(Complex::new(x, y), Complex::new(u, v)).map(|v| [v.re, v.im])
         })
     };
@@ -171,7 +168,7 @@ fn matrix_value<T: Float>(n: i64) -> T {
 
 fn call_complex<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
-        9..=12 => exec::<T, 3, 6>(args, &["z", "z", "m"], out, |[x, y, m]| {
+        9..=12 => exec::<T, 3, 6>(args, &["z", "m"], out, |[x, y, m]| {
             jacobi_complex::jacobi_sn_cn_dn_complex(Complex::new(x, y), m)
                 .map(|(s, c, d)| [s.re, s.im, c.re, c.im, d.re, d.im])
         })
@@ -200,7 +197,7 @@ fn call_complex<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
         23 => complex_call!(args, out, modular::weierstrass_g3, [tau, im]),
         24 => complex_pair!(args, out, modular::weierstrass_p, "tau"),
         25 => complex_pair!(args, out, modular::weierstrass_p_prime, "tau"),
-        26 => exec::<T, 2, 7>(args, &["tau", "tau"], out, |[x, y]| {
+        26 => exec::<T, 2, 7>(args, &["tau"], out, |[x, y]| {
             modular_group::reduce_tau(Complex::new(x, y)).map(|r| {
                 [
                     r.tau.re,
@@ -218,7 +215,7 @@ fn call_complex<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
         48 => complex_pair!(args, out, theta::theta2_prime, "q"),
         49 => complex_pair!(args, out, theta::theta3_prime, "q"),
         50 => complex_pair!(args, out, theta::theta4_prime, "q"),
-        51 => exec::<T, 4, 8>(args, &["z", "z", "tau", "tau"], out, |[x, y, u, v]| {
+        51 => exec::<T, 4, 8>(args, &["z", "tau"], out, |[x, y, u, v]| {
             theta::theta_tau(Complex::new(x, y), Complex::new(u, v))
                 .map(|[a, b, c, d]| [a.re, a.im, b.re, b.im, c.re, c.im, d.re, d.im])
         }),
@@ -648,21 +645,21 @@ mod tests {
                 (
                     9,
                     vec![0.3, 0.2, 2.0],
-                    vec!["z", "z", "m"],
+                    vec!["z", "m"],
                     jc::jacobi_sn_complex(z, a(2.0)).unwrap_err(),
                     c"m",
                 ),
                 (
                     26,
                     vec![0.0, -1.0],
-                    vec!["tau", "tau"],
+                    vec!["tau"],
                     modular_group::reduce_tau(bad).unwrap_err(),
                     c"tau",
                 ),
                 (
                     17,
                     vec![0.0, -1.0],
-                    vec!["tau", "tau"],
+                    vec!["tau"],
                     eta::dedekind_eta(bad).unwrap_err(),
                     c"tau",
                 ),
@@ -670,14 +667,14 @@ mod tests {
                 (
                     13,
                     vec![0.3, 0.2, 0.0, -1.0],
-                    vec!["z", "z", "q", "q"],
+                    vec!["z", "q"],
                     theta::theta1(z, bad).unwrap_err(),
                     c"q",
                 ),
                 (
                     24,
                     vec![0.3, 0.2, 0.0, -1.0],
-                    vec!["z", "z", "tau", "tau"],
+                    vec!["z", "tau"],
                     modular::weierstrass_p(z, bad).unwrap_err(),
                     c"tau",
                 ),

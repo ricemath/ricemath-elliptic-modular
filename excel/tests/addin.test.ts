@@ -72,7 +72,24 @@ test("Given Office readiness, registration associates exactly the metadata IDs",
       callbacks.push(callback);
     },
   };
-  globals.CustomFunctions = {};
+  const associated: string[] = [];
+  globals.CustomFunctions = {
+    associate: (id: string): void => {
+      associated.push(id);
+    },
+    Error,
+    ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+  };
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = (): Promise<Response> =>
+    Promise.resolve(
+      new Response(
+        readFileSync(
+          process.env.RICEMATH_ELLIPTIC_MODULAR_WASM ??
+            new URL("../../target/wasm/elliptic-modular.wasm", import.meta.url),
+        ),
+      ),
+    );
   await import("../src/register.ts");
   const { registrations } = await import("../src/register.ts");
   const metadata = JSON.parse(
@@ -80,6 +97,14 @@ test("Given Office readiness, registration associates exactly the metadata IDs",
   ) as { functions: { id: string }[] };
   assert.deepEqual(Object.keys(registrations).sort(), metadata.functions.map((f) => f.id).sort());
   assert.equal(callbacks.length, 1);
+  try {
+    await callbacks[0]?.();
+    assert.deepEqual(associated.sort(), Object.keys(registrations).sort());
+    assert.equal(registrations.ELLIPK(0), Math.PI / 2);
+    assert.throws(() => registrations.ELLIPK(2), /#NUM!/);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
   delete globals.Office;
   delete globals.CustomFunctions;
 });

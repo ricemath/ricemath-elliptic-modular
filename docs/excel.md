@@ -234,6 +234,14 @@ cells from left to right. This Node example loads the same wasm module and calls
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
+Formula                                | Cells (left to right; error hover message)
+=ELLIPTIC.ELLIPK(0.5)                  | 1.85407467730
+=ELLIPTIC.NOME(0.5)                    | 0.0432139182638
+=ELLIPTIC.JACOBI_SN_CN_DN(0.3,0.5)     | 0.293412733168  0.955985861828  0.978240504174
+=ELLIPTIC.THETA3(0.3,-0.2,0.1,0)       | 1.17854643132  0.0465511946764
+=ELLIPTIC.DEDEKIND_ETA(0,1)            | 0.768225422326  0.00000000000
+=ELLIPTIC.ELLIPK(2)                    | #NUM! (input m: outside the domain of the function)
+=ELLIPTIC.THETA3(0,0,0.7,0)            | #VALUE! (input q: modulus exceeds THETA_Q_MAX)
 ```
 
 The complete source follows:

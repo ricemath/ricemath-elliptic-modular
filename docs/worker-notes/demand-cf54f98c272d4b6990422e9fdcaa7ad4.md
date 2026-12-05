@@ -16,3 +16,4 @@ Focused XLL gcc, clang-tidy and cppcheck all exit 0 after the portability fixes.
 - 2026-12-05T03:48:29Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-cf54f98c272d4b6990422e9fdcaa7ad4.md, excel-xll/tests/docs.c, tools/lint/baseline.txt.
 Cache-adjusted gate passes Go staticcheck/golangci-lint (0 issues), race tests and one-shot benchmarks; now running Go cross builds. No further source changes are needed; wine remains the known sandbox limitation.
 The full gate is still in Go cross builds with no new failure; the XLL-specific compile and lint checks have already passed. Waiting for the final gate result before reporting completion and the wine environment limitation.
+Gate passes Go cross builds, Perl (342 tests), wasm replay (5546 rows), Python (130 tests), and MATLAB replay (5546 rows, zero differences). Excel checks are running; awaiting the final XLL runtime step.

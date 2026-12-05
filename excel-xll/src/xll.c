@@ -4,7 +4,6 @@
 #include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <corecrt.h>
 
 #include <stdint.h>
 #define EXPORT __declspec(dllexport)

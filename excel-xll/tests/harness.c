@@ -10,7 +10,6 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
-#include <corecrt.h>
 
 #include <stdint.h>
 static unsigned registrations, frees, failures;

@@ -11,3 +11,4 @@ The rerun passed Go staticcheck and golangci-lint with zero issues using the wri
 Go race tests passed; the gate is now cross-building the Go wrapper. Only the three include-order changes are needed in task source files.
 Go cross builds passed; Perl syntax and lint checks passed, and the gate is continuing through wrapper validation.
 Perl tests, WebAssembly replay, Python tests, and MATLAB replay passed; Excel checks and the final XLL checks remain in the full gate.
+The gate passed all checks through XLL cross-build, clang-tidy, and cppcheck. Wine stopped because /run/user/1000 is read-only; rerunning with XDG_RUNTIME_DIR in target as well as the writable cache.

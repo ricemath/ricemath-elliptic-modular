@@ -10,3 +10,4 @@ The gate stopped in Go staticcheck because its default cache was read-only. Reru
 The rerun passed Go staticcheck and golangci-lint with zero issues using the writable cache; Go race tests and wrapper checks are next.
 Go race tests passed; the gate is now cross-building the Go wrapper. Only the three include-order changes are needed in task source files.
 Go cross builds passed; Perl syntax and lint checks passed, and the gate is continuing through wrapper validation.
+Perl tests, WebAssembly replay, Python tests, and MATLAB replay passed; Excel checks and the final XLL checks remain in the full gate.

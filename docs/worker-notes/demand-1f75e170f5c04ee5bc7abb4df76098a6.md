@@ -6,3 +6,5 @@ The three files already include stddef.h first; I am reproducing the Windows-tar
 Local LLVM 21 accepts the original includes, unlike the reported gate. An AST declaration check locates size_t in MinGW corecrt.h; I am testing explicit inclusion of that provider in all three C files.
 Direct corecrt.h includes trigger unused-header errors on LLVM 21. I moved the exported provider into the shared Windows ABI header so old and new include-cleaner versions can use their respective providers; no lint is disabled.
 The first gate stopped on the sandbox's read-only staticcheck cache; the retry uses XDG_CACHE_HOME under target/cache.
+The complete XLL clang-tidy check passes with the shared exported corecrt.h provider. The cache-adjusted gate has passed Rust/C checks and Go lint; focused XLL cross-build and Wine replay are starting.
+Final source scope is two added lines in excel-xll/src/xll_abi.h; the trial C-file edits were reverted. I am waiting for the focused Windows build/replay and the remaining full-gate checks.

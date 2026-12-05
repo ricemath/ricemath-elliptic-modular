@@ -174,8 +174,7 @@ def test_missing_results_variable(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_mismatched_end_count(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Given a wrong END count, when decoding for reuse, then reject the stream."""
-    source = Path(os.environ[RESULTS_VARIABLE]).read_text(encoding="utf-8")
-    records = source.splitlines()
+    records = Path(os.environ[RESULTS_VARIABLE]).read_text(encoding="utf-8").splitlines()
     records[-1] = f"END {len(records)}"
     filename = tmp_path / "wrong-count.tsv"
     filename.write_text("\n".join(records) + "\n", encoding="utf-8")

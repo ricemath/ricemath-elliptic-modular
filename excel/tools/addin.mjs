@@ -10,7 +10,6 @@ const fail = (message) => {
 const metadataPath = "excel/generated/functions.json";
 const page = "excel/src/functions.html";
 const script = "excel/src/register.js";
-const moduleName = "ricemath_elliptic_modular_wasm.wasm";
 const resources = new Map([
   [page, page],
   [script, "excel/src/register.ts"],
@@ -138,15 +137,9 @@ function build(out) {
     mkdirSync(dirname(join(out, to)), { recursive: true });
     cpSync(join(root, from), join(out, to));
   };
-  for (const path of [
-    page,
-    metadataPath,
-    "excel/manifest.xml",
-    "excel/package.json",
-    "wasm/js/elliptic-modular.js",
-  ])
-    copy(path, path);
-  copy("target/wasm/elliptic-modular.wasm", `excel/src/${moduleName}`);
+  const copies = [page, metadataPath, "excel/manifest.xml", "excel/package.json"];
+  for (const path of [...copies, "wasm/js/elliptic-modular.js"]) copy(path, path);
+  copy("target/wasm/elliptic-modular.wasm", "excel/src/ricemath_elliptic_modular_wasm.wasm");
   for (const path of resources.keys())
     if (!existsSync(join(out, path))) fail(`Missing build resource: ${path}`);
 }

@@ -5,7 +5,6 @@ import { join } from "node:path";
 import type { SpawnSyncReturns } from "node:child_process";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-
 const root = new URL("../../", import.meta.url);
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "elliptic-addin-"));

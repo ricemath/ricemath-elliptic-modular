@@ -8,3 +8,5 @@ Direct corecrt.h includes trigger unused-header errors on LLVM 21. I moved the e
 The first gate stopped on the sandbox's read-only staticcheck cache; the retry uses XDG_CACHE_HOME under target/cache.
 The complete XLL clang-tidy check passes with the shared exported corecrt.h provider. The cache-adjusted gate has passed Rust/C checks and Go lint; focused XLL cross-build and Wine replay are starting.
 Final source scope is two added lines in excel-xll/src/xll_abi.h; the trial C-file edits were reverted. I am waiting for the focused Windows build/replay and the remaining full-gate checks.
+The Windows cross-build passed all strict compiler flags. Go race tests and benchmarks passed in the full gate; cross-platform Go builds are in progress. Diff whitespace checks pass.
+XLL compiler, clang-tidy, and cppcheck all pass. Wine could not create its default runtime directory on the read-only filesystem; I am retrying with XDG_RUNTIME_DIR in target/runtime. Perl, wasm replay, and Python tests passed in the full gate.

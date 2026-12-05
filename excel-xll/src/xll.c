@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #define EXPORT __declspec(dllexport)
 EXPORT int WINAPI xlAutoOpen(void);
 EXPORT int WINAPI xlAutoClose(void);
@@ -30,7 +33,7 @@ static void text(XLOPER12 *operand, XCHAR *buffer, const char *value) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *id,
                         const char *types, const char *arguments, const char *help) {
-    XLOPER12 operands[10] = {0}, registered = {0};
+    XLOPER12 operands[10] = {0}; XLOPER12 registered = {0};
     XLOPER12 *args[10]; XCHAR buffers[10][256];
     const char *values[] = {"", procedure, types, id, arguments, "", "ricemath elliptic", "", "", help};
     for (size_t i = 0; i < 10; ++i) { text(&operands[i], buffers[i], values[i]); args[i] = &operands[i]; }
@@ -39,9 +42,9 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *id,
 }
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    XLOPER12 module = {0}, ignored = {0}; XLOPER12 *args[] = {&module}; int ok = 1;
+    XLOPER12 module = {0}; XLOPER12 ignored = {0}; XLOPER12 *args[] = {&module}; int ok = 1;
     _Static_assert(sizeof(address) == sizeof(callback), "callback pointer size");
-    memcpy(&callback, &address, sizeof(callback));
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL || callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     if ((module.xltype & ~(uint32_t)xlbitXLFree) != xltypeStr) { return 0; }
 #define TYPES_ONE "QB$"

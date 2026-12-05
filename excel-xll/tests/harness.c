@@ -1,9 +1,9 @@
 /* Given the XLL, opening registers every UDF once; calls preserve C bits and errors. */
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
 #include <minwindef.h>
 #include <winnt.h>
 #include <libloaderapi.h>

@@ -8,3 +8,4 @@ Initial 49 prerequisite tests passed. Expanded release cases to cover all blank 
 All 60 prerequisite tests pass, including the expanded release edge cases; shell syntax and diff whitespace checks pass. The dependency head predates existing C API/MATLAB changes in this checkout; those files are left untouched.
 Focused release/workflow scenarios all passed (15 scenarios); complete prerequisite suite passed (60 tests). Verified scope against the actual checkout base a3a08c2; full gate passed host Rust tests and validation report and is building no_std tests.
 Scope check confirms .zenodo.json is the only new root file and CITATION.cff is unchanged; 147 added lines so far. Full gate passed no_std host tests and documentation and continues with target builds.
+Full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rust/no_std/C checks passed. Rerunning the unchanged gate with XDG_CACHE_HOME in a writable temporary directory.

@@ -376,7 +376,7 @@ mod tests {
                         continue;
                     }
                     let next = f32::from_bits(bits + 1);
-                    let midpoint = (f64::from(value) + f64::from(next)) * 0.5;
+                    let midpoint = f64::midpoint(f64::from(value), f64::from(next));
                     let even = bits + (bits & 1);
                     assert_eq!(super::f32_from_f64(midpoint).to_bits(), even);
                     let gap = Float::abs(f64::from(next) - f64::from(value));

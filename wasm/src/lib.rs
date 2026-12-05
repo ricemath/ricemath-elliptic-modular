@@ -144,12 +144,9 @@ fn call_c_part<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
 // list logical arguments so their positions match the C ABI.
 macro_rules! complex_call {
     ($args:expr, $out:expr, $f:path, [$re:ident, $im:ident]) => {
-        exec::<T, 2, 2>(
-            $args,
-            &[stringify!($re)],
-            $out,
-            |[$re, $im]| $f(Complex::new($re, $im)).map(|v| [v.re, v.im]),
-        )
+        exec::<T, 2, 2>($args, &[stringify!($re)], $out, |[$re, $im]| {
+            $f(Complex::new($re, $im)).map(|v| [v.re, v.im])
+        })
     };
 }
 

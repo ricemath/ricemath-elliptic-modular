@@ -13,3 +13,4 @@ The sandbox-cache rerun again passed all 60 prerequisite tests and the metadata 
 Writable cache resolved the sandbox failure: Go staticcheck/golangci-lint passed with zero issues, and the full gate is running race tests. All task changes remain complete and within scope.
 Go race tests and one-iteration benchmarks passed; full gate now runs cross builds. No gate bypasses or source changes were needed after redirecting the cache.
 Cross-platform Go builds are still running without a reported error; continuing to wait for the required full gate rather than stopping at focused checks.
+Go cross builds and all 342 Perl tests passed. WebAssembly replay matched 5546 fixture rows bit-for-bit, and all 56 Python tests passed; MATLAB gateway checks are running next.

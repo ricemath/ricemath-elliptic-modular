@@ -543,7 +543,12 @@ export function weierstrass_p(zRe: number, zIm: number, tauRe: number, tauIm: nu
  * @param tauIm Finite imaginary part of the dimensionless period ratio, greater than zero.
  * @returns One dimensionless row: re, im.
  */
-export function weierstrass_p_prime(zRe: number, zIm: number, tauRe: number, tauIm: number): number[][] {
+export function weierstrass_p_prime(
+  zRe: number,
+  zIm: number,
+  tauRe: number,
+  tauIm: number,
+): number[][] {
   const v = call(() => engine().f64.weierstrassPPrime(zRe, zIm, tauRe, tauIm));
   return [[v.re, v.im]];
 }
@@ -555,7 +560,12 @@ export function weierstrass_p_prime(zRe: number, zIm: number, tauRe: number, tau
  * @param tauIm Finite imaginary part of the dimensionless period ratio, greater than zero.
  * @returns One dimensionless row: re, im.
  */
-export function weierstrass_zeta(zRe: number, zIm: number, tauRe: number, tauIm: number): number[][] {
+export function weierstrass_zeta(
+  zRe: number,
+  zIm: number,
+  tauRe: number,
+  tauIm: number,
+): number[][] {
   const v = call(() => engine().f64.weierstrassZeta(zRe, zIm, tauRe, tauIm));
   return [[v.re, v.im]];
 }
@@ -567,7 +577,12 @@ export function weierstrass_zeta(zRe: number, zIm: number, tauRe: number, tauIm:
  * @param tauIm Finite imaginary part of the dimensionless period ratio, greater than zero.
  * @returns One dimensionless row: re, im.
  */
-export function weierstrass_sigma(zRe: number, zIm: number, tauRe: number, tauIm: number): number[][] {
+export function weierstrass_sigma(
+  zRe: number,
+  zIm: number,
+  tauRe: number,
+  tauIm: number,
+): number[][] {
   const v = call(() => engine().f64.weierstrassSigma(zRe, zIm, tauRe, tauIm));
   return [[v.re, v.im]];
 }

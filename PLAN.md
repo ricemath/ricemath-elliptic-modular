@@ -109,6 +109,8 @@ generator run.
 | C-LIBRARY-1 to -7 | C library `capi/` (stateless): C functions for the 27 functions named in the rows and `automorphy_factor` in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | ELLIPTIC-WASM-1 to -5 | WebAssembly module, private JavaScript wrapper and types, native-bit fixture replay, gate-checked Node example and docs/wasm.md (not published) | C-LIBRARY-1 to -7 |
 
+| ELLIPTIC-PYTHON-1 to -4 | Local Python ctypes package, f64 and f32 wrappers, equal-bit fixture replay, thread checks, checked example and docs/python.md (not published, no wheel) | C-LIBRARY-1 to -7 |
+
 Each function row edits only its own module file and spec files and creates its own test file, so the five
 rows without a dependency run in parallel without conflicts.
 

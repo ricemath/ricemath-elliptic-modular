@@ -68,11 +68,31 @@ end
 %! saved_path = path();
 %! restore = onCleanup(@() path(saved_path));
 %! addpath('matlab/pkg');
+%! destinations = {pwd(), fullfile(pwd(), 'absent-staging', '..', 'pkg-output')};
+%! for destination = destinations
+%!   caught = false;
+%!   try
+%!     build_pkg(destination{1}, ...
+%!               fullfile(pwd(), 'target/matlab/ricemath_ellipticmodular_mex.mex'));
+%!   catch fault
+%!     caught = true;
+%!     assert(fault.identifier, 'build_pkg:output_in_tree');
+%!   end
+%!   assert(caught);
+%! end
+
+%!test
+%! % Given a missing MEX, when building, then the output directory is not created.
+%! saved_path = path();
+%! restore = onCleanup(@() path(saved_path));
+%! addpath('matlab/pkg');
+%! folder = tempname();
 %! caught = false;
 %! try
-%!   build_pkg(pwd(), fullfile(pwd(), 'target/matlab/ricemath_ellipticmodular_mex.mex'));
+%!   build_pkg(folder, fullfile(folder, 'missing.mex'));
 %! catch fault
 %!   caught = true;
-%!   assert(fault.identifier, 'build_pkg:output_in_tree');
+%!   assert(fault.identifier, 'build_pkg:missing_mex');
 %! end
 %! assert(caught);
+%! assert(~exist(folder, 'dir'));

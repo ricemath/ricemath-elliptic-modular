@@ -14,3 +14,5 @@ Perl tests, WebAssembly replay, Python tests, and MATLAB replay passed; Excel ch
 The gate passed all checks through XLL cross-build, clang-tidy, and cppcheck. Wine stopped because /run/user/1000 is read-only; rerunning with XDG_RUNTIME_DIR in target as well as the writable cache.
 The gate rerun is in progress with both writable cache and Wine runtime directories; no additional source changes were made.
 The final gate rerun continues through MATLAB, Excel, and XLL validation with the writable runtime environment.
+All source checks still pass, but Wine still selects the read-only runtime path despite XDG_RUNTIME_DIR. Checking its temporary-directory environment before the final harness attempt.
+Final: moved stddef.h before project headers in the three affected C files. Focused clang-tidy and full-gate checks through XLL build/clang-tidy/cppcheck pass. The Wine UDF harness and fixture replay remain unrun because wineserver cannot create its directory under read-only /run/user/1000/wine; TMPDIR and XDG_RUNTIME_DIR overrides did not resolve it. No GATE GREEN was obtained in this sandbox.

@@ -28,6 +28,27 @@ end
 %! mex_file = fullfile(pwd(), 'target/matlab/ricemath_ellipticmodular_mex.mex');
 %! archive = build_pkg(fullfile(folder, 'build'), mex_file);
 %! assert(exist(archive, 'file'), 2);
+%! % The builder removes staging; both licences and the full generated index travel together.
+%! entries = dir(fullfile(folder, 'build'));
+%! assert(sum(~ismember({entries.name}, {'.', '..'})), 1);
+%! unpacked = fullfile(folder, 'unpacked');
+%! untar(archive, unpacked);
+%! packages = dir(fullfile(unpacked, 'ricemath-ellipticmodular-*'));
+%! assert(numel(packages), 1);
+%! package = fullfile(unpacked, packages(1).name);
+%! assert(fileread(fullfile(package, 'LICENSE-MIT')), fileread('LICENSE-MIT'));
+%! assert(fileread(fullfile(package, 'COPYING')), fileread('LICENSE-MIT'));
+%! assert(fileread(fullfile(package, 'LICENSE-APACHE')), fileread('LICENSE-APACHE'));
+%! description = fileread(fullfile(package, 'DESCRIPTION'));
+%! copyright = regexp(fileread('LICENSE-MIT'), 'Copyright[^\n]+', 'match', 'once');
+%! assert(~isempty(strfind(description, ['Author: ' copyright])));
+%! assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! index = fileread(fullfile(package, 'INDEX'));
+%! for name = strsplit(strtrim(names), '\n')
+%!   assert(~isempty(strfind(index, [' ricemath.ellipticmodular.' name{1} char(10)])));
+%! end
 %! quote = char(39);
 %! literal = @(s) [quote strrep(s, quote, [quote quote]) quote];
 %! code = ['addpath(' literal(fullfile(pwd(), 'matlab/tests')) '); test_pkg(' ...
@@ -41,6 +62,8 @@ end
 
 %!test
 %! % Given an output path in the checkout, when building, then no staging is written.
+%! saved_path = path();
+%! restore = onCleanup(@() path(saved_path));
 %! addpath('matlab/pkg');
 %! caught = false;
 %! try

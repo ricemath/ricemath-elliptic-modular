@@ -243,7 +243,35 @@ fn f64_to_f64(v: f64) -> f64 {
 
 #[inline]
 fn f32_from_f64(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = if v.is_sign_negative() { 1_u32 << 31 } else { 0 };
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = if exponent == 0x7ff && fraction != 0 {
+        // Preserve the payload's high bits and quiet a signaling NaN.
+        0x7fc0_0000 | u32::try_from(fraction >> 29).unwrap_or(0)
+    } else if exponent >= 1151 {
+        0x7f80_0000 // Infinity, including overflow of a finite value.
+    } else if exponent < 873 {
+        0 // Smaller than half the least f32 subnormal.
+    } else {
+        let significand = fraction | (1_u64 << 52);
+        let shift = if exponent < 897 { 926 - exponent } else { 29 };
+        let retained = significand >> shift;
+        let remainder = significand & ((1_u64 << shift) - 1);
+        let halfway = 1_u64 << (shift - 1);
+        // Round to nearest, ties to even, including subnormal and overflow boundaries.
+        let rounded = retained
+            + u64::from(remainder > halfway || (remainder == halfway && retained & 1 != 0));
+        let biased = if exponent < 897 {
+            0
+        } else {
+            (exponent - 897) << 23
+        };
+        // The packed magnitude is at most the f32 infinity encoding.
+        u32::try_from(biased + rounded).unwrap_or(0)
+    };
+    f32::from_bits(sign | magnitude)
 }
 
 #[inline]

@@ -31,7 +31,7 @@
 //! 2. `q = Complex::new(-(2 * PI * tp.im), 2 * PI * tp.re).exp()` (here `|q| < 0.0044`).
 //! 3. The series of `E4` (`k = 4`, `c = 240`) and `E6` (`k = 6`, `c = -504`) at `tp`:
 //!    `sum = 1`, `qn = 1`, `an = 1`; for `n = 1, 2, ...`: `qn = qn * q`, `an = an * |q|`,
-//!    `sum = sum + qn.scale(c * sigma_{k-1}(n))` (`sigma` summed in `u64` over the divisors,
+//!    `sum = sum + qn.scale(c * sigma_{k-1}(n))` (`sigma` summed in `u32` over the divisors,
 //!    then converted: exact); stop after the term `n` when
 //!    `an * n^k * 1024 <= EPSILON`; after 64 terms `Error::NoConvergence`.
 //! 4. The product at `tp`: `p = 1`, `qn = 1`; for `n = 1, 2, ...`: `qn = qn * q`,
@@ -63,17 +63,18 @@ fn eisenstein_series<T: Float>(q: Complex<T>, k: u32, c: f64) -> Result<Complex<
     let mut qn = Complex::one();
     let mut an = T::ONE;
     let aq = q.abs();
-    for n in 1_u64..=64 {
+    for n in 1_u32..=64 {
         qn = qn * q;
         an = an * aq;
-        let mut sigma = 0_u64;
+        // For k = 4 or 6 and n <= 64, sigma fits in u32 exactly.
+        let mut sigma = 0_u32;
         for d in 1..=n {
             if n % d == 0 {
                 sigma += d.pow(k - 1);
             }
         }
-        sum = sum + qn.scale(T::from_f64(c) * T::from_f64(sigma as f64));
-        let nt = T::from_f64(n as f64);
+        sum = sum + qn.scale(T::from_f64(c) * T::from_f64(f64::from(sigma)));
+        let nt = T::from_f64(f64::from(n));
         let mut nk = T::ONE;
         for _ in 0..k {
             nk = nk * nt;

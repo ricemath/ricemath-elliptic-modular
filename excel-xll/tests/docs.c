@@ -47,7 +47,7 @@ static int doc_line(FILE *file, char *line, size_t size, size_t *number) {
     return 1;
 }
 
-static int doc_output(FILE *file, size_t *number, const char expected[4][160]) {
+static int doc_output(FILE *file, size_t *number, const char *const expected[4]) {
     char line[2048] = {0};
     for (size_t i = 0; i < 6; ++i) {
         const char *want = "```";
@@ -63,14 +63,15 @@ static int doc_output(FILE *file, size_t *number, const char expected[4][160]) {
 }
 
 static int xll_docs(HMODULE module, const char *path) {
-    char expected[4][160];
+    char output[4][160];
+    const char *const expected[] = {output[0], output[1], output[2], output[3]};
     char line[2048];
     unsigned found[sizeof(doc_ids) / sizeof(doc_ids[0])] = {0};
     size_t number = 0;
     unsigned blocks = 0;
     int ok = 1;
     FILE *file;
-    if (!doc_example(module, expected)) { fputs("XLL docs: example UDF failed\n", stderr); return 0; }
+    if (!doc_example(module, output)) { fputs("XLL docs: example UDF failed\n", stderr); return 0; }
     file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "XLL docs: cannot open %s\n", path); return 0; }
     while (doc_line(file, line, sizeof(line), &number)) {

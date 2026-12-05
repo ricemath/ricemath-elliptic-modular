@@ -1,10 +1,10 @@
 /* Given native fixture results, replay each registered f64 call through its export. */
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stdlib.h>

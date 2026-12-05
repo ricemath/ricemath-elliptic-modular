@@ -1,4 +1,3 @@
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
 #include <string.h>
@@ -6,6 +5,7 @@
 #include <libloaderapi.h>
 
 #include <stdint.h>
+#include <stddef.h>
 #define EXPORT __declspec(dllexport)
 EXPORT int WINAPI xlAutoOpen(void);
 EXPORT int WINAPI xlAutoClose(void);

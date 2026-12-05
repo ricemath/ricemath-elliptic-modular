@@ -1,5 +1,27 @@
 # ricemath-elliptic-modular
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-05 03:11:25 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 82
+Commits to the 500 close: 418
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 82 | 1 | 0 | 2 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `ELLIPTIC-PYTHON-4-THREADS-DOCUMENT-EXAMPLE-AND-README`
+- `ELLIPTIC-XLL-2-UDFS-COMPLETE-JACOBI-AND-REPLAY`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute elliptic integrals, Jacobi elliptic and theta functions, and modular functions in Rust for engineers and scientists using the arithmetic-geometric mean (AGM), descending Landen transformation, and q-series.
 
 ## What you can compute

@@ -43,13 +43,17 @@ await test("Given two valid inputs per function, When called, Then wrapper bits 
   assert.ok(wasm);
   const mod = await load(await readFile(wasm));
   setEngine(mod);
+  const members = mod.f64 as unknown as Readonly<Record<string, (...args: number[]) => unknown>>;
   for (const [names, ...inputs] of groups) {
     for (const name of names.split(" ")) {
       const fn = bound[name];
       assert.ok(fn, name);
+      const member =
+        members[name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase())];
+      assert.ok(member, name);
       for (const args of inputs) {
         const result = fn(...args);
-        assert.deepEqual(flatten(result).map(bits), mod.f64.call(name, args).map(bits), name);
+        assert.deepEqual(flatten(result).map(bits), flatten(member(...args)).map(bits), name);
         if (Array.isArray(result)) assert.equal(result.length, 1, name);
       }
     }

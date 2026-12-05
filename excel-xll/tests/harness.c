@@ -13,61 +13,26 @@
 
 #include <stdint.h>
 static unsigned registrations, frees, failures;
-static int seen[4];
-static const char *const names[] = {"ELLIPK", "ELLIPE", "CARLSON_RF", "CARLSON_RD"};
+static int seen[52];
+static const char *const names[] = {
+#define UDF(name, id, shape, help, units) #id,
+#include "udf_list.h"
+#undef UDF
+};
 static const char *const required_exports[] = {
-    "xll_ellipk",
-    "xll_ellipe",
-    "xll_nome",
-    "xll_parameter_from_nome",
-    "xll_jacobi_sn",
-    "xll_jacobi_cn",
-    "xll_jacobi_dn",
-    "xll_jacobi_am",
-    "xll_jacobi_sn_cn_dn",
-    "xll_jacobi_sn_complex",
-    "xll_jacobi_cn_complex",
-    "xll_jacobi_dn_complex",
-    "xll_jacobi_sn_cn_dn_complex",
-    "xll_theta1",
-    "xll_theta2",
-    "xll_theta3",
-    "xll_theta4",
-    "xll_dedekind_eta",
-    "xll_eisenstein_e4",
-    "xll_eisenstein_e6",
-    "xll_modular_discriminant",
-    "xll_klein_j",
-    "xll_weierstrass_g2",
-    "xll_weierstrass_g3",
-    "xll_weierstrass_p",
-    "xll_weierstrass_p_prime",
-    "xll_reduce_tau",
-    "xll_carlson_rf",
-    "xll_carlson_rd",
-    "xll_carlson_rc",
-    "xll_ellipf",
-    "xll_ellipe_incomplete",
-    "xll_carlson_rj",
-    "xll_carlson_rg",
-    "xll_ellippi",
-    "xll_ellippi_incomplete",
-    "xll_jacobi_sn_cn_dn_any_m",
-    "xll_jacobi_sn_any_m",
-    "xll_jacobi_cn_any_m",
-    "xll_jacobi_dn_any_m",
-    "xll_jacobi_arcsn",
-    "xll_jacobi_arccn",
-    "xll_jacobi_arcdn",
-    "xll_jacobi_epsilon",
-    "xll_jacobi_zeta",
-    "xll_theta1_prime",
-    "xll_theta2_prime",
-    "xll_theta3_prime",
-    "xll_theta4_prime",
-    "xll_theta_tau",
-    "xll_weierstrass_zeta",
-    "xll_weierstrass_sigma",
+    "xll_ellipk", "xll_ellipe", "xll_nome", "xll_parameter_from_nome",
+    "xll_jacobi_sn", "xll_jacobi_cn", "xll_jacobi_dn", "xll_jacobi_am",
+    "xll_jacobi_sn_cn_dn", "xll_jacobi_sn_complex", "xll_jacobi_cn_complex", "xll_jacobi_dn_complex",
+    "xll_jacobi_sn_cn_dn_complex", "xll_theta1", "xll_theta2", "xll_theta3",
+    "xll_theta4", "xll_dedekind_eta", "xll_eisenstein_e4", "xll_eisenstein_e6",
+    "xll_modular_discriminant", "xll_klein_j", "xll_weierstrass_g2", "xll_weierstrass_g3",
+    "xll_weierstrass_p", "xll_weierstrass_p_prime", "xll_reduce_tau", "xll_carlson_rf",
+    "xll_carlson_rd", "xll_carlson_rc", "xll_ellipf", "xll_ellipe_incomplete",
+    "xll_carlson_rj", "xll_carlson_rg", "xll_ellippi", "xll_ellippi_incomplete",
+    "xll_jacobi_sn_cn_dn_any_m", "xll_jacobi_sn_any_m", "xll_jacobi_cn_any_m", "xll_jacobi_dn_any_m",
+    "xll_jacobi_arcsn", "xll_jacobi_arccn", "xll_jacobi_arcdn", "xll_jacobi_epsilon",
+    "xll_jacobi_zeta", "xll_theta1_prime", "xll_theta2_prime", "xll_theta3_prime",
+    "xll_theta4_prime", "xll_theta_tau", "xll_weierstrass_zeta", "xll_weierstrass_sigma",
 };
 #include "replay.c"
 static int equal_text(const XLOPER12 *value, const char *text) {
@@ -87,13 +52,13 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     if (function == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
     if (function != xlfRegister || count != 10) { ++failures; return 1; }
     ++registrations;
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         char name[64];
         int length = snprintf(name, sizeof(name), "ELLIPTIC.%s", names[i]);
         check(length > 0 && (size_t)length < sizeof(name), "Excel name fits");
         if (!equal_text(args[3], name)) { continue; }
         ++seen[i];
-        check(equal_text(args[2], i < 2 ? "QB$" : "QBBB$"), "thread safe type text");
+        check(equal_text(args[2], replay_entries[i].types), "thread safe type text");
         check(equal_text(args[6], "ricemath elliptic"), "category");
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1, "worksheet function");
         check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0, "function help");
@@ -167,8 +132,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     open_address = symbol(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&open_address, sizeof(open_addin));
     check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
-    check(registrations == 4 && frees == 1, "registration count and module release");
-    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1, "registered once"); }
+    check(registrations == 52 && frees == 1, "registration count and module release");
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(seen[i] == 1, "registered once"); }
     test_one(module, "xll_ellipk", rm_elliptic_ellipk);
     test_one(module, "xll_ellipe", rm_elliptic_ellipe);
     test_three(module, "xll_carlson_rf", rm_elliptic_carlson_rf);
@@ -179,6 +144,6 @@ int main(int argc, char **argv) {
     check(argc >= 3 && replay(module, argv[2]) == 0, "fixture replay");
     test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 52 registrations, fixture bit comparisons, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

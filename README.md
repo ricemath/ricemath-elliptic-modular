@@ -3,21 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 03:11:25 UTC
+Updated: 2026-12-05 09:31:34 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 82
-Commits to the 500 close: 418
+Commits main..dev-001: 86
+Commits to the 500 close: 414
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 82 | 1 | 0 | 2 |
+| 86 | 0 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `ELLIPTIC-PYTHON-4-THREADS-DOCUMENT-EXAMPLE-AND-README`
-- `ELLIPTIC-XLL-2-UDFS-COMPLETE-JACOBI-AND-REPLAY`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->

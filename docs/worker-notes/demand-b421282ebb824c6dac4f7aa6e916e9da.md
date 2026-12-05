@@ -2,3 +2,4 @@ Resolve the retained XLL review findings while preserving the existing UDF imple
 Read the repository plan and provenance before inspecting the named XLL files.
 Add the directly required standard headers, then run the declared gate and fix any remaining in-scope failures.
 Keep changes restricted to the authorized XLL files and this required worker record.
+The retained xll.c and harness.c already include stddef.h; replay.c still lacked the direct header for size_t. Added that include after starting the focused lint reproduction; next run the complete declared gate.

@@ -50,7 +50,9 @@ static int doc_line(FILE *file, char *line, size_t size, size_t *number) {
 static int doc_output(FILE *file, size_t *number, char expected[4][160]) {
     char line[2048] = {0};
     for (size_t i = 0; i < 6; ++i) {
-        const char *want = i == 0 ? "```text" : (i == 5 ? "```" : expected[i - 1]);
+        const char *want = "```";
+        if (i == 0) { want = "```text"; }
+        else if (i < 5) { want = expected[i - 1]; }
         if (!doc_line(file, line, sizeof(line), number) || strcmp(line, want) != 0) {
             fprintf(stderr, "XLL docs line %zu: expected [%s], found [%s]\n", *number, want, line);
             return 0;

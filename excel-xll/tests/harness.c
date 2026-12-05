@@ -13,7 +13,7 @@
 
 #include <stdint.h>
 /* The gate compiles this translation unit, including its document checks. */
-#include "docs.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c and replay.c.
 
 static unsigned registrations, frees, failures;
 static int seen[52];

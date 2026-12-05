@@ -379,10 +379,9 @@ if xll_ready "cross build"; then
 fi
 step "XLL: clang-tidy and cppcheck"
 if xll_ready "clang-tidy and cppcheck"; then
-  XLL_INCLUDE=$($XLL_CC -print-file-name=include)
   XLL_SYSTEM=$($XLL_CC -print-sysroot)
   XLL_SYSTEM=${XLL_SYSTEM:-/usr/x86_64-w64-mingw32}
-  if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYSTEM/include" -isystem "$XLL_INCLUDE"; fi
+  if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYSTEM/include"; fi
   if have cppcheck; then cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
 fi
 step "XLL: UDF harness under wine"

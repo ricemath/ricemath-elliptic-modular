@@ -9,3 +9,4 @@ The first full gate passed Rust std/no_std tests and C smoke checks, then failed
 The rerun passed Go staticcheck and golangci-lint with zero issues using the writable cache. The gate continues through binding tests toward the XLL cross-build and Wine replay.
 Go race tests passed; the gate is checking cross-platform builds. The source change remains the single direct stddef.h include in replay.c.
 Perl tests passed; WebAssembly and MATLAB each replayed 5546 fixture rows with zero differences. Excel checks are running, followed by the XLL build, lint and Wine harness.
+The XLL -Werror build, clang-tidy and cppcheck passed. Wine could not create its server directory under the read-only XDG_RUNTIME_DIR; rerun the gate with a private writable target/runtime directory as well as the writable cache.

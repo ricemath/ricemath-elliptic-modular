@@ -208,3 +208,9 @@ nome modules, plus an invalid-input case. It prints numbers with `%.12g`
 local Excel settings may require semicolons as argument separators.
 
 <!-- expected output of the XLL harness example -->
+```text
+ELLIPTIC.ELLIPK(0.5) = 1.8540746773
+ELLIPTIC.JACOBI_SN(0.3,0.5) = 0.293412733168
+ELLIPTIC.NOME(0.5) = 0.0432139182638
+ELLIPTIC.ELLIPK(2) = #NUM!
+```

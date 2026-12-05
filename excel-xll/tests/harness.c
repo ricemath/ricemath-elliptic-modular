@@ -36,7 +36,8 @@ static const char *const required_exports[] = {
     "xll_theta4_prime", "xll_theta_tau", "xll_weierstrass_zeta", "xll_weierstrass_sigma",
 };
 static int same_bits(double actual, double expected);
-#include <../tests/replay.c>
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 static int equal_text(const XLOPER12 *value, const char *text) {
     const size_t length = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }

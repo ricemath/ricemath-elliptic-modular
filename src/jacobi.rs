@@ -60,12 +60,6 @@ use crate::float::Float;
 /// parameter in `[0, 1)` stops after a few steps; 30 does not occur for a finite input.
 const LANDEN_STEPS: usize = 30;
 
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 /// `(sn, cn, dn, am)` by the descending Landen transformation.
 ///
 /// `m` (finite, in `[0, 1]`) is checked before `u` (finite). The iteration is the one in
@@ -88,26 +82,29 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
     a[0] = T::ONE;
     c[0] = m.sqrt();
     let mut b = m1.sqrt();
+    let exhausted = Error::NoConvergence {
+        reason: "the descending Landen transformation",
+    };
     let mut n = 0usize;
-    while c[n].abs() > T::EPSILON * a[n] {
+    let mut a_prev = T::ONE;
+    let mut c_prev = c[0];
+    while c_prev.abs() > T::EPSILON * a_prev {
         n += 1;
-        if n == LANDEN_STEPS {
-            return Err(Error::NoConvergence {
-                reason: "the descending Landen transformation",
-            });
-        }
-        let a_n = (a[n - 1] + b) * T::HALF;
+        let a_slot = a.get_mut(n).ok_or(exhausted)?;
+        let c_slot = c.get_mut(n).ok_or(exhausted)?;
+        let a_n = (a_prev + b) * T::HALF;
         // `c' = c^2 / (4 a')`, not `(a - b) / 2`: the difference cancels.
-        c[n] = (c[n - 1] * c[n - 1]) / ((T::TWO * T::TWO) * a_n);
-        b = (a[n - 1] * b).sqrt();
-        a[n] = a_n;
+        *c_slot = (c_prev * c_prev) / ((T::TWO * T::TWO) * a_n);
+        b = (a_prev * b).sqrt();
+        *a_slot = a_n;
+        a_prev = a_n;
+        c_prev = *c_slot;
     }
     // `n` is at most 29 here, so the shift to `i32` is exact.
-    let mut phi = (u * a[n]).scalbn(n as i32);
-    let mut j = n;
-    while j >= 1 {
-        phi = (phi + (c[j] / a[j] * phi.sin()).asin()) * T::HALF;
-        j -= 1;
+    let shift = i32::try_from(n).map_err(|_| exhausted)?;
+    let mut phi = (u * a_prev).scalbn(shift);
+    for (&cj, &aj) in c.iter().zip(a.iter()).take(n + 1).skip(1).rev() {
+        phi = (phi + (cj / aj * phi.sin()).asin()) * T::HALF;
     }
     let sn = phi.sin();
     let cn = phi.cos();

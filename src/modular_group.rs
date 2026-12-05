@@ -5,14 +5,6 @@
 //! sum their q-series at the reduced point, where `|q| = |exp(2 pi i tau')| <= exp(-pi sqrt 3)`
 //! (about 0.0043), and transform the value back with the factor `c tau + d`.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::complex::Complex;
 use crate::error::{Error, check_finite_c, value_c};
 use crate::float::Float;
@@ -68,9 +60,48 @@ impl<T: Float> Reduced<T> {
     /// [`reduce_tau`] supplies the matrix; [`crate::dedekind_eta`] uses the
     /// principal square root of this factor.
     pub fn automorphy_factor(&self, tau: Complex<T>) -> Complex<T> {
-        let c = T::from_f64(self.c as f64);
-        let d = T::from_f64(self.d as f64);
+        let c = T::from_f64(matrix_float(self.c));
+        let d = T::from_f64(matrix_float(self.d));
         Complex::new(c.mul_add(tau.re, d), c * tau.im)
+    }
+}
+
+/// Convert the signed high word and unsigned low word with one final rounding.
+/// Each word and the power-of-two scaling are exact, including for caller-built matrices.
+fn matrix_float(v: i64) -> f64 {
+    let [a, b, c, d, e, f, g, h] = v.to_le_bytes();
+    f64::from(i32::from_le_bytes([e, f, g, h])) * 4_294_967_296.0
+        + f64::from(u32::from_le_bytes([a, b, c, d]))
+}
+
+/// Truncate toward zero, saturating at the signed bounds and mapping NaN to zero,
+/// as the floating-point conversion did. Decode the magnitude without a lossy cast.
+fn matrix_integer(v: f64) -> i64 {
+    let bits = v.to_bits();
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    if exponent < 1023 || (exponent == 0x7ff && fraction != 0) {
+        return 0;
+    }
+    if exponent >= 1086 {
+        return if v.is_sign_negative() {
+            i64::MIN
+        } else {
+            i64::MAX
+        };
+    }
+    let significand = fraction | (1_u64 << 52);
+    let magnitude = if exponent >= 1075 {
+        significand << (exponent - 1075)
+    } else {
+        significand >> (1075 - exponent)
+    };
+    // exponent < 1086 guarantees magnitude < 2^63.
+    let integer = i64::try_from(magnitude).unwrap_or(i64::MAX);
+    if v.is_sign_negative() {
+        -integer
+    } else {
+        integer
     }
 }
 
@@ -137,7 +168,7 @@ pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error> {
             reason: "Im tau must be greater than 0",
         });
     }
-    let limit = T::ONE.scalbn(T::MANTISSA_DIGITS as i32);
+    let limit = T::ONE.scalbn(i32::try_from(T::MANTISSA_DIGITS).unwrap_or(i32::MAX));
     let threshold = T::ONE - T::from_f64(8.0) * T::EPSILON;
     let mut m = [T::ONE, T::ZERO, T::ZERO, T::ONE];
     let mut nmod: i64 = 0;
@@ -155,7 +186,7 @@ pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error> {
                     reason: "the matrix of the reduction is not exact in the type",
                 });
             }
-            nmod = (nmod - (n.to_f64() as i64).rem_euclid(24)).rem_euclid(24);
+            nmod = (nmod - matrix_integer(n.to_f64()).rem_euclid(24)).rem_euclid(24);
             t = mobius(x, y, m);
         }
         if t.re * t.re + t.im * t.im < threshold {
@@ -176,21 +207,47 @@ pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error> {
     }
     let s = Complex::new(m[2].mul_add(x, m[3]), m[2] * y);
     let rr = (phase - s.arg() * T::HALF) * T::from_f64(12.0) / T::PI;
-    let r = (nmod + rr.round().to_f64() as i64).rem_euclid(24);
-    let int = |v: T| v.to_f64() as i64;
+    let r = (nmod + matrix_integer(rr.round().to_f64())).rem_euclid(24);
+    let int = |v: T| matrix_integer(v.to_f64());
     Ok(Reduced {
         tau: value_c(mobius(x, y, m))?,
         a: int(m[0]),
         b: int(m[1]),
         c: int(m[2]),
         d: int(m[3]),
-        eta_root: r as u8,
+        // The Euclidean remainder is in 0..24.
+        eta_root: u8::try_from(r).unwrap_or(0),
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::{Complex, Error, reduce_tau};
+
+    #[test]
+    fn matrix_conversion_boundaries() {
+        // Given signed matrix entries, conversion preserves exact values and nearest rounding.
+        for value in [0, 1, -1, i64::from(i32::MAX), i64::from(i32::MIN)] {
+            assert_eq!(super::matrix_integer(super::matrix_float(value)), value);
+        }
+        let bound = crate::float::Float::scalbn(1.0_f64, 63);
+        assert_eq!(super::matrix_float(i64::MAX), bound);
+        assert_eq!(super::matrix_float(i64::MIN), -bound);
+        assert_eq!(super::matrix_integer(bound), i64::MAX);
+        assert_eq!(super::matrix_integer(-bound), i64::MIN);
+        assert_eq!(super::matrix_integer(f64::NAN), 0);
+        assert_eq!(super::matrix_integer(f64::INFINITY), i64::MAX);
+        assert_eq!(super::matrix_integer(f64::NEG_INFINITY), i64::MIN);
+        for (value, integer) in [(0.0, 0), (-0.0, 0), (0.9, 0), (1.9, 1), (-1.9, -1)] {
+            assert_eq!(super::matrix_integer(value), integer);
+        }
+        let exact_limit = 1_i64 << 53;
+        let exact_float = crate::float::Float::scalbn(1.0_f64, 53);
+        assert_eq!(super::matrix_float(exact_limit + 1), exact_float);
+        assert_eq!(super::matrix_float(-exact_limit - 1), -exact_float);
+        assert_eq!(super::matrix_float(exact_limit + 3), exact_float + 4.0);
+        assert_eq!(super::matrix_float(-exact_limit - 3), -exact_float - 4.0);
+    }
 
     #[test]
     fn known_points() {

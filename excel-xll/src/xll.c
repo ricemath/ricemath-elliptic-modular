@@ -3,10 +3,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
-#include <winnls.h>
-#include <errhandlingapi.h>
 #include <corecrt.h>
 
 #include <stdint.h>

@@ -9,3 +9,4 @@ Rust tests, no_std checks, C smoke tests, and initial lints passed in the full g
 Full gate stopped because Staticcheck could not write its external cache. Redirecting caches into target/ and running the XLL phase directly before restarting the gate.
 The XLL phase is building directly from the gate commands; a fresh full gate is running with writable tool caches.
 The XLL cross build and all XLL lint checks pass. Wine hit a read-only runtime directory; rerunning the existing harness with a checkout-local runtime directory.
+All focused compilation and lint checks pass. Wine still requires its compiled-in read-only runtime directory despite environment overrides; full gate continues through Go cross builds.

@@ -11,6 +11,28 @@ jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn jacobi_arcdn
 jacobi_epsilon jacobi_zeta jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex
 jacobi_dn_complex`.split(/\s+/);
 const bound: Readonly<Record<string, (...args: number[]) => number | number[][]>> = functions;
+function requireBindings(members: readonly string[], bindings: typeof bound): void {
+  for (const member of members) {
+    if (member === "call" || member === "automorphyFactor") continue;
+    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    assert.equal(typeof bindings[name], "function", `missing custom function: ${member}`);
+  }
+}
+await test("Given a missing binding, When coverage is checked, Then the member is named", (): void => {
+  assert.throws(() => requireBindings(["dedekindEta"], {}), /missing custom function: dedekindEta/);
+});
+await test("Given exported functions, When help is read, Then each has exactly one custom function ID", async (): Promise<void> => {
+  const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const declarations = [...text.matchAll(/@customfunction (\w+)[\s\S]*?export function (\w+)\(/g)];
+  assert.equal(declarations.length, Object.keys(bound).length);
+  for (const name of Object.keys(bound)) {
+    assert.equal(
+      declarations.filter((match) => match[1] === name.toUpperCase() && match[2] === name).length,
+      1,
+      name,
+    );
+  }
+});
 await test("Given the new bindings, When exported, Then all 25 custom functions exist", (): void => {
   for (const name of added) assert.equal(typeof bound[name], "function", name);
 });
@@ -22,7 +44,7 @@ await test("Given native results, When replayed, Then bound f64 values and error
   const mod = await load(await readFile(wasm));
   setEngine(mod);
   const seen = new Set<string>();
-  const unbound = new Map<string, number>();
+  requireBindings(Object.keys(mod.f64), bound);
   let replayed = 0;
   for (const row of rows) {
     const [, , id, caseId, input, output, status, field] = row;
@@ -31,10 +53,7 @@ await test("Given native results, When replayed, Then bound f64 values and error
     const name = mod.functionNames[Number(id)];
     assert.ok(name, `unknown function ${id}`);
     const fn = bound[name];
-    if (fn === undefined) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `missing custom function: ${name}`);
     const args = numbers(input);
     assert.ok(args !== null, caseId);
     const label = `${name} ${caseId}`;
@@ -61,9 +80,8 @@ await test("Given native results, When replayed, Then bound f64 values and error
     replayed++;
   }
   for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no replay: ${name}`);
-  console.log(
-    `Excel replay: ${String(replayed)} bound f64 R lines; ${String(rows.length - replayed)} unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
-  );
+  assert.equal(replayed, rows.length);
+  console.log(`Excel replay: ${String(replayed)} f64 R lines; every callable member bound`);
 });
 await test("Given absent bit fields, When decoded, Then dash is none and signed zero survives", (): void => {
   assert.equal(numbers("-"), null);

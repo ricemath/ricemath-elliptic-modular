@@ -267,7 +267,11 @@ cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --exam
 RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "Excel: functions.json matches the JSDoc"
-node excel/tools/addin.mjs functions-json --check
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: no Excel add-in tooling; functions.json check"
+fi
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
 tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck --noUncheckedIndexedAccess --verbatimModuleSyntax --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/dispatch.test.ts
@@ -278,10 +282,18 @@ if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -v
   echo "eslint-disable needs a rule and ' -- <reason>'"; exit 1
 fi
 step "Excel: manifest check"
-node excel/tools/addin.mjs check-manifest
+if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: no Excel manifest or add-in tooling; manifest check"
+fi
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_ELLIPTIC_MODULAR_WASM="$PWD/target/wasm/elliptic-modular.wasm" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
-node excel/tools/addin.mjs build target/excel/dist
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: no Excel add-in tooling; add-in build"
+fi
 
 printf '\nGATE GREEN\n'

@@ -30,17 +30,19 @@ static XLOPER12 *finish(int32_t code, double value) {
 #include "udf_list.h"
 #undef UDF
 static void text(XLOPER12 *operand, XCHAR *buffer, const char *value) {
-    size_t length = 0;
-    while (length < 255 && value[length] != '\0') { buffer[length + 1] = (unsigned char)value[length]; ++length; }
+    size_t length = strlen(value);
+    if (length > 255) { length = 255; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)value[i]; }
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer;
 }
-static int register_udf(XLOPER12 *module, const char *procedure, const char *id,
+static int register_udf(const XLOPER12 *module, const char *procedure, const char *id,
                         const char *types, const char *arguments, const char *help) {
     XLOPER12 operands[10] = {0}; XLOPER12 registered = {0};
     XLOPER12 *args[10]; XCHAR buffers[10][256];
     const char *values[] = {"", procedure, types, id, arguments, "", "ricemath elliptic", "", "", help};
-    for (size_t i = 0; i < 10; ++i) { text(&operands[i], buffers[i], values[i]); args[i] = &operands[i]; }
+    for (size_t i = 0; i < 10; ++i) { text(&operands[i], buffers[i], values[i]); }
     operands[0] = *module; operands[5].xltype = xltypeNum; operands[5].val.num = 1;
+    for (size_t i = 0; i < 10; ++i) { args[i] = &operands[i]; }
     return callback(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 int WINAPI xlAutoOpen(void) {

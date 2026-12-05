@@ -8,3 +8,4 @@ The GCC analyzer also passes for the harness. The full gate is still running; ch
 Rust tests, no_std checks, C smoke tests, and initial lints passed in the full gate; the reported XLL failure has not reproduced in focused checks.
 Full gate stopped because Staticcheck could not write its external cache. Redirecting caches into target/ and running the XLL phase directly before restarting the gate.
 The XLL phase is building directly from the gate commands; a fresh full gate is running with writable tool caches.
+The XLL cross build and all XLL lint checks pass. Wine hit a read-only runtime directory; rerunning the existing harness with a checkout-local runtime directory.

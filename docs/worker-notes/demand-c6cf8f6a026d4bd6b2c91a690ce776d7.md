@@ -11,4 +11,6 @@ Package content assertions pass. Octave untar briefly changes directory, so the 
 New tests pass in about one second; miss_hit style, lint and metrics all pass. Waiting for the full gate, with no protected source changes.
 Gate passed Rust, C and documentation checks and reached Go lint. README comparison confirms exactly one added MATLAB bullet. Added missing-MEX and normalized-path edge cases.
 All three package tests pass, including missing MEX and normalized output paths. Gate stopped at staticcheck because its default cache is read-only; rerunning with temporary XDG and golangci caches.
-Implementation is complete at 252 MATLAB/package lines, below the 400-line limit. Final gate rerun uses writable temporary caches; no Git metadata writes or publication.
+Implementation is complete at 253 MATLAB/package lines, below the 400-line limit. Final gate rerun uses writable temporary caches; no Git metadata writes or publication.
+Temporary cache override resolved staticcheck; Go lint reports zero issues. Gate is now running Go race tests and the remaining language checks.
+Final source review: no protected files edited; documentation names all wrappers and both error forms. Awaiting the gate race-test phase.

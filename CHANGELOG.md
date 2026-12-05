@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Local Python ctypes package in f64 and f32, with fixture replay, thread checks, and a checked example in `docs/python.md` (not published, no wheel).
 - WebAssembly module and private JavaScript wrapper in f64 and f32, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).
 - C library `capi/` (stateless, static and shared library, `no_std` static library, error details, generated header `capi/include/ricemath_elliptic.h`, the functions listed in `docs/c-api.md` in f64 and f32, not published).
 

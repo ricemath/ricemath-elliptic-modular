@@ -146,6 +146,11 @@ A pure-Perl port is in `perl/` (Perl core runtime only, no compiler); see [docs/
 The WebAssembly module `wasm/` and its JavaScript wrapper expose the Rust functions in both precisions to Node and browsers.
 The package is private and not published; build and run it from a local checkout as described in [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The local package `ricemath_elliptic_modular` uses ctypes to call the C library in both precisions.
+It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup and a checked example.
+
 ## Check citations and licence
 
 The [specifications](spec/) record every citation with its source, locator and read state.

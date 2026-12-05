@@ -1,6 +1,17 @@
 /* Given native fixture results, replay each registered f64 call through its export. */
+#include "xll_abi.h"
+#include "ricemath_elliptic.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stdlib.h>
 #include <errno.h>
+int xll_replay(HMODULE module, const char *path);
+const char *xll_replay_types(size_t index);
+int xll_check_result(HMODULE module, const char *name, const char *types,
+                     const double *args, const double *expected, size_t count);
 static const char *const fixture_names[] = {
     "ellipk", "ellipe", "nome", "parameter_from_nome",
     "jacobi_sn", "jacobi_cn", "jacobi_dn", "jacobi_am",
@@ -36,6 +47,11 @@ static struct replay_entry replay_entries[] = {
 #include "udf_list.h"
 #undef UDF
 };
+const char *xll_replay_types(size_t index) { return replay_entries[index].types; }
+static int same_bits(double actual, double expected) {
+    uint64_t a = 0; uint64_t b = 0;
+    memcpy(&a, &actual, sizeof(a)); memcpy(&b, &expected, sizeof(b)); return a == b;
+}
 static XLOPER12 *invoke(HMODULE module, const char *name, const char *types, const double *a) {
     FARPROC address = GetProcAddress(module, name);
     static XLOPER12 cells[4]; static XLOPER12 operands[2];
@@ -89,6 +105,10 @@ static int compare_result(const XLOPER12 *actual, const double *expected, size_t
     }
     return count != 0;
 }
+int xll_check_result(HMODULE module, const char *name, const char *types,
+                     const double *args, const double *expected, size_t count) {
+    return compare_result(invoke(module, name, types, args), expected, count, 0);
+}
 static int replay_row(HMODULE module, char **field, unsigned *skipped) {
     char *end = NULL;
     char name[96]; double args[8] = {0};
@@ -113,7 +133,8 @@ static int replay_row(HMODULE module, char **field, unsigned *skipped) {
 }
 static size_t split_fields(char *line, char **fields) {
     char *context = NULL; size_t count = 0;
-    line[strcspn(line, "\r\n")] = 0;
+    char *newline = strpbrk(line, "\r\n");
+    if (newline != NULL) { *newline = 0; }
     for (char *part = strtok_s(line, "\t", &context); part != NULL; part = strtok_s(NULL, "\t", &context)) {
         if (count == 8) { return 0; } fields[count++] = part;
     }
@@ -126,7 +147,7 @@ static unsigned replay_coverage(void) {
     }
     return missing;
 }
-static int replay(HMODULE module, const char *path) {
+int xll_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); char line[2048]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0; int ended = 0;
     if (file == NULL) { fprintf(stderr, "Missing results: %s\n", path); return 1; }
     while (fgets(line, sizeof(line), file) != NULL) {

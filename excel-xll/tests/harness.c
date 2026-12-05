@@ -85,6 +85,23 @@ static void test_three(HMODULE module, const char *name,
     actual = call(-1, 2, 3);
     check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input");
 }
+static void test_lifecycle(HMODULE module) {
+    XLOPER12 * (WINAPI *info)(const XLOPER12 *) = NULL;
+    int (WINAPI *close_addin)(void) = NULL;
+    XLOPER12 action = {0};
+    FARPROC address = symbol(module, "xlAddInManagerInfo12");
+    memcpy((void *)&info, (const void *)&address, sizeof(info));
+    if (info != NULL) {
+        action.xltype = xltypeInt; action.val.w = 1;
+        check(equal_text(info(&action), "ricemath elliptic"), "manager integer action");
+        action.xltype = xltypeNum; action.val.num = 1;
+        check(equal_text(info(&action), "ricemath elliptic"), "manager numeric action");
+        check(info(NULL)->xltype == xltypeErr, "manager missing action");
+    }
+    address = symbol(module, "xlAutoClose");
+    memcpy((void *)&close_addin, (const void *)&address, sizeof(close_addin));
+    check(close_addin != NULL && close_addin() == 1, "xlAutoClose");
+}
 int main(int argc, char **argv) {
     HMODULE module;
     int (WINAPI *open_addin)(void) = NULL;
@@ -102,6 +119,7 @@ int main(int argc, char **argv) {
     test_one(module, "xll_ellipe", rm_elliptic_ellipe);
     test_three(module, "xll_carlson_rf", rm_elliptic_carlson_rf);
     test_three(module, "xll_carlson_rd", rm_elliptic_carlson_rd);
+    test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");
     printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;

@@ -7,3 +7,4 @@ New tests failed on the absent document and builder. Read local Octave package d
 Implemented the builder, checked example, full API table and README bullet. Temporary package install/load/uninstall passes; captured example output directly from Octave.
 Focused documentation and package tests pass, including changed-output detection. Checking miss_hit before the full gate.
 Full gate started. Fixed one miss_hit return style issue; strengthened package assertions for licence contents, author metadata, complete INDEX and removed staging.
+Package content assertions pass. Octave untar briefly changes directory, so the test now converts search paths to absolute paths and restores them afterward. Gate is still running.

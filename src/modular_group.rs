@@ -5,13 +5,6 @@
 //! sum their q-series at the reduced point, where `|q| = |exp(2 pi i tau')| <= exp(-pi sqrt 3)`
 //! (about 0.0043), and transform the value back with the factor `c tau + d`.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::complex::Complex;
 use crate::error::{Error, check_finite_c, value_c};

@@ -4,3 +4,4 @@ Add the directly required standard headers, then run the declared gate and fix a
 Keep changes restricted to the authorized XLL files and this required worker record.
 The retained xll.c and harness.c already include stddef.h; replay.c still lacked the direct header for size_t. Added that include after starting the focused lint reproduction; next run the complete declared gate.
 The complete gate has passed prerequisite, fixture integrity, spec consistency, formatting and Rust clippy checks; C lint is in progress. No additional implementation changes are needed so far.
+- 2026-12-05T02:30:37Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-b421282ebb824c6dac4f7aa6e916e9da.md, excel-xll/tests/replay.c.

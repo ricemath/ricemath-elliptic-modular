@@ -10,3 +10,4 @@ Full gate stopped because Staticcheck could not write its external cache. Redire
 The XLL phase is building directly from the gate commands; a fresh full gate is running with writable tool caches.
 The XLL cross build and all XLL lint checks pass. Wine hit a read-only runtime directory; rerunning the existing harness with a checkout-local runtime directory.
 All focused compilation and lint checks pass. Wine still requires its compiled-in read-only runtime directory despite environment overrides; full gate continues through Go cross builds.
+Go checks and cross builds passed; the full gate has reached Perl. No production source change is indicated by the reported XLL diagnostic on the merged checkout.

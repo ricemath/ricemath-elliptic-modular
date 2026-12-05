@@ -8,8 +8,8 @@ import { after, test } from 'node:test';
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'prettier', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+  'prettier', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const gate = resolve('tools/gate.sh');
 
 function checkActions(folder) {
@@ -107,6 +107,13 @@ if (process.argv[2] === '--check-actions') {
     const source = readFileSync(gate, 'utf8');
     assert.doesNotMatch(source, /\bhave(?:_go)?\s*\(|\bif have(?:_go)?\b|SKIPPED:.*(?:not installed|rust target)/);
     assert.match(source, /step "workflow actions are pinned by full commit hash"/);
+  });
+  // Given required XLL checks, when CI provisions the gate, then its tools and Rust target are installed.
+  test('CI provisions XLL prerequisites', () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    assert.match(source, /sudo apt-get install[^\n]*\bgcc-mingw-w64-x86-64\b/);
+    assert.match(source, /sudo apt-get install[^\n]*\bwine\b/);
+    assert.match(source, /rustup target add[^\n]*\bx86_64-pc-windows-gnu\b/);
   });
   test('CI provisions and runs the gate directly', () => {
     const source = readFileSync('.github/workflows/release-ci.yml', 'utf8');

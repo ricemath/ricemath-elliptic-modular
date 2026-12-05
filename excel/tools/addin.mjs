@@ -36,13 +36,8 @@ function metadata() {
       const lines = match[1].split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
       if (!id) continue;
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const start = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, start).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
       const parameters = match[3].trim()
         ? match[3]
@@ -86,7 +81,9 @@ function checkManifest() {
     .replace(/<\?[\s\S]*?\?>/g, "");
   const stack = [];
   let roots = 0;
-  for (const token of xml.match(/<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = xml.match(/<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== xml) fail("Malformed XML tokens");
+  for (const token of tokens) {
     if (!token.startsWith("<")) {
       if (
         (!stack.length && token.trim()) ||
@@ -113,9 +110,7 @@ function checkManifest() {
     fail("Invalid namespace: expected ELLIPTIC");
   if (!xml.includes(`<Version>${JSON.parse(read("excel/package.json")).version}.0</Version>`))
     fail("Invalid manifest Version");
-  for (const match of xml.matchAll(
-    /(?:DefaultValue|<SourceLocation[^>]*DefaultValue)="(https:[^"]+)"/g,
-  )) {
+  for (const match of xml.matchAll(/(?:<bt:Url|<SourceLocation)\s[^>]*DefaultValue="([^"]+)"/g)) {
     const url = new URL(match[1]);
     const path = url.pathname.slice(1);
     if (
@@ -125,7 +120,6 @@ function checkManifest() {
     )
       fail(`Missing manifest resource: ${match[1]}`);
   }
-  return xml;
 }
 function build(out) {
   checkManifest();

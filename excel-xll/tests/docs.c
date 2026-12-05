@@ -47,7 +47,7 @@ static int doc_line(FILE *file, char *line, size_t size, size_t *number) {
     return 1;
 }
 
-static int doc_output(FILE *file, size_t *number, char expected[4][160]) {
+static int doc_output(FILE *file, size_t *number, const char expected[4][160]) {
     char line[2048] = {0};
     for (size_t i = 0; i < 6; ++i) {
         const char *want = "```";

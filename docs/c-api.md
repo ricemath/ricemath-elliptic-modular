@@ -67,7 +67,7 @@ Use the generated declarations for alignment and padding.
 The methods and operators of Rust `Complex` are left out: C callers supply
 complex arithmetic themselves.
 
-The following table lists the 45 functions and `rm_elliptic_automorphy_factor`.
+The following table lists the 46 functions and `rm_elliptic_automorphy_factor`.
 Names omit the common `rm_elliptic_` prefix. All have an `_f32` version.
 Arguments below omit the final output pointer and optional detail pointer;
 “real” means `double` and “complex” means `rm_elliptic_complex` in the f64 API.
@@ -92,6 +92,7 @@ Arguments below omit the final output pointer and optional detail pointer;
 | `theta` | `theta3` | complex `z, q` | Complex Jacobi theta3(z,q). |
 | `theta` | `theta4` | complex `z, q` | Complex Jacobi theta4(z,q). |
 | `eta` | `dedekind_eta` | complex `tau` | Complex Dedekind eta(tau). |
+| `eta` | `eisenstein_e2` | complex `tau` | Complex normalized quasi-modular Eisenstein E2. |
 | `modular` | `eisenstein_e4` | complex `tau` | Complex normalized Eisenstein E4. |
 | `modular` | `eisenstein_e6` | complex `tau` | Complex normalized Eisenstein E6. |
 | `modular` | `modular_discriminant` | complex `tau` | Complex discriminant Delta = eta^24. |

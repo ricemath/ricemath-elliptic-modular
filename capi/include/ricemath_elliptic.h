@@ -107,6 +107,9 @@ int32_t rm_elliptic_theta4_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f3
 /* Dedekind eta, using `q = exp(2 pi i tau)` in modular q-series. */
 int32_t rm_elliptic_dedekind_eta(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_dedekind_eta_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* Quasi-modular Eisenstein E2, using `q = exp(2 pi i tau)` in its series. */
+int32_t rm_elliptic_eisenstein_e2(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+int32_t rm_elliptic_eisenstein_e2_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
 /* Eisenstein E4, using `q = exp(2 pi i tau)` in modular q-series. */
 int32_t rm_elliptic_eisenstein_e4(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_eisenstein_e4_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);

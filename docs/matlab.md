@@ -3,7 +3,7 @@
 ## Status
 
 Not published. These functions call the Rust C library through one stateless MEX
- gateway. No File Exchange upload or public Octave package is available. The local
+gateway. No File Exchange upload or public Octave package is available. The local
 binary package targets Octave 8 or newer and the platform that built its MEX file.
 The package version matches `Cargo.toml` (currently 0.1.0).
 
@@ -217,4 +217,10 @@ fprintf('ellipk error: %.12g %s\n', err.status, err.kind_name);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
+ellipk: 1.8540746773
+nome: 0.0432139182638
+jacobi_sn_cn_dn: 0.293412733168 0.955985861828 0.978240504174
+theta3: 1.18805937891 -0.0157397187946
+klein_j: 1728 0
+ellipk error: 3 no_value
 ```

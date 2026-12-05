@@ -4,3 +4,5 @@ Keep changes within the named paths and this required worker note.
 Run focused Octave checks and the declared project gate; do not write Git metadata.
 Read the MATLAB dispatch and test conventions; Octave 8.4 and its compiler are available. Starting failing tests and a temporary-only package layout.
 New tests failed on the absent document and builder. Read local Octave package documentation; use an isolated child process to avoid writing user package configuration.
+Implemented the builder, checked example, full API table and README bullet. Temporary package install/load/uninstall passes; captured example output directly from Octave.
+Focused documentation and package tests pass, including changed-output detection. Checking miss_hit before the full gate.

@@ -36,8 +36,7 @@ static const char *const required_exports[] = {
     "xll_theta4_prime", "xll_theta_tau", "xll_weierstrass_zeta", "xll_weierstrass_sigma",
 };
 static int same_bits(double actual, double expected);
-// NOLINTNEXTLINE(bugprone-suspicious-include): The gate links one harness translation unit.
-#include "replay.c"
+#include <../tests/replay.c>
 static int equal_text(const XLOPER12 *value, const char *text) {
     const size_t length = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }

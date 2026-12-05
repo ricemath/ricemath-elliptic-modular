@@ -47,6 +47,46 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-actions
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+import pathlib
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"release files: {message}")
+
+
+def scalar(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+fields = dict(re.findall(r"^([\w-]+):[ \t]*(.*)$", citation, re.MULTILINE))
+require(scalar(fields.get("cff-version", "")) == "1.2.0", "cff-version must be 1.2.0")
+title = scalar(fields.get("title", ""))
+require(bool(title), "CITATION.cff needs a title")
+require(scalar(fields.get("license", "")) == "MIT OR Apache-2.0", "CITATION.cff license mismatch")
+for field, value in re.findall(r"^\s*(?:-\s*)?(orcid|doi|date-released):[ \t]*(.*)$", citation, re.MULTILINE):
+    require(value.strip() == '""', f"CITATION.cff owner field {field} must be absent or \"\"")
+
+metadata = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+require(isinstance(metadata, dict), ".zenodo.json must be an object")
+require(metadata.get("title") == title, "release titles differ")
+require(metadata.get("license") == "MIT OR Apache-2.0", ".zenodo.json license mismatch")
+for field in ("doi", "publication_date"):
+    require(metadata.get(field) == "", f".zenodo.json owner field {field} must be empty")
+creators = metadata.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json needs creators")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json owner field orcid must be empty")
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

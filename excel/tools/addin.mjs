@@ -112,6 +112,8 @@ function checkManifest() {
     fail("Invalid namespace: expected ELLIPTIC");
   if (!xml.includes(`<Version>${JSON.parse(read("excel/package.json")).version}.0</Version>`))
     fail("Invalid manifest Version");
+  for (const [, id] of xml.matchAll(/\bresid="([^"]+)"/g))
+    if (!xml.includes(` id="${id}"`)) fail(`Missing manifest resource id: ${id}`);
   for (const match of xml.matchAll(/(?:<bt:Url|<SourceLocation)\s[^>]*DefaultValue="([^"]+)"/g)) {
     const url = new URL(match[1]);
     const path = url.pathname.slice(1);

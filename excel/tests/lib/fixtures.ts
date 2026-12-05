@@ -15,10 +15,8 @@ export function numbers(field: string): number[] | null {
 }
 export async function fixtures(): Promise<Map<string, string[]>> {
   const rows = new Map<string, string[]>();
-  const tables =
-    "reduce values e2 incomplete third_kind jacobi_any_m jacobi_inverse theta_prime theta_tau weierstrass weierstrass_zeta".split(
-      " ",
-    );
+  const tables = `reduce values e2 incomplete third_kind jacobi_any_m jacobi_inverse
+theta_prime theta_tau weierstrass weierstrass_zeta`.split(/\s+/);
   for (const table of tables) {
     for (const suffix of ["", "_f32"]) {
       const folder = table === "reduce" || table === "values" ? "fixtures" : "data";

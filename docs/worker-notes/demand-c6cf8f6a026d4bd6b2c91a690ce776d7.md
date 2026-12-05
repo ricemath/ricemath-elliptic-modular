@@ -2,3 +2,4 @@ Implement the authorized MATLAB documentation and temporary Octave package.
 Start with documentation/package tests, then add the builder and checked example.
 Keep changes within the named paths and this required worker note.
 Run focused Octave checks and the declared project gate; do not write Git metadata.
+Read the MATLAB dispatch and test conventions; Octave 8.4 and its compiler are available. Starting failing tests and a temporary-only package layout.

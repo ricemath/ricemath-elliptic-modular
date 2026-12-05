@@ -126,10 +126,8 @@ export function ellippi_incomplete(n: number, phi: number, m: number): number {
  * @returns One dimensionless row: sn, cn, dn.
  */
 export function jacobi_sn_cn_dn(u: number, m: number): number[][] {
-  return call(() => {
-    const v = engine().f64.jacobiSnCnDn(u, m);
-    return [[v.sn, v.cn, v.dn]];
-  });
+  const v = call(() => engine().f64.jacobiSnCnDn(u, m));
+  return [[v.sn, v.cn, v.dn]];
 }
 /**
  * Jacobi sn of a real argument.
@@ -169,10 +167,8 @@ export function jacobi_dn(u: number, m: number): number {
  * @returns One dimensionless row: sn, cn, dn.
  */
 export function jacobi_sn_cn_dn_any_m(u: number, m: number): number[][] {
-  return call(() => {
-    const v = engine().f64.jacobiSnCnDnAnyM(u, m);
-    return [[v.sn, v.cn, v.dn]];
-  });
+  const v = call(() => engine().f64.jacobiSnCnDnAnyM(u, m));
+  return [[v.sn, v.cn, v.dn]];
 }
 /**
  * Jacobi sn of a real argument.
@@ -273,10 +269,8 @@ export function jacobi_zeta(u: number, m: number): number {
  * @returns One dimensionless row: sn.re, sn.im, cn.re, cn.im, dn.re, dn.im.
  */
 export function jacobi_sn_cn_dn_complex(zRe: number, zIm: number, m: number): number[][] {
-  return call(() => {
-    const v = engine().f64.jacobiSnCnDnComplex(zRe, zIm, m);
-    return [[v.sn.re, v.sn.im, v.cn.re, v.cn.im, v.dn.re, v.dn.im]];
-  });
+  const v = call(() => engine().f64.jacobiSnCnDnComplex(zRe, zIm, m));
+  return [[v.sn.re, v.sn.im, v.cn.re, v.cn.im, v.dn.re, v.dn.im]];
 }
 /**
  * Jacobi sn of a complex argument.
@@ -287,10 +281,8 @@ export function jacobi_sn_cn_dn_complex(zRe: number, zIm: number, m: number): nu
  * @returns One dimensionless row: re, im.
  */
 export function jacobi_sn_complex(zRe: number, zIm: number, m: number): number[][] {
-  return call(() => {
-    const v = engine().f64.jacobiSnComplex(zRe, zIm, m);
-    return [[v.re, v.im]];
-  });
+  const v = call(() => engine().f64.jacobiSnComplex(zRe, zIm, m));
+  return [[v.re, v.im]];
 }
 /**
  * Jacobi cn of a complex argument.
@@ -301,10 +293,8 @@ export function jacobi_sn_complex(zRe: number, zIm: number, m: number): number[]
  * @returns One dimensionless row: re, im.
  */
 export function jacobi_cn_complex(zRe: number, zIm: number, m: number): number[][] {
-  return call(() => {
-    const v = engine().f64.jacobiCnComplex(zRe, zIm, m);
-    return [[v.re, v.im]];
-  });
+  const v = call(() => engine().f64.jacobiCnComplex(zRe, zIm, m));
+  return [[v.re, v.im]];
 }
 /**
  * Jacobi dn of a complex argument.
@@ -315,8 +305,6 @@ export function jacobi_cn_complex(zRe: number, zIm: number, m: number): number[]
  * @returns One dimensionless row: re, im.
  */
 export function jacobi_dn_complex(zRe: number, zIm: number, m: number): number[][] {
-  return call(() => {
-    const v = engine().f64.jacobiDnComplex(zRe, zIm, m);
-    return [[v.re, v.im]];
-  });
+  const v = call(() => engine().f64.jacobiDnComplex(zRe, zIm, m));
+  return [[v.re, v.im]];
 }

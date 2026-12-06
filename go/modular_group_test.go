@@ -43,15 +43,24 @@ func TestReduceTauInvariance(t *testing.T) {
 
 // Given known points, when reduced, then the matrices and roots are the Rust values.
 func TestReduceTauKnownPoints(t *testing.T) {
-	r, _ := ReduceTau(NewComplex(0.0, 1.0))
+	r, err := ReduceTau(NewComplex(0.0, 1.0))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if want := (Reduced[float64]{Tau: NewComplex(0.0, 1.0), A: 1, D: 1}); r != want {
 		t.Errorf("%+v", r)
 	}
-	r32, _ := ReduceTau(NewComplex[float32](1, 1))
+	r32, err := ReduceTau(NewComplex[float32](1, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if r32.A != 1 || r32.B != -1 || r32.C != 0 || r32.D != 1 || r32.EtaRoot != 23 {
 		t.Errorf("%+v", r32)
 	}
-	h, _ := ReduceTau(NewComplex(0.0, 0.5))
+	h, err := ReduceTau(NewComplex(0.0, 0.5))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if h.Tau != NewComplex(0.0, 2) || h.A != 0 || h.B != -1 || h.C != 1 || h.D != 0 || h.EtaRoot != 21 {
 		t.Errorf("%+v", h)
 	}
@@ -59,7 +68,10 @@ func TestReduceTauKnownPoints(t *testing.T) {
 	if f := h.AutomorphyFactor(tau); f != tau {
 		t.Errorf("factor %v", f)
 	}
-	g, _ := ReduceTau(NewComplex(7.25, 0.5))
+	g, err := ReduceTau(NewComplex(7.25, 0.5))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if g.A*g.D-g.B*g.C != 1 || math.Abs(g.Tau.Re) > 0.5 || g.Tau.NormSqr() < 1-1e-15 {
 		t.Errorf("%+v", g)
 	}

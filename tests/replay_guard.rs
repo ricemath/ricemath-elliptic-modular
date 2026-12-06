@@ -153,10 +153,6 @@ fn replay_complex_rejects_a_value_off_by_a_small_factor() {
 
 #[test]
 #[should_panic(expected = "failed rows")]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn replay_complex_rejects_the_wrong_error() {
     let oracle = Oracle::new::<f32>();
     common::replay_complex::<f32, _>("theta3", |a, b| {
@@ -166,7 +162,7 @@ fn replay_complex_rejects_the_wrong_error() {
                 name,
                 reason: "test",
             }),
-            other => other.map(|(o, oi)| Complex::new(o as f32, oi as f32)),
+            other => other.map(|(o, oi)| Complex::new(f32::from_f64(o), f32::from_f64(oi))),
         }
     });
 }

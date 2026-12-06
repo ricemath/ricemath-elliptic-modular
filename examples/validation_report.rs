@@ -1,7 +1,7 @@
 //! Writes the validation report (fixture replay results) as JSON to the path in the first argument.
 
 #[path = "../tests/common/mod.rs"]
-mod common;
+pub mod common;
 
 use core::fmt::Write as _;
 use ricemath_elliptic_modular::{

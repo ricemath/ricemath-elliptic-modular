@@ -132,12 +132,12 @@ func value[T em.Float](fn int, names string, a, b em.Complex[T]) (em.Complex[T],
 	return fromC[T](out.v[0]), err
 }
 
-func triple[T em.Float](fn int, names string, a, b em.Complex[T]) (em.Complex[T], em.Complex[T], em.Complex[T], error) {
+func triple[T em.Float](fn int, names string, a, b em.Complex[T]) (sn, cn, dn em.Complex[T], err error) {
 	out, err := run(fn, names, a, b, 0, 0)
 	return fromC[T](out.v[0]), fromC[T](out.v[1]), fromC[T](out.v[2]), err
 }
 
-func realTriple[T em.Float](fn int, u, m T) (T, T, T, error) {
+func realTriple[T em.Float](fn int, u, m T) (sn, cn, dn T, err error) {
 	a, b, c, err := triple(fn, "u,m", fromReal(u), fromReal(m))
 	return a.Re, b.Re, c.Re, err
 }
@@ -196,10 +196,10 @@ func JacobiAm(u, m float64) (float64, error) { return eval(14, "u,m", u, m) }
 func JacobiAmF32(u, m float32) (float32, error) { return eval(15, "u,m", u, m) }
 
 // JacobiSnCnDn calls Rust jacobi_sn_cn_dn with float64 inputs.
-func JacobiSnCnDn(u, m float64) (float64, float64, float64, error) { return realTriple(16, u, m) }
+func JacobiSnCnDn(u, m float64) (sn, cn, dn float64, err error) { return realTriple(16, u, m) }
 
 // JacobiSnCnDnF32 calls Rust jacobi_sn_cn_dn with float32 inputs.
-func JacobiSnCnDnF32(u, m float32) (float32, float32, float32, error) { return realTriple(17, u, m) }
+func JacobiSnCnDnF32(u, m float32) (sn, cn, dn float32, err error) { return realTriple(17, u, m) }
 
 // JacobiSnComplex calls Rust jacobi_sn_complex with float64 inputs.
 func JacobiSnComplex(z Complex, m float64) (Complex, error) { return value(18, "z,m", z, fromReal(m)) }
@@ -226,12 +226,12 @@ func JacobiDnComplexF32(z ComplexF32, m float32) (ComplexF32, error) {
 }
 
 // JacobiSnCnDnComplex calls Rust jacobi_sn_cn_dn_complex with float64 inputs.
-func JacobiSnCnDnComplex(z Complex, m float64) (Complex, Complex, Complex, error) {
+func JacobiSnCnDnComplex(z Complex, m float64) (sn, cn, dn Complex, err error) {
 	return triple(24, "z,m", z, fromReal(m))
 }
 
 // JacobiSnCnDnComplexF32 calls Rust jacobi_sn_cn_dn_complex with float32 inputs.
-func JacobiSnCnDnComplexF32(z ComplexF32, m float32) (ComplexF32, ComplexF32, ComplexF32, error) {
+func JacobiSnCnDnComplexF32(z ComplexF32, m float32) (sn, cn, dn ComplexF32, err error) {
 	return triple(25, "z,m", z, fromReal(m))
 }
 
@@ -400,10 +400,10 @@ func EllippiIncompleteF32(n, phi, m float32) (float32, error) {
 }
 
 // JacobiSnCnDnAnyM calls Rust jacobi_sn_cn_dn_any_m with float64 inputs.
-func JacobiSnCnDnAnyM(u, m float64) (float64, float64, float64, error) { return realTriple(74, u, m) }
+func JacobiSnCnDnAnyM(u, m float64) (sn, cn, dn float64, err error) { return realTriple(74, u, m) }
 
 // JacobiSnCnDnAnyMF32 calls Rust jacobi_sn_cn_dn_any_m with float32 inputs.
-func JacobiSnCnDnAnyMF32(u, m float32) (float32, float32, float32, error) {
+func JacobiSnCnDnAnyMF32(u, m float32) (sn, cn, dn float32, err error) {
 	return realTriple(75, u, m)
 }
 

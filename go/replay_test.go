@@ -93,7 +93,7 @@ func fixturePath[T Float](dir, base string) string {
 
 // checkRow enforces O: |y-o|<=k*eps*scale and X: |y-x|<=bound+|x-o|.
 // Complex error is the modulus; route X compares the real part only, as in Rust.
-func checkRow(at string, o, oi, scale, k float64, x string, want string, y, yi float64, err error, e float64, r *replayReport, failures *[]string) {
+func checkRow(at string, o, oi, scale, k float64, x, want string, y, yi float64, err error, e float64, r *replayReport, failures *[]string) {
 	r.Rows++
 	if want != "-" {
 		r.ErrorRows++
@@ -301,7 +301,7 @@ type replayReduction[T Float] struct {
 }
 
 // mobiusF64 returns (a*tau+b)/(c*tau+d) and |tau|/|c*tau+d|².
-func mobiusF64(tau Complex[float64], m [4]int64) (Complex[float64], float64) {
+func mobiusF64(tau Complex[float64], m [4]int64) (image Complex[float64], scale float64) {
 	a, b, c, d := float64(m[0]), float64(m[1]), float64(m[2]), float64(m[3])
 	nr, ni := math.FMA(a, tau.Re, b), a*tau.Im
 	dr, di := math.FMA(c, tau.Re, d), c*tau.Im

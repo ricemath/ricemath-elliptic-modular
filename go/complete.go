@@ -277,9 +277,9 @@ func incomplete[T Float](phi, m T, second bool) (T, error) {
 	}
 	local := s * rf
 	if second {
-		rd, e := CarlsonRd(c*c, y, T(1))
-		if e != nil {
-			return 0, e
+		rd, rdErr := CarlsonRd(c*c, y, T(1))
+		if rdErr != nil {
+			return 0, rdErr
 		}
 		local -= m * s * s * s * rd / 3
 	}

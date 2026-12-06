@@ -44,7 +44,7 @@ func jacobiValues[T Float](u, m T) (sn, cn, dn, am T, err error) {
 // sn=sin(am), cn=cos(am), dn=sqrt(1-m+m*cn²). The argument u is dimensionless.
 // InvalidInputError checks finite m in [0,1] before finite u;
 // NoConvergenceError denotes failure of the Landen iteration within 30 steps.
-func JacobiSnCnDn[T Float](u, m T) (T, T, T, error) {
+func JacobiSnCnDn[T Float](u, m T) (sn, cn, dn T, err error) {
 	s, c, d, _, e := jacobiValues(u, m)
 	return s, c, d, e
 }
@@ -78,7 +78,7 @@ func JacobiDn[T Float](u, m T) (T, error) {
 // returns (s/(d*sqrt(1-m)),c/d,1/d) at (u*sqrt(1-m),-m/(1-m)).
 // InvalidInputError checks finite m before finite u, including transformed u;
 // NoConvergenceError denotes Landen iteration failure.
-func JacobiSnCnDnAnyM[T Float](u, m T) (T, T, T, error) {
+func JacobiSnCnDnAnyM[T Float](u, m T) (sn, cn, dn T, err error) {
 	if e := checkFinite("m", m); e != nil {
 		return 0, 0, 0, e
 	}

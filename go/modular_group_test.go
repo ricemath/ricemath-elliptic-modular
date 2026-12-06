@@ -29,9 +29,9 @@ func TestReduceTauInvariance(t *testing.T) {
 			t.Fatalf("%v: %+v %v", t0, r, err)
 		}
 		for _, n := range []int64{1, 5, -7, 24} {
-			s, err := ReduceTau(NewComplex(t0.Re+float64(n), t0.Im))
-			if err != nil || s.Tau.Sub(t0).Abs() > 1e-14 || int64(s.EtaRoot) != mod24(-n) {
-				t.Errorf("%v + %d: %+v %v", t0, n, s, err)
+			s, shiftErr := ReduceTau(NewComplex(t0.Re+float64(n), t0.Im))
+			if shiftErr != nil || s.Tau.Sub(t0).Abs() > 1e-14 || int64(s.EtaRoot) != mod24(-n) {
+				t.Errorf("%v + %d: %+v %v", t0, n, s, shiftErr)
 			}
 		}
 		s, err := ReduceTau(NewComplex(-1.0, 0).Div(t0))

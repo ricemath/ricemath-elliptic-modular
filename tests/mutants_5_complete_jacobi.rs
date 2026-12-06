@@ -81,3 +81,8 @@ fn tiny_nome_rounds_to_its_linear_limit() {
         );
     }
 }
+
+#[test]
+fn large_finite_amplitude_diagnostic() {
+    assert!(jacobi_am(f64::MAX / 32.0, 0.8).unwrap().is_finite());
+}

@@ -1,6 +1,6 @@
 //! Observable boundary regressions for complete, Jacobi, reduction and nome mutations.
-use ricemath_elliptic_modular::{Complex, Float, ellipe, parameter_from_nome, reduce_tau};
 use ricemath_elliptic_modular::jacobi::{jacobi_am, jacobi_sn_cn_dn_any_m};
+use ricemath_elliptic_modular::{Complex, ellipe, parameter_from_nome, reduce_tau};
 
 #[test]
 fn reduction_at_the_exact_inversion_threshold() {
@@ -46,7 +46,13 @@ fn simpson(f: impl Fn(f64) -> f64, upper: f64, steps: u32) -> f64 {
 fn complete_e_and_amplitude_against_defining_integrals() {
     // Given regular parameters, when evaluated, then independent quadrature matches E and F(am)=u.
     for m in [-3.0_f64, -0.125, 0.125, 0.5, 0.875] {
-        let integral = |n| simpson(|x| libm::sqrt(1.0 - m * libm::sin(x).powi(2)), core::f64::consts::FRAC_PI_2, n);
+        let integral = |n| {
+            simpson(
+                |x| libm::sqrt(1.0 - m * libm::sin(x).powi(2)),
+                core::f64::consts::FRAC_PI_2,
+                n,
+            )
+        };
         let reference = integral(4096);
         assert!((reference - integral(2048)).abs() < 64.0 * f64::EPSILON * reference);
         assert!((ellipe(m).unwrap() - reference).abs() < 64.0 * f64::EPSILON * reference);
@@ -63,9 +69,15 @@ fn complete_e_and_amplitude_against_defining_integrals() {
 fn tiny_nome_rounds_to_its_linear_limit() {
     // Given a nome whose quadratic correction is below half an ulp, then m rounds to 16q.
     for q in [f64::EPSILON / 64.0, f64::EPSILON / 32.0] {
-        assert_eq!(parameter_from_nome(q).unwrap().to_bits(), (16.0 * q).to_bits());
+        assert_eq!(
+            parameter_from_nome(q).unwrap().to_bits(),
+            (16.0 * q).to_bits()
+        );
     }
     for q in [f32::EPSILON / 64.0, f32::EPSILON / 32.0] {
-        assert_eq!(parameter_from_nome(q).unwrap().to_bits(), (16.0 * q).to_bits());
+        assert_eq!(
+            parameter_from_nome(q).unwrap().to_bits(),
+            (16.0 * q).to_bits()
+        );
     }
 }

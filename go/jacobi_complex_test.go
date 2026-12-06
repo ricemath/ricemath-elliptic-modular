@@ -55,7 +55,10 @@ func TestJacobiComplexIdentities(t *testing.T) {
 func TestJacobiComplexRealAxisConjugateTriple(t *testing.T) {
 	for _, m := range jcMs {
 		for _, x := range []float64{0.3, -2.2} {
-			s, c, d, _ := JacobiSnCnDn(x, m)
+			s, c, d, err := JacobiSnCnDn(x, m)
+			if err != nil {
+				t.Fatal(err)
+			}
 			z := NewComplex(x, 0)
 			for i, got := range [3]func(Complex[float64], float64) (Complex[float64], error){JacobiSnComplex[float64], JacobiCnComplex[float64], JacobiDnComplex[float64]} {
 				v, err := got(z, m)
@@ -66,16 +69,34 @@ func TestJacobiComplexRealAxisConjugateTriple(t *testing.T) {
 		}
 		for _, p := range jcZs {
 			z := NewComplex(p[0], p[1])
-			a, _ := JacobiSnComplex(z.Conj(), m)
-			b, _ := JacobiSnComplex(z, m)
+			a, err := JacobiSnComplex(z.Conj(), m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err := JacobiSnComplex(z, m)
+			if err != nil {
+				t.Fatal(err)
+			}
 			b = b.Conj()
 			if math.Float64bits(a.Re) != math.Float64bits(b.Re) || math.Float64bits(a.Im) != math.Float64bits(b.Im) {
 				t.Errorf("conjugate z=%v m=%v: %v %v", z, m, a, b)
 			}
-			sn, cn, dn, _ := JacobiSnCnDnComplex(z, m)
-			s1, _ := JacobiSnComplex(z, m)
-			c1, _ := JacobiCnComplex(z, m)
-			d1, _ := JacobiDnComplex(z, m)
+			sn, cn, dn, err := JacobiSnCnDnComplex(z, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s1, err := JacobiSnComplex(z, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c1, err := JacobiCnComplex(z, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			d1, err := JacobiDnComplex(z, m)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if sn != s1 || cn != c1 || dn != d1 {
 				t.Errorf("triple z=%v m=%v", z, m)
 			}

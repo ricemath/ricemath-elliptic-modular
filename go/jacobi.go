@@ -44,7 +44,7 @@ func jacobiValues[T Float](u, m T) (sn, cn, dn, am T, err error) {
 // sn=sin(am), cn=cos(am), dn=sqrt(1-m+m*cn²). The argument u is dimensionless.
 // InvalidInputError checks finite m in [0,1] before finite u;
 // NoConvergenceError denotes failure of the Landen iteration within 30 steps.
-func JacobiSnCnDn[T Float](u T, m T) (T, T, T, error) {
+func JacobiSnCnDn[T Float](u, m T) (sn, cn, dn T, err error) {
 	s, c, d, _, e := jacobiValues(u, m)
 	return s, c, d, e
 }
@@ -52,7 +52,7 @@ func JacobiSnCnDn[T Float](u T, m T) (T, T, T, error) {
 // JacobiSn returns sn(u|m)=sin(am(u|m)), dimensionless, for dimensionless u.
 // InvalidInputError checks finite m in [0,1] before finite u;
 // NoConvergenceError denotes Landen iteration failure.
-func JacobiSn[T Float](u T, m T) (T, error) {
+func JacobiSn[T Float](u, m T) (T, error) {
 	s, _, _, _, e := jacobiValues(u, m)
 	return s, e
 }
@@ -60,7 +60,7 @@ func JacobiSn[T Float](u T, m T) (T, error) {
 // JacobiCn returns cn(u|m)=cos(am(u|m)), dimensionless, for dimensionless u.
 // InvalidInputError checks finite m in [0,1] before finite u;
 // NoConvergenceError denotes Landen iteration failure.
-func JacobiCn[T Float](u T, m T) (T, error) {
+func JacobiCn[T Float](u, m T) (T, error) {
 	_, c, _, _, e := jacobiValues(u, m)
 	return c, e
 }
@@ -68,7 +68,7 @@ func JacobiCn[T Float](u T, m T) (T, error) {
 // JacobiDn returns dn(u|m)=sqrt(1-m+m*cn(u|m)²), dimensionless.
 // The argument u is dimensionless. InvalidInputError checks finite m in [0,1]
 // before finite u; NoConvergenceError denotes Landen iteration failure.
-func JacobiDn[T Float](u T, m T) (T, error) {
+func JacobiDn[T Float](u, m T) (T, error) {
 	_, _, d, _, e := jacobiValues(u, m)
 	return d, e
 }
@@ -78,7 +78,7 @@ func JacobiDn[T Float](u T, m T) (T, error) {
 // returns (s/(d*sqrt(1-m)),c/d,1/d) at (u*sqrt(1-m),-m/(1-m)).
 // InvalidInputError checks finite m before finite u, including transformed u;
 // NoConvergenceError denotes Landen iteration failure.
-func JacobiSnCnDnAnyM[T Float](u T, m T) (T, T, T, error) {
+func JacobiSnCnDnAnyM[T Float](u, m T) (sn, cn, dn T, err error) {
 	if e := checkFinite("m", m); e != nil {
 		return 0, 0, 0, e
 	}
@@ -108,7 +108,7 @@ func JacobiSnCnDnAnyM[T Float](u T, m T) (T, T, T, error) {
 // JacobiSnAnyM returns dimensionless sn(u|m)=sin(am(u|m)) for dimensionless u
 // and every finite m, using JacobiSnCnDnAnyM's transformations.
 // InvalidInputError checks m before u; NoConvergenceError denotes iteration failure.
-func JacobiSnAnyM[T Float](u T, m T) (T, error) {
+func JacobiSnAnyM[T Float](u, m T) (T, error) {
 	s, _, _, e := JacobiSnCnDnAnyM(u, m)
 	return s, e
 }
@@ -116,7 +116,7 @@ func JacobiSnAnyM[T Float](u T, m T) (T, error) {
 // JacobiCnAnyM returns dimensionless cn(u|m) for dimensionless u and every
 // finite m, using JacobiSnCnDnAnyM's transformations and sn²+cn²=1.
 // InvalidInputError checks m before u; NoConvergenceError denotes iteration failure.
-func JacobiCnAnyM[T Float](u T, m T) (T, error) {
+func JacobiCnAnyM[T Float](u, m T) (T, error) {
 	_, c, _, e := JacobiSnCnDnAnyM(u, m)
 	return c, e
 }
@@ -124,7 +124,7 @@ func JacobiCnAnyM[T Float](u T, m T) (T, error) {
 // JacobiDnAnyM returns dimensionless dn(u|m) for dimensionless u and every
 // finite m, using JacobiSnCnDnAnyM's transformations and dn²+m*sn²=1.
 // InvalidInputError checks m before u; NoConvergenceError denotes iteration failure.
-func JacobiDnAnyM[T Float](u T, m T) (T, error) {
+func JacobiDnAnyM[T Float](u, m T) (T, error) {
 	_, _, d, e := JacobiSnCnDnAnyM(u, m)
 	return d, e
 }
@@ -133,7 +133,7 @@ func JacobiDnAnyM[T Float](u T, m T) (T, error) {
 // for m<1; am(u|1)=atan(sinh(u)). The argument u is dimensionless.
 // InvalidInputError checks finite m in [0,1] before finite u;
 // NoConvergenceError denotes Landen iteration failure.
-func JacobiAm[T Float](u T, m T) (T, error) {
+func JacobiAm[T Float](u, m T) (T, error) {
 	_, _, _, a, e := jacobiValues(u, m)
 	return a, e
 }
@@ -152,7 +152,7 @@ func checkJacobiInverse[T Float](x, m T) error {
 // InvalidInputError checks finite x in [-1,1] before finite m in [0,1];
 // NoValueError denotes an m=1 singularity or overflow;
 // NoConvergenceError denotes integral iteration failure.
-func JacobiArcsn[T Float](x T, m T) (T, error) {
+func JacobiArcsn[T Float](x, m T) (T, error) {
 	if e := checkFinite("x", x); e != nil {
 		return 0, e
 	}
@@ -169,7 +169,7 @@ func JacobiArcsn[T Float](x T, m T) (T, error) {
 // InvalidInputError checks finite x in [-1,1] before finite m in [0,1];
 // NoValueError denotes an m=1 singularity or overflow;
 // NoConvergenceError denotes integral iteration failure.
-func JacobiArccn[T Float](x T, m T) (T, error) {
+func JacobiArccn[T Float](x, m T) (T, error) {
 	if e := checkFinite("x", x); e != nil {
 		return 0, e
 	}
@@ -187,7 +187,7 @@ func JacobiArccn[T Float](x T, m T) (T, error) {
 // InvalidInputError checks finite x, finite m in (0,1], then x in [sqrt(1-m),1];
 // NoValueError denotes an m=1 singularity or overflow;
 // NoConvergenceError denotes integral iteration failure. The input x is dimensionless.
-func JacobiArcdn[T Float](x T, m T) (T, error) {
+func JacobiArcdn[T Float](x, m T) (T, error) {
 	if e := checkJacobiInverse(x, m); e != nil {
 		return 0, e
 	}
@@ -204,7 +204,7 @@ func JacobiArcdn[T Float](x T, m T) (T, error) {
 // JacobiEpsilon returns epsilon(u|m)=E(am(u|m)|m), dimensionless, for dimensionless u.
 // InvalidInputError checks finite m in [0,1] before finite u; NoValueError
 // denotes integral overflow; NoConvergenceError denotes iteration failure.
-func JacobiEpsilon[T Float](u T, m T) (T, error) {
+func JacobiEpsilon[T Float](u, m T) (T, error) {
 	a, e := JacobiAm(u, m)
 	if e != nil {
 		return 0, e
@@ -216,7 +216,7 @@ func JacobiEpsilon[T Float](u T, m T) (T, error) {
 // at m=1 it returns epsilon(u|1). InvalidInputError checks finite m in [0,1]
 // before finite u; NoValueError denotes integral overflow;
 // NoConvergenceError denotes iteration failure.
-func JacobiZeta[T Float](u T, m T) (T, error) {
+func JacobiZeta[T Float](u, m T) (T, error) {
 	ep, e := JacobiEpsilon(u, m)
 	if e != nil {
 		return 0, e

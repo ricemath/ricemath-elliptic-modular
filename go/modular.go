@@ -157,8 +157,8 @@ func weierstrass[T Float](z, tau Complex[T], derivative bool) (Complex[T], error
 	if err != nil {
 		return Complex[T]{}, err
 	}
-	if err = checkFiniteC("z", z); err != nil {
-		return Complex[T]{}, err
+	if inputErr := checkFiniteC("z", z); inputErr != nil {
+		return Complex[T]{}, inputErr
 	}
 	if is32[T]() {
 		v, e := weierstrass(convertComplex[T, float64](z), convertComplex[T, float64](tau), derivative)
@@ -240,8 +240,8 @@ func weierstrassZetaSigma[T Float](z, tau Complex[T], sigma bool) (Complex[T], e
 	if err != nil {
 		return Complex[T]{}, err
 	}
-	if err = checkFiniteC("z", z); err != nil {
-		return Complex[T]{}, err
+	if inputErr := checkFiniteC("z", z); inputErr != nil {
+		return Complex[T]{}, inputErr
 	}
 	if is32[T]() {
 		v, e := weierstrassZetaSigma(convertComplex[T, float64](z), convertComplex[T, float64](tau), sigma)
@@ -274,9 +274,9 @@ func weierstrassZetaSigma[T Float](z, tau Complex[T], sigma bool) (Complex[T], e
 		return Complex[T]{}, err
 	}
 	if sigma {
-		d, err := Theta1Prime(ComplexZero[T](), q)
-		if err != nil {
-			return Complex[T]{}, err
+		d, primeErr := Theta1Prime(ComplexZero[T](), q)
+		if primeErr != nil {
+			return Complex[T]{}, primeErr
 		}
 		return valueC(s.Mul(e.Mul(w).Mul(w).Scale(0.5).Exp()).Mul(a).Div(d.Scale(pi)))
 	}

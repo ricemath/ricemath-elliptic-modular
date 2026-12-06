@@ -25,13 +25,22 @@ func TestDedekindEtaTranslationAndInversion(t *testing.T) {
 	phase := NewComplex(0, math.Pi/12).Exp()
 	for _, p := range etaTaus {
 		tau := NewComplex(p[0], p[1])
-		eta, _ := DedekindEta(tau)
-		shift, _ := DedekindEta(tau.Add(ComplexOne[float64]()))
+		eta, err := DedekindEta(tau)
+		if err != nil {
+			t.Fatal(err)
+		}
+		shift, err := DedekindEta(tau.Add(ComplexOne[float64]()))
+		if err != nil {
+			t.Fatal(err)
+		}
 		want := phase.Mul(eta)
 		if d := shift.Sub(want).Abs(); d > 64*0x1p-52*(1+want.Abs()) {
 			t.Errorf("translation %v: %v want %v", tau, shift, want)
 		}
-		inv, _ := DedekindEta(NewComplex(-1.0, 0).Div(tau))
+		inv, err := DedekindEta(NewComplex(-1.0, 0).Div(tau))
+		if err != nil {
+			t.Fatal(err)
+		}
 		want = NewComplex(p[1], -p[0]).Sqrt().Mul(eta)
 		if d := inv.Sub(want).Abs(); d > 256*0x1p-52*(1+want.Abs()) {
 			t.Errorf("inversion %v: %v want %v", tau, inv, want)
@@ -62,7 +71,10 @@ func TestDedekindEtaInvalidTau(t *testing.T) {
 
 // Given tau near the imaginary axis in float32, when eta runs, then its small Im part is kept (reference: float64 eta).
 func TestEtaImaginaryComponentRetainsSmallProductTerms(t *testing.T) {
-	want, _ := DedekindEta(NewComplex(1.0/256, 1.0))
+	want, err := DedekindEta(NewComplex(1.0/256, 1.0))
+	if err != nil {
+		t.Fatal(err)
+	}
 	got, err := DedekindEta(NewComplex[float32](1.0/256, 1.0))
 	if e := math.Abs(float64(got.Im) - want.Im); err != nil || e > 2*0x1p-23*math.Abs(want.Im) {
 		t.Errorf("%v: error %g", got, e)

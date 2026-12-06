@@ -4,8 +4,8 @@
 pub mod common;
 
 use ricemath_elliptic_modular::{
-    Complex, Error, Float, dedekind_eta, ellipe, ellipk, jacobi_am, jacobi_cn, jacobi_dn, jacobi_sn,
-    klein_j, nome, parameter_from_nome, theta3,
+    Complex, Error, Float, dedekind_eta, ellipe, ellipk, jacobi_am, jacobi_cn, jacobi_dn,
+    jacobi_sn, klein_j, nome, parameter_from_nome, theta3,
 };
 
 /// Bound factor of the fresh rows: `K * eps * scale`, `K` = the largest k of the fixture mirror bounds (16) times 4.
@@ -14,7 +14,10 @@ const K: f64 = 64.0;
 type Row = Vec<String>;
 
 fn rows(function: &str) -> Vec<Row> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let rows: Vec<Row> = text
@@ -35,7 +38,10 @@ fn check<T: Float>(function: &str, got: &Result<T, Error>, r: &Row, out: &mut Ve
     // the oracle is rounded to the type first: a value below the type's range is not compared
     match got {
         Ok(y) if (y.to_f64() - o).abs() <= K * eps * scale => {}
-        other => out.push(format!("{function} {:?}: got {other:?}, oracle {o}", &r[1..4])),
+        other => out.push(format!(
+            "{function} {:?}: got {other:?}, oracle {o}",
+            &r[1..4]
+        )),
     }
 }
 
@@ -43,7 +49,11 @@ fn real<T: Float>(function: &str, f: impl Fn(T, T) -> Result<T, Error>) {
     let mut bad = Vec::new();
     for r in rows(function) {
         let a = T::from_f64(common::num(&r[1]));
-        let b = if r[3] == "-" { T::ZERO } else { T::from_f64(common::num(&r[3])) };
+        let b = if r[3] == "-" {
+            T::ZERO
+        } else {
+            T::from_f64(common::num(&r[3]))
+        };
         check(function, &f(a, b), &r, &mut bad);
     }
     common::finish(function, &bad);
@@ -52,11 +62,19 @@ fn real<T: Float>(function: &str, f: impl Fn(T, T) -> Result<T, Error>) {
 fn complex<T: Float>(function: &str, f: impl Fn(Complex<T>) -> Result<Complex<T>, Error>) {
     let mut bad = Vec::new();
     for r in rows(function) {
-        let tau = Complex { re: T::from_f64(common::num(&r[1])), im: T::from_f64(common::num(&r[2])) };
+        let tau = Complex {
+            re: T::from_f64(common::num(&r[1])),
+            im: T::from_f64(common::num(&r[2])),
+        };
         let (o, oi, scale) = (common::num(&r[4]), common::num(&r[5]), common::num(&r[6]));
         match f(tau) {
-            Ok(y) if (y.re.to_f64() - o).hypot(y.im.to_f64() - oi) <= K * T::EPSILON.to_f64() * scale => {}
-            other => bad.push(format!("{function} {:?}: got {other:?}, oracle {o} {oi}", &r[1..3])),
+            Ok(y)
+                if (y.re.to_f64() - o).hypot(y.im.to_f64() - oi)
+                    <= K * T::EPSILON.to_f64() * scale => {}
+            other => bad.push(format!(
+                "{function} {:?}: got {other:?}, oracle {o} {oi}",
+                &r[1..3]
+            )),
         }
     }
     common::finish(function, &bad);
@@ -82,7 +100,11 @@ macro_rules! fresh {
 fresh!(fresh_ellipk, "ellipk", ellipk);
 fresh!(fresh_ellipe, "ellipe", ellipe);
 fresh!(fresh_nome, "nome", nome);
-fresh!(fresh_parameter_from_nome, "parameter_from_nome", parameter_from_nome);
+fresh!(
+    fresh_parameter_from_nome,
+    "parameter_from_nome",
+    parameter_from_nome
+);
 fresh!(fresh_jacobi_sn, "jacobi_sn", jacobi_sn, 2);
 fresh!(fresh_jacobi_cn, "jacobi_cn", jacobi_cn, 2);
 fresh!(fresh_jacobi_dn, "jacobi_dn", jacobi_dn, 2);
@@ -110,9 +132,18 @@ fn special_values_and_errors() {
     assert!(ellipk(f32::NAN).is_err());
     assert_eq!(nome(0.0_f64).unwrap(), 0.0);
     assert_eq!(nome(1.0_f64).unwrap(), 1.0);
-    assert!(matches!(nome(1.5_f64), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(nome(-0.5_f64), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(parameter_from_nome(1.5_f64), Err(Error::InvalidInput { name: "q", .. })));
+    assert!(matches!(
+        nome(1.5_f64),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        nome(-0.5_f64),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        parameter_from_nome(1.5_f64),
+        Err(Error::InvalidInput { name: "q", .. })
+    ));
     assert_eq!(parameter_from_nome(0.0_f64).unwrap(), 0.0);
 }
 
@@ -124,9 +155,19 @@ fn properties() {
         let back = parameter_from_nome(nome(m).unwrap()).unwrap();
         assert!((back - m).abs() <= 64.0 * f64::EPSILON, "m = {m}: {back}");
         let u = 0.37 * f64::from(i) / 10.0;
-        let (s, c, d) = (jacobi_sn(u, m).unwrap(), jacobi_cn(u, m).unwrap(), jacobi_dn(u, m).unwrap());
-        assert!((s * s + c * c - 1.0).abs() <= 64.0 * f64::EPSILON, "u = {u}, m = {m}");
-        assert!((d * d + m * s * s - 1.0).abs() <= 64.0 * f64::EPSILON, "u = {u}, m = {m}");
+        let (s, c, d) = (
+            jacobi_sn(u, m).unwrap(),
+            jacobi_cn(u, m).unwrap(),
+            jacobi_dn(u, m).unwrap(),
+        );
+        assert!(
+            (s * s + c * c - 1.0).abs() <= 64.0 * f64::EPSILON,
+            "u = {u}, m = {m}"
+        );
+        assert!(
+            (d * d + m * s * s - 1.0).abs() <= 64.0 * f64::EPSILON,
+            "u = {u}, m = {m}"
+        );
     }
     for m in [0.0_f64, 0.5, 0.9] {
         assert_eq!(jacobi_sn(0.0, m).unwrap(), 0.0);
@@ -139,7 +180,13 @@ fn properties() {
 #[test]
 fn theta_nome_limit() {
     assert_eq!(ricemath_elliptic_modular::THETA_Q_MAX, 0.6);
-    let z = Complex { re: 0.1_f64, im: 0.0 };
-    let q = Complex { re: 0.99_f64, im: 0.0 };
+    let z = Complex {
+        re: 0.1_f64,
+        im: 0.0,
+    };
+    let q = Complex {
+        re: 0.99_f64,
+        im: 0.0,
+    };
     assert!(theta3(z, q).is_err());
 }

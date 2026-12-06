@@ -6,7 +6,7 @@ Production code is unchanged. The requested replacements are replayed with cargo
 | Location | Mutation | Code fact |
 |---|---|---|
 | `complete.rs:120`, `ellipe` | `*` → `+` | Both `2 * 2` and `2 + 2` are exactly four in both supported binary types. |
-| `complete.rs:131`, `ellipe` | `*` → `/` | Once either tolerance is reached, the arithmetic and geometric means round to the same value and further squared corrections cannot change the accumulated sum. |
+| `complete.rs:131`, `ellipe` | `*` → `/` | The added or omitted AGM steps are redundant: at either cutoff the next arithmetic mean rounds back to `a` and the next squared correction cannot change `s`. |
 | `complete.rs:267`, `carlson_rc` | `<` → `<=` | The preceding `y == 0` check rejects both signed zeros before this branch. |
 | `complete.rs:315`, `incomplete` | `>` → `>=` | At the only differing input, `m == 0`, the function has already returned `phi`. |
 | `complete.rs:493`, `ellippi_incomplete` | `>` → `>=` | At either signed zero for `m`, both expressions for `y` evaluate to exactly one. |
@@ -30,6 +30,11 @@ No production change is needed for this historical timeout.
 The first-line counts separate the known production defect from equivalent mutations;
 none of the thirteen equivalent changes can be killed by a result assertion.
 The additional boundary and quadrature tests preserve observable mathematical behavior.
+
+For E, the stored arithmetic mean is already stable at either cutoff; the
+rounded geometric mean can still be an adjacent float, so equality of the
+two stored means is not required. Further averaging rounds back to the same
+arithmetic mean, and further squared corrections cannot change the rounded sum.
 
 For the nome tail, after iteration n the denominator term is q^(n^2)
 and the numerator term is q^(n(n+1)). After the relaxed stop the next

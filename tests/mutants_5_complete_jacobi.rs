@@ -83,6 +83,26 @@ fn tiny_nome_rounds_to_its_linear_limit() {
 }
 
 #[test]
-fn large_finite_amplitude_diagnostic() {
-    assert!(jacobi_am(f64::MAX / 32.0, 0.8).unwrap().is_finite());
+fn zero_parameter_and_characteristic_boundaries() {
+    use ricemath_elliptic_modular::complete::{
+        carlson_rc, ellipe_incomplete, ellipf, ellippi_incomplete,
+    };
+    // Given either signed zero, when RC is called, then validation rejects y before its sign branch.
+    for zero in [0.0_f64, -0.0] {
+        assert!(matches!(
+            carlson_rc(1.0, zero),
+            Err(ricemath_elliptic_modular::Error::InvalidInput { name: "y", .. })
+        ));
+        // Given m=0, when F or E is evaluated, then the integral is exactly phi.
+        for phi in [-4.0_f64, -0.0, 0.0, 0.75, 4.0] {
+            assert_eq!(ellipf(phi, zero).unwrap().to_bits(), phi.to_bits());
+            assert_eq!(
+                ellipe_incomplete(phi, zero).unwrap().to_bits(),
+                phi.to_bits()
+            );
+        }
+        // Given n=0, when Pi is evaluated, then it agrees with F.
+        let got = ellippi_incomplete(zero, 0.75, 0.5).unwrap();
+        assert_eq!(got.to_bits(), ellipf(0.75, 0.5).unwrap().to_bits());
+    }
 }

@@ -1,0 +1,26 @@
+# Draft spec (proposed, not checked by tools/check_specs.py); form of spec/*.yaml.
+name: ellipk_modulus
+module: complete
+status: proposed
+row: TBD
+functions: [ellipk_modulus, ellipe_modulus, ellipk_complement]
+signatures: |
+  pub fn ellipk_modulus<T: Float>(k: T) -> Result<T, Error>
+  pub fn ellipe_modulus<T: Float>(k: T) -> Result<T, Error>
+  pub fn ellipk_complement<T: Float>(m: T) -> Result<T, Error>
+summary: "K and E of the modulus k, and K'(m) = K(1 - m)"
+fixture: TBD (made by a tools/oracle generator; never typed)
+formula: "ellipk(k*k) and ellipe(k*k); ellipk_complement computes K(1-m) with 1-m kept exact"
+range_note: "k in [-1, 1] (sign ignored); m in [0, 1] for the complement; k = 1 gives NoValue for K"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 19"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: reference values of route O only; source not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath ellipk and ellipe at 60 digits; route X: scipy ellipkm1 for the complement"
+    test: tests/complete_proposed.rs
+types: [f32, f64]

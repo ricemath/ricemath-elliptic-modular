@@ -45,8 +45,6 @@ Draft specs are in `docs/sverif/proposed/`. Each line says what must be decided 
 2. `jacobi_from_nome` (cand. 3, `proposed/jacobi_from_nome.yaml`): decide whether `q >= 0.9` follows `parameter_from_nome` (value 1) or returns `NoValue`.
 3. `jacobi_twelve` (cand. 2, `proposed/jacobi_twelve.yaml`): decide the C ABI form (array of 12 or a kind enum) and the zero-denominator rule.
 4. `weierstrass_periods` (cand. 4, `proposed/weierstrass_periods.yaml`): decide the orientation rule when Im(w2/w1) < 0 (swap or error).
-5. `weierstrass_invariants` (cand. 5, `proposed/weierstrass_invariants.yaml`): decide the branch of the lattice for g2, g3 and the oracle (owner check of candidate 11 first).
-6. `heuman_lambda` (cand. 12, `proposed/heuman_lambda.yaml`): decide the oracle (quad of the definition), which needs a new generator.
 7. Candidates 6, 7, 14 (no draft): wrappers; decide the owner's ABI rule for arrays (7) and the crate for `agm` (14).
 8. Candidates 8, 9, 10, 11 (no draft): each needs research or a branch rule first.
 9. Candidates 13, 15, 16: other crates; no work here until the owner names the crate.

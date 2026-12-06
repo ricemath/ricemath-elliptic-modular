@@ -50,6 +50,13 @@ fn f32_guard_value(oracle: f32, bound: f64) -> f32 {
 }
 
 #[test]
+fn f32_ellipe_zero_keeps_a_local_tolerance() {
+    let (oracle, bound) = f32_ellipe_zero_bound();
+    // The constant endpoint must not inherit cancellation errors from negative m.
+    assert!(bound <= 16.0 * f64::from(f32::EPSILON) * f64::from(oracle));
+}
+
+#[test]
 fn f32_guard_stays_outside_wider_fixture_bounds() {
     let (oracle, bound) = f32_ellipe_zero_bound();
     // Denser grids can raise the shared tolerance for every ellipe row.

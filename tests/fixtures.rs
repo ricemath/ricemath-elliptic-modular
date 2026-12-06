@@ -2,8 +2,7 @@
 //! function of the plan has rows, the tolerance factors have their floor, and the hard cases of
 //! `PLAN.md` have rows.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+pub mod common;
 
 use common::{Table, num, opt};
 
@@ -133,4 +132,16 @@ fn the_hard_cases_have_rows() {
         );
         assert!(has(&t, f, |tr, _, _, _| tr >= 1e6), "{f}: large Re tau");
     }
+}
+
+#[test]
+#[should_panic(expected = "bad number")]
+fn malformed_numbers_are_rejected_before_a_default_can_be_used() {
+    let _ = num("not a number");
+}
+
+#[test]
+#[should_panic(expected = "missing column")]
+fn missing_columns_are_rejected_before_a_default_can_be_used() {
+    let _ = Table::read::<f64>("values").col("not_a_column");
 }

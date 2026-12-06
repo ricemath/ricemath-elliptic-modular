@@ -1,6 +1,5 @@
 //! Oracle replay and independent identities for the Jacobi theta functions.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+pub mod common;
 
 use ricemath_elliptic_modular::theta::{theta1, theta2, theta3, theta4};
 use ricemath_elliptic_modular::{Complex, Error};

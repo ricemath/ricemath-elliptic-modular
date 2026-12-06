@@ -1,6 +1,5 @@
 //! Dedekind eta fixture replay (route O) and transformation identities (route P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+pub mod common;
 
 use ricemath_elliptic_modular::eta::dedekind_eta;
 use ricemath_elliptic_modular::{Complex, Error};

@@ -1,3 +1,4 @@
 I will inspect the existing replay guard change and shared replay tolerance logic.
 I will reproduce the reported failure and identify a product change that fixes its cause.
 I will preserve numerical outputs and fixture provenance, then run focused tests and tools/gate.sh.
+The retained replay guard passes all 11 tests; the base guard used a fixed 1e-5 perturbation that wider generated tolerances can accept. I am checking the generator and replay bounds before deciding whether any product change is justified.

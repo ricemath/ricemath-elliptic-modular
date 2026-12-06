@@ -1,8 +1,7 @@
 //! `reduce_tau` against every row of `tests/fixtures/reduce.tsv` (see `replay_reduce` in
 //! `tests/common/mod.rs`) and the properties of route P.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+pub mod common;
 
 use ricemath_elliptic_modular::Complex;
 use ricemath_elliptic_modular::modular_group::reduce_tau;

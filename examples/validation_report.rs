@@ -1,15 +1,7 @@
 //! Writes the validation report (fixture replay results) as JSON to the path in the first argument.
 
-// Fixture replay intentionally panics on failed rows and reports each replay to stderr.
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    clippy::print_stderr,
-    reason = "shared test helpers validate fixture rows and panic on failures"
-)]
 #[path = "../tests/common/mod.rs"]
-mod common;
+pub mod common;
 
 use core::fmt::Write as _;
 use ricemath_elliptic_modular::{

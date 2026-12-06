@@ -4,7 +4,7 @@
 //! they prove that the bounds of the fixtures hold for exact data, for every function of the
 //! plan.
 
-mod common;
+pub mod common;
 
 use std::collections::HashMap;
 

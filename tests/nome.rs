@@ -1,6 +1,5 @@
 //! Fixture replay and route P properties for the nome and its inverse.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+pub mod common;
 
 use ricemath_elliptic_modular::Error;
 use ricemath_elliptic_modular::nome::{nome, parameter_from_nome};

@@ -5,3 +5,4 @@ mpmath 1.3.0 installed in target/sverif-venv; scipy not (SKIPPED route X). Next:
 generator done, tsv written
 tests pass (13); now stubs/bindings/docs checks, then report
 - 2026-12-06T21:27:20Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-7a98baa9cdcd4bbe83cebdd89561d214.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+gate failed on rustfmt only; formatted; writing report

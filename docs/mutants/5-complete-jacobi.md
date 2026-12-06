@@ -51,3 +51,16 @@ and failed against the original code. The diagnostic was removed rather than
 keeping a failing test or encoding NaN as a mathematical reference. Production
 code remains untouched, as required by the task. The API currently returns
 `Ok(NaN)` for this input rather than a finite amplitude or an error.
+
+Verification: all five tests in `tests/mutants_5_complete_jacobi.rs` pass in
+0.01 seconds. The final focused cargo-mutants replay tested exactly the fourteen
+requested replacements in 85 seconds: fourteen MISSED, no build failures and no
+timeouts. This is consistent with the thirteen equivalence arguments and the
+separate production defect; it is not a claim that fourteen mutants were killed.
+The complete four-module sweep has 801 candidates and remains incomplete.
+Its additional 20-second automatic timeouts observed so far include
+`complete.rs:121:43` (`-` to `+` in `ellipe`) and `complete.rs:151:37`
+(`*` to `/` and `*` to `+`) and `complete.rs:155:41` (`==` to `!=` in
+`symmetric_series`). The E loop is limited to 40 iterations, and the series
+loops traverse fixed arrays of six coefficients; these are bounded even under
+those replacements, unlike the historical decrement mutation.

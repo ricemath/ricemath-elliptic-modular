@@ -57,6 +57,10 @@ func TestReduceTauKnownPoints(t *testing.T) {
 	if r32.A != 1 || r32.B != -1 || r32.C != 0 || r32.D != 1 || r32.EtaRoot != 23 {
 		t.Errorf("%+v", r32)
 	}
+}
+
+// Given points requiring inversion, when reduced, then matrices, roots and factors match.
+func TestReduceTauKnownInvertedPoints(t *testing.T) {
 	h, err := ReduceTau(NewComplex(0.0, 0.5))
 	if err != nil {
 		t.Fatal(err)

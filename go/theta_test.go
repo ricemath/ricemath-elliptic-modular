@@ -22,11 +22,11 @@ func TestTheta1Theta2Theta3Theta4Replays(t *testing.T) {
 	thetaReplay[float32](t, 16)
 }
 
-func thetaReplay[T Float](t *testing.T, errors int) {
+func thetaReplay[T Float](t *testing.T, wantErrors int) {
 	t.Helper()
 	for i, f := range thetaFunctions[T](false) {
 		r := replayComplexValues(t, []string{"theta1", "theta2", "theta3", "theta4"}[i], f)
-		if r.Rows != 119 || r.ErrorRows != errors {
+		if r.Rows != 119 || r.ErrorRows != wantErrors {
 			t.Errorf("%+v", r)
 		}
 	}

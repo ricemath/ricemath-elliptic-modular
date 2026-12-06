@@ -3,3 +3,4 @@ Plan: read AGENTS/dod.md, write fresh_points.py, tests/sverif.rs, report, follow
 - 2026-12-06T21:24:47Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/worker-notes/demand-7a98baa9cdcd4bbe83cebdd89561d214.md.
 mpmath 1.3.0 installed in target/sverif-venv; scipy not (SKIPPED route X). Next: fresh_points.py, tests/sverif.rs
 generator done, tsv written
+tests pass (13); now stubs/bindings/docs checks, then report

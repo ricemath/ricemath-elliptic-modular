@@ -132,12 +132,12 @@ func value[T em.Float](fn int, names string, a, b em.Complex[T]) (em.Complex[T],
 	return fromC[T](out.v[0]), err
 }
 
-func triple[T em.Float](fn int, names string, a, b em.Complex[T]) (em.Complex[T], em.Complex[T], em.Complex[T], error) {
+func triple[T em.Float](fn int, names string, a, b em.Complex[T]) (sn, cn, dn em.Complex[T], err error) {
 	out, err := run(fn, names, a, b, 0, 0)
 	return fromC[T](out.v[0]), fromC[T](out.v[1]), fromC[T](out.v[2]), err
 }
 
-func realTriple[T em.Float](fn int, u, m T) (T, T, T, error) {
+func realTriple[T em.Float](fn int, u, m T) (sn, cn, dn T, err error) {
 	a, b, c, err := triple(fn, "u,m", fromReal(u), fromReal(m))
 	return a.Re, b.Re, c.Re, err
 }
@@ -196,10 +196,10 @@ func JacobiAm(u, m float64) (float64, error) { return eval(14, "u,m", u, m) }
 func JacobiAmF32(u, m float32) (float32, error) { return eval(15, "u,m", u, m) }
 
 // JacobiSnCnDn calls Rust jacobi_sn_cn_dn with float64 inputs.
-func JacobiSnCnDn(u, m float64) (float64, float64, float64, error) { return realTriple(16, u, m) }
+func JacobiSnCnDn(u, m float64) (sn, cn, dn float64, err error) { return realTriple(16, u, m) }
 
 // JacobiSnCnDnF32 calls Rust jacobi_sn_cn_dn with float32 inputs.
-func JacobiSnCnDnF32(u, m float32) (float32, float32, float32, error) { return realTriple(17, u, m) }
+func JacobiSnCnDnF32(u, m float32) (sn, cn, dn float32, err error) { return realTriple(17, u, m) }
 
 // JacobiSnComplex calls Rust jacobi_sn_complex with float64 inputs.
 func JacobiSnComplex(z Complex, m float64) (Complex, error) { return value(18, "z,m", z, fromReal(m)) }
@@ -226,12 +226,12 @@ func JacobiDnComplexF32(z ComplexF32, m float32) (ComplexF32, error) {
 }
 
 // JacobiSnCnDnComplex calls Rust jacobi_sn_cn_dn_complex with float64 inputs.
-func JacobiSnCnDnComplex(z Complex, m float64) (Complex, Complex, Complex, error) {
+func JacobiSnCnDnComplex(z Complex, m float64) (sn, cn, dn Complex, err error) {
 	return triple(24, "z,m", z, fromReal(m))
 }
 
 // JacobiSnCnDnComplexF32 calls Rust jacobi_sn_cn_dn_complex with float32 inputs.
-func JacobiSnCnDnComplexF32(z ComplexF32, m float32) (ComplexF32, ComplexF32, ComplexF32, error) {
+func JacobiSnCnDnComplexF32(z ComplexF32, m float32) (sn, cn, dn ComplexF32, err error) {
 	return triple(25, "z,m", z, fromReal(m))
 }
 
@@ -340,16 +340,16 @@ func AutomorphyFactorF32(r ReducedF32, tau ComplexF32) (ComplexF32, error) {
 }
 
 // CarlsonRf calls Rust carlson_rf with float64 inputs.
-func CarlsonRf(x, y float64, z float64) (float64, error) { return eval(56, "x,y,z", x, y, z) }
+func CarlsonRf(x, y, z float64) (float64, error) { return eval(56, "x,y,z", x, y, z) }
 
 // CarlsonRfF32 calls Rust carlson_rf with float32 inputs.
-func CarlsonRfF32(x, y float32, z float32) (float32, error) { return eval(57, "x,y,z", x, y, z) }
+func CarlsonRfF32(x, y, z float32) (float32, error) { return eval(57, "x,y,z", x, y, z) }
 
 // CarlsonRd calls Rust carlson_rd with float64 inputs.
-func CarlsonRd(x, y float64, z float64) (float64, error) { return eval(58, "x,y,z", x, y, z) }
+func CarlsonRd(x, y, z float64) (float64, error) { return eval(58, "x,y,z", x, y, z) }
 
 // CarlsonRdF32 calls Rust carlson_rd with float32 inputs.
-func CarlsonRdF32(x, y float32, z float32) (float32, error) { return eval(59, "x,y,z", x, y, z) }
+func CarlsonRdF32(x, y, z float32) (float32, error) { return eval(59, "x,y,z", x, y, z) }
 
 // CarlsonRc calls Rust carlson_rc with float64 inputs.
 func CarlsonRc(x, y float64) (float64, error) { return eval(60, "x,y", x, y) }
@@ -370,18 +370,18 @@ func EllipeIncomplete(phi, m float64) (float64, error) { return eval(64, "phi,m"
 func EllipeIncompleteF32(phi, m float32) (float32, error) { return eval(65, "phi,m", phi, m) }
 
 // CarlsonRj calls Rust carlson_rj with float64 inputs.
-func CarlsonRj(x, y float64, z, p float64) (float64, error) { return eval(66, "x,y,z,p", x, y, z, p) }
+func CarlsonRj(x, y, z, p float64) (float64, error) { return eval(66, "x,y,z,p", x, y, z, p) }
 
 // CarlsonRjF32 calls Rust carlson_rj with float32 inputs.
-func CarlsonRjF32(x, y float32, z, p float32) (float32, error) {
+func CarlsonRjF32(x, y, z, p float32) (float32, error) {
 	return eval(67, "x,y,z,p", x, y, z, p)
 }
 
 // CarlsonRg calls Rust carlson_rg with float64 inputs.
-func CarlsonRg(x, y float64, z float64) (float64, error) { return eval(68, "x,y,z", x, y, z) }
+func CarlsonRg(x, y, z float64) (float64, error) { return eval(68, "x,y,z", x, y, z) }
 
 // CarlsonRgF32 calls Rust carlson_rg with float32 inputs.
-func CarlsonRgF32(x, y float32, z float32) (float32, error) { return eval(69, "x,y,z", x, y, z) }
+func CarlsonRgF32(x, y, z float32) (float32, error) { return eval(69, "x,y,z", x, y, z) }
 
 // Ellippi calls Rust ellippi with float64 inputs.
 func Ellippi(n, m float64) (float64, error) { return eval(70, "n,m", n, m) }
@@ -390,20 +390,20 @@ func Ellippi(n, m float64) (float64, error) { return eval(70, "n,m", n, m) }
 func EllippiF32(n, m float32) (float32, error) { return eval(71, "n,m", n, m) }
 
 // EllippiIncomplete calls Rust ellippi_incomplete with float64 inputs.
-func EllippiIncomplete(n, phi float64, m float64) (float64, error) {
+func EllippiIncomplete(n, phi, m float64) (float64, error) {
 	return eval(72, "n,phi,m", n, phi, m)
 }
 
 // EllippiIncompleteF32 calls Rust ellippi_incomplete with float32 inputs.
-func EllippiIncompleteF32(n, phi float32, m float32) (float32, error) {
+func EllippiIncompleteF32(n, phi, m float32) (float32, error) {
 	return eval(73, "n,phi,m", n, phi, m)
 }
 
 // JacobiSnCnDnAnyM calls Rust jacobi_sn_cn_dn_any_m with float64 inputs.
-func JacobiSnCnDnAnyM(u, m float64) (float64, float64, float64, error) { return realTriple(74, u, m) }
+func JacobiSnCnDnAnyM(u, m float64) (sn, cn, dn float64, err error) { return realTriple(74, u, m) }
 
 // JacobiSnCnDnAnyMF32 calls Rust jacobi_sn_cn_dn_any_m with float32 inputs.
-func JacobiSnCnDnAnyMF32(u, m float32) (float32, float32, float32, error) {
+func JacobiSnCnDnAnyMF32(u, m float32) (sn, cn, dn float32, err error) {
 	return realTriple(75, u, m)
 }
 

@@ -13,3 +13,4 @@ Go race tests and benchmarks passed; the gate is checking cross builds and remai
 The gate is still compiling its Go cross-platform targets; all completed checks remain green. I am waiting for the remaining binding checks and final GATE GREEN before handing in.
 Cross builds, Perl tests, WebAssembly equal-bit replay (5546 rows), and all 133 Python binding tests passed. The gate has reached MATLAB/Octave checks and will continue through the Excel bindings.
 All checks reached the final XLL harness, where Wine could not create a server directory under read-only /run/user/1000. I am rerunning the unchanged gate with a writable task-local XDG_RUNTIME_DIR as well as the lint cache paths.
+The runtime-directory rerun has passed Rust, C, Go, Perl, WebAssembly, and Python checks again and reached MATLAB. I am waiting for the final Wine test with the corrected runtime environment.

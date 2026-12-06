@@ -179,7 +179,7 @@ fn properties() {
 /// Theta functions: the nome limit of the series is exported and an out-of-range nome is refused.
 #[test]
 fn theta_nome_limit() {
-    assert_eq!(ricemath_elliptic_modular::THETA_Q_MAX, 0.6);
+    assert!((ricemath_elliptic_modular::THETA_Q_MAX - 0.6).abs() < 1e-15);
     let z = Complex {
         re: 0.1_f64,
         im: 0.0,

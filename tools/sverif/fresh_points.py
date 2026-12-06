@@ -28,11 +28,13 @@ if up is None:
     UPV = "none"
 
 
-def f32(x):
+def f32(x: float) -> float:
+    """Round to binary32."""
     return struct.unpack("f", struct.pack("f", x))[0]
 
 
-def fixture_keys():
+def fixture_keys() -> set:
+    """The inputs of the fixture files."""
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         with open(os.path.join(ROOT, "tests", "fixtures", name)) as fh:
@@ -51,12 +53,13 @@ def fixture_keys():
 FIX = fixture_keys()
 
 
-def in_fixture(fn, vals):
+def in_fixture(fn: str, vals: list) -> bool:
+    """True when the input row is in a fixture file after rounding."""
     for k in FIX:
         if k[0] != fn:
             continue
         ok = True
-        for want, have in zip(vals, k[1:]):
+        for want, have in zip(vals, k[1:], strict=True):
             if have is None:
                 ok = ok and want is None
             else:
@@ -68,7 +71,8 @@ def in_fixture(fn, vals):
 
 rng = random.Random(20261206)
 # (function, number of inputs, list of generators of inputs); each generator draws one tuple
-def uni(lo, hi):
+def uni(lo: float, hi: float):  # noqa: ANN201
+    """A generator of binary32 values in a range."""
     return lambda: f32(rng.uniform(lo, hi))
 
 REAL1 = {
@@ -84,7 +88,8 @@ CPLX = {
 }
 
 
-def real_value(fn, a, b):
+def real_value(fn: str, a: float, b: float | None) -> tuple:
+    """The oracle value, the derivative term of the scale and the upstream value."""
     if fn == "ellipk":
         return mpmath.ellipk(mpf(a)), None, (up.ellipk(a) if up else None)
     if fn == "ellipe":
@@ -109,28 +114,16 @@ def real_value(fn, a, b):
     return o, abs(u * d), x
 
 
-def scale_real(fn, o, extra):
-    return abs(o) + (extra or 0)
-
-
 out = []
-today = datetime.date.today().isoformat()
+today = datetime.datetime.now(datetime.UTC).date().isoformat()
 out.append(f"# generator: tools/sverif/fresh_points.py {today} mpmath {mpmath.__version__} upstream {UPV}")
 out.append("# function\ta\ta_im\tb\to\to_im\tscale\tx   (inputs exact binary32 values; o: 17 significant digits; x: upstream value or '-')")
 out.append("function\ta\ta_im\tb\to\to_im\tscale\tx")
 
 
-def fmt(v):
+def fmt(v: object) -> str:
+    """17 significant digits."""
     return mpmath.nstr(v, 17, min_fixed=1, max_fixed=0) if v is not None else "-"
-
-
-def draw(fn, gens, nin):
-    for _ in range(1000):
-        vals = tuple(g() for g in gens) if nin == 2 else (gens(),)
-        key = (vals[0], None, vals[1] if nin == 2 else None, None)
-        if not in_fixture(fn, list(key)):
-            return vals
-    raise SystemExit("cannot draw a fresh point for " + fn)
 
 
 for fn, gens in REAL1.items():

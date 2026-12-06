@@ -340,16 +340,16 @@ func AutomorphyFactorF32(r ReducedF32, tau ComplexF32) (ComplexF32, error) {
 }
 
 // CarlsonRf calls Rust carlson_rf with float64 inputs.
-func CarlsonRf(x, y float64, z float64) (float64, error) { return eval(56, "x,y,z", x, y, z) }
+func CarlsonRf(x, y, z float64) (float64, error) { return eval(56, "x,y,z", x, y, z) }
 
 // CarlsonRfF32 calls Rust carlson_rf with float32 inputs.
-func CarlsonRfF32(x, y float32, z float32) (float32, error) { return eval(57, "x,y,z", x, y, z) }
+func CarlsonRfF32(x, y, z float32) (float32, error) { return eval(57, "x,y,z", x, y, z) }
 
 // CarlsonRd calls Rust carlson_rd with float64 inputs.
-func CarlsonRd(x, y float64, z float64) (float64, error) { return eval(58, "x,y,z", x, y, z) }
+func CarlsonRd(x, y, z float64) (float64, error) { return eval(58, "x,y,z", x, y, z) }
 
 // CarlsonRdF32 calls Rust carlson_rd with float32 inputs.
-func CarlsonRdF32(x, y float32, z float32) (float32, error) { return eval(59, "x,y,z", x, y, z) }
+func CarlsonRdF32(x, y, z float32) (float32, error) { return eval(59, "x,y,z", x, y, z) }
 
 // CarlsonRc calls Rust carlson_rc with float64 inputs.
 func CarlsonRc(x, y float64) (float64, error) { return eval(60, "x,y", x, y) }
@@ -370,18 +370,18 @@ func EllipeIncomplete(phi, m float64) (float64, error) { return eval(64, "phi,m"
 func EllipeIncompleteF32(phi, m float32) (float32, error) { return eval(65, "phi,m", phi, m) }
 
 // CarlsonRj calls Rust carlson_rj with float64 inputs.
-func CarlsonRj(x, y float64, z, p float64) (float64, error) { return eval(66, "x,y,z,p", x, y, z, p) }
+func CarlsonRj(x, y, z, p float64) (float64, error) { return eval(66, "x,y,z,p", x, y, z, p) }
 
 // CarlsonRjF32 calls Rust carlson_rj with float32 inputs.
-func CarlsonRjF32(x, y float32, z, p float32) (float32, error) {
+func CarlsonRjF32(x, y, z, p float32) (float32, error) {
 	return eval(67, "x,y,z,p", x, y, z, p)
 }
 
 // CarlsonRg calls Rust carlson_rg with float64 inputs.
-func CarlsonRg(x, y float64, z float64) (float64, error) { return eval(68, "x,y,z", x, y, z) }
+func CarlsonRg(x, y, z float64) (float64, error) { return eval(68, "x,y,z", x, y, z) }
 
 // CarlsonRgF32 calls Rust carlson_rg with float32 inputs.
-func CarlsonRgF32(x, y float32, z float32) (float32, error) { return eval(69, "x,y,z", x, y, z) }
+func CarlsonRgF32(x, y, z float32) (float32, error) { return eval(69, "x,y,z", x, y, z) }
 
 // Ellippi calls Rust ellippi with float64 inputs.
 func Ellippi(n, m float64) (float64, error) { return eval(70, "n,m", n, m) }
@@ -390,12 +390,12 @@ func Ellippi(n, m float64) (float64, error) { return eval(70, "n,m", n, m) }
 func EllippiF32(n, m float32) (float32, error) { return eval(71, "n,m", n, m) }
 
 // EllippiIncomplete calls Rust ellippi_incomplete with float64 inputs.
-func EllippiIncomplete(n, phi float64, m float64) (float64, error) {
+func EllippiIncomplete(n, phi, m float64) (float64, error) {
 	return eval(72, "n,phi,m", n, phi, m)
 }
 
 // EllippiIncompleteF32 calls Rust ellippi_incomplete with float32 inputs.
-func EllippiIncompleteF32(n, phi float32, m float32) (float32, error) {
+func EllippiIncompleteF32(n, phi, m float32) (float32, error) {
 	return eval(73, "n,phi,m", n, phi, m)
 }
 

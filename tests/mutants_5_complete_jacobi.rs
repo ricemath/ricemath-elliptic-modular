@@ -103,6 +103,6 @@ fn zero_parameter_and_characteristic_boundaries() {
         }
         // Given n=0, when Pi is evaluated, then it agrees with F.
         let got = ellippi_incomplete(zero, 0.75, 0.5).unwrap();
-        assert_eq!(got.to_bits(), ellipf(0.75, 0.5).unwrap().to_bits());
+        assert_eq!(got.to_bits(), ellipf(0.75_f64, 0.5).unwrap().to_bits());
     }
 }

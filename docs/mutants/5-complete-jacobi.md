@@ -57,6 +57,8 @@ Verification: all five tests in `tests/mutants_5_complete_jacobi.rs` pass in
 requested replacements in 85 seconds: fourteen MISSED, no build failures and no
 timeouts. This is consistent with the thirteen equivalence arguments and the
 separate production defect; it is not a claim that fourteen mutants were killed.
+The focused build and test selection used `--cargo-arg=--test=mutants_5_complete_jacobi`
+and an exact fourteen-replacement filter; jobs were limited to two by the repository rule.
 The complete four-module sweep has 801 candidates and remains incomplete.
 Its additional 20-second automatic timeouts observed so far include
 `complete.rs:121:43` (`-` to `+` in `ellipe`) and `complete.rs:151:37`

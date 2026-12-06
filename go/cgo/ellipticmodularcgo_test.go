@@ -116,7 +116,11 @@ func invoke(fn any, a, b em.Complex[float64], bad ...int) ([]float64, error) {
 	}
 	out := f.Call(args)
 	if e := out[len(out)-1].Interface(); e != nil {
-		return nil, e.(error)
+		callErr, ok := e.(error)
+		if !ok {
+			panic("invoked function returned a non-error value")
+		}
+		return nil, callErr
 	}
 	values := make([]float64, 0, 2*(len(out)-1))
 	for _, v := range out[:len(out)-1] {

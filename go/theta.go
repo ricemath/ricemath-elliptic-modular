@@ -19,14 +19,14 @@ func thetaCheck[T Float](z, q Complex[T]) error {
 	return nil
 }
 
-func thetaSeries[T Float](n int, l, w Complex[T], derivative bool) (Complex[T], Complex[T], error) {
+func thetaSeries[T Float](n int, l, w Complex[T], derivative bool) (sum, prime Complex[T], err error) {
 	digits := 53
 	if is32[T]() {
 		digits = 24
 	}
 	bound := T(float64(digits+4) * math.Ln2)
 	lam := -l.Re
-	sum, prime := ComplexZero[T](), ComplexZero[T]()
+	sum, prime = ComplexZero[T](), ComplexZero[T]()
 	if n > 2 {
 		sum = ComplexOne[T]()
 	}
@@ -152,7 +152,7 @@ func thetaTauShift[T Float](tau *Complex[T], orders *[4]int, factors *[4]Complex
 	}
 }
 
-func thetaTauInvert[T Float](z, tau Complex[T], orders *[4]int, factors *[4]Complex[T]) (Complex[T], Complex[T], error) {
+func thetaTauInvert[T Float](z, tau Complex[T], orders *[4]int, factors *[4]Complex[T]) (transformedZ, transformedTau Complex[T], err error) {
 	i := NewComplex[T](0, 1)
 	common := i.Neg().Mul(tau).Ln().Neg().Scale(0.5).Sub(i.Mul(z.Div(tau)).Mul(z.Scale(1 / T(math.Pi))))
 	for j, order := range orders {

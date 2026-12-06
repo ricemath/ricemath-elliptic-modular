@@ -143,5 +143,5 @@ fn malformed_numbers_are_rejected_before_a_default_can_be_used() {
 #[test]
 #[should_panic(expected = "missing column")]
 fn missing_columns_are_rejected_before_a_default_can_be_used() {
-    let _ = Table::read::<f64>("values").col("missing column");
+    let _ = Table::read::<f64>("values").col("not_a_column");
 }

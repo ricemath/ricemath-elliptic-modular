@@ -1,0 +1,25 @@
+# Draft spec (proposed, not checked by tools/check_specs.py); form of spec/*.yaml.
+name: weierstrass_invariants
+module: weierstrass
+status: proposed
+row: TBD
+functions: [weierstrass_p_invariants, lattice_from_invariants]
+signatures: |
+  pub fn weierstrass_p_invariants<T: Float>(z: Complex<T>, g2: Complex<T>, g3: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn lattice_from_invariants<T: Float>(g2: Complex<T>, g3: Complex<T>) -> Result<(Complex<T>, Complex<T>), Error>
+summary: "p of the invariants g2, g3 and the periods of its lattice"
+fixture: TBD (made by a tools/oracle generator; never typed)
+formula: "periods from the AGM or from j = 1728 g2^3 / (g2^3 - 27 g3^2); then p of the periods"
+range_note: "g2^3 = 27 g3^2 (zero discriminant) is NoValue"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 23"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: reference values of route O only; source not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "round trip: g2, g3 of the returned lattice give the input; p'^2 = 4 p^3 - g2 p - g3"
+    test: tests/weierstrass_proposed.rs
+types: [f32, f64]

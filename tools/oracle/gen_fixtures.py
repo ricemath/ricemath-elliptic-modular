@@ -389,6 +389,9 @@ class Kind:
         assert y is not None
         err = self.mirror_error(key, y, o, sc, is_complex=is_complex)
         group = (function, str(args[1]) if len(args) > 1 else "")
+        # E(0) is constant: cancellation at negative m must not widen its tolerance.
+        if function == "ellipe" and args[0] == 0:
+            group = (function, "m=0")
         self.kmax[group] = max(self.kmax.get(group, 0.0), err)
         x = self.third_route(args, o, sc, x_fn)
         ocells = [fmt(mp.re(o)), fmt(mp.im(o))] if is_complex else [fmt(o), "-"]

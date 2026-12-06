@@ -10,6 +10,7 @@ summary: "the complete elliptic integral of the second kind E(m), parameter m = 
 fixture: values.tsv ellipe
 formula: "E(m) = integral from 0 to pi/2 of sqrt(1 - m sin^2 t) dt = K(m) (1 - sum over n >= 0 of 2^(n-1) c_n^2) with the AGM sequence c_n, c_0^2 = m"
 range_note: "m finite and at most 1 (else InvalidInput m); E(1) = 1; fixtures as ellipk"
+accuracy_note: "E(0) = pi/2 has its own mirror tolerance group so cancellation at negative m cannot widen the bound of this constant endpoint."
 citations:
   - source: "The AGM form of the complete elliptic integrals, as the textbooks give them; no source text was read in the seed session"
     locator: "missing"

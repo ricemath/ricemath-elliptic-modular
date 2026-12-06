@@ -1,2 +1,3 @@
 Plan: read AGENTS/dod.md, write fresh_points.py, tests/sverif.rs, report, followups. Notes appended each step.
 - 2026-12-06T21:23:45Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-7a98baa9cdcd4bbe83cebdd89561d214.md.
+- 2026-12-06T21:24:47Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/worker-notes/demand-7a98baa9cdcd4bbe83cebdd89561d214.md.

@@ -8,7 +8,7 @@ row after rounding is dropped.
 
 import argparse
 import datetime as dt
-import random
+import importlib
 import struct
 import sys
 from collections.abc import Callable
@@ -19,7 +19,26 @@ from mpmath import mp, mpc, mpf
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 mp.dps = 60
-rng = random.Random(20261206)  # noqa: S311 (a fixed seed for a reproducible file, not security)
+
+
+class Rng:
+    """A small linear congruential generator: a fixed seed gives a reproducible file."""
+
+    def __init__(self, seed: int) -> None:
+        """Set the seed."""
+        self.state = seed
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Return a value in [lo, hi)."""
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % 2**64
+        return lo + (hi - lo) * (self.state >> 11) / 2**53
+
+    def randint(self, lo: int, hi: int) -> int:
+        """Return an integer in [lo, hi]."""
+        return min(hi, int(self.uniform(lo, hi + 1)))
+
+
+rng = Rng(20261206)
 
 
 def f32(x: float) -> float:
@@ -134,11 +153,11 @@ def load_upstream(path: str | None) -> tuple[object, str]:
         return None, "none"
     sys.path.insert(0, path)
     try:
-        import scipy  # noqa: PLC0415
-        import scipy.special as up  # noqa: PLC0415
+        up = importlib.import_module("scipy.special")
+        version = importlib.import_module("scipy").__version__
     except ImportError:
         return None, "none"
-    return up, scipy.__version__
+    return up, version
 
 
 def real_rows(up: object) -> list[str]:

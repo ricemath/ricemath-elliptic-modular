@@ -388,10 +388,7 @@ class Kind:
             self.check_second_route(key, o, sc, s_fn)
         assert y is not None
         err = self.mirror_error(key, y, o, sc, is_complex=is_complex)
-        group = (function, str(args[1]) if len(args) > 1 else "")
-        # E(0) is constant: cancellation at negative m must not widen its tolerance.
-        if function == "ellipe" and args[0] == 0:
-            group = (function, "m=0")
+        group = tolerance_group(function, args)
         self.kmax[group] = max(self.kmax.get(group, 0.0), err)
         x = self.third_route(args, o, sc, x_fn)
         ocells = [fmt(mp.re(o)), fmt(mp.im(o))] if is_complex else [fmt(o), "-"]
@@ -410,6 +407,13 @@ class Kind:
                 row = row[:-1]
             out.append(row)
         return out
+
+
+def tolerance_group(function: str, args: list[float | complex]) -> tuple[str, str]:
+    """Keep the constant E(0) endpoint independent of negative-m cancellation."""
+    if function == "ellipe" and args[0] == 0:
+        return function, "m=0"
+    return function, str(args[1]) if len(args) > 1 else ""
 
 
 def generate_complete(K: Kind, density: int) -> None:

@@ -69,7 +69,9 @@ impl Table {
     }
 
     /// Reads `tests/fixtures/<name>`.
+    ///
     /// # Panics
+    ///
     /// Panics if a fixture is malformed or a replay check fails.
     #[must_use]
     pub fn read_file(name: &str) -> Self {
@@ -292,7 +294,9 @@ fn check_row(
 /// - Error rows: `f` must return the error of the `error` column (variant and input name).
 /// - Route O: `|y - o| <= k * eps * scale`.
 /// - Route X: `|y - x| <= k * eps * scale + |x - o|` where the row has an `x`.
+///
 /// # Panics
+///
 /// Panics if a fixture is malformed or a replay check fails.
 pub fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
     let t = Table::read::<T>("values");
@@ -323,7 +327,9 @@ pub fn replay_real<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f:
 /// Replays every row of `function` (a complex value) through `f(a, b)`. A real input is
 /// given as a complex number with imaginary part 0; `b` is 0 for a function of one input.
 /// Checks as [`replay_real`], with `|.|` the modulus of a complex number.
+///
 /// # Panics
+///
 /// Panics if a fixture is malformed or a replay check fails.
 pub fn replay_complex<T: Float, F: Fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>>(
     function: &str,
@@ -355,6 +361,7 @@ pub fn replay_complex<T: Float, F: Fn(Complex<T>, Complex<T>) -> Result<Complex<
 
 /// `(a tau + b) / (c tau + d)` in `f64` and `|tau| / |c tau + d|^2`.
 fn mobius_f64(tau: (f64, f64), m: [i64; 4]) -> ((f64, f64), f64) {
+    // Decimal parsing rounds each integer to the same f64 as a numeric cast.
     let [a, b, c, d] = m.map(|v| num(&v.to_string()));
     let (nr, ni) = (a.mul_add(tau.0, b), a * tau.1);
     let (dr, di) = (c.mul_add(tau.0, d), c * tau.1);

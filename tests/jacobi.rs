@@ -1,7 +1,7 @@
 //! `jacobi_sn`, `jacobi_cn`, `jacobi_dn` and `jacobi_am` against every fixture row
 //! (routes O and X) and the properties of route P.
 
-mod common;
+pub mod common;
 
 use ricemath_elliptic_modular::complete::ellipk;
 use ricemath_elliptic_modular::jacobi::{

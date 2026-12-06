@@ -1,5 +1,5 @@
 //! Dedekind eta fixture replay (route O) and transformation identities (route P).
-mod common;
+pub mod common;
 
 use ricemath_elliptic_modular::eta::dedekind_eta;
 use ricemath_elliptic_modular::{Complex, Error};

@@ -1,5 +1,5 @@
 //! Fixture replay and route P properties for the nome and its inverse.
-mod common;
+pub mod common;
 
 use ricemath_elliptic_modular::Error;
 use ricemath_elliptic_modular::nome::{nome, parameter_from_nome};

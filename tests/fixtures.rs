@@ -2,7 +2,7 @@
 //! function of the plan has rows, the tolerance factors have their floor, and the hard cases of
 //! `PLAN.md` have rows.
 
-mod common;
+pub mod common;
 
 use common::{Table, num, opt};
 

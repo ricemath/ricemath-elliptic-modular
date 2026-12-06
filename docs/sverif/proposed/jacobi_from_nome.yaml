@@ -1,0 +1,24 @@
+# Draft spec (proposed, not checked by tools/check_specs.py); form of spec/*.yaml.
+name: jacobi_from_nome
+module: jacobi
+status: proposed
+row: TBD
+functions: [jacobi_sn_cn_dn_nome]
+signatures: |
+  pub fn jacobi_sn_cn_dn_nome<T: Float>(u: T, q: T) -> Result<(T, T, T), Error>
+summary: "sn, cn, dn of u for the nome q"
+fixture: TBD (made by a tools/oracle generator; never typed)
+formula: "m = parameter_from_nome(q), then jacobi_sn_cn_dn(u, m)"
+range_note: "q in [0, 1); q out of range is InvalidInput"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 22"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0: reference values of route O only; source not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath ellipfun with the q input at 60 digits"
+    test: tests/jacobi_proposed.rs
+types: [f32, f64]

@@ -304,10 +304,6 @@ pub(crate) fn replay_complex<
 }
 
 /// `(a tau + b) / (c tau + d)` in `f64` and `|tau| / |c tau + d|^2`.
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn mobius_f64(tau: (f64, f64), m: [i64; 4]) -> ((f64, f64), f64) {
     let [a, b, c, d] = m.map(|v| v as f64);
     let (nr, ni) = (a.mul_add(tau.0, b), a * tau.1);

@@ -71,3 +71,8 @@ Its additional 20-second automatic timeouts observed so far include
 `symmetric_series`). The E loop is limited to 40 iterations, and the series
 loops traverse fixed arrays of six coefficients; these are bounded even under
 those replacements, unlike the historical decrement mutation.
+
+The full gate passed MATLAB after using an outside-checkout temporary directory,
+workspace-local lint caches, and disabled Octave history. At the session limit it
+had reached Excel linting; its final `GATE GREEN` was not observed. Full-gate and
+801-candidate mutation-sweep verification remain incomplete.

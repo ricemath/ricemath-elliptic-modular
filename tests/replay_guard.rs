@@ -53,7 +53,7 @@ fn f32_guard_value(oracle: f32, bound: f64) -> f32 {
 fn f32_guard_stays_outside_wider_fixture_bounds() {
     let (oracle, bound) = f32_ellipe_zero_bound();
     // Denser grids can raise the shared tolerance for every ellipe row.
-    for factor in [1.0, 8.0, 64.0] {
+    for factor in [1.0, 2.0, 8.0, 64.0] {
         let bound = factor * bound;
         let broken = f32_guard_value(oracle, bound);
         let error = f64::from(broken) - f64::from(oracle);

@@ -95,18 +95,18 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D4.18 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.19 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.20 | yes | complex_ops_both_types passes f64+f32 (conj, abs, sqrt branch, exp/ln, scaled division near MAX/2) |
-| D5.1 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.2 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.3 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.4 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.5 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.6 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.7 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.8 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.9 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.10 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.11 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D5.12 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
+| D5.1 | yes | capi/tests/smoke.c values/values_f32 call every exported function in f64 and f32; capi/tests/replay.rs replays fixtures through C |
+| D5.2 | yes | smoke.c: errors/errors_f32, details, kinds (invalid_input, no_value, null_pointer, unsupported from real calls, low byte rule, name loop); no_convergence, panic, unknown_error only via replay.rs status codes and the name loop (defensive kinds not reachable from a caller) |
+| D5.3 | yes | wasm/tests/replay.mjs: every function index seen for f64 and f32; automorphy_factor and BAD_CALL (status 100) checked; wasm/tests/check-types.mjs compares the .d.ts names |
+| D5.4 | SKIPPED | wasm/tests/replay.mjs checks EllipticModularError status and input from replayed failures and BAD_CALL=100; no test names the STATUS map for kinds 5 to 7 (defensive); no wasm test file is in the scope of this row |
+| D5.5 | yes | go/*_test.go call each pure Go function in f32 and f64 (e.g. TestThirdKindReplayOracleAndPropertiesF64F32, replay_test.go); a compile-time inventory of each method name was not made |
+| D5.6 | yes | go/ellipticmodular_test.go (sentinels x wrapped, errors.Is and errors.As for four kinds); go/complete_test.go errors.Is NoConvergence and NoValue; Name checks in jacobi_test.go, jacobi_complex_test.go, modular_group_test.go, eta_test.go |
+| D5.7 | yes | go/cgo/ellipticmodularcgo_test.go TestAllWrappers, TestAgreement, TestReduction, TestConcurrentCalls compare the cgo wrappers with pure Go |
+| D5.8 | yes | go/cgo/ellipticmodularcgo_test.go: errorKey compares kind, name and reason with pure Go for the four core kinds (TestAllWrappers); non-core C statuses are not reachable and have no test |
+| D5.9 | yes | python/tests/test_part1.py test_surface (names, arguments, ctypes argtypes), test_core_bits (bits f64 and f32 against C), test_part2.py |
+| D5.10 | SKIPPED | python/tests/test_part1.py test_error checks InvalidInputError (kind, position, name, reason); test_part2.py checks UnsupportedError; test_missing_library checks LibraryNotFoundError. No test for NoValueError, NoConvergenceError, NullPointerError, PanicError, UnknownError (class mapping in _errors.py only); python tests are outside this row's scope |
+| D5.11 | yes | inventory by path read: capi, wasm, go pure, go cgo, python ctypes have tests; no pyo3 or SIMD tests on the base (deferred, no defect) |
+| D5.12 | SKIPPED | replay.rs, replay.mjs, go replay_test.go, python test_replay.py replay the fixtures per binding; no single test crosses fresh shared inputs through all chains; see F3 |
 | D6.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D6.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D6.3 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |

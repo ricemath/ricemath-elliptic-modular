@@ -1034,3 +1034,129 @@ fn complex_ops_both_types() {
     complex_ops::<f64>();
     complex_ops::<f32>();
 }
+
+// D1.8, D1.22: typed callers name every original-scope item with the declared signatures, for f32 and f64.
+fn api_callers<T: Float>() {
+    let _: fn(T, T) -> Result<T, Error> = jacobi_am::<T>;
+    let _: fn(T, T) -> Result<T, Error> = jacobi_sn::<T>;
+    let _: fn(T, T) -> Result<T, Error> = jacobi_cn::<T>;
+    let _: fn(T, T) -> Result<T, Error> = jacobi_dn::<T>;
+    let _: fn(T, T) -> Result<(T, T, T), Error> = ricemath_elliptic_modular::jacobi_sn_cn_dn::<T>;
+    let _: fn(T) -> Result<T, Error> = ellipk::<T>;
+    let _: fn(T) -> Result<T, Error> = ellipe::<T>;
+    let _: fn(T) -> Result<T, Error> = nome::<T>;
+    let _: fn(T) -> Result<T, Error> = parameter_from_nome::<T>;
+    let _: JacobiFn<T> = jacobi_sn_complex::<T>;
+    let _: JacobiFn<T> = jacobi_cn_complex::<T>;
+    let _: JacobiFn<T> = jacobi_dn_complex::<T>;
+    let _: ThetaFn<T> = theta1::<T>;
+    let _: ThetaFn<T> = theta2::<T>;
+    let _: ThetaFn<T> = theta3::<T>;
+    let _: ThetaFn<T> = theta4::<T>;
+    let _: fn(Complex<T>) -> Result<ricemath_elliptic_modular::Reduced<T>, Error> = reduce_tau::<T>;
+    let _: ModularFn<T> = dedekind_eta::<T>;
+    let _: ModularFn<T> = eisenstein_e4::<T>;
+    let _: ModularFn<T> = eisenstein_e6::<T>;
+    let _: ModularFn<T> = modular_discriminant::<T>;
+    let _: ModularFn<T> = klein_j::<T>;
+    let _ = jacobi_sn_cn_dn_complex::<T>;
+}
+
+#[test]
+fn api_callers_both_types() {
+    api_callers::<f64>();
+    api_callers::<f32>();
+}
+
+// D1.23: Error has four variants with Display and core::error::Error; THETA_Q_MAX and VERSION values;
+// Reduced exposes the point, the matrix and the eta root.
+#[test]
+fn shared_api_surface() {
+    fn is_error<E: core::error::Error>(_: &E) {}
+    let all = [
+        Error::InvalidInput { name: "m", reason: "r" },
+        Error::Unsupported { name: "tau", reason: "r" },
+        Error::NoValue { reason: "r" },
+        Error::NoConvergence { reason: "r" },
+    ];
+    let texts = [
+        "invalid input m: r",
+        "unsupported input tau: r",
+        "no value: r",
+        "no convergence: r",
+    ];
+    for (e, t) in all.iter().zip(texts) {
+        is_error(e);
+        assert_eq!(e.to_string(), t);
+    }
+    assert_eq!(ricemath_elliptic_modular::THETA_Q_MAX, 0.6);
+    assert_eq!(ricemath_elliptic_modular::VERSION, env!("CARGO_PKG_VERSION"));
+    let r = reduce_tau(Complex::new(0.3_f64, 1.5)).unwrap();
+    let _: (Complex<f64>, i64, i64, i64, i64, u8) = (r.tau, r.a, r.b, r.c, r.d, r.eta_root);
+}
+
+// D1.23: Complex arithmetic against independent scalar calculations.
+fn complex_arith<T: Float>() {
+    let (a, b) = ((1.5_f64, -2.0_f64), (0.25_f64, 3.0_f64));
+    let x = Complex::new(T::from_f64(a.0), T::from_f64(a.1));
+    let y = Complex::new(T::from_f64(b.0), T::from_f64(b.1));
+    let mul = (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0);
+    let d = b.0 * b.0 + b.1 * b.1;
+    let div = ((a.0 * b.0 + a.1 * b.1) / d, (a.1 * b.0 - a.0 * b.1) / d);
+    let eps = T::EPSILON.to_f64();
+    for (got, want) in [(x * y, mul), (x / y, div), (x + y, (a.0 + b.0, a.1 + b.1)), (x - y, (a.0 - b.0, a.1 - b.1))] {
+        assert!((got.re.to_f64() - want.0).abs() <= 8.0 * eps * (1.0 + want.0.abs()), "re {got:?}");
+        assert!((got.im.to_f64() - want.1).abs() <= 8.0 * eps * (1.0 + want.1.abs()), "im {got:?}");
+    }
+}
+
+#[test]
+fn complex_arith_both_types() {
+    complex_arith::<f64>();
+    complex_arith::<f32>();
+}
+
+// D2.22: m is k squared; q-theta uses exp(i pi tau); j = 1728 E4^3 / (E4^3 - E6^2); Delta = eta^24.
+fn conventions<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    // m = k^2: K(m) at m = 1/2 is Gamma(1/4)^2 / (4 sqrt(pi)) = 1.8540746773013719
+    let k = ellipk(T::HALF).unwrap().to_f64();
+    assert!((k - 1.854_074_677_301_372).abs() <= 8.0 * eps * k, "K(1/2) = {k}");
+    // theta3(0, q) with q = exp(i pi tau), tau = 0.1 + 0.9 i, against the series 1 + 2 sum q^(n^2)
+    let tau = Complex::new(T::from_f64(0.1), T::from_f64(0.9));
+    let pi = T::from_f64(core::f64::consts::PI);
+    let q = (Complex::new(T::ZERO, pi) * tau).exp();
+    let t3 = theta3(Complex::zero(), q).unwrap();
+    let (qr, qi) = (q.re.to_f64(), q.im.to_f64());
+    let qa = qr.hypot(qi);
+    let qarg = qi.atan2(qr);
+    let (mut sr, mut si) = (1.0_f64, 0.0_f64);
+    for n in 1..=12 {
+        let nn = (n * n) as f64;
+        sr += 2.0 * qa.powf(nn) * (nn * qarg).cos();
+        si += 2.0 * qa.powf(nn) * (nn * qarg).sin();
+    }
+    assert!((t3.re.to_f64() - sr).abs() <= 64.0 * eps * 3.0, "theta3 re");
+    assert!((t3.im.to_f64() - si).abs() <= 64.0 * eps * 3.0, "theta3 im");
+    // j and Delta
+    let tau = Complex::new(T::from_f64(0.2), T::from_f64(1.1));
+    let e4 = eisenstein_e4(tau).unwrap();
+    let e6 = eisenstein_e6(tau).unwrap();
+    let e43 = e4 * e4 * e4;
+    let j = klein_j(tau).unwrap();
+    let want = Complex::new(T::from_f64(1728.0), T::ZERO) * e43 / (e43 - e6 * e6);
+    close(j, want, T::from_f64(1.0) + j.abs() * T::from_f64(16.0));
+    let eta = dedekind_eta(tau).unwrap();
+    let mut e24 = Complex::<T>::one();
+    for _ in 0..24 {
+        e24 = e24 * eta;
+    }
+    let delta = modular_discriminant(tau).unwrap();
+    close(delta, e24, T::from_f64(16.0) * delta.abs() + T::EPSILON);
+}
+
+#[test]
+fn conventions_both_types() {
+    conventions::<f64>();
+    conventions::<f32>();
+}

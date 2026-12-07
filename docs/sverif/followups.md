@@ -1,36 +1,37 @@
-KEY_TAIL: SVERIF-FIX-R3-1-JACOBI-FRESH-POINTS
-TITLE: Elliptic SVERIF recheck 3: fresh points and grids for the jacobi spec (D1.7, D2.7)
+KEY_TAIL: SVERIF-FIX-R4-1-CORE-API-WITNESSES
+TITLE: Elliptic SVERIF recheck 4: Float sealing probe and NoConvergence witness (D1.23, D3.9)
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 (D1.7, D2.7) and F3 (D3.1). No ignored test turns on. Add fresh points and a per-argument edge grid for the real Jacobi functions. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F3 (D1.23, D3.9). No ignored test turns on. Add a negative compile probe that shows a type outside the crate cannot implement Float, and search the exported functions for an input that returns NoConvergence; if none exists, write the reason in the report. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given fresh points from tools/sverif/fresh_points.py, when `cargo test --offline --test sverif` runs, then each new jacobi test passes in f64 and f32.
-2. Given docs/sverif/report.md, when it is read, then D1.7, D2.7 and D3.1 are yes with evidence or SKIPPED with a reason.
+1. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then the Float sealing probe passes in under 5 seconds.
+2. Given the exported functions, when the NoConvergence search runs, then a test names a public witness input, or docs/sverif/report.md gives the reason that no witness exists.
+3. Given docs/sverif/report.md, when it is read, then D1.23 and D3.9 are yes with evidence or SKIPPED with a reason.
 
-KEY_TAIL: SVERIF-FIX-R3-2-EDGE-IDENTITY-GRIDS
-TITLE: Elliptic SVERIF recheck 3: run the SKIPPED edge grids and identities of D3 and D4
+KEY_TAIL: SVERIF-FIX-R4-2-DOC-AND-SOURCE-READS
+TITLE: Elliptic SVERIF recheck 4: upstream names, scope and algorithm reads (D1.24, D1.25, D2.23)
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 (D3.9, D3.13-D3.18, D4.11-D4.19, D1.8, D1.22-D1.25, D2.22, D2.23). No ignored test turns on. Add tests for implemented functions only. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F3 (D1.24, D1.25, D2.23). No ignored test turns on. Classify the upstream names, reconcile the scope with PLAN.md, and audit the algorithm of each exported function from the repository text, with a command and its output each; cite no locator that was not read. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then each new edge or identity test passes in f64 and f32.
-2. Given docs/sverif/report.md, when it is read, then each statement named in the TEXT is yes with evidence or SKIPPED with a reason.
+1. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then each new audit test passes in under 5 seconds.
+2. Given docs/sverif/report.md, when it is read, then D1.24, D1.25 and D2.23 are yes with a command and its output, or SKIPPED with a reason.
 
-KEY_TAIL: SVERIF-FIX-R3-3-BINDING-TESTS
-TITLE: Elliptic SVERIF recheck 3: close D5.4, D5.10 and D5.12 for the bindings
+KEY_TAIL: SVERIF-FIX-R4-3-BINDING-DOCS-AND-GO-CHAIN
+TITLE: Elliptic SVERIF recheck 4: binding docs, examples and the Go fresh chain (D5.12, D6.1, D6.3, D6.4)
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 (D5.4, D5.10, D5.12). No ignored test turns on. Add tests for the STATUS map of kinds 5 to 7 in wasm, the Python error classes, and one shared fresh input crossed through all chains. Files it may change: wasm/tests/replay.mjs, python/tests/test_part1.py, capi/tests/replay.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F3 (D5.12 Go chain, D6.1 and D6.4 binding docs, D6.3 C, Node, Go and Python examples). No ignored test turns on. Cross the shared fresh ellipk input through the Go and cgo chain, read the binding docs for domain, units, cutoff, j normalization and errors, and run the binding examples. Files it may change: go/ellipticmodular_test.go, go/cgo/ellipticmodularcgo_test.go, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the wasm tests, when they run, then the status map of kinds 5 to 7 is checked.
-2. Given the Python tests, when they run, then each error class is raised for its kind or the report gives the reason it is unreachable.
-3. Given docs/sverif/report.md, when it is read, then D5.4, D5.10 and D5.12 are yes with test names or SKIPPED with a reason.
+1. Given the Go tests, when `go test ./...` runs in go/, then the shared fresh ellipk input gives the same bits in pure Go, cgo and C.
+2. Given the binding docs, when they are read, then docs/sverif/report.md names each disagreement with the Rust docs or states that none was found.
+3. Given docs/sverif/report.md, when it is read, then D5.12, D6.1, D6.3 and D6.4 are yes with evidence or SKIPPED with a reason.
 
-KEY_TAIL: SVERIF-FIX-R3-4-DOCS-AND-AUDITS
-TITLE: Elliptic SVERIF recheck 3: close D6.1, D6.2, D6.4, D6.5, D7.2 and D7.4
+KEY_TAIL: SVERIF-FIX-R4-4-OWNER-SCOPE-DECISION
+TITLE: Elliptic SVERIF recheck 4: owner scope decision for later modules and later list (F2, F4)
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 (D6.1, D6.2, D6.4, D6.5, D7.2, D7.4, D7.6). No ignored test turns on. Read the public docs, f32 policy, citations, later lists, assertion tolerances and allocation in src/, with a command and its output each. Files it may change: docs/sverif/report.md, tests/sverif.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Findings F2 (D1.3, D1.6, D1.9, D1.11, D1.17-D1.21, D2.x, D3.13-D3.18, D4.11-D4.19) and F4. No ignored test turns on. Ask the owner whether the modules that are not exported stay, are exported or are removed, and whether the later list of PLAN.md changes; record the answer in the report. Do not change src/ or PLAN.md in this row. Files it may change: docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given docs/sverif/report.md, when it is read, then each named D6 and D7 statement is yes with a command and its output, or SKIPPED with a reason.
-2. Given `cargo test --offline --test sverif`, when it runs, then it passes with no ignored test.
+1. Given the owner answer, when docs/sverif/report.md is read, then F2 and F4 are closed with the decision, or open with the owner question quoted.
+2. Given the head, when src/ and PLAN.md are compared with the base, then no line is changed.

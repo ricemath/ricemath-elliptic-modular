@@ -138,6 +138,14 @@ F2 (grade B, open; revised): the first text said that ten specs have no source m
 
 F3 (grade B, open; rechecked in SVERIF-4-RECHECK-2, no statement changed, follow-ups SVERIF-FIX-R3-1 to R3-4): statements still SKIPPED that name no missing function: D3.x edge grids not covered by an existing test, D4.x identities not run, D5.x per-binding test reads, D6 doc read, D7 audits. SVERIF-FIX-2 merged, but its binding tests were not re-read in this row (scope: tests/sverif.rs and docs only).
 
+F4 (grade B, open, documentation only): PLAN.md:44-47 names "the Python package (its own repository)" and "other languages" as later, not in 0.1, but this base has python/, go/, perl/, matlab/, excel/, capi/ and wasm/ (`audit_later_list`). The owner decides whether to change the later list; this row changes no PLAN.md text.
+
+## Recheck 3 (SVERIF-FIX-R3-4: D6.1, D6.2, D6.4, D6.5, D7.2, D7.4)
+
+- Six audit tests were added to tests/sverif.rs: audit_public_docs, audit_f32_policy, audit_citations, audit_later_list, audit_tolerances, audit_build_constraints. They read repository text only.
+- `cargo test --offline --test sverif` prints `test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out`. No test is ignored.
+- D6.1, D6.2, D6.4, D6.5, D7.2 and D7.4 are yes; the binding-doc parts of D6.1 and D6.4 are SKIPPED with a reason in their rows. D7.6 stays SKIPPED: it applies to the SVERIF-1 change, not to this row. F3 stays open for the D3, D4 and D5 statements that are still SKIPPED.
+
 ## Recheck 2
 
 - `grep -n "#\[ignore" tests/sverif.rs` finds no hit: no test was ignored, so no `#[ignore]` could be removed.

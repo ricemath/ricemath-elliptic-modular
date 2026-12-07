@@ -1,16 +1,22 @@
-"""Replay every native fixture result through the public Python package."""
+"""Replay every native fixture result through the public package, the ctypes layer and pyo3."""
 
+import importlib
 import os
 import re
 import struct
 from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 
 import pyrmellipticmodular as em
 import pytest
 
 RESULTS_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_RESULTS"
+ERROR_CLASS_NAME = "EllipticModularError"
+PYO3_DIR_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR"
+# "wheel": the installed package must already use its compiled _native_pyo3 module.
+REQUIRE_PYO3_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3"
 ROOT = Path(__file__).resolve().parents[2]
 # Order is the stable dispatch numbering in wasm/src/lib.rs. Each entry gives
 # the function, complex-pair starting slots, and integer argument slots.
@@ -122,35 +128,79 @@ def result_bits(value: object) -> tuple[str, ...]:
     return (struct.pack(">d", value).hex(),)
 
 
-def replay_call(row: Row) -> tuple[int, tuple[str, ...], str]:
-    """Call the public precision twin and return status, bits, and error field."""
-    function = FUNCTIONS[row.function][0]
-    if row.precision == "f32":
-        function = getattr(em, function.__name__ + "_f32")
+def ctypes_backend() -> SimpleNamespace:
+    """Return the ctypes layer over the C library, whichever backend the package uses."""
+    functions = importlib.import_module("pyrmellipticmodular._functions")
+    errors = importlib.import_module("pyrmellipticmodular._errors")
+    return SimpleNamespace(**functions.EXPORTED, EllipticModularError=errors.EllipticModularError)
+
+
+def pyo3_backend() -> ModuleType:
+    """Return the compiled module: the package's own, or the gate build from its folder."""
+    backend = getattr(em, "_backend", None)
+    if backend is not None:
+        return backend
+    if os.environ.get(REQUIRE_PYO3_VARIABLE):
+        pytest.fail("the installed package does not use pyrmellipticmodular._native_pyo3")
+    folder = os.environ.get(PYO3_DIR_VARIABLE)
+    if not folder:
+        pytest.skip(f"{PYO3_DIR_VARIABLE} is not set (tools/gate.sh sets it)")
+    if folder not in em.__path__:
+        em.__path__.append(folder)
+    return importlib.import_module("pyrmellipticmodular._native_pyo3")
+
+
+BACKENDS: dict[str, Callable[[], object]] = {
+    "package": lambda: em,
+    "ctypes": ctypes_backend,
+    "pyo3": pyo3_backend,
+}
+
+
+def replay_call(row: Row, backend: object = em) -> tuple[int, tuple[str, ...], str]:
+    """Call the precision twin of one backend and return status, bits, and error field."""
+    suffix = "_f32" if row.precision == "f32" else ""
+    function = getattr(backend, row.function + suffix)
+    error_class = getattr(backend, ERROR_CLASS_NAME)
     try:
         value = function(*arguments(row))
-    except em.EllipticModularError as error:
+    except error_class as error:
         return error.status, (), error.name or "-"
     return 0, result_bits(value), "-"
 
 
-def compare_call(row: Row) -> str | None:
+def compare_call(row: Row, backend: object = em) -> str | None:
     """Return a diagnostic for a differing call, or None for an exact match."""
     expected = (row.status, row.result_bits, row.field)
-    actual = replay_call(row)
+    actual = replay_call(row, backend)
     if actual != expected:
         return f"{row.precision} {row.function} {row.case}: expected {expected}, got {actual}"
     return None
 
 
-def test_fixture_rows_replay() -> None:
-    """Given Rust rows, when replayed through Python, then bits and errors agree."""
+@pytest.mark.parametrize("name", list(BACKENDS))
+def test_fixture_rows_replay(name: str) -> None:
+    """Given Rust rows, when replayed through each backend, then bits and errors agree."""
+    backend = BACKENDS[name]()
     rows, count = read_results()
     assert len(rows) == count, "R count differs from END count"
-    differences = [difference for row in rows if (difference := compare_call(row)) is not None]
+    differences = [
+        difference for row in rows if (difference := compare_call(row, backend)) is not None
+    ]
     assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(
         differences[:10]
     )
+
+
+def test_pyo3_replay_covers_both_precisions() -> None:
+    """Given the fixtures, when replayed through _native_pyo3, then f64 and f32 rows pass."""
+    backend = pyo3_backend()
+    assert backend.__name__ == "pyrmellipticmodular._native_pyo3"
+    rows, _ = read_results()
+    for precision in ("f64", "f32"):
+        chosen = [row for row in rows if row.precision == precision]
+        assert chosen, f"no {precision} rows"
+        assert all(compare_call(row, backend) is None for row in chosen), precision
 
 
 def test_every_function_covered() -> None:

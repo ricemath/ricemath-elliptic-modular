@@ -1,15 +1,15 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmellipticmodular"
 version = "0.1.0"
-description = "Elliptic integrals, Jacobi elliptic, theta and modular functions over the ricemath Rust C library (ctypes)."
+description = "Elliptic integrals, Jacobi elliptic, theta and modular functions over the ricemath Rust library (pyo3 module, ctypes fallback)."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -27,9 +27,12 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-elliptic-modular-rust"
 
-[tool.setuptools]
-packages = ["pyrmellipticmodular"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmellipticmodular = ["_lib/*", "py.typed", "__init__.pyi"]
+[tool.maturin]
+# The wheel holds the compiled pyo3 module pyrmellipticmodular._native_pyo3 (abi3, CPython 3.11+)
+# and the Python files of the package, the ctypes layer included.
+manifest-path = "pyo3/Cargo.toml"
+bindings = "pyo3"
+module-name = "pyrmellipticmodular._native_pyo3"
+python-source = "."
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+exclude = ["pyrmellipticmodular/_lib/**"]

@@ -7,8 +7,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
 
-import pytest
 import pyrmellipticmodular as em
+import pytest
 
 RESULTS_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_RESULTS"
 ROOT = Path(__file__).resolve().parents[2]

@@ -11,8 +11,8 @@ import sys
 from dataclasses import FrozenInstanceError, astuple
 from pathlib import Path
 
-import pytest
 import pyrmellipticmodular as em
+import pytest
 from pyrmellipticmodular import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,7 +98,7 @@ def test_error(name: str, args: tuple[float, ...], suffix: str) -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing explicit library, when importing, then the loader explains all three paths."""
+    """Given a missing explicit library, when importing, then all three paths are named."""
     missing = str(tmp_path / "absent.so")
     run = subprocess.run(
         [sys.executable, "-c", "import pyrmellipticmodular"],

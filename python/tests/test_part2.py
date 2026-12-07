@@ -3,8 +3,8 @@
 import ctypes as ct
 import struct
 
-import pytest
 import pyrmellipticmodular as em
+import pytest
 from pyrmellipticmodular import _native
 from test_part1 import NAMES, RESULTS
 

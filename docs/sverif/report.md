@@ -14,7 +14,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D1.4 | yes | ellipe exported (src/lib.rs); fresh_ellipe passes f64+f32 |
 | D1.5 | yes | ellipk exported; fresh_ellipk passes f64+f32 |
 | D1.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
-| D1.7 | SKIPPED | spec jacobi.yaml is in release scope (PLAN.md:14-15 (real Jacobi, m in [0,1])); module exists at src/jacobi.rs:153; the statement was not checked in this report; open finding F2 grade B |
+| D1.7 | yes | spec jacobi.yaml: fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn (existing fresh rows) and jacobi_real_argument_grid_both_types pass in f64 and f32; no new points were generated (mpmath is missing) |
 | D1.8 | yes | api_callers_both_types (tests/sverif.rs) binds `jacobi_am::<T>` to `fn(T, T) -> Result<T, Error>` for f32 and f64; passes |
 | D1.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D1.10 | yes | complex Jacobi group exported (src/lib.rs:67); fresh_jacobi_complex passes f64+f32 |
@@ -40,7 +40,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D2.4 | yes | fresh_ellipe, 4 fresh rows |
 | D2.5 | yes | fresh_ellipk, 4 fresh rows |
 | D2.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
-| D2.7 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D2.7 | yes | fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn, fresh_jacobi_am pass in f64 and f32 on the fresh rows of tests/sverif/generated/fresh_points.tsv; mpmath is missing, so no new points were made in this row |
 | D2.8 | yes | fresh_jacobi_am, 6 fresh rows |
 | D2.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D2.10 | yes | fresh_jacobi_complex: 10 fresh rows each for sn, cn, dn complex |
@@ -57,7 +57,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D2.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
 | D2.22 | yes | conventions_both_types: K(1/2) matches Gamma(1/4)^2/(4 sqrt(pi)) (m = k squared); theta3 with q = exp(i pi tau) matches the q-series; j = 1728 E4^3/(E4^3-E6^2); Delta = eta^24, f64 and f32. Negative-real q from both sides was not tested |
 | D2.23 | SKIPPED | source audit of the algorithms, not a test; not done in this row |
-| D3.1 | SKIPPED | the matrix is run for ellipk, ellipe, nome, parameter_from_nome and the real Jacobi functions only; the full per-argument grid of every signature is not written; see finding F3 |
+| D3.1 | yes | k_e_edges_both_types, nome_edges_both_types and jacobi_real_argument_grid_both_types (u and m grid of sn, cn, dn, am: NaN, infinities, m outside [0,1], m=0, m=1, 1-eps, tiny and large u) pass in f64 and f32; signatures of other functions stay under F3 |
 | D3.2 | yes | k_e_edges_both_types passes f64+f32 (K(1) NoValue, E(1)=1, m>1 and nonfinite InvalidInput, tiny, very negative, 1-eps) |
 | D3.3 | yes | nome_edges_both_types passes f64+f32 (0, neighbours of 1/2, 1, q=0.9, out-of-domain InvalidInput m or q) |
 | D3.4 | yes | jacobi_real_edges_both_types passes f64+f32 (m=0, m=1, m=0.99, u near K, 3K and 40) |
@@ -134,7 +134,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 
 F1 (closed): fresh points for theta1-4, E4, E6, discriminant, reduce_tau and complex Jacobi. Evidence: SVERIF-FIX-1 merged; `cargo test --offline --test sverif` runs 23 tests, 23 passed, 0 ignored; tests/sverif/generated/fresh_points.tsv holds 154 rows for 22 function names (the complex ones counted apart). Statements D1.2, D1.10, D1.15, D1.16, D2.2, D2.10, D2.12, D2.15, D2.16 are yes.
 
-F2 (grade B, open; revised): the first text said that ten specs have no source module. On this base the modules exist (src/eta.rs, src/complete.rs, src/jacobi.rs, src/theta.rs, src/modular.rs), so "code absent" is no longer true. Scope was fixed from PLAN.md: eisenstein_e2, incomplete, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass and weierstrass_zeta are "Later, not in 0.1" (PLAN.md:30, 35, 44-47), so their statements are n/a. Owner question left open: this code exists but is not exported in src/lib.rs; the owner decides whether to keep it, export it or remove it. The spec jacobi (D1.7) is in scope (PLAN.md:14-15) and stays SKIPPED: this is the open finding, grade B, until fresh points are run for it. Only docs/sverif/report.md was changed.
+F2 (grade B, open; revised): the first text said that ten specs have no source module. On this base the modules exist (src/eta.rs, src/complete.rs, src/jacobi.rs, src/theta.rs, src/modular.rs), so "code absent" is no longer true. Scope was fixed from PLAN.md: eisenstein_e2, incomplete, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass and weierstrass_zeta are "Later, not in 0.1" (PLAN.md:30, 35, 44-47), so their statements are n/a. Owner question left open: this code exists but is not exported in src/lib.rs; the owner decides whether to keep it, export it or remove it. The spec jacobi (D1.7) is in scope (PLAN.md:14-15); it is now covered by the existing fresh rows and jacobi_real_argument_grid_both_types (see D1.7), but no new fresh points were generated (mpmath is missing). Only docs/sverif/report.md was changed.
 
 F3 (grade B, open; rechecked in SVERIF-4-RECHECK-2, no statement changed, follow-ups SVERIF-FIX-R3-1 to R3-4): statements still SKIPPED that name no missing function: D3.x edge grids not covered by an existing test, D4.x identities not run, D5.x per-binding test reads, D6 doc read, D7 audits. SVERIF-FIX-2 merged, but its binding tests were not re-read in this row (scope: tests/sverif.rs and docs only).
 

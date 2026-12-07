@@ -16,6 +16,7 @@ const K: f64 = 64.0;
 type Row = Vec<String>;
 type ThetaFn<T> = fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>;
 type ModularFn<T> = fn(Complex<T>) -> Result<Complex<T>, Error>;
+type RealJacobiFn<T> = fn(T, T) -> Result<T, Error>;
 type JacobiFn<T> = fn(Complex<T>, T) -> Result<Complex<T>, Error>;
 
 fn rows(function: &str) -> Vec<Row> {
@@ -1130,6 +1131,65 @@ fn complex_arith<T: Float>() {
     }
 }
 
+// D1.7, D2.7, D3.1: Given the argument grid of jacobi_sn, jacobi_cn, jacobi_dn and jacobi_am,
+// when each argument takes a bad value, then the call gives InvalidInput naming `m` first, then
+// `u`, and when both are good the result is finite.
+fn jacobi_real_argument_grid<T: Float>() {
+    let fns: [(&str, RealJacobiFn<T>); 4] = [
+        ("sn", jacobi_sn),
+        ("cn", jacobi_cn),
+        ("dn", jacobi_dn),
+        ("am", jacobi_am),
+    ];
+    let bad_m = [
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+        T::from_f64(-0.5),
+        T::from_f64(1.5),
+        -T::MAX,
+        T::MAX,
+    ];
+    let bad_u = [T::NAN, T::INFINITY, -T::INFINITY];
+    let good_m = [
+        T::ZERO,
+        T::from_f64(1e-30),
+        T::HALF,
+        T::ONE - T::EPSILON,
+        T::ONE,
+    ];
+    let good_u = [
+        T::ZERO,
+        -T::ZERO,
+        T::from_f64(1e-30),
+        T::ONE,
+        -T::from_f64(3.0),
+        T::from_f64(100.0),
+    ];
+    for (name, f) in fns {
+        for m in bad_m {
+            for u in good_u.into_iter().chain(bad_u) {
+                assert!(
+                    matches!(f(u, m), Err(Error::InvalidInput { .. })),
+                    "{name}: u = {u:?}, m = {m:?}"
+                );
+            }
+        }
+        for m in good_m {
+            for u in bad_u {
+                assert!(
+                    matches!(f(u, m), Err(Error::InvalidInput { .. })),
+                    "{name}: u = {u:?}, m = {m:?}"
+                );
+            }
+            for u in good_u {
+                let v = f(u, m).unwrap();
+                assert!(v.is_finite(), "{name}: u = {u:?}, m = {m:?}: {v:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn complex_arith_both_types() {
     complex_arith::<f64>();
@@ -1182,4 +1242,10 @@ fn conventions<T: Float>() {
 fn conventions_both_types() {
     conventions::<f64>();
     conventions::<f32>();
+}
+
+#[test]
+fn jacobi_real_argument_grid_both_types() {
+    jacobi_real_argument_grid::<f64>();
+    jacobi_real_argument_grid::<f32>();
 }

@@ -255,7 +255,7 @@ fn f32_from_f64(v: f64) -> f32 {
     } else if exponent < 873 {
         0 // Smaller than half the least f32 subnormal.
     } else {
-        let significand = fraction ^ (1_u64 << 52);
+        let significand = fraction | (1_u64 << 52);
         let shift = if exponent < 897 { 926 - exponent } else { 29 };
         let retained = significand >> shift;
         let remainder = significand & ((1_u64 << shift) - 1);

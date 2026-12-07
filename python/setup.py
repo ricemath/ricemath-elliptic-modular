@@ -2,7 +2,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -33,8 +32,10 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmellipticmodular wheel"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 - fixed argument list
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE]
+        )
         target = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / target / "release" if target else ROOT / "target" / "release"
         destination = Path(self.build_lib) / "pyrmellipticmodular" / "_lib"

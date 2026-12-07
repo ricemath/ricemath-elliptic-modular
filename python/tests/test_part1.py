@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_elliptic_modular as em
-from ricemath_elliptic_modular import _functions, _native
+from ricemath_elliptic_modular import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("/// Why")[0])
@@ -127,8 +127,6 @@ def test_missing_library(tmp_path: Path) -> None:
 )
 def test_error_class_per_kind(status: int, cls: type) -> None:
     """Given each C status kind, when checked, then its error class is raised with the kind."""
-    from ricemath_elliptic_modular import _errors
-
     with pytest.raises(cls) as caught:
         _errors.check(status, _native.ErrorDetail())
     assert type(caught.value) is cls

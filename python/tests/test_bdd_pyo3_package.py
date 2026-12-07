@@ -10,6 +10,7 @@ import math
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -51,8 +52,10 @@ def test_package_is_excluded_from_the_root_workspace() -> None:
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
     assert root["workspace"]["exclude"] == ["python/pyo3"]
     # cargo comes from PATH, as for every cargo step of tools/gate.sh.
+    cargo = shutil.which("cargo")
+    assert cargo is not None, "cargo is not on PATH"
     result = subprocess.run(
-        ["cargo", "metadata", "--format-version", "1", "--no-deps", "--offline"],  # noqa: S607
+        [cargo, "metadata", "--format-version", "1", "--no-deps", "--offline"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -78,7 +81,8 @@ def test_package_manifest_matches_the_rules() -> None:
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
     assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
     assert "numpy" not in package["dependencies"]
-    assert package["lints"] == root["workspace"]["lints"]
+    assert package["workspace"]["lints"] == root["workspace"]["lints"]
+    assert package["lints"] == {"workspace": True}
     assert (ROOT / "python" / "pyo3" / "Cargo.lock").is_file()
     assert "unsafe" not in (ROOT / "python" / "pyo3" / "src" / "lib.rs").read_text()
 

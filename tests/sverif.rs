@@ -722,3 +722,315 @@ fn paired_precision_range_edges() {
         Complex::zero()
     );
 }
+
+// ---- SVERIF-FIX-R2-1: edge grids (D3) and identity checks (D4) for the implemented functions ----
+
+/// `|a - b| <= K * eps * scale`, both read as f64.
+fn near<T: Float>(a: T, b: T, scale: f64, what: &str) {
+    let (a, b) = (a.to_f64(), b.to_f64());
+    assert!(
+        (a - b).abs() <= K * T::EPSILON.to_f64() * scale.max(1.0),
+        "{what}: {a} != {b}"
+    );
+}
+
+// D3.1, D3.2: Given the argument grid of ellipk and ellipe, when each value is substituted,
+// then the call gives its specified value or error and no nonfinite success.
+fn k_e_edges<T: Float>() {
+    assert!(matches!(ellipk(T::ONE), Err(Error::NoValue { .. })));
+    assert_eq!(ellipe(T::ONE).unwrap(), T::ONE);
+    for bad in [
+        T::from_f64(1.5),
+        T::INFINITY,
+        -T::INFINITY,
+        T::NAN,
+        T::from_f64(2.0),
+    ] {
+        assert!(ellipk(bad).is_err());
+        assert!(ellipe(bad).is_err());
+    }
+    for m in [
+        T::ZERO,
+        -T::ZERO,
+        T::from_f64(1e-30),
+        T::from_f64(-1e30),
+        -T::MAX,
+        T::from_f64(-1e10),
+        T::from_f64(0.5),
+        T::ONE - T::EPSILON,
+        T::ONE - T::EPSILON * T::HALF,
+    ] {
+        for v in [ellipk(m), ellipe(m)] {
+            let v = v.unwrap();
+            assert!(v.is_finite() && v.to_f64() > 0.0, "m = {m:?}: {v:?}");
+        }
+    }
+    near(ellipk(T::ZERO).unwrap(), T::FRAC_PI_2, 2.0, "K(0)");
+    near(ellipe(T::ZERO).unwrap(), T::FRAC_PI_2, 2.0, "E(0)");
+    near(
+        ellipk(T::from_f64(1e-30)).unwrap(),
+        T::FRAC_PI_2,
+        2.0,
+        "K(tiny)",
+    );
+}
+
+#[test]
+fn k_e_edges_both_types() {
+    k_e_edges::<f64>();
+    k_e_edges::<f32>();
+}
+
+// D4.1, D4.2: Given ordered m in (0,1), when K, E are sampled, then K rises, E falls and the
+// Legendre relation holds.
+fn k_e_identities<T: Float>() {
+    let (mut pk, mut pe) = (f64::NEG_INFINITY, f64::INFINITY);
+    for i in 1..40 {
+        let m = T::from_f64(f64::from(i) / 40.0);
+        let (k, e) = (ellipk(m).unwrap().to_f64(), ellipe(m).unwrap().to_f64());
+        assert!(k >= pk && e <= pe, "monotonic at m = {m:?}");
+        (pk, pe) = (k, e);
+        let m1 = T::ONE - m;
+        let (k1, e1) = (ellipk(m1).unwrap().to_f64(), ellipe(m1).unwrap().to_f64());
+        let residual = e * k1 + e1 * k - k * k1;
+        assert!(
+            (residual - core::f64::consts::FRAC_PI_2).abs()
+                <= K * T::EPSILON.to_f64() * (e * k1 + e1 * k + k * k1),
+            "Legendre at m = {m:?}: {residual}"
+        );
+    }
+}
+
+#[test]
+fn k_e_identities_both_types() {
+    k_e_identities::<f64>();
+    k_e_identities::<f32>();
+}
+
+// D3.3: Given nome and parameter_from_nome, when inputs straddle 0, 1/2, 1 and q = 0.9, then
+// endpoints and errors follow the range notes.
+fn nome_edges<T: Float>() {
+    assert_eq!(nome(T::ZERO).unwrap(), T::ZERO);
+    assert_eq!(nome(T::ONE).unwrap(), T::ONE);
+    assert_eq!(parameter_from_nome(T::ZERO).unwrap(), T::ZERO);
+    for bad in [
+        T::from_f64(1.5),
+        -T::EPSILON,
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+    ] {
+        assert!(matches!(
+            nome(bad),
+            Err(Error::InvalidInput { name: "m", .. })
+        ));
+        assert!(matches!(
+            parameter_from_nome(bad),
+            Err(Error::InvalidInput { name: "q", .. })
+        ));
+    }
+    for m in [
+        T::HALF - T::EPSILON,
+        T::HALF,
+        T::HALF + T::EPSILON,
+        T::ONE - T::EPSILON,
+    ] {
+        let q = nome(m).unwrap();
+        assert!(q.is_finite() && q.to_f64() > 0.0 && q.to_f64() <= 1.0);
+    }
+    let m = parameter_from_nome(T::from_f64(0.9)).unwrap();
+    assert!(m.to_f64() > 0.0 && m.to_f64() <= 1.0);
+    assert!(parameter_from_nome(T::ONE).unwrap().to_f64() <= 1.0);
+}
+
+#[test]
+fn nome_edges_both_types() {
+    nome_edges::<f64>();
+    nome_edges::<f32>();
+}
+
+// D3.4, D4.5: Given real Jacobi functions, when m = 0, m = 1, m near 1 and u near K, 3K or
+// large are used, then limits, parity, periods and amplitude identities hold.
+fn jacobi_real_edges<T: Float>() {
+    for u in [0.3_f64, 1.1, 2.5, 7.0] {
+        let u = T::from_f64(u);
+        let (s, c, d) = (
+            jacobi_sn(u, T::ZERO).unwrap(),
+            jacobi_cn(u, T::ZERO).unwrap(),
+            jacobi_dn(u, T::ZERO).unwrap(),
+        );
+        near(s, T::from_f64(u.to_f64().sin()), 1.0, "sn m=0");
+        near(c, T::from_f64(u.to_f64().cos()), 1.0, "cn m=0");
+        assert_eq!(d, T::ONE);
+        let (s, c, d) = (
+            jacobi_sn(u, T::ONE).unwrap(),
+            jacobi_cn(u, T::ONE).unwrap(),
+            jacobi_dn(u, T::ONE).unwrap(),
+        );
+        near(s, T::from_f64(u.to_f64().tanh()), 1.0, "sn m=1");
+        near(c, T::from_f64(1.0 / u.to_f64().cosh()), 1.0, "cn m=1");
+        near(d, c, 1.0, "dn m=1");
+    }
+    for m in [0.2_f64, 0.7, 0.99] {
+        let m = T::from_f64(m);
+        let k = ellipk(m).unwrap().to_f64();
+        let four_k = k * 4.0;
+        for u in [0.4_f64, 1.3, k * 0.999, k * 1.001, k * 2.9, k * 3.001, 40.0] {
+            let tu = T::from_f64(u);
+            let (s, c, d) = (
+                jacobi_sn(tu, m).unwrap(),
+                jacobi_cn(tu, m).unwrap(),
+                jacobi_dn(tu, m).unwrap(),
+            );
+            assert!(s.is_finite() && c.is_finite() && d.is_finite());
+            let scale = 1.0 + u;
+            near(jacobi_sn(-tu, m).unwrap(), -s, 1.0, "sn odd");
+            near(jacobi_cn(-tu, m).unwrap(), c, 1.0, "cn even");
+            near(jacobi_dn(-tu, m).unwrap(), d, 1.0, "dn even");
+            let shifted = T::from_f64(u + four_k);
+            near(jacobi_sn(shifted, m).unwrap(), s, scale * 8.0, "sn 4K");
+            near(jacobi_cn(shifted, m).unwrap(), c, scale * 8.0, "cn 4K");
+            let half = T::from_f64(u + four_k / 2.0);
+            near(jacobi_dn(half, m).unwrap(), d, scale * 8.0, "dn 2K");
+            let am = jacobi_am(tu, m).unwrap().to_f64();
+            near(T::from_f64(am.sin()), s, scale, "sin am = sn");
+            near(T::from_f64(am.cos()), c, scale, "cos am = cn");
+            let am2 = jacobi_am(half, m).unwrap().to_f64();
+            assert!(
+                (am2 - am - core::f64::consts::PI).abs() <= K * T::EPSILON.to_f64() * scale * 8.0,
+                "am(u+2K) = am(u)+pi at u = {u}, m = {m:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn jacobi_real_edges_both_types() {
+    jacobi_real_edges::<f64>();
+    jacobi_real_edges::<f32>();
+}
+
+// D3.7: Given real z shifted by multiples of pi, when theta is evaluated, then phase and sign
+// are kept.
+fn theta_large_z<T: Float>() {
+    let q = Complex::new(T::from_f64(0.3), T::ZERO);
+    for n in [1_i32, 2, 7, 20] {
+        let z = Complex::new(T::from_f64(0.41), T::from_f64(0.2));
+        let shift = Complex::from_real(T::PI * T::from_f64(f64::from(n)));
+        let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+        let nn = T::from_f64(f64::from(n));
+        let (a, b) = (theta3(z, q).unwrap(), theta3(z + shift, q).unwrap());
+        close(b, a, nn * (T::ONE + a.abs()));
+        let (a, b) = (theta1(z, q).unwrap(), theta1(z + shift, q).unwrap());
+        close(b, a.scale(sign), nn * (T::ONE + a.abs()));
+    }
+}
+
+#[test]
+fn theta_large_z_both_types() {
+    theta_large_z::<f64>();
+    theta_large_z::<f32>();
+}
+
+// D3.9, D3.12: Given the public error witnesses, when each variant is sought, then
+// InvalidInput, Unsupported and NoValue have inputs; NoConvergence has none that is reached.
+fn error_witnesses<T: Float>() {
+    assert!(matches!(
+        ellipk(T::from_f64(2.0)),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(ellipk(T::ONE), Err(Error::NoValue { .. })));
+    let limit = T::ONE.scalbn(i32::try_from(T::MANTISSA_DIGITS).unwrap());
+    let big = Complex::new(limit, T::ONE);
+    assert!(matches!(
+        reduce_tau(big),
+        Err(Error::Unsupported { name: "tau", .. })
+    ));
+    let below = Complex::new(T::from_f64(1000.0), T::ONE);
+    assert!(reduce_tau(below).is_ok());
+    for tau in [
+        Complex::new(T::from_f64(0.1), T::from_f64(1e-3)),
+        Complex::new(T::from_f64(0.5), T::from_f64(1e-6)),
+    ] {
+        match reduce_tau(tau) {
+            Ok(r) => assert!(r.tau.is_finite()),
+            Err(Error::NoConvergence { .. } | Error::Unsupported { .. }) => {}
+            Err(e) => panic!("unexpected {e:?}"),
+        }
+    }
+}
+
+#[test]
+fn error_witnesses_both_types() {
+    error_witnesses::<f64>();
+    error_witnesses::<f32>();
+}
+
+// D4.8, D4.10: Given eta, Delta and Eisenstein values, when translation, inversion and the
+// independent relations are applied, then they agree within the bound.
+fn eta_identities<T: Float>() {
+    for (x, y) in [(0.13_f64, 1.1_f64), (-0.31, 0.9), (0.4, 1.7)] {
+        let tau = Complex::new(T::from_f64(x), T::from_f64(y));
+        let eta = dedekind_eta(tau).unwrap();
+        let phase = Complex::new(T::ZERO, T::PI / T::from_f64(12.0)).exp();
+        close(
+            dedekind_eta(tau + Complex::one()).unwrap(),
+            phase * eta,
+            T::ONE,
+        );
+        let inv = dedekind_eta(-(Complex::one() / tau)).unwrap();
+        let factor = (Complex::new(T::ZERO, -T::ONE) * tau).sqrt();
+        close(inv, factor * eta, T::ONE);
+        let eta2 = eta * eta;
+        let eta4 = eta2 * eta2;
+        let eta8 = eta4 * eta4;
+        let eta24 = eta8 * eta8 * eta8;
+        let delta = modular_discriminant(tau).unwrap();
+        close(delta, eta24, delta.abs() + eta24.abs());
+        let (e4, e6) = (eisenstein_e4(tau).unwrap(), eisenstein_e6(tau).unwrap());
+        let rhs = e4 * e4 * e4 - e6 * e6;
+        let lhs = delta.scale(T::from_f64(1728.0));
+        close(lhs, rhs, lhs.abs() + (e4 * e4 * e4).abs() + (e6 * e6).abs());
+    }
+    let at_i = dedekind_eta(Complex::new(T::ZERO, T::ONE)).unwrap();
+    let expected = libm::tgamma(0.25) / (2.0 * libm::pow(core::f64::consts::PI, 0.75));
+    near(at_i.re, T::from_f64(expected), 1.0, "eta(i)");
+    near(at_i.im, T::ZERO, 1.0, "eta(i) imaginary part");
+}
+
+#[test]
+fn eta_identities_both_types() {
+    eta_identities::<f64>();
+    eta_identities::<f32>();
+}
+
+// D4.20: Given Complex operations, when identities are evaluated, then conj, abs, exp/ln,
+// sqrt and scaled division agree with independent calculations.
+fn complex_ops<T: Float>() {
+    for (x, y) in [
+        (3.0_f64, 4.0),
+        (-2.0, 1e-3),
+        (-2.0, -1e-3),
+        (1e-3, -7.0),
+        (-5.0, 0.0),
+    ] {
+        let z = Complex::new(T::from_f64(x), T::from_f64(y));
+        assert_eq!(z.conj(), Complex::new(z.re, -z.im));
+        near(z.abs(), T::from_f64(x.hypot(y)), x.hypot(y), "abs");
+        let r = z.sqrt();
+        assert!(r.re.to_f64() >= 0.0, "principal sqrt, z = {z:?}");
+        close(r * r, z, T::ONE + z.abs());
+        close(z.ln().exp(), z, T::ONE + z.abs());
+    }
+    let big = T::MAX * T::HALF;
+    let q = Complex::new(big, big) / Complex::new(big, T::ZERO);
+    assert!(q.is_finite());
+    near(q.re, T::ONE, 1.0, "scaled division re");
+    near(q.im, T::ONE, 1.0, "scaled division im");
+}
+
+#[test]
+fn complex_ops_both_types() {
+    complex_ops::<f64>();
+    complex_ops::<f32>();
+}

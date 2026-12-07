@@ -3,7 +3,7 @@
 Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH]
 > tests/sverif/generated/fresh_points.tsv
 Inputs are exact binary32 values, so one row serves f64 and f32. A row that equals a fixture
-row after rounding is dropped.
+row after rounding is dropped. Trailing optional cells may be omitted (equivalent to "-").
 """
 
 import argparse

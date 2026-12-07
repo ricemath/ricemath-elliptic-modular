@@ -5,13 +5,18 @@ pub mod common;
 
 use ricemath_elliptic_modular::{
     Complex, Error, Float, dedekind_eta, ellipe, ellipk, jacobi_am, jacobi_cn, jacobi_dn,
-    jacobi_sn, klein_j, nome, parameter_from_nome, theta3,
+    jacobi_sn, klein_j, nome, parameter_from_nome, theta1, theta2, theta3, theta4,
+    eisenstein_e4, eisenstein_e6, modular_discriminant, reduce_tau,
+    jacobi_sn_complex, jacobi_cn_complex, jacobi_dn_complex, jacobi_sn_cn_dn_complex,
 };
 
 /// Bound factor of the fresh rows: `K * eps * scale`, `K` = the largest k of the fixture mirror bounds (16) times 4.
 const K: f64 = 64.0;
 
 type Row = Vec<String>;
+type ThetaFn<T> = fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>;
+type ModularFn<T> = fn(Complex<T>) -> Result<Complex<T>, Error>;
+type JacobiFn<T> = fn(Complex<T>, T) -> Result<Complex<T>, Error>;
 
 fn rows(function: &str) -> Vec<Row> {
     let path = concat!(
@@ -60,6 +65,13 @@ fn real<T: Float>(function: &str, f: impl Fn(T, T) -> Result<T, Error>) {
 }
 
 fn complex<T: Float>(function: &str, f: impl Fn(Complex<T>) -> Result<Complex<T>, Error>) {
+    complex2(function, |z, _| f(z));
+}
+
+fn complex2<T: Float>(
+    function: &str,
+    f: impl Fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>,
+) {
     let mut bad = Vec::new();
     for r in rows(function) {
         let tau = Complex {
@@ -67,7 +79,11 @@ fn complex<T: Float>(function: &str, f: impl Fn(Complex<T>) -> Result<Complex<T>
             im: T::from_f64(common::num(&r[2])),
         };
         let (o, oi, scale) = (common::num(&r[4]), common::num(&r[5]), common::num(&r[6]));
-        match f(tau) {
+        let b = Complex::new(
+            if r[3] == "-" { T::ZERO } else { T::from_f64(common::num(&r[3])) },
+            if r[8] == "-" { T::ZERO } else { T::from_f64(common::num(&r[8])) },
+        );
+        match f(tau, b) {
             Ok(y)
                 if (y.re.to_f64() - o).hypot(y.im.to_f64() - oi)
                     <= K * T::EPSILON.to_f64() * scale => {}
@@ -189,4 +205,48 @@ fn theta_nome_limit() {
         im: 0.0,
     };
     assert!(theta3(z, q).is_err());
+}
+
+// Given fresh route O rows, when each public API runs, then both types meet the
+// declared scale bound (D1.2/10/12/16, D2.2/10/12/16 of docs/sverif/dod.md).
+#[test]
+fn fresh_theta() {
+    for (name, f) in [("theta1", theta1::<f64> as ThetaFn<f64>), ("theta2", theta2),
+        ("theta3", theta3), ("theta4", theta4)] {
+        complex2(name, f);
+    }
+    for (name, f) in [("theta1", theta1::<f32> as ThetaFn<f32>), ("theta2", theta2),
+        ("theta3", theta3), ("theta4", theta4)] {
+        complex2(name, f);
+    }
+}
+
+#[test]
+fn fresh_modular_forms() {
+    for (name, f) in [("eisenstein_e4", eisenstein_e4::<f64> as ModularFn<f64>),
+        ("eisenstein_e6", eisenstein_e6), ("modular_discriminant", modular_discriminant)] {
+        complex(name, f);
+    }
+    for (name, f) in [("eisenstein_e4", eisenstein_e4::<f32> as ModularFn<f32>),
+        ("eisenstein_e6", eisenstein_e6), ("modular_discriminant", modular_discriminant)] {
+        complex(name, f);
+    }
+}
+
+fn fresh_complex_jacobi<T: Float>() {
+    for (name, f) in [("jacobi_sn_complex", jacobi_sn_complex::<T> as JacobiFn<T>),
+        ("jacobi_cn_complex", jacobi_cn_complex), ("jacobi_dn_complex", jacobi_dn_complex)] {
+        complex2(name, |z, m| f(z, m.re));
+        // The tuple API must meet the oracle too, not just agree with the wrappers.
+        complex2(name, |z, m| {
+            let (s, c, d) = jacobi_sn_cn_dn_complex(z, m.re)?;
+            Ok(match name { "jacobi_sn_complex" => s, "jacobi_cn_complex" => c, _ => d })
+        });
+    }
+}
+
+#[test]
+fn fresh_jacobi_complex() {
+    fresh_complex_jacobi::<f64>();
+    fresh_complex_jacobi::<f32>();
 }

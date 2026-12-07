@@ -8,12 +8,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
-from typing import Any
 
 import pyrmellipticmodular as em
 import pytest
 
 RESULTS_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_RESULTS"
+ERROR_CLASS_NAME = "EllipticModularError"
 PYO3_DIR_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR"
 # "wheel": the installed package must already use its compiled _native_pyo3 module.
 REQUIRE_PYO3_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3"
@@ -157,11 +157,11 @@ BACKENDS: dict[str, Callable[[], object]] = {
 }
 
 
-def replay_call(row: Row, backend: Any = em) -> tuple[int, tuple[str, ...], str]:
+def replay_call(row: Row, backend: object = em) -> tuple[int, tuple[str, ...], str]:
     """Call the precision twin of one backend and return status, bits, and error field."""
     suffix = "_f32" if row.precision == "f32" else ""
     function = getattr(backend, row.function + suffix)
-    error_class = backend.EllipticModularError
+    error_class = getattr(backend, ERROR_CLASS_NAME)
     try:
         value = function(*arguments(row))
     except error_class as error:

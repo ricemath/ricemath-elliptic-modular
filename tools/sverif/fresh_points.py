@@ -222,7 +222,8 @@ def eisenstein(weight: int, tau: mpc) -> mpc:
         if abs(term) < mpf("1e-65"):
             return 1 + (240 if weight == 4 else -504) * total
         qn *= q
-    raise ArithmeticError("Eisenstein reference series did not converge")
+    msg = "Eisenstein reference series did not converge"
+    raise ArithmeticError(msg)
 
 
 def added_complex_rows() -> list[str]:
@@ -243,6 +244,12 @@ def added_complex_rows() -> list[str]:
             row = reference_row(fn, z, q, lambda w, n=n, q=q: mpmath.jtheta(n, w, q))
             if row is not None:
                 out.append(row)
+    return out
+
+
+def modular_and_jacobi_rows() -> list[str]:
+    """Return fresh modular and complex Jacobi reference rows."""
+    out = []
     for fn in ["eisenstein_e4", "eisenstein_e6", "modular_discriminant"]:
         f = {"eisenstein_e4": lambda t: eisenstein(4, t),
              "eisenstein_e6": lambda t: eisenstein(6, t),
@@ -260,10 +267,10 @@ def added_complex_rows() -> list[str]:
         pole = mpmath.ellipk(1 - mpf(m))
         for delta in [2**-7, 2**-10]:
             points.extend([(delta, float(pole), m), (0.0, float(pole) - delta, m)])
-        for x, y, m in points:
-            z, m = mpc(f32(x), f32(y)), mpf(f32(m))
-            row = reference_row(fn, z, mpc(m, 0),
-                                lambda w, kind=kind, m=m: mpmath.ellipfun(kind, w, m=m))
+        for x, y, parameter in points:
+            z, m_value = mpc(f32(x), f32(y)), mpf(f32(parameter))
+            row = reference_row(fn, z, mpc(m_value, 0),
+                                lambda w, kind=kind, m=m_value: mpmath.ellipfun(kind, w, m=m))
             if row is not None:
                 out.append(row)
     return out
@@ -288,14 +295,16 @@ def reduction_rows() -> list[str]:
             a, b, c, d = -c, -d, a, b
             t = (a * z + b) / (c * z + d)
         else:
-            raise ArithmeticError("reference reduction did not converge")
+            msg = "reference reduction did not converge"
+            raise ArithmeticError(msg)
         if c < 0 or (c == 0 and d < 0):
             a, b, c, d = -a, -b, -c, -d
         root = mpmath.eta(t) / (mp.sqrt(c * z + d) * mpmath.eta(z))
         r = int(mp.nint(mp.arg(root) * 12 / mp.pi)) % 24
         assert abs(root - mp.exp(1j * mp.pi * r / 12)) < mpf("1e-50")
         out.append("\t".join(["reduce_tau", repr(float(z.real)), repr(float(z.imag)), "-",
-                              fmt(t.real), fmt(t.imag), fmt(abs(t) + abs(z) / abs(c * z + d) ** 2), "-", "-",
+                              fmt(t.real), fmt(t.imag),
+                              fmt(abs(t) + abs(z) / abs(c * z + d) ** 2), "-", "-",
                               *map(str, [a, b, c, d, r])]))
     return out
 
@@ -314,7 +323,7 @@ def main() -> None:
         "# b_im holds the second complex coordinate; reduction appends a,b,c,d,eta_root",
         "function\ta\ta_im\tb\to\to_im\tscale\tx\tb_im\tmat_a\tmat_b\tmat_c\tmat_d\teta_root",
         *[r + "\t-" * 6 for r in real_rows(up) + complex_rows()],
-        *[r + "\t-" * 5 for r in added_complex_rows()],
+        *[r + "\t-" * 5 for r in added_complex_rows() + modular_and_jacobi_rows()],
         *reduction_rows(),
     ]
     sys.stdout.write("\n".join(out) + "\n")

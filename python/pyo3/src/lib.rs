@@ -4,10 +4,11 @@
 //! `python/pyrmellipticmodular/_errors.py`. A Rust [`Error`] becomes the class that the ctypes
 //! layer raises for the same C status, with the same message.
 
+mod functions;
+
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
 use ricemath_elliptic_modular::Error;
-use ricemath_elliptic_modular::complete;
 
 /// The C status kinds of `capi/include/ricemath_elliptic.h`.
 const INVALID_INPUT: i32 = 1;
@@ -169,12 +170,6 @@ fn rust_error(py: Python<'_>, e: &Error, params: &[&str]) -> PyErr {
     status_error(py, code, field, reason)
 }
 
-/// The complete elliptic integral of the first kind `K(m)`.
-#[pyfunction]
-fn ellipk(py: Python<'_>, m: f64) -> PyResult<f64> {
-    complete::ellipk(m).map_err(|e| rust_error(py, &e, &["m", "out"]))
-}
-
 /// Raise the exception of a full C status (a test hook for the status to class map).
 #[pyfunction]
 #[pyo3(name = "raise_status")]
@@ -222,7 +217,8 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     for name in EXPORTS {
         m.add(name, classes.getattr(name)?)?;
     }
-    m.add_function(wrap_pyfunction!(ellipk, m)?)?;
+    functions::add(m)?;
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_rust_error, m)?)?;
     Ok(())

@@ -10,8 +10,19 @@ keywords = ["elliptic", "jacobi", "theta", "modular", "no-std"]
 categories = ["mathematics", "science", "no-std"]
 repository = "https://github.com/ricemath/ricemath-elliptic-modular-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/**",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/NOTICE",
+    "/PROVENANCE.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/Cargo.toml",
+]
 [workspace]
 members = ["capi", "wasm"]
 

@@ -10,25 +10,25 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 |---|---|---|
 | D1.1 | yes | dedekind_eta exported; fresh_dedekind_eta passes |
 | D1.2 | yes | eisenstein_e4/e6 exported (src/lib.rs:70); fresh_modular_forms compiles and passes f64+f32 |
-| D1.3 | SKIPPED | no src module for spec eisenstein_e2.yaml on this base (status not implemented); see finding F2 |
+| D1.3 | n/a | spec eisenstein_e2.yaml is outside release 0.1 scope: PLAN.md:46 (E2 later); module exists at src/eta.rs:136 but is not exported in src/lib.rs; not checked |
 | D1.4 | yes | ellipe exported (src/lib.rs); fresh_ellipe passes f64+f32 |
 | D1.5 | yes | ellipk exported; fresh_ellipk passes f64+f32 |
-| D1.6 | SKIPPED | no src module for spec incomplete.yaml on this base (status not implemented); see finding F2 |
-| D1.7 | SKIPPED | no src module for spec jacobi.yaml on this base (status not implemented); see finding F2 |
+| D1.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
+| D1.7 | SKIPPED | spec jacobi.yaml is in release scope (PLAN.md:14-15 (real Jacobi, m in [0,1])); module exists at src/jacobi.rs:153; the statement was not checked in this report; open finding F2 grade B |
 | D1.8 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D1.9 | SKIPPED | no src module for spec jacobi_any_m.yaml on this base (status not implemented); see finding F2 |
+| D1.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D1.10 | yes | complex Jacobi group exported (src/lib.rs:67); fresh_jacobi_complex passes f64+f32 |
-| D1.11 | SKIPPED | no src module for spec jacobi_inverse.yaml on this base (status not implemented); see finding F2 |
+| D1.11 | n/a | spec jacobi_inverse.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/jacobi.rs:471 but is not exported in src/lib.rs; not checked |
 | D1.12 | yes | klein_j exported; fresh_klein_j passes |
 | D1.13 | yes | nome exported; fresh_nome passes |
 | D1.14 | yes | parameter_from_nome exported; fresh_parameter_from_nome passes |
 | D1.15 | yes | reduce_tau and Reduced exported (src/lib.rs:71); fresh_reduce_tau passes f64+f32 |
 | D1.16 | yes | theta1-4 exported (src/lib.rs:73); fresh_theta passes f64+f32 |
-| D1.17 | SKIPPED | no src module for spec theta_prime.yaml on this base (status not implemented); see finding F2 |
-| D1.18 | SKIPPED | no src module for spec theta_tau.yaml on this base (status not implemented); see finding F2 |
-| D1.19 | SKIPPED | no src module for spec third_kind.yaml on this base (status not implemented); see finding F2 |
-| D1.20 | SKIPPED | no src module for spec weierstrass.yaml on this base (status not implemented); see finding F2 |
-| D1.21 | SKIPPED | no src module for spec weierstrass_zeta.yaml on this base (status not implemented); see finding F2 |
+| D1.17 | n/a | spec theta_prime.yaml is outside release 0.1 scope: PLAN.md:46 (theta derivatives later); module exists at src/theta.rs:325 but is not exported in src/lib.rs; not checked |
+| D1.18 | n/a | spec theta_tau.yaml is outside release 0.1 scope: PLAN.md:30 and 44 (theta modular transformation later); module exists at src/theta.rs:402 but is not exported in src/lib.rs; not checked |
+| D1.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
+| D1.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
+| D1.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
 | D1.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D1.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D1.24 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
@@ -36,25 +36,25 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D1.26 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` finds no code hit |
 | D2.1 | yes | fresh_dedekind_eta (tests/sverif.rs), 5 fresh rows, bound 64 eps scale |
 | D2.2 | yes | fresh_modular_forms: 6 fresh rows each for eisenstein_e4 and eisenstein_e6 in fresh_points.tsv |
-| D2.3 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.3 | n/a | spec eisenstein_e2.yaml is outside release 0.1 scope: PLAN.md:46 (E2 later); module exists at src/eta.rs:136 but is not exported in src/lib.rs; not checked |
 | D2.4 | yes | fresh_ellipe, 4 fresh rows |
 | D2.5 | yes | fresh_ellipk, 4 fresh rows |
-| D2.6 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
 | D2.7 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D2.8 | yes | fresh_jacobi_am, 6 fresh rows |
-| D2.9 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D2.10 | yes | fresh_jacobi_complex: 10 fresh rows each for sn, cn, dn complex |
-| D2.11 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.11 | n/a | spec jacobi_inverse.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/jacobi.rs:471 but is not exported in src/lib.rs; not checked |
 | D2.12 | yes | fresh_modular_forms: 6 modular_discriminant rows; fresh_klein_j 5 rows |
 | D2.13 | yes | fresh_nome, 3 fresh rows |
 | D2.14 | yes | fresh_parameter_from_nome, 3 fresh rows |
 | D2.15 | yes | fresh_reduce_tau: 10 fresh rows (matrix and eta root checked) |
 | D2.16 | yes | fresh_theta: 12 fresh rows each for theta1-4 |
-| D2.17 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.18 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.19 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.20 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.21 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.17 | n/a | spec theta_prime.yaml is outside release 0.1 scope: PLAN.md:46 (theta derivatives later); module exists at src/theta.rs:325 but is not exported in src/lib.rs; not checked |
+| D2.18 | n/a | spec theta_tau.yaml is outside release 0.1 scope: PLAN.md:30 and 44 (theta modular transformation later); module exists at src/theta.rs:402 but is not exported in src/lib.rs; not checked |
+| D2.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
+| D2.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
+| D2.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
 | D2.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D2.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
@@ -134,7 +134,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 
 F1 (closed): fresh points for theta1-4, E4, E6, discriminant, reduce_tau and complex Jacobi. Evidence: SVERIF-FIX-1 merged; `cargo test --offline --test sverif` runs 23 tests, 23 passed, 0 ignored; tests/sverif/generated/fresh_points.tsv holds 154 rows for 22 function names (the complex ones counted apart). Statements D1.2, D1.10, D1.15, D1.16, D2.2, D2.10, D2.12, D2.15, D2.16 are yes.
 
-F2 (grade B, open): specs without a source module on the base: eisenstein_e2, incomplete, jacobi, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass, weierstrass_zeta. Their statements D1 and D2 cannot be checked. No test is ignored for it; the code is absent, not wrong. Not fixed in this row.
+F2 (grade B, open; revised): the first text said that ten specs have no source module. On this base the modules exist (src/eta.rs, src/complete.rs, src/jacobi.rs, src/theta.rs, src/modular.rs), so "code absent" is no longer true. Scope was fixed from PLAN.md: eisenstein_e2, incomplete, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass and weierstrass_zeta are "Later, not in 0.1" (PLAN.md:30, 35, 44-47), so their statements are n/a. Owner question left open: this code exists but is not exported in src/lib.rs; the owner decides whether to keep it, export it or remove it. The spec jacobi (D1.7) is in scope (PLAN.md:14-15) and stays SKIPPED: this is the open finding, grade B, until fresh points are run for it. Only docs/sverif/report.md was changed.
 
 F3 (grade B, open): statements still SKIPPED that name no missing function: D3.x edge grids not covered by an existing test, D4.x identities not run, D5.x per-binding test reads, D6 doc read, D7 audits. SVERIF-FIX-2 merged, but its binding tests were not re-read in this row (scope: tests/sverif.rs and docs only).
 

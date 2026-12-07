@@ -207,8 +207,8 @@ fn raise_rust_error(py: Python<'_>, variant: &str) -> PyResult<()> {
 }
 
 /// The module `pyrmellipticmodular._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let classes = PyModule::from_code(
         py,

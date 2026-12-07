@@ -52,7 +52,7 @@ def test_package_is_excluded_from_the_root_workspace() -> None:
     assert root["workspace"]["exclude"] == ["python/pyo3"]
     # cargo comes from PATH, as for every cargo step of tools/gate.sh.
     result = subprocess.run(
-        ["cargo", "metadata", "--format-version", "1", "--no-deps", "--offline"],
+        ["cargo", "metadata", "--format-version", "1", "--no-deps", "--offline"],  # noqa: S607
         cwd=ROOT,
         capture_output=True,
         text=True,

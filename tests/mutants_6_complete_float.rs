@@ -12,6 +12,12 @@ fn f64_parts(negative: bool, exponent: u64, fraction: u64) -> f64 {
     f64::from_bits((u64::from(negative) << 63) | (exponent << 52) | fraction)
 }
 
+/// The IEEE round-to-nearest-even f32 of `v`: `{:.800e}` prints the exact decimal value of
+/// every f64 (at most 767 significant digits), and `str::parse` rounds it correctly.
+fn ieee_f32(v: f64) -> f32 {
+    format!("{v:.800e}").parse().unwrap()
+}
+
 /// Fraction patterns that hit the rounding cases: exact, below, at and above a tie, with
 /// an even and an odd retained bit, and the all-ones carry case.
 const FRACTIONS: [u64; 10] = [
@@ -30,7 +36,7 @@ const FRACTIONS: [u64; 10] = [
 #[test]
 fn f32_from_f64_matches_ieee_rounding_at_the_subnormal_and_normal_boundary() {
     // Given exponents around 897 (f32 2^-126) and the subnormal range, when f32::from_f64
-    // runs, then the bits equal the IEEE round-to-nearest-even conversion `as f32`.
+    // runs, then the bits equal the IEEE round-to-nearest-even conversion.
     let exponents = [872, 873, 874, 896, 897, 898, 899, 1023, 1149, 1150, 1151];
     for negative in [false, true] {
         for exponent in exponents {
@@ -38,7 +44,7 @@ fn f32_from_f64_matches_ieee_rounding_at_the_subnormal_and_normal_boundary() {
                 let v = f64_parts(negative, exponent, fraction);
                 assert_eq!(
                     f32::from_f64(v).to_bits(),
-                    (v as f32).to_bits(),
+                    ieee_f32(v).to_bits(),
                     "v = {v:e} (exponent {exponent}, fraction {fraction:#x})"
                 );
             }
@@ -52,7 +58,7 @@ fn f32_from_f64_keeps_the_sign_of_zero_infinity_and_nan() {
     // sign bit is kept and the magnitude never sets the sign bit.
     for v in [0.0_f64, f64::INFINITY, f64::MAX, f64::MIN_POSITIVE, 1.0] {
         for s in [v, -v] {
-            assert_eq!(f32::from_f64(s).to_bits(), (s as f32).to_bits(), "{s:e}");
+            assert_eq!(f32::from_f64(s).to_bits(), ieee_f32(s).to_bits(), "{s:e}");
         }
     }
     for fraction in [1_u64, 1 << 51, (1 << 52) - 1, 0x0007_ffff_e000_0000] {

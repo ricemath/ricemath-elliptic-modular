@@ -12,11 +12,21 @@ import sys
 import pytest
 
 PYTHON = pathlib.Path(__file__).resolve().parents[1]
-# The child imports the package with the extra folders as its search path, then names the
-# module of each public function.
-CHILD = """
-import importlib.util, sys
-python, *extra = sys.argv[1:]
+
+
+def child(*extra: str) -> list[str]:
+    """Output lines of a child interpreter that imports the package."""
+    result = subprocess.run(
+        # The child imports the package with the extra folders as its search path, then names
+        # the module of each public function.
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            """
+import importlib.util, os, sys
+python = os.environ["CHILD_PYTHON"]
+extra = [f for f in os.environ["CHILD_EXTRA"].split(os.pathsep) if f]
 sys.path.insert(0, python)
 init = python + "/pyrmellipticmodular/__init__.py"
 spec = importlib.util.spec_from_file_location(
@@ -32,17 +42,12 @@ print(type(package._backend).__name__ if package._backend else "ctypes", sorted(
 native = sys.modules.get("pyrmellipticmodular._native_pyo3")
 print(native is not None and all(getattr(package, n) is getattr(native, n) for n in names))
 print(package.ellipk(0.25), package.EllipticModularError.__module__)
-"""
-
-
-def child(*extra: str) -> list[str]:
-    """Output lines of a child interpreter that imports the package."""
-    result = subprocess.run(
-        [sys.executable, "-I", "-c", CHILD, str(PYTHON), *extra],
+""",
+        ],
         capture_output=True,
         text=True,
         check=True,
-        env=dict(os.environ),
+        env=os.environ | {"CHILD_PYTHON": str(PYTHON), "CHILD_EXTRA": os.pathsep.join(extra)},
         timeout=30,
     )
     return result.stdout.splitlines()

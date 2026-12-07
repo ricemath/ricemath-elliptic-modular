@@ -60,7 +60,7 @@ def _make(name: str, parameters: str, suffix: str) -> Callable:
 
     def call(*args: complex, **kwargs: complex) -> object:
         bound = signature.bind(*args, **kwargs)
-        # t(v) raises TypeError for a non-number, as the pyo3 module does (not ctypes.ArgumentError).
+        # t(v) raises TypeError for a non-number, as pyo3 does (not ctypes.ArgumentError).
         values = [
             t(complex(v).real, complex(v).imag) if t is TYPES[suffix]["complex"] else t(v)
             for v, t in zip(bound.arguments.values(), inputs, strict=True)

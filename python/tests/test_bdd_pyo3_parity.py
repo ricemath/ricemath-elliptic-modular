@@ -10,7 +10,7 @@ import inspect
 import pathlib
 from collections.abc import Callable
 
-from pyrmellipticmodular import _functions
+from pyrmellipticmodular import _errors, _functions
 from test_bdd_pyo3_package import load_native_pyo3
 
 PACKAGE = pathlib.Path(__file__).resolve().parents[1] / "pyrmellipticmodular"
@@ -25,16 +25,18 @@ def shape(function: Callable) -> list[tuple[str, object, object]]:
 
 
 def outcome(function: Callable, *args: object, **kwargs: object) -> str:
-    """The exception class name of a call, or ok."""
+    """Return the exception class name of a call, or ok."""
+    native = load_native_pyo3()
+    expected = (TypeError, ValueError, ArithmeticError, _errors.EllipticModularError)
     try:
         function(*args, **kwargs)
-    except Exception as error:  # noqa: BLE001 - the class is the result under test
+    except (*expected, native.EllipticModularError) as error:
         return type(error).__name__
     return "ok"
 
 
 def stub_functions(name: str) -> dict[str, ast.FunctionDef]:
-    """The function definitions of a stub file of the package."""
+    """Return the function definitions of a stub file of the package."""
     tree = ast.parse((PACKAGE / name).read_text())
     return {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
 
@@ -47,7 +49,10 @@ def test_public_names_and_signatures_match() -> None:
         ours = getattr(native, name, None)
         assert callable(ours), f"_native_pyo3 has no function {name}"
         assert shape(ours) == shape(function), name
-        assert all(p.default is inspect.Parameter.empty for p in inspect.signature(ours).parameters.values())
+        assert all(
+            p.default is inspect.Parameter.empty
+            for p in inspect.signature(ours).parameters.values()
+        )
     helpers = {"error_kind_name", "raise_status", "raise_rust_error", "ErrorDetail", "Kind"}
     functions = {
         n
@@ -87,7 +92,9 @@ def test_stubs_match_the_module() -> None:
         expected = [(p.name, p.annotation.__name__) for p in signature.parameters.values()]
         for stub in (stubs[name], package_stubs[name]):
             args = stub.args
-            assert not args.defaults and not args.kwonlyargs and args.vararg is None, name
+            assert not args.defaults, name
+            assert not args.kwonlyargs, name
+            assert args.vararg is None, name
             assert [(a.arg, ast.unparse(a.annotation)) for a in args.args] == expected, name
             assert ast.unparse(stub.returns) == signature.return_annotation.__name__, name
         assert [p.name for p in inspect.signature(getattr(native, name)).parameters.values()] == [

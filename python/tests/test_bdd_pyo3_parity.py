@@ -99,7 +99,8 @@ def test_stubs_match_the_module() -> None:
             assert all(a is not None for a in annotations), name
             assert stub.returns is not None, name
             unparsed = [ast.unparse(a) for a in annotations if a is not None]
-            assert list(zip([a.arg for a in args.args], unparsed)) == expected, name
+            names = [a.arg for a in args.args]
+            assert list(zip(names, unparsed, strict=True)) == expected, name
             assert ast.unparse(stub.returns) == signature.return_annotation.__name__, name
         assert [p.name for p in inspect.signature(getattr(native, name)).parameters.values()] == [
             a.arg for a in stubs[name].args.args

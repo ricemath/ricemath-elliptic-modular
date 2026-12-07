@@ -10,7 +10,8 @@ use ricemath_elliptic_modular::{
     theta1, theta2, theta3, theta4,
 };
 
-/// Bound factor of the fresh rows: `K * eps * scale`, `K` = the largest k of the fixture mirror bounds (16) times 4.
+/// Bound factor of the fresh rows: `K * eps * scale`, `K` = 4 times the common fixture k (16); the
+/// larger fixture k of the m near 1 groups of `jacobi_cn` and `jacobi_dn` is not used (see `audit_tolerances`).
 const K: f64 = 64.0;
 
 type Row = Vec<String>;
@@ -1248,4 +1249,291 @@ fn conventions_both_types() {
 fn jacobi_real_argument_grid_both_types() {
     jacobi_real_argument_grid::<f64>();
     jacobi_real_argument_grid::<f32>();
+}
+
+// Audits of the D6 and D7 statements (SVERIF-FIX-R3-4). They read the repository text only.
+
+/// Reads a repository file as text.
+fn repo_text(path: &str) -> String {
+    let full = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
+    std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("{}: {e}", full.display()))
+}
+
+/// The text of each file of a repository folder with the given extension, sorted by file name.
+fn folder_texts(folder: &str, extension: &str) -> Vec<(String, String)> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(folder);
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == extension) {
+            let text = std::fs::read_to_string(&path).unwrap();
+            out.push((
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                text,
+            ));
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The library source of each `src/*.rs` file, without its `#[cfg(test)]` module.
+fn library_sources() -> Vec<(String, String)> {
+    folder_texts("src", "rs")
+        .into_iter()
+        .map(|(f, t)| (f, t.split("#[cfg(test)]").next().unwrap().to_string()))
+        .collect()
+}
+
+/// The exported functions of release 0.1 (the `pub use` lines of src/lib.rs).
+const EXPORTED: [&str; 23] = [
+    "ellipk",
+    "ellipe",
+    "dedekind_eta",
+    "jacobi_am",
+    "jacobi_cn",
+    "jacobi_dn",
+    "jacobi_sn",
+    "jacobi_sn_cn_dn",
+    "jacobi_cn_complex",
+    "jacobi_dn_complex",
+    "jacobi_sn_cn_dn_complex",
+    "jacobi_sn_complex",
+    "eisenstein_e4",
+    "eisenstein_e6",
+    "klein_j",
+    "modular_discriminant",
+    "reduce_tau",
+    "nome",
+    "parameter_from_nome",
+    "theta1",
+    "theta2",
+    "theta3",
+    "theta4",
+];
+
+/// The rustdoc block just above `pub fn name`.
+fn doc_of(name: &str) -> String {
+    let (generic, plain) = (format!("pub fn {name}<"), format!("pub fn {name}("));
+    for (_, text) in library_sources() {
+        let lines: Vec<&str> = text.lines().collect();
+        let at = lines.iter().position(|l| {
+            let t = l.trim_start();
+            t.starts_with(&generic) || t.starts_with(&plain)
+        });
+        if let Some(at) = at {
+            let mut doc = Vec::new();
+            for l in lines[..at].iter().rev() {
+                let t = l.trim_start();
+                if t.starts_with("///") {
+                    doc.push(t);
+                } else if !t.starts_with("#[") {
+                    break;
+                }
+            }
+            doc.reverse();
+            return doc.join("\n");
+        }
+    }
+    panic!("{name}: no pub fn in src/");
+}
+
+/// D6.1: each exported function states its domain, errors and an example; a spec with citations names it.
+#[test]
+fn audit_public_docs() {
+    let lib = repo_text("src/lib.rs");
+    let specs: String = folder_texts("spec", "yaml")
+        .into_iter()
+        .map(|(_, t)| t)
+        .collect();
+    for name in EXPORTED {
+        assert!(lib.contains(name), "{name}: not in src/lib.rs");
+        let doc = doc_of(name);
+        for section in ["# Errors", "# Examples"] {
+            assert!(doc.contains(section), "{name}: no {section}");
+        }
+        assert!(
+            ["finite", "[0, 1]", "Im tau", "|q|", "nome"]
+                .iter()
+                .any(|d| doc.contains(d)),
+            "{name}: no domain statement"
+        );
+        assert!(specs.contains(name), "{name}: no spec names it");
+    }
+    let specs_with_citations = folder_texts("spec", "yaml")
+        .iter()
+        .filter(|(_, t)| t.contains("citations:"))
+        .count();
+    assert_eq!(specs_with_citations, folder_texts("spec", "yaml").len());
+}
+
+/// D6.2: the library computes in the caller type; a conversion to f64 is only a comparison key, a sign
+/// test, an integer matrix entry, or the f64 lift of the Weierstrass code that its spec declares.
+#[test]
+fn audit_f32_policy() {
+    let allowed = [
+        "total_cmp",
+        "is_sign_negative",
+        "matrix_integer",
+        "let lift",
+    ];
+    let mut lifts = 0;
+    for (file, text) in library_sources() {
+        if file == "float.rs" {
+            continue;
+        }
+        for line in text.lines().filter(|l| l.contains(".to_f64()")) {
+            assert!(allowed.iter().any(|a| line.contains(a)), "{file}: {line}");
+            if line.contains("let lift") {
+                assert_eq!(file, "modular.rs", "{line}");
+                lifts += 1;
+            }
+        }
+    }
+    assert_eq!(lifts, 2);
+    assert!(repo_text("spec/weierstrass_zeta.yaml").contains("f32 uses f64 intermediates"));
+    assert!(!repo_text("src/lib.rs").contains("weierstrass"));
+}
+
+/// D6.4: every citation is `read: none` and its locator is `missing` or says that no source was read.
+#[test]
+fn audit_citations() {
+    let (mut reads, mut locators) = (0, 0);
+    for (file, text) in folder_texts("spec", "yaml") {
+        for line in text.lines() {
+            let t = line.trim_start().trim_start_matches("- ");
+            if let Some(v) = t.strip_prefix("read:") {
+                assert_eq!(v.trim(), "none", "{file}: {line}");
+                reads += 1;
+            }
+            if let Some(v) = t.strip_prefix("locator:") {
+                let v = v.trim().trim_matches('"');
+                assert!(v == "missing" || v.contains("not read"), "{file}: {line}");
+                locators += 1;
+            }
+        }
+    }
+    assert_eq!(reads, locators);
+    assert!(reads > 0);
+}
+
+/// D6.5: the specs of the PLAN.md later list are not exported; the later list names bindings
+/// (Python package, other languages) that exist on this base: a stale exclusion, reported.
+#[test]
+fn audit_later_list() {
+    let plan = repo_text("PLAN.md");
+    assert!(plan.contains("Later, not in 0.1: Weierstrass functions"));
+    let exports: String = repo_text("src/lib.rs")
+        .lines()
+        .filter(|l| l.starts_with("pub use"))
+        .collect();
+    for later in [
+        "eisenstein_e2",
+        "weierstrass",
+        "theta_prime",
+        "theta_tau",
+        "third_kind",
+        "incomplete",
+        "jacobi_any_m",
+        "jacobi_inverse",
+    ] {
+        assert!(!exports.contains(later), "{later} is exported");
+    }
+    assert!(plan.contains("the Python package (its own repository)"));
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for binding in ["python", "go", "perl", "matlab", "excel", "capi", "wasm"] {
+        assert!(root.join(binding).is_dir(), "{binding}");
+    }
+    let example = repo_text("examples/validation_report.rs").to_lowercase();
+    for missing in ["pyo3", "simd"] {
+        assert!(!example.contains(missing), "example names {missing}");
+    }
+}
+
+/// D7.2: the fixture `k` is a power of two, at least 16, per function and second input (header rule);
+/// a `k` above the fresh-row bound `K` = 64 occurs only in the separate endpoint groups of `jacobi_cn`
+/// and `jacobi_dn`, so `K` never widens a fixture bound of the same function.
+#[test]
+fn audit_tolerances() {
+    for file in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"] {
+        let text = repo_text(file);
+        assert!(
+            text.contains("the smallest power of two >= 4 * (largest error of the float mirror")
+        );
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
+        let k = header.iter().position(|c| *c == "k").expect("column k");
+        let mut smallest = std::collections::BTreeMap::new();
+        for l in lines {
+            let cells: Vec<&str> = l.split('\t').collect();
+            let Ok(v) = cells[k].parse::<f64>() else {
+                assert_eq!(cells[k], "-", "{file}: {l}");
+                continue;
+            };
+            assert!(v >= 16.0 && v.log2().fract() == 0.0, "{file}: k = {v}");
+            if v > K {
+                assert!(
+                    ["jacobi_cn", "jacobi_dn"].contains(&cells[0]),
+                    "{file}: {l}"
+                );
+            }
+            let s = smallest.entry(cells[0].to_string()).or_insert(v);
+            *s = v.min(*s);
+        }
+        for (function, s) in smallest {
+            assert!(s <= K, "{file}: {function} smallest k = {s}");
+        }
+    }
+}
+
+/// D7.4: no allocation and no unsafe in the library; libm is the only dependency; publish is refused;
+/// each unsafe block of capi/ and wasm/ has a SAFETY comment just above it.
+#[test]
+fn audit_build_constraints() {
+    let tokens = [
+        "Vec<",
+        "vec!",
+        "Box<",
+        "String",
+        "format!",
+        "to_string",
+        "to_owned",
+        "extern crate alloc",
+        "alloc::",
+        "Rc<",
+        "Arc<",
+        "HashMap",
+        "BTreeMap",
+        "unsafe ",
+    ];
+    for (file, text) in library_sources() {
+        for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
+            for t in tokens {
+                assert!(!line.contains(t), "{file}: {line}");
+            }
+        }
+    }
+    let cargo = repo_text("Cargo.toml");
+    assert!(cargo.contains("publish = false"));
+    assert!(!cargo.contains("[dev-dependencies]"));
+    let deps = cargo.split("[dependencies]").nth(1).unwrap();
+    let deps = deps.split("\n[").next().unwrap();
+    let names: Vec<&str> = deps
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .collect();
+    assert_eq!(names, ["libm = \"0.2\""]);
+    for file in ["capi/src/lib.rs", "wasm/src/lib.rs"] {
+        let lines: Vec<String> = repo_text(file).lines().map(str::to_string).collect();
+        for (i, l) in lines.iter().enumerate() {
+            if l.contains("unsafe {") {
+                let above = &lines[i.saturating_sub(3)..i];
+                assert!(
+                    above.iter().any(|a| a.contains("SAFETY:")),
+                    "{file}:{}",
+                    i + 1
+                );
+            }
+        }
+    }
 }

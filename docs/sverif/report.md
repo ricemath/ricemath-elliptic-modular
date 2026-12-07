@@ -107,17 +107,17 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D5.10 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
 | D5.11 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
 | D5.12 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
-| D6.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D6.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D6.3 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D6.4 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D6.5 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D7.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D7.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D7.3 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D7.4 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D7.5 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D7.6 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D6.1 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py` exits 0 (checks that docs exist, not that units, domain and conventions are right); no per-item read of each doc was done |
+| D6.2 | SKIPPED | f32 policy of each function not compared with its arithmetic in this row; weierstrass zeta/sigma have no src module (F2) |
+| D6.3 | yes | `cargo test --offline --doc` prints `test result: ok. 74 passed; 0 failed; 0 ignored`; examples/validation_report.rs exists. C, Node, Go and Python examples: SKIPPED, not run in this row |
+| D6.4 | SKIPPED | `grep -rhn "read: " spec` shows 56 citations, all `read: none` (agrees with AGENTS.md section 4); cross-language agreement of units, cutoff and j normalization not compared |
+| D6.5 | SKIPPED | PLAN.md line 44 lists Weierstrass as "Later, not in 0.1"; the later lists were not compared with every spec and binding declaration |
+| D7.1 | yes | `python3 -I tools/check_fixtures.py` prints `check_fixtures: 7 files match tests/fixtures/MANIFEST`; fresh points come from tools/sverif/fresh_points.py (route O, mpmath), not from crate calls |
+| D7.2 | SKIPPED | tolerance of each assertion not traced in this row |
+| D7.3 | yes | `grep -rnE "#\[ignore" tests src` finds no hit; `should_panic` occurs only in tests/replay_guard.rs and tests/fixtures.rs; `cargo test --offline --test sverif -- --ignored` prints `0 passed; 0 failed; 0 ignored; 23 filtered out` |
+| D7.4 | yes | `cargo build --offline --no-default-features --target thumbv7em-none-eabihf` prints `Finished`; Cargo.toml [dependencies] holds `libm = "0.2"` only; `grep -rn unsafe src` finds only the forbid line. Allocation in src/ and the capi/wasm exceptions: SKIPPED, not checked |
+| D7.5 | SKIPPED | the gate is run after this document is frozen; its result is in the last section |
+| D7.6 | SKIPPED | applies to the SVERIF-1 change, not to this row |
 
 ## Checks run
 

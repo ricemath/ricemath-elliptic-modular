@@ -209,36 +209,37 @@ fn theta_nome_limit() {
 
 // Given fresh route O rows, when each public API runs, then both types meet the
 // declared scale bound (D1.2/10/12/16, D2.2/10/12/16 of docs/sverif/dod.md).
+fn fresh_theta_type<T: Float>() {
+    let funcs: [(&str, ThetaFn<T>); 4] = [("theta1", theta1), ("theta2", theta2),
+        ("theta3", theta3), ("theta4", theta4)];
+    for (name, f) in funcs { complex2(name, f); }
+}
+
 #[test]
 fn fresh_theta() {
-    for (name, f) in [("theta1", theta1::<f64> as ThetaFn<f64>), ("theta2", theta2),
-        ("theta3", theta3), ("theta4", theta4)] {
-        complex2(name, f);
-    }
-    for (name, f) in [("theta1", theta1::<f32> as ThetaFn<f32>), ("theta2", theta2),
-        ("theta3", theta3), ("theta4", theta4)] {
-        complex2(name, f);
-    }
+    fresh_theta_type::<f64>();
+    fresh_theta_type::<f32>();
+}
+
+fn fresh_modular_type<T: Float>() {
+    let funcs: [(&str, ModularFn<T>); 3] = [("eisenstein_e4", eisenstein_e4),
+        ("eisenstein_e6", eisenstein_e6), ("modular_discriminant", modular_discriminant)];
+    for (name, f) in funcs { complex(name, f); }
 }
 
 #[test]
 fn fresh_modular_forms() {
-    for (name, f) in [("eisenstein_e4", eisenstein_e4::<f64> as ModularFn<f64>),
-        ("eisenstein_e6", eisenstein_e6), ("modular_discriminant", modular_discriminant)] {
-        complex(name, f);
-    }
-    for (name, f) in [("eisenstein_e4", eisenstein_e4::<f32> as ModularFn<f32>),
-        ("eisenstein_e6", eisenstein_e6), ("modular_discriminant", modular_discriminant)] {
-        complex(name, f);
-    }
+    fresh_modular_type::<f64>();
+    fresh_modular_type::<f32>();
 }
 
 fn fresh_complex_jacobi<T: Float>() {
-    for (name, f) in [("jacobi_sn_complex", jacobi_sn_complex::<T> as JacobiFn<T>),
-        ("jacobi_cn_complex", jacobi_cn_complex), ("jacobi_dn_complex", jacobi_dn_complex)] {
+    let funcs: [(&str, JacobiFn<T>); 3] = [("jacobi_sn_complex", jacobi_sn_complex),
+        ("jacobi_cn_complex", jacobi_cn_complex), ("jacobi_dn_complex", jacobi_dn_complex)];
+    for (name, f) in funcs {
         complex2(name, |z, m| f(z, m.re));
         // The tuple API must meet the oracle too, not just agree with the wrappers.
-        complex2(name, |z, m| {
+        complex2::<T>(name, |z, m| {
             let (s, c, d) = jacobi_sn_cn_dn_complex(z, m.re)?;
             Ok(match name { "jacobi_sn_complex" => s, "jacobi_cn_complex" => c, _ => d })
         });

@@ -9,17 +9,17 @@ use ricemath_elliptic_modular::complete::{ellipe, ellipk};
 #[test]
 fn ellipk_replays_the_fixtures() {
     let r = common::replay_real::<f64, _>("ellipk", |m, _| ellipk(m));
-    assert_eq!((r.rows, r.error_rows), (30, 6));
+    assert_eq!((r.rows, r.error_rows), (34, 6));
     let r = common::replay_real::<f32, _>("ellipk", |m, _| ellipk(m));
-    assert_eq!((r.rows, r.error_rows), (25, 6));
+    assert_eq!((r.rows, r.error_rows), (28, 6));
 }
 
 #[test]
 fn ellipe_replays_the_fixtures() {
     let r = common::replay_real::<f64, _>("ellipe", |m, _| ellipe(m));
-    assert_eq!((r.rows, r.error_rows), (30, 5));
+    assert_eq!((r.rows, r.error_rows), (34, 5));
     let r = common::replay_real::<f32, _>("ellipe", |m, _| ellipe(m));
-    assert_eq!((r.rows, r.error_rows), (25, 5));
+    assert_eq!((r.rows, r.error_rows), (28, 5));
 }
 
 /// Route P: the Legendre relation `E K' + E' K - K K' = pi / 2` (`K' = K(1 - m)`) within

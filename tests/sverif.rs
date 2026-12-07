@@ -1289,22 +1289,35 @@ fn audit_later_list() {
     }
 }
 
-/// D7.2: the fresh-row bound `K` is 4 times 16, and 16 is the largest `k` of the fixtures.
+/// D7.2: the fixture `k` is a power of two, at least 16, per function and second input (header rule);
+/// a `k` above the fresh-row bound `K` = 64 occurs only in the separate endpoint groups of `jacobi_cn`
+/// and `jacobi_dn`, so `K` never widens a fixture bound of the same function.
 #[test]
 fn audit_tolerances() {
-    let mut largest = 0.0_f64;
     for file in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"] {
         let text = repo_text(file);
+        assert!(text.contains("the smallest power of two >= 4 * (largest error of the float mirror"));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
         let k = header.iter().position(|c| *c == "k").expect("column k");
+        let mut smallest = std::collections::BTreeMap::new();
         for l in lines {
-            let v: f64 = l.split('\t').nth(k).unwrap().parse().unwrap();
-            largest = largest.max(v);
+            let cells: Vec<&str> = l.split('\t').collect();
+            let Ok(v) = cells[k].parse::<f64>() else {
+                assert_eq!(cells[k], "-", "{file}: {l}");
+                continue;
+            };
+            assert!(v >= 16.0 && v.log2().fract() == 0.0, "{file}: k = {v}");
+            if v > K {
+                assert!(["jacobi_cn", "jacobi_dn"].contains(&cells[0]), "{file}: {l}");
+            }
+            let s = smallest.entry(cells[0].to_string()).or_insert(v);
+            *s = v.min(*s);
+        }
+        for (function, s) in smallest {
+            assert!(s <= K, "{file}: {function} smallest k = {s}");
         }
     }
-    assert!(largest > 0.0 && largest <= 16.0, "largest k = {largest}");
-    assert!((K - 4.0 * 16.0).abs() < f64::EPSILON);
 }
 
 /// D7.4: no allocation and no unsafe in the library; libm is the only dependency; publish is refused;

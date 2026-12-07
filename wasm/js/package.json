@@ -1,9 +1,26 @@
 {
   "name": "@ricemath/elliptic-modular",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Elliptic integrals, Jacobi, theta and modular functions: WebAssembly module with a plain JavaScript wrapper.",
   "type": "module",
   "main": "./elliptic-modular.js",
   "types": "./elliptic-modular.d.ts",
   "exports": {".": {"types": "./elliptic-modular.d.ts", "import": "./elliptic-modular.js"}},
+  "files": [
+    "elliptic-modular.js",
+    "elliptic-modular.d.ts",
+    "elliptic-modular.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {"access": "public"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-elliptic-modular-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }

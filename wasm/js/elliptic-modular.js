@@ -105,11 +105,33 @@ function result(v, shape) {
   }
 }
 
-/** Instantiate supplied bytes or a compiled module without fetching or imports.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module that the npm package ships next to this file. */
+const PACKAGED_WASM = "elliptic-modular.wasm";
+
+/** Read the packaged module: node:fs/promises for a file: URL, fetch otherwise.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers in variables: the wrapper type-checks without Node type declarations.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const fs = /** @type {{readFile: (path: string) => Promise<ArrayBufferView>}} */ (await import(fsName));
+    const nodeUrl = /** @type {{fileURLToPath: (url: URL) => string}} */ (await import(urlName));
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate supplied bytes or a compiled module without imports. With no argument, load the
+ * elliptic-modular.wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     ArrayBuffer.isView(source)
       ? Uint8Array.from(new Uint8Array(source.buffer, source.byteOffset, source.byteLength))

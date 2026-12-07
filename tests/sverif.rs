@@ -660,9 +660,9 @@ fn modular_identities<T: Float>() {
         let e4 = eisenstein_e4(t).unwrap();
         let e6 = eisenstein_e6(t).unwrap();
         let delta = modular_discriminant(t).unwrap();
-        let eta4 = fourth(dedekind_eta(t).unwrap());
-        let eta8 = eta4 * eta4;
-        close(delta, eta8 * eta8 * eta8, delta.abs());
+        let e_4th = fourth(dedekind_eta(t).unwrap());
+        let e_8th = e_4th * e_4th;
+        close(delta, e_8th * e_8th * e_8th, delta.abs());
         let a = e4 * e4 * e4;
         let b = e6 * e6;
         close(delta.scale(T::from_f64(1728.0)), a - b, a.abs() + b.abs());
@@ -981,10 +981,10 @@ fn eta_identities<T: Float>() {
         let inv = dedekind_eta(-(Complex::one() / tau)).unwrap();
         let factor = (Complex::new(T::ZERO, -T::ONE) * tau).sqrt();
         close(inv, factor * eta, T::ONE);
-        let eta2 = eta * eta;
-        let eta4 = eta2 * eta2;
-        let eta8 = eta4 * eta4;
-        let eta24 = eta8 * eta8 * eta8;
+        let e_sq = eta * eta;
+        let e_4th = e_sq * e_sq;
+        let e_8th = e_4th * e_4th;
+        let eta24 = e_8th * e_8th * e_8th;
         let delta = modular_discriminant(tau).unwrap();
         close(delta, eta24, delta.abs() + eta24.abs());
         let (e4, e6) = (eisenstein_e4(tau).unwrap(), eisenstein_e6(tau).unwrap());

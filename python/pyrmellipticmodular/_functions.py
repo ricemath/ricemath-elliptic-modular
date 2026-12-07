@@ -2,52 +2,14 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import dataclass
 from inspect import Parameter as Param
 from inspect import Signature
 
 from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
+from ._records import Reduced, SnCnDn, SnCnDnComplex, Theta
 
-
-@dataclass(frozen=True)
-class SnCnDn:
-    """The Jacobi sn, cn and dn values of a single call."""
-
-    sn: float
-    cn: float
-    dn: float
-
-
-@dataclass(frozen=True)
-class SnCnDnComplex:
-    """The complex Jacobi sn, cn and dn values of a single call."""
-
-    sn: complex
-    cn: complex
-    dn: complex
-
-
-@dataclass(frozen=True)
-class Theta:
-    """The four Jacobi theta values of a single call."""
-
-    theta1: complex
-    theta2: complex
-    theta3: complex
-    theta4: complex
-
-
-@dataclass(frozen=True)
-class Reduced:
-    """A reduced period ratio, its integer matrix, and the eta root exponent."""
-
-    tau: complex
-    a: int
-    b: int
-    c: int
-    d: int
-    eta_root: int
+__all__ = ["EXPORTED", "FUNCTIONS", "Reduced", "SnCnDn", "SnCnDnComplex", "Theta"]
 
 
 # Append prototypes for the C exports added after the initial binding table.

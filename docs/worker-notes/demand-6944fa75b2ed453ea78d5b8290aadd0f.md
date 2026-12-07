@@ -1,3 +1,4 @@
 Plan: run sverif tests, re-grade report.md honestly, rewrite followups.
 - 2026-12-07T00:46:33Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-6944fa75b2ed453ea78d5b8290aadd0f.md.
 - 2026-12-07T00:47:33Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-6944fa75b2ed453ea78d5b8290aadd0f.md.
+Report and followups rewritten (grade B); gate running.

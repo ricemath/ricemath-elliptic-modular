@@ -1118,7 +1118,10 @@ fn folder_texts(folder: &str, extension: &str) -> Vec<(String, String)> {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|e| e == extension) {
             let text = std::fs::read_to_string(&path).unwrap();
-            out.push((path.file_name().unwrap().to_string_lossy().into_owned(), text));
+            out.push((
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                text,
+            ));
         }
     }
     out.sort();
@@ -1190,7 +1193,10 @@ fn doc_of(name: &str) -> String {
 #[test]
 fn audit_public_docs() {
     let lib = repo_text("src/lib.rs");
-    let specs: String = folder_texts("spec", "yaml").into_iter().map(|(_, t)| t).collect();
+    let specs: String = folder_texts("spec", "yaml")
+        .into_iter()
+        .map(|(_, t)| t)
+        .collect();
     for name in EXPORTED {
         assert!(lib.contains(name), "{name}: not in src/lib.rs");
         let doc = doc_of(name);
@@ -1216,7 +1222,12 @@ fn audit_public_docs() {
 /// test, an integer matrix entry, or the f64 lift of the Weierstrass code that its spec declares.
 #[test]
 fn audit_f32_policy() {
-    let allowed = ["total_cmp", "is_sign_negative", "matrix_integer", "let lift"];
+    let allowed = [
+        "total_cmp",
+        "is_sign_negative",
+        "matrix_integer",
+        "let lift",
+    ];
     let mut lifts = 0;
     for (file, text) in library_sources() {
         if file == "float.rs" {
@@ -1297,7 +1308,9 @@ fn audit_later_list() {
 fn audit_tolerances() {
     for file in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"] {
         let text = repo_text(file);
-        assert!(text.contains("the smallest power of two >= 4 * (largest error of the float mirror"));
+        assert!(
+            text.contains("the smallest power of two >= 4 * (largest error of the float mirror")
+        );
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
         let k = header.iter().position(|c| *c == "k").expect("column k");
@@ -1310,7 +1323,10 @@ fn audit_tolerances() {
             };
             assert!(v >= 16.0 && v.log2().fract() == 0.0, "{file}: k = {v}");
             if v > K {
-                assert!(["jacobi_cn", "jacobi_dn"].contains(&cells[0]), "{file}: {l}");
+                assert!(
+                    ["jacobi_cn", "jacobi_dn"].contains(&cells[0]),
+                    "{file}: {l}"
+                );
             }
             let s = smallest.entry(cells[0].to_string()).or_insert(v);
             *s = v.min(*s);

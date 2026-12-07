@@ -41,7 +41,17 @@ def load_native_pyo3() -> types.ModuleType:
 
 def test_every_scenario_has_a_test() -> None:
     """Given the pyo3 feature files, when their scenarios are listed, then each has a test."""
-    features = {"pyo3_package": 3, "pyo3_errors": 2}
+    features = {
+        "pyo3_package": 3,
+        "pyo3_errors": 2,
+        "pyo3_parity": 3,
+        "pyo3_functions": 2,
+        "pyo3_import_switch": 1,
+    }
+    # Load the sibling test modules from this folder, whatever the pytest import mode is.
+    folder = str(pathlib.Path(__file__).resolve().parent)
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
     for feature, count in features.items():
         module = importlib.import_module(f"test_bdd_{feature}")
         names = scenario_tests(FEATURE.with_name(f"{feature}.feature"))

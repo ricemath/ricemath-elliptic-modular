@@ -1,20 +1,59 @@
-"""Elliptic integrals and Jacobi functions over the stateless C library."""
+"""Elliptic integrals and Jacobi functions over the stateless Rust library.
 
-from . import _errors, _functions, _native
+The functions come from the pyo3 module ``_native_pyo3`` when it is importable, else from the
+ctypes layer over the C library. Both have the same names, signatures and error classes.
+"""
 
-__version__ = _native.LIB.rm_elliptic_version().decode()
+import importlib
+
+from . import _records
+
+_RECORDS = {
+    "SnCnDn": _records.SnCnDn,
+    "SnCnDnComplex": _records.SnCnDnComplex,
+    "Theta": _records.Theta,
+    "Reduced": _records.Reduced,
+}
 __all__: list[str]
-_exports = (
-    {
-        "EllipticModularError": _errors.EllipticModularError,
-        "Kind": _errors.Kind,
-        "LibraryNotFoundError": _native.LibraryNotFoundError,
-        "SnCnDn": _functions.SnCnDn,
-        "SnCnDnComplex": _functions.SnCnDnComplex,
-        "Theta": _functions.Theta,
-        "Reduced": _functions.Reduced,
-    }
-    | {e.__name__: e for e in _errors.ERRORS}
-    | _functions.EXPORTED
-)
+try:
+    _backend = importlib.import_module("._native_pyo3", __name__)
+except ImportError:
+    _backend = None
+
+if _backend is not None:
+
+    class LibraryNotFoundError(OSError):
+        """The C library could not be found or loaded (not raised by the pyo3 module)."""
+
+    from ._table import FUNCTIONS as _FUNCTIONS
+
+    __version__ = _backend.__version__
+    _exports = (
+        {
+            "EllipticModularError": _backend.EllipticModularError,
+            "Kind": _backend.Kind,
+            "LibraryNotFoundError": LibraryNotFoundError,
+        }
+        | _RECORDS
+        | {e.__name__: e for e in _backend.ERRORS}
+        | {
+            name + suffix: getattr(_backend, name + suffix)
+            for name in _FUNCTIONS
+            for suffix in ("", "_f32")
+        }
+    )
+else:
+    from . import _errors, _functions, _native
+
+    __version__ = _native.LIB.rm_elliptic_version().decode()
+    _exports = (
+        {
+            "EllipticModularError": _errors.EllipticModularError,
+            "Kind": _errors.Kind,
+            "LibraryNotFoundError": _native.LibraryNotFoundError,
+        }
+        | _RECORDS
+        | {e.__name__: e for e in _errors.ERRORS}
+        | _functions.EXPORTED
+    )
 globals().update(_exports, __all__=list(_exports))

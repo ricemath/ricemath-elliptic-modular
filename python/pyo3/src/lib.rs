@@ -150,9 +150,8 @@ fn status_of(e: &Error, params: &[&str]) -> (i32, &'static str, &'static str) {
 fn status_error(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyErr {
     let make = || -> PyResult<PyErr> {
         let module = py.import("pyrmellipticmodular._native_pyo3")?;
-        let detail = module
-            .getattr("ErrorDetail")?
-            .call1((code, field.as_bytes(), reason.as_bytes()))?;
+        let record = module.getattr("ErrorDetail")?;
+        let detail = record.call1((code, field.as_bytes(), reason.as_bytes()))?;
         let errors = module.getattr("ERRORS")?.cast_into::<PyTuple>()?;
         let index = usize::try_from((code & 255) - 1).unwrap_or(usize::MAX);
         let class = match errors.get_item(index) {
@@ -178,14 +177,14 @@ fn ellipk(py: Python<'_>, m: f64) -> PyResult<f64> {
 
 /// Raise the exception of a full C status (a test hook for the status to class map).
 #[pyfunction]
-#[pyo3(name = "_raise_status")]
+#[pyo3(name = "raise_status")]
 fn raise_status(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<()> {
     Err(status_error(py, code, field, reason))
 }
 
 /// Raise the exception of one Rust error variant, with the parameters `["m", "out"]` (a test hook).
 #[pyfunction]
-#[pyo3(name = "_raise_rust_error")]
+#[pyo3(name = "raise_rust_error")]
 fn raise_rust_error(py: Python<'_>, variant: &str) -> PyResult<()> {
     let e = match variant {
         "invalid_input" => Error::InvalidInput {

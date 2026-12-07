@@ -50,6 +50,7 @@ def test_package_is_excluded_from_the_root_workspace() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
     assert root["workspace"]["exclude"] == ["python/pyo3"]
+    # cargo comes from PATH, as for every cargo step of tools/gate.sh.
     result = subprocess.run(
         ["cargo", "metadata", "--format-version", "1", "--no-deps", "--offline"],
         cwd=ROOT,
@@ -82,7 +83,8 @@ def test_package_manifest_matches_the_rules() -> None:
     assert "unsafe" not in (ROOT / "python" / "pyo3" / "src" / "lib.rs").read_text()
 
 
-def test_native_module_imports():
+def test_native_module_imports() -> None:
+    """Given the built package, when the module is imported, then the import succeeds."""
     native = load_native_pyo3()
     assert native.__name__ == "pyrmellipticmodular._native_pyo3"
     assert sys.modules["pyrmellipticmodular._native_pyo3"] is native

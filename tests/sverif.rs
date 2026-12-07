@@ -16,6 +16,7 @@ const K: f64 = 64.0;
 type Row = Vec<String>;
 type ThetaFn<T> = fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>;
 type ModularFn<T> = fn(Complex<T>) -> Result<Complex<T>, Error>;
+type RealJacobiFn<T> = fn(T, T) -> Result<T, Error>;
 type JacobiFn<T> = fn(Complex<T>, T) -> Result<Complex<T>, Error>;
 
 fn rows(function: &str) -> Vec<Row> {
@@ -1039,7 +1040,7 @@ fn complex_ops_both_types() {
 // when each argument takes a bad value, then the call gives InvalidInput naming `m` first, then
 // `u`, and when both are good the result is finite.
 fn jacobi_real_argument_grid<T: Float>() {
-    let fns: [(&str, fn(T, T) -> Result<T, Error>); 4] = [
+    let fns: [(&str, RealJacobiFn<T>); 4] = [
         ("sn", jacobi_sn),
         ("cn", jacobi_cn),
         ("dn", jacobi_dn),

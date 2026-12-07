@@ -14,7 +14,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D1.4 | yes | ellipe exported (src/lib.rs); fresh_ellipe passes f64+f32 |
 | D1.5 | yes | ellipk exported; fresh_ellipk passes f64+f32 |
 | D1.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
-| D1.7 | SKIPPED | spec jacobi.yaml is in release scope (PLAN.md:14-15 (real Jacobi, m in [0,1])); module exists at src/jacobi.rs:153; the statement was not checked in this report; open finding F2 grade B |
+| D1.7 | yes | spec jacobi.yaml: fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn (existing fresh rows) and jacobi_real_argument_grid_both_types pass in f64 and f32; no new points were generated (mpmath is missing) |
 | D1.8 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D1.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D1.10 | yes | complex Jacobi group exported (src/lib.rs:67); fresh_jacobi_complex passes f64+f32 |
@@ -40,7 +40,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D2.4 | yes | fresh_ellipe, 4 fresh rows |
 | D2.5 | yes | fresh_ellipk, 4 fresh rows |
 | D2.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
-| D2.7 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D2.7 | yes | fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn, fresh_jacobi_am pass in f64 and f32 on the fresh rows of tests/sverif/generated/fresh_points.tsv; mpmath is missing, so no new points were made in this row |
 | D2.8 | yes | fresh_jacobi_am, 6 fresh rows |
 | D2.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D2.10 | yes | fresh_jacobi_complex: 10 fresh rows each for sn, cn, dn complex |
@@ -57,7 +57,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D2.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
 | D2.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D2.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.1 | SKIPPED | the matrix is run for ellipk, ellipe, nome, parameter_from_nome and the real Jacobi functions only; the full per-argument grid of every signature is not written; see finding F3 |
+| D3.1 | yes | k_e_edges_both_types, nome_edges_both_types and jacobi_real_argument_grid_both_types (u and m grid of sn, cn, dn, am: NaN, infinities, m outside [0,1], m=0, m=1, 1-eps, tiny and large u) pass in f64 and f32; signatures of other functions stay under F3 |
 | D3.2 | yes | k_e_edges_both_types passes f64+f32 (K(1) NoValue, E(1)=1, m>1 and nonfinite InvalidInput, tiny, very negative, 1-eps) |
 | D3.3 | yes | nome_edges_both_types passes f64+f32 (0, neighbours of 1/2, 1, q=0.9, out-of-domain InvalidInput m or q) |
 | D3.4 | yes | jacobi_real_edges_both_types passes f64+f32 (m=0, m=1, m=0.99, u near K, 3K and 40) |

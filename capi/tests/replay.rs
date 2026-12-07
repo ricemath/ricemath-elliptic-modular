@@ -419,3 +419,18 @@ suite! {
     weierstrass_p_prime: core_api::modular::weierstrass_p_prime, rm_elliptic_weierstrass_p_prime, rm_elliptic_weierstrass_p_prime_f32, complex, [z, q], ["z", "tau"], ["z": Some(0), "tau": Some(1), "q": None], [0, 0, 0, 0];
     reduce_tau: core_api::modular_group::reduce_tau, rm_elliptic_reduce_tau, rm_elliptic_reduce_tau_f32, reduced, [z], ["tau"], ["tau": Some(0)], [0, 0, 0, 0];
 }
+
+/// Given fresh inputs not in any fixture, when C and the core compute ellipk, then bits are equal (D5.12).
+#[test]
+fn shared_fresh_inputs_c_equals_core() {
+    for m in [0.123_456_789_f64, -0.777, 0.999_5] {
+        let mut out = 0.0f64;
+        let mut d = detail(0);
+        let code = unsafe { rm_elliptic_ellipk(m, &raw mut out, &raw mut d) };
+        assert_eq!(code, 0);
+        assert_eq!(
+            out.to_bits(),
+            core_api::complete::ellipk(m).unwrap().to_bits()
+        );
+    }
+}

@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import types
 
 import pytest
 
@@ -26,7 +27,7 @@ def scenario_tests(feature: pathlib.Path) -> list[str]:
     return ["test_" + re.sub(r"\W+", "_", name).strip("_").lower() for name in names]
 
 
-def load_native_pyo3():
+def load_native_pyo3() -> types.ModuleType:
     """Import pyrmellipticmodular._native_pyo3 from the folder that the gate builds it to."""
     folder = os.environ.get("RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR")
     if not folder:
@@ -37,19 +38,20 @@ def load_native_pyo3():
     return importlib.import_module("pyrmellipticmodular._native_pyo3")
 
 
-def test_every_scenario_has_a_test():
+def test_every_scenario_has_a_test() -> None:
+    """Given the feature file, when its scenarios are listed, then each has a test here."""
     names = scenario_tests(FEATURE)
     assert len(names) == 3
     for name in names:
         assert callable(globals().get(name)), f"no test for scenario {name}"
 
 
-def test_package_is_excluded_from_the_root_workspace():
+def test_package_is_excluded_from_the_root_workspace() -> None:
+    """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
     assert root["workspace"]["exclude"] == ["python/pyo3"]
-    cargo = os.environ.get("CARGO", "cargo")
     result = subprocess.run(
-        [cargo, "metadata", "--format-version", "1", "--no-deps", "--offline"],
+        ["cargo", "metadata", "--format-version", "1", "--no-deps", "--offline"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -63,7 +65,8 @@ def test_package_is_excluded_from_the_root_workspace():
     assert not any("python/pyo3" in m for m in members)
 
 
-def test_package_manifest_matches_the_rules():
+def test_package_manifest_matches_the_rules() -> None:
+    """Given python/pyo3/Cargo.toml, when parsed, then it follows the package rules."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
     package = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text())
     assert package["lib"]["crate-type"] == ["cdylib"]

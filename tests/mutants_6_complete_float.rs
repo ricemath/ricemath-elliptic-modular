@@ -2,7 +2,9 @@
 //! mutation run found no failing test. Each of those mutants is equivalent (see
 //! `docs/mutants/6-complete-float.md`); these tests pin the code facts that make them
 //! equivalent, so a later change that breaks such a fact is seen.
-use ricemath_elliptic_modular::complete::{carlson_rc, ellipe_incomplete, ellipf, ellippi_incomplete};
+use ricemath_elliptic_modular::complete::{
+    carlson_rc, ellipe_incomplete, ellipf, ellippi_incomplete,
+};
 use ricemath_elliptic_modular::{Error, Float, ellipe};
 
 /// The f64 value with the given biased exponent and fraction bits.

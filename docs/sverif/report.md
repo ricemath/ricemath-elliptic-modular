@@ -114,7 +114,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D6.5 | SKIPPED | PLAN.md line 44 lists Weierstrass as "Later, not in 0.1"; the later lists were not compared with every spec and binding declaration |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py` prints `check_fixtures: 7 files match tests/fixtures/MANIFEST`; fresh points come from tools/sverif/fresh_points.py (route O, mpmath), not from crate calls |
 | D7.2 | SKIPPED | tolerance of each assertion not traced in this row |
-| D7.3 | yes | `grep -rnE "#\[ignore" tests src` finds no hit; `should_panic` occurs only in tests/replay_guard.rs and tests/fixtures.rs; `cargo test --offline --test sverif -- --ignored` prints `0 passed; 0 failed; 0 ignored; 23 filtered out` |
+| D7.3 | yes | `grep -rnE "#\[ignore" tests src` finds no hit; `should_panic` occurs only in tests/replay_guard.rs and tests/fixtures.rs; `cargo test --offline --test sverif -- --ignored` prints `0 passed; 0 failed; 0 ignored; 31 filtered out` (recheck 2) |
 | D7.4 | yes | `cargo build --offline --no-default-features --target thumbv7em-none-eabihf` prints `Finished`; Cargo.toml [dependencies] holds `libm = "0.2"` only; `grep -rn unsafe src` finds only the forbid line. Allocation in src/ and the capi/wasm exceptions: SKIPPED, not checked |
 | D7.5 | yes | `TMPDIR=/tmp/sverif-627b bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. A first run with TMPDIR inside the checkout failed in the Octave package test (out_dir must be outside the checkout); that was a TMPDIR choice, not a code fault |
 | D7.6 | SKIPPED | applies to the SVERIF-1 change, not to this row |
@@ -136,7 +136,14 @@ F1 (closed): fresh points for theta1-4, E4, E6, discriminant, reduce_tau and com
 
 F2 (grade B, open; revised): the first text said that ten specs have no source module. On this base the modules exist (src/eta.rs, src/complete.rs, src/jacobi.rs, src/theta.rs, src/modular.rs), so "code absent" is no longer true. Scope was fixed from PLAN.md: eisenstein_e2, incomplete, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass and weierstrass_zeta are "Later, not in 0.1" (PLAN.md:30, 35, 44-47), so their statements are n/a. Owner question left open: this code exists but is not exported in src/lib.rs; the owner decides whether to keep it, export it or remove it. The spec jacobi (D1.7) is in scope (PLAN.md:14-15) and stays SKIPPED: this is the open finding, grade B, until fresh points are run for it. Only docs/sverif/report.md was changed.
 
-F3 (grade B, open): statements still SKIPPED that name no missing function: D3.x edge grids not covered by an existing test, D4.x identities not run, D5.x per-binding test reads, D6 doc read, D7 audits. SVERIF-FIX-2 merged, but its binding tests were not re-read in this row (scope: tests/sverif.rs and docs only).
+F3 (grade B, open; rechecked in SVERIF-4-RECHECK-2, no statement changed, follow-ups SVERIF-FIX-R3-1 to R3-4): statements still SKIPPED that name no missing function: D3.x edge grids not covered by an existing test, D4.x identities not run, D5.x per-binding test reads, D6 doc read, D7 audits. SVERIF-FIX-2 merged, but its binding tests were not re-read in this row (scope: tests/sverif.rs and docs only).
+
+## Recheck 2
+
+- `grep -n "#\[ignore" tests/sverif.rs` finds no hit: no test was ignored, so no `#[ignore]` could be removed.
+- `cargo test --offline --test sverif` prints `test result: ok. 31 passed; 0 failed; 0 ignored`.
+- Retry of SKIPPED statements: `python3 -I -c 'import mpmath'` fails (ModuleNotFoundError); the sverif venv interpreter was not run in this row, so no new fresh points were generated. tests/sverif/generated/fresh_points.tsv is unchanged. D1.7, D2.7 and the other SKIPPED statements stay SKIPPED: no test covers them.
+- F2 and F3 stay open at grade B; the code was not changed in this row.
 
 ## Tools that were missing
 
@@ -144,4 +151,4 @@ F3 (grade B, open): statements still SKIPPED that name no missing function: D3.x
 - cargo public-api: SKIPPED.
 
 
-SVERIF: B 2026-12-06 2e6d88d
+SVERIF: B 2026-12-06 c7d4b11

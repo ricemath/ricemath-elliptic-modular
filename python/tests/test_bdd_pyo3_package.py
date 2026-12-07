@@ -48,6 +48,10 @@ def test_every_scenario_has_a_test() -> None:
         "pyo3_functions": 2,
         "pyo3_import_switch": 1,
     }
+    # Load the sibling test modules from this folder, whatever the pytest import mode is.
+    folder = str(pathlib.Path(__file__).resolve().parent)
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
     for feature, count in features.items():
         module = importlib.import_module(f"test_bdd_{feature}")
         names = scenario_tests(FEATURE.with_name(f"{feature}.feature"))

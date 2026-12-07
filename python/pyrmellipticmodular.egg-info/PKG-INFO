@@ -1,0 +1,39 @@
+Metadata-Version: 2.4
+Name: pyrmellipticmodular
+Version: 0.1.0
+Summary: Elliptic integrals, Jacobi elliptic, theta and modular functions over the ricemath Rust C library (ctypes).
+License-Expression: MIT OR Apache-2.0
+Project-URL: Repository, https://github.com/ricemath/ricemath-elliptic-modular-rust
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Science/Research
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Programming Language :: Rust
+Classifier: Topic :: Scientific/Engineering :: Mathematics
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE-MIT
+License-File: LICENSE-APACHE
+Dynamic: license-file
+
+# pyrmellipticmodular
+
+Python package for elliptic integrals, Jacobi elliptic functions, theta functions and modular
+forms. It calls the C library of the Rust crate `ricemath-elliptic-modular` through `ctypes`;
+the platform wheel holds that library in `pyrmellipticmodular/_lib/`.
+
+```sh
+pip install pyrmellipticmodular
+```
+
+```python
+import pyrmellipticmodular as em
+
+print(em.ellipk(0.5))
+```
+
+See `docs/python.md` in the repository for the full interface. Licence: MIT OR Apache-2.0.

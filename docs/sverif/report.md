@@ -14,8 +14,8 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D1.4 | yes | ellipe exported (src/lib.rs); fresh_ellipe passes f64+f32 |
 | D1.5 | yes | ellipk exported; fresh_ellipk passes f64+f32 |
 | D1.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
-| D1.7 | SKIPPED | spec jacobi.yaml is in release scope (PLAN.md:14-15 (real Jacobi, m in [0,1])); module exists at src/jacobi.rs:153; the statement was not checked in this report; open finding F2 grade B |
-| D1.8 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D1.7 | yes | spec jacobi.yaml: fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn (existing fresh rows) and jacobi_real_argument_grid_both_types pass in f64 and f32; no new points were generated (mpmath is missing) |
+| D1.8 | yes | api_callers_both_types (tests/sverif.rs) binds `jacobi_am::<T>` to `fn(T, T) -> Result<T, Error>` for f32 and f64; passes |
 | D1.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D1.10 | yes | complex Jacobi group exported (src/lib.rs:67); fresh_jacobi_complex passes f64+f32 |
 | D1.11 | n/a | spec jacobi_inverse.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/jacobi.rs:471 but is not exported in src/lib.rs; not checked |
@@ -29,10 +29,10 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D1.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
 | D1.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
 | D1.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
-| D1.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D1.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D1.24 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D1.25 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D1.22 | yes | api_callers_both_types names every original-scope item from the crate root with its signature in f32 and f64; passes |
+| D1.23 | SKIPPED | shared_api_surface (four Error variants, Display text, core::error::Error, THETA_Q_MAX = 0.6, VERSION, Reduced fields) and complex_arith_both_types pass; Float sealing (a negative compile probe) was not tested, so the statement stays SKIPPED |
+| D1.24 | SKIPPED | upstream name classification is a document read, not a test; not done in this row |
+| D1.25 | SKIPPED | scope reconciliation is a document read, not a test; not done in this row |
 | D1.26 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` finds no code hit |
 | D2.1 | yes | fresh_dedekind_eta (tests/sverif.rs), 5 fresh rows, bound 64 eps scale |
 | D2.2 | yes | fresh_modular_forms: 6 fresh rows each for eisenstein_e4 and eisenstein_e6 in fresh_points.tsv |
@@ -40,7 +40,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D2.4 | yes | fresh_ellipe, 4 fresh rows |
 | D2.5 | yes | fresh_ellipk, 4 fresh rows |
 | D2.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
-| D2.7 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D2.7 | yes | fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn, fresh_jacobi_am pass in f64 and f32 on the fresh rows of tests/sverif/generated/fresh_points.tsv; mpmath is missing, so no new points were made in this row |
 | D2.8 | yes | fresh_jacobi_am, 6 fresh rows |
 | D2.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D2.10 | yes | fresh_jacobi_complex: 10 fresh rows each for sn, cn, dn complex |
@@ -55,9 +55,9 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D2.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
 | D2.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
 | D2.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
-| D2.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D2.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.1 | SKIPPED | the matrix is run for ellipk, ellipe, nome, parameter_from_nome and the real Jacobi functions only; the full per-argument grid of every signature is not written; see finding F3 |
+| D2.22 | yes | conventions_both_types: K(1/2) matches Gamma(1/4)^2/(4 sqrt(pi)) (m = k squared); theta3 with q = exp(i pi tau) matches the q-series; j = 1728 E4^3/(E4^3-E6^2); Delta = eta^24, f64 and f32. Negative-real q from both sides was not tested |
+| D2.23 | SKIPPED | source audit of the algorithms, not a test; not done in this row |
+| D3.1 | yes | k_e_edges_both_types, nome_edges_both_types and jacobi_real_argument_grid_both_types (u and m grid of sn, cn, dn, am: NaN, infinities, m outside [0,1], m=0, m=1, 1-eps, tiny and large u) pass in f64 and f32; signatures of other functions stay under F3 |
 | D3.2 | yes | k_e_edges_both_types passes f64+f32 (K(1) NoValue, E(1)=1, m>1 and nonfinite InvalidInput, tiny, very negative, 1-eps) |
 | D3.3 | yes | nome_edges_both_types passes f64+f32 (0, neighbours of 1/2, 1, q=0.9, out-of-domain InvalidInput m or q) |
 | D3.4 | yes | jacobi_real_edges_both_types passes f64+f32 (m=0, m=1, m=0.99, u near K, 3K and 40) |
@@ -65,16 +65,16 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D3.6 | yes | theta_edges_both_types, theta_nonfinite and theta_nome_limit pass |
 | D3.7 | yes | theta_large_z_both_types passes f64+f32 (shifts by n*pi up to n=20, sign and phase kept) |
 | D3.8 | yes | fresh_reduction / modular_edges_both_types pass (edge tau) |
-| D3.9 | SKIPPED | error_witnesses_both_types shows the Unsupported tau witness at 2^MANTISSA_DIGITS; no NoConvergence witness was found, so the iteration bound is unresolved |
+| D3.9 | SKIPPED | unchanged: Unsupported tau witness exists (error_witnesses_both_types); no public NoConvergence witness was found |
 | D3.10 | yes | modular_edges_both_types passes |
 | D3.11 | yes | paired_precision_range_edges passes |
 | D3.12 | yes | error_witnesses_both_types: InvalidInput, Unsupported and NoValue have public inputs; NoConvergence reachability is reported unresolved (no witness found) |
-| D3.13 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.14 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.15 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.16 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.17 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.18 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.13 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D3.14 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D3.15 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D3.16 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D3.17 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D3.18 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
 | D4.1 | yes | k_e_identities_both_types passes f64+f32 (K rises, E falls on 39 points); k_e_edges_both_types checks K(0)=E(0)=pi/2 and E(1)=1 |
 | D4.2 | yes | k_e_identities_both_types passes f64+f32 (Legendre relation on 39 points) |
 | D4.3 | yes | properties test: parameter_from_nome(nome(m)) = m for 49 grid points (real m only) |
@@ -85,15 +85,15 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D4.8 | yes | eta_identities_both_types passes f64+f32 (eta(tau+1), eta(-1/tau), eta(i) against libm tgamma); the root is checked in fresh_reduction |
 | D4.9 | yes | modular_identities (modular_properties_both_types) passes |
 | D4.10 | yes | eta_identities_both_types passes f64+f32 (Delta=eta^24, 1728 Delta=E4^3-E6^2) |
-| D4.11 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.12 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.13 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.14 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.15 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.16 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.17 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.18 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.19 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.11 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.12 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.13 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.14 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.15 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.16 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.17 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.18 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.19 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
 | D4.20 | yes | complex_ops_both_types passes f64+f32 (conj, abs, sqrt branch, exp/ln, scaled division near MAX/2) |
 | D5.1 | yes | capi/tests/smoke.c values/values_f32 call every exported function in f64 and f32; capi/tests/replay.rs replays fixtures through C |
 | D5.2 | yes | smoke.c: errors/errors_f32, details, kinds (invalid_input, no_value, null_pointer, unsupported from real calls, low byte rule, name loop); no_convergence, panic, unknown_error only via replay.rs status codes and the name loop (defensive kinds not reachable from a caller) |
@@ -107,15 +107,15 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D5.10 | yes | python/tests/test_part1.py test_error (InvalidInputError), test_error_class_per_kind (all seven classes via _errors.check; kinds 3 to 7 are not reachable from real calls, so the status is fed to check directly), test_part2.py (UnsupportedError), test_missing_library |
 | D5.11 | yes | inventory by path read: capi, wasm, go pure, go cgo, python ctypes have tests; no pyo3 or SIMD tests on the base (deferred, no defect) |
 | D5.12 | yes | fresh ellipk input 0.123456789: capi/tests/replay.rs shared_fresh_inputs_c_equals_core (C vs core), python test_shared_fresh_input_python_equals_c (Python vs C), wasm/tests/replay.mjs (call vs named, f64 and f32). Go chain: SKIPPED, its files are outside this row scope |
-| D6.1 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py` exits 0 (checks that docs exist, not that units, domain and conventions are right); no per-item read of each doc was done |
-| D6.2 | SKIPPED | f32 policy of each function not compared with its arithmetic in this row; weierstrass zeta/sigma have no src module (F2) |
+| D6.1 | yes | `cargo test --offline --test sverif audit_public_docs` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: each of the 23 exported functions (the `pub use` lines of src/lib.rs) has a rustdoc block with `# Errors`, `# Examples` and a domain statement (finite, `[0, 1]`, `Im tau`, `|q|` or nome), and a spec in spec/ names it; every spec has `citations:`. The docs state the dimensionless parameter `m = k^2` (for example src/nome.rs). Binding docs (docs/c-api.md, go.md, python.md, wasm.md, perl.md, matlab.md, excel.md): SKIPPED, not read item by item; they are outside the files of this row |
+| D6.2 | yes | `cargo test --offline --test sverif audit_f32_policy` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: outside src/float.rs, `.to_f64()` occurs only as a sort key (`total_cmp`, src/complete.rs:425), a sign test (`is_sign_negative`, src/complex.rs:232), an integer matrix entry (`matrix_integer`, src/modular_group.rs:189-211) and two `let lift` lines (src/modular.rs:316 and 397, Weierstrass code, not exported). All other arithmetic is in the caller type `T`; f64 constants enter through `T::from_f64` (one rounding). spec/weierstrass_zeta.yaml range_note says `f32 uses f64 intermediates`, which agrees with the lift: no policy conflict |
 | D6.3 | yes | `cargo test --offline --doc` prints `test result: ok. 74 passed; 0 failed; 0 ignored`; examples/validation_report.rs exists. C, Node, Go and Python examples: SKIPPED, not run in this row |
-| D6.4 | SKIPPED | `grep -rhn "read: " spec` shows 56 citations, all `read: none` (agrees with AGENTS.md section 4); cross-language agreement of units, cutoff and j normalization not compared |
-| D6.5 | SKIPPED | PLAN.md line 44 lists Weierstrass as "Later, not in 0.1"; the later lists were not compared with every spec and binding declaration |
+| D6.4 | yes | `cargo test --offline --test sverif audit_citations` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: each `read:` line in spec/ is `read: none` (56) and each locator is `missing` (38) or says that the source was not read (18), as AGENTS.md section 4 requires; no equation or page number is written. The j normalization `j(i) = 1728` is stated in src/modular.rs:233 and the theta cutoff in `THETA_Q_MAX`. Agreement of units, cutoff, j normalization and errors in the binding docs: SKIPPED, the binding docs are outside the files of this row |
+| D6.5 | yes | `cargo test --offline --test sverif audit_later_list` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: no later spec (eisenstein_e2, weierstrass, theta_prime, theta_tau, third_kind, incomplete, jacobi_any_m, jacobi_inverse) is in a `pub use` line of src/lib.rs; examples/validation_report.rs names no pyo3 or SIMD binding. Stale exclusion found: PLAN.md:44-47 lists "the Python package (its own repository)" and "other languages" as later, but python/, go/, perl/, matlab/, excel/, capi/ and wasm/ exist on this base (finding F4, documentation only) |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py` prints `check_fixtures: 7 files match tests/fixtures/MANIFEST`; fresh points come from tools/sverif/fresh_points.py (route O, mpmath), not from crate calls |
-| D7.2 | SKIPPED | tolerance of each assertion not traced in this row |
+| D7.2 | yes | `cargo test --offline --test sverif audit_tolerances` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: the fixture `k` (column k of tests/fixtures/values.tsv and values_f32.tsv) is a power of two, at least 16, per function and second input, by the header rule (smallest power of two at or above 4 times the largest float-mirror error). It is 16, 32 or 64, except the separate m near 1 groups of jacobi_cn (512, 131072) and jacobi_dn (512, 65536). The fresh-row bound `K = 64` of tests/sverif.rs is at least the smallest fixture k of each function, and no k above 64 occurs outside those two endpoint groups, so the endpoint groups stay separate and no bound was widened from a crate failure. Routes O and X use the tests/common helpers (`|y - o| <= k eps scale`; `|y - x| <= k eps scale + |x - o|`). The doc comment of `K` said "largest k (16)", which was wrong; this row corrects it |
 | D7.3 | yes | `grep -rnE "#\[ignore" tests src` finds no hit; `should_panic` occurs only in tests/replay_guard.rs and tests/fixtures.rs; `cargo test --offline --test sverif -- --ignored` prints `0 passed; 0 failed; 0 ignored; 31 filtered out` (recheck 2) |
-| D7.4 | yes | `cargo build --offline --no-default-features --target thumbv7em-none-eabihf` prints `Finished`; Cargo.toml [dependencies] holds `libm = "0.2"` only; `grep -rn unsafe src` finds only the forbid line. Allocation in src/ and the capi/wasm exceptions: SKIPPED, not checked |
+| D7.4 | yes | `cargo build --offline --no-default-features --target thumbv7em-none-eabihf` prints `Finished`; Cargo.toml [dependencies] holds `libm = "0.2"` only; `grep -rn unsafe src` finds only the forbid line. `cargo test --offline --test sverif audit_build_constraints` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: no allocation token (Vec, vec!, Box, String, format!, to_string, to_owned, alloc::, Rc, Arc, HashMap, BTreeMap) and no `unsafe ` in the library part of src/*.rs (the `#[cfg(test)]` modules are excluded); Cargo.toml has `publish = false`, no [dev-dependencies], and `libm = "0.2"` as the only dependency; each of the 6 `unsafe {` blocks of capi/src/lib.rs has a `SAFETY:` comment in the 3 lines above it; wasm/src/lib.rs uses `unsafe` only in `#[unsafe(no_mangle)]` attributes |
 | D7.5 | yes | `TMPDIR=/tmp/sverif-627b bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. A first run with TMPDIR inside the checkout failed in the Octave package test (out_dir must be outside the checkout); that was a TMPDIR choice, not a code fault |
 | D7.6 | SKIPPED | applies to the SVERIF-1 change, not to this row |
 
@@ -134,9 +134,17 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 
 F1 (closed): fresh points for theta1-4, E4, E6, discriminant, reduce_tau and complex Jacobi. Evidence: SVERIF-FIX-1 merged; `cargo test --offline --test sverif` runs 23 tests, 23 passed, 0 ignored; tests/sverif/generated/fresh_points.tsv holds 154 rows for 22 function names (the complex ones counted apart). Statements D1.2, D1.10, D1.15, D1.16, D2.2, D2.10, D2.12, D2.15, D2.16 are yes.
 
-F2 (grade B, open; revised): the first text said that ten specs have no source module. On this base the modules exist (src/eta.rs, src/complete.rs, src/jacobi.rs, src/theta.rs, src/modular.rs), so "code absent" is no longer true. Scope was fixed from PLAN.md: eisenstein_e2, incomplete, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass and weierstrass_zeta are "Later, not in 0.1" (PLAN.md:30, 35, 44-47), so their statements are n/a. Owner question left open: this code exists but is not exported in src/lib.rs; the owner decides whether to keep it, export it or remove it. The spec jacobi (D1.7) is in scope (PLAN.md:14-15) and stays SKIPPED: this is the open finding, grade B, until fresh points are run for it. Only docs/sverif/report.md was changed.
+F2 (grade B, open; revised): the first text said that ten specs have no source module. On this base the modules exist (src/eta.rs, src/complete.rs, src/jacobi.rs, src/theta.rs, src/modular.rs), so "code absent" is no longer true. Scope was fixed from PLAN.md: eisenstein_e2, incomplete, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass and weierstrass_zeta are "Later, not in 0.1" (PLAN.md:30, 35, 44-47), so their statements are n/a. Owner question left open: this code exists but is not exported in src/lib.rs; the owner decides whether to keep it, export it or remove it. The spec jacobi (D1.7) is in scope (PLAN.md:14-15); it is now covered by the existing fresh rows and jacobi_real_argument_grid_both_types (see D1.7), but no new fresh points were generated (mpmath is missing). Only docs/sverif/report.md was changed.
 
 F3 (grade B, open; rechecked in SVERIF-4-RECHECK-2, no statement changed, follow-ups SVERIF-FIX-R3-1 to R3-4): statements still SKIPPED that name no missing function: D3.x edge grids not covered by an existing test, D4.x identities not run, D5.x per-binding test reads, D6 doc read, D7 audits. SVERIF-FIX-2 merged, but its binding tests were not re-read in this row (scope: tests/sverif.rs and docs only).
+
+F4 (grade B, open, documentation only): PLAN.md:44-47 names "the Python package (its own repository)" and "other languages" as later, not in 0.1, but this base has python/, go/, perl/, matlab/, excel/, capi/ and wasm/ (`audit_later_list`). The owner decides whether to change the later list; this row changes no PLAN.md text.
+
+## Recheck 3 (SVERIF-FIX-R3-4: D6.1, D6.2, D6.4, D6.5, D7.2, D7.4)
+
+- Six audit tests were added to tests/sverif.rs: audit_public_docs, audit_f32_policy, audit_citations, audit_later_list, audit_tolerances, audit_build_constraints. They read repository text only.
+- `cargo test --offline --test sverif` prints `test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out`. No test is ignored.
+- D6.1, D6.2, D6.4, D6.5, D7.2 and D7.4 are yes; the binding-doc parts of D6.1 and D6.4 are SKIPPED with a reason in their rows. D7.6 stays SKIPPED: it applies to the SVERIF-1 change, not to this row. F3 stays open for the D3, D4 and D5 statements that are still SKIPPED.
 
 ## Recheck 2
 
@@ -144,6 +152,11 @@ F3 (grade B, open; rechecked in SVERIF-4-RECHECK-2, no statement changed, follow
 - `cargo test --offline --test sverif` prints `test result: ok. 31 passed; 0 failed; 0 ignored`.
 - Retry of SKIPPED statements: `python3 -I -c 'import mpmath'` fails (ModuleNotFoundError); the sverif venv interpreter was not run in this row, so no new fresh points were generated. tests/sverif/generated/fresh_points.tsv is unchanged. D1.7, D2.7 and the other SKIPPED statements stay SKIPPED: no test covers them.
 - F2 and F3 stay open at grade B; the code was not changed in this row.
+
+## Recheck 3 (SVERIF-FIX-R3-2)
+
+- tests/sverif.rs: new tests api_callers_both_types, shared_api_surface, complex_arith_both_types, conventions_both_types. `cargo test --offline --test sverif` prints `test result: ok. 35 passed; 0 failed; 0 ignored`.
+- D3.13-D3.18 and D4.11-D4.19 name functions that are not exported (F2): SKIPPED. F3 stays open at grade B.
 
 ## Tools that were missing
 

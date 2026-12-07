@@ -73,7 +73,7 @@ def test_same_error_classes_on_bad_input() -> None:
             assert outcome(ours, *args) == outcome(function, *args), (name, value)
             # One bad argument in each position, the others valid.
             for position in range(count):
-                mixed = [0.25] * count
+                mixed: list[object] = [0.25] * count
                 mixed[position] = value
                 assert outcome(ours, *mixed) == outcome(function, *mixed), (name, value, position)
         # A wrong number of arguments and an unknown keyword.
@@ -95,7 +95,11 @@ def test_stubs_match_the_module() -> None:
             assert not args.defaults, name
             assert not args.kwonlyargs, name
             assert args.vararg is None, name
-            assert [(a.arg, ast.unparse(a.annotation)) for a in args.args] == expected, name
+            annotations = [a.annotation for a in args.args]
+            assert all(a is not None for a in annotations), name
+            assert stub.returns is not None, name
+            unparsed = [ast.unparse(a) for a in annotations if a is not None]
+            assert list(zip([a.arg for a in args.args], unparsed)) == expected, name
             assert ast.unparse(stub.returns) == signature.return_annotation.__name__, name
         assert [p.name for p in inspect.signature(getattr(native, name)).parameters.values()] == [
             a.arg for a in stubs[name].args.args

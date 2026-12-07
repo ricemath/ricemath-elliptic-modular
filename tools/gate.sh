@@ -160,7 +160,7 @@ step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 step "pyo3 package python/pyo3: fmt, clippy -D warnings, build of pyrmellipticmodular._native_pyo3"
-PYO3_ARGS="--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build"
+PYO3_ARGS="--offline $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 PYO3_PYTHON=python3 cargo clippy $PYO3_ARGS --all-targets -- -D warnings
 PYO3_PYTHON=python3 cargo build $PYO3_ARGS --release

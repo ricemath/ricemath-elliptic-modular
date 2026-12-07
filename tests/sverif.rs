@@ -4,10 +4,10 @@
 pub mod common;
 
 use ricemath_elliptic_modular::{
-    Complex, Error, Float, dedekind_eta, ellipe, ellipk, jacobi_am, jacobi_cn, jacobi_dn,
-    jacobi_sn, klein_j, nome, parameter_from_nome, theta1, theta2, theta3, theta4,
-    eisenstein_e4, eisenstein_e6, modular_discriminant, reduce_tau,
-    jacobi_sn_complex, jacobi_cn_complex, jacobi_dn_complex, jacobi_sn_cn_dn_complex,
+    Complex, Error, Float, dedekind_eta, eisenstein_e4, eisenstein_e6, ellipe, ellipk, jacobi_am,
+    jacobi_cn, jacobi_cn_complex, jacobi_dn, jacobi_dn_complex, jacobi_sn, jacobi_sn_cn_dn_complex,
+    jacobi_sn_complex, klein_j, modular_discriminant, nome, parameter_from_nome, reduce_tau,
+    theta1, theta2, theta3, theta4,
 };
 
 /// Bound factor of the fresh rows: `K * eps * scale`, `K` = the largest k of the fixture mirror bounds (16) times 4.
@@ -80,8 +80,16 @@ fn complex2<T: Float>(
         };
         let (o, oi, scale) = (common::num(&r[4]), common::num(&r[5]), common::num(&r[6]));
         let b = Complex::new(
-            if r[3] == "-" { T::ZERO } else { T::from_f64(common::num(&r[3])) },
-            if r[8] == "-" { T::ZERO } else { T::from_f64(common::num(&r[8])) },
+            if r[3] == "-" {
+                T::ZERO
+            } else {
+                T::from_f64(common::num(&r[3]))
+            },
+            if r[8] == "-" {
+                T::ZERO
+            } else {
+                T::from_f64(common::num(&r[8]))
+            },
         );
         match f(tau, b) {
             Ok(y)
@@ -210,9 +218,15 @@ fn theta_nome_limit() {
 // Given fresh route O rows, when each public API runs, then both types meet the
 // declared scale bound (D1.2/10/12/16, D2.2/10/12/16 of docs/sverif/dod.md).
 fn fresh_theta_type<T: Float>() {
-    let funcs: [(&str, ThetaFn<T>); 4] = [("theta1", theta1), ("theta2", theta2),
-        ("theta3", theta3), ("theta4", theta4)];
-    for (name, f) in funcs { complex2(name, f); }
+    let funcs: [(&str, ThetaFn<T>); 4] = [
+        ("theta1", theta1),
+        ("theta2", theta2),
+        ("theta3", theta3),
+        ("theta4", theta4),
+    ];
+    for (name, f) in funcs {
+        complex2(name, f);
+    }
 }
 
 #[test]
@@ -222,9 +236,14 @@ fn fresh_theta() {
 }
 
 fn fresh_modular_type<T: Float>() {
-    let funcs: [(&str, ModularFn<T>); 3] = [("eisenstein_e4", eisenstein_e4),
-        ("eisenstein_e6", eisenstein_e6), ("modular_discriminant", modular_discriminant)];
-    for (name, f) in funcs { complex(name, f); }
+    let funcs: [(&str, ModularFn<T>); 3] = [
+        ("eisenstein_e4", eisenstein_e4),
+        ("eisenstein_e6", eisenstein_e6),
+        ("modular_discriminant", modular_discriminant),
+    ];
+    for (name, f) in funcs {
+        complex(name, f);
+    }
 }
 
 #[test]
@@ -234,14 +253,21 @@ fn fresh_modular_forms() {
 }
 
 fn fresh_complex_jacobi<T: Float>() {
-    let funcs: [(&str, JacobiFn<T>); 3] = [("jacobi_sn_complex", jacobi_sn_complex),
-        ("jacobi_cn_complex", jacobi_cn_complex), ("jacobi_dn_complex", jacobi_dn_complex)];
+    let funcs: [(&str, JacobiFn<T>); 3] = [
+        ("jacobi_sn_complex", jacobi_sn_complex),
+        ("jacobi_cn_complex", jacobi_cn_complex),
+        ("jacobi_dn_complex", jacobi_dn_complex),
+    ];
     for (name, f) in funcs {
         complex2(name, |z, m| f(z, m.re));
         // The tuple API must meet the oracle too, not just agree with the wrappers.
         complex2::<T>(name, |z, m| {
             let (s, c, d) = jacobi_sn_cn_dn_complex(z, m.re)?;
-            Ok(match name { "jacobi_sn_complex" => s, "jacobi_cn_complex" => c, _ => d })
+            Ok(match name {
+                "jacobi_sn_complex" => s,
+                "jacobi_cn_complex" => c,
+                _ => d,
+            })
         });
     }
 }
@@ -250,4 +276,279 @@ fn fresh_complex_jacobi<T: Float>() {
 fn fresh_jacobi_complex() {
     fresh_complex_jacobi::<f64>();
     fresh_complex_jacobi::<f32>();
+}
+
+fn close<T: Float>(a: Complex<T>, b: Complex<T>, scale: T) {
+    assert!(
+        (a - b).abs() <= T::from_f64(K) * T::EPSILON * scale,
+        "{a:?} != {b:?}, scale {scale:?}"
+    );
+}
+
+// D1.15, D2.15, D4.7/8: Given independent reductions, when reduced in either
+// type, then the matrix/root match and the point, domain and eta law agree.
+fn fresh_reduction<T: Float>() {
+    for r in rows("reduce_tau") {
+        let z = Complex::new(
+            T::from_f64(common::num(&r[1])),
+            T::from_f64(common::num(&r[2])),
+        );
+        let got = reduce_tau(z).unwrap();
+        let integers: Vec<i64> = r[9..14].iter().map(|v| v.parse().unwrap()).collect();
+        assert_eq!(
+            [got.a, got.b, got.c, got.d, i64::from(got.eta_root)],
+            integers.as_slice()
+        );
+        assert_eq!(got.a * got.d - got.b * got.c, 1);
+        assert!(got.c > 0 || (got.c == 0 && got.d == 1));
+        let expected = Complex::new(
+            T::from_f64(common::num(&r[4])),
+            T::from_f64(common::num(&r[5])),
+        );
+        close(got.tau, expected, T::from_f64(common::num(&r[6])));
+        let margin = T::from_f64(16.0) * T::EPSILON;
+        assert!(got.tau.re.abs() <= T::HALF + margin);
+        assert!(got.tau.norm_sqr() >= T::ONE - margin);
+        let int = |i: i64| T::from_f64(i.to_string().parse().unwrap());
+        let factor = got.automorphy_factor(z);
+        close(
+            got.tau,
+            (z.scale(int(got.a)) + Complex::from_real(int(got.b))) / factor,
+            T::ONE + got.tau.abs(),
+        );
+        let root = Complex::new(
+            T::ZERO,
+            T::PI * T::from_f64(f64::from(got.eta_root)) / T::from_f64(12.0),
+        )
+        .exp();
+        let expected_eta = root * factor.sqrt() * dedekind_eta(z).unwrap();
+        close(
+            dedekind_eta(got.tau).unwrap(),
+            expected_eta,
+            expected_eta.abs(),
+        );
+        // Half-integer ties intentionally alternate the two representatives.
+        if got.tau.re.abs() < T::HALF - margin {
+            let again = reduce_tau(got.tau).unwrap();
+            assert_eq!(
+                (again.a, again.b, again.c, again.d, again.eta_root),
+                (1, 0, 0, 1, 0)
+            );
+            close(again.tau, got.tau, T::ONE + got.tau.abs());
+        }
+    }
+}
+
+#[test]
+fn fresh_reduce_tau() {
+    fresh_reduction::<f64>();
+    fresh_reduction::<f32>();
+}
+
+// D3.6/7/11: Given theta nomes on domain boundaries, when all four functions
+// run, then zero limits, named errors, validation order and overflow hold.
+fn theta_edges<T: Float>() {
+    let funcs: [ThetaFn<T>; 4] = [theta1, theta2, theta3, theta4];
+    let z = Complex::new(T::from_f64(0.31), T::from_f64(-0.27));
+    let nan = T::from_f64(f64::NAN);
+    let invalid_z = Complex::new(nan, T::ZERO);
+    for (i, f) in funcs.into_iter().enumerate() {
+        assert_eq!(
+            f(z, Complex::zero()).unwrap(),
+            if i < 2 {
+                Complex::zero()
+            } else {
+                Complex::one()
+            }
+        );
+        let limit = T::from_f64(0.6);
+        for ray in [
+            Complex::one(),
+            -Complex::one(),
+            Complex::new(T::ZERO, T::ONE),
+        ] {
+            assert!(f(z, ray.scale(limit - T::EPSILON * T::HALF)).is_ok());
+            assert!(f(z, ray.scale(limit)).is_ok());
+            for radius in [limit + T::EPSILON * T::HALF, T::ONE - T::EPSILON * T::HALF] {
+                assert!(matches!(
+                    f(z, ray.scale(radius)),
+                    Err(Error::Unsupported { name: "q", .. })
+                ));
+            }
+            for radius in [T::ONE, T::ONE + T::EPSILON] {
+                assert!(matches!(
+                    f(invalid_z, ray.scale(radius)),
+                    Err(Error::InvalidInput { name: "q", .. })
+                ));
+            }
+        }
+        assert!(matches!(
+            f(invalid_z, Complex::from_real(T::from_f64(0.7))),
+            Err(Error::InvalidInput { name: "z", .. })
+        ));
+        for v in [
+            nan,
+            T::from_f64(f64::INFINITY),
+            T::from_f64(f64::NEG_INFINITY),
+        ] {
+            for bad in [Complex::new(v, T::ZERO), Complex::new(T::ZERO, v)] {
+                assert!(matches!(
+                    f(z, bad),
+                    Err(Error::InvalidInput { name: "q", .. })
+                ));
+                assert!(matches!(
+                    f(bad, Complex::from_real(T::HALF)),
+                    Err(Error::InvalidInput { name: "z", .. })
+                ));
+            }
+        }
+        assert!(matches!(
+            f(
+                Complex::new(T::ONE, T::from_f64(100.0)),
+                Complex::from_real(T::HALF)
+            ),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
+
+#[test]
+fn theta_edges_both_types() {
+    theta_edges::<f64>();
+    theta_edges::<f32>();
+}
+
+// D4.6: Given a supported complex nome, when parity, period and quasi-period
+// shifts are applied, then all signs and the theta-null quartic hold.
+fn theta_identities<T: Float>() {
+    let z = Complex::new(T::from_f64(0.43), T::from_f64(-0.29));
+    let q = Complex::new(T::from_f64(-0.23), T::from_f64(0.31));
+    let funcs: [ThetaFn<T>; 4] = [theta1, theta2, theta3, theta4];
+    let pi_tau = Complex::new(T::ZERO, -T::ONE) * q.ln();
+    for (i, f) in funcs.into_iter().enumerate() {
+        let y = f(z, q).unwrap();
+        let sign = if i < 2 { -T::ONE } else { T::ONE };
+        close(
+            f(z + Complex::from_real(T::PI), q).unwrap(),
+            y.scale(sign),
+            T::ONE + y.abs(),
+        );
+        close(
+            f(-z, q).unwrap(),
+            y.scale(if i == 0 { -T::ONE } else { T::ONE }),
+            T::ONE + y.abs(),
+        );
+        let expected = (Complex::new(T::ZERO, -T::TWO) * z).exp() * y / q;
+        close(
+            f(z + pi_tau, q).unwrap(),
+            expected.scale(if i == 0 || i == 3 { -T::ONE } else { T::ONE }),
+            T::ONE + expected.abs(),
+        );
+    }
+    let fourth = |v: Complex<T>| {
+        let square = v * v;
+        square * square
+    };
+    let a = fourth(theta2(Complex::zero(), q).unwrap());
+    let b = fourth(theta3(Complex::zero(), q).unwrap());
+    let c = fourth(theta4(Complex::zero(), q).unwrap());
+    close(a + c, b, a.abs() + b.abs() + c.abs());
+    assert_eq!(theta1(Complex::zero(), q).unwrap(), Complex::zero());
+}
+
+#[test]
+fn theta_properties_both_types() {
+    theta_identities::<f64>();
+    theta_identities::<f32>();
+}
+
+// D3.1/5, D4.4/5: Given complex Jacobi inputs, when tuple/scalar calls,
+// endpoints, parity and conjugation are checked, then their contracts agree.
+fn jacobi_complex_edges<T: Float>() {
+    let funcs: [JacobiFn<T>; 3] = [jacobi_sn_complex, jacobi_cn_complex, jacobi_dn_complex];
+    let z = Complex::new(T::from_f64(0.47), T::from_f64(-0.31));
+    for m in [T::ZERO, T::from_f64(0.43), T::ONE] {
+        let triple = jacobi_sn_cn_dn_complex(z, m).unwrap();
+        let values = [triple.0, triple.1, triple.2];
+        close(
+            values[0] * values[0] + values[1] * values[1],
+            Complex::one(),
+            T::ONE + values[0].norm_sqr() + values[1].norm_sqr(),
+        );
+        close(
+            values[2] * values[2] + (values[0] * values[0]).scale(m),
+            Complex::one(),
+            T::ONE + values[0].norm_sqr() + values[2].norm_sqr(),
+        );
+        for (i, f) in funcs.into_iter().enumerate() {
+            assert_eq!(f(z, m).unwrap(), values[i]);
+            assert_eq!(f(z.conj(), m).unwrap(), values[i].conj());
+            close(
+                f(-z, m).unwrap(),
+                values[i].scale(if i == 0 { -T::ONE } else { T::ONE }),
+                T::ONE + values[i].abs(),
+            );
+            let period = ellipk(m)
+                .ok()
+                .map(|k| k * if i == 2 { T::TWO } else { T::from_f64(4.0) });
+            if let Some(period) = period {
+                close(
+                    f(z + Complex::from_real(period), m).unwrap(),
+                    values[i],
+                    T::ONE + values[i].abs(),
+                );
+            }
+        }
+    }
+    for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let v = T::from_f64(v);
+        for bad in [Complex::new(v, T::ZERO), Complex::new(T::ZERO, v)] {
+            for f in funcs {
+                assert!(matches!(
+                    f(bad, T::HALF),
+                    Err(Error::InvalidInput { name: "z", .. })
+                ));
+                assert!(matches!(
+                    f(bad, -T::ONE),
+                    Err(Error::InvalidInput { name: "m", .. })
+                ));
+            }
+            assert!(matches!(
+                jacobi_sn_cn_dn_complex(bad, T::HALF),
+                Err(Error::InvalidInput { name: "z", .. })
+            ));
+        }
+    }
+    for m in [
+        -T::EPSILON,
+        T::ONE + T::EPSILON,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+    ] {
+        assert!(matches!(
+            jacobi_sn_cn_dn_complex(z, m),
+            Err(Error::InvalidInput { name: "m", .. })
+        ));
+        for f in funcs {
+            assert!(matches!(
+                f(z, m),
+                Err(Error::InvalidInput { name: "m", .. })
+            ));
+        }
+    }
+    // At m=1 the complementary sech underflows here, making den exactly zero.
+    let pole = Complex::new(T::ZERO, T::from_f64(1000.0));
+    assert!(matches!(
+        jacobi_sn_cn_dn_complex(pole, T::ONE),
+        Err(Error::NoValue { .. })
+    ));
+    for f in funcs {
+        assert!(matches!(f(pole, T::ONE), Err(Error::NoValue { .. })));
+    }
+}
+
+#[test]
+fn complex_jacobi_edges_both_types() {
+    jacobi_complex_edges::<f64>();
+    jacobi_complex_edges::<f32>();
 }

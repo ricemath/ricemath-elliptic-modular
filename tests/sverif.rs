@@ -10,7 +10,8 @@ use ricemath_elliptic_modular::{
     theta1, theta2, theta3, theta4,
 };
 
-/// Bound factor of the fresh rows: `K * eps * scale`, `K` = the largest k of the fixture mirror bounds (16) times 4.
+/// Bound factor of the fresh rows: `K * eps * scale`, `K` = 4 times the common fixture k (16); the
+/// larger fixture k of the m near 1 groups of `jacobi_cn` and `jacobi_dn` is not used (see `audit_tolerances`).
 const K: f64 = 64.0;
 
 type Row = Vec<String>;

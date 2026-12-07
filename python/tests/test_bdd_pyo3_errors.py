@@ -1,18 +1,16 @@
 """Scenarios of features/pyo3_errors.feature (one test per scenario, named after it).
 
 pytest-bdd is not installed on the gate host and the gate is offline, so each scenario is a plain
-pytest test; test_every_scenario_has_a_test keeps the feature file and the tests in step.
+pytest test; test_bdd_pyo3_package.test_every_scenario_has_a_test keeps the feature file and the
+tests here in step.
 """
-
-import pathlib
 
 import pyrmellipticmodular
 import pytest
 from pyrmellipticmodular import _errors
 from pyrmellipticmodular._native import ErrorDetail
-from test_bdd_pyo3_package import load_native_pyo3, scenario_tests
+from test_bdd_pyo3_package import load_native_pyo3
 
-FEATURE = pathlib.Path(__file__).parent / "features" / "pyo3_errors.feature"
 FIELDS = ("expected", "found", "index", "expected_value", "found_value")
 # Every kind, with no position and with the positions 0 and 1.
 STATUSES = [kind + 256 * position for kind in range(1, 8) for position in range(3)]
@@ -39,14 +37,6 @@ def ctypes_error(code: int, field: str, reason: str, set_bits: int = 0) -> BaseE
     return raised.value
 
 
-def test_every_scenario_has_a_test() -> None:
-    """Given the feature file, when its scenarios are listed, then each has a test here."""
-    names = scenario_tests(FEATURE)
-    assert len(names) == 2
-    for name in names:
-        assert callable(globals().get(name)), f"no test for scenario {name}"
-
-
 def test_error_classes_match_the_ctypes_layer() -> None:
     """Given both layers, when classes are compared, then names, bases and fields are equal."""
     native = load_native_pyo3()
@@ -63,9 +53,9 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     for set_bits in (0, 1, 5, 31):
         for status in STATUSES:
             detail = native.ErrorDetail(status, b"m", b"why")
-            detail.set = set_bits
-            for number, name in enumerate(FIELDS):
-                setattr(detail, name, number + 1)
+            values = {name: number + 1 for number, name in enumerate(FIELDS)}
+            for name, value in {**values, "set": set_bits}.items():
+                setattr(detail, name, value)
             ours = native.ERRORS[(status & 255) - 1](status, detail)
             assert state(ours) == state(ctypes_error(status, "m", "why", set_bits))
             assert ours.status == status

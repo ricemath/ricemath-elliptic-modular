@@ -1,7 +1,7 @@
 """Scenarios of features/pyo3_package.feature (one test per scenario, named after it).
 
 pytest-bdd is not installed on the gate host and the gate is offline, so each scenario is a plain
-pytest test; test_every_scenario_has_a_test keeps the feature file and the tests in step.
+pytest test; test_every_scenario_has_a_test keeps both pyo3 feature files and their tests in step.
 """
 
 import importlib
@@ -40,11 +40,14 @@ def load_native_pyo3() -> types.ModuleType:
 
 
 def test_every_scenario_has_a_test() -> None:
-    """Given the feature file, when its scenarios are listed, then each has a test here."""
-    names = scenario_tests(FEATURE)
-    assert len(names) == 3
-    for name in names:
-        assert callable(globals().get(name)), f"no test for scenario {name}"
+    """Given the pyo3 feature files, when their scenarios are listed, then each has a test."""
+    features = {"pyo3_package": 3, "pyo3_errors": 2}
+    for feature, count in features.items():
+        module = importlib.import_module(f"test_bdd_{feature}")
+        names = scenario_tests(FEATURE.with_name(f"{feature}.feature"))
+        assert len(names) == count
+        for name in names:
+            assert callable(getattr(module, name, None)), f"no test for scenario {name}"
 
 
 def test_package_is_excluded_from_the_root_workspace() -> None:

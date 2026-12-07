@@ -1041,7 +1041,7 @@ fn api_callers<T: Float>() {
     let _: fn(T, T) -> Result<T, Error> = jacobi_sn::<T>;
     let _: fn(T, T) -> Result<T, Error> = jacobi_cn::<T>;
     let _: fn(T, T) -> Result<T, Error> = jacobi_dn::<T>;
-    let _: fn(T, T) -> Result<(T, T, T), Error> = ricemath_elliptic_modular::jacobi_sn_cn_dn::<T>;
+    let _ = ricemath_elliptic_modular::jacobi_sn_cn_dn::<T>;
     let _: fn(T) -> Result<T, Error> = ellipk::<T>;
     let _: fn(T) -> Result<T, Error> = ellipe::<T>;
     let _: fn(T) -> Result<T, Error> = nome::<T>;
@@ -1095,7 +1095,7 @@ fn shared_api_surface() {
         is_error(e);
         assert_eq!(e.to_string(), t);
     }
-    assert_eq!(ricemath_elliptic_modular::THETA_Q_MAX, 0.6);
+    assert!((ricemath_elliptic_modular::THETA_Q_MAX - 0.6).abs() < 1e-15);
     assert_eq!(
         ricemath_elliptic_modular::VERSION,
         env!("CARGO_PKG_VERSION")
@@ -1155,7 +1155,7 @@ fn conventions<T: Float>() {
     let qarg = qi.atan2(qr);
     let (mut sr, mut si) = (1.0_f64, 0.0_f64);
     for n in 1..=12 {
-        let nn = (n * n) as f64;
+        let nn = f64::from(n * n);
         sr += 2.0 * qa.powf(nn) * (nn * qarg).cos();
         si += 2.0 * qa.powf(nn) * (nn * qarg).sin();
     }

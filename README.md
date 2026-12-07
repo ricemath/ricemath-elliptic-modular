@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 18:27:51 UTC
+Updated: 2026-12-07 00:29:12 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 98
-Commits to the 500 close: 402
+Commits main..dev-001: 103
+Commits to the 500 close: 397
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 98 | 0 | 0 | 0 |
+| 103 | 1 | 0 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `ELLIPTIC-SVERIF-FIX-1-FRESH-POINTS-REST`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->

@@ -286,7 +286,7 @@ func TestReplayComplexValues(t *testing.T) {
 			v, e := Ellipk(a.Re)
 			return NewComplex(v, imaginary), e
 		})
-		if r.Rows != 30 || r.ErrorRows != 6 || (imaginary == 0 && len(c.messages) != 0) || (imaginary != 0 && len(c.messages) != 1) {
+		if r.Rows != 34 || r.ErrorRows != 6 || (imaginary == 0 && len(c.messages) != 0) || (imaginary != 0 && len(c.messages) != 1) {
 			t.Fatalf("imaginary %g: %+v %v", imaginary, r, c.messages)
 		}
 	}

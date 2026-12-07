@@ -33,7 +33,7 @@ sub close_to {
 }
 
 # Given the fixture files, when read, then the row counts equal the Rust files.
-for my $case ( [ 'reduce.tsv', 44 ], [ 'reduce_f32.tsv', 44 ], [ 'values.tsv', 1605 ] ) {
+for my $case ( [ 'reduce.tsv', 44 ], [ 'reduce_f32.tsv', 44 ], [ 'values.tsv', 1613 ] ) {
     my $rows = read_fixture("$fix/$case->[0]");
     is scalar @{$rows}, $case->[1], "$case->[0] has $case->[1] rows";
 }

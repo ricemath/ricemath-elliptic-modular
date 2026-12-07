@@ -291,7 +291,7 @@ fn replay_values(
             "{file} {name}: {count:?} below minimum {minimum:?}"
         );
     }
-    assert!(sum[0] >= [1605, 1527][offset / 2] && sum[1] >= [113, 143][offset / 2]);
+    assert!(sum[0] >= [1613, 1533][offset / 2] && sum[1] >= [113, 143][offset / 2]);
 }
 fn known_status(status: &str) -> bool {
     matches!(status, "-" | "NoValue" | "NoConvergence")

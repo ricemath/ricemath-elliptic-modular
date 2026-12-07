@@ -2,7 +2,7 @@
 
 ## Status
 
-The repository-local package `ricemath_elliptic_modular` is not published. There
+The repository-local package `pyrmellipticmodular` is not published. There
 is no wheel. It uses the shared C library built from this checkout. The package
 requires Python 3.10 or later and has only standard-library runtime dependencies.
 The gate uses pytest and ruff to check the package, replay, threads, and example.

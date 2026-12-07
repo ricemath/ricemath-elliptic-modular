@@ -8,7 +8,7 @@ from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_elliptic_modular as em
+import pyrmellipticmodular as em
 
 RESULTS_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_RESULTS"
 ROOT = Path(__file__).resolve().parents[2]

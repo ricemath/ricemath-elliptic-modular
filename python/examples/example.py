@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_elliptic_modular as em
+import pyrmellipticmodular as em
 
 
 def main() -> None:

@@ -241,9 +241,9 @@ def added_complex_rows() -> list[str]:
                   (31.7, 0.2, 0.29, 0.13), (0.0013, 0.0, 0.17, 0.0),
                   (0.4, 0.2, -0.37, 2**-20), (0.4, 0.2, -0.37, -2**-20)]
         # Both sides of period and quasi-period rounding boundaries.
-        for delta in [-2**-18, 2**-18]:
-            points.append((float(mp.pi / 2) + delta, 0.2, 0.27, 0.0))
-            points.append((0.4, float(-mp.log(mpf(f32(0.27))) / 2) + delta, 0.27, 0.0))
+        for delta in (-2**-18, 2**-18):
+            points.extend(((float(mp.pi / 2) + delta, 0.2, 0.27, 0.0),
+                           (0.4, float(-mp.log(mpf(f32(0.27))) / 2) + delta, 0.27, 0.0)))
         for x, y, qr, qi in points:
             z, q = mpc(f32(x), f32(y)), mpc(f32(qr), f32(qi))
             row = reference_row(fn, z, q, lambda w, n=n, q=q: mpmath.jtheta(n, w, q))
@@ -255,22 +255,22 @@ def added_complex_rows() -> list[str]:
 def modular_and_jacobi_rows() -> list[str]:
     """Return fresh modular and complex Jacobi reference rows."""
     out = []
-    for fn in ["eisenstein_e4", "eisenstein_e6", "modular_discriminant"]:
+    for fn in ("eisenstein_e4", "eisenstein_e6", "modular_discriminant"):
         f = {"eisenstein_e4": lambda t: eisenstein(4, t),
              "eisenstein_e6": lambda t: eisenstein(6, t),
              "modular_discriminant": lambda t: mpmath.eta(t) ** 24}[fn]
-        for x, y in [(0.23, 1.17), (-0.41, 0.37), (7.31, 0.21),
-                     (0.500003, 0.86603), (0.499997, 0.86603), (0.13, 8.0)]:
+        for x, y in ((0.23, 1.17), (-0.41, 0.37), (7.31, 0.21),
+                     (0.500003, 0.86603), (0.499997, 0.86603), (0.13, 8.0)):
             row = reference_row(fn, mpc(f32(x), f32(y)), None, f)
             if row is not None:
                 out.append(row)
-    for kind in ["sn", "cn", "dn"]:
+    for kind in ("sn", "cn", "dn"):
         fn = f"jacobi_{kind}_complex"
         points = [(0.43, 0.27, 0.37), (-1.27, -0.51, 0.63), (2.13, 0.83, 0.91),
                   (0.61, -0.39, 0.0), (-0.73, 0.41, 1.0), (0.83, 0.71, 1 - 2**-18)]
         m = f32(0.43)
         pole = mpmath.ellipk(1 - mpf(m))
-        for delta in [2**-7, 2**-10]:
+        for delta in (2**-7, 2**-10):
             points.extend([(delta, float(pole), m), (0.0, float(pole) - delta, m)])
         for x, y, parameter in points:
             z, m_value = mpc(f32(x), f32(y)), mpf(f32(parameter))
@@ -284,9 +284,9 @@ def modular_and_jacobi_rows() -> list[str]:
 def reduction_rows() -> list[str]:
     """Reduce exact inputs in mpmath; obtain the eta root independently from eta values."""
     out = []
-    for x, y in [(0.27, 1.31), (3.27, 0.19), (-5.13, 0.07), (0.37, 0.0013),
+    for x, y in ((0.27, 1.31), (3.27, 0.19), (-5.13, 0.07), (0.37, 0.0013),
                  (0.5, 1.23), (-0.5, 1.23), (0.5 - 2**-24, 1.23),
-                 (0.5 + 2**-23, 1.23), (0.0, 1 - 2**-18), (0.0, 1 + 2**-18)]:
+                 (0.5 + 2**-23, 1.23), (0.0, 1 - 2**-18), (0.0, 1 + 2**-18)):
         z = mpc(f32(x), f32(y))
         if in_fixture("reduce_tau", [float(z.real), float(z.imag), None, None]):
             continue

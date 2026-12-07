@@ -10,25 +10,25 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 |---|---|---|
 | D1.1 | yes | dedekind_eta exported; fresh_dedekind_eta passes |
 | D1.2 | yes | eisenstein_e4/e6 exported (src/lib.rs:70); fresh_modular_forms compiles and passes f64+f32 |
-| D1.3 | SKIPPED | no src module for spec eisenstein_e2.yaml on this base (status not implemented); see finding F2 |
+| D1.3 | n/a | spec eisenstein_e2.yaml is outside release 0.1 scope: PLAN.md:46 (E2 later); module exists at src/eta.rs:136 but is not exported in src/lib.rs; not checked |
 | D1.4 | yes | ellipe exported (src/lib.rs); fresh_ellipe passes f64+f32 |
 | D1.5 | yes | ellipk exported; fresh_ellipk passes f64+f32 |
-| D1.6 | SKIPPED | no src module for spec incomplete.yaml on this base (status not implemented); see finding F2 |
-| D1.7 | SKIPPED | no src module for spec jacobi.yaml on this base (status not implemented); see finding F2 |
+| D1.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
+| D1.7 | SKIPPED | spec jacobi.yaml is in release scope (PLAN.md:14-15 (real Jacobi, m in [0,1])); module exists at src/jacobi.rs:153; the statement was not checked in this report; open finding F2 grade B |
 | D1.8 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D1.9 | SKIPPED | no src module for spec jacobi_any_m.yaml on this base (status not implemented); see finding F2 |
+| D1.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D1.10 | yes | complex Jacobi group exported (src/lib.rs:67); fresh_jacobi_complex passes f64+f32 |
-| D1.11 | SKIPPED | no src module for spec jacobi_inverse.yaml on this base (status not implemented); see finding F2 |
+| D1.11 | n/a | spec jacobi_inverse.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/jacobi.rs:471 but is not exported in src/lib.rs; not checked |
 | D1.12 | yes | klein_j exported; fresh_klein_j passes |
 | D1.13 | yes | nome exported; fresh_nome passes |
 | D1.14 | yes | parameter_from_nome exported; fresh_parameter_from_nome passes |
 | D1.15 | yes | reduce_tau and Reduced exported (src/lib.rs:71); fresh_reduce_tau passes f64+f32 |
 | D1.16 | yes | theta1-4 exported (src/lib.rs:73); fresh_theta passes f64+f32 |
-| D1.17 | SKIPPED | no src module for spec theta_prime.yaml on this base (status not implemented); see finding F2 |
-| D1.18 | SKIPPED | no src module for spec theta_tau.yaml on this base (status not implemented); see finding F2 |
-| D1.19 | SKIPPED | no src module for spec third_kind.yaml on this base (status not implemented); see finding F2 |
-| D1.20 | SKIPPED | no src module for spec weierstrass.yaml on this base (status not implemented); see finding F2 |
-| D1.21 | SKIPPED | no src module for spec weierstrass_zeta.yaml on this base (status not implemented); see finding F2 |
+| D1.17 | n/a | spec theta_prime.yaml is outside release 0.1 scope: PLAN.md:46 (theta derivatives later); module exists at src/theta.rs:325 but is not exported in src/lib.rs; not checked |
+| D1.18 | n/a | spec theta_tau.yaml is outside release 0.1 scope: PLAN.md:30 and 44 (theta modular transformation later); module exists at src/theta.rs:402 but is not exported in src/lib.rs; not checked |
+| D1.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
+| D1.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
+| D1.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
 | D1.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D1.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D1.24 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
@@ -36,55 +36,55 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D1.26 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` finds no code hit |
 | D2.1 | yes | fresh_dedekind_eta (tests/sverif.rs), 5 fresh rows, bound 64 eps scale |
 | D2.2 | yes | fresh_modular_forms: 6 fresh rows each for eisenstein_e4 and eisenstein_e6 in fresh_points.tsv |
-| D2.3 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.3 | n/a | spec eisenstein_e2.yaml is outside release 0.1 scope: PLAN.md:46 (E2 later); module exists at src/eta.rs:136 but is not exported in src/lib.rs; not checked |
 | D2.4 | yes | fresh_ellipe, 4 fresh rows |
 | D2.5 | yes | fresh_ellipk, 4 fresh rows |
-| D2.6 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
 | D2.7 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D2.8 | yes | fresh_jacobi_am, 6 fresh rows |
-| D2.9 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
 | D2.10 | yes | fresh_jacobi_complex: 10 fresh rows each for sn, cn, dn complex |
-| D2.11 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.11 | n/a | spec jacobi_inverse.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/jacobi.rs:471 but is not exported in src/lib.rs; not checked |
 | D2.12 | yes | fresh_modular_forms: 6 modular_discriminant rows; fresh_klein_j 5 rows |
 | D2.13 | yes | fresh_nome, 3 fresh rows |
 | D2.14 | yes | fresh_parameter_from_nome, 3 fresh rows |
 | D2.15 | yes | fresh_reduce_tau: 10 fresh rows (matrix and eta root checked) |
 | D2.16 | yes | fresh_theta: 12 fresh rows each for theta1-4 |
-| D2.17 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.18 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.19 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.20 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
-| D2.21 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
+| D2.17 | n/a | spec theta_prime.yaml is outside release 0.1 scope: PLAN.md:46 (theta derivatives later); module exists at src/theta.rs:325 but is not exported in src/lib.rs; not checked |
+| D2.18 | n/a | spec theta_tau.yaml is outside release 0.1 scope: PLAN.md:30 and 44 (theta modular transformation later); module exists at src/theta.rs:402 but is not exported in src/lib.rs; not checked |
+| D2.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
+| D2.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
+| D2.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
 | D2.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D2.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.3 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.4 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.1 | SKIPPED | the matrix is run for ellipk, ellipe, nome, parameter_from_nome and the real Jacobi functions only; the full per-argument grid of every signature is not written; see finding F3 |
+| D3.2 | yes | k_e_edges_both_types passes f64+f32 (K(1) NoValue, E(1)=1, m>1 and nonfinite InvalidInput, tiny, very negative, 1-eps) |
+| D3.3 | yes | nome_edges_both_types passes f64+f32 (0, neighbours of 1/2, 1, q=0.9, out-of-domain InvalidInput m or q) |
+| D3.4 | yes | jacobi_real_edges_both_types passes f64+f32 (m=0, m=1, m=0.99, u near K, 3K and 40) |
 | D3.5 | yes | complex_jacobi_edges_both_types passes (m endpoints, error cases) |
 | D3.6 | yes | theta_edges_both_types, theta_nonfinite and theta_nome_limit pass |
-| D3.7 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.7 | yes | theta_large_z_both_types passes f64+f32 (shifts by n*pi up to n=20, sign and phase kept) |
 | D3.8 | yes | fresh_reduction / modular_edges_both_types pass (edge tau) |
-| D3.9 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.9 | SKIPPED | error_witnesses_both_types shows the Unsupported tau witness at 2^MANTISSA_DIGITS; no NoConvergence witness was found, so the iteration bound is unresolved |
 | D3.10 | yes | modular_edges_both_types passes |
 | D3.11 | yes | paired_precision_range_edges passes |
-| D3.12 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.12 | yes | error_witnesses_both_types: InvalidInput, Unsupported and NoValue have public inputs; NoConvergence reachability is reported unresolved (no witness found) |
 | D3.13 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.14 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.15 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.16 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.17 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.18 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.1 | yes | k_e_identities_both_types passes f64+f32 (K rises, E falls on 39 points); k_e_edges_both_types checks K(0)=E(0)=pi/2 and E(1)=1 |
+| D4.2 | yes | k_e_identities_both_types passes f64+f32 (Legendre relation on 39 points) |
 | D4.3 | yes | properties test: parameter_from_nome(nome(m)) = m for 49 grid points (real m only) |
 | D4.4 | yes | complex_jacobi_edges_both_types passes (identities) |
-| D4.5 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.5 | yes | jacobi_real_edges_both_types passes f64+f32 (parity, periods 4K and 2K, sin am, cos am, am(u+2K)); conjugation by complex_jacobi_edges_both_types |
 | D4.6 | yes | theta_properties_both_types passes (parity, identities) |
 | D4.7 | yes | fresh_reduce_tau and modular_properties_both_types pass |
-| D4.8 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.8 | yes | eta_identities_both_types passes f64+f32 (eta(tau+1), eta(-1/tau), eta(i) against libm tgamma); the root is checked in fresh_reduction |
 | D4.9 | yes | modular_identities (modular_properties_both_types) passes |
-| D4.10 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.10 | yes | eta_identities_both_types passes f64+f32 (Delta=eta^24, 1728 Delta=E4^3-E6^2) |
 | D4.11 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.12 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.13 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
@@ -94,6 +94,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D4.17 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.18 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.19 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+<<<<<<< HEAD
 | D4.20 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D5.1 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
 | D5.2 | SKIPPED | binding tests not re-read in this row (limit: tests/sverif.rs only checked); see finding F3 |
@@ -118,6 +119,32 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D7.4 | yes | `cargo build --offline --no-default-features --target thumbv7em-none-eabihf` prints `Finished`; Cargo.toml [dependencies] holds `libm = "0.2"` only; `grep -rn unsafe src` finds only the forbid line. Allocation in src/ and the capi/wasm exceptions: SKIPPED, not checked |
 | D7.5 | yes | `TMPDIR=/tmp/sverif-627b bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. A first run with TMPDIR inside the checkout failed in the Octave package test (out_dir must be outside the checkout); that was a TMPDIR choice, not a code fault |
 | D7.6 | SKIPPED | applies to the SVERIF-1 change, not to this row |
+=======
+| D4.20 | yes | complex_ops_both_types passes f64+f32 (conj, abs, sqrt branch, exp/ln, scaled division near MAX/2) |
+| D5.1 | yes | capi/tests/smoke.c values/values_f32 call every exported function in f64 and f32; capi/tests/replay.rs replays fixtures through C |
+| D5.2 | yes | smoke.c: errors/errors_f32, details, kinds (invalid_input, no_value, null_pointer, unsupported from real calls, low byte rule, name loop); no_convergence, panic, unknown_error only via replay.rs status codes and the name loop (defensive kinds not reachable from a caller) |
+| D5.3 | yes | wasm/tests/replay.mjs: every function index seen for f64 and f32; automorphy_factor and BAD_CALL (status 100) checked; wasm/tests/check-types.mjs compares the .d.ts names |
+| D5.4 | SKIPPED | wasm/tests/replay.mjs checks EllipticModularError status and input from replayed failures and BAD_CALL=100; no test names the STATUS map for kinds 5 to 7 (defensive); no wasm test file is in the scope of this row |
+| D5.5 | yes | go/*_test.go call each pure Go function in f32 and f64 (e.g. TestThirdKindReplayOracleAndPropertiesF64F32, replay_test.go); a compile-time inventory of each method name was not made |
+| D5.6 | yes | go/ellipticmodular_test.go (sentinels x wrapped, errors.Is and errors.As for four kinds); go/complete_test.go errors.Is NoConvergence and NoValue; Name checks in jacobi_test.go, jacobi_complex_test.go, modular_group_test.go, eta_test.go |
+| D5.7 | yes | go/cgo/ellipticmodularcgo_test.go TestAllWrappers, TestAgreement, TestReduction, TestConcurrentCalls compare the cgo wrappers with pure Go |
+| D5.8 | yes | go/cgo/ellipticmodularcgo_test.go: errorKey compares kind, name and reason with pure Go for the four core kinds (TestAllWrappers); non-core C statuses are not reachable and have no test |
+| D5.9 | yes | python/tests/test_part1.py test_surface (names, arguments, ctypes argtypes), test_core_bits (bits f64 and f32 against C), test_part2.py |
+| D5.10 | SKIPPED | python/tests/test_part1.py test_error checks InvalidInputError (kind, position, name, reason); test_part2.py checks UnsupportedError; test_missing_library checks LibraryNotFoundError. No test for NoValueError, NoConvergenceError, NullPointerError, PanicError, UnknownError (class mapping in _errors.py only); python tests are outside this row's scope |
+| D5.11 | yes | inventory by path read: capi, wasm, go pure, go cgo, python ctypes have tests; no pyo3 or SIMD tests on the base (deferred, no defect) |
+| D5.12 | SKIPPED | replay.rs, replay.mjs, go replay_test.go, python test_replay.py replay the fixtures per binding; no single test crosses fresh shared inputs through all chains; see F3 |
+| D6.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D6.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D6.3 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D6.4 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D6.5 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D7.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D7.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D7.3 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D7.4 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D7.5 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D7.6 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+>>>>>>> b07319788051c5807a02655bfa4cf3ac141dac64
 
 ## Checks run
 
@@ -134,7 +161,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 
 F1 (closed): fresh points for theta1-4, E4, E6, discriminant, reduce_tau and complex Jacobi. Evidence: SVERIF-FIX-1 merged; `cargo test --offline --test sverif` runs 23 tests, 23 passed, 0 ignored; tests/sverif/generated/fresh_points.tsv holds 154 rows for 22 function names (the complex ones counted apart). Statements D1.2, D1.10, D1.15, D1.16, D2.2, D2.10, D2.12, D2.15, D2.16 are yes.
 
-F2 (grade B, open): specs without a source module on the base: eisenstein_e2, incomplete, jacobi, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass, weierstrass_zeta. Their statements D1 and D2 cannot be checked. No test is ignored for it; the code is absent, not wrong. Not fixed in this row.
+F2 (grade B, open; revised): the first text said that ten specs have no source module. On this base the modules exist (src/eta.rs, src/complete.rs, src/jacobi.rs, src/theta.rs, src/modular.rs), so "code absent" is no longer true. Scope was fixed from PLAN.md: eisenstein_e2, incomplete, jacobi_any_m, jacobi_inverse, theta_prime, theta_tau, third_kind, weierstrass and weierstrass_zeta are "Later, not in 0.1" (PLAN.md:30, 35, 44-47), so their statements are n/a. Owner question left open: this code exists but is not exported in src/lib.rs; the owner decides whether to keep it, export it or remove it. The spec jacobi (D1.7) is in scope (PLAN.md:14-15) and stays SKIPPED: this is the open finding, grade B, until fresh points are run for it. Only docs/sverif/report.md was changed.
 
 F3 (grade B, open): statements still SKIPPED that name no missing function: D3.x edge grids not covered by an existing test, D4.x identities not run, D5.x per-binding test reads, D6 doc read, D7 audits. SVERIF-FIX-2 merged, but its binding tests were not re-read in this row (scope: tests/sverif.rs and docs only).
 

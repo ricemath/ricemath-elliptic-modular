@@ -536,14 +536,14 @@ fn jacobi_complex_edges<T: Float>() {
             ));
         }
     }
-    // At m=1 the complementary sech underflows here, making den exactly zero.
+    // At m=0 the complementary sech underflows here, making den exactly zero.
     let pole = Complex::new(T::ZERO, T::from_f64(1000.0));
     assert!(matches!(
-        jacobi_sn_cn_dn_complex(pole, T::ONE),
+        jacobi_sn_cn_dn_complex(pole, T::ZERO),
         Err(Error::NoValue { .. })
     ));
     for f in funcs {
-        assert!(matches!(f(pole, T::ONE), Err(Error::NoValue { .. })));
+        assert!(matches!(f(pole, T::ZERO), Err(Error::NoValue { .. })));
     }
 }
 

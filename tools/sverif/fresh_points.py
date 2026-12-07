@@ -60,6 +60,11 @@ def fixture_keys() -> list[tuple]:
                 except ValueError:
                     vals.append(None)
             keys.append((r[0], vals))
+    for name in ("reduce.tsv", "reduce_f32.tsv"):
+        lines = (ROOT / "tests" / "fixtures" / name).read_text().splitlines()
+        for r in [line.split("\t") for line in lines if not line.startswith("#")][1:]:
+            vals = [(float(v), f32(float(v))) for v in r[:2]]
+            keys.append(("reduce_tau", [*vals, None, None]))
     return keys
 
 

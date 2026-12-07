@@ -24,6 +24,7 @@ publish = false
 
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [lib]
 name = "ricemath_elliptic_modular"

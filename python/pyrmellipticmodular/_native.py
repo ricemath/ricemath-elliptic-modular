@@ -1,4 +1,4 @@
-"""C layouts, ordered prototypes and repository-local library discovery."""
+"""C layouts, ordered prototypes and shared-library discovery."""
 
 import ctypes as ct
 import os
@@ -91,19 +91,29 @@ PROTOTYPES = [
 
 
 def load() -> ct.CDLL:
-    """Load the explicit path, or the platform library beneath the repository root."""
+    """Load the explicit path, else the wheel's ``_lib`` copy, else the repository build.
+
+    An explicit ``RICEMATH_ELLIPTIC_MODULAR_LIB`` replaces both defaults. Without it,
+    the library in ``_lib/`` beside this module (installed wheel) comes first, then
+    ``target/release/`` beneath the repository root.
+    """
     filename = {
         "darwin": "libricemath_elliptic_modular_capi.dylib",
         "win32": "ricemath_elliptic_modular_capi.dll",
     }.get(sys.platform, "libricemath_elliptic_modular_capi.so")
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
     configured = os.environ.get("RICEMATH_ELLIPTIC_MODULAR_LIB")
+    if configured:
+        candidates = [Path(configured).resolve()]
+    else:
+        candidates = [path for path in (bundled, fallback) if path.is_file()] or [fallback]
     try:
-        library = ct.CDLL(str(Path(configured).resolve() if configured else fallback))
+        library = ct.CDLL(str(candidates[0]))
     except OSError as error:
         message = (
             f"Cannot load RICEMATH_ELLIPTIC_MODULAR_LIB={configured!r}; "
-            f"repository default: {fallback}"
+            f"installed wheel library: {bundled}; repository default: {fallback}"
         )
         raise LibraryNotFoundError(message) from error
     for name, result, args in PROTOTYPES:

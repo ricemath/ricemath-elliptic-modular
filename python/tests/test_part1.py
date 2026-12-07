@@ -98,7 +98,7 @@ def test_error(name: str, args: tuple[float, ...], suffix: str) -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing explicit library, when importing, then the loader explains both paths."""
+    """Given a missing explicit library, when importing, then the loader explains all three paths."""
     missing = str(tmp_path / "absent.so")
     run = subprocess.run(
         [sys.executable, "-c", "import pyrmellipticmodular"],
@@ -111,6 +111,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in run.stderr
     assert missing in run.stderr
     assert "target/release" in run.stderr
+    assert "_lib" in run.stderr
 
 
 @pytest.mark.parametrize(

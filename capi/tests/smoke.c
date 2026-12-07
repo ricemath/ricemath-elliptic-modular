@@ -192,6 +192,32 @@ static void details(void)
     CHECK(memcmp(bytes, zero, sizeof(bytes)) == 0);
 }
 
+/* Each error kind of the bindings, plus the low byte rule of the full code. */
+static void kinds(void)
+{
+    rm_elliptic_error_detail d;
+    double out = 123;
+    rm_elliptic_complex z = {0.1, 0.1};
+    rm_elliptic_complex q = {0.7, 0};
+    for (int32_t k = 0; k < 8; ++k) {
+        CHECK(rm_elliptic_error_kind(k) == k);
+        CHECK(rm_elliptic_error_kind(256 * 3 + k) == k);
+        CHECK(strcmp(rm_elliptic_error_kind_name(256 * 3 + k), rm_elliptic_error_kind_name(k)) == 0);
+    }
+    CHECK(rm_elliptic_ellipk(2.0, &out, &d) == 257);
+    CHECK(rm_elliptic_error_kind(d.code) == RM_ELLIPTIC_INVALID_INPUT);
+    CHECK(rm_elliptic_ellipk(1.0, &out, &d) == 3);
+    CHECK(rm_elliptic_error_kind(d.code) == RM_ELLIPTIC_NO_VALUE);
+    CHECK(rm_elliptic_theta3(z, q, NULL, &d) != 0);
+    CHECK(rm_elliptic_error_kind(d.code) == RM_ELLIPTIC_NULL_POINTER);
+    q.re = 0.7;
+    {
+        rm_elliptic_complex v = {0, 0};
+        CHECK(rm_elliptic_theta3(z, q, &v, &d) == 514);
+        CHECK(rm_elliptic_error_kind(d.code) == RM_ELLIPTIC_UNSUPPORTED);
+    }
+}
+
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "unsupported", "no_value",
@@ -199,7 +225,7 @@ int main(void)
     layout(); layout_f32();
     /* Stop before passing an undersized struct if its generated layout is wrong. */
     if (failed == 0) {
-        values(); values_f32(); details();
+        values(); values_f32(); details(); kinds();
         CHECK(rm_elliptic_theta_q_max() == 0.6);
         CHECK(rm_elliptic_reduce_max_steps() == 1000);
         CHECK(rm_elliptic_error_kind(514) == 2);

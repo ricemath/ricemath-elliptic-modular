@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_elliptic_modular as em
-from ricemath_elliptic_modular import _functions, _native
+from ricemath_elliptic_modular import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("/// Why")[0])
@@ -111,3 +111,31 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in run.stderr
     assert missing in run.stderr
     assert "target/release" in run.stderr
+
+
+@pytest.mark.parametrize(
+    ("status", "cls"),
+    [
+        (1, em.InvalidInputError),
+        (2, em.UnsupportedError),
+        (3, em.NoValueError),
+        (4, em.NoConvergenceError),
+        (5, em.NullPointerError),
+        (6, em.PanicError),
+        (7, em.UnknownError),
+    ],
+)
+def test_error_class_per_kind(status: int, cls: type) -> None:
+    """Given each C status kind, when checked, then its error class is raised with the kind."""
+    with pytest.raises(cls) as caught:
+        _errors.check(status, _native.ErrorDetail())
+    assert type(caught.value) is cls
+    assert caught.value.kind == status
+    assert caught.value.position is None
+
+
+def test_shared_fresh_input_python_equals_c() -> None:
+    """Given a fresh input, when calling Python and C, then the bits are equal."""
+    out, detail = ct.c_double(), _native.ErrorDetail()
+    assert _native.LIB.rm_elliptic_ellipk(0.123456789, ct.byref(out), ct.byref(detail)) == 0
+    assert struct.pack("<d", em.ellipk(0.123456789)) == struct.pack("<d", out.value)

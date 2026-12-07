@@ -1,0 +1,32 @@
+# Publish the npm package @ricemath/elliptic-modular (wasm/js/) on a tag npm-v<version>.
+# npm trusted publishing (OIDC, id-token: write) only: no NPM_TOKEN and no other stored secret.
+# Trusted publishing needs npm 11.5.1 or later.
+name: npm
+on:
+  push:
+    tags: ['npm-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11
+      - run: wasm/build-npm.sh
+      - run: node wasm/tests/check-types.mjs wasm/js/elliptic-modular.wasm
+      - run: |
+          cargo run --locked --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > fixture_results.tsv
+          node wasm/tests/replay.mjs fixture_results.tsv wasm/js/elliptic-modular.wasm
+      - run: node --test wasm/tests/package.mjs
+      - run: npm publish --access public
+        working-directory: wasm/js

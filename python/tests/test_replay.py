@@ -8,6 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
+from typing import Any
 
 import pyrmellipticmodular as em
 import pytest
@@ -156,7 +157,7 @@ BACKENDS: dict[str, Callable[[], object]] = {
 }
 
 
-def replay_call(row: Row, backend: object = em) -> tuple[int, tuple[str, ...], str]:
+def replay_call(row: Row, backend: Any = em) -> tuple[int, tuple[str, ...], str]:
     """Call the precision twin of one backend and return status, bits, and error field."""
     suffix = "_f32" if row.precision == "f32" else ""
     function = getattr(backend, row.function + suffix)

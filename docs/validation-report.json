@@ -1,8 +1,8 @@
 [
-  {"name": "ellipk", "type": "f64", "rows": 30, "error_rows": 6, "worst": 8.244e-1},
-  {"name": "ellipk", "type": "f32", "rows": 25, "error_rows": 6, "worst": 1.092e0},
-  {"name": "ellipe", "type": "f64", "rows": 30, "error_rows": 5, "worst": 1.008e1},
-  {"name": "ellipe", "type": "f32", "rows": 25, "error_rows": 5, "worst": 1.496e1},
+  {"name": "ellipk", "type": "f64", "rows": 34, "error_rows": 6, "worst": 1.635e0},
+  {"name": "ellipk", "type": "f32", "rows": 28, "error_rows": 6, "worst": 1.092e0},
+  {"name": "ellipe", "type": "f64", "rows": 34, "error_rows": 5, "worst": 2.433e1},
+  {"name": "ellipe", "type": "f32", "rows": 28, "error_rows": 5, "worst": 2.816e1},
   {"name": "nome", "type": "f64", "rows": 22, "error_rows": 4, "worst": 1.784e0},
   {"name": "nome", "type": "f32", "rows": 17, "error_rows": 4, "worst": 1.551e0},
   {"name": "parameter_from_nome", "type": "f64", "rows": 23, "error_rows": 3, "worst": 7.500e0},

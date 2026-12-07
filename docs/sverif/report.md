@@ -116,7 +116,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D7.2 | SKIPPED | tolerance of each assertion not traced in this row |
 | D7.3 | yes | `grep -rnE "#\[ignore" tests src` finds no hit; `should_panic` occurs only in tests/replay_guard.rs and tests/fixtures.rs; `cargo test --offline --test sverif -- --ignored` prints `0 passed; 0 failed; 0 ignored; 23 filtered out` |
 | D7.4 | yes | `cargo build --offline --no-default-features --target thumbv7em-none-eabihf` prints `Finished`; Cargo.toml [dependencies] holds `libm = "0.2"` only; `grep -rn unsafe src` finds only the forbid line. Allocation in src/ and the capi/wasm exceptions: SKIPPED, not checked |
-| D7.5 | SKIPPED | the gate is run after this document is frozen; its result is in the last section |
+| D7.5 | yes | `TMPDIR=/tmp/sverif-627b bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. A first run with TMPDIR inside the checkout failed in the Octave package test (out_dir must be outside the checkout); that was a TMPDIR choice, not a code fault |
 | D7.6 | SKIPPED | applies to the SVERIF-1 change, not to this row |
 
 ## Checks run

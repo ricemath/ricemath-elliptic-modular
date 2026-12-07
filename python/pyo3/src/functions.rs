@@ -15,35 +15,12 @@ use ricemath_elliptic_modular::{
 /// The C status of a caught panic.
 const PANIC: i32 = 6;
 
-/// A float type of the package, with the conversions to and from a Python float.
-trait Real: Float + Send {
-    /// The value of a Python float, rounded to nearest as the C call converts it.
-    fn from_f64(x: f64) -> Self;
-    /// The value as a Python float.
-    fn to_f64(self) -> f64;
-}
+/// A float type of the package; `Float::from_f64` rounds to nearest as ctypes `c_float` does.
+trait Real: Float + Send {}
 
-impl Real for f64 {
-    fn from_f64(x: f64) -> Self {
-        x
-    }
-    fn to_f64(self) -> f64 {
-        self
-    }
-}
+impl Real for f64 {}
 
-impl Real for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "ctypes c_float rounds a Python float to nearest in the same way"
-    )]
-    fn from_f64(x: f64) -> Self {
-        x as f32
-    }
-    fn to_f64(self) -> f64 {
-        f64::from(self)
-    }
-}
+impl Real for f32 {}
 
 /// A complex argument: the value of `complex(v)`, as the ctypes layer converts it.
 fn complex_arg<T: Real>(v: &Bound<'_, PyAny>) -> PyResult<Complex<T>> {
@@ -64,7 +41,7 @@ fn py_complex<T: Real>(py: Python<'_>, z: Complex<T>) -> Bound<'_, PyAny> {
 fn record<'py>(
     py: Python<'py>,
     class: &str,
-    args: impl IntoPyObject<'py, Target = pyo3::types::PyTuple>,
+    args: impl pyo3::call::PyCallArgs<'py>,
 ) -> PyResult<Bound<'py, PyAny>> {
     py.import("pyrmellipticmodular._records")?
         .getattr(class)?
@@ -150,14 +127,14 @@ impl<'py, T: Real> Output<'py> for Reduced<T> {
 
 /// The Python type of a parameter kind.
 macro_rules! ptype {
-    (real, $py:lifetime) => { f64 };
-    (complex, $py:lifetime) => { &Bound<$py, PyAny> };
+    (real) => { f64 };
+    (complex) => { &Bound<'_, PyAny> };
 }
 
 /// The Rust value of a parameter.
 macro_rules! arg {
     (real, $t:ty, $x:ident) => {
-        <$t as Real>::from_f64($x)
+        <$t as Float>::from_f64($x)
     };
     (complex, $t:ty, $x:ident) => {
         complex_arg::<$t>($x)?
@@ -173,9 +150,9 @@ macro_rules! row {
     (@one $doc:literal, $name:ident, $path:path, ($($arg:ident: $kind:ident),+), $t:ty) => {
         #[doc = $doc]
         #[pyfunction]
-        fn $name<'py>(py: Python<'py>, $($arg: ptype!($kind, 'py)),+) -> PyResult<Bound<'py, PyAny>> {
+        fn $name(py: Python<'_>, $($arg: ptype!($kind)),+) -> PyResult<Py<PyAny>> {
             $(let $arg = arg!($kind, $t, $arg);)+
-            run(py, &[$(stringify!($arg),)+ "out"], move || $path($($arg),+))?.output(py)
+            Ok(run(py, &[$(stringify!($arg),)+ "out"], move || $path($($arg),+))?.output(py)?.unbind())
         }
     };
 }

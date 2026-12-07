@@ -128,14 +128,14 @@ def result_bits(value: object) -> tuple[str, ...]:
 
 
 def ctypes_backend() -> SimpleNamespace:
-    """The ctypes layer over the C library, whichever backend the package uses."""
+    """Return the ctypes layer over the C library, whichever backend the package uses."""
     functions = importlib.import_module("pyrmellipticmodular._functions")
     errors = importlib.import_module("pyrmellipticmodular._errors")
     return SimpleNamespace(**functions.EXPORTED, EllipticModularError=errors.EllipticModularError)
 
 
 def pyo3_backend() -> ModuleType:
-    """The compiled module: the package's own, or the gate build from its folder."""
+    """Return the compiled module: the package's own, or the gate build from its folder."""
     backend = getattr(em, "_backend", None)
     if backend is not None:
         return backend
@@ -160,7 +160,7 @@ def replay_call(row: Row, backend: object = em) -> tuple[int, tuple[str, ...], s
     """Call the precision twin of one backend and return status, bits, and error field."""
     suffix = "_f32" if row.precision == "f32" else ""
     function = getattr(backend, row.function + suffix)
-    error_class = getattr(backend, "EllipticModularError")
+    error_class = backend.EllipticModularError
     try:
         value = function(*arguments(row))
     except error_class as error:

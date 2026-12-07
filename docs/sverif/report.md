@@ -57,34 +57,34 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D2.21 | SKIPPED | function has no src module on this base; no fresh point possible; see finding F2 |
 | D2.22 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D2.23 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.3 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D3.4 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.1 | SKIPPED | the matrix is run for ellipk, ellipe, nome, parameter_from_nome and the real Jacobi functions only; the full per-argument grid of every signature is not written; see finding F3 |
+| D3.2 | yes | k_e_edges_both_types passes f64+f32 (K(1) NoValue, E(1)=1, m>1 and nonfinite InvalidInput, tiny, very negative, 1-eps) |
+| D3.3 | yes | nome_edges_both_types passes f64+f32 (0, neighbours of 1/2, 1, q=0.9, out-of-domain InvalidInput m or q) |
+| D3.4 | yes | jacobi_real_edges_both_types passes f64+f32 (m=0, m=1, m=0.99, u near K, 3K and 40) |
 | D3.5 | yes | complex_jacobi_edges_both_types passes (m endpoints, error cases) |
 | D3.6 | yes | theta_edges_both_types, theta_nonfinite and theta_nome_limit pass |
-| D3.7 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.7 | yes | theta_large_z_both_types passes f64+f32 (shifts by n*pi up to n=20, sign and phase kept) |
 | D3.8 | yes | fresh_reduction / modular_edges_both_types pass (edge tau) |
-| D3.9 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.9 | SKIPPED | error_witnesses_both_types shows the Unsupported tau witness at 2^MANTISSA_DIGITS; no NoConvergence witness was found, so the iteration bound is unresolved |
 | D3.10 | yes | modular_edges_both_types passes |
 | D3.11 | yes | paired_precision_range_edges passes |
-| D3.12 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D3.12 | yes | error_witnesses_both_types: InvalidInput, Unsupported and NoValue have public inputs; NoConvergence reachability is reported unresolved (no witness found) |
 | D3.13 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.14 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.15 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.16 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.17 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D3.18 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.1 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.2 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.1 | yes | k_e_identities_both_types passes f64+f32 (K rises, E falls on 39 points); k_e_edges_both_types checks K(0)=E(0)=pi/2 and E(1)=1 |
+| D4.2 | yes | k_e_identities_both_types passes f64+f32 (Legendre relation on 39 points) |
 | D4.3 | yes | properties test: parameter_from_nome(nome(m)) = m for 49 grid points (real m only) |
 | D4.4 | yes | complex_jacobi_edges_both_types passes (identities) |
-| D4.5 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.5 | yes | jacobi_real_edges_both_types passes f64+f32 (parity, periods 4K and 2K, sin am, cos am, am(u+2K)); conjugation by complex_jacobi_edges_both_types |
 | D4.6 | yes | theta_properties_both_types passes (parity, identities) |
 | D4.7 | yes | fresh_reduce_tau and modular_properties_both_types pass |
-| D4.8 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.8 | yes | eta_identities_both_types passes f64+f32 (eta(tau+1), eta(-1/tau), eta(i) against libm tgamma); the root is checked in fresh_reduction |
 | D4.9 | yes | modular_identities (modular_properties_both_types) passes |
-| D4.10 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.10 | yes | eta_identities_both_types passes f64+f32 (Delta=eta^24, 1728 Delta=E4^3-E6^2) |
 | D4.11 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.12 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.13 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
@@ -94,7 +94,7 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D4.17 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.18 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
 | D4.19 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
-| D4.20 | SKIPPED | no tool or source was missing, but no test of this row covers it; see finding F3 |
+| D4.20 | yes | complex_ops_both_types passes f64+f32 (conj, abs, sqrt branch, exp/ln, scaled division near MAX/2) |
 | D5.1 | yes | capi/tests/smoke.c values/values_f32 call every exported function in f64 and f32; capi/tests/replay.rs replays fixtures through C |
 | D5.2 | yes | smoke.c: errors/errors_f32, details, kinds (invalid_input, no_value, null_pointer, unsupported from real calls, low byte rule, name loop); no_convergence, panic, unknown_error only via replay.rs status codes and the name loop (defensive kinds not reachable from a caller) |
 | D5.3 | yes | wasm/tests/replay.mjs: every function index seen for f64 and f32; automorphy_factor and BAD_CALL (status 100) checked; wasm/tests/check-types.mjs compares the .d.ts names |

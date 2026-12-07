@@ -159,6 +159,14 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
+step "pyo3 package python/pyo3: fmt, clippy -D warnings, build of pyrmellipticmodular._native_pyo3"
+PYO3_ARGS="--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+PYO3_PYTHON=python3 cargo clippy $PYO3_ARGS --all-targets -- -D warnings
+PYO3_PYTHON=python3 cargo build $PYO3_ARGS --release
+mkdir -p target/pyo3
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
+
 # File guards allow checks for repository content that is not present yet.
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py

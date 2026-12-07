@@ -1,0 +1,73 @@
+# Platform wheels of the Python package pyrmellipticmodular (C library of capi/ inside).
+# Builds and tests only: the wheels are uploaded as workflow artifacts. No publish step, no secret.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            archs: x86_64
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            archs: aarch64
+          - name: macos-x86_64
+            os: macos-13
+            archs: x86_64
+          - name: macos-arm64
+            os: macos-14
+            archs: arm64
+          - name: windows-amd64
+            os: windows-2022
+            archs: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: stable
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          # The wheel is py3-none-<platform> (ctypes, no CPython ABI): one interpreter per platform
+          # is enough. On Linux this builds both manylinux and musllinux wheels.
+          CIBW_BUILD: "cp312-*"
+          # Rust inside the manylinux and musllinux containers; macOS and Windows use the runner's.
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: cargo --version
+          CIBW_BEFORE_ALL_WINDOWS: cargo --version
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
+          # Native fixture results that the replay test compares bit for bit.
+          CIBW_BEFORE_TEST: >-
+            cargo run --locked --release --manifest-path {project}/Cargo.toml
+            -p ricemath-elliptic-modular-wasm --example fixture_results
+            > {project}/target/fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          # Runs from a temporary folder outside the checkout, RICEMATH_ELLIPTIC_MODULAR_LIB unset.
+          CIBW_TEST_COMMAND: >-
+            RICEMATH_ELLIPTIC_MODULAR_RESULTS={project}/target/fixture_results.tsv
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+          CIBW_TEST_COMMAND_WINDOWS: >-
+            set RICEMATH_ELLIPTIC_MODULAR_RESULTS={project}\target\fixture_results.tsv&&
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl

@@ -3,9 +3,9 @@
 import ctypes as ct
 import struct
 
+import pyrmellipticmodular as em
 import pytest
-import ricemath_elliptic_modular as em
-from ricemath_elliptic_modular import _native
+from pyrmellipticmodular import _native
 from test_part1 import NAMES, RESULTS
 
 _NAME_ROWS = """

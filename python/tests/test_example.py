@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_elliptic_modular as em
+import pyrmellipticmodular as em
 
 ROOT = Path(__file__).resolve().parents[2]
 

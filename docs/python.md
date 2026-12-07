@@ -2,10 +2,26 @@
 
 ## Status
 
-The repository-local package `ricemath_elliptic_modular` is not published. There
-is no wheel. It uses the shared C library built from this checkout. The package
-requires Python 3.10 or later and has only standard-library runtime dependencies.
-The gate uses pytest and ruff to check the package, replay, threads, and example.
+The import package is `pyrmellipticmodular`. Platform wheels with that name
+hold the C library of `capi/` in `pyrmellipticmodular/_lib/`; the workflow
+`.github/workflows/wheels.yml` builds them for Linux, macOS and Windows. The
+package requires Python 3.10 or later and has only standard-library runtime
+dependencies. The gate uses pytest and ruff to check the package, replay,
+threads, and example, and builds, installs and replays the wheel.
+
+## Install
+
+```sh
+pip install pyrmellipticmodular
+```
+
+```python
+import pyrmellipticmodular
+```
+
+The loader looks for the C library in this order: the path in
+`RICEMATH_ELLIPTIC_MODULAR_LIB`, then `_lib/` beside `_native.py` (installed
+wheel), then `target/release/` beneath the repository root (checkout).
 
 ## Why ctypes
 
@@ -34,7 +50,7 @@ PYTHONPATH=python RICEMATH_ELLIPTIC_MODULAR_LIB=/absolute/path/libricemath_ellip
 ```
 
 An explicit library path replaces the default; a load failure raises
-`LibraryNotFoundError` and reports both paths. Use a library from the same
+`LibraryNotFoundError` and names all three locations. Use a library from the same
 checkout so that all required C exports are present.
 
 ## API

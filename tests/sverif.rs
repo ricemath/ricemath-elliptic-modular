@@ -85,7 +85,7 @@ fn complex2<T: Float>(
             } else {
                 T::from_f64(common::num(&r[3]))
             },
-            if r[8] == "-" {
+            if r.get(8).is_none_or(|v| v == "-") {
                 T::ZERO
             } else {
                 T::from_f64(common::num(&r[8]))
@@ -386,22 +386,7 @@ fn theta_edges<T: Float>() {
             f(invalid_z, Complex::from_real(T::from_f64(0.7))),
             Err(Error::InvalidInput { name: "z", .. })
         ));
-        for v in [
-            nan,
-            T::from_f64(f64::INFINITY),
-            T::from_f64(f64::NEG_INFINITY),
-        ] {
-            for bad in [Complex::new(v, T::ZERO), Complex::new(T::ZERO, v)] {
-                assert!(matches!(
-                    f(z, bad),
-                    Err(Error::InvalidInput { name: "q", .. })
-                ));
-                assert!(matches!(
-                    f(bad, Complex::from_real(T::HALF)),
-                    Err(Error::InvalidInput { name: "z", .. })
-                ));
-            }
-        }
+        theta_nonfinite(f, z);
         assert!(matches!(
             f(
                 Complex::new(T::ONE, T::from_f64(100.0)),
@@ -416,6 +401,26 @@ fn theta_edges<T: Float>() {
 fn theta_edges_both_types() {
     theta_edges::<f64>();
     theta_edges::<f32>();
+}
+
+fn theta_nonfinite<T: Float>(f: ThetaFn<T>, z: Complex<T>) {
+    let nan = T::from_f64(f64::NAN);
+    for v in [
+        nan,
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ] {
+        for bad in [Complex::new(v, T::ZERO), Complex::new(T::ZERO, v)] {
+            assert!(matches!(
+                f(z, bad),
+                Err(Error::InvalidInput { name: "q", .. })
+            ));
+            assert!(matches!(
+                f(bad, Complex::from_real(T::HALF)),
+                Err(Error::InvalidInput { name: "z", .. })
+            ));
+        }
+    }
 }
 
 // D4.6: Given a supported complex nome, when parity, period and quasi-period
@@ -500,6 +505,19 @@ fn jacobi_complex_edges<T: Float>() {
             }
         }
     }
+    // At m=0 the complementary sech underflows here, making den exactly zero.
+    let pole = Complex::new(T::ZERO, T::from_f64(1000.0));
+    assert!(matches!(
+        jacobi_sn_cn_dn_complex(pole, T::ZERO),
+        Err(Error::NoValue { .. })
+    ));
+    for f in funcs {
+        assert!(matches!(f(pole, T::ZERO), Err(Error::NoValue { .. })));
+    }
+    jacobi_complex_errors(z, funcs);
+}
+
+fn jacobi_complex_errors<T: Float>(z: Complex<T>, funcs: [JacobiFn<T>; 3]) {
     for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         let v = T::from_f64(v);
         for bad in [Complex::new(v, T::ZERO), Complex::new(T::ZERO, v)] {
@@ -535,15 +553,6 @@ fn jacobi_complex_edges<T: Float>() {
                 Err(Error::InvalidInput { name: "m", .. })
             ));
         }
-    }
-    // At m=0 the complementary sech underflows here, making den exactly zero.
-    let pole = Complex::new(T::ZERO, T::from_f64(1000.0));
-    assert!(matches!(
-        jacobi_sn_cn_dn_complex(pole, T::ZERO),
-        Err(Error::NoValue { .. })
-    ));
-    for f in funcs {
-        assert!(matches!(f(pole, T::ZERO), Err(Error::NoValue { .. })));
     }
 }
 

@@ -327,7 +327,8 @@ def main() -> None:
         "# route O at 60 digits; scale = |o| + |z| |df/dz| for complex values",
         "# b_im holds the second complex coordinate; reduction appends a,b,c,d,eta_root",
         "function\ta\ta_im\tb\to\to_im\tscale\tx\tb_im\tmat_a\tmat_b\tmat_c\tmat_d\teta_root",
-        *[r + "\t-" * 6 for r in real_rows(up) + complex_rows()],
+        *real_rows(up),
+        *complex_rows(),
         *[r + "\t-" * 5 for r in added_complex_rows() + modular_and_jacobi_rows()],
         *reduction_rows(),
     ]

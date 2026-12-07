@@ -7,11 +7,11 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import UnknownError as UnknownError
 from ._errors import UnsupportedError as UnsupportedError
-from ._functions import Reduced as Reduced
-from ._functions import SnCnDn as SnCnDn
-from ._functions import SnCnDnComplex as SnCnDnComplex
-from ._functions import Theta as Theta
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._records import Reduced as Reduced
+from ._records import SnCnDn as SnCnDn
+from ._records import SnCnDnComplex as SnCnDnComplex
+from ._records import Theta as Theta
 
 __all__ = [
     "EllipticModularError",

@@ -128,7 +128,7 @@ pub fn ellipe<T: Float>(m: T) -> Result<T, Error> {
         csq = c1 * c1;
         p = p * T::TWO;
         s = s + p * csq;
-        if c1.abs() <= T::EPSILON / a {
+        if c1.abs() <= T::EPSILON * a {
             let k = T::FRAC_PI_2 / a;
             return value(k * (T::ONE - s));
         }

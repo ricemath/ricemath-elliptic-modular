@@ -426,6 +426,7 @@ fn shared_fresh_inputs_c_equals_core() {
     for m in [0.123_456_789_f64, -0.777, 0.999_5] {
         let mut out = 0.0f64;
         let mut d = detail(0);
+        // SAFETY: `out` and `d` are live, aligned and writable for the whole call.
         let code = unsafe { rm_elliptic_ellipk(m, &raw mut out, &raw mut d) };
         assert_eq!(code, 0);
         assert_eq!(

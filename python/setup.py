@@ -10,6 +10,11 @@ from setuptools import setup
 from setuptools.command.build_py import build_py
 from setuptools.dist import Distribution
 
+try:
+    from setuptools.command.bdist_wheel import bdist_wheel
+except ImportError:  # setuptools before 70.1 ships the command in wheel
+    from wheel.bdist_wheel import bdist_wheel
+
 ROOT = Path(__file__).resolve().parent.parent
 CRATE = "ricemath-elliptic-modular-capi"
 LIBRARY = {
@@ -37,6 +42,14 @@ class BuildWithLibrary(build_py):
         shutil.copy2(release / LIBRARY, destination / LIBRARY)
 
 
+class PlatformWheel(bdist_wheel):
+    """Tag the wheel ``py3-none-<platform>``: ctypes needs no CPython ABI."""
+
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform tag; replace the interpreter and ABI tags."""
+        return "py3", "none", super().get_tag()[2]
+
+
 class BinaryDistribution(Distribution):
     """Mark the distribution as platform specific so the wheel is never ``-any``."""
 
@@ -46,6 +59,6 @@ class BinaryDistribution(Distribution):
 
 
 setup(
-    cmdclass={"build_py": BuildWithLibrary},
+    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     distclass=BinaryDistribution,
 )

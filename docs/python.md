@@ -29,7 +29,7 @@ The wheel does not hold the C library. The ctypes fallback looks for it in
 this order: the path in `RICEMATH_ELLIPTIC_MODULAR_LIB`, then `_lib/` beside
 `_native.py`, then `target/release/` beneath the repository root (checkout).
 
-## Why ctypes as the fallback
+## Why ctypes
 
 `ctypes` calls the existing C ABI without a Python extension build or a second
 implementation of the mathematics. Python results therefore use the Rust core

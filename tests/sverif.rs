@@ -552,3 +552,164 @@ fn complex_jacobi_edges_both_types() {
     jacobi_complex_edges::<f64>();
     jacobi_complex_edges::<f32>();
 }
+
+// D3.8/9/10: Given tau boundaries, when reduction and modular functions run,
+// then invalid inputs and inexact matrices return the named errors.
+fn modular_edges<T: Float>() {
+    let funcs: [ModularFn<T>; 3] = [eisenstein_e4, eisenstein_e6, modular_discriminant];
+    for (x, y) in [
+        (0.0, 0.0),
+        (0.3, -0.0),
+        (-0.2, -1.0),
+        (f64::NAN, 1.0),
+        (0.0, f64::NAN),
+        (f64::INFINITY, 1.0),
+        (f64::NEG_INFINITY, 1.0),
+        (0.0, f64::INFINITY),
+        (0.0, f64::NEG_INFINITY),
+    ] {
+        let tau = Complex::new(T::from_f64(x), T::from_f64(y));
+        assert!(matches!(
+            reduce_tau(tau),
+            Err(Error::InvalidInput { name: "tau", .. })
+        ));
+        for f in funcs {
+            assert!(matches!(
+                f(tau),
+                Err(Error::InvalidInput { name: "tau", .. })
+            ));
+        }
+    }
+    let limit = T::ONE.scalbn(i32::try_from(T::MANTISSA_DIGITS).unwrap());
+    for sign in [-T::ONE, T::ONE] {
+        let tau = Complex::new(sign * limit, T::ONE);
+        assert!(matches!(
+            reduce_tau(tau),
+            Err(Error::Unsupported { name: "tau", .. })
+        ));
+        for f in funcs {
+            assert!(matches!(
+                f(tau),
+                Err(Error::Unsupported { name: "tau", .. })
+            ));
+        }
+        assert!(reduce_tau(Complex::new(sign * (limit - T::ONE), T::ONE)).is_ok());
+    }
+    // The C8 margin suppresses inversion within 8 eps of the unit circle.
+    for (im, invert) in [
+        (T::ONE - T::EPSILON, false),
+        (T::ONE - T::from_f64(16.0) * T::EPSILON, true),
+        (T::ONE + T::EPSILON, false),
+    ] {
+        let r = reduce_tau(Complex::new(T::ZERO, im)).unwrap();
+        assert_eq!(r.c, i64::from(invert));
+    }
+    for re in [
+        T::HALF - T::EPSILON * T::HALF,
+        T::HALF,
+        T::HALF + T::EPSILON * T::HALF,
+    ] {
+        let r = reduce_tau(Complex::new(re, T::from_f64(1.25))).unwrap();
+        assert_eq!(r.b, if re < T::HALF { 0 } else { -1 });
+    }
+}
+
+#[test]
+fn modular_edges_both_types() {
+    modular_edges::<f64>();
+    modular_edges::<f32>();
+}
+
+// D4.9/10: Given modular generators and elliptic points, when forms transform,
+// then their weights, special zeros and independent algebraic relations hold.
+fn modular_identities<T: Float>() {
+    let tau = Complex::new(T::from_f64(0.29), T::from_f64(1.13));
+    let funcs: [(ModularFn<T>, usize); 3] = [
+        (eisenstein_e4, 4),
+        (eisenstein_e6, 6),
+        (modular_discriminant, 12),
+    ];
+    for (f, weight) in funcs {
+        let y = f(tau).unwrap();
+        close(f(tau + Complex::one()).unwrap(), y, T::ONE + y.abs());
+        let mut factor = Complex::one();
+        for _ in 0..weight {
+            factor = factor * tau;
+        }
+        let expected = factor * y;
+        close(
+            f(-Complex::one() / tau).unwrap(),
+            expected,
+            T::ONE + expected.abs(),
+        );
+    }
+    let fourth = |z: Complex<T>| {
+        let square = z * z;
+        square * square
+    };
+    for t in [tau, Complex::new(T::from_f64(-0.37), T::from_f64(3.1))] {
+        let e4 = eisenstein_e4(t).unwrap();
+        let e6 = eisenstein_e6(t).unwrap();
+        let delta = modular_discriminant(t).unwrap();
+        let eta4 = fourth(dedekind_eta(t).unwrap());
+        let eta8 = eta4 * eta4;
+        close(delta, eta8 * eta8 * eta8, delta.abs());
+        let a = e4 * e4 * e4;
+        let b = e6 * e6;
+        close(delta.scale(T::from_f64(1728.0)), a - b, a.abs() + b.abs());
+    }
+    let i = Complex::new(T::ZERO, T::ONE);
+    close(eisenstein_e6(i).unwrap(), Complex::zero(), T::ONE);
+    close(
+        klein_j(i).unwrap(),
+        Complex::from_real(T::from_f64(1728.0)),
+        T::from_f64(1728.0),
+    );
+    let rho = Complex::new(-T::HALF, T::from_f64(3.0).sqrt() * T::HALF);
+    close(eisenstein_e4(rho).unwrap(), Complex::zero(), T::ONE);
+    close(klein_j(rho).unwrap(), Complex::zero(), T::ONE);
+}
+
+#[test]
+fn modular_properties_both_types() {
+    modular_identities::<f64>();
+    modular_identities::<f32>();
+}
+
+// D3.11: Given inputs whose outputs cross the f32 range, when evaluated in
+// both types, then f64 stays finite and f32 returns NoValue or rounded zero.
+#[test]
+fn paired_precision_range_edges() {
+    let funcs64: [ThetaFn<f64>; 4] = [theta1, theta2, theta3, theta4];
+    let funcs32: [ThetaFn<f32>; 4] = [theta1, theta2, theta3, theta4];
+    for (f64_fn, f32_fn) in funcs64.into_iter().zip(funcs32) {
+        assert!(
+            f64_fn(Complex::new(0.31, 10.0), Complex::from_real(0.5))
+                .unwrap()
+                .is_finite()
+        );
+        assert!(matches!(
+            f32_fn(Complex::new(0.31, 10.0), Complex::from_real(0.5)),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    let funcs64: [ModularFn<f64>; 3] = [eisenstein_e4, eisenstein_e6, modular_discriminant];
+    let funcs32: [ModularFn<f32>; 3] = [eisenstein_e4, eisenstein_e6, modular_discriminant];
+    for (f64_fn, f32_fn) in funcs64.into_iter().zip(funcs32) {
+        assert!(f64_fn(Complex::new(0.0, 1e-10)).unwrap().is_finite());
+        assert!(matches!(
+            f32_fn(Complex::new(0.0, 1e-10)),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    assert!(
+        modular_discriminant(Complex::new(0.0_f64, 100.0))
+            .unwrap()
+            .abs()
+            > 0.0
+    );
+    assert_eq!(
+        modular_discriminant(Complex::new(0.0_f32, 100.0)).unwrap(),
+        Complex::zero()
+    );
+}

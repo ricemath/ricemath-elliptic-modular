@@ -166,6 +166,7 @@ F4 (grade B, open, documentation only): PLAN.md:44-47 names "the Python package 
 - `python3 -I -c 'import mpmath'` fails (ModuleNotFoundError); the sverif venv interpreter (`python -I`, mpmath 1.4.1, scipy 1.18.1) was used. `fresh_points.py` without `--upstream-src` writes the same rows as the committed file; with `--upstream-src` it fills column x for 32 rows. Largest |o - x| / (eps scale) is 1.0055 (a check with the venv interpreter over column 4, 6 and 7 of the file). The x column is not read by tests/sverif.rs; the test result above is unchanged after the new file.
 - Still SKIPPED, the reason is not a missing tool: D1.23 (Float sealing needs a negative compile probe), D1.24, D1.25, D2.23 (document and source reads), D3.9 (no public NoConvergence witness), D3.13-D3.18 and D4.11-D4.19 (functions not exported, F2), D7.6 (applies to SVERIF-1 only). Parts of D5.12 (Go chain), D6.1 and D6.4 (binding docs) and D6.3 (C, Node, Go, Python examples) stay SKIPPED in their rows.
 - Findings: F1 stays closed. F2 (grade B), F3 (grade B) and F4 (grade B) stay open: F3 for the SKIPPED statements above, F2 and F4 need an owner decision on scope (export or remove the later modules; change the later list of PLAN.md). No code was changed in this row. Grade B.
+- Gate: with TMPDIR inside the checkout, `bash tools/gate.sh` exits 2 in the Octave package test (`out_dir must be outside the checkout`, as in D7.5). With TMPDIR in a new temporary folder outside the checkout it exits 0 and its last line is `GATE GREEN`.
 
 ## Tools that were missing
 
@@ -173,4 +174,4 @@ F4 (grade B, open, documentation only): PLAN.md:44-47 names "the Python package 
 - cargo public-api: SKIPPED.
 
 
-SVERIF: B 2026-12-06 d9c0d0b
+SVERIF: B 2026-12-07 d9c0d0b

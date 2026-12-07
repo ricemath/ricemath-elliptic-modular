@@ -26,7 +26,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  maturin prettier python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  prettier python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -342,6 +342,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR="
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install in a fresh venv and replay"
 ROOT_DIR=$PWD
 rm -rf target/wheels target/wheel-venv target/wheel-run
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed (it builds the pyo3 wheel)"
 (
   cd python
   CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$ROOT_DIR/target/pyo3-build" \

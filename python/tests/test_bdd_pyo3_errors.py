@@ -54,7 +54,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
         for status in STATUSES:
             detail = native.ErrorDetail(status, b"m", b"why")
             values = {name: number + 1 for number, name in enumerate(FIELDS)}
-            for name, value in {**values, "set": set_bits}.items():
+            for name, value in (values | {"set": set_bits}).items():
                 setattr(detail, name, value)
             ours = native.ERRORS[(status & 255) - 1](status, detail)
             assert state(ours) == state(ctypes_error(status, "m", "why", set_bits))

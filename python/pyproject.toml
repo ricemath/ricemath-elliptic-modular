@@ -34,6 +34,5 @@ manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
 module-name = "pyrmellipticmodular._native_pyo3"
 python-source = "."
-python-packages = ["pyrmellipticmodular"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 exclude = ["pyrmellipticmodular/_lib/**"]

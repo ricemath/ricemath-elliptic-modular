@@ -10,12 +10,14 @@ use ricemath_elliptic_modular::{
     theta1, theta2, theta3, theta4,
 };
 
-/// Bound factor of the fresh rows: `K * eps * scale`, `K` = the largest k of the fixture mirror bounds (16) times 4.
+/// Bound factor of the fresh rows: `K * eps * scale`, `K` = 4 times the common fixture k (16); the
+/// larger fixture k of the m near 1 groups of `jacobi_cn` and `jacobi_dn` is not used (see `audit_tolerances`).
 const K: f64 = 64.0;
 
 type Row = Vec<String>;
 type ThetaFn<T> = fn(Complex<T>, Complex<T>) -> Result<Complex<T>, Error>;
 type ModularFn<T> = fn(Complex<T>) -> Result<Complex<T>, Error>;
+type RealJacobiFn<T> = fn(T, T) -> Result<T, Error>;
 type JacobiFn<T> = fn(Complex<T>, T) -> Result<Complex<T>, Error>;
 
 fn rows(function: &str) -> Vec<Row> {
@@ -1033,4 +1035,505 @@ fn complex_ops<T: Float>() {
 fn complex_ops_both_types() {
     complex_ops::<f64>();
     complex_ops::<f32>();
+}
+
+// D1.8, D1.22: typed callers name every original-scope item with the declared signatures, for f32 and f64.
+fn api_callers<T: Float>() {
+    let _: fn(T, T) -> Result<T, Error> = jacobi_am::<T>;
+    let _: fn(T, T) -> Result<T, Error> = jacobi_sn::<T>;
+    let _: fn(T, T) -> Result<T, Error> = jacobi_cn::<T>;
+    let _: fn(T, T) -> Result<T, Error> = jacobi_dn::<T>;
+    let _ = ricemath_elliptic_modular::jacobi_sn_cn_dn::<T>;
+    let _: fn(T) -> Result<T, Error> = ellipk::<T>;
+    let _: fn(T) -> Result<T, Error> = ellipe::<T>;
+    let _: fn(T) -> Result<T, Error> = nome::<T>;
+    let _: fn(T) -> Result<T, Error> = parameter_from_nome::<T>;
+    let _: JacobiFn<T> = jacobi_sn_complex::<T>;
+    let _: JacobiFn<T> = jacobi_cn_complex::<T>;
+    let _: JacobiFn<T> = jacobi_dn_complex::<T>;
+    let _: ThetaFn<T> = theta1::<T>;
+    let _: ThetaFn<T> = theta2::<T>;
+    let _: ThetaFn<T> = theta3::<T>;
+    let _: ThetaFn<T> = theta4::<T>;
+    let _: fn(Complex<T>) -> Result<ricemath_elliptic_modular::Reduced<T>, Error> = reduce_tau::<T>;
+    let _: ModularFn<T> = dedekind_eta::<T>;
+    let _: ModularFn<T> = eisenstein_e4::<T>;
+    let _: ModularFn<T> = eisenstein_e6::<T>;
+    let _: ModularFn<T> = modular_discriminant::<T>;
+    let _: ModularFn<T> = klein_j::<T>;
+    let _ = jacobi_sn_cn_dn_complex::<T>;
+}
+
+#[test]
+fn api_callers_both_types() {
+    api_callers::<f64>();
+    api_callers::<f32>();
+}
+
+// D1.23: Error has four variants with Display and core::error::Error; THETA_Q_MAX and VERSION values;
+// Reduced exposes the point, the matrix and the eta root.
+#[test]
+fn shared_api_surface() {
+    fn is_error<E: core::error::Error>(_: &E) {}
+    let all = [
+        Error::InvalidInput {
+            name: "m",
+            reason: "r",
+        },
+        Error::Unsupported {
+            name: "tau",
+            reason: "r",
+        },
+        Error::NoValue { reason: "r" },
+        Error::NoConvergence { reason: "r" },
+    ];
+    let texts = [
+        "invalid input m: r",
+        "unsupported input tau: r",
+        "no value: r",
+        "no convergence: r",
+    ];
+    for (e, t) in all.iter().zip(texts) {
+        is_error(e);
+        assert_eq!(e.to_string(), t);
+    }
+    assert!((ricemath_elliptic_modular::THETA_Q_MAX - 0.6).abs() < 1e-15);
+    assert_eq!(
+        ricemath_elliptic_modular::VERSION,
+        env!("CARGO_PKG_VERSION")
+    );
+    let r = reduce_tau(Complex::new(0.3_f64, 1.5)).unwrap();
+    let _: (Complex<f64>, i64, i64, i64, i64, u8) = (r.tau, r.a, r.b, r.c, r.d, r.eta_root);
+}
+
+// D1.23: Complex arithmetic against independent scalar calculations.
+fn complex_arith<T: Float>() {
+    let (a, b) = ((1.5_f64, -2.0_f64), (0.25_f64, 3.0_f64));
+    let x = Complex::new(T::from_f64(a.0), T::from_f64(a.1));
+    let y = Complex::new(T::from_f64(b.0), T::from_f64(b.1));
+    let mul = (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0);
+    let d = b.0 * b.0 + b.1 * b.1;
+    let div = ((a.0 * b.0 + a.1 * b.1) / d, (a.1 * b.0 - a.0 * b.1) / d);
+    let eps = T::EPSILON.to_f64();
+    for (got, want) in [
+        (x * y, mul),
+        (x / y, div),
+        (x + y, (a.0 + b.0, a.1 + b.1)),
+        (x - y, (a.0 - b.0, a.1 - b.1)),
+    ] {
+        assert!(
+            (got.re.to_f64() - want.0).abs() <= 8.0 * eps * (1.0 + want.0.abs()),
+            "re {got:?}"
+        );
+        assert!(
+            (got.im.to_f64() - want.1).abs() <= 8.0 * eps * (1.0 + want.1.abs()),
+            "im {got:?}"
+        );
+    }
+}
+
+// D1.7, D2.7, D3.1: Given the argument grid of jacobi_sn, jacobi_cn, jacobi_dn and jacobi_am,
+// when each argument takes a bad value, then the call gives InvalidInput naming `m` first, then
+// `u`, and when both are good the result is finite.
+fn jacobi_real_argument_grid<T: Float>() {
+    let fns: [(&str, RealJacobiFn<T>); 4] = [
+        ("sn", jacobi_sn),
+        ("cn", jacobi_cn),
+        ("dn", jacobi_dn),
+        ("am", jacobi_am),
+    ];
+    let bad_m = [
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+        T::from_f64(-0.5),
+        T::from_f64(1.5),
+        -T::MAX,
+        T::MAX,
+    ];
+    let bad_u = [T::NAN, T::INFINITY, -T::INFINITY];
+    let good_m = [
+        T::ZERO,
+        T::from_f64(1e-30),
+        T::HALF,
+        T::ONE - T::EPSILON,
+        T::ONE,
+    ];
+    let good_u = [
+        T::ZERO,
+        -T::ZERO,
+        T::from_f64(1e-30),
+        T::ONE,
+        -T::from_f64(3.0),
+        T::from_f64(100.0),
+    ];
+    for (name, f) in fns {
+        for m in bad_m {
+            for u in good_u.into_iter().chain(bad_u) {
+                assert!(
+                    matches!(f(u, m), Err(Error::InvalidInput { .. })),
+                    "{name}: u = {u:?}, m = {m:?}"
+                );
+            }
+        }
+        for m in good_m {
+            for u in bad_u {
+                assert!(
+                    matches!(f(u, m), Err(Error::InvalidInput { .. })),
+                    "{name}: u = {u:?}, m = {m:?}"
+                );
+            }
+            for u in good_u {
+                let v = f(u, m).unwrap();
+                assert!(v.is_finite(), "{name}: u = {u:?}, m = {m:?}: {v:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn complex_arith_both_types() {
+    complex_arith::<f64>();
+    complex_arith::<f32>();
+}
+
+// D2.22: m is k squared; q-theta uses exp(i pi tau); j = 1728 E4^3 / (E4^3 - E6^2); Delta = eta^24.
+fn conventions<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    // m = k^2: K(m) at m = 1/2 is Gamma(1/4)^2 / (4 sqrt(pi)) = 1.8540746773013719
+    let k = ellipk(T::HALF).unwrap().to_f64();
+    assert!(
+        (k - 1.854_074_677_301_372).abs() <= 8.0 * eps * k,
+        "K(1/2) = {k}"
+    );
+    // theta3(0, q) with q = exp(i pi tau), tau = 0.1 + 0.9 i, against the series 1 + 2 sum q^(n^2)
+    let tau = Complex::new(T::from_f64(0.1), T::from_f64(0.9));
+    let pi = T::from_f64(core::f64::consts::PI);
+    let q = (Complex::new(T::ZERO, pi) * tau).exp();
+    let t3 = theta3(Complex::zero(), q).unwrap();
+    let (qr, qi) = (q.re.to_f64(), q.im.to_f64());
+    let qa = qr.hypot(qi);
+    let qarg = qi.atan2(qr);
+    let (mut sr, mut si) = (1.0_f64, 0.0_f64);
+    for n in 1..=12 {
+        let nn = f64::from(n * n);
+        sr += 2.0 * qa.powf(nn) * (nn * qarg).cos();
+        si += 2.0 * qa.powf(nn) * (nn * qarg).sin();
+    }
+    assert!((t3.re.to_f64() - sr).abs() <= 64.0 * eps * 3.0, "theta3 re");
+    assert!((t3.im.to_f64() - si).abs() <= 64.0 * eps * 3.0, "theta3 im");
+    // j and Delta
+    let tau = Complex::new(T::from_f64(0.2), T::from_f64(1.1));
+    let e4 = eisenstein_e4(tau).unwrap();
+    let e6 = eisenstein_e6(tau).unwrap();
+    let e43 = e4 * e4 * e4;
+    let j = klein_j(tau).unwrap();
+    let want = Complex::new(T::from_f64(1728.0), T::ZERO) * e43 / (e43 - e6 * e6);
+    close(j, want, T::from_f64(1.0) + j.abs() * T::from_f64(16.0));
+    let eta = dedekind_eta(tau).unwrap();
+    let mut e24 = Complex::<T>::one();
+    for _ in 0..24 {
+        e24 = e24 * eta;
+    }
+    let delta = modular_discriminant(tau).unwrap();
+    close(delta, e24, T::from_f64(16.0) * delta.abs() + T::EPSILON);
+}
+
+#[test]
+fn conventions_both_types() {
+    conventions::<f64>();
+    conventions::<f32>();
+}
+
+#[test]
+fn jacobi_real_argument_grid_both_types() {
+    jacobi_real_argument_grid::<f64>();
+    jacobi_real_argument_grid::<f32>();
+}
+
+// Audits of the D6 and D7 statements (SVERIF-FIX-R3-4). They read the repository text only.
+
+/// Reads a repository file as text.
+fn repo_text(path: &str) -> String {
+    let full = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
+    std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("{}: {e}", full.display()))
+}
+
+/// The text of each file of a repository folder with the given extension, sorted by file name.
+fn folder_texts(folder: &str, extension: &str) -> Vec<(String, String)> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(folder);
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == extension) {
+            let text = std::fs::read_to_string(&path).unwrap();
+            out.push((
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                text,
+            ));
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The library source of each `src/*.rs` file, without its `#[cfg(test)]` module.
+fn library_sources() -> Vec<(String, String)> {
+    folder_texts("src", "rs")
+        .into_iter()
+        .map(|(f, t)| (f, t.split("#[cfg(test)]").next().unwrap().to_string()))
+        .collect()
+}
+
+/// The exported functions of release 0.1 (the `pub use` lines of src/lib.rs).
+const EXPORTED: [&str; 23] = [
+    "ellipk",
+    "ellipe",
+    "dedekind_eta",
+    "jacobi_am",
+    "jacobi_cn",
+    "jacobi_dn",
+    "jacobi_sn",
+    "jacobi_sn_cn_dn",
+    "jacobi_cn_complex",
+    "jacobi_dn_complex",
+    "jacobi_sn_cn_dn_complex",
+    "jacobi_sn_complex",
+    "eisenstein_e4",
+    "eisenstein_e6",
+    "klein_j",
+    "modular_discriminant",
+    "reduce_tau",
+    "nome",
+    "parameter_from_nome",
+    "theta1",
+    "theta2",
+    "theta3",
+    "theta4",
+];
+
+/// The rustdoc block just above `pub fn name`.
+fn doc_of(name: &str) -> String {
+    let (generic, plain) = (format!("pub fn {name}<"), format!("pub fn {name}("));
+    for (_, text) in library_sources() {
+        let lines: Vec<&str> = text.lines().collect();
+        let at = lines.iter().position(|l| {
+            let t = l.trim_start();
+            t.starts_with(&generic) || t.starts_with(&plain)
+        });
+        if let Some(at) = at {
+            let mut doc = Vec::new();
+            for l in lines[..at].iter().rev() {
+                let t = l.trim_start();
+                if t.starts_with("///") {
+                    doc.push(t);
+                } else if !t.starts_with("#[") {
+                    break;
+                }
+            }
+            doc.reverse();
+            return doc.join("\n");
+        }
+    }
+    panic!("{name}: no pub fn in src/");
+}
+
+/// D6.1: each exported function states its domain, errors and an example; a spec with citations names it.
+#[test]
+fn audit_public_docs() {
+    let lib = repo_text("src/lib.rs");
+    let specs: String = folder_texts("spec", "yaml")
+        .into_iter()
+        .map(|(_, t)| t)
+        .collect();
+    for name in EXPORTED {
+        assert!(lib.contains(name), "{name}: not in src/lib.rs");
+        let doc = doc_of(name);
+        for section in ["# Errors", "# Examples"] {
+            assert!(doc.contains(section), "{name}: no {section}");
+        }
+        assert!(
+            ["finite", "[0, 1]", "Im tau", "|q|", "nome"]
+                .iter()
+                .any(|d| doc.contains(d)),
+            "{name}: no domain statement"
+        );
+        assert!(specs.contains(name), "{name}: no spec names it");
+    }
+    let specs_with_citations = folder_texts("spec", "yaml")
+        .iter()
+        .filter(|(_, t)| t.contains("citations:"))
+        .count();
+    assert_eq!(specs_with_citations, folder_texts("spec", "yaml").len());
+}
+
+/// D6.2: the library computes in the caller type; a conversion to f64 is only a comparison key, a sign
+/// test, an integer matrix entry, or the f64 lift of the Weierstrass code that its spec declares.
+#[test]
+fn audit_f32_policy() {
+    let allowed = [
+        "total_cmp",
+        "is_sign_negative",
+        "matrix_integer",
+        "let lift",
+    ];
+    let mut lifts = 0;
+    for (file, text) in library_sources() {
+        if file == "float.rs" {
+            continue;
+        }
+        for line in text.lines().filter(|l| l.contains(".to_f64()")) {
+            assert!(allowed.iter().any(|a| line.contains(a)), "{file}: {line}");
+            if line.contains("let lift") {
+                assert_eq!(file, "modular.rs", "{line}");
+                lifts += 1;
+            }
+        }
+    }
+    assert_eq!(lifts, 2);
+    assert!(repo_text("spec/weierstrass_zeta.yaml").contains("f32 uses f64 intermediates"));
+    assert!(!repo_text("src/lib.rs").contains("weierstrass"));
+}
+
+/// D6.4: every citation is `read: none` and its locator is `missing` or says that no source was read.
+#[test]
+fn audit_citations() {
+    let (mut reads, mut locators) = (0, 0);
+    for (file, text) in folder_texts("spec", "yaml") {
+        for line in text.lines() {
+            let t = line.trim_start().trim_start_matches("- ");
+            if let Some(v) = t.strip_prefix("read:") {
+                assert_eq!(v.trim(), "none", "{file}: {line}");
+                reads += 1;
+            }
+            if let Some(v) = t.strip_prefix("locator:") {
+                let v = v.trim().trim_matches('"');
+                assert!(v == "missing" || v.contains("not read"), "{file}: {line}");
+                locators += 1;
+            }
+        }
+    }
+    assert_eq!(reads, locators);
+    assert!(reads > 0);
+}
+
+/// D6.5: the specs of the PLAN.md later list are not exported; the later list names bindings
+/// (Python package, other languages) that exist on this base: a stale exclusion, reported.
+#[test]
+fn audit_later_list() {
+    let plan = repo_text("PLAN.md");
+    assert!(plan.contains("Later, not in 0.1: Weierstrass functions"));
+    let exports: String = repo_text("src/lib.rs")
+        .lines()
+        .filter(|l| l.starts_with("pub use"))
+        .collect();
+    for later in [
+        "eisenstein_e2",
+        "weierstrass",
+        "theta_prime",
+        "theta_tau",
+        "third_kind",
+        "incomplete",
+        "jacobi_any_m",
+        "jacobi_inverse",
+    ] {
+        assert!(!exports.contains(later), "{later} is exported");
+    }
+    assert!(plan.contains("the Python package (its own repository)"));
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for binding in ["python", "go", "perl", "matlab", "excel", "capi", "wasm"] {
+        assert!(root.join(binding).is_dir(), "{binding}");
+    }
+    let example = repo_text("examples/validation_report.rs").to_lowercase();
+    for missing in ["pyo3", "simd"] {
+        assert!(!example.contains(missing), "example names {missing}");
+    }
+}
+
+/// D7.2: the fixture `k` is a power of two, at least 16, per function and second input (header rule);
+/// a `k` above the fresh-row bound `K` = 64 occurs only in the separate endpoint groups of `jacobi_cn`
+/// and `jacobi_dn`, so `K` never widens a fixture bound of the same function.
+#[test]
+fn audit_tolerances() {
+    for file in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"] {
+        let text = repo_text(file);
+        assert!(
+            text.contains("the smallest power of two >= 4 * (largest error of the float mirror")
+        );
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
+        let k = header.iter().position(|c| *c == "k").expect("column k");
+        let mut smallest = std::collections::BTreeMap::new();
+        for l in lines {
+            let cells: Vec<&str> = l.split('\t').collect();
+            let Ok(v) = cells[k].parse::<f64>() else {
+                assert_eq!(cells[k], "-", "{file}: {l}");
+                continue;
+            };
+            assert!(v >= 16.0 && v.log2().fract() == 0.0, "{file}: k = {v}");
+            if v > K {
+                assert!(
+                    ["jacobi_cn", "jacobi_dn"].contains(&cells[0]),
+                    "{file}: {l}"
+                );
+            }
+            let s = smallest.entry(cells[0].to_string()).or_insert(v);
+            *s = v.min(*s);
+        }
+        for (function, s) in smallest {
+            assert!(s <= K, "{file}: {function} smallest k = {s}");
+        }
+    }
+}
+
+/// D7.4: no allocation and no unsafe in the library; libm is the only dependency; publish is refused;
+/// each unsafe block of capi/ and wasm/ has a SAFETY comment just above it.
+#[test]
+fn audit_build_constraints() {
+    let tokens = [
+        "Vec<",
+        "vec!",
+        "Box<",
+        "String",
+        "format!",
+        "to_string",
+        "to_owned",
+        "extern crate alloc",
+        "alloc::",
+        "Rc<",
+        "Arc<",
+        "HashMap",
+        "BTreeMap",
+        "unsafe ",
+    ];
+    for (file, text) in library_sources() {
+        for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
+            for t in tokens {
+                assert!(!line.contains(t), "{file}: {line}");
+            }
+        }
+    }
+    let cargo = repo_text("Cargo.toml");
+    assert!(cargo.contains("publish = false"));
+    assert!(!cargo.contains("[dev-dependencies]"));
+    let deps = cargo.split("[dependencies]").nth(1).unwrap();
+    let deps = deps.split("\n[").next().unwrap();
+    let names: Vec<&str> = deps
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .collect();
+    assert_eq!(names, ["libm = \"0.2\""]);
+    for file in ["capi/src/lib.rs", "wasm/src/lib.rs"] {
+        let lines: Vec<String> = repo_text(file).lines().map(str::to_string).collect();
+        for (i, l) in lines.iter().enumerate() {
+            if l.contains("unsafe {") {
+                let above = &lines[i.saturating_sub(3)..i];
+                assert!(
+                    above.iter().any(|a| a.contains("SAFETY:")),
+                    "{file}:{}",
+                    i + 1
+                );
+            }
+        }
+    }
 }

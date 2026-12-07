@@ -1074,8 +1074,14 @@ fn api_callers_both_types() {
 fn shared_api_surface() {
     fn is_error<E: core::error::Error>(_: &E) {}
     let all = [
-        Error::InvalidInput { name: "m", reason: "r" },
-        Error::Unsupported { name: "tau", reason: "r" },
+        Error::InvalidInput {
+            name: "m",
+            reason: "r",
+        },
+        Error::Unsupported {
+            name: "tau",
+            reason: "r",
+        },
         Error::NoValue { reason: "r" },
         Error::NoConvergence { reason: "r" },
     ];
@@ -1090,7 +1096,10 @@ fn shared_api_surface() {
         assert_eq!(e.to_string(), t);
     }
     assert_eq!(ricemath_elliptic_modular::THETA_Q_MAX, 0.6);
-    assert_eq!(ricemath_elliptic_modular::VERSION, env!("CARGO_PKG_VERSION"));
+    assert_eq!(
+        ricemath_elliptic_modular::VERSION,
+        env!("CARGO_PKG_VERSION")
+    );
     let r = reduce_tau(Complex::new(0.3_f64, 1.5)).unwrap();
     let _: (Complex<f64>, i64, i64, i64, i64, u8) = (r.tau, r.a, r.b, r.c, r.d, r.eta_root);
 }
@@ -1104,9 +1113,20 @@ fn complex_arith<T: Float>() {
     let d = b.0 * b.0 + b.1 * b.1;
     let div = ((a.0 * b.0 + a.1 * b.1) / d, (a.1 * b.0 - a.0 * b.1) / d);
     let eps = T::EPSILON.to_f64();
-    for (got, want) in [(x * y, mul), (x / y, div), (x + y, (a.0 + b.0, a.1 + b.1)), (x - y, (a.0 - b.0, a.1 - b.1))] {
-        assert!((got.re.to_f64() - want.0).abs() <= 8.0 * eps * (1.0 + want.0.abs()), "re {got:?}");
-        assert!((got.im.to_f64() - want.1).abs() <= 8.0 * eps * (1.0 + want.1.abs()), "im {got:?}");
+    for (got, want) in [
+        (x * y, mul),
+        (x / y, div),
+        (x + y, (a.0 + b.0, a.1 + b.1)),
+        (x - y, (a.0 - b.0, a.1 - b.1)),
+    ] {
+        assert!(
+            (got.re.to_f64() - want.0).abs() <= 8.0 * eps * (1.0 + want.0.abs()),
+            "re {got:?}"
+        );
+        assert!(
+            (got.im.to_f64() - want.1).abs() <= 8.0 * eps * (1.0 + want.1.abs()),
+            "im {got:?}"
+        );
     }
 }
 
@@ -1121,7 +1141,10 @@ fn conventions<T: Float>() {
     let eps = T::EPSILON.to_f64();
     // m = k^2: K(m) at m = 1/2 is Gamma(1/4)^2 / (4 sqrt(pi)) = 1.8540746773013719
     let k = ellipk(T::HALF).unwrap().to_f64();
-    assert!((k - 1.854_074_677_301_372).abs() <= 8.0 * eps * k, "K(1/2) = {k}");
+    assert!(
+        (k - 1.854_074_677_301_372).abs() <= 8.0 * eps * k,
+        "K(1/2) = {k}"
+    );
     // theta3(0, q) with q = exp(i pi tau), tau = 0.1 + 0.9 i, against the series 1 + 2 sum q^(n^2)
     let tau = Complex::new(T::from_f64(0.1), T::from_f64(0.9));
     let pi = T::from_f64(core::f64::consts::PI);

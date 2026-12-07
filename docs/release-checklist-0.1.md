@@ -41,6 +41,44 @@ above `abs(q) = 0.6`; Jacobi parameters outside `[0, 1]`; incomplete elliptic
 integrals; theta derivatives; `E2`; lattice sums; the Python package, calculator
 pages, C ABI and other languages; and the owner's platform matrix (release CI is configured, with results still to record).
 
+## crates.io package
+
+Gate step `crates.io package: file list and size` (tools/gate.sh), output on this repository:
+
+    crates.io package: 118 files, archive 291636 bytes
+
+Extra paths of the `include` list in `Cargo.toml` (also the tuple `EXTRA` of the gate step), each with the test that reads it:
+
+- `/PLAN.md`: `tests/sverif.rs` `audit_later_list` (`repo_text("PLAN.md")`).
+- `/spec/*.yaml`: `tests/sverif.rs` (`folder_texts("spec", ...)` and `repo_text("spec/weierstrass_zeta.yaml")`).
+- `/docs/guide/**`: `tests/doc_examples.rs` (reads `docs/guide` and `docs/guide/index.md`).
+- `/tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` `public_function_docs_gate` (runs the script).
+- `/docs/c-api.md`, `/docs/excel-xll.md`, `/docs/excel.md`, `/docs/go.md`, `/docs/matlab.md`, `/docs/perl.md`,
+  `/docs/platforms.md`, `/docs/python.md`, `/docs/validation-report.json`, `/docs/wasm.md`:
+  `tests/doc_examples.rs` `readme_and_guide_links_resolve` (local links of `README.md` and `docs/guide`).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-elliptic-modular`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-elliptic-modular-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks the tag
+   against `Cargo.toml`, and publishes only a version that is not on crates.io.
+
+Proof, run once (not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s` (exit 0).
+- `cargo test --offline` in a copy of `package/ricemath-elliptic-modular-0.1.0/` outside the repository, last lines:
+  `error: test failed, to rerun pass `--test sverif`` (exit 101). With `--no-fail-fast`, every other test
+  target passes; 2 tests of `tests/sverif.rs` fail:
+  - `audit_later_list` checks that the folders `python`, `go`, `perl`, `matlab`, `excel`, `capi`, `wasm` exist.
+    The package must not hold them.
+  - `audit_build_constraints` reads the `[dependencies]` table of `Cargo.toml`; `cargo package` writes a
+    normalized `Cargo.toml` (`[dependencies.libm]`), so the table is not found.
+  A correction of the include list cannot make these two pass; they need a change in `tests/sverif.rs`
+  (outside the file set of this row): an open point for a follow-up row.
+
 ## Package inventory
 
 Captured with `cargo package --offline --locked --list --allow-dirty` during preparation.

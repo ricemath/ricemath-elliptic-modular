@@ -65,5 +65,23 @@ for (const kind of ['f64', 'f32']) {
   const r = p.reduceTau(1.2, 0.4);
   assert.deepEqual([r.tau.re, r.tau.im, r.a, r.b, r.c, r.d, r.eta_root].map(encode), p.call('reduce_tau', [1.2, 0.4]).map(encode));
 }
-assert.equal(differences, 0, `${differences} fixture differences`);
+// D5.4: the STATUS map covers kinds 5 to 7 and an error built from them keeps its status.
+{
+  const {STATUS} = await import('../js/elliptic-modular.js');
+  assert.equal(STATUS.NULL_POINTER, 5);
+  assert.equal(STATUS.PANIC, 6);
+  assert.equal(STATUS.UNKNOWN_ERROR, 7);
+  assert.equal(STATUS.BAD_CALL, 100);
+  for (const [status, code] of [[5, 'null_pointer'], [6, 'panic'], [7, 'unknown_error']]) {
+    const e = new EllipticModularError(status, code, 'x', 'why');
+    assert.equal(e.status, status);
+    assert.ok(e instanceof Error);
+  }
+}
+// D5.12: one fresh input, not in any fixture, gives the same bits by call and by name.
+for (const kind of ['f64', 'f32']) {
+  const p = m[kind];
+  assert.deepEqual([p.ellipk(0.123456789)].map(encode), p.call('ellipk', [0.123456789]).map(encode));
+}
+assert.equal(differences, 0,`${differences} fixture differences`);
 console.log(`wasm replay: ${count} fixture rows with equal bits`);

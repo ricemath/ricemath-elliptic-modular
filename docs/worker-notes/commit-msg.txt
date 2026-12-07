@@ -1,9 +1,0 @@
-ELLIPTIC-PYTHON-PYO3-PYRMELLIPTICMODULAR-1: fix post-check findings in pyo3 tests
-
-- Remove the duplicate test_every_scenario_has_a_test from test_bdd_pyo3_errors.py;
-  the one in test_bdd_pyo3_package.py now checks both pyo3 feature files.
-- Set ErrorDetail.set through the same setattr loop as the other fields (vulture).
-
-tools/gate.sh: GATE GREEN, pytest 147 passed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

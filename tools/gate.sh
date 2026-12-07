@@ -26,7 +26,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  prettier python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  maturin prettier python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -34,7 +34,6 @@ require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 for package in typescript typescript-eslint @types/node; do
   [[ -d "$JS_TOOLS/node_modules/$package" ]] || fail "required JavaScript package $package is missing"
 done
@@ -340,18 +339,26 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR="$PWD/target/pyo3" RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install in a fresh venv and replay"
 ROOT_DIR=$PWD
 rm -rf target/wheels target/wheel-venv target/wheel-run
-CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+(
+  cd python
+  CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$ROOT_DIR/target/pyo3-build" \
+    maturin build --release --offline --locked --interpreter python3 --out "$ROOT_DIR/target/wheels" --quiet
+)
 WHEEL=$(python3 -I - <<'PYWHEEL'
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmellipticmodular-0.1.0-py3-none-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected exactly one pyrmellipticmodular-0.1.0-py3-none-<platform> wheel, found {names}")
-if not any(n.startswith("pyrmellipticmodular/_lib/") for n in zipfile.ZipFile(wheels[0]).namelist()):
-  sys.exit(f"{names[0]} has no pyrmellipticmodular/_lib/")
+if len(wheels) != 1 or not names[0].startswith("pyrmellipticmodular-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected exactly one pyrmellipticmodular-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+members = zipfile.ZipFile(wheels[0]).namelist()
+if not any(n.startswith("pyrmellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
+  sys.exit(f"{names[0]} has no compiled pyrmellipticmodular/_native_pyo3 module: {members}")
+missing = {f"pyrmellipticmodular/{m}.py" for m in ("__init__", "_native", "_functions", "_errors")} - set(members)
+if missing:
+  sys.exit(f"{names[0]} lacks the ctypes layer files {sorted(missing)}")
 print(wheels[0])
 PYWHEEL
 )
@@ -360,10 +367,13 @@ target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$WHEEL
 mkdir -p target/wheel-run
 (
   cd target/wheel-run
-  unset RICEMATH_ELLIPTIC_MODULAR_LIB PYTHONPATH
+  unset PYTHONPATH RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR
   VENV_PY="$ROOT_DIR/target/wheel-venv/bin/python"
-  "$VENV_PY" -c 'import pathlib, sys, pyrmellipticmodular._native as n; p = pathlib.Path(n.LIB._name); sys.exit(0 if p.parent.name == "_lib" and "wheel-venv" in str(p) else f"library not from the wheel: {p}")'
-  PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmellipticmodular as m; b = m._backend; p = pathlib.Path(b.__file__) if b else None; sys.exit(0 if b is not None and b.__name__ == "pyrmellipticmodular._native_pyo3" and "wheel-venv" in str(p) and p.suffix in (".so", ".pyd") else f"the compiled module from the wheel is not in use: {b}")'
+  # The C library is not in the wheel; the replay also runs the ctypes layer over the gate build.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel \
+    RICEMATH_ELLIPTIC_MODULAR_LIB="$ROOT_DIR/target/release/libricemath_elliptic_modular_capi.so" \
+    RICEMATH_ELLIPTIC_MODULAR_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
     "$VENV_PY" -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py"
 )
 

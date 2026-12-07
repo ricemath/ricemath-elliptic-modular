@@ -3,7 +3,7 @@
 Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH]
 > tests/sverif/generated/fresh_points.tsv
 Inputs are exact binary32 values, so one row serves f64 and f32. A row that equals a fixture
-row after rounding is dropped.
+row after rounding is dropped. Trailing optional cells may be omitted (equivalent to "-").
 """
 
 import argparse
@@ -60,6 +60,11 @@ def fixture_keys() -> list[tuple]:
                 except ValueError:
                     vals.append(None)
             keys.append((r[0], vals))
+    for name in ("reduce.tsv", "reduce_f32.tsv"):
+        lines = (ROOT / "tests" / "fixtures" / name).read_text().splitlines()
+        for r in [line.split("\t") for line in lines if not line.startswith("#")][1:]:
+            vals = [(float(v), f32(float(v))) for v in r[:2]]
+            keys.append(("reduce_tau", [*vals, None, None]))
     return keys
 
 
@@ -197,6 +202,118 @@ def complex_rows() -> list[str]:
     return out
 
 
+def reference_row(fn: str, z: mpc, b: mpc | None, f: Callable) -> str | None:
+    """Evaluate a binary32 input and the C10 argument-conditioned scale at 60 digits."""
+    vals = [float(z.real), float(z.imag), None, None]
+    if b is not None:
+        vals[2:] = [float(b.real), float(b.imag)]
+    if in_fixture(fn, vals):
+        return None
+    o = f(z)
+    scale = abs(o) + abs(z) * abs(mpmath.diff(f, z))
+    return "\t".join([fn, repr(vals[0]), repr(vals[1]),
+                      "-" if b is None else repr(vals[2]),
+                      fmt(o.real), fmt(o.imag), fmt(scale), "-",
+                      "-" if b is None else repr(vals[3])])
+
+
+def eisenstein(weight: int, tau: mpc) -> mpc:
+    """Sum the defining Lambert series at the original point, without reduction."""
+    q = mp.exp(2j * mp.pi * tau)
+    total, qn = mpc(0), q
+    for n in range(1, 10000):
+        term = n ** (weight - 1) * qn / (1 - qn)
+        total += term
+        if abs(term) < mpf("1e-65"):
+            return 1 + (240 if weight == 4 else -504) * total
+        qn *= q
+    msg = "Eisenstein reference series did not converge"
+    raise ArithmeticError(msg)
+
+
+def added_complex_rows() -> list[str]:
+    """Fresh interiors, cuts, reduction boundaries, cusps and Jacobi pole approaches."""
+    out = []
+    for n in range(1, 5):
+        fn = f"theta{n}"
+        points = [(0.37, -0.23, 0.21, 0.17), (1.1, 0.4, -0.31, 0.0),
+                  (-0.8, 1.3, 0.0, 0.42), (0.49, -0.7, 0.35, -0.47),
+                  (31.7, 0.2, 0.29, 0.13), (0.0013, 0.0, 0.17, 0.0),
+                  (0.4, 0.2, -0.37, 2**-20), (0.4, 0.2, -0.37, -2**-20)]
+        # Both sides of period and quasi-period rounding boundaries.
+        for delta in (-2**-18, 2**-18):
+            points.extend(((float(mp.pi / 2) + delta, 0.2, 0.27, 0.0),
+                           (0.4, float(-mp.log(mpf(f32(0.27))) / 2) + delta, 0.27, 0.0)))
+        for x, y, qr, qi in points:
+            z, q = mpc(f32(x), f32(y)), mpc(f32(qr), f32(qi))
+            row = reference_row(fn, z, q, lambda w, n=n, q=q: mpmath.jtheta(n, w, q))
+            if row is not None:
+                out.append(row)
+    return out
+
+
+def modular_and_jacobi_rows() -> list[str]:
+    """Return fresh modular and complex Jacobi reference rows."""
+    out = []
+    for fn in ("eisenstein_e4", "eisenstein_e6", "modular_discriminant"):
+        f = {"eisenstein_e4": lambda t: eisenstein(4, t),
+             "eisenstein_e6": lambda t: eisenstein(6, t),
+             "modular_discriminant": lambda t: mpmath.eta(t) ** 24}[fn]
+        for x, y in ((0.23, 1.17), (-0.41, 0.37), (7.31, 0.21),
+                     (0.500003, 0.86603), (0.499997, 0.86603), (0.13, 8.0)):
+            row = reference_row(fn, mpc(f32(x), f32(y)), None, f)
+            if row is not None:
+                out.append(row)
+    for kind in ("sn", "cn", "dn"):
+        fn = f"jacobi_{kind}_complex"
+        points = [(0.43, 0.27, 0.37), (-1.27, -0.51, 0.63), (2.13, 0.83, 0.91),
+                  (0.61, -0.39, 0.0), (-0.73, 0.41, 1.0), (0.83, 0.71, 1 - 2**-18)]
+        m = f32(0.43)
+        pole = mpmath.ellipk(1 - mpf(m))
+        for delta in (2**-7, 2**-10):
+            points.extend([(delta, float(pole), m), (0.0, float(pole) - delta, m)])
+        for x, y, parameter in points:
+            z, m_value = mpc(f32(x), f32(y)), mpf(f32(parameter))
+            row = reference_row(fn, z, mpc(m_value, 0),
+                                lambda w, kind=kind, m=m_value: mpmath.ellipfun(kind, w, m=m))
+            if row is not None:
+                out.append(row)
+    return out
+
+
+def reduction_rows() -> list[str]:
+    """Reduce exact inputs in mpmath; obtain the eta root independently from eta values."""
+    out = []
+    for x, y in ((0.27, 1.31), (3.27, 0.19), (-5.13, 0.07), (0.37, 0.0013),
+                 (0.5, 1.23), (-0.5, 1.23), (0.5 - 2**-24, 1.23),
+                 (0.5 + 2**-23, 1.23), (0.0, 1 - 2**-18), (0.0, 1 + 2**-18)):
+        z = mpc(f32(x), f32(y))
+        if in_fixture("reduce_tau", [float(z.real), float(z.imag), None, None]):
+            continue
+        t, a, b, c, d = z, 1, 0, 0, 1
+        for _ in range(1000):
+            n = int(mp.sign(t.real) * mp.floor(abs(t.real) + mpf("0.5")))
+            a, b = a - n * c, b - n * d
+            t = (a * z + b) / (c * z + d)
+            if abs(t) >= 1:
+                break
+            a, b, c, d = -c, -d, a, b
+            t = (a * z + b) / (c * z + d)
+        else:
+            msg = "reference reduction did not converge"
+            raise ArithmeticError(msg)
+        if c < 0 or (c == 0 and d < 0):
+            a, b, c, d = -a, -b, -c, -d
+        root = mpmath.eta(t) / (mp.sqrt(c * z + d) * mpmath.eta(z))
+        r = int(mp.nint(mp.arg(root) * 12 / mp.pi)) % 24
+        assert abs(root - mp.exp(1j * mp.pi * r / 12)) < mpf("1e-50")
+        out.append("\t".join(["reduce_tau", repr(float(z.real)), repr(float(z.imag)), "-",
+                              fmt(t.real), fmt(t.imag),
+                              fmt(abs(t) + abs(z) / abs(c * z + d) ** 2), "-", "-",
+                              *map(str, [a, b, c, d, r])]))
+    return out
+
+
 def main() -> None:
     """Write the file to standard output."""
     ap = argparse.ArgumentParser()
@@ -207,9 +324,13 @@ def main() -> None:
     out = [
         f"{head} upstream {upv}",
         "# inputs are exact binary32 values; o: 17 significant digits; x: upstream value or '-'",
-        "function\ta\ta_im\tb\to\to_im\tscale\tx",
+        "# route O at 60 digits; scale = |o| + |z| |df/dz| for complex values",
+        "# b_im holds the second complex coordinate; reduction appends a,b,c,d,eta_root",
+        "function\ta\ta_im\tb\to\to_im\tscale\tx\tb_im\tmat_a\tmat_b\tmat_c\tmat_d\teta_root",
         *real_rows(up),
         *complex_rows(),
+        *[r + "\t-" * 5 for r in added_complex_rows() + modular_and_jacobi_rows()],
+        *reduction_rows(),
     ]
     sys.stdout.write("\n".join(out) + "\n")
 

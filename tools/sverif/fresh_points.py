@@ -231,7 +231,7 @@ def added_complex_rows() -> list[str]:
     for n in range(1, 5):
         fn = f"theta{n}"
         points = [(0.37, -0.23, 0.21, 0.17), (1.1, 0.4, -0.31, 0.0),
-                  (-0.8, 1.3, 0.0, 0.42), (0.49, -0.7, 0.36, -0.48),
+                  (-0.8, 1.3, 0.0, 0.42), (0.49, -0.7, 0.35, -0.47),
                   (31.7, 0.2, 0.29, 0.13), (0.0013, 0.0, 0.17, 0.0),
                   (0.4, 0.2, -0.37, 2**-20), (0.4, 0.2, -0.37, -2**-20)]
         # Both sides of period and quasi-period rounding boundaries.
@@ -295,7 +295,7 @@ def reduction_rows() -> list[str]:
         r = int(mp.nint(mp.arg(root) * 12 / mp.pi)) % 24
         assert abs(root - mp.exp(1j * mp.pi * r / 12)) < mpf("1e-50")
         out.append("\t".join(["reduce_tau", repr(float(z.real)), repr(float(z.imag)), "-",
-                              fmt(t.real), fmt(t.imag), fmt(1 + abs(t)), "-", "-",
+                              fmt(t.real), fmt(t.imag), fmt(abs(t) + abs(z) / abs(c * z + d) ** 2), "-", "-",
                               *map(str, [a, b, c, d, r])]))
     return out
 

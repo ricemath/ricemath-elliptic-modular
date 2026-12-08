@@ -5,6 +5,7 @@ use ricemath_elliptic_modular::jacobi::{jacobi_sn_cn_dn, jacobi_sn_cn_dn_any_m};
 use ricemath_elliptic_modular::{Complex, reduce_tau};
 
 const U64: [f64; 6] = [-3.5, -0.75, 0.0, 0.25, 1.0, 7.0];
+const U32: [f32; 6] = [-3.5, -0.75, 0.0, 0.25, 1.0, 7.0];
 
 fn bits64(t: (f64, f64, f64)) -> (u64, u64, u64) {
     (t.0.to_bits(), t.1.to_bits(), t.2.to_bits())
@@ -29,9 +30,7 @@ fn any_m_at_one_and_zero_equals_the_direct_path_in_f64() {
 
 #[test]
 fn any_m_at_one_and_zero_equals_the_direct_path_in_f32() {
-    for &u in &U64 {
-        // The listed values are exact in f32.
-        let u = u as f32;
+    for &u in &U32 {
         for &m in &[1.0_f32, 0.0, -0.0] {
             let any = jacobi_sn_cn_dn_any_m(u, m).unwrap();
             let direct = jacobi_sn_cn_dn(u, m).unwrap();

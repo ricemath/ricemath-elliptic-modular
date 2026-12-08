@@ -11,6 +11,6 @@ fn reduction_of_a_translation_with_a_53_bit_integer() {
     let x = 2.0_f64.powi(52) + 5.0;
     let r = reduce_tau(Complex::new(x, 1.0)).unwrap();
     assert_eq!((r.a, r.b, r.c, r.d), (1, -n, 0, 1));
-    assert_eq!(i64::from(r.eta_root),(-(n % 24)).rem_euclid(24));
+    assert_eq!(i64::from(r.eta_root), (-(n % 24)).rem_euclid(24));
     assert_eq!(r.tau, Complex::new(0.0, 1.0));
 }

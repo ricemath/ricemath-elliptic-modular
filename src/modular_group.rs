@@ -250,6 +250,15 @@ mod tests {
     }
 
     #[test]
+    fn matrix_integer_above_the_53_bit_significand() {
+        // Given exact integers that need a left shift of 1, 2 and 9 bits, the value is kept.
+        let two = |e: i32| crate::float::Float::scalbn(1.0_f64, e);
+        assert_eq!(super::matrix_integer(two(53) + 2.0), (1_i64 << 53) + 2);
+        assert_eq!(super::matrix_integer(-two(55)), -(1_i64 << 55));
+        assert_eq!(super::matrix_integer(two(62) + two(61)), 3_i64 << 61);
+    }
+
+    #[test]
     fn known_points() {
         let r = reduce_tau(Complex::new(0.0_f64, 1.0)).unwrap();
         assert_eq!(

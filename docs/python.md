@@ -1,5 +1,33 @@
 # Python interface
 
+## Install
+
+```sh
+pip install pyrmathellipticmodular
+```
+
+```python
+import pyrmathellipticmodular
+```
+
+The package supports CPython 3.11 and later (`requires-python = ">=3.11"`). One abi3 wheel
+serves all these versions. The workflow `.github/workflows/wheels.yml` builds wheels for Linux
+x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows amd64. The
+wheel has no runtime dependency.
+
+To build the wheel from source, install Rust and maturin. Then run this command in the
+`python/` folder of the repository:
+
+```sh
+maturin build --release --locked --out ../wheelhouse
+```
+
+Install the wheel from `wheelhouse/` with `pip install`.
+
+The wheel does not hold the C library. The ctypes fallback looks for it in
+this order: the path in `RICEMATH_ELLIPTIC_MODULAR_LIB`, then `_lib/` beside
+`_native.py`, then `target/release/` beneath the repository root (checkout).
+
 ## Status
 
 The import package is `pyrmathellipticmodular`. maturin builds its platform
@@ -14,20 +42,6 @@ checkout. Both have the same names, signatures and error classes. The gate uses
 pytest and ruff to check the package, replay, threads, and example. It builds
 the wheel with maturin, installs it in a fresh virtual environment, checks that
 `_native_pyo3` is the module in use, and replays the fixtures through it.
-
-## Install
-
-```sh
-pip install pyrmathellipticmodular
-```
-
-```python
-import pyrmathellipticmodular
-```
-
-The wheel does not hold the C library. The ctypes fallback looks for it in
-this order: the path in `RICEMATH_ELLIPTIC_MODULAR_LIB`, then `_lib/` beside
-`_native.py`, then `target/release/` beneath the repository root (checkout).
 
 ## Why ctypes
 

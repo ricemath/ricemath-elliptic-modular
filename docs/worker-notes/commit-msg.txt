@@ -1,0 +1,3 @@
+ELLIPTIC-PYTHON-README-FOR-PYPI: PyPI readme, project urls, install section, readme test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

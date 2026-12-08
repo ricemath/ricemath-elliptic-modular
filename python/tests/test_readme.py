@@ -1,5 +1,6 @@
 """Keep the PyPI readme of the package runnable and free of repository-only text."""
 
+import os
 import re
 import subprocess
 import sys
@@ -27,14 +28,17 @@ def test_readme_example_prints_the_documented_output() -> None:
     """Given the readme example, when run, then its output equals the block after it."""
     code, expected = example_and_output(readme_text())
     assert expected.strip(), "empty output block"
+    path = os.pathsep.join(filter(None, [str(ROOT / "python"), os.environ.get("PYTHONPATH")]))
     result = subprocess.run(
         [sys.executable, "-c", code],
-        check=True,
+        check=False,
         capture_output=True,
         text=True,
         timeout=20,
         cwd=ROOT,
+        env={**os.environ, "PYTHONPATH": path},
     )
+    assert result.returncode == 0, result.stderr
     assert result.stderr == ""
     assert result.stdout == expected
 

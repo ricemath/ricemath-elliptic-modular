@@ -4,3 +4,4 @@ Plan: read AGENTS.md, inspect 21 missed mutant sites, write tests in tests/mutan
 - bit sweeps (20000 q and m, f64 and f32) show nome /->*, ellipe and jacobi eps*a->eps/a give identical bits: equivalent. Killing matrix_integer shift mutants next.
 - killed 2 (matrix_integer line 95), 19 documented equivalent; running gate.
 - 2026-12-08T02:51:46Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/mutants/7-complete-modular-group.md, docs/worker-notes/demand-9a1aaa4d190c4809b2fada1a87f13b44.md, src/modular_group.rs, tests/mutants_7_complete_modular_group.rs.
+- 2026-12-08T02:52:46Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/mutants/7-complete-modular-group.md, docs/worker-notes/demand-9a1aaa4d190c4809b2fada1a87f13b44.md, src/modular_group.rs, tests/mutants_7_complete_modular_group.rs.

@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains `Math::RiceMath::EllipticModular` version 0.1.0.
+`perl/` contains `Math::RiceMath::EllipticModular` version 0.1.1.
 It is not on CPAN and has not been published. The licence is MIT OR Apache-2.0.
 
 ## Why this route

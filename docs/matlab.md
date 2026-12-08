@@ -5,7 +5,7 @@
 Not published. These functions call the Rust C library through one stateless MEX
 gateway. No File Exchange upload or public Octave package is available. The local
 binary package targets Octave 8 or newer and the platform that built its MEX file.
-The package version matches `Cargo.toml` (currently 0.1.0).
+The package version matches `Cargo.toml` (currently 0.1.1).
 
 ## Build with Octave
 

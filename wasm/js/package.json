@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/elliptic-modular",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Elliptic integrals, Jacobi, theta and modular functions: WebAssembly module with a plain JavaScript wrapper.",
   "type": "module",
   "main": "./elliptic-modular.js",

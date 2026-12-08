@@ -19,6 +19,9 @@ include = [
     "/docs/matlab.md", "/docs/perl.md", "/docs/platforms.md", "/docs/python.md",
     "/docs/validation-report.json", "/docs/wasm.md",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [workspace]
 members = ["capi", "wasm"]
 exclude = ["python/pyo3"]

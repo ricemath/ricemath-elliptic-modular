@@ -7,7 +7,7 @@ use Exporter qw(import);
 use POSIX    qw(floor);
 use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::Complete ();
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK
     = qw(theta1 theta2 theta3 theta4 theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
 my $C  = 'Math::RiceMath::EllipticModular::Complex';

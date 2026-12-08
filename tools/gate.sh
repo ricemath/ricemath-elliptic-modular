@@ -48,6 +48,12 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-actions
 
+step "workflow files name no retired macOS runner"
+node .github/workflows/gate-prerequisites.mjs --check-runners
+
+step "wheels workflow: py-v* publish job, trusted publishing, pinned actions"
+node .github/workflows/gate-prerequisites.mjs --check-wheels
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -358,8 +364,8 @@ WHEEL=$(python3 -I - <<'PYWHEEL'
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.1-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.1-cp311-abi3-<platform> wheel, found {names}")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if not any(n.startswith("pyrmathellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
   sys.exit(f"{names[0]} has no compiled pyrmathellipticmodular/_native_pyo3 module: {members}")

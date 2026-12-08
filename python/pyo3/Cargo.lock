@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmathellipticmodular-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-elliptic-modular",

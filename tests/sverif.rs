@@ -1515,6 +1515,7 @@ fn audit_build_constraints() {
         }
     }
     let cargo = repo_text("Cargo.toml");
+    assert!(cargo.contains("publish = false"));
     assert!(!cargo.contains("[dev-dependencies]"));
     let deps = cargo.split("[dependencies]").nth(1).unwrap();
     let deps = deps.split("\n[").next().unwrap();

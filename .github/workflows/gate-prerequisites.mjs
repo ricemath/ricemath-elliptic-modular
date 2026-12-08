@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'g++', 'gcc', 'go',
@@ -32,6 +32,7 @@ function checkActions(folder) {
 function checkWheels(file) {
   const text = readFileSync(file, 'utf8');
   const fail = (message) => { throw new Error(`${file}: ${message}`); };
+  checkActions(dirname(file));
   if (!/^\s*tags: \["py-v\*"\]\s*$/m.test(text)) fail('tag trigger must be py-v*');
   if (/"v\*"/.test(text)) fail('the v* tag trigger must be removed');
   if (!/^  workflow_dispatch:\s*$/m.test(text)) fail('workflow_dispatch trigger is missing');
@@ -47,7 +48,6 @@ function checkWheels(file) {
   if (!/pypa\/gh-action-pypi-publish@[a-f0-9]{40} # v[\d.]+\n\s+with:\n\s+packages-dir: dist/.test(body)) fail('publish step with packages-dir dist is missing');
   const before = text.slice(0, publish.index);
   if (/id-token/.test(before)) fail('only the publish job may have id-token: write');
-  checkActions(file.replace(/\/[^/]*$/, '') || '.');
 }
 
 if (process.argv[2] === '--check-wheels') {

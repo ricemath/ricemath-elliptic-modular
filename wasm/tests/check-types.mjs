@@ -16,7 +16,7 @@ const members = names(body[1], /^\s*(\w+)\(/gm);
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined, 'package.json is publishable');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

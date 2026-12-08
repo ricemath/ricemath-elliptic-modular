@@ -73,8 +73,8 @@ func TestFixtureTables(t *testing.T) {
 	}{
 		{"reduce.tsv", "tau tau_im t t_im a b c d r scale k exact error", 44},
 		{"reduce_f32.tsv", "tau tau_im t t_im a b c d r scale k exact error", 44},
-		{"values.tsv", "function a a_im b b_im o o_im scale k x error", 1605},
-		{"values_f32.tsv", "function a a_im b b_im o o_im scale k x error", 1527},
+		{"values.tsv", "function a a_im b b_im o o_im scale k x error", 1613},
+		{"values_f32.tsv", "function a a_im b b_im o o_im scale k x error", 1533},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			table, err := fixture.Read("../tests/fixtures/" + tc.name)

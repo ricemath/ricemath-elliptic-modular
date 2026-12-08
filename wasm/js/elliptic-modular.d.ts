@@ -80,4 +80,5 @@ export type LoadedModule = Readonly<{
   f64: Readonly<Functions>;
   f32: Readonly<Functions>;
 }>;
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<LoadedModule>;
+/** With no argument, loads the elliptic-modular.wasm file packaged next to the .js file. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<LoadedModule>;

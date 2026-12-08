@@ -2,10 +2,32 @@
 
 ## Status
 
-The repository-local package `ricemath_elliptic_modular` is not published. There
-is no wheel. It uses the shared C library built from this checkout. The package
-requires Python 3.10 or later and has only standard-library runtime dependencies.
-The gate uses pytest and ruff to check the package, replay, threads, and example.
+The import package is `pyrmellipticmodular`. maturin builds its platform
+wheels (`python/pyproject.toml`, `bindings = "pyo3"`, abi3 for CPython 3.11 and
+later); the workflow `.github/workflows/wheels.yml` builds them with
+maturin-action for Linux, macOS and Windows. The wheel uses the compiled pyo3
+module `pyrmellipticmodular._native_pyo3`: the package imports its functions
+from that module. The wheel also holds the ctypes layer (`_native.py`,
+`_functions.py`, `_errors.py`). The ctypes layer is the fallback: the package
+uses it only when `_native_pyo3` is not importable, for example in a source
+checkout. Both have the same names, signatures and error classes. The gate uses
+pytest and ruff to check the package, replay, threads, and example. It builds
+the wheel with maturin, installs it in a fresh virtual environment, checks that
+`_native_pyo3` is the module in use, and replays the fixtures through it.
+
+## Install
+
+```sh
+pip install pyrmellipticmodular
+```
+
+```python
+import pyrmellipticmodular
+```
+
+The wheel does not hold the C library. The ctypes fallback looks for it in
+this order: the path in `RICEMATH_ELLIPTIC_MODULAR_LIB`, then `_lib/` beside
+`_native.py`, then `target/release/` beneath the repository root (checkout).
 
 ## Why ctypes
 
@@ -34,7 +56,7 @@ PYTHONPATH=python RICEMATH_ELLIPTIC_MODULAR_LIB=/absolute/path/libricemath_ellip
 ```
 
 An explicit library path replaces the default; a load failure raises
-`LibraryNotFoundError` and reports both paths. Use a library from the same
+`LibraryNotFoundError` and names all three locations. Use a library from the same
 checkout so that all required C exports are present.
 
 ## API

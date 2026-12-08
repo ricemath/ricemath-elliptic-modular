@@ -11,9 +11,9 @@ import sys
 from dataclasses import FrozenInstanceError, astuple
 from pathlib import Path
 
+import pyrmellipticmodular as em
 import pytest
-import ricemath_elliptic_modular as em
-from ricemath_elliptic_modular import _errors, _functions, _native
+from pyrmellipticmodular import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("/// Why")[0])
@@ -43,7 +43,7 @@ def test_core_bits(name: str, suffix: str) -> None:
 
 def test_surface() -> None:
     """Given the package, when inspecting it, then stubs and version agree."""
-    tree = ast.parse((ROOT / "python/ricemath_elliptic_modular/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmellipticmodular/__init__.pyi").read_text())
     declarations: dict[str, ast.AST] = {
         n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
     }
@@ -98,10 +98,10 @@ def test_error(name: str, args: tuple[float, ...], suffix: str) -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing explicit library, when importing, then the loader explains both paths."""
+    """Given a missing explicit library, when importing, then all three paths are named."""
     missing = str(tmp_path / "absent.so")
     run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_elliptic_modular"],
+        [sys.executable, "-c", "import pyrmellipticmodular"],
         env=os.environ | {"RICEMATH_ELLIPTIC_MODULAR_LIB": missing},
         capture_output=True,
         text=True,
@@ -111,6 +111,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in run.stderr
     assert missing in run.stderr
     assert "target/release" in run.stderr
+    assert "_lib" in run.stderr
 
 
 @pytest.mark.parametrize(

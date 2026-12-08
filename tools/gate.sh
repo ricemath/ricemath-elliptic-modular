@@ -88,6 +88,61 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json owner field orcid must be empty")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that tests read; a name ending in / is a folder.
+EXTRA = ("PLAN.md", "spec/", "docs/guide/", "tools/lint/check_fn_docs.py") + tuple(
+    f"docs/{name}" for name in ("c-api.md", "excel-xll.md", "excel.md", "go.md", "matlab.md", "perl.md",
+                                "platforms.md", "python.md", "validation-report.json", "wasm.md"))
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    raise SystemExit(f"crates.io package: {message}")
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                        capture_output=True, text=True, check=False)
+if result.returncode != 0:
+    fail(f"cargo package --list failed with exit code {result.returncode}: {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -102,6 +157,14 @@ cargo fmt --all --check
 
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
+
+step "pyo3 package python/pyo3: fmt, clippy -D warnings, build of pyrmellipticmodular._native_pyo3"
+PYO3_ARGS="--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+PYO3_PYTHON=python3 cargo clippy $PYO3_ARGS --all-targets -- -D warnings
+PYO3_PYTHON=python3 cargo build $PYO3_ARGS --release
+mkdir -p target/pyo3
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
 
 # File guards allow checks for repository content that is not present yet.
 step "lint standard v1"
@@ -199,7 +262,7 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && golangci-lint run --allow-parallel-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
@@ -275,7 +338,45 @@ ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR="$PWD/target/pyo3" RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install in a fresh venv and replay"
+ROOT_DIR=$PWD
+rm -rf target/wheels target/wheel-venv target/wheel-run
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed (it builds the pyo3 wheel)"
+(
+  cd python
+  CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$ROOT_DIR/target/pyo3-build" \
+    maturin build --release --offline --locked --interpreter python3 --out "$ROOT_DIR/target/wheels" --quiet
+)
+WHEEL=$(python3 -I - <<'PYWHEEL'
+import pathlib, sys, zipfile
+wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
+names = [w.name for w in wheels]
+if len(wheels) != 1 or not names[0].startswith("pyrmellipticmodular-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected exactly one pyrmellipticmodular-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+members = zipfile.ZipFile(wheels[0]).namelist()
+if not any(n.startswith("pyrmellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
+  sys.exit(f"{names[0]} has no compiled pyrmellipticmodular/_native_pyo3 module: {members}")
+missing = {f"pyrmellipticmodular/{m}.py" for m in ("__init__", "_native", "_functions", "_errors")} - set(members)
+if missing:
+  sys.exit(f"{names[0]} lacks the ctypes layer files {sorted(missing)}")
+print(wheels[0])
+PYWHEEL
+)
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$WHEEL"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  unset PYTHONPATH RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR
+  VENV_PY="$ROOT_DIR/target/wheel-venv/bin/python"
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmellipticmodular as m; b = m._backend; p = pathlib.Path(b.__file__) if b else None; sys.exit(0 if b is not None and b.__name__ == "pyrmellipticmodular._native_pyo3" and "wheel-venv" in str(p) and p.suffix in (".so", ".pyd") else f"the compiled module from the wheel is not in use: {b}")'
+  # The C library is not in the wheel; the replay also runs the ctypes layer over the gate build.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel \
+    RICEMATH_ELLIPTIC_MODULAR_LIB="$ROOT_DIR/target/release/libricemath_elliptic_modular_capi.so" \
+    RICEMATH_ELLIPTIC_MODULAR_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py"
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

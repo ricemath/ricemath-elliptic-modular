@@ -2,11 +2,11 @@
 
 ## Status
 
-The import package is `pyrmellipticmodular`. maturin builds its platform
+The import package is `pyrmathellipticmodular`. maturin builds its platform
 wheels (`python/pyproject.toml`, `bindings = "pyo3"`, abi3 for CPython 3.11 and
 later); the workflow `.github/workflows/wheels.yml` builds them with
 maturin-action for Linux, macOS and Windows. The wheel uses the compiled pyo3
-module `pyrmellipticmodular._native_pyo3`: the package imports its functions
+module `pyrmathellipticmodular._native_pyo3`: the package imports its functions
 from that module. The wheel also holds the ctypes layer (`_native.py`,
 `_functions.py`, `_errors.py`). The ctypes layer is the fallback: the package
 uses it only when `_native_pyo3` is not importable, for example in a source
@@ -18,11 +18,11 @@ the wheel with maturin, installs it in a fresh virtual environment, checks that
 ## Install
 
 ```sh
-pip install pyrmellipticmodular
+pip install pyrmathellipticmodular
 ```
 
 ```python
-import pyrmellipticmodular
+import pyrmathellipticmodular
 ```
 
 The wheel does not hold the C library. The ctypes fallback looks for it in

@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmellipticmodular as em
+import pyrmathellipticmodular as em
 from test_replay import FUNCTIONS, Row, arguments, read_results, result_bits
 
 

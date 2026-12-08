@@ -37,13 +37,13 @@ fn py_complex<T: Real>(py: Python<'_>, z: Complex<T>) -> Bound<'_, PyAny> {
     PyComplex::from_doubles(py, z.re.to_f64(), z.im.to_f64()).into_any()
 }
 
-/// A record class of `pyrmellipticmodular._records`, called with `args`.
+/// A record class of `pyrmathellipticmodular._records`, called with `args`.
 fn record<'py>(
     py: Python<'py>,
     class: &str,
     args: impl pyo3::call::PyCallArgs<'py>,
 ) -> PyResult<Bound<'py, PyAny>> {
-    py.import("pyrmellipticmodular._records")?
+    py.import("pyrmathellipticmodular._records")?
         .getattr(class)?
         .call1(args)
 }

@@ -29,14 +29,14 @@ def scenario_tests(feature: pathlib.Path) -> list[str]:
 
 
 def load_native_pyo3() -> types.ModuleType:
-    """Import pyrmellipticmodular._native_pyo3 from the folder that the gate builds it to."""
+    """Import pyrmathellipticmodular._native_pyo3 from the folder that the gate builds it to."""
     folder = os.environ.get("RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR")
     if not folder:
         pytest.skip("RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR is not set (tools/gate.sh sets it)")
-    package = importlib.import_module("pyrmellipticmodular")
+    package = importlib.import_module("pyrmathellipticmodular")
     if folder not in package.__path__:
         package.__path__.append(folder)
-    return importlib.import_module("pyrmellipticmodular._native_pyo3")
+    return importlib.import_module("pyrmathellipticmodular._native_pyo3")
 
 
 def test_every_scenario_has_a_test() -> None:
@@ -111,6 +111,6 @@ def test_package_manifest_matches_the_rules() -> None:
 def test_native_module_imports() -> None:
     """Given the built package, when the module is imported, then the import succeeds."""
     native = load_native_pyo3()
-    assert native.__name__ == "pyrmellipticmodular._native_pyo3"
-    assert sys.modules["pyrmellipticmodular._native_pyo3"] is native
+    assert native.__name__ == "pyrmathellipticmodular._native_pyo3"
+    assert sys.modules["pyrmathellipticmodular._native_pyo3"] is native
     assert native.ellipk(0.0) == pytest.approx(math.pi / 2)

@@ -142,7 +142,7 @@ The [platforms](docs/platforms.md) document records the target coverage.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmellipticmodular`, `f32` and `f64`).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathellipticmodular`, `f32` and `f64`).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 
@@ -184,6 +184,9 @@ Status: complete, not yet published.
 See [docs/excel-xll.md](docs/excel-xll.md).
 
 ### MATLAB and Octave
+
+The local package `pyrmathellipticmodular` uses ctypes to call the C library in both precisions.
+The PyPI package is `pyrmathellipticmodular` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
 
 The repository of this crate also contains a binding over the C library for MATLAB and Octave, through a MEX gateway.
 Status: complete, not yet published.

@@ -9,7 +9,7 @@ gate host, so each scenario is a plain pytest test.
 import array
 import inspect
 
-from pyrmellipticmodular import _functions
+from pyrmathellipticmodular import _functions
 from test_bdd_pyo3_package import load_native_pyo3
 from test_bdd_pyo3_parity import outcome
 

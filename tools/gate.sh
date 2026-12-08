@@ -158,7 +158,7 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-step "pyo3 package python/pyo3: fmt, clippy -D warnings, build of pyrmellipticmodular._native_pyo3"
+step "pyo3 package python/pyo3: fmt, clippy -D warnings, build of pyrmathellipticmodular._native_pyo3"
 PYO3_ARGS="--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 PYO3_PYTHON=python3 cargo clippy $PYO3_ARGS --all-targets -- -D warnings
@@ -185,6 +185,12 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -352,12 +358,12 @@ WHEEL=$(python3 -I - <<'PYWHEEL'
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmellipticmodular-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected exactly one pyrmellipticmodular-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.0-cp311-abi3-<platform> wheel, found {names}")
 members = zipfile.ZipFile(wheels[0]).namelist()
-if not any(n.startswith("pyrmellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
-  sys.exit(f"{names[0]} has no compiled pyrmellipticmodular/_native_pyo3 module: {members}")
-missing = {f"pyrmellipticmodular/{m}.py" for m in ("__init__", "_native", "_functions", "_errors")} - set(members)
+if not any(n.startswith("pyrmathellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
+  sys.exit(f"{names[0]} has no compiled pyrmathellipticmodular/_native_pyo3 module: {members}")
+missing = {f"pyrmathellipticmodular/{m}.py" for m in ("__init__", "_native", "_functions", "_errors")} - set(members)
 if missing:
   sys.exit(f"{names[0]} lacks the ctypes layer files {sorted(missing)}")
 print(wheels[0])
@@ -370,7 +376,7 @@ mkdir -p target/wheel-run
   cd target/wheel-run
   unset PYTHONPATH RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR
   VENV_PY="$ROOT_DIR/target/wheel-venv/bin/python"
-  "$VENV_PY" -I -c 'import pathlib, sys, pyrmellipticmodular as m; b = m._backend; p = pathlib.Path(b.__file__) if b else None; sys.exit(0 if b is not None and b.__name__ == "pyrmellipticmodular._native_pyo3" and "wheel-venv" in str(p) and p.suffix in (".so", ".pyd") else f"the compiled module from the wheel is not in use: {b}")'
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmathellipticmodular as m; b = m._backend; p = pathlib.Path(b.__file__) if b else None; sys.exit(0 if b is not None and b.__name__ == "pyrmathellipticmodular._native_pyo3" and "wheel-venv" in str(p) and p.suffix in (".so", ".pyd") else f"the compiled module from the wheel is not in use: {b}")'
   # The C library is not in the wheel; the replay also runs the ctypes layer over the gate build.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel \
     RICEMATH_ELLIPTIC_MODULAR_LIB="$ROOT_DIR/target/release/libricemath_elliptic_modular_capi.so" \

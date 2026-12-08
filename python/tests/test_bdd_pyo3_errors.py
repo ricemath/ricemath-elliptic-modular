@@ -5,10 +5,10 @@ pytest test; test_bdd_pyo3_package.test_every_scenario_has_a_test keeps the feat
 tests here in step.
 """
 
-import pyrmellipticmodular
+import pyrmathellipticmodular
 import pytest
-from pyrmellipticmodular import _errors
-from pyrmellipticmodular._native import ErrorDetail
+from pyrmathellipticmodular import _errors
+from pyrmathellipticmodular._native import ErrorDetail
 from test_bdd_pyo3_package import load_native_pyo3
 
 FIELDS = ("expected", "found", "index", "expected_value", "found_value")
@@ -78,7 +78,7 @@ def test_each_status_maps_to_the_same_class() -> None:
     # A real Rust error of a function equals the error of the C library through ctypes.
     for m in (2.0, float("nan"), float("inf")):
         with pytest.raises(_errors.EllipticModularError) as theirs:
-            pyrmellipticmodular.ellipk(m)
+            pyrmathellipticmodular.ellipk(m)
         with pytest.raises(native.EllipticModularError) as ours:
             native.ellipk(m)
         assert state(ours.value) == state(theirs.value)

@@ -11,9 +11,9 @@ import sys
 from dataclasses import FrozenInstanceError, astuple
 from pathlib import Path
 
-import pyrmellipticmodular as em
+import pyrmathellipticmodular as em
 import pytest
-from pyrmellipticmodular import _errors, _functions, _native
+from pyrmathellipticmodular import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("/// Why")[0])
@@ -43,7 +43,7 @@ def test_core_bits(name: str, suffix: str) -> None:
 
 def test_surface() -> None:
     """Given the package, when inspecting it, then stubs and version agree."""
-    tree = ast.parse((ROOT / "python/pyrmellipticmodular/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathellipticmodular/__init__.pyi").read_text())
     declarations: dict[str, ast.AST] = {
         n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
     }
@@ -101,7 +101,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing explicit library, when importing, then all three paths are named."""
     missing = str(tmp_path / "absent.so")
     run = subprocess.run(
-        [sys.executable, "-c", "import pyrmellipticmodular"],
+        [sys.executable, "-c", "import pyrmathellipticmodular"],
         env=os.environ | {"RICEMATH_ELLIPTIC_MODULAR_LIB": missing},
         capture_output=True,
         text=True,

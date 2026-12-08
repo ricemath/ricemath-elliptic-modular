@@ -11,8 +11,10 @@ fn heading_position(heading: &str) -> usize {
             Some((start, line))
         })
         .find(|(_, line)| *line == heading)
-        .map(|(start, _)| start)
-        .unwrap_or_else(|| panic!("README must have the heading {heading}"))
+        .map_or_else(
+            || panic!("README must have the heading {heading}"),
+            |(start, _)| start,
+        )
 }
 
 #[test]

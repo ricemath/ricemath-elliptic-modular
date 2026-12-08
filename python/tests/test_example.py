@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmellipticmodular as em
+import pyrmathellipticmodular as em
 
 ROOT = Path(__file__).resolve().parents[2]
 

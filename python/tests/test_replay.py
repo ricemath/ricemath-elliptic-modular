@@ -9,7 +9,7 @@ from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
-import pyrmellipticmodular as em
+import pyrmathellipticmodular as em
 import pytest
 
 RESULTS_VARIABLE = "RICEMATH_ELLIPTIC_MODULAR_RESULTS"
@@ -130,8 +130,8 @@ def result_bits(value: object) -> tuple[str, ...]:
 
 def ctypes_backend() -> SimpleNamespace:
     """Return the ctypes layer over the C library, whichever backend the package uses."""
-    functions = importlib.import_module("pyrmellipticmodular._functions")
-    errors = importlib.import_module("pyrmellipticmodular._errors")
+    functions = importlib.import_module("pyrmathellipticmodular._functions")
+    errors = importlib.import_module("pyrmathellipticmodular._errors")
     return SimpleNamespace(**functions.EXPORTED, EllipticModularError=errors.EllipticModularError)
 
 
@@ -141,13 +141,13 @@ def pyo3_backend() -> ModuleType:
     if backend is not None:
         return backend
     if os.environ.get(REQUIRE_PYO3_VARIABLE):
-        pytest.fail("the installed package does not use pyrmellipticmodular._native_pyo3")
+        pytest.fail("the installed package does not use pyrmathellipticmodular._native_pyo3")
     folder = os.environ.get(PYO3_DIR_VARIABLE)
     if not folder:
         pytest.skip(f"{PYO3_DIR_VARIABLE} is not set (tools/gate.sh sets it)")
     if folder not in em.__path__:
         em.__path__.append(folder)
-    return importlib.import_module("pyrmellipticmodular._native_pyo3")
+    return importlib.import_module("pyrmathellipticmodular._native_pyo3")
 
 
 BACKENDS: dict[str, Callable[[], object]] = {
@@ -195,7 +195,7 @@ def test_fixture_rows_replay(name: str) -> None:
 def test_pyo3_replay_covers_both_precisions() -> None:
     """Given the fixtures, when replayed through _native_pyo3, then f64 and f32 rows pass."""
     backend = pyo3_backend()
-    assert backend.__name__ == "pyrmellipticmodular._native_pyo3"
+    assert backend.__name__ == "pyrmathellipticmodular._native_pyo3"
     rows, _ = read_results()
     for precision in ("f64", "f32"):
         chosen = [row for row in rows if row.precision == precision]

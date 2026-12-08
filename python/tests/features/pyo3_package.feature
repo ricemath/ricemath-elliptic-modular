@@ -1,5 +1,5 @@
 Feature: pyo3 Cargo package python/pyo3
-  The package python/pyo3 builds the module pyrmellipticmodular._native_pyo3 outside the root workspace.
+  The package python/pyo3 builds the module pyrmathellipticmodular._native_pyo3 outside the root workspace.
 
   Scenario: package is excluded from the root workspace
     Given the root Cargo.toml
@@ -13,5 +13,5 @@ Feature: pyo3 Cargo package python/pyo3
 
   Scenario: native module imports
     Given the package built by the gate
-    When import pyrmellipticmodular._native_pyo3 runs
+    When import pyrmathellipticmodular._native_pyo3 runs
     Then the import succeeds

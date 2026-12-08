@@ -28,18 +28,18 @@ import importlib.util, os, sys
 python = os.environ["CHILD_PYTHON"]
 extra = [f for f in os.environ["CHILD_EXTRA"].split(os.pathsep) if f]
 sys.path.insert(0, python)
-init = python + "/pyrmellipticmodular/__init__.py"
+init = python + "/pyrmathellipticmodular/__init__.py"
 spec = importlib.util.spec_from_file_location(
-    "pyrmellipticmodular", init,
-    submodule_search_locations=[python + "/pyrmellipticmodular", *extra])
+    "pyrmathellipticmodular", init,
+    submodule_search_locations=[python + "/pyrmathellipticmodular", *extra])
 package = importlib.util.module_from_spec(spec)
-sys.modules["pyrmellipticmodular"] = package
+sys.modules["pyrmathellipticmodular"] = package
 spec.loader.exec_module(package)
-from pyrmellipticmodular._table import FUNCTIONS
+from pyrmathellipticmodular._table import FUNCTIONS
 names = [n + s for n in FUNCTIONS for s in ("", "_f32")]
 origins = {getattr(package, n).__module__ or "builtin" for n in names}
 print(type(package._backend).__name__ if package._backend else "ctypes", sorted(origins))
-native = sys.modules.get("pyrmellipticmodular._native_pyo3")
+native = sys.modules.get("pyrmathellipticmodular._native_pyo3")
 print(native is not None and all(getattr(package, n) is getattr(native, n) for n in names))
 print(package.ellipk(0.25), package.EllipticModularError.__module__)
 """,
@@ -61,10 +61,10 @@ def test_import_falls_back_to_ctypes() -> None:
     backend, same, value = child(folder)
     assert backend.startswith("module")
     assert same == "True"
-    assert value.endswith("pyrmellipticmodular._native_pyo3") or "_native_pyo3" in value
+    assert value.endswith("pyrmathellipticmodular._native_pyo3") or "_native_pyo3" in value
     backend, same, fallback = child()
-    assert backend == "ctypes ['pyrmellipticmodular._functions']"
+    assert backend == "ctypes ['pyrmathellipticmodular._functions']"
     assert same == "False"
-    assert fallback.endswith("pyrmellipticmodular._errors")
+    assert fallback.endswith("pyrmathellipticmodular._errors")
     # Both sources give the same value.
     assert value.split()[0] == fallback.split()[0]

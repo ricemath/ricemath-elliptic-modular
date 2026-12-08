@@ -1,4 +1,4 @@
-Feature: exception classes of pyrmellipticmodular._native_pyo3
+Feature: exception classes of pyrmathellipticmodular._native_pyo3
   The pyo3 module raises the same exception classes as the ctypes layer (_errors.py).
 
   Scenario: error classes match the ctypes layer

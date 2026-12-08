@@ -1,7 +1,7 @@
-//! The pyo3 module `pyrmellipticmodular._native_pyo3`.
+//! The pyo3 module `pyrmathellipticmodular._native_pyo3`.
 //!
 //! The exception classes have the same names, bases, fields and status numbers as
-//! `python/pyrmellipticmodular/_errors.py`. A Rust [`Error`] becomes the class that the ctypes
+//! `python/pyrmathellipticmodular/_errors.py`. A Rust [`Error`] becomes the class that the ctypes
 //! layer raises for the same C status, with the same message.
 
 mod functions;
@@ -150,7 +150,7 @@ fn status_of(e: &Error, params: &[&str]) -> (i32, &'static str, &'static str) {
 /// The exception for a full status, a field and a reason.
 fn status_error(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyErr {
     let make = || -> PyResult<PyErr> {
-        let module = py.import("pyrmellipticmodular._native_pyo3")?;
+        let module = py.import("pyrmathellipticmodular._native_pyo3")?;
         let record = module.getattr("ErrorDetail")?;
         let detail = record.call1((code, field.as_bytes(), reason.as_bytes()))?;
         let errors = module.getattr("ERRORS")?.cast_into::<PyTuple>()?;
@@ -201,15 +201,15 @@ fn raise_rust_error(py: Python<'_>, variant: &str) -> PyResult<()> {
     Err(rust_error(py, &e, &["m", "out"]))
 }
 
-/// The module `pyrmellipticmodular._native_pyo3`.
+/// The module `pyrmathellipticmodular._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let classes = PyModule::from_code(
         py,
         CLASSES,
-        c"pyrmellipticmodular/_native_pyo3_errors.py",
-        c"pyrmellipticmodular._native_pyo3_errors",
+        c"pyrmathellipticmodular/_native_pyo3_errors.py",
+        c"pyrmathellipticmodular._native_pyo3_errors",
     )?;
     let kind_name = wrap_pyfunction!(error_kind_name, m)?;
     classes.setattr("error_kind_name", &kind_name)?;

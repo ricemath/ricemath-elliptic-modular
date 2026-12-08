@@ -1,55 +1,35 @@
 # ricemath-elliptic-modular
 
-<!-- factory-progress:start -->
-## Factory progress
+This crate calculates elliptic integrals, Jacobi elliptic functions, Jacobi theta functions and modular functions in Rust.
+It is for engineers and scientists.
+It uses the arithmetic-geometric mean (AGM), the descending Landen transformation and q-series.
+Every function is validated against high-precision reference values.
 
-Updated: 2026-12-07 19:03:22 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 120
-Commits to the 500 close: 380
+- `no_std`: disable the default `std` feature.
+- No allocation.
+- No unsafe code.
+- `f32` and `f64` for real and complex arguments.
+- All transcendental math uses `libm` through `Float`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 120 | 1 | 1 | 0 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- None.
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-Compute elliptic integrals, Jacobi elliptic and theta functions, and modular functions in Rust for engineers and scientists using the arithmetic-geometric mean (AGM), descending Landen transformation, and q-series.
-
-## What you can compute
-
-- [Compute complete elliptic integrals K and E from parameter m](docs/guide/complete-elliptic-integrals-from-parameter.md).
-- [Convert between elliptic nome q and parameter m](docs/guide/elliptic-nome-and-parameter.md).
-- [Compute real Jacobi sn, cn, dn and amplitude](docs/guide/real-jacobi-elliptic-functions.md).
-- [Compute complex Jacobi sn, cn and dn](docs/guide/complex-jacobi-elliptic-functions.md).
-- [Compute Jacobi theta functions from a complex nome](docs/guide/jacobi-theta-functions-from-nome.md).
-- [Reduce tau to the modular fundamental domain](docs/guide/reduce-tau-to-fundamental-domain.md).
-- [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](docs/guide/modular-functions-from-tau.md).
-
-[Browse the guide index and “Which function do I need?” map](docs/guide/index.md).
-
-## Install and compute complete elliptic integrals
-
-The package version is `0.1.0`. It is not published; `publish = false` remains set.
-For a local checkout, put this dependency in your application's `Cargo.toml`:
-
-```toml
-[dependencies]
-ricemath-elliptic-modular = { path = "../ricemath-elliptic-modular" }
+```sh
+cargo add ricemath-elliptic-modular
 ```
 
-Adjust the path to your checkout. After publication, the version dependency is
-`ricemath-elliptic-modular = "0.1.0"`.
+Or put this line in the `[dependencies]` section of your `Cargo.toml`:
 
-This quick start computes K and E at parameter `m = 1/2` by the AGM and checks the Legendre relation.
-Run the body inside a function returning `Result<(), ricemath_elliptic_modular::Error>`.
+```toml
+ricemath-elliptic-modular = "0.1"
+```
+
+For `no_std`, add `default-features = false` to the dependency.
+
+## Example
+
+This example calculates K and E at the parameter `m = 1/2` with the AGM.
+Then it checks the Legendre relation.
+Put the body in a function that returns `Result<(), ricemath_elliptic_modular::Error>`.
 The same body runs in `tests/doc_examples.rs::readme_quick_start_block_1`.
 
 ```rust
@@ -65,11 +45,25 @@ assert!(e.is_finite());
 assert!((legendre - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
 ```
 
+## What you can compute
+
+- [Compute complete elliptic integrals K and E from parameter m](docs/guide/complete-elliptic-integrals-from-parameter.md).
+- [Convert between elliptic nome q and parameter m](docs/guide/elliptic-nome-and-parameter.md).
+- [Compute real Jacobi sn, cn, dn and amplitude](docs/guide/real-jacobi-elliptic-functions.md).
+- [Compute complex Jacobi sn, cn and dn](docs/guide/complex-jacobi-elliptic-functions.md).
+- [Compute Jacobi theta functions from a complex nome](docs/guide/jacobi-theta-functions-from-nome.md).
+- [Reduce tau to the modular fundamental domain](docs/guide/reduce-tau-to-fundamental-domain.md).
+- [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](docs/guide/modular-functions-from-tau.md).
+
+The [guide index](docs/guide/index.md) has a map: “Which function do I need?”.
+
 ## Find a function
 
-Every function below is re-exported from `ricemath_elliptic_modular` and returns `Result<value, Error>`.
-All quantities are dimensionless, except angular arguments and amplitudes expressed in radians (rad).
-Elliptic arguments `u` and `z` use the dimensionless elliptic-integral convention.
+The crate root re-exports every function below.
+Each function returns `Result<value, Error>`.
+All quantities are dimensionless.
+Angular arguments and amplitudes are the exception: they are in radians (rad).
+The elliptic arguments `u` and `z` use the dimensionless elliptic-integral convention.
 The parameter is **`m = k²`**, where `k` is the modulus.
 
 | Function | Returns (units) | Main inputs (units) | Note |
@@ -98,69 +92,117 @@ The parameter is **`m = k²`**, where `k` is the modulus.
 | `modular_discriminant` | Complex modular Δ = η²⁴ (dimensionless) | Complex `tau` (dimensionless) | q product after reduction; Im(tau) > 0. |
 | `klein_j` | Complex Klein j (dimensionless) | Complex `tau` (dimensionless) | E4³/Δ; j(i) = 1728, not the normalization j/1728. |
 
-The theta nome is `q = exp(i π tau)`; modular q-series use `exp(2 π i tau)`.
-`THETA_Q_MAX = 0.6` is re-exported at the root.
-`Complex<T>` has public `re` and `im` fields; `Reduced<T>` holds the reduction output.
-`Float` supports only `f32` and `f64`; `VERSION` gives the package version.
+The theta nome is `q = exp(i π tau)`.
+The modular q-series use `exp(2 π i tau)`.
+The crate root re-exports `THETA_Q_MAX = 0.6`.
+`Complex<T>` has the public fields `re` and `im`.
+`Reduced<T>` holds the output of the reduction.
+`Float` supports only `f32` and `f64`.
+`VERSION` gives the package version.
 
 ## Handle errors and choose input types
 
-The non-exhaustive root `Error` enum implements `Display` and `core::error::Error`.
-Match its variants with a fallback arm. All inputs must be finite, including both complex components.
+The root `Error` enum is non-exhaustive.
+It implements `Display` and `core::error::Error`.
+When you match its variants, add a fallback arm.
+All inputs must be finite, and this includes the two components of a complex input.
 
-- `InvalidInput { name, reason }`: NaN, infinity or an invalid domain. K and E reject `m > 1`; nome and Jacobi reject `m` outside [0, 1]; inverse nome rejects `q` outside [0, 1]. Theta rejects abs(q) >= 1; reduction and modular functions reject Im(tau) <= 0.
-- `Unsupported { name, reason }`: theta with `0.6 < abs(q) < 1`, or a reduction matrix entry reaching `2^MANTISSA_DIGITS`. Eta, E4, E6, Δ and j propagate reduction errors.
-- `NoValue { reason }`: a pole or a non-finite computed result. Examples include K(1), a zero denominator in complex Jacobi functions, and overflow in theta or modular functions.
-- `NoConvergence { reason }`: an AGM, Landen, reduction, theta or modular iteration fails its stop rule within its limit. See the function's rustdoc for that limit.
+- `InvalidInput { name, reason }`: NaN, infinity or an invalid domain. K and E reject `m > 1`. The nome and Jacobi functions reject `m` outside [0, 1]. The inverse nome rejects `q` outside [0, 1]. Theta rejects abs(q) >= 1. The reduction and the modular functions reject Im(tau) <= 0.
+- `Unsupported { name, reason }`: theta with `0.6 < abs(q) < 1`, or a reduction matrix entry that reaches `2^MANTISSA_DIGITS`. Eta, E4, E6, Δ and j pass on the errors of the reduction.
+- `NoValue { reason }`: a pole or a result that is not finite. Examples: K(1), a zero denominator in the complex Jacobi functions, and overflow in the theta or modular functions.
+- `NoConvergence { reason }`: an AGM, Landen, reduction, theta or modular iteration does not meet its stop rule within its limit. The rustdoc of each function gives that limit.
 
-Choose the precision with an input suffix such as `0.5_f32` or `0.5_f64`.
-Use `Complex<f32>` or `Complex<f64>` for complex arguments; a real parameter has the same underlying type.
+Choose the precision with an input suffix, for example `0.5_f32` or `0.5_f64`.
+For complex arguments, use `Complex<f32>` or `Complex<f64>`.
+A real parameter has the same underlying type.
 
-For `no_std`, add `default-features = false` to the dependency above.
-The crate allocates nothing and forbids unsafe code. All transcendental math uses `libm` through `Float`.
-The default `std` feature is enabled; disabling it builds `no_std`.
+The default `std` feature is on.
+When you disable it, the crate builds as `no_std`.
+The crate allocates no memory and forbids unsafe code.
 
 ## Check accuracy and validation coverage
 
-[Validation report](docs/validation-report.json): 1,649 f64 rows (118 error cases) and 1,571 f32 rows (148 error cases), summed across its entries; tuple components are reported separately.
-Route O compares with mpmath at 60 digits (400 for qfrom); route S cross-checks independent mpmath calculations during fixture generation.
-Route X uses scipy.special float64 values where available; route P checks identities and transformations in Rust tests; these routes are described in [PLAN.md](PLAN.md#sources-and-validation-routes).
-The report's `worst` is measured error divided by `eps * scale`, not a relative error guarantee; each fixture row supplies its acceptance factor and scale.
-Near m = 1 and odd multiples of K, real cn and dn have larger measured errors; see [design point C10](PLAN.md#design-points) and [specifications](spec/).
-Run `nice -n 10 tools/gate.sh` to replay fixtures, check properties, compare the report, and test default and no_std host builds; target coverage is recorded in [platforms](docs/platforms.md).
+The [validation report](docs/validation-report.json) has 1,649 f64 rows (118 error cases) and 1,571 f32 rows (148 error cases).
+These counts are the sums over all its entries.
+The report gives each component of a tuple separately.
+Route O compares with mpmath at 60 digits (400 for qfrom).
+Route S cross-checks independent mpmath calculations during fixture generation.
+Route X uses scipy.special float64 values where they are available.
+Route P checks identities and transformations in Rust tests.
+[PLAN.md](PLAN.md#sources-and-validation-routes) describes these routes.
+The `worst` value of the report is the measured error divided by `eps * scale`.
+It is not a guarantee of relative error.
+Each fixture row gives its acceptance factor and scale.
+Near m = 1 and odd multiples of K, real cn and dn have larger measured errors.
+See [design point C10](PLAN.md#design-points) and the [specifications](spec/).
+Run `nice -n 10 tools/gate.sh` to replay the fixtures, check properties, compare the report, and test the default and `no_std` host builds.
+The [platforms](docs/platforms.md) document records the target coverage.
 
-## C library
+## Other languages
 
-The C library `capi/` gives C the functions listed in [docs/c-api.md](docs/c-api.md), with the bits of the Rust result.
-It is stateless and builds without `std`; it uses `unsafe` only at the C boundary, while the Rust crate has no unsafe code.
-It is not published.
+### Python
 
-A pure Go port of every function is in `go/` (package `ellipticmodular`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-A pure-Perl port is in `perl/` (Perl core runtime only, no compiler); see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+The repository of this crate also contains a binding over the C library for Python (`pyrmellipticmodular`, `f32` and `f64`).
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a C library over this crate in `capi/` (stateless, builds without `std`, the same bits as the Rust result).
+It uses `unsafe` only at the C boundary.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers, in `f32` and `f64`.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `ellipticmodular`, standard library only, `float32` and `float64`).
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl (Perl core runtime only, no compiler).
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in over the WebAssembly module for Excel.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
 - [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
 
-## JavaScript and WebAssembly
+### Excel (XLL add-in)
 
-The WebAssembly module `wasm/` and its JavaScript wrapper expose the Rust functions in both precisions to Node and browsers.
-The package is private and not published; build and run it from a local checkout as described in [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over the C library for Excel on 64-bit Windows desktop.
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
 
-## Python
+### MATLAB and Octave
 
 The local package `pyrmathellipticmodular` uses ctypes to call the C library in both precisions.
 The PyPI package is `pyrmathellipticmodular` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
 
-## Check citations and licence
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, through a MEX gateway.
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
-The [specifications](spec/) record every citation with its source, locator and read state.
-All currently record `read: none`: these citations do not claim that source text was read.
+## Citations and licence
 
-- NIST Digital Library of Mathematical Functions: chapters 19, 20, 22, 23 and 27 as named in the specs; `locator: missing`, `read: none`.
+The [specifications](spec/) record each citation with its source, locator and read state.
+All citations record `read: none` at this time.
+Thus, these citations do not claim that the source text was read.
+
+- NIST Digital Library of Mathematical Functions: chapters 19, 20, 22, 23 and 27 as the specs name them; `locator: missing`, `read: none`.
 - Standard AGM, descending Landen, Jacobi addition and imaginary transformations, theta-null formulas and quasi-periodicity, modular reduction, eta product and Eisenstein q-series: named mathematical definitions; source text not read, `locator: missing`, `read: none`.
-- mpmath 1.3.0 (BSD-3-Clause): reference values and generator cross-checks only; function-name references include ellipk, ellipe, qfrom, mfrom, ellipfun, ellipf, jtheta, kleinj and eta; `read: none`.
+- mpmath 1.3.0 (BSD-3-Clause): reference values and generator cross-checks only. The function names include ellipk, ellipe, qfrom, mfrom, ellipfun, ellipf, jtheta, kleinj and eta; `read: none`.
 - scipy.special 1.16.3 (BSD-3-Clause): ellipk, ellipe and ellipj reference values only; `read: none`.
-- NumPy 2.3.5 (BSD-3-Clause): float mirror for fixture tolerance factors; provenance records this role rather than a source-text citation.
+- NumPy 2.3.5 (BSD-3-Clause): float mirror for fixture tolerance factors. The provenance records this role, not a source-text citation.
 
-See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for source use.
-Licence: **MIT OR Apache-2.0**, as declared in Cargo.toml; see [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).
+For the use of sources, see [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
+Licence: **MIT OR Apache-2.0**, as Cargo.toml declares; see [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).

@@ -28,6 +28,24 @@ function checkActions(folder) {
   }
 }
 
+// Given the workflow files, when one names a retired macOS runner, then the gate fails.
+// GitHub retired macos-13 and macos-14. Use macos-15-intel (x86_64) and macos-15 (arm64).
+function checkRunners(folder) {
+  let files;
+  try { files = readdirSync(folder); } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  for (const file of files.filter((name) => name.endsWith('.yml') || name.endsWith('.yaml'))) {
+    const lines = readFileSync(join(folder, file), 'utf8').split('\n');
+    lines.forEach((line, index) => {
+      if (/\bmacos-1[34]\b/.test(line)) {
+        throw new Error(`${file}: line ${index + 1}: retired macOS runner (use macos-15-intel or macos-15): ${line.trim()}`);
+      }
+    });
+  }
+}
+
 // Given wheels.yml, when the gate reads it, then it publishes on py-v* tags only, with trusted publishing.
 function checkWheels(file) {
   const text = readFileSync(file, 'utf8');
@@ -52,6 +70,11 @@ function checkWheels(file) {
 
 if (process.argv[2] === '--check-wheels') {
   try { checkWheels(process.argv[3] ?? '.github/workflows/wheels.yml'); } catch (error) {
+    console.error(`gate: ERROR: ${error.message}`);
+    process.exitCode = 1;
+  }
+} else if (process.argv[2] === '--check-runners') {
+  try { checkRunners(process.argv[3] ?? '.github/workflows'); } catch (error) {
     console.error(`gate: ERROR: ${error.message}`);
     process.exitCode = 1;
   }
@@ -127,6 +150,25 @@ if (process.argv[2] === '--check-wheels') {
     writeFileSync(join(folder, 'test.yml'), `${line}\n`);
     const result = spawnSync(process.execPath, [import.meta.filename, '--check-actions', folder], { encoding: 'utf8' });
     assert.equal(result.status, status, result.stderr);
+  });
+  // Given a workflow file that names a retired macOS runner, when the gate checks runners, then it fails.
+  for (const [label, line, status] of [
+    ['macos-13', '        os: macos-13', 1],
+    ['macos-14', '          - { os: macos-14, target: x }', 1],
+    ['macos-15-intel', '        os: macos-15-intel', 0],
+    ['macos-15', '        os: macos-15', 0],
+    ['macos-latest', '        os: macos-latest', 0],
+  ]) test(`runner check on ${label}`, () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-runners-'));
+    writeFileSync(join(folder, 'other.yml'), `${line}\n`);
+    after(() => rmSync(folder, { recursive: true, force: true }));
+    const result = spawnSync(process.execPath, [import.meta.filename, '--check-runners', folder], { encoding: 'utf8' });
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status === 1) assert.ok(result.stderr.includes('retired macOS runner'), result.stderr);
+  });
+  test('repository workflows name no retired macOS runner', () => {
+    const result = spawnSync(process.execPath, [import.meta.filename, '--check-runners'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
   });
   test('absent workflow folder', () => checkActions(join(temporaryFolder('gate-actions-'), 'absent')));
   test('repository actions are pinned', () => checkActions('.github/workflows'));

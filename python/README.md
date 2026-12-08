@@ -16,6 +16,8 @@ pip install pyrmathellipticmodular
 - Wheels: Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows amd64.
 - The wheel has no runtime dependency. It holds the compiled module `pyrmathellipticmodular._native_pyo3`.
 
+Read the [install guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example calculates K and E at the parameter `m = 1/2`.

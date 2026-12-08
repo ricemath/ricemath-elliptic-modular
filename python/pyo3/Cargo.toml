@@ -1,9 +1,9 @@
 [package]
-name = "pyrmellipticmodular-pyo3"
+name = "pyrmathellipticmodular-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The pyo3 module pyrmellipticmodular._native_pyo3 over ricemath-elliptic-modular."
+description = "The pyo3 module pyrmathellipticmodular._native_pyo3 over ricemath-elliptic-modular."
 license = "MIT OR Apache-2.0"
 publish = false
 

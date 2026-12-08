@@ -1,4 +1,4 @@
-Feature: parity of pyrmellipticmodular._native_pyo3 with the ctypes layer
+Feature: parity of pyrmathellipticmodular._native_pyo3 with the ctypes layer
   The pyo3 module has each public function of the ctypes layer, with the same signature and errors.
 
   Scenario: public names and signatures match

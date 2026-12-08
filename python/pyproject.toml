@@ -3,7 +3,7 @@ requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmellipticmodular"
+name = "pyrmathellipticmodular"
 version = "0.1.0"
 description = "Elliptic integrals, Jacobi elliptic, theta and modular functions over the ricemath Rust library (pyo3 module, ctypes fallback)."
 readme = "README.md"
@@ -28,11 +28,11 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-elliptic-modular-rust"
 
 [tool.maturin]
-# The wheel holds the compiled pyo3 module pyrmellipticmodular._native_pyo3 (abi3, CPython 3.11+)
+# The wheel holds the compiled pyo3 module pyrmathellipticmodular._native_pyo3 (abi3, CPython 3.11+)
 # and the Python files of the package, the ctypes layer included.
 manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
-module-name = "pyrmellipticmodular._native_pyo3"
+module-name = "pyrmathellipticmodular._native_pyo3"
 python-source = "."
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
-exclude = ["pyrmellipticmodular/_lib/**"]
+exclude = ["pyrmathellipticmodular/_lib/**"]

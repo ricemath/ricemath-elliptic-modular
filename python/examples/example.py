@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmellipticmodular as em
+import pyrmathellipticmodular as em
 
 
 def main() -> None:

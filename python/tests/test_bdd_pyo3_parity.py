@@ -10,10 +10,10 @@ import inspect
 import pathlib
 from collections.abc import Callable
 
-from pyrmellipticmodular import _errors, _functions
+from pyrmathellipticmodular import _errors, _functions
 from test_bdd_pyo3_package import load_native_pyo3
 
-PACKAGE = pathlib.Path(__file__).resolve().parents[1] / "pyrmellipticmodular"
+PACKAGE = pathlib.Path(__file__).resolve().parents[1] / "pyrmathellipticmodular"
 # Arguments that the ctypes layer rejects or that give a library error, for every parameter.
 BAD_VALUES = (float("nan"), float("inf"), -float("inf"), 2.0, -1e300, "x", b"1", None, [1.0])
 

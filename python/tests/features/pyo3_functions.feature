@@ -1,4 +1,4 @@
-Feature: functions of pyrmellipticmodular._native_pyo3
+Feature: functions of pyrmathellipticmodular._native_pyo3
   The pyo3 functions give the ctypes results. The ctypes layer has no slice function, so the
   slice scenarios check that the pyo3 module has no slice function either and that a buffer
   argument gets the same error class in both layers.

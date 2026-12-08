@@ -1,4 +1,4 @@
-# Stubs of the pyo3 module pyrmellipticmodular._native_pyo3 (the same API as the ctypes layer).
+# Stubs of the pyo3 module pyrmathellipticmodular._native_pyo3 (the same API as the ctypes layer).
 
 from ._errors import EllipticModularError as EllipticModularError
 from ._errors import ErrorDetail as ErrorDetail

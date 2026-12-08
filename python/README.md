@@ -1,15 +1,15 @@
-# pyrmellipticmodular
+# pyrmathellipticmodular
 
 Python package for elliptic integrals, Jacobi elliptic functions, theta functions and modular
 forms. It calls the C library of the Rust crate `ricemath-elliptic-modular` through `ctypes`;
-the platform wheel holds that library in `pyrmellipticmodular/_lib/`.
+the platform wheel holds that library in `pyrmathellipticmodular/_lib/`.
 
 ```sh
-pip install pyrmellipticmodular
+pip install pyrmathellipticmodular
 ```
 
 ```python
-import pyrmellipticmodular as em
+import pyrmathellipticmodular as em
 
 print(em.ellipk(0.5))
 ```

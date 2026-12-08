@@ -148,8 +148,8 @@ The package is private and not published; build and run it from a local checkout
 
 ## Python
 
-The local package `pyrmellipticmodular` uses ctypes to call the C library in both precisions.
-The PyPI package is `pyrmellipticmodular` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
+The local package `pyrmathellipticmodular` uses ctypes to call the C library in both precisions.
+The PyPI package is `pyrmathellipticmodular` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
 
 ## Check citations and licence
 

@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-elliptic-modular"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Elliptic integrals, Jacobi elliptic and theta functions, elliptic nome, Dedekind eta, Eisenstein series and Klein j-invariant for f32 and f64 in Rust; no_std, no allocation."
@@ -19,9 +19,6 @@ include = [
     "/docs/matlab.md", "/docs/perl.md", "/docs/platforms.md", "/docs/python.md",
     "/docs/validation-report.json", "/docs/wasm.md",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [workspace]
 members = ["capi", "wasm"]
 exclude = ["python/pyo3"]

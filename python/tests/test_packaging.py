@@ -28,13 +28,21 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     assert "setuptools" not in project.get("tool", {})
 
 
-def test_wheels_workflow_uses_maturin_action_without_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds all platforms, no publish."""
+def test_wheels_workflow_publishes_only_on_py_tag() -> None:
+    """Given wheels.yml, then maturin-action builds all platforms and only publish publishes."""
     text = WORKFLOW.read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
     names = set(re.findall(r"^\s*- name: ([\w-]+)$", text, re.MULTILINE))
     assert set(PLATFORMS) <= names, f"missing platforms {set(PLATFORMS) - names}"
-    assert not re.search(r"secrets\.|publish|upload\s|twine|id-token", text.split("\n", 4)[-1])
+    assert not re.search(r"secrets\.|twine", text)
+    jobs = re.split(r"^  (?=[a-z][a-z-]*:\s*$)", text, flags=re.MULTILINE)[1:]
+    publish = [j for j in jobs if j.startswith("publish:")]
+    assert len(publish) == 1
+    assert "needs: wheels" in publish[0]
+    assert "startsWith(github.ref, 'refs/tags/py-v')" in publish[0]
+    assert "id-token: write" in publish[0]
+    others = [j for j in jobs if j is not publish[0]]
+    assert all("id-token" not in j and "gh-action-pypi-publish" not in j for j in others)
     for line in re.findall(r"uses: (\S+)", text):
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", line), f"action not pinned: {line}"

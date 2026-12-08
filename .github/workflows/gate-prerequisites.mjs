@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'g++', 'gcc', 'go',
@@ -28,7 +28,34 @@ function checkActions(folder) {
   }
 }
 
-if (process.argv[2] === '--check-actions') {
+// Given wheels.yml, when the gate reads it, then it publishes on py-v* tags only, with trusted publishing.
+function checkWheels(file) {
+  const text = readFileSync(file, 'utf8');
+  const fail = (message) => { throw new Error(`${file}: ${message}`); };
+  checkActions(dirname(file));
+  if (!/^\s*tags: \["py-v\*"\]\s*$/m.test(text)) fail('tag trigger must be py-v*');
+  if (/"v\*"/.test(text)) fail('the v* tag trigger must be removed');
+  if (!/^  workflow_dispatch:\s*$/m.test(text)) fail('workflow_dispatch trigger is missing');
+  const publish = text.match(/^  publish:\n([\s\S]*)$/m);
+  if (!publish) fail('job publish is missing');
+  const body = publish[1];
+  if (!/^    needs: wheels\s*$/m.test(body)) fail('job publish must need the build jobs');
+  if (!/^    runs-on: ubuntu-24\.04\s*$/m.test(body)) fail('job publish must run on ubuntu-24.04');
+  if (!/if: \$\{\{ startsWith\(github\.ref, 'refs\/tags\/py-v'\) \}\}/.test(body)) fail('job publish must run only on py-v tags');
+  if (!/name: pypi\n\s+url: https:\/\/pypi\.org\/p\/pyrmathellipticmodular\s*\n/.test(body)) fail('environment pypi with the project url is missing');
+  if (!/permissions:\n\s+id-token: write\n\s+contents: read/.test(body)) fail('job publish needs id-token: write');
+  if (!/Check that the version matches the tag/.test(body)) fail('the version check step is missing');
+  if (!/pypa\/gh-action-pypi-publish@[a-f0-9]{40} # v[\d.]+\n\s+with:\n\s+packages-dir: dist/.test(body)) fail('publish step with packages-dir dist is missing');
+  const before = text.slice(0, publish.index);
+  if (/id-token/.test(before)) fail('only the publish job may have id-token: write');
+}
+
+if (process.argv[2] === '--check-wheels') {
+  try { checkWheels(process.argv[3] ?? '.github/workflows/wheels.yml'); } catch (error) {
+    console.error(`gate: ERROR: ${error.message}`);
+    process.exitCode = 1;
+  }
+} else if (process.argv[2] === '--check-actions') {
   try { checkActions(process.argv[3] ?? '.github/workflows'); } catch (error) {
     console.error(`gate: ERROR: ${error.message}`);
     process.exitCode = 1;
@@ -134,6 +161,24 @@ function releaseCheck(folder) {
 }
 
 if (!process.argv[2]) {
+  test('repository wheels workflow publishes on py-v tags', () => {
+    const result = spawnSync(process.execPath, [import.meta.filename, '--check-wheels'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  });
+  for (const [label, edit, message] of [
+    ['missing publish job', (source) => source.replace(/^  publish:\n[\s\S]*$/m, ''), 'job publish is missing'],
+    ['unpinned publish action', (source) => source.replace('pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b', 'pypa/gh-action-pypi-publish@v1'), 'action must be pinned'],
+    ['v* tag trigger', (source) => source.replace('tags: ["py-v*"]', 'tags: ["v*"]'), 'tag trigger must be py-v*'],
+  ]) test(`wheels workflow fails without: ${label}`, () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-wheels-'));
+    const file = join(folder, 'wheels.yml');
+    writeFileSync(file, edit(readFileSync('.github/workflows/wheels.yml', 'utf8')));
+    after(() => rmSync(folder, { recursive: true, force: true }));
+    const result = spawnSync(process.execPath, [import.meta.filename, '--check-wheels', file], { encoding: 'utf8' });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes(message), result.stderr);
+  });
+
   test('real release files pass the gate step', () => {
     const result = releaseCheck(resolve('.'));
     assert.equal(result.error, undefined);

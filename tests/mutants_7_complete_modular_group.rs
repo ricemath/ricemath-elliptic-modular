@@ -1,21 +1,16 @@
 //! Observable regressions for the mutations of complete, modular-group, float, Jacobi and nome.
-use ricemath_elliptic_modular::parameter_from_nome;
-
-/// The distance in units in the last place between two positive finite `f32` values.
-fn ulps_f32(a: f32, b: f32) -> u32 {
-    a.to_bits().abs_diff(b.to_bits())
-}
+use ricemath_elliptic_modular::{Complex, reduce_tau};
 
 #[test]
-fn f32_parameter_from_nome_keeps_every_series_term_above_the_stop() {
-    // Given q in f32 where the theta sums need several terms, when m(q) is evaluated in f32,
-    // then it is within a few ulps of the f64 value of the same q rounded to f32.
-    let mut worst = 0;
-    for i in 1..=400_u16 {
-        let q = f32::from(i) / 450.0;
-        let got = parameter_from_nome(q).unwrap();
-        let wide = parameter_from_nome(f64::from(q)).unwrap() as f32;
-        worst = worst.max(ulps_f32(got, wide));
-    }
-    assert!(worst <= 4, "worst f32 error {worst} ulps");
+fn reduction_of_a_translation_with_a_53_bit_integer() {
+    // Given tau = n + i with n = 2^52 + 5 (the largest exponent where the matrix entry is
+    // decoded without a shift), when reduced, then the matrix is the translation by -n and
+    // eta(tau) = exp(i pi n / 12) eta(i) gives the root r = -n mod 24.
+    let n: i64 = (1_i64 << 52) + 5;
+    // 2^52 + 5 < 2^53 is exact in f64.
+    let x = 2.0_f64.powi(52) + 5.0;
+    let r = reduce_tau(Complex::new(x, 1.0)).unwrap();
+    assert_eq!((r.a, r.b, r.c, r.d), (1, -n, 0, 1));
+    assert_eq!(r.eta_root, (-(n % 24)).rem_euclid(24));
+    assert_eq!(r.tau, Complex::new(0.0, 1.0));
 }

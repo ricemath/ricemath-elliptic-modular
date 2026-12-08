@@ -364,8 +364,8 @@ WHEEL=$(python3 -I - <<'PYWHEEL'
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.1-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.1-cp311-abi3-<platform> wheel, found {names}")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if not any(n.startswith("pyrmathellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
   sys.exit(f"{names[0]} has no compiled pyrmathellipticmodular/_native_pyo3 module: {members}")

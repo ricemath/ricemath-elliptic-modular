@@ -56,7 +56,7 @@ await test("Given a manifest, wrong namespace, missing resource and malformed XM
     ["ELLIPTIC", "WRONG"],
     ["functions.html", "missing.html"],
     ["</Id>", "</Bad>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["0a716d8e", "invalid"],
   ]) {
     assert.ok(from !== undefined && to !== undefined);

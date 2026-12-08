@@ -2,7 +2,7 @@
 <!-- localhost URLs are placeholders for local HTTPS sideloading in Excel. -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
   <Id>0a716d8e-1fd8-4654-9f8b-b5c344a06445</Id>
-  <Version>0.1.0.0</Version>
+  <Version>0.1.1.0</Version>
   <ProviderName>ricemath</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ricemath elliptic functions"/>

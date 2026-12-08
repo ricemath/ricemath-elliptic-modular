@@ -13,7 +13,7 @@ use overload
     'bool'   => sub {1},
     fallback => 1;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my %TEXT = (
     InvalidInput  => sub {"invalid input $_[0]{name}: $_[0]{reason}"},

@@ -11,7 +11,12 @@ fn search() {
             ms.push(1.0 - (1.0 + j as f32 / 64.0) * 2f32.powi(-k - 1));
         }
     }
-    let pos = ms.clone();
+    for j in 0..3000u32 {
+        ms.push(f32::from_bits(4.7683707e-7f32.to_bits() + j * 293));
+        ms.push(-f32::from_bits(0.0027640606f32.to_bits() + j));
+        ms.push(-f32::from_bits(109068970.0f32.to_bits() + j));
+    }
+    let pos: Vec<f32> = (0..40u32).map(|j| f32::from_bits(4.7683707e-7f32.to_bits() + j * 20000)).collect();
     for k in -3..40 {
         for j in 0..64 {
             ms.push(-(1.0 + j as f32 / 64.0) * 2f32.powi(k));
@@ -25,9 +30,9 @@ fn search() {
             r.to_bits(),
         ));
     }
-    for &m in pos.iter().step_by(7) {
+    for &m in pos.iter() {
         for i in 1..60 {
-            let u = i as f32 / 16.0;
+            let u = i as f32 * 1.75;
             let a = jacobi_sn_cn_dn(u, m).unwrap();
             let b = jacobi_sn_cn_dn(f64::from(u), f64::from(m)).unwrap();
             for (n, x, y) in [("sn", a.0, b.0), ("cn", a.1, b.1), ("dn", a.2, b.2)] {
@@ -47,7 +52,7 @@ fn search() {
             0,
         ));
     }
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/target/search9.txt");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/target/search9b.txt");
     let text: String = rows.iter().map(|r| format!("{};{}\n", r.0, r.1)).collect();
     match std::fs::read_to_string(path) {
         Err(_) => std::fs::write(path, text).unwrap(),

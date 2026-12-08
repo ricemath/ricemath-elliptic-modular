@@ -7,7 +7,7 @@ import (
 )
 
 // Given the oracle tables, replay both precisions with unchanged route O/X bounds.
-func TestCompleteReplay(t *testing.T) { completeReplay[float64](t, 30); completeReplay[float32](t, 25) }
+func TestCompleteReplay(t *testing.T) { completeReplay[float64](t, 34); completeReplay[float32](t, 28) }
 
 func completeReplay[T Float](t *testing.T, rows int) {
 	for _, tc := range []struct {

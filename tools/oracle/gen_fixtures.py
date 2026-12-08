@@ -80,6 +80,8 @@ M_GRID = [
     -1e15,
 ]
 M_BAD = [math.nan, math.inf, -math.inf, 1.5, 2.0]
+# ellipe inputs between the M_GRID points where the float mirror errs most (10x denser grid run).
+E_EXTRA = [0.999999999999727, -9000001000.0, -100009000000000.0, -900001000000000.0]
 Q_GRID = [
     0.0,
     1e-300,
@@ -413,6 +415,9 @@ def tolerance_group(function: str, args: list[float | complex]) -> tuple[str, st
     """Keep the constant E(0) endpoint independent of negative-m cancellation."""
     if function == "ellipe" and args[0] == 0:
         return function, "m=0"
+    if function == "ellipe" and (args[0] > 1 - 1e-8 or args[0] <= -1e9):
+        # E = K (1 - s): the sum s cancels near m = 1 and grows with -m; a separate bound.
+        return function, "cancellation"
     return function, str(args[1]) if len(args) > 1 else ""
 
 
@@ -428,7 +433,7 @@ def generate_complete(K: Kind, density: int) -> None:
         return g
 
     # complete elliptic integrals (seed)
-    for raw_m in refine(M_GRID, density) + M_BAD:
+    for raw_m in refine(M_GRID, density) + M_BAD + E_EXTRA:
         m = K.r(raw_m)
 
         def s_k(m: float = m) -> mpf:

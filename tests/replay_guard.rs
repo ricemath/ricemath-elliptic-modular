@@ -174,12 +174,12 @@ fn helpers_accept_the_oracle<T: Float>() -> (usize, usize) {
 
 #[test]
 fn helpers_accept_the_f64_oracle() {
-    assert_eq!(helpers_accept_the_oracle::<f64>(), (1605, 113));
+    assert_eq!(helpers_accept_the_oracle::<f64>(), (1613, 113));
 }
 
 #[test]
 fn helpers_accept_the_f32_oracle() {
-    assert_eq!(helpers_accept_the_oracle::<f32>(), (1527, 143));
+    assert_eq!(helpers_accept_the_oracle::<f32>(), (1533, 143));
 }
 
 #[test]

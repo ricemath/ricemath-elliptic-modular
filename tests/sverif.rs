@@ -1452,7 +1452,8 @@ fn audit_later_list() {
 
 /// D7.2: the fixture `k` is a power of two, at least 16, per function and second input (header rule);
 /// a `k` above the fresh-row bound `K` = 64 occurs only in the separate endpoint groups of `jacobi_cn`
-/// and `jacobi_dn`, so `K` never widens a fixture bound of the same function.
+/// and `jacobi_dn` and in the `ellipe` group where `1 - s` cancels (m near 1, m <= -1e9), so `K` never
+/// widens a fixture bound of the same function.
 #[test]
 fn audit_tolerances() {
     for file in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"] {
@@ -1473,7 +1474,7 @@ fn audit_tolerances() {
             assert!(v >= 16.0 && v.log2().fract() == 0.0, "{file}: k = {v}");
             if v > K {
                 assert!(
-                    ["jacobi_cn", "jacobi_dn"].contains(&cells[0]),
+                    ["jacobi_cn", "jacobi_dn", "ellipe"].contains(&cells[0]),
                     "{file}: {l}"
                 );
             }

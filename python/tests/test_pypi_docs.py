@@ -1,6 +1,7 @@
 """Keep the documents that the PyPI sidebar links correct and runnable."""
 
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -86,6 +87,8 @@ def test_wheel_table_lists_each_workflow_platform() -> None:
 
 
 @pytest.mark.parametrize("code", python_blocks())
-def test_python_block_runs(code: str) -> None:
+def test_python_block_runs(code: str, tmp_path: Path) -> None:
     """Given a python block of a document, when run, then it raises no error."""
-    exec(compile(code, "<document>", "exec"), {})
+    script = tmp_path / "block.py"
+    script.write_text(code, encoding="utf-8")
+    runpy.run_path(str(script))

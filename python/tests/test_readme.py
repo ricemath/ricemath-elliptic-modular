@@ -1,9 +1,9 @@
 """Keep the PyPI readme of the package runnable and free of repository-only text."""
 
-import os
+import contextlib
+import io
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -24,23 +24,16 @@ def example_and_output(text: str) -> tuple[str, str]:
     return match[1], match[2]
 
 
-def test_readme_example_prints_the_documented_output() -> None:
+def test_readme_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given the readme example, when run, then its output equals the block after it."""
     code, expected = example_and_output(readme_text())
     assert expected.strip(), "empty output block"
-    path = os.pathsep.join(filter(None, [str(ROOT / "python"), os.environ.get("PYTHONPATH")]))
-    result = subprocess.run(
-        [sys.executable, "-c", code],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=20,
-        cwd=ROOT,
-        env={**os.environ, "PYTHONPATH": path},
-    )
-    assert result.returncode == 0, result.stderr
-    assert result.stderr == ""
-    assert result.stdout == expected
+    script = tmp_path / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        runpy.run_path(str(script), run_name="__main__")
+    assert printed.getvalue() == expected
 
 
 def test_readme_sections_in_order() -> None:

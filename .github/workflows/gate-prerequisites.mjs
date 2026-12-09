@@ -12,6 +12,9 @@ const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'g++', 
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const gate = resolve('tools/gate.sh');
 
+// Given a workflow file, when a uses line pins a sha that does not exist (or is not 40 hex), then the gate fails.
+// pypa/gh-action-pypi-publish v1.14.3 is 7245906fb61fa33a13554f9d5fb856fe61758086; aef6c9b6 does not exist upstream.
+const RETIRED_PINS = ['pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b'];
 function checkActions(folder) {
   let files;
   try { files = readdirSync(folder); } catch (error) {
@@ -19,12 +22,16 @@ function checkActions(folder) {
     throw error;
   }
   for (const file of files.filter((name) => name.endsWith('.yml'))) {
-    for (const line of readFileSync(join(folder, file), 'utf8').split('\n')) {
+    readFileSync(join(folder, file), 'utf8').split('\n').forEach((line, index) => {
+      const where = `${file}: line ${index + 1}`;
+      for (const pin of RETIRED_PINS) {
+        if (line.includes(pin)) throw new Error(`${where}: action pins a commit that does not exist upstream (use pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3): ${line.trim()}`);
+      }
       if (/^\s*(?:-\s*)?uses:/.test(line)
           && !/^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/.test(line)) {
-        throw new Error(`${file}: action must be pinned by full commit hash: ${line.trim()}`);
+        throw new Error(`${where}: action must be pinned by full commit hash: ${line.trim()}`);
       }
-    }
+    });
   }
 }
 
@@ -172,6 +179,23 @@ if (process.argv[2] === '--check-wheels') {
   });
   test('absent workflow folder', () => checkActions(join(temporaryFolder('gate-actions-'), 'absent')));
   test('repository actions are pinned', () => checkActions('.github/workflows'));
+  // Given a workflow file that pins the missing publish commit, when the gate checks actions, then it fails and names the file and line.
+  test('action check rejects the missing publish pin with file and line', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-badpin-'));
+    after(() => rmSync(folder, { recursive: true, force: true }));
+    writeFileSync(join(folder, 'wheels.yml'), 'name: x\n\n      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3\n');
+    const result = spawnSync(process.execPath, [import.meta.filename, '--check-actions', folder], { encoding: 'utf8' });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes('wheels.yml: line 3'), result.stderr);
+    assert.ok(result.stderr.includes('does not exist upstream'), result.stderr);
+  });
+  test('action check accepts the real publish pin', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-goodpin-'));
+    after(() => rmSync(folder, { recursive: true, force: true }));
+    writeFileSync(join(folder, 'wheels.yml'), '      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n');
+    const result = spawnSync(process.execPath, [import.meta.filename, '--check-actions', folder], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
   test('tool and target skip paths are removed', () => {
     const source = readFileSync(gate, 'utf8');
     assert.doesNotMatch(source, /\bhave(?:_go)?\s*\(|\bif have(?:_go)?\b|SKIPPED:.*(?:not installed|rust target)/);

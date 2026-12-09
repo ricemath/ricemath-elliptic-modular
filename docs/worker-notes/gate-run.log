@@ -2072,3 +2072,450 @@ MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 55 file(s) e
 
 == MATLAB: MEX gateway C lint
 4456 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.19s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/matlab/tests/test_docs.m
+***** function check_output(document, actual)
+  marker = '<!-- expected output of matlab/examples/example.m -->';
+  block = regexp(document, [marker '\s*```text\n(.*?)```'], 'tokens', 'once');
+  assert(~isempty(block), 'missing example output block');
+  wanted = strsplit(block{1}, '\n', 'collapsedelimiters', false);
+  found = strsplit(actual, '\n', 'collapsedelimiters', false);
+  for line = 1:max(numel(wanted), numel(found))
+    assert(line <= numel(wanted) && line <= numel(found), ...
+           'example output line %d: line count differs', line);
+    assert(strcmp(wanted{line}, found{line}), ...
+           'example output line %d: expected <%s>, got <%s>', ...
+           line, wanted{line}, found{line});
+  end
+***** endfunction
+***** test
+ % Given the document, when the example runs, then script and output match exactly.
+ document = fileread('docs/matlab.md');
+ script = fileread('matlab/examples/example.m');
+ block = regexp(document, '```matlab\n(.*?)```', 'tokens');
+ assert(any(cellfun(@(b) strcmp(b{1}, script), block)), 'documented script differs');
+ actual = evalc('eval(script)');
+ check_output(document, actual);
+ % Given one changed output line, when compared, then the diagnostic names that line.
+ changed = strrep(document, 'ellipk: ', 'ellipk changed: ');
+ caught = false;
+ try
+   check_output(changed, actual);
+ catch fault
+   caught = true;
+   assert(~isempty(strfind(fault.message, 'example output line 1:')));
+ end
+ assert(caught, 'a changed output line was accepted');
+***** test
+ % Given --list, when documentation is checked, then every function has an API row.
+ [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
+ assert(status, 0);
+ document = fileread('docs/matlab.md');
+ for name = strsplit(strtrim(listing), '\n')
+   assert(~isempty(strfind(document, ['`ricemath.ellipticmodular.' name{1} '('])), ...
+          'missing API function %s', name{1});
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/matlab/tests/test_errors.m
+***** function check_kind(name, args, kind, code, field, words)
+  % Two-output form: no throw, r is [], err holds the detail fields.
+  [r, err] = ricemath_ellipticmodular_call(name, args{:});
+  assert(isempty(r));
+  assert(err.kind_name, kind);
+  assert(bitand(err.status, 255), code);
+  assert(err.field, field);
+  assert(~isempty(err.reason));
+  assert(strncmp(err.message, words, numel(words)));
+  % One-output form: the public wrapper throws with the kind in the identifier.
+  try
+    feval(['ricemath.ellipticmodular.' name], args{:});
+    error('test:missing_error', 'expected a C status');
+  catch fault
+    assert(fault.identifier, ['ricemath:ellipticmodular:' kind]);
+    assert(strncmp(fault.message, words, numel(words)));
+    assert(~isempty(regexp(fault.message, sprintf('\\(code %d\\)$', err.status), 'once')));
+  end
+***** endfunction
+***** test
+ % Given a MEX status, when both forms run, then no gateway prefix enters the detail.
+ [r, err] = ricemath_ellipticmodular_call('ellipk', NaN);
+ assert(isempty(r));
+ assert(err.field, 'm');
+ assert(err.message, ['invalid input m: ' err.reason]);
+ assert(isempty(strfind(err.reason, '(code ')));
+ assert(isempty(strfind(err.message, 'ricemath_ellipticmodular_mex:')));
+ try
+   ricemath.ellipticmodular.ellipk(NaN);
+   error('test:missing_error', 'expected a C status');
+ catch fault
+   assert(fault.message, sprintf('%s (code %d)', err.message, err.status));
+ end
+***** test
+ % Given a NaN parameter, when ellipk runs, then invalid_input names the field m.
+ check_kind('ellipk', {NaN}, 'invalid_input', 1, 'm', 'invalid input m: ');
+***** test
+ % Given a nome above THETA_Q_MAX, when theta1 runs, then unsupported names the field q.
+ z = struct('re', 0.5, 'im', 0.5);
+ q = struct('re', 0.61, 'im', 0);
+ check_kind('theta1', {z, q}, 'unsupported', 2, 'q', 'unsupported input q: ');
+***** test
+ % Given m equal to 1, when ellipk runs, then no_value has no field.
+ check_kind('ellipk', {1}, 'no_value', 3, '', 'no value: ');
+***** test
+ % Given a valid input, when the two-output form runs, then err is [] and r holds the value.
+ [r, err] = ricemath_ellipticmodular_call('ellipk', 0.5);
+ assert(isempty(err));
+ assert(r, ricemath.ellipticmodular.ellipk(0.5));
+***** test
+ % Given a bad shape, when the two-output form runs, then it still throws (not a C status).
+ try
+   [r, err] = ricemath_ellipticmodular_call('ellipk', sparse(0.5));
+   error('test:missing_error', 'expected a gateway error');
+ catch fault
+   assert(fault.identifier, 'ricemath:ellipticmodular:invalid_input');
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/matlab/tests/test_part1.m
+***** test
+ % Given native Rust fixture_results from one run, compare three modules by bits.
+ rows = strsplit(fileread(getenv('RICEMATH_ELLIPTIC_MODULAR_RESULTS')), '\n');
+ names = {'ellipk', 'nome', 'jacobi_sn'};
+ ids = [0, 2, 4];
+ for precision = {'f64', 'f32'}
+     for k = 1:3
+         prefix = sprintf('R\t%s\t%d\t', precision{1}, ids(k));
+         candidates = rows(strncmp(rows, prefix, numel(prefix)));
+         columns = cellfun(@(r) strsplit(r, '\t'), candidates, 'UniformOutput', false);
+         valid = cellfun(@(c) strcmp(c{7}, '0') && isfinite(hex2num(c{6})) ...
+                         && hex2num(c{6}) ~= 0, columns);
+         row = columns{find(valid, 1)};
+         args = cellfun(@hex2num, strsplit(row{5}, ','), 'UniformOutput', false);
+         expected = hex2num(row{6});
+         if strcmp(precision{1}, 'f32')
+             args = cellfun(@single, args, 'UniformOutput', false);
+             expected = single(expected);
+         end
+         actual = feval(['ricemath.ellipticmodular.' names{k}], args{:});
+         assert(strcmp(class(actual), class(expected)));
+         assert(isequal(typecast(actual, 'uint8'), typecast(expected, 'uint8')));
+     end
+ end
+***** test
+ actual = ricemath.ellipticmodular.jacobi_sn([0; 0.3], [0, 0.5, 0.9]);
+ assert(size(actual), [2, 3]);
+ assert(actual(2, 2), ricemath.ellipticmodular.jacobi_sn(0.3, 0.5));
+ assert(size(ricemath.ellipticmodular.nome(zeros(0, 3))), [0, 3]);
+ result = ricemath.ellipticmodular.reduce_tau(struct('re', [0, 0.2], 'im', 1));
+ assert(size(result.tau.re), [1, 2]);
+ assert(isa(result.a, 'int64'));
+ factor = ricemath.ellipticmodular.automorphy_factor(result, struct('re', 0, 'im', 1));
+ assert(size(factor.re), [1, 2]);
+***** test
+ try
+     ricemath.ellipticmodular.ellipk(2);
+     error('test:missing_error', 'expected an input error');
+ catch fault
+     assert(fault.identifier, 'ricemath:ellipticmodular:invalid_input');
+     assert(~isempty(strfind(fault.message, 'm')));
+ end
+***** test
+ manifest = fileread('Cargo.toml');
+ version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
+ assert(ricemath.ellipticmodular.version(), version{1});
+ [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
+ assert(status, 0);
+ names = strsplit(strtrim(listing), '\n');
+ assert(sort(names), sort(ricemath_ellipticmodular_mex('functions')));
+ for name = names
+     assert(exist(fullfile('matlab/generated/+ricemath/+ellipticmodular', ...
+                           [name{1} '.m']), 'file'), 2);
+ end
+***** error <incompatible shapes> ricemath.ellipticmodular.jacobi_sn(zeros(2, 2), zeros(3, 1))
+***** error <dense real> ricemath.ellipticmodular.ellipk(sparse(0.5))
+***** error <wrong argument count> ricemath_ellipticmodular_mex('ellipk')
+***** error <unknown function> ricemath_ellipticmodular_mex('unknown')
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/matlab/tests/test_pkg.m
+***** test
+ % Given a MEX, when built and installed outside the tree, then the installed copy runs.
+ saved_path = path();
+ restore = onCleanup(@() path(saved_path));
+ paths = cellfun(@make_absolute_filename, strsplit(path(), pathsep()), ...
+                 'UniformOutput', false);
+ path(strjoin(paths, pathsep()));
+ addpath(fullfile(pwd(), 'matlab/pkg'));
+ folder = tempname();
+ mkdir(folder);
+ cleanup = onCleanup(@() rmdir(folder, 's'));
+ mex_file = fullfile(pwd(), 'target/matlab/ricemath_ellipticmodular_mex.mex');
+ archive = build_pkg(fullfile(folder, 'build'), mex_file);
+ assert(exist(archive, 'file'), 2);
+ % The builder removes staging; both licences and the full generated index travel together.
+ entries = dir(fullfile(folder, 'build'));
+ assert(sum(~ismember({entries.name}, {'.', '..'})), 1);
+ unpacked = fullfile(folder, 'unpacked');
+ untar(archive, unpacked);
+ packages = dir(fullfile(unpacked, 'ricemath-ellipticmodular-*'));
+ assert(numel(packages), 1);
+ package = fullfile(unpacked, packages(1).name);
+ assert(fileread(fullfile(package, 'LICENSE-MIT')), fileread('LICENSE-MIT'));
+ assert(fileread(fullfile(package, 'COPYING')), fileread('LICENSE-MIT'));
+ assert(fileread(fullfile(package, 'LICENSE-APACHE')), fileread('LICENSE-APACHE'));
+ description = fileread(fullfile(package, 'DESCRIPTION'));
+ copyright = regexp(fileread('LICENSE-MIT'), 'Copyright[^\n]+', 'match', 'once');
+ assert(~isempty(strfind(description, ['Author: ' copyright])));
+ assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+ [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+ assert(status, 0);
+ index = fileread(fullfile(package, 'INDEX'));
+ for name = strsplit(strtrim(names), '\n')
+   assert(~isempty(strfind(index, [' ricemath.ellipticmodular.' name{1} char(10)])));
+ end
+ quote = char(39);
+ literal = @(s) [quote strrep(s, quote, [quote quote]) quote];
+ code = ['addpath(' literal(fullfile(pwd(), 'matlab/tests')) '); test_pkg(' ...
+         literal(folder) ',' literal(archive) ');'];
+ shell_code = [quote strrep(code, quote, [quote '"' quote '"' quote]) quote];
+ [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+                            shell_code]);
+ assert(status == 0, '%s', output);
+ clear cleanup;
+ assert(~exist(folder, 'dir'));
+warning: doc_cache_create: unusable help text found in file 'ricemath_ellipticmodular_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 7 column 5
+
+***** test
+ % Given an output path in the checkout, when building, then no staging is written.
+ saved_path = path();
+ restore = onCleanup(@() path(saved_path));
+ addpath('matlab/pkg');
+ destinations = {pwd(), fullfile(pwd(), 'absent-staging', '..', 'pkg-output')};
+ for destination = destinations
+   caught = false;
+   try
+     build_pkg(destination{1}, ...
+               fullfile(pwd(), 'target/matlab/ricemath_ellipticmodular_mex.mex'));
+   catch fault
+     caught = true;
+     assert(fault.identifier, 'build_pkg:output_in_tree');
+   end
+   assert(caught);
+ end
+***** test
+ % Given a missing MEX, when building, then the output directory is not created.
+ saved_path = path();
+ restore = onCleanup(@() path(saved_path));
+ addpath('matlab/pkg');
+ folder = tempname();
+ caught = false;
+ try
+   build_pkg(folder, fullfile(folder, 'missing.mex'));
+ catch fault
+   caught = true;
+   assert(fault.identifier, 'build_pkg:missing_mex');
+ end
+ assert(caught);
+ assert(~exist(folder, 'dir'));
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/matlab/tests/test_replay.m
+***** function text = results_text()
+  path = getenv('RICEMATH_ELLIPTIC_MODULAR_RESULTS');
+  if isempty(path)
+    error('test_replay:unset', 'RICEMATH_ELLIPTIC_MODULAR_RESULTS is not set');
+  end
+  text = fileread(path);
+***** endfunction
+***** function names = function_names()
+  % The order of FUNCTION_NAMES in wasm/src/lib.rs gives the number of each function.
+  source = fileread('wasm/src/lib.rs');
+  start = strfind(source, 'FUNCTION_NAMES: ');
+  source = source(start(1):end);
+  stop = strfind(source, '];');
+  tokens = regexp(source(1:stop(1)), 'c"([a-z0-9_]+)",', 'tokens');
+  names = cellfun(@(t) t{1}, tokens, 'UniformOutput', false);
+***** endfunction
+***** function layout = layout_of(name)
+  % One letter per argument: r real, c complex struct.
+  layout = 'r';
+  one = {'dedekind_eta', 'eisenstein_e2', 'eisenstein_e4', 'eisenstein_e6', ...
+         'modular_discriminant', 'klein_j', 'weierstrass_g2', 'weierstrass_g3', 'reduce_tau'};
+  if any(strcmp(name, one))
+    layout = 'c';
+  elseif ~isempty(regexp(name, '^jacobi_(sn|cn|dn|sn_cn_dn)_complex$', 'once'))
+    layout = 'cr';
+  elseif ~isempty(regexp(name, ['^(theta[1-4](_prime)?|theta_tau|', ...
+                                'weierstrass_(p|p_prime|zeta|sigma))$'], 'once'))
+    layout = 'cc';
+  elseif any(strcmp(name, {'ellipk', 'ellipe', 'nome', 'parameter_from_nome'}))
+    layout = 'r';
+  elseif ~isempty(regexp(name, '^(carlson_r[fdcjg]|ellippi_incomplete)$', 'once'))
+    layout = repmat('r', 1, 3 + strcmp(name, 'carlson_rj') - strcmp(name, 'carlson_rc'));
+  else
+    layout = 'rr';
+  end
+  if strcmp(name, 'ellippi_incomplete')
+    layout = 'rrr';
+  end
+***** endfunction
+***** function values = hex_values(text, single_mode)
+  values = [];
+  if ~strcmp(text, '-')
+    values = cellfun(@hex2num, strsplit(text, ','));
+    if single_mode
+      values = single(values);
+    end
+  end
+***** endfunction
+***** function bits = flat_bits(value)
+  bits = {};
+  if isstruct(value)
+    for name = fieldnames(value)'
+      bits = [bits, flat_bits(value.(name{1}))];
+    end
+  else
+    bits = cellstr(num2hex(double(value(:))))';
+  end
+***** endfunction
+***** function status = c_status(status, layout)
+  % Rust's result stream counts complex parts; C counts each struct as one argument.
+  position = floor(status / 256);
+  if position > 0
+    starts = cumsum([1, 1 + (layout(1:end - 1) == 'c')]);
+    argument = find(starts == position);
+    assert(numel(argument), 1, 'status position is not an argument start');
+    status = mod(status, 256) + 256 * argument;
+  end
+***** endfunction
+***** function problem = compare_row(cols, name)
+  single_mode = strcmp(cols{2}, 'f32');
+  args = hex_values(cols{5}, single_mode);
+  layout = layout_of(name);
+  problem = '';
+  if numel(args) ~= sum(layout == 'r') + 2 * sum(layout == 'c')
+    problem = sprintf('argument count %d for layout %s', numel(args), layout);
+    return;
+  end
+  inputs = cell(1, numel(layout));
+  at = 1;
+  for j = 1:numel(layout)
+    if layout(j) == 'c'
+      inputs{j} = struct('re', args(at), 'im', args(at + 1));
+      at = at + 2;
+    else
+      inputs{j} = args(at);
+      at = at + 1;
+    end
+  end
+  status = 0;
+  field = '-';
+  bits = {};
+  try
+    bits = flat_bits(feval(['ricemath.ellipticmodular.' name], inputs{:}));
+  catch fault
+    pattern = ['^(?:invalid input |unsupported input )?([^:]*): ', ...
+               '.* \(code (\d+)\)$'];
+    parts = regexp(fault.message, pattern, 'tokens', 'once');
+    if isempty(parts)
+      problem = ['unexpected error: ' fault.message];
+      return;
+    end
+    status = str2double(parts{2});
+    field = parts{1};
+    if any(strcmp(fault.identifier(numel('ricemath:ellipticmodular:') + 1:end), ...
+                  {'no_value', 'no_convergence'})) || isempty(field)
+      field = '-';
+    end
+  end
+  want_bits = {};
+  if ~strcmp(cols{6}, '-')
+    want_bits = strsplit(cols{6}, ',');
+  end
+  want_status = c_status(str2double(cols{7}), layout);
+  if status ~= want_status
+    problem = sprintf('status %d, expected %d', status, want_status);
+  elseif ~strcmp(field, cols{8})
+    problem = sprintf('detail field %s, expected %s', field, cols{8});
+  elseif ~isequal(bits, want_bits)
+    problem = sprintf('bits %s, expected %s', strjoin(bits, ','), cols{6});
+  end
+***** endfunction
+***** function [count, endcount, diffs, seen] = replay_all(text)
+  rows = strsplit(text, "\n");
+  names = function_names();
+  count = 0;
+  endcount = -1;
+  diffs = {};
+  seen = {};
+  for k = 1:numel(rows)
+    row = rows{k};
+    if isempty(row)
+      continue;
+    end
+    if strncmp(row, 'END ', 4)
+      endcount = str2double(row(5:end));
+      continue;
+    end
+    cols = strsplit(row, char(9));
+    assert(numel(cols) == 8 && strcmp(cols{1}, 'R'), 'line %d is not an R line', k);
+    count = count + 1;
+    name = names{str2double(cols{3}) + 1};
+    seen{end + 1} = [cols{2} ':' name];
+    problem = compare_row(cols, name);
+    if ~isempty(problem)
+      diffs{end + 1} = sprintf('line %d, %s: %s', k, name, problem);
+    end
+  end
+***** endfunction
+***** test
+ % Given flattened argument positions, when converted, then C struct positions are used.
+ for kind = 1:2
+   assert(c_status(3 * 256 + kind, 'cr'), 2 * 256 + kind);
+   assert(c_status(3 * 256 + kind, 'cc'), 2 * 256 + kind);
+   assert(c_status(256 + kind, 'cc'), 256 + kind);
+   assert(c_status(3 * 256 + kind, 'rrr'), 3 * 256 + kind);
+ end
+ assert(c_status(0, 'cc'), 0);
+ assert(c_status(3, 'r'), 3);
+ assert(c_status(4, 'cc'), 4);
+***** test
+ % Given RICEMATH_ELLIPTIC_MODULAR_RESULTS unset, then the failure message names it.
+ saved = getenv('RICEMATH_ELLIPTIC_MODULAR_RESULTS');
+ setenv('RICEMATH_ELLIPTIC_MODULAR_RESULTS', '');
+ message = '';
+ try
+   results_text();
+ catch fault
+   message = fault.message;
+ end
+ setenv('RICEMATH_ELLIPTIC_MODULAR_RESULTS', saved);
+ assert(~isempty(strfind(message, 'RICEMATH_ELLIPTIC_MODULAR_RESULTS')));
+***** test
+ % Given fixture results, when C-exported rows run, then status, bits and field match.
+ [count, endcount, diffs, seen] = replay_all(results_text());
+ printf('read and replayed %d R lines (END %d), %d differences\n', ...
+        count, endcount, numel(diffs));
+ for k = 1:min(10, numel(diffs))
+   printf('difference: %s\n', diffs{k});
+ end
+ assert(numel(diffs), 0);
+ assert(count, endcount);
+ bound = ricemath_ellipticmodular_mex('functions');
+ for name = function_names()
+   if ~strcmp(name{1}, 'automorphy_factor')
+     assert(any(strcmp(bound, name{1})));
+     assert(any(strcmp(seen, ['f64:' name{1}])), 'no f64 line for %s', name{1});
+     assert(any(strcmp(seen, ['f32:' name{1}])), 'no f32 line for %s', name{1});
+   end
+ end
+read and replayed 5560 R lines (END 5560), 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit

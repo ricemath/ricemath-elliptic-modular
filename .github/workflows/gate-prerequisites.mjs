@@ -233,7 +233,7 @@ if (!process.argv[2]) {
   });
   for (const [label, edit, message] of [
     ['missing publish job', (source) => source.replace(/^  publish:\n[\s\S]*$/m, ''), 'job publish is missing'],
-    ['unpinned publish action', (source) => source.replace('pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b', 'pypa/gh-action-pypi-publish@v1'), 'action must be pinned'],
+    ['unpinned publish action', (source) => source.replace('pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086', 'pypa/gh-action-pypi-publish@v1'), 'action must be pinned'],
     ['v* tag trigger', (source) => source.replace('tags: ["py-v*"]', 'tags: ["v*"]'), 'tag trigger must be py-v*'],
   ]) test(`wheels workflow fails without: ${label}`, () => {
     const folder = mkdtempSync(join(tmpdir(), 'gate-wheels-'));

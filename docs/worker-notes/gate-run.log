@@ -1310,3 +1310,619 @@ reduce_f32.tsv reduce_tau: Report { rows: 44, error_rows: 5, x_rows: 0, worst: 0
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.00s
+     Running unittests src/lib.rs (target/debug/build/ricemath-elliptic-modular/c30ac4fc34ccb834/out/ricemath_elliptic_modular-c30ac4fc34ccb834)
+
+running 18 tests
+test complete::tests::input_rules ... ok
+test complete::tests::agm_values_and_limit ... ok
+test complex::tests::arithmetic ... ok
+test complex::tests::exp_ln_sqrt ... ok
+test error::tests::checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::fma_has_one_rounding ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_extremes_and_nan_payloads ... ok
+test modular::mutation_tests::discriminant_agrees_with_the_independent_eta_identity ... ok
+test modular::mutation_tests::eisenstein_tail_bound_rejects_a_slow_nome ... ok
+test modular_group::tests::known_points ... ok
+test modular_group::tests::input_rules ... ok
+test tests::version_is_set ... ok
+test modular_group::tests::matrix_conversion_boundaries ... ok
+test modular_group::tests::matrix_integer_above_the_53_bit_significand ... ok
+test float::tests::narrowing_roundtrips_and_ties ... ok
+test theta::mutation_tests::logarithmic_series_obeys_the_term_limit ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/complete.rs (target/debug/build/ricemath-elliptic-modular/bd3b704cd034ef18/out/complete-bd3b704cd034ef18)
+
+running 5 tests
+test f32_agrees_with_f64 ... ok
+test legendre_relation ... ok
+test values_at_zero_and_monotonic ... ok
+values.tsv ellipe: Report { rows: 34, error_rows: 5, x_rows: 19, worst: 24.32586856054142 }
+values.tsv ellipk: Report { rows: 34, error_rows: 6, x_rows: 18, worst: 1.6345295867656222 }
+values_f32.tsv ellipe: Report { rows: 28, error_rows: 5, x_rows: 13, worst: 28.15604686758425 }
+test ellipe_replays_the_fixtures ... ok
+values_f32.tsv ellipk: Report { rows: 28, error_rows: 6, x_rows: 12, worst: 1.0916225226074245 }
+test ellipk_replays_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-elliptic-modular/806dab87b7767b53/out/doc_examples-806dab87b7767b53)
+
+running 13 tests
+test complete_elliptic_integrals_from_parameter_block_1 ... ok
+test elliptic_nome_and_parameter_block_1 ... ok
+test complex_jacobi_elliptic_functions_block_1 ... ok
+test guide_index_covers_readme_task_groups ... ok
+test jacobi_theta_functions_from_nome_block_1 ... ok
+test modular_functions_from_tau_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test real_jacobi_elliptic_functions_block_1 ... ok
+test readme_function_index_matches_root_exports ... ok
+test readme_rust_blocks_match_runnable_examples ... ok
+test reduce_tau_to_fundamental_domain_block_1 ... ok
+test guide_rust_blocks_match_runnable_examples ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2.rs (target/debug/build/ricemath-elliptic-modular/4ca3bfc8c638153c/out/e2-4ca3bfc8c638153c)
+
+running 4 tests
+test quasi_modular_transformations_and_value_at_i ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test ramanujan_identity_and_e4_at_i ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/eta.rs (target/debug/build/ricemath-elliptic-modular/0bb9720c73b83c69/out/eta-0bb9720c73b83c69)
+
+running 6 tests
+test invalid_tau ... ok
+test value_at_i ... ok
+test translation_identity ... ok
+test inversion_identity ... ok
+values.tsv dedekind_eta: Report { rows: 23, error_rows: 5, x_rows: 0, worst: 2.8933088722095555 }
+test dedekind_eta_replays_f64 ... ok
+values_f32.tsv dedekind_eta: Report { rows: 23, error_rows: 5, x_rows: 0, worst: 3.521068719302616 }
+test dedekind_eta_replays_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-elliptic-modular/24768305470faf86/out/fixtures-24768305470faf86)
+
+running 5 tests
+test malformed_numbers_are_rejected_before_a_default_can_be_used - should panic ... ok
+test missing_columns_are_rejected_before_a_default_can_be_used - should panic ... ok
+test the_hard_cases_have_rows ... ok
+test both_files_hold_the_plan ... ok
+test tolerance_factors_have_their_floor ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-elliptic-modular/fc66ab20a81799fb/out/fn_docs-fc66ab20a81799fb)
+
+running 1 test
+test public_function_docs_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/incomplete.rs (target/debug/build/ricemath-elliptic-modular/fdc1fdccd2af000f/out/incomplete-fdc1fdccd2af000f)
+
+running 2 tests
+test defining_properties ... ok
+test oracle_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/jacobi.rs (target/debug/build/ricemath-elliptic-modular/edfa4bb081f8d55e/out/jacobi-edfa4bb081f8d55e)
+
+running 14 tests
+test jacobi_am_advances_by_pi ... okvalues.tsv
+ jacobi_cn: Report { rows: 128, error_rows: 5, x_rows: 119, worst: 18140.717777540696 }
+values_f32.tsv jacobi_am: Report { rows: 115test jacobi_am_is_odd_and_sine_is_sn ... , okerror_rows
+: 5, x_rows: 108, worst: 1.4455099258727138 }
+values_f32.tsv jacobi_dn: Report { rows: 113, error_rows: 5, x_rows: 108, worst: 31.198004652248272 }
+test jacobi_identities ... ok
+test jacobi_rejects_bad_inputs ... ok
+values.tsv jacobi_am: Report { rows: 129, error_rows: 5, x_rows: 117, worst: 10.180619746377495 }
+values.tsv test jacobi_sn_at_complete_k ... jacobi_dn: Report { rows: ok128
+, error_rows: 5, x_rows: 119, worst: 16196.253557249784 }
+values_f32.tsv jacobi_cn: Report { rows: 113, error_rows: 5, x_rows: 108, worst: 44.09887452314408 }
+test jacobi_cn_replays_f64 ... values_f32.tsvok 
+jacobi_sn: Report { rows: 115, error_rows: 5, x_rows: 109, worst: 1.6948647624970057 }
+test jacobi_am_replays_f32 ... ok
+test jacobi_dn_replays_f32 ... ok
+test jacobi_am_replays_f64 ... ok
+test jacobi_triple_matches_the_parts ... ok
+test jacobi_cn_replays_f32 ... ok
+test jacobi_dn_replays_f64 ... ok
+test jacobi_sn_replays_f32 ... ok
+values.tsv jacobi_sn: Report { rows: 129, error_rows: 5, x_rows: 119, worst: 1.4614053035475207 }
+test jacobi_sn_replays_f64 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/jacobi_any_m.rs (target/debug/build/ricemath-elliptic-modular/974c91731624e2db/out/jacobi_any_m-974c91731624e2db)
+
+running 1 test
+test jacobi_any_m_routes_o_and_p ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/jacobi_complex.rs (target/debug/build/ricemath-elliptic-modular/6734e5c68c408b74/out/jacobi_complex-6734e5c68c408b74)
+
+running 11 tests
+test complex_identities ... ok
+test real_axis_matches_real_functions ... ok
+test conjugate_symmetry_bits ... ok
+test rejects_invalid_inputs_in_order ... ok
+test triple_matches_single_functions ... ok
+values_f32.tsv jacobi_dn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 1.5919063189820524 }
+values.tsv jacobi_cn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.7003878992381717 }
+values_f32.tsv jacobi_cn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 1.3736047742706856 }
+values.tsv jacobi_dn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.9586646510701706 }
+test cn_f64_replay ... ok
+values.tsv test dn_f32_replay ... jacobi_sn_complexok: 
+Report { rows: 131, error_rows: 4, x_rows: 0, worst: 1.0172960804151177 }
+test cn_f32_replay ... ok
+test dn_f64_replay ... ok
+test sn_f64_replay ... ok
+values_f32.tsv jacobi_sn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 1.0110501184271647 }
+test sn_f32_replay ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/jacobi_inverse.rs (target/debug/build/ricemath-elliptic-modular/7e8efd55a6936bc5/out/jacobi_inverse-7e8efd55a6936bc5)
+
+running 2 tests
+test oracle_f64_and_f32 ... ok
+test defining_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/modular.rs (target/debug/build/ricemath-elliptic-modular/c14fbbcb446281f9/out/modular-c14fbbcb446281f9)
+
+running 12 tests
+test discriminant_identity ... ok
+values.tsv modular_discriminant: Report { rows: 22, error_rows: 5, x_rows: 0, worst: 3.8438082797672677 }
+test discriminant_f64_replay ... ok
+test j_rejects_nonpositive_imaginary_part ... ok
+test modular_transformations ... ok
+test special_points ... ok
+values.tsv klein_j: Report { rows: 24, error_rows: 7, x_rows: 0, worst: 9.481481481481481 }
+values.tsv eisenstein_e6: Report { rows: 24, error_rows: 5, x_rows: 0, worst: 0.5365803621855624 }
+values_f32.tsvtest j_f64_replay ... ok
+test e6_f64_replay ... ok
+ modular_discriminant: Report { rows: 20, error_rows: 5, x_rows: 0, worst: 5.674699738664474 }
+values_f32.tsv eisenstein_e6: Report { rows: 22, error_rows: 5, x_rows: 0, worst: 0.2983791844026776 }
+values_f32.tsv eisenstein_e4: Report { rows: 24, error_rows: 5, x_rows: 0, worst: 0.5880493545119974 }
+test discriminant_f32_replay ... ok
+values_f32.tsv klein_j: Report { rows: 24, error_rows: 9, x_rows: 0, worst: 1.7777777777777777 }
+values.tsv eisenstein_e4: Report { rows: 24, error_rows: 5, x_rows: 0, worst: 0.9887722680094239 }
+test e4_f32_replay ... ok
+test j_f32_replay ... ok
+test e6_f32_replay ... ok
+test e4_f64_replay ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/modular_group.rs (target/debug/build/ricemath-elliptic-modular/1e6f427057da15b6/out/modular_group-1e6f427057da15b6)
+
+running 2 tests
+test invariance ... ok
+reduce.tsv reduce_tau: Report { rows: 44, error_rows: 5, x_rows: 0, worst: 0.40625000000000006 }
+reduce_f32.tsv reduce_tau: Report { rows: 44, error_rows: 5, x_rows: 0, worst: 0.2227731965366508 }
+test reduce_tau_replays_the_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_theta_modular.rs (target/debug/build/ricemath-elliptic-modular/dd1a0fee73306b7d/out/mutants_1_theta_modular-dd1a0fee73306b7d)
+
+running 8 tests
+test landen_nontrivial_parameter_satisfies_both_identities ... ok
+test complete_integral_at_zero_and_one ... ok
+test landen_equality_keeps_a_finite_large_argument ... ok
+test reduction_preserves_the_sign_of_the_identity_matrix ... ok
+test nome_at_the_self_complementary_parameter ... ok
+test theta_half_period_and_quasi_period_for_every_order ... ok
+test reduction_at_the_inversion_threshold_is_identity ... ok
+test weierstrass_translated_poles_remain_errors ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mutants_2_eta.rs (target/debug/build/ricemath-elliptic-modular/5f2b457b9b98446c/out/mutants_2_eta-5f2b457b9b98446c)
+
+running 2 tests
+test e2_at_i_retains_small_series_terms ... ok
+test eta_imaginary_component_retains_small_product_terms ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_complete.rs (target/debug/build/ricemath-elliptic-modular/e83344c1c68bc284/out/mutants_3_complete-e83344c1c68bc284)
+
+running 11 tests
+test rc_exact_threshold_respects_power_of_four_homogeneity_bits ... ok
+test carlson_tails_near_equal_arguments ... ok
+test rc_rejects_both_zero_denominators_before_principal_value ... ok
+test rc_principal_values_at_overflow_scaling_boundaries ... ok
+test negative_parameters_at_small_amplitudes_remain_bounded ... ok
+test singular_period_reports_the_crossed_pole ... ok
+test rg_positive_argument_lost_only_during_normalization ... ok
+test zero_amplitude_has_canonical_positive_zero ... ok
+test singularities_periods_and_near_one_endpoints ... ok
+test endpoint_complements_survive_sine_rounding ... ok
+test e_agm_stopping_preserves_f32_accuracy ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_4_modular_jacobi.rs (target/debug/build/ricemath-elliptic-modular/9a724d12547d9aed/out/mutants_4_modular_jacobi-9a724d12547d9aed)
+
+running 5 tests
+test nome_high_order_correction_matches_defining_integrals ... ok
+test theta_reports_transformation_overflow ... ok
+test tiny_jacobi_argument_has_unit_derivative ... ok
+test real_period_translation_preserves_weierstrass_values ... ok
+test exact_lattice_points_have_poles_and_sigma_zeros ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_complete_jacobi.rs (target/debug/build/ricemath-elliptic-modular/80c4e7dca37d9f53/out/mutants_5_complete_jacobi-80c4e7dca37d9f53)
+
+running 5 tests
+test jacobi_endpoint_bits ... ok
+test tiny_nome_rounds_to_its_linear_limit ... ok
+test reduction_at_the_exact_inversion_threshold ... ok
+test zero_parameter_and_characteristic_boundaries ... ok
+test complete_e_and_amplitude_against_defining_integrals ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_6_complete_float.rs (target/debug/build/ricemath-elliptic-modular/55213f222a1cffd4/out/mutants_6_complete_float-55213f222a1cffd4)
+
+running 4 tests
+test ellipe_converges_at_extreme_agm_means_in_both_widths ... ok
+test f32_from_f64_keeps_the_sign_of_zero_infinity_and_nan ... ok
+test f32_from_f64_matches_ieee_rounding_at_the_subnormal_and_normal_boundary ... ok
+test signed_zero_parameters_take_the_same_branch_in_both_widths ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_7_complete_modular_group.rs (target/debug/build/ricemath-elliptic-modular/885ffffcb494172e/out/mutants_7_complete_modular_group-885ffffcb494172e)
+
+running 1 test
+test reduction_of_a_translation_with_a_53_bit_integer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_complete_float.rs (target/debug/build/ricemath-elliptic-modular/a1343748225821bb/out/mutants_8_complete_float-a1343748225821bb)
+
+running 4 tests
+test any_m_at_one_and_zero_equals_the_direct_path_in_f32 ... ok
+test any_m_at_zero_gives_dn_exactly_one ... ok
+test any_m_at_one_and_zero_equals_the_direct_path_in_f64 ... ok
+test reduced_matrix_has_unimodular_normalised_bottom_row ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_complete_float.rs (target/debug/build/ricemath-elliptic-modular/29c6df3663d1aab7/out/mutants_9_complete_float-29c6df3663d1aab7)
+
+running 3 tests
+test ellipe_at_the_agm_stop_windows_agrees_with_f64 ... ok
+test parameter_from_a_large_nome_agrees_with_f64 ... ok
+test jacobi_at_the_landen_stop_windows_agrees_with_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nome.rs (target/debug/build/ricemath-elliptic-modular/abf2c4300620f0c6/out/nome-abf2c4300620f0c6)
+
+running 7 tests
+test endpoints_and_input_rules ... ok
+test inverse_pair_and_monotonicity ... ok
+test tiny_parameter_limit ... ok
+values_f32.tsv parameter_from_nome: Report { rows: 22, error_rows: 3, x_rows: 0, worst: 7.0 }
+values.tsv parameter_from_nome: Report { rows: 23, error_rows: 3, x_rows: 0, worst: 7.5 }
+test parameter_from_nome_replays_f32 ... ok
+test parameter_from_nome_replays_f64 ... ok
+values_f32.tsv nome: Report { rows: 17, error_rows: 4, x_rows: 0, worst: 1.5513792009220617 }
+values.tsv nome: Report { rows: 22, error_rows: 4, x_rows: 0, worst: 1.783508761144887 }
+test nome_replays_f32 ... ok
+test nome_replays_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/python_version.rs (target/debug/build/ricemath-elliptic-modular/4b906cd5f6a57488/out/python_version-4b906cd5f6a57488)
+
+running 3 tests
+test check_fails_when_the_versions_differ ... ok
+test check_fails_without_a_project_version ... ok
+test pyproject_version_equals_the_crate_version ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-elliptic-modular/d97b24c3b010b675/out/readme_for_users-d97b24c3b010b675)
+
+running 6 tests
+test readme_has_install_example_and_citations_in_order ... ok
+test readme_intro_describes_the_crate_before_install ... ok
+test readme_starts_with_the_crate_name ... ok
+test readme_other_languages_follow_the_example ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_other_languages_have_status_and_document ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-elliptic-modular/6dd2ca039e9a3f51/out/replay_guard-6dd2ca039e9a3f51)
+
+running 12 tests
+test replay_reduce_rejects_a_wrong_eta_root - should panic ... ok
+test replay_reduce_rejects_a_point_outside_the_domain - should panic ... ok
+test f32_ellipe_zero_keeps_a_local_tolerance ... ok
+test f32_guard_stays_outside_wider_fixture_bounds ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_where_there_is_none - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+values_f32.tsv ellipk: Report { rows: 28, error_rows: 6, x_rows: 12, worst: 0.3723775274776544 }
+test replay_complex_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+values_f32.tsv ellipe: Report { rows: 28, error_rows: 5, x_rows: 13, worst: 0.46405660274191174 }
+values_f32.tsv nome: Report { rows: 17, error_rows: 4, x_rows: 0, worst: 0.35621682264449145 }
+test replay_complex_rejects_the_wrong_error - should panic ... ok
+values.tsv ellipk: Report { rows: 34, error_rows: 6, x_rows: 18, worst: 0.0 }
+values_f32.tsv parameter_from_nome: Report { rows: 22, error_rows: 3, x_rows: 0, worst: 0.2894074681593575 }
+values.tsv ellipe: Report { rows: 34, error_rows: 5, x_rows: 19, worst: 0.0 }
+values_f32.tsv jacobi_sn: Report { rows: 115, error_rows: 5, x_rows: 109, worst: 0.20951652694163675 }
+values.tsv nome: Report { rows: 22, error_rows: 4, x_rows: 0, worst: 0.0 }
+values_f32.tsv jacobi_cn: Report { rows: 113, error_rows: 5, x_rows: 108, worst: 0.20629569334527775 }
+values.tsv parameter_from_nome: Report { rows: 23, error_rows: 3, x_rows: 0, worst: 0.0 }
+values_f32.tsv jacobi_dn: Report { rows: 113, error_rows: 5, x_rows: 108, worst: 0.26581696255370674 }
+values.tsv jacobi_sn: Report { rows: 129, error_rows: 5, x_rows: 119, worst: 0.0 }
+values_f32.tsv jacobi_am: Report { rows: 115, error_rows: 5, x_rows: 108, worst: 0.2587110949116884 }
+values_f32.tsv jacobi_sn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.4079098699490895 }
+values.tsv jacobi_cn: Report { rows: 128, error_rows: 5, x_rows: 119, worst: 0.0 }
+values_f32.tsv jacobi_cn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.3743455736015058 }
+values.tsv jacobi_dn: Report { rows: 128, error_rows: 5, x_rows: 119, worst: 0.0 }
+values_f32.tsv jacobi_dn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.4213330588694681 }
+values.tsv jacobi_am: Report { rows: 129, error_rows: 5, x_rows: 117, worst: 0.0 }
+values_f32.tsv theta1: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 0.2334498287622425 }
+values.tsv jacobi_sn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.0 }
+values_f32.tsv theta2: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 0.23344983437536415 }
+values.tsv jacobi_cn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.0 }
+values_f32.tsv theta3: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 0.49022871812131413 }
+values.tsv jacobi_dn_complex: Report { rows: 131, error_rows: 4, x_rows: 0, worst: 0.0 }
+values_f32.tsv theta4: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 0.4125737063095588 }
+values.tsv theta1: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 0.0 }
+values_f32.tsv eisenstein_e4: Report { rows: 24, error_rows: 5, x_rows: 0, worst: 0.31636704523794207 }
+values.tsv theta2: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 0.0 }
+values_f32.tsv eisenstein_e6: Report { rows: 22, error_rows: 5, x_rows: 0, worst: 0.23559718005820365 }
+values_f32.tsv modular_discriminant: Report { rows: 20, error_rows: 5, x_rows: 0, worst: 0.08370587718481191 }
+values.tsv theta3: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 0.0 }
+values_f32.tsv klein_j: Report { rows: 24, error_rows: 9, x_rows: 0, worst: 0.021878907666055974 }
+values.tsv theta4: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 0.0 }
+values_f32.tsv dedekind_eta: Report { rows: 23, error_rows: 5, x_rows: 0, worst: 0.23270955600304732 }
+values.tsv eisenstein_e4: Report { rows: 24, error_rows: 5, x_rows: 0, worst: 0.0 }
+test helpers_accept_the_f32_oracle ... ok
+values.tsv eisenstein_e6: Report { rows: 24, error_rows: 5, x_rows: 0, worst: 0.0 }
+values.tsv modular_discriminant: Report { rows: 22, error_rows: 5, x_rows: 0, worst: 0.0 }
+values.tsv klein_j: Report { rows: 24, error_rows: 7, x_rows: 0, worst: 0.0 }
+values.tsv dedekind_eta: Report { rows: 23, error_rows: 5, x_rows: 0, worst: 0.0 }
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-elliptic-modular/9cd712c144088ac6/out/sverif-9cd712c144088ac6)
+
+running 42 tests
+test api_callers_both_types ... ok
+test complex_arith_both_types ... ok
+test complex_ops_both_types ... ok
+test audit_later_list ... ok
+test complex_jacobi_edges_both_types ... ok
+test audit_citations ... ok
+test conventions_both_types ... ok
+test error_witnesses_both_types ... ok
+test eta_identities_both_types ... ok
+test audit_f32_policy ... ok
+test audit_tolerances ... ok
+test audit_build_constraints ... ok
+test fresh_ellipe ... ok
+test fresh_dedekind_eta ... ok
+test fresh_ellipk ... ok
+test fresh_jacobi_dn ... ok
+test fresh_jacobi_cn ... ok
+test fresh_jacobi_am ... ok
+test fresh_klein_j ... ok
+test fresh_jacobi_sn ... ok
+test fresh_jacobi_complex ... ok
+test jacobi_real_argument_grid_both_types ... ok
+test fresh_nome ... ok
+test fresh_parameter_from_nome ... ok
+test fresh_reduce_tau ... ok
+test k_e_edges_both_types ... ok
+test k_e_identities_both_types ... ok
+test modular_edges_both_types ... ok
+test nome_edges_both_types ... ok
+test modular_properties_both_types ... ok
+test paired_precision_range_edges ... ok
+test special_values_and_errors ... ok
+test properties ... ok
+test theta_large_z_both_types ... ok
+test audit_public_docs ... ok
+test theta_nome_limit ... ok
+test theta_edges_both_types ... ok
+test shared_api_surface ... ok
+test theta_properties_both_types ... ok
+test jacobi_real_edges_both_types ... ok
+test fresh_modular_forms ... ok
+test fresh_theta ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/theta.rs (target/debug/build/ricemath-elliptic-modular/0691d1500ecc2c3c/out/theta-0691d1500ecc2c3c)
+
+running 12 tests
+test input_errors_and_order ... ok
+test periods_and_quasi_period ... ok
+test real_inputs_have_real_values ... ok
+test jacobi_identity_and_theta1_zero ... ok
+values_f32.tsv theta2: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 2.307286914568357 }
+values.tsv theta2: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 0.9642015361876795 }
+values_f32.tsv theta4: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 1.080797806149835 }
+values_f32.tsv theta3: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 1.188226521054542 }
+values_f32.tsv theta1: Report { rows: 119, error_rows: 16, x_rows: 0, worst: 1.1922771246566826 }
+values.tsv theta1: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 1.001707429714809 }
+values.tsv theta4: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 1.075301309944611 }
+values.tsv theta3: Report { rows: 119, error_rows: 9, x_rows: 0, worst: 1.0753013099446112 }
+test theta2_f32 ... ok
+test theta3_f32 ... ok
+test theta2_f64 ... ok
+test theta4_f32 ... ok
+test theta1_f32 ... ok
+test theta4_f64 ... ok
+test theta1_f64 ... ok
+test theta3_f64 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/theta_prime.rs (target/debug/build/ricemath-elliptic-modular/e285f8830d3fc454/out/theta_prime-e285f8830d3fc454)
+
+running 1 test
+test oracle_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/theta_tau.rs (target/debug/build/ricemath-elliptic-modular/31d94103163d5fed/out/theta_tau-31d94103163d5fed)
+
+running 1 test
+test given_tau_when_evaluated_then_bounds_and_identities_hold ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/third_kind.rs (target/debug/build/ricemath-elliptic-modular/40c778cc7cb83df6/out/third_kind-40c778cc7cb83df6)
+
+running 1 test
+test oracle_and_properties_f64_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/weierstrass.rs (target/debug/build/ricemath-elliptic-modular/5684aae53cdeb190/out/weierstrass-5684aae53cdeb190)
+
+running 1 test
+test replay_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/weierstrass_zeta.rs (target/debug/build/ricemath-elliptic-modular/13b3f73f0602a42f/out/weierstrass_zeta-13b3f73f0602a42f)
+
+running 2 tests
+test lattice_identities_and_origin ... ok
+test oracle_replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests ricemath_elliptic_modular
+
+running 74 tests
+test src/complete.rs - complete::carlson_rd (line 237) ... ok
+test src/complete.rs - complete::carlson_rj (line 368) ... ok
+test src/complete.rs - complete::carlson_rf (line 221) ... ok
+test src/complete.rs - complete::ellipe (line 107) ... ok
+test src/complete.rs - complete::carlson_rg (line 414) ... ok
+test src/complete.rs - complete::ellipf (line 337) ... ok
+test src/complete.rs - complete::ellipe_incomplete (line 353) ... ok
+test src/complete.rs - complete::ellipk (line 65) ... ok
+test src/complete.rs - complete::ellippi_incomplete (line 475) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 140) ... ok
+test src/complete.rs - complete::ellippi (line 448) ... ok
+test src/complete.rs - complete::carlson_rc (line 252) ... ok
+test src/complex.rs - complex::Complex<T>::i (line 82) ... ok
+test src/complex.rs - complex::Complex<T>::exp (line 182) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 96) ... ok
+test src/complex.rs - complex::Complex<T>::arg (line 154) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 126) ... ok
+test src/complex.rs - complex::Complex<T>::from_real (line 40) ... ok
+test src/complex.rs - complex::Complex<T>::ln (line 198) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 168) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 68) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 111) ... ok
+test src/eta.rs - eta::dedekind_eta (line 65) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 26) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 54) ... ok
+test src/complex.rs - complex::Complex<T>::sqrt (line 214) ... ok
+test src/jacobi.rs - jacobi::jacobi_dn (line 253) ... ok
+test src/jacobi.rs - jacobi::jacobi_cn (line 216) ... ok
+test src/jacobi.rs - jacobi::jacobi_cn_any_m (line 360) ... ok
+test src/jacobi.rs - jacobi::jacobi_am (line 424) ... ok
+test src/jacobi.rs - jacobi::jacobi_arccn (line 495) ... ok
+test src/jacobi.rs - jacobi::jacobi_arcsn (line 463) ... ok
+test src/eta.rs - eta::eisenstein_e2 (line 124) ... ok
+test src/jacobi.rs - jacobi::jacobi_arcdn (line 528) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn (line 180) ... ok
+test src/jacobi.rs - jacobi::jacobi_dn_any_m (line 386) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_cn_complex (line 164) ... ok
+test src/jacobi.rs - jacobi::jacobi_epsilon (line 565) ... ok
+test src/jacobi.rs - jacobi::jacobi_zeta (line 595) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn_cn_dn (line 142) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn_cn_dn_any_m (line 295) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_sn_cn_dn_complex (line 77) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn_any_m (line 334) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_sn_complex (line 127) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_dn_complex (line 201) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/modular.rs - modular::eisenstein_e6 (line 174) ... ok
+test src/modular.rs - modular::weierstrass_g2 (line 281) ... ok
+test src/modular.rs - modular::weierstrass_g3 (line 297) ... ok
+test src/modular.rs - modular::klein_j (line 257) ... ok
+test src/modular.rs - modular::weierstrass_p_prime (line 379) ... ok
+test src/modular.rs - modular::weierstrass_p (line 364) ... ok
+test src/modular.rs - modular::modular_discriminant (line 214) ... ok
+test src/modular.rs - modular::weierstrass_zeta (line 434) ... ok
+test src/modular_group.rs - modular_group::reduce_tau (line 151) ... ok
+test src/modular.rs - modular::weierstrass_sigma (line 451) ... ok
+test src/nome.rs - nome::parameter_from_nome (line 131) ... ok
+test src/nome.rs - nome::nome (line 77) ... ok
+test src/theta.rs - theta::theta1 (line 182) ... ok
+test src/theta.rs - theta::theta1_prime (line 319) ... ok
+test src/theta.rs - theta::theta2_prime (line 337) ... ok
+test src/theta.rs - theta::theta1_tau (line 481) ... ok
+test src/modular_group.rs - modular_group::Reduced<T>::automorphy_factor (line 51) ... ok
+test src/theta.rs - theta::theta2_tau (line 497) ... ok
+test src/theta.rs - theta::theta4 (line 295) ... ok
+test src/modular.rs - modular::eisenstein_e4 (line 133) ... ok
+test src/theta.rs - theta::theta4_tau (line 529) ... ok
+test src/theta.rs - theta::theta4_prime (line 373) ... ok
+test src/theta.rs - theta::theta3_prime (line 355) ... ok
+test src/theta.rs - theta::theta2 (line 219) ... ok
+test src/theta.rs - theta::theta3_tau (line 513) ... ok
+test src/theta.rs - theta::theta3 (line 257) ... ok
+test src/theta.rs - theta::theta_tau (line 395) ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+all doctests ran in 1.02s; merged doctests compilation took 0.83s
+
+== cargo doc, warnings are errors
+    Checking ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+ Documenting ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+    Checking ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi)
+ Documenting ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi)
+ Documenting ricemath-elliptic-modular-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.02s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/target/doc/ricemath_elliptic_modular/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.06s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.30s
+
+== C library: header names equal the exported symbols

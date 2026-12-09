@@ -73,8 +73,8 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_elliptic
 - A panic traps and becomes a `WebAssembly.RuntimeError`; it is not caught as
   an `EllipticModularError`. Normal domain errors provide `status`, `code`,
   `input` and `reason` in `EllipticModularError`.
-- The JavaScript package is private (`private: true`), and neither the package
-  nor the WebAssembly crate is published. Use the local checkout.
+- The JavaScript package `@ricemath/elliptic-modular` is on npm. The WebAssembly
+  crate is not published on crates.io.
 
 ## Module ABI
 

@@ -53,6 +53,39 @@ test('package.json is publishable and its version equals the root Cargo.toml ver
   assert.equal(pkg.repository.directory, 'wasm/js');
 });
 
+const OLD_REPOSITORY = 'ricemath-elliptic-modular-rust';
+const rootCargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+const cargoRepository = rootCargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+const cargoVersion = rootCargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+
+test('package.json repository.url is "git+" + the root Cargo.toml repository + ".git"', () => {
+  assert.ok(cargoRepository, 'root Cargo.toml has a repository field');
+  assert.equal(pkg.repository?.url, `git+${cargoRepository}.git`, 'repository.url');
+  assert.equal(pkg.repository.directory, 'wasm/js', 'repository.directory');
+});
+
+test('package.json homepage and bugs.url start with the root Cargo.toml repository', () => {
+  assert.ok(cargoRepository, 'root Cargo.toml has a repository field');
+  assert.equal(typeof pkg.homepage, 'string', 'homepage is present');
+  assert.ok(pkg.homepage.startsWith(cargoRepository), 'homepage does not start with the repository');
+  assert.equal(typeof pkg.bugs?.url, 'string', 'bugs.url is present');
+  assert.ok(pkg.bugs.url.startsWith(cargoRepository), 'bugs.url does not start with the repository');
+});
+
+test('package.json keywords and version match the root Cargo.toml', () => {
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'keywords is a non-empty list');
+  assert.ok(cargoVersion, 'root Cargo.toml has a version field');
+  assert.equal(pkg.version, cargoVersion, 'version does not equal the root Cargo.toml version');
+});
+
+test('no file of the packed tarball names the retired repository', () => {
+  for (const file of packed.files) {
+    const bytes = readFileSync(join(installed, file.path));
+    assert.ok(!bytes.includes(Buffer.from(OLD_REPOSITORY)),
+      `${file.path} names the retired repository ${OLD_REPOSITORY}`);
+  }
+});
+
 test('the tarball lists the .wasm file and no file outside "files"', () => {
   const paths = packed.files.map(f => f.path).sort();
   assert.ok(paths.includes('elliptic-modular.wasm'));

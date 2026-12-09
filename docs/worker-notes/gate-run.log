@@ -2040,3 +2040,23 @@ Result: PASS
    Compiling ricemath-elliptic-modular-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/wasm)
     Finished `release` profile [optimized] target(s) in 11.69s
 types check: 3 value exports, 55 precision members
+wasm replay: 5560 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+23 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 39%]
+........................................................................ [ 79%]
+......................................                                   [100%]
+182 passed in 5.92s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install in a fresh venv and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/target/wheels/pyrmathellipticmodular-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl

@@ -14,6 +14,18 @@ functions of this crate, and it uses the error codes and the detail struct of th
 | 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | done |
 
+## Install from npm
+
+Install the package from npm:
+
+```sh
+npm install @ricemath/elliptic-modular
+```
+
+Use Node 22 or later.
+The npm page is https://www.npmjs.com/package/@ricemath/elliptic-modular.
+The text below tells how to build from source.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.

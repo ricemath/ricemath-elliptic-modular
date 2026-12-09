@@ -1765,3 +1765,140 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/third_kind.rs (target/debug/build/ricemath-elliptic-modular/40c778cc7cb83df6/out/third_kind-40c778cc7cb83df6)
 
 running 1 test
+test oracle_and_properties_f64_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/weierstrass.rs (target/debug/build/ricemath-elliptic-modular/5684aae53cdeb190/out/weierstrass-5684aae53cdeb190)
+
+running 1 test
+test replay_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/weierstrass_zeta.rs (target/debug/build/ricemath-elliptic-modular/13b3f73f0602a42f/out/weierstrass_zeta-13b3f73f0602a42f)
+
+running 2 tests
+test lattice_identities_and_origin ... ok
+test oracle_replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests ricemath_elliptic_modular
+
+running 74 tests
+test src/complete.rs - complete::ellipe_incomplete (line 353) ... ok
+test src/complete.rs - complete::ellipe (line 107) ... ok
+test src/complete.rs - complete::ellipf (line 337) ... ok
+test src/complete.rs - complete::carlson_rj (line 368) ... ok
+test src/complete.rs - complete::carlson_rc (line 252) ... ok
+test src/complete.rs - complete::carlson_rg (line 414) ... ok
+test src/complete.rs - complete::carlson_rd (line 237) ... ok
+test src/complete.rs - complete::ellipk (line 65) ... ok
+test src/complete.rs - complete::carlson_rf (line 221) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 96) ... ok
+test src/complete.rs - complete::ellippi (line 448) ... ok
+test src/complete.rs - complete::ellippi_incomplete (line 475) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 140) ... ok
+test src/complex.rs - complex::Complex<T>::exp (line 182) ... ok
+test src/complex.rs - complex::Complex<T>::arg (line 154) ... ok
+test src/complex.rs - complex::Complex<T>::from_real (line 40) ... ok
+test src/complex.rs - complex::Complex<T>::i (line 82) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 68) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 111) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 168) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 26) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 126) ... ok
+test src/complex.rs - complex::Complex<T>::ln (line 198) ... ok
+test src/complex.rs - complex::Complex<T>::sqrt (line 214) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 54) ... ok
+test src/jacobi.rs - jacobi::jacobi_am (line 424) ... ok
+test src/jacobi.rs - jacobi::jacobi_cn_any_m (line 360) ... ok
+test src/jacobi.rs - jacobi::jacobi_arcdn (line 528) ... ok
+test src/jacobi.rs - jacobi::jacobi_dn (line 253) ... ok
+test src/jacobi.rs - jacobi::jacobi_arccn (line 495) ... ok
+test src/jacobi.rs - jacobi::jacobi_dn_any_m (line 386) ... ok
+test src/eta.rs - eta::dedekind_eta (line 65) ... ok
+test src/jacobi.rs - jacobi::jacobi_epsilon (line 565) ... ok
+test src/jacobi.rs - jacobi::jacobi_arcsn (line 463) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn_any_m (line 334) ... ok
+test src/eta.rs - eta::eisenstein_e2 (line 124) ... ok
+test src/jacobi.rs - jacobi::jacobi_cn (line 216) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn (line 180) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn_cn_dn (line 142) ... ok
+test src/jacobi.rs - jacobi::jacobi_sn_cn_dn_any_m (line 295) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_sn_cn_dn_complex (line 77) ... ok
+test src/jacobi.rs - jacobi::jacobi_zeta (line 595) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_cn_complex (line 164) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_dn_complex (line 201) ... ok
+test src/jacobi_complex.rs - jacobi_complex::jacobi_sn_complex (line 127) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/modular.rs - modular::eisenstein_e4 (line 133) ... ok
+test src/modular.rs - modular::eisenstein_e6 (line 174) ... ok
+test src/modular.rs - modular::weierstrass_g2 (line 281) ... ok
+test src/modular.rs - modular::modular_discriminant (line 214) ... ok
+test src/modular.rs - modular::weierstrass_p (line 364) ... ok
+test src/modular.rs - modular::klein_j (line 257) ... ok
+test src/modular.rs - modular::weierstrass_g3 (line 297) ... ok
+test src/modular.rs - modular::weierstrass_p_prime (line 379) ... ok
+test src/modular.rs - modular::weierstrass_zeta (line 434) ... ok
+test src/modular_group.rs - modular_group::reduce_tau (line 151) ... ok
+test src/modular_group.rs - modular_group::Reduced<T>::automorphy_factor (line 51) ... ok
+test src/nome.rs - nome::nome (line 77) ... ok
+test src/modular.rs - modular::weierstrass_sigma (line 451) ... ok
+test src/theta.rs - theta::theta1 (line 182) ... ok
+test src/nome.rs - nome::parameter_from_nome (line 131) ... ok
+test src/theta.rs - theta::theta1_prime (line 319) ... ok
+test src/theta.rs - theta::theta1_tau (line 481) ... ok
+test src/theta.rs - theta::theta2 (line 219) ... ok
+test src/theta.rs - theta::theta2_tau (line 497) ... ok
+test src/theta.rs - theta::theta3_prime (line 355) ... ok
+test src/theta.rs - theta::theta3 (line 257) ... ok
+test src/theta.rs - theta::theta2_prime (line 337) ... ok
+test src/theta.rs - theta::theta4_prime (line 373) ... ok
+test src/theta.rs - theta::theta4_tau (line 529) ... ok
+test src/theta.rs - theta::theta4 (line 295) ... ok
+test src/theta.rs - theta::theta_tau (line 395) ... ok
+test src/theta.rs - theta::theta3_tau (line 513) ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+all doctests ran in 1.38s; merged doctests compilation took 1.23s
+
+== cargo doc, warnings are errors
+ Documenting ricemath-elliptic-modular-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.21s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/target/doc/ricemath_elliptic_modular/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.34s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library (thumbv7em-none-eabihf)
+    Finished `release` profile [optimized] target(s) in 0.35s
+
+== C library: C99 smoke test
+437 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go	2.030s
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo	1.177s
+?   	github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture	[no test files]

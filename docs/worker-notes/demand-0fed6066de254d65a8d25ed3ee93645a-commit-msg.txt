@@ -1,0 +1,6 @@
+ELLIPTIC-NPM-PUBLISH-JOB-SAFE: fix lint of the npm workflow checker
+
+Shorten lines, use pathlib and add type annotations in tools/check_npm_workflow.py so
+the standard lint check passes. The checker rules and self-test are unchanged.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

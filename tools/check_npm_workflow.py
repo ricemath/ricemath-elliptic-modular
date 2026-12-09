@@ -33,11 +33,11 @@ NO_ENVIRONMENT = "the job that runs npm publish has no environment: npm"
 NOT_PINNED = "action is not pinned by a 40-character commit sha"
 
 
-def job_table(lines):
+def job_table(lines: list[str]) -> tuple[list[str | None], dict[str, dict[str, str]]]:
     """Return the job name of each line and the if: and environment: of each job."""
-    jobs = {}
-    owner = [None] * len(lines)
-    current = None
+    jobs: dict[str, dict[str, str]] = {}
+    owner: list[str | None] = [None] * len(lines)
+    current: str | None = None
     in_jobs = False
     for i, line in enumerate(lines):
         if line.startswith("jobs:"):
@@ -61,7 +61,7 @@ def job_table(lines):
     return owner, jobs
 
 
-def step_if(lines, i):
+def step_if(lines: list[str], i: int) -> str:
     """Return the if: of the step that holds line i (empty when the step has none)."""
     start = i
     while start > 0 and not lines[start].startswith("      - "):
@@ -74,7 +74,7 @@ def step_if(lines, i):
     return ""
 
 
-def tag_pattern_errors(lines):
+def tag_pattern_errors(lines: list[str]) -> list[tuple[int, str]]:
     """Return an error when on.push.tags is not npm-v*."""
     tags_line = None
     tag_pattern = None
@@ -89,7 +89,7 @@ def tag_pattern_errors(lines):
     return [(at, "the tag pattern is not npm-v* (on.push.tags)")]
 
 
-def tag_check_errors(lines):
+def tag_check_errors(lines: list[str]) -> list[tuple[int, str]]:
     """Return an error when no step compares the tag with the package.json version."""
     found = any(
         "npm-v$(" in line and "package.json" in line and "version" in line
@@ -98,10 +98,10 @@ def tag_check_errors(lines):
     return [] if found else [(0, TAG_CHECK_MISSING)]
 
 
-def publish_errors(lines):
+def publish_errors(lines: list[str]) -> list[tuple[int, str]]:
     """Return errors for each npm publish (without --dry-run) that is ungated or unguarded."""
     owner, jobs = job_table(lines)
-    errors = []
+    errors: list[tuple[int, str]] = []
     for i, line in enumerate(lines):
         if line.lstrip().startswith("#") or "--dry-run" in line:
             continue
@@ -116,9 +116,9 @@ def publish_errors(lines):
     return errors
 
 
-def pin_errors(lines):
+def pin_errors(lines: list[str]) -> list[tuple[int, str]]:
     """Return an error for each action that is not pinned by a full commit sha."""
-    errors = []
+    errors: list[tuple[int, str]] = []
     for i, line in enumerate(lines):
         match = USES_RE.match(line)
         if match is None or match.group(1).startswith("./"):
@@ -128,7 +128,7 @@ def pin_errors(lines):
     return errors
 
 
-def check(text, name):
+def check(text: str, name: str) -> list[str]:
     """Return 'name:line: rule' strings. An empty list means the file passes."""
     lines = text.split("\n")
     errors = (
@@ -147,49 +147,48 @@ TAG_CHECK_RUN = (
     ')" || exit 1'
 )
 
-GOOD = "\n".join(
-    [
-        "name: npm",
-        "on:",
-        "  push:",
-        "    tags: ['npm-v*']",
-        "  workflow_dispatch:",
-        "permissions:",
-        "  contents: read",
-        "jobs:",
-        "  build:",
-        "    runs-on: ubuntu-24.04",
-        "    steps:",
-        CHECKOUT,
-        "      - name: Dry run of the publish (manual run only)",
-        "        if: github.event_name == 'workflow_dispatch'",
-        "        run: npm publish --dry-run --access public",
-        "        working-directory: wasm/js",
-        "  publish:",
-        "    needs: build",
-        "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
-        "    runs-on: ubuntu-24.04",
-        "    environment: npm",
-        "    permissions:",
-        "      contents: read",
-        "      id-token: write",
-        "    steps:",
-        CHECKOUT,
-        "      - name: Check the tag",
-        "        working-directory: wasm/js",
-        TAG_CHECK_RUN,
-        "      - run: npm publish --provenance --access public",
-        "        working-directory: wasm/js",
-        "",
-    ]
-)
+GOOD_LINES: list[str] = [
+    "name: npm",
+    "on:",
+    "  push:",
+    "    tags: ['npm-v*']",
+    "  workflow_dispatch:",
+    "permissions:",
+    "  contents: read",
+    "jobs:",
+    "  build:",
+    "    runs-on: ubuntu-24.04",
+    "    steps:",
+    CHECKOUT,
+    "      - name: Dry run of the publish (manual run only)",
+    "        if: github.event_name == 'workflow_dispatch'",
+    "        run: npm publish --dry-run --access public",
+    "        working-directory: wasm/js",
+    "  publish:",
+    "    needs: build",
+    "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
+    "    runs-on: ubuntu-24.04",
+    "    environment: npm",
+    "    permissions:",
+    "      contents: read",
+    "      id-token: write",
+    "    steps:",
+    CHECKOUT,
+    "      - name: Check the tag",
+    "        working-directory: wasm/js",
+    TAG_CHECK_RUN,
+    "      - run: npm publish --provenance --access public",
+    "        working-directory: wasm/js",
+    "",
+]
+GOOD = "\n".join(GOOD_LINES)
 
 
-def self_test():
+def self_test() -> int:
     """Run the checks on one good file and on one file for each failure. Return exit code."""
-    failures = []
+    failures: list[str] = []
 
-    def expect(label, text, want):
+    def expect(label: str, text: str, want: str | None) -> None:
         found = check(text, f"<self-test:{label}>")
         if want is None:
             if found:
@@ -199,7 +198,7 @@ def self_test():
                 f"{label}: expected a failure containing {want!r}, got {found}"
             )
 
-    def variant(label, old, new, want):
+    def variant(label: str, old: str, new: str, want: str) -> None:
         if old not in GOOD:
             failures.append(f"{label}: self-test text does not contain {old!r}")
             return
@@ -214,7 +213,9 @@ def self_test():
     )
     variant("no environment npm", "    environment: npm\n", "", "environment: npm")
     variant("tag pattern", "tags: ['npm-v*']", "tags: ['v*']", "npm-v*")
-    variant("tag/version check missing", '"npm-v$(', '"v$(', "tag/version check is missing")
+    variant(
+        "tag/version check missing", '"npm-v$(', '"v$(', "tag/version check is missing"
+    )
     variant(
         "unpinned action",
         "@11bd71901bbe5b1630ceea73d27597364c9af683",
@@ -229,7 +230,7 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Check the file named in argv, or run the self-test. Return the exit code."""
     if argv == ["--self-test"]:
         return self_test()

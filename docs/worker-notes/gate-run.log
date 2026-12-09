@@ -2018,3 +2018,25 @@ perl/t/14-jacobi.t source OK
 perl/t/12-complex.t source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ............ ok
+perl/t/12-complex.t ......... ok
+perl/t/13-complete.t ........ ok
+perl/t/14-jacobi.t .......... ok
+perl/t/15-jacobi_complex.t .. ok
+perl/t/16-nome.t ............ ok
+perl/t/17-modular.t ......... ok
+perl/t/20-docs.t ............ ok
+perl/t/21-dist.t ............ ok
+All tests successful.
+Files=9, Tests=342,  5 wallclock secs ( 0.10 usr  0.02 sys +  4.27 cusr  0.47 csys =  4.86 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+   Compiling ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi)
+   Compiling ricemath-elliptic-modular-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/wasm)
+    Finished `release` profile [optimized] target(s) in 11.69s
+types check: 3 value exports, 55 precision members

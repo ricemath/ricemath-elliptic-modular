@@ -30,7 +30,7 @@ try {
 `load(bytes)` also accepts the module bytes (an `ArrayBuffer` or a typed array) or a compiled
 `WebAssembly.Module`. In a browser, `load()` fetches the .wasm file next to `elliptic-modular.js`.
 
-Full documentation: [docs/wasm.md](https://github.com/ricemath/ricemath-elliptic-modular-rust/blob/HEAD/docs/wasm.md).
+Full documentation: [docs/wasm.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/HEAD/docs/wasm.md).
 
 ## Licence
 

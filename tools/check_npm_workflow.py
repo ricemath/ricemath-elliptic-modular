@@ -23,7 +23,7 @@ NPM_TAG_GATE = "startsWith(github.ref_name, 'npm-v')"
 def job_of_lines(lines):
     """Return, per line, the job name it belongs to (None outside jobs:), and the job table."""
     jobs = {}
-    owner = [None] * len(lines)
+    owner: list = [None] * len(lines)
     current = None
     in_jobs = False
     for i, line in enumerate(lines):

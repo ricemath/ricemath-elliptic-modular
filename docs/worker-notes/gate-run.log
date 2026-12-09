@@ -573,3 +573,23 @@ lint standard v1: self-test ok
    Compiling libm v0.2.16
    Compiling ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
    Compiling ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.14s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Blocking waiting for file lock on package cache
+   Compiling ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi)
+   Compiling ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+   Compiling ricemath-elliptic-modular-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/wasm)

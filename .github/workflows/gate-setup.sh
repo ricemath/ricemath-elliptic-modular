@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/go/bin:$PATH"
 sudo apt-get update
-sudo apt-get install -y binutils build-essential clang-tidy cppcheck liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine
+sudo apt-get install -y binutils build-essential clang-tidy cppcheck octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-audit --no-fund --package-lock=false \

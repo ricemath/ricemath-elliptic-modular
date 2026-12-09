@@ -524,3 +524,24 @@ check_specs: 21 specs, 57 functions, 57 implemented, all consistent
 
 == cargo clippy -D warnings
     Checking libm v0.2.16
+    Checking ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+    Checking ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/capi)
+    Checking ricemath-elliptic-modular-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.11s
+
+== pyo3 package python/pyo3: fmt, clippy -D warnings, build of pyrmathellipticmodular._native_pyo3
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117722-b194aa2cb59445d79f169ddbb376ce2b/demand-472c3c1d2a554f8484391afeeb7bc6b7-20261208-231127/work)
+   Compiling pyo3-macros v0.30.1

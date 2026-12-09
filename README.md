@@ -206,3 +206,5 @@ Thus, these citations do not claim that the source text was read.
 
 For the use of sources, see [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
 Licence: **MIT OR Apache-2.0**, as Cargo.toml declares; see [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).
+
+Development cycle 2 (dev-002) starts from the dev-001 close-out (b639f60791f2).

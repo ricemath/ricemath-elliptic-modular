@@ -1902,3 +1902,88 @@ all doctests ran in 1.38s; merged doctests compilation took 1.23s
 ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go	2.030s
 ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo	1.177s
 ?   	github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go	0.008s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkEisensteinE4Go-88     	       1	      8080 ns/op
+BenchmarkEisensteinE4Cgo-88    	       1	     41303 ns/op
+BenchmarkEllipkGo-88           	       1	      1809 ns/op
+BenchmarkEllipkCgo-88          	       1	      6202 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo	0.023s
+?   	github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/EllipticModular.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/ModularGroup.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Theta.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Error.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Eta.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Modular.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Complex.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Complete.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Jacobi.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/JacobiComplex.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Nome.pm syntax OK
+perl/t/16-nome.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/13-complete.t syntax OK
+perl/t/17-modular.t syntax OK
+perl/t/15-jacobi_complex.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/14-jacobi.t syntax OK
+perl/t/12-complex.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/EllipticModular.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/ModularGroup.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Theta.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Error.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Eta.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Modular.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Complex.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Complete.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Jacobi.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/JacobiComplex.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Nome.pm source OK
+perl/t/16-nome.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+perl/t/20-docs.t source OK
+perl/t/13-complete.t source OK
+perl/t/17-modular.t source OK
+perl/t/15-jacobi_complex.t source OK
+perl/t/00-dist.t source OK
+perl/t/14-jacobi.t source OK
+perl/t/12-complex.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ............ ok
+perl/t/12-complex.t ......... ok
+perl/t/13-complete.t ........ ok
+perl/t/14-jacobi.t .......... ok
+perl/t/15-jacobi_complex.t .. ok
+perl/t/16-nome.t ............ ok
+perl/t/17-modular.t ......... ok
+perl/t/20-docs.t ............ ok
+perl/t/21-dist.t ............ ok
+All tests successful.
+Files=9, Tests=342,  5 wallclock secs ( 0.10 usr  0.02 sys +  3.13 cusr  0.41 csys =  3.66 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.22s
+types check: 3 value exports, 55 precision members

@@ -155,6 +155,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers, in `f32` and `f64`.
+Status: complete, not yet published.
 Install it from npm:
 
 ```sh

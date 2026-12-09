@@ -1948,3 +1948,21 @@ all doctests ran in 1.02s; merged doctests compilation took 0.83s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go	2.031s
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo	1.157s
+?   	github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go	0.012s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkEisensteinE4Go-88     	       1	      6271 ns/op
+BenchmarkEisensteinE4Cgo-88    	       1	     37251 ns/op
+BenchmarkEllipkGo-88           	       1	      1964 ns/op
+BenchmarkEllipkCgo-88          	       1	     13216 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo	0.110s
+?   	github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x

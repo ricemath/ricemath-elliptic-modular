@@ -54,6 +54,10 @@ node .github/workflows/gate-prerequisites.mjs --check-runners
 step "wheels workflow: py-v* publish job, trusted publishing, pinned actions"
 node .github/workflows/gate-prerequisites.mjs --check-wheels
 
+step "npm workflow: tag npm-v* publish from environment npm, dry run on manual run, pinned actions"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json

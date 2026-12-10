@@ -8,6 +8,8 @@ on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
 permissions:
   contents: read
 jobs:
@@ -27,7 +29,7 @@ jobs:
         if: github.ref_type == 'tag'
         working-directory: wasm/js
         run: test "$GITHUB_REF_NAME" = "npm-v$(node -p "require('./package.json').version")" || { echo "tag $GITHUB_REF_NAME must be npm-v plus the wasm/js/package.json version" >&2; exit 1; }
-      - run: wasm/build-npm.sh
+      - run: bash wasm/build-npm.sh
       - run: node wasm/tests/check-types.mjs wasm/js/elliptic-modular.wasm
       - run: |
           cargo run --locked --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > fixture_results.tsv
@@ -58,7 +60,7 @@ jobs:
       - name: Check the tag is npm-v plus the package version
         working-directory: wasm/js
         run: test "$GITHUB_REF_NAME" = "npm-v$(node -p "require('./package.json').version")" || { echo "tag $GITHUB_REF_NAME must be npm-v plus the wasm/js/package.json version" >&2; exit 1; }
-      - run: wasm/build-npm.sh
+      - run: bash wasm/build-npm.sh
       - run: node wasm/tests/check-types.mjs wasm/js/elliptic-modular.wasm
       - run: |
           cargo run --locked --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > fixture_results.tsv

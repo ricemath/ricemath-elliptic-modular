@@ -22,14 +22,13 @@ It has no runtime dependency on Rust or a C compiler.
 
 Use Go 1.24 or newer. The module path is
 `ricemath.com/elliptic-modular`.
-The package is not published. Clone this repository and use a local replacement
-in your application's `go.mod`, for example:
+Install it from the module proxy:
 
-```go
-require ricemath.com/elliptic-modular v0.0.0
-
-replace ricemath.com/elliptic-modular => /path/to/clone/go
+```sh
+go get ricemath.com/elliptic-modular@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 Import it with:
 

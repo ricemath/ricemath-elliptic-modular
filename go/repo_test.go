@@ -43,7 +43,8 @@ func repoPath(t *testing.T, rel string) string {
 // repoFile reads a file given as a path from the repository root.
 func repoFile(t *testing.T, rel string) []byte {
 	t.Helper()
-	data, err := os.ReadFile(repoPath(t, rel))	if err != nil {
+	data, err := os.ReadFile(repoPath(t, rel))
+	if err != nil {
 		t.Fatalf("%s: %v", rel, err)
 	}
 	return data

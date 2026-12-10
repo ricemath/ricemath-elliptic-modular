@@ -99,8 +99,10 @@ func readHere(t *testing.T, name string) string {
 // Given go/README.md, when its headings are read, then the sections are in order.
 func TestReadmeSectionsInOrder(t *testing.T) {
 	text := readHere(t, "README.md")
-	want := []string{"# ellipticmodular", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence"}
+	want := []string{
+		"# ellipticmodular", "## Install", "## Example", "## Functions", "## Errors",
+		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	}
 	pos := 0
 	for _, heading := range want {
 		i := strings.Index(text[pos:], heading+"\n")

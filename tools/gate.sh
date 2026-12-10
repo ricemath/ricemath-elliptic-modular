@@ -263,11 +263,15 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || { echo 'Go module must use the standard library only'; exit 1; }
+for f in MANIFEST reduce.tsv reduce_f32.tsv values.tsv values_f32.tsv; do
+  cmp "tests/fixtures/$f" "go/testdata/fixtures/$f" || fail "go/testdata/fixtures/$f differs from tests/fixtures/$f"
+done
 (cd go && go build ./... && go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
@@ -277,17 +281,32 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run --allow-parallel-runners ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi --allow-parallel-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/elliptic-modular
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+rm -rf "$tmp"
 
 step "Perl: perl -c and podchecker (perl/)"
 perl_files=()

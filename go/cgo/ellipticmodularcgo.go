@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package ellipticmodularcgo
 
@@ -67,7 +67,7 @@ import (
 	"fmt"
 	"strings"
 
-	em "github.com/ricemath/ricemath-elliptic-modular-rust/go"
+	em "ricemath.com/elliptic-modular"
 )
 
 // Complex is the float64 complex value type.

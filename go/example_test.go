@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	ellipticmodular "github.com/ricemath/ricemath-elliptic-modular-rust/go"
+	ellipticmodular "ricemath.com/elliptic-modular"
 )
 
 // Each example uses the first successful values.tsv row for its function;

@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-elliptic-modular-rust/go
+module ricemath.com/elliptic-modular
 
 go 1.24

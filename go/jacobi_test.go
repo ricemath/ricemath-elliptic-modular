@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture"
+	"ricemath.com/elliptic-modular/internal/fixture"
 )
 
 // Given the unchanged oracle tables, when Jacobi functions run, then O/X bounds and errors hold.
@@ -94,7 +94,7 @@ func TestJacobiCnAnyMReplay(t *testing.T) {
 
 func jacobiAnyReplay[T Float](t *testing.T) {
 	path := fixturePath[T]("data", "jacobi_any_m")
-	table, e := fixture.Read(path)
+	table, e := fixture.Read(repoPath(t, path))
 	if e != nil {
 		t.Fatal(e)
 	}

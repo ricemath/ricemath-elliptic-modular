@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package ellipticmodularcgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	em "github.com/ricemath/ricemath-elliptic-modular-rust/go"
-	"github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture"
+	em "ricemath.com/elliptic-modular"
+	"ricemath.com/elliptic-modular/internal/fixture"
 )
 
 type pair struct{ native, pure any }
@@ -87,7 +87,7 @@ func number(s string) float64 {
 }
 
 func table(t testing.TB, name string) *fixture.Table {
-	v, err := fixture.Read("../../tests/fixtures/" + name + ".tsv")
+	v, err := fixture.Read("../testdata/fixtures/" + name + ".tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

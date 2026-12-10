@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -177,7 +176,8 @@ func replayComplexValues[T Float](t replayReporter, name string, f func(Complex[
 // replayData handles the headerless Carlson/incomplete tables, including short
 // error rows. Their route X bound is 1e-9*scale, and only applies to float64.
 func replayData[T Float](t *testing.T, base string, arity int, functions map[string]func([]T) (T, error)) replayReport {
-	data := repoFile(t, fixturePath[T]("data", base))
+	path := fixturePath[T]("data", base)
+	data := repoFile(t, path)
 	report := replayReport{}
 	var failures []string
 	counts := map[string]int{}

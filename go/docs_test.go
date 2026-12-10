@@ -11,10 +11,7 @@ import (
 
 // Given the guide and marked examples, when compared, then code and output agree line by line.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := repoFile(t, "docs/go.md")
 	source, err := os.ReadFile("example_test.go")
 	if err != nil {
 		t.Fatal(err)
@@ -58,10 +55,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // Given the Rust-to-Go map, when the guide is checked, then every Go function is named.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := repoFile(t, "docs/go.md")
 	ports := rustGoPorts()
 	if len(ports) != 53 {
 		t.Fatalf("function count=%d, want 53", len(ports))

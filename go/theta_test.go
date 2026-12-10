@@ -49,7 +49,7 @@ func thetaData[T Float](t *testing.T, tau bool) {
 		wantRows, wantErrors = 57, 7
 	}
 	path := fixturePath[T]("data", base)
-	data, e := fs.ReadFile(os.DirFS("../tests/data"), strings.TrimPrefix(path, "../tests/data/"))
+	data, e := fs.ReadFile(repoDir(t, "tests/data"), strings.TrimPrefix(path, "tests/data/"))
 	if e != nil {
 		t.Fatal(e)
 	}

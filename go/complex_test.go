@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture"
+	"ricemath.com/elliptic-modular/internal/fixture"
 )
 
 func complexClose[T Float](t *testing.T, got, want Complex[T], tol float64) {
@@ -75,7 +75,7 @@ func TestComplexFixtureReplay(t *testing.T) {
 // At m=0 the Jacobi functions are sin(z), cos(z), and 1, expressed via exp(iz).
 func replayComplex[T Float](t *testing.T, name string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

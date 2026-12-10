@@ -21,20 +21,20 @@ It has no runtime dependency on Rust or a C compiler.
 ## Use
 
 Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-elliptic-modular-rust/go`.
+`ricemath.com/elliptic-modular`.
 The package is not published. Clone this repository and use a local replacement
 in your application's `go.mod`, for example:
 
 ```go
-require github.com/ricemath/ricemath-elliptic-modular-rust/go v0.0.0
+require ricemath.com/elliptic-modular v0.0.0
 
-replace github.com/ricemath/ricemath-elliptic-modular-rust/go => /path/to/clone/go
+replace ricemath.com/elliptic-modular => /path/to/clone/go
 ```
 
 Import it with:
 
 ```go
-import ellipticmodular "github.com/ricemath/ricemath-elliptic-modular-rust/go"
+import ellipticmodular "ricemath.com/elliptic-modular"
 ```
 
 Call `ellipticmodular.Ellipk(0.5)` for `float64`, or
@@ -286,7 +286,7 @@ error: no value: K(1) is infinite
 ## cgo package
 
 The optional package `ellipticmodularcgo` imports as
-`github.com/ricemath/ricemath-elliptic-modular-rust/go/cgo`.
+`ricemath.com/elliptic-modular/cgo`.
 It returns Rust results through the C library, using the same complex and
 reduction types and typed errors as the pure Go package. Build the static
 library from the repository root first:

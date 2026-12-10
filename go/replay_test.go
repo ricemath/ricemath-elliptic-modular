@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-elliptic-modular-rust/go/internal/fixture"
+	"ricemath.com/elliptic-modular/internal/fixture"
 )
 
 // replayReporter permits rejection tests to inspect the single aggregated error.
@@ -88,7 +88,10 @@ func fixturePath[T Float](dir, base string) string {
 	if is32[T]() {
 		base += "_f32"
 	}
-	return "../tests/" + dir + "/" + base + ".tsv"
+	if dir == "fixtures" {
+		return "testdata/fixtures/" + base + ".tsv"
+	}
+	return "tests/" + dir + "/" + base + ".tsv"
 }
 
 // checkRow enforces O: |y-o|<=k*eps*scale and X: |y-x|<=bound+|x-o|.
@@ -173,12 +176,8 @@ func replayComplexValues[T Float](t replayReporter, name string, f func(Complex[
 
 // replayData handles the headerless Carlson/incomplete tables, including short
 // error rows. Their route X bound is 1e-9*scale, and only applies to float64.
-func replayData[T Float](t replayReporter, base string, arity int, functions map[string]func([]T) (T, error)) replayReport {
-	path := fixturePath[T]("data", base)
-	data, e := os.ReadFile(path) //nolint:gosec // The caller selects a repository fixture path.
-	if e != nil {
-		panic(e)
-	}
+func replayData[T Float](t *testing.T, base string, arity int, functions map[string]func([]T) (T, error)) replayReport {
+	data := repoFile(t, fixturePath[T]("data", base))
 	report := replayReport{}
 	var failures []string
 	counts := map[string]int{}

@@ -49,7 +49,7 @@ func weierstrassReplay[T Float](t *testing.T, zeta bool) {
 		base, stride = "weierstrass_zeta", 6
 	}
 	path := fixturePath[T]("data", base)
-	data, err := fs.ReadFile(os.DirFS("../tests/data"), strings.TrimPrefix(path, "../tests/data/"))
+	data, err := fs.ReadFile(repoDir(t, "tests/data"), strings.TrimPrefix(path, "tests/data/"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -289,7 +289,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	found := map[string]bool{}
 	for _, module := range []string{"complete", "eta", "jacobi", "jacobi_complex", "modular", "modular_group", "nome", "theta"} {
-		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}

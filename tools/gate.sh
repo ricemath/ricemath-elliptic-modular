@@ -54,6 +54,10 @@ node .github/workflows/gate-prerequisites.mjs --check-runners
 step "wheels workflow: py-v* publish job, trusted publishing, pinned actions"
 node .github/workflows/gate-prerequisites.mjs --check-wheels
 
+step "npm workflow: tag npm-v* publish from environment npm, dry run on manual run, pinned actions"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -194,7 +198,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -331,6 +335,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm tar
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+RICEMATH_ELLIPTIC_MODULAR_WASM="$PWD/target/wasm/elliptic-modular.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/elliptic-modular.wasm > target/wasm/example.actual

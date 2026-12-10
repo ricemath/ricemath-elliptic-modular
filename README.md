@@ -156,6 +156,12 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers, in `f32` and `f64`.
 Status: complete, not yet published.
+Install it from npm:
+
+```sh
+npm install @ricemath/elliptic-modular
+```
+
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go
@@ -206,3 +212,5 @@ Thus, these citations do not claim that the source text was read.
 
 For the use of sources, see [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
 Licence: **MIT OR Apache-2.0**, as Cargo.toml declares; see [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).
+
+Development cycle 2 starts from the cycle 1 close-out (b639f60791f2).

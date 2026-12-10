@@ -18,9 +18,12 @@
   "publishConfig": {"access": "public"},
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-elliptic-modular-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-elliptic-modular.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-elliptic-modular/blob/HEAD/docs/wasm.md",
+  "bugs": {"url": "https://github.com/ricemath/ricemath-elliptic-modular/issues"},
+  "keywords": ["elliptic", "jacobi", "theta", "modular", "no-std", "webassembly", "wasm"],
   "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }

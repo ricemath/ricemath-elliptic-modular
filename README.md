@@ -167,8 +167,10 @@ See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `ellipticmodular`, standard library only, `float32` and `float64`).
+Status: complete, not yet published.
 Install: `go get ricemath.com/elliptic-modular@latest`.
-Documentation: https://pkg.go.dev/ricemath.com/elliptic-modular and [docs/go.md](docs/go.md).
+Documentation: https://pkg.go.dev/ricemath.com/elliptic-modular
+See [docs/go.md](docs/go.md).
 
 ### Perl
 

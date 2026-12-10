@@ -1,6 +1,7 @@
 package ellipticmodular
 
 import (
+	"io/fs"
 	"os"
 	"reflect"
 	"regexp"
@@ -89,7 +90,7 @@ func firstExample(t *testing.T) (code string, output []string) {
 
 func readHere(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}

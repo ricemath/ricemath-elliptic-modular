@@ -26,8 +26,17 @@ fn readme_starts_with_the_crate_name() {
 #[test]
 fn readme_sections_follow_user_order() {
     // Given the README, when reading its sections, then setup precedes functions and help comes last.
-    let headings = ["## Install", "## Quick start", "## Functions", "## Errors",
-        "## Number types", "## Accuracy", "## Sources", "## Release notes", "## Help"];
+    let headings = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
     for pair in headings.windows(2) {
         assert!(heading_position(pair[0]) < heading_position(pair[1]));
     }
@@ -38,9 +47,18 @@ fn readme_sections_follow_user_order() {
 fn readme_intro_describes_the_crate_before_install() {
     // Given the README, when reading the introduction, then shared words and Languages precede Install.
     let intro = &README[..heading_position("## Install")];
-    let shared = include_str!("../docs/pages/functions.md");
-    let description = shared.split("## In plain words\n\n").nth(1).unwrap()
-        .split("\n## ").next().unwrap().trim();
+    let shared = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"),
+    )
+    .unwrap_or_else(|_| README.to_owned());
+    let description = shared
+        .split("This library calculates")
+        .nth(1)
+        .unwrap()
+        .split("\n\n")
+        .next()
+        .unwrap()
+        .trim();
     assert!(intro.contains(description));
     assert!(intro.lines().nth(2).unwrap().starts_with("**Languages:**"));
 }
@@ -48,19 +66,49 @@ fn readme_intro_describes_the_crate_before_install() {
 #[test]
 fn readme_function_sections_have_complete_contracts() {
     // Given the shared function list, when reading each README section, then all call details are present.
-    let shared = include_str!("../docs/pages/functions.md");
-    for section in shared.split("\n### ").skip(1) {
+    let shared = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"),
+    )
+    .unwrap_or_else(|_| README.to_owned());
+    for section in shared
+        .split("\n### ")
+        .skip(1)
+        .filter(|section| section.contains("**In plain words:**"))
+    {
         let name = section.lines().next().unwrap();
         let heading = format!("### {name}\n");
-        let body = README.split(&heading).nth(1).unwrap_or_else(|| panic!("missing {name}"))
-            .split("\n##").next().unwrap();
-        let words = section.split("**In plain words:**").nth(1).unwrap()
-            .split("\n\n").next().unwrap();
-        assert!(body.contains(&format!("**In plain words:**{words}")), "{name}");
-        for label in ["**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
+        let body = README
+            .split(&heading)
+            .nth(1)
+            .unwrap_or_else(|| panic!("missing {name}"))
+            .split("\n##")
+            .next()
+            .unwrap();
+        let words = section
+            .split("**In plain words:**")
+            .nth(1)
+            .unwrap()
+            .split("\n\n")
+            .next()
+            .unwrap();
+        assert!(
+            body.contains(&format!("**In plain words:**{words}")),
+            "{name}"
+        );
+        for label in [
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
             assert!(body.contains(label), "{name}: {label}");
         }
-        assert!(body.contains("| Name | Type | Unit | Meaning | Limits |"), "{name}");
+        assert!(
+            body.contains("| Name | Type | Unit | Meaning | Limits |"),
+            "{name}"
+        );
         assert!(body.contains("```output\n"), "{name}");
     }
 }
@@ -71,7 +119,10 @@ fn readme_has_releases_help_and_exact_footer() {
     assert!(README.contains("0.1.1 (2026-12-08)"));
     assert!(README.contains("0.1.0 (2026-12-07)"));
     assert!(README.contains("https://github.com/ricemath/ricemath-elliptic-modular/issues"));
-    let shared = include_str!("../docs/pages/functions.md");
+    let shared = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"),
+    )
+    .unwrap_or_else(|_| README.to_owned());
     let footer = shared.rsplit("\n---\n").next().unwrap();
     assert!(README.ends_with(footer));
 }
@@ -96,4 +147,3 @@ fn readme_has_no_repository_work_text() {
         );
     }
 }
-

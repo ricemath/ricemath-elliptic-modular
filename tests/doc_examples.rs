@@ -6,7 +6,7 @@ fn readme_function_index_matches_root_exports() {
     let source = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
     let index = readme
-        .split("## Find a function")
+        .split("## Functions")
         .nth(1)
         .and_then(|section| section.split("\n## ").next())
         .unwrap_or("");
@@ -27,7 +27,7 @@ fn readme_function_index_matches_root_exports() {
     }
     let mut actual: Vec<_> = index
         .lines()
-        .filter_map(|line| line.strip_prefix("| `"))
+        .filter_map(|line| line.strip_prefix("| [`"))
         .filter_map(|line| line.split('`').next())
         .collect();
     expected.sort_unstable();
@@ -52,26 +52,112 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_elliptic_modular::Error> 
     Ok(())
 }
 
-#[test]
-fn readme_rust_blocks_match_runnable_examples() {
-    // Given README Rust blocks, when comparing test bodies, then each body is copied verbatim.
-    let readme = include_str!("../README.md");
-    let tests = include_str!("doc_examples.rs");
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let body = block.split("```").next().unwrap_or("");
-        let mut indented = String::new();
-        for line in body.lines() {
-            indented.push_str("    ");
-            indented.push_str(line);
-            indented.push('\n');
+fn rust_libraries(directory: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            rust_libraries(&path, found);
+        } else if path.extension().is_some_and(|ext| ext == "rlib") {
+            found.push(path);
         }
-        assert!(
-            tests.contains(&indented),
-            "README example must match its runnable test"
-        );
     }
+}
+
+#[test]
+fn readme_rust_blocks_run_with_printed_results() {
+    // Given every README example, when compiling and running its exact text, then stdout matches the next block.
+    let readme = include_str!("../README.md");
+    let mut source = String::new();
+    let mut calls = String::from("fn main() {\n");
+    let mut expected = String::new();
+    let mut count = 0;
+    for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
+        let (body, rest) = block.split_once("```\n").unwrap();
+        assert!(
+            body.contains("fn main()"),
+            "example {index} must be a complete program"
+        );
+        let output = rest
+            .strip_prefix("\n```output\n")
+            .unwrap_or_else(|| panic!("example {index} must have an adjacent output block"))
+            .split("```")
+            .next()
+            .unwrap();
+        source.push_str(&format!(
+            "mod example_{index} {{\n{}\n}}\n",
+            body.replacen("fn main()", "pub fn run()", 1)
+        ));
+        calls.push_str(&format!(
+            "println!(\"EXAMPLE_{index}\"); example_{index}::run().unwrap();\n"
+        ));
+        expected.push_str(&format!("EXAMPLE_{index}\n{output}"));
+        count += 1;
+    }
+    assert_eq!(count, 26, "two quick starts and 24 function examples");
+    calls.push_str("}\n");
+    source.push_str(&calls);
+    let executable = std::env::current_exe().unwrap();
+    let profile = executable
+        .ancestors()
+        .find(|path| {
+            path.file_name()
+                .is_some_and(|name| name == "debug" || name == "release")
+        })
+        .unwrap();
+    let mut libraries = Vec::new();
+    rust_libraries(profile, &mut libraries);
+    let library = libraries
+        .iter()
+        .filter(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("libricemath_elliptic_modular-")
+        })
+        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
+        .unwrap();
+    let directory = std::env::temp_dir().join(format!("ricemath-readme-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let input = directory.join("examples.rs");
+    let binary = directory.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
+    std::fs::write(&input, source).unwrap();
+    let mut command = std::process::Command::new("rustc");
+    command
+        .arg("--edition=2024")
+        .arg("--crate-name=readme_examples")
+        .arg(&input)
+        .arg("--extern")
+        .arg(format!("ricemath_elliptic_modular={}", library.display()))
+        .arg("-o")
+        .arg(&binary);
+    let directories: std::collections::BTreeSet<_> = libraries
+        .iter()
+        .map(|path| path.parent().unwrap())
+        .collect();
+    for dependency in directories {
+        command
+            .arg("-L")
+            .arg(format!("dependency={}", dependency.display()));
+    }
+    let compiled = command.output().unwrap();
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let output = std::process::Command::new(&binary).output().unwrap();
+    std::fs::remove_dir_all(&directory).unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .replace("\r\n", "\n"),
+        expected
+    );
 }
 
 #[test]
@@ -203,8 +289,27 @@ fn readme_and_guide_links_resolve() {
     for page in pages {
         let text = std::fs::read_to_string(&page).unwrap();
         for link in text.split("](").skip(1) {
-            let target = link.split(')').next().unwrap().split('#').next().unwrap();
-            let resolved = page.parent().unwrap().join(target);
+            let target = link.split(')').next().unwrap();
+            if let Some(anchor) = target.strip_prefix('#') {
+                assert!(
+                    text.lines()
+                        .filter_map(|line| line.strip_prefix("### "))
+                        .any(|heading| heading.to_lowercase().replace("::", "") == anchor),
+                    "{}: missing anchor {anchor}",
+                    page.display()
+                );
+                continue;
+            }
+            let target = target.split('#').next().unwrap();
+            let resolved = if let Some(local) = target
+                .strip_prefix("https://github.com/ricemath/ricemath-elliptic-modular/blob/main/")
+            {
+                root.join(local)
+            } else if target.starts_with("https://") {
+                continue;
+            } else {
+                page.parent().unwrap().join(target)
+            };
             let resolved = resolved
                 .canonicalize()
                 .unwrap_or_else(|_| panic!("{}: broken link {target}", page.display()));
@@ -222,7 +327,7 @@ fn guide_index_covers_readme_task_groups() {
         std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index must exist");
     let questions = index.split("## Which function do I need?").nth(1).unwrap();
     let groups = readme
-        .split("## What you can compute")
+        .split("## Functions")
         .nth(1)
         .unwrap()
         .split("\n## ")
@@ -230,7 +335,7 @@ fn guide_index_covers_readme_task_groups() {
         .unwrap();
     let mut count = 0;
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
-        let page = line.split("](docs/guide/").nth(1).unwrap();
+        let page = line.split("/blob/main/docs/guide/").nth(1).unwrap();
         let page = page.split(')').next().unwrap();
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         assert!(index.contains(&format!("]({page})")), "{page}");

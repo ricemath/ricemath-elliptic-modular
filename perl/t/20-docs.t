@@ -55,7 +55,9 @@ for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
 }
 
 # Given each function example in the guide, when its code is run, then the output equals the block after it.
-my @examples = $doc =~ / ^ \*\*Example:\*\* \n \n ```perl \n (.*?) ^ ``` \n \n ```text \n (.*?) ^ ``` $ /xmsg;
+my $perl_block = qr/ ```perl \n (.*?) ^ ``` \n \n /xms;
+my $text_block = qr/ ```text \n (.*?) ^ ``` $ /xms;
+my @examples   = $doc =~ / ^ \*\*Example:\*\* \n \n $perl_block $text_block /xmsg;
 cmp_ok scalar @examples, '>=', 100, 'the guide has an example for each function';
 while ( my ( $code, $want ) = splice @examples, 0, 2 ) {
     my ($name) = $code =~ / qw \( ( [^)]+ ) \) /xms;

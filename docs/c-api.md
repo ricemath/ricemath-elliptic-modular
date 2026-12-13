@@ -1019,7 +1019,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 1.0280568010521267
 ```
 
 - **Method:** It uses Carlson duplication and a series near equal arguments.
@@ -1055,7 +1055,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.82154573752379856
 ```
 
 - **Method:** It uses Carlson duplication and a series near equal arguments.
@@ -1090,7 +1090,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 1.1107207345395915
 ```
 
 - **Method:** It uses Carlson duplication and a series near equal arguments.
@@ -1127,7 +1127,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.67839287115050706
 ```
 
 - **Method:** It uses Carlson duplication and a series near equal arguments.
@@ -1163,7 +1163,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.99125559059025814
 ```
 
 - **Method:** It combines RF and RD, with separate formulas at zero arguments.
@@ -1198,7 +1198,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.30225466857501759
 ```
 
 - **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
@@ -1233,7 +1233,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.29777537195316017
 ```
 
 - **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
@@ -1268,7 +1268,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 2.0929565827318752
 ```
 
 - **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
@@ -1304,7 +1304,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.30406555069013841
 ```
 
 - **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
@@ -1338,7 +1338,7 @@ printf("%d %.17g %.17g %.17g\n", (int)code, out.sn, out.cn, out.dn);
 ```
 
 ```text
-OUTPUT
+0 0.29763502103862616 0.95467973386436589 1.0219066996914794
 ```
 
 - **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
@@ -1372,7 +1372,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.29763502103862616
 ```
 
 - **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
@@ -1406,7 +1406,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.95467973386436589
 ```
 
 - **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
@@ -1440,7 +1440,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 1.0219066996914794
 ```
 
 - **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
@@ -1475,7 +1475,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.53562273280540329
 ```
 
 - **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
@@ -1510,7 +1510,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 1.1424290580457772
 ```
 
 - **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
@@ -1545,7 +1545,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.68879279239550883
 ```
 
 - **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
@@ -1580,7 +1580,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.29561845563432537
 ```
 
 - **Method:** It evaluates E(am(u | m) | m).
@@ -1615,7 +1615,7 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 ```text
-OUTPUT
+0 0.077076468477655841
 ```
 
 - **Method:** It evaluates E(am(u | m) | m) and subtracts u E(m)/K(m), with a zero ratio at m = 1.
@@ -1650,7 +1650,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 0.98967405352314453 -0.0075170332429234802
 ```
 
 - **Method:** It reduces tau and sums the E2 series with its modular correction.
@@ -1685,7 +1685,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 143.3062932218582 9.813384480914312
 ```
 
 - **Method:** It scales the Eisenstein series E4.
@@ -1720,7 +1720,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 222.71211933374249 -46.128765035741822
 ```
 
 - **Method:** It scales the Eisenstein series E6.
@@ -1756,7 +1756,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 12.191532706694884 -15.677998433690018
 ```
 
 - **Method:** It reduces the lattice and uses theta values.
@@ -1792,7 +1792,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 -29.144182983693135 178.00248687650608
 ```
 
 - **Method:** It reduces the lattice and uses theta values.
@@ -1828,7 +1828,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 3.9975598051331893 -2.0273589405046208
 ```
 
 - **Method:** It reduces the lattice and uses theta values and a theta derivative.
@@ -1864,7 +1864,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 0.20025126596874215 0.09977013066702746
 ```
 
 - **Method:** It reduces the lattice and uses theta values and a theta derivative.
@@ -1900,7 +1900,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 1.0909745397689754 -0.00821184902066034
 ```
 
 - **Method:** It differentiates the theta series and restores the factors from argument reduction.
@@ -1936,7 +1936,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 -0.12326888778383405 -0.12191132602141656
 ```
 
 - **Method:** It differentiates the theta series and restores the factors from argument reduction.
@@ -1972,7 +1972,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 -0.081399191443187746 -0.079231743464504151
 ```
 
 - **Method:** It differentiates the theta series and restores the factors from argument reduction.
@@ -2008,7 +2008,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 ```text
-OUTPUT
+0 0.080725608385653458 0.078626418751713473
 ```
 
 - **Method:** It differentiates the theta series and restores the factors from argument reduction.
@@ -2044,7 +2044,7 @@ printf("%d %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g\n", (int)code, out.th
 ```
 
 ```text
-OUTPUT
+0 0.56852620552479372 1.7424423083391947 2.5674327318295371 2.0956066590833937 2.6329197051067901 2.06226014753102 0.0088470464901635459 -1.3808729276163998
 ```
 
 - **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
@@ -2065,7 +2065,7 @@ printf("%.17g\n", rm_elliptic_theta_q_max());
 ```
 
 ```text
-OUTPUT
+0.59999999999999998
 ```
 
 - **Method:** It returns the fixed theta nome limit.
@@ -2086,7 +2086,7 @@ printf("%zu\n", rm_elliptic_reduce_max_steps());
 ```
 
 ```text
-OUTPUT
+1000
 ```
 
 - **Method:** It returns the fixed reduction step limit.
@@ -2111,7 +2111,7 @@ printf("%d\n", (int)rm_elliptic_error_kind(514));
 ```
 
 ```text
-OUTPUT
+2
 ```
 
 - **Method:** It keeps the low eight bits of the code.
@@ -2136,7 +2136,7 @@ printf("%s %s\n", rm_elliptic_error_kind_name(514), rm_elliptic_error_kind_name(
 ```
 
 ```text
-OUTPUT
+unsupported unknown
 ```
 
 - **Method:** It looks up the name for the low eight bits of the code.
@@ -2157,7 +2157,7 @@ printf("%s\n", rm_elliptic_version());
 ```
 
 ```text
-OUTPUT
+0.1.1
 ```
 
 - **Method:** It returns the version recorded when the library was built.

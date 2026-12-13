@@ -13,12 +13,25 @@ fn every_public_c_function_has_a_complete_section() {
         let short = name.strip_prefix("rm_elliptic_").unwrap();
         let short = short.strip_suffix("_f32").unwrap_or(short);
         let heading = format!("### `{short}`\n");
-        let section = PAGE.split_once(&heading).unwrap_or_else(|| panic!("missing {heading}"));
+        let section = PAGE
+            .split_once(&heading)
+            .unwrap_or_else(|| panic!("missing {heading}"));
         let body = section.1.split("\n#").next().unwrap();
         assert!(PAGE.contains(&format!("[\u{60}{short}\u{60}](#{short})")));
         assert!(body.contains(declaration), "missing declaration {name}");
-        for label in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
-            assert!(body.contains(&format!("**{label}:**")), "{name}: missing {label}");
+        for label in [
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ] {
+            assert!(
+                body.contains(&format!("**{label}:**")),
+                "{name}: missing {label}"
+            );
         }
     }
 }
@@ -27,7 +40,17 @@ fn every_public_c_function_has_a_complete_section() {
 fn page_sections_and_links_are_ready_for_users() {
     // Given the page, when read in order, then install and examples precede functions and all links are absolute.
     let mut previous = 0;
-    for heading in ["## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"] {
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Release notes",
+        "## Help",
+        "## Technical notes",
+    ] {
         let position = PAGE.find(heading).unwrap();
         assert!(position > previous);
         previous = position;
@@ -35,23 +58,32 @@ fn page_sections_and_links_are_ready_for_users() {
     assert!(PAGE.trim_end().ends_with("<!-- user-page -->"));
     for link in PAGE.split("](").skip(1) {
         let target = link.split(')').next().unwrap();
-        assert!(target.starts_with("https://") || target.starts_with('#'), "relative link {target}");
+        assert!(
+            target.starts_with("https://") || target.starts_with('#'),
+            "relative link {target}"
+        );
     }
 }
 
 fn examples(page: &str) -> Vec<(&str, &str)> {
-    page.split("```c\n").skip(1).map(|tail| {
-        let (source, rest) = tail.split_once("```\n").unwrap();
-        let rest = rest.trim_start().strip_prefix("```text\n").unwrap();
-        let (output, _) = rest.split_once("```").unwrap();
-        (source, output)
-    }).collect()
+    page.split("```c\n")
+        .skip(1)
+        .map(|tail| {
+            let (source, rest) = tail.split_once("```\n").unwrap();
+            let rest = rest.trim_start().strip_prefix("```text\n").unwrap();
+            let (output, _) = rest.split_once("```").unwrap();
+            (source, output)
+        })
+        .collect()
 }
 
 #[test]
 fn every_c_example_prints_the_documented_output() {
     // Given each C block, when compiled and run through the binding, then its output equals the next text block.
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf();
     let directory = std::env::temp_dir().join(format!("ricemath-c-page-{}", std::process::id()));
     fs::create_dir_all(&directory).unwrap();
     let mut source = String::from("#include <stdio.h>\n#include \"ricemath_elliptic.h\"\n");
@@ -60,9 +92,14 @@ fn every_c_example_prints_the_documented_output() {
     assert!(!blocks.is_empty());
     for (index, (block, output)) in blocks.iter().enumerate() {
         if block.contains("int main(void)") {
-            source.push_str(&block.replace("int main(void)", &format!("static int example_{index}(void)")));
+            source.push_str(&block.replace(
+                "int main(void)",
+                &format!("static int example_{index}(void)"),
+            ));
         } else {
-            source.push_str(&format!("static int example_{index}(void) {{\n{block}\nreturn 0;\n}}\n"));
+            source.push_str(&format!(
+                "static int example_{index}(void) {{\n{block}\nreturn 0;\n}}\n"
+            ));
         }
         expected.push_str(output);
     }
@@ -75,24 +112,54 @@ fn every_c_example_prints_the_documented_output() {
     let binary = directory.join("examples");
     fs::write(&input, source).unwrap();
     let executable = std::env::current_exe().unwrap();
-    let profile = executable.ancestors().find(|path| {
-        path.file_name().is_some_and(|name| name == "debug" || name == "release")
-    }).unwrap();
+    let profile = executable
+        .ancestors()
+        .find(|path| {
+            path.file_name()
+                .is_some_and(|name| name == "debug" || name == "release")
+        })
+        .unwrap();
     let archive = "libricemath_elliptic_modular_capi.a";
     let mut candidates = vec![profile.join(archive), profile.join("deps").join(archive)];
-    for package in fs::read_dir(profile.join("build")).unwrap().flatten() {
-        if package.file_name().to_string_lossy().starts_with("ricemath-elliptic-modular-capi") {
-            candidates.push(package.path().join("out").join(archive));
+    let mut folders = vec![profile.join("build")];
+    for _ in 0..3 {
+        let mut next = Vec::new();
+        for folder in folders {
+            for entry in fs::read_dir(folder).unwrap().flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    candidates.push(path.join(archive));
+                    next.push(path);
+                }
+            }
         }
+        folders = next;
     }
-    let library = candidates.into_iter().filter(|path| path.is_file())
-        .max_by_key(|path| fs::metadata(path).unwrap().modified().unwrap()).unwrap();
-    let compile = Command::new("cc").args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
-        .arg(root.join("capi/include")).arg(&input).arg(library)
-        .args(["-ldl", "-lpthread", "-lm", "-o"]).arg(&binary).output().unwrap();
-    assert!(compile.status.success(), "{}", String::from_utf8_lossy(&compile.stderr));
+    let library = candidates
+        .into_iter()
+        .filter(|path| path.is_file())
+        .max_by_key(|path| fs::metadata(path).unwrap().modified().unwrap())
+        .unwrap();
+    let compile = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root.join("capi/include"))
+        .arg(&input)
+        .arg(library)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&binary)
+        .output()
+        .unwrap();
+    assert!(
+        compile.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
     let run = Command::new(binary).output().unwrap();
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
     assert_eq!(String::from_utf8(run.stdout).unwrap(), expected);
     fs::remove_dir_all(directory).unwrap();
 }

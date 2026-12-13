@@ -21,7 +21,7 @@ def readme_text() -> str:
 
 def example_pairs(text: str) -> list[tuple[str, str]]:
     """Return each python block with the text block that follows it."""
-    pairs = re.findall(r"```python\n(.*?)```\s+Output:\s+```text\n(.*?)```", text, re.DOTALL)
+    pairs = re.findall(r"```python\n(.*?)```\s*(?:Output:\s*)?```text\n(.*?)```", text, re.DOTALL)
     assert pairs, "missing python example or its output block"
     return pairs
 

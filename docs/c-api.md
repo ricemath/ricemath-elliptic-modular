@@ -130,10 +130,10 @@ Each function name below links to its section. Every function has a single preci
 
 - **Result:** `double`, no unit. Written to `*out`. The value is above 0; it is pi/2 at `m` = 0. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `m`): `m` is not finite or is more than 1. Give a finite `m` of 1 or less.
-- `no_value` (code 3): `m` is 1, where the value is infinite. Use an `m` below 1.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `m`): `m` is not finite or is more than 1. Give a finite `m` of 1 or less.
+  - `no_value` (code 3): `m` is 1, where the value is infinite. Use an `m` below 1.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -164,9 +164,9 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `double`, no unit. Written to `*out`. It is pi/2 at `m` = 0 and 1 at `m` = 1. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `m`): `m` is not finite or is more than 1. Give a finite `m` of 1 or less.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `m`): `m` is not finite or is more than 1. Give a finite `m` of 1 or less.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -197,8 +197,8 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -229,9 +229,9 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `qr`): `q` is not from 0 to 1. Give `q` from 0 to 1.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `qr`): `q` is not from 0 to 1. Give `q` from 0 to 1.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -263,10 +263,10 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `rm_elliptic_sn_cn_dn` with the fields `sn`, `cn` and `dn`, all `double`, no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -298,9 +298,9 @@ printf("%d %.17g %.17g %.17g\n", (int)code, out.sn, out.cn, out.dn);
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -332,9 +332,9 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -366,9 +366,9 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -400,9 +400,9 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `double`, no unit. Written to `*out`. The unit is radians. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -434,10 +434,10 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `rm_elliptic_sn_cn_dn_complex` with the fields `sn`, `cn` and `dn`; each is a `rm_elliptic_complex`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -469,10 +469,10 @@ printf("%d %.17g %.17g | %.17g %.17g | %.17g %.17g\n", (int)code, out.sn.re, out
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -504,10 +504,10 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -539,10 +539,10 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-- `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
+  - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -574,10 +574,10 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-- `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
+  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -609,10 +609,10 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-- `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
+  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -644,10 +644,10 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-- `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
+  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -679,10 +679,10 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
-- `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-- `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
+  - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
+  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -713,11 +713,11 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
-- `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
-- `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
+  - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
+  - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -748,11 +748,11 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
-- `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
-- `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
+  - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
+  - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -783,11 +783,11 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
-- `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
-- `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
+  - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
+  - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -818,11 +818,11 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
-- `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
-- `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
+  - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
+  - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -853,11 +853,11 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The value is 1728 at tau = i. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
-- `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
-- `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
+  - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
+  - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -888,11 +888,11 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Result:** `rm_elliptic_reduced` with these fields: `tau` (`rm_elliptic_complex`, the reduced point); `a`, `b`, `c`, `d` (`int64_t`, the whole numbers of the matrix); `eta_root` (`uint8_t`, from 0 to 23, the eta root is exp(i*pi*eta_root/12)). The reduced point is (a*tau+b)/(c*tau+d), with the input tau. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-- `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
-- `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
-- `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
-- `no_convergence` (code 4): the iteration did not settle. Check the input.
-- `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `invalid_input` (code 257, argument `tau`): A part of `tau` is not finite, or the imaginary part is 0 or less. Give a finite `tau` with an imaginary part above 0.
+  - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
+  - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
+  - `no_convergence` (code 4): the iteration did not settle. Check the input.
+  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c

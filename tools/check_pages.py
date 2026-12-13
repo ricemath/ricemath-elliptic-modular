@@ -19,12 +19,12 @@ LINKS = (
     ("Visual Basic (under construction)", UC + "vb"),
 )
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in LINKS)
-FOOTER = f"""---
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.
-
-<!-- user-page -->"""  # noqa: E501 (the owner gave this text as one line)
+FOOTER = (
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), "
+    "at your option.\n\n<!-- user-page -->"
+)
 MARK = "<!-- user-page -->"
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
@@ -98,13 +98,10 @@ def check_source(root: pathlib.Path, functions: list[str]) -> list[str]:
 
 def check_page(rel: str, text: str, functions: list[str], plain: dict) -> list[str]:
     """Return the faults of one user page."""
-    errors = []
     lines = text.splitlines()
     visible = text.rsplit("\n## Technical notes", 1)[0]
-    if LANGUAGES not in lines:
-        errors.append(f"{rel}: the Languages line is missing or changed")
-    if FOOTER not in text:
-        errors.append(f"{rel}: the footer text is missing or changed")
+    errors = [f"{rel}: the {what} is missing or changed" for what, ok in (
+        ("Languages line", LANGUAGES in lines), ("footer text", FOOTER in text)) if not ok]
     if (rel in NO_FUNCTIONS) == ("## Release notes" in lines):
         errors.append(f"{rel}: ## Release notes must be there, except in the two shared pages")
     errors += [f"{rel}: banned text {w!r}" for w in BANNED if w in visible]
@@ -149,7 +146,7 @@ def make_tree(root: pathlib.Path, page: str, functions_text: str = "") -> None:
     """Write a small repository for the self-test."""
     (root / "docs/pages").mkdir(parents=True)
     (root / "src").mkdir()
-    (root / "src/lib.rs").write_text("pub use a::{rafter_length, Thing, ridge_height};\npub use b::tau;\n")
+    (root / "src/lib.rs").write_text("pub use a::{rafter_length, ridge_height};\npub use b::tau;")
     part = "**Inputs:** x.\n\n**Result:** y.\n\n**It fails when:** z.\n\n**Method:** w.\n\n"
     sec = "### {0}\n**In plain words:** Tells you the {0}.\n\n" + part
     body = "".join(sec.format(n) for n in ("rafter_length", "ridge_height", "tau"))
@@ -163,7 +160,6 @@ def self_test() -> int:
     notes = f"## Release notes\n\n### RafterLength\n{plain}rafter_length.\n\n"
     notes += f"### ridgeHeight\n{plain}ridge_height.\n\n"
     good = f"# t\n\n{LANGUAGES}\n\n{notes}Not in this language: tau\n\n{FOOTER}\n"
-    TECH = "## Technical notes\n\nsee PLAN.md\n\n"
     cases = (
         ("good page", good, None),
         ("missing section", good.replace("### ridgeHeight", "### other"), "no section for ridge"),
@@ -173,7 +169,7 @@ def self_test() -> int:
         ("missing languages", good.replace("| [Go]", "| [Gone]"), "Languages line"),
         ("missing notes", good.replace("## Release notes", "## History"), "Release notes"),
         ("not listed", good.replace("Not in this language: tau", ""), "no section for tau"),
-        ("technical notes", good.replace(FOOTER, TECH + FOOTER), None),
+        ("technical notes", good.replace(FOOTER, "## Technical notes\nPLAN.md\n" + FOOTER), None),
     )
     failed = []
     for label, page, expect in cases:
@@ -193,9 +189,9 @@ def self_test() -> int:
 
 def main() -> int:
     """Run the self-test or check this repository."""
-    errors = check(pathlib.Path(__file__).resolve().parent.parent)
     if "--self-test" in sys.argv:
         return self_test()
+    errors = check(pathlib.Path(__file__).resolve().parent.parent)
     sys.stdout.write("".join(f"check_pages: {e}\n" for e in errors) or "check_pages: ok\n")
     return 1 if errors else 0
 

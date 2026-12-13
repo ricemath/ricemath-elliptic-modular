@@ -102,7 +102,7 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	text := readHere(t, "README.md")
 	want := []string{
 		"# ellipticmodular", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"## Accuracy", "## Versions", "## Documentation", "## License",
 	}
 	pos := 0
 	for _, heading := range want {
@@ -177,7 +177,7 @@ func TestGuideLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	text := readHere(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(text, "`go/v<version>`") {

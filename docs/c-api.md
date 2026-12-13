@@ -116,7 +116,8 @@ Each function name below links to its section. Every function has a single preci
 
 ### `ellipk`
 
-- **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+**In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+
 - **Call:** `int32_t rm_elliptic_ellipk(double m, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_ellipk_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -149,7 +150,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `ellipe`
 
-- **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+**In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+
 - **Call:** `int32_t rm_elliptic_ellipe(double m, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_ellipe_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -181,7 +183,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `nome`
 
-- **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+**In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+
 - **Call:** `int32_t rm_elliptic_nome(double m, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_nome_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -212,7 +215,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `parameter_from_nome`
 
-- **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+**In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
 - **Call:** `int32_t rm_elliptic_parameter_from_nome(double q, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_parameter_from_nome_f32(float q, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -244,7 +248,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `jacobi_sn_cn_dn`
 
-- **In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+**In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+
 - **Call:** `int32_t rm_elliptic_jacobi_sn_cn_dn(double u, double m, rm_elliptic_sn_cn_dn *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_sn_cn_dn_f32(float u, float m, rm_elliptic_sn_cn_dn_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -278,7 +283,8 @@ printf("%d %.17g %.17g %.17g\n", (int)code, out.sn, out.cn, out.dn);
 
 ### `jacobi_sn`
 
-- **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+**In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
 - **Call:** `int32_t rm_elliptic_jacobi_sn(double u, double m, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_sn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -311,7 +317,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `jacobi_cn`
 
-- **In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+**In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+
 - **Call:** `int32_t rm_elliptic_jacobi_cn(double u, double m, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_cn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -344,7 +351,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `jacobi_dn`
 
-- **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+**In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+
 - **Call:** `int32_t rm_elliptic_jacobi_dn(double u, double m, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_dn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -377,7 +385,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `jacobi_am`
 
-- **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+**In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
 - **Call:** `int32_t rm_elliptic_jacobi_am(double u, double m, double *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_am_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -410,7 +419,8 @@ printf("%d %.17g\n", (int)code, out);
 
 ### `jacobi_sn_cn_dn_complex`
 
-- **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+**In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+
 - **Call:** `int32_t rm_elliptic_jacobi_sn_cn_dn_complex(rm_elliptic_complex z, double m, rm_elliptic_sn_cn_dn_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_sn_cn_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_sn_cn_dn_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -444,7 +454,8 @@ printf("%d %.17g %.17g | %.17g %.17g | %.17g %.17g\n", (int)code, out.sn.re, out
 
 ### `jacobi_sn_complex`
 
-- **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+**In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
 - **Call:** `int32_t rm_elliptic_jacobi_sn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_sn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -478,7 +489,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `jacobi_cn_complex`
 
-- **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+**In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+
 - **Call:** `int32_t rm_elliptic_jacobi_cn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_cn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -512,7 +524,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `jacobi_dn_complex`
 
-- **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+**In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
 - **Call:** `int32_t rm_elliptic_jacobi_dn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_jacobi_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -546,7 +559,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `theta1`
 
-- **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+**In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+
 - **Call:** `int32_t rm_elliptic_theta1(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_theta1_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -580,7 +594,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `theta2`
 
-- **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+**In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
 - **Call:** `int32_t rm_elliptic_theta2(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_theta2_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -614,7 +629,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `theta3`
 
-- **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+**In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+
 - **Call:** `int32_t rm_elliptic_theta3(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_theta3_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -648,7 +664,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `theta4`
 
-- **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+**In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
 - **Call:** `int32_t rm_elliptic_theta4(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_theta4_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -682,7 +699,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `dedekind_eta`
 
-- **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+**In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+
 - **Call:** `int32_t rm_elliptic_dedekind_eta(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_dedekind_eta_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -716,7 +734,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `eisenstein_e4`
 
-- **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+**In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
 - **Call:** `int32_t rm_elliptic_eisenstein_e4(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_eisenstein_e4_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -750,7 +769,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `eisenstein_e6`
 
-- **In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+**In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+
 - **Call:** `int32_t rm_elliptic_eisenstein_e6(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_eisenstein_e6_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -784,7 +804,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `modular_discriminant`
 
-- **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+**In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+
 - **Call:** `int32_t rm_elliptic_modular_discriminant(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_modular_discriminant_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -818,7 +839,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `klein_j`
 
-- **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+**In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
 - **Call:** `int32_t rm_elliptic_klein_j(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_klein_j_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -852,7 +874,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 ### `reduce_tau`
 
-- **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+**In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+
 - **Call:** `int32_t rm_elliptic_reduce_tau(rm_elliptic_complex tau, rm_elliptic_reduced *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_reduce_tau_f32(rm_elliptic_complex_f32 tau, rm_elliptic_reduced_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
@@ -886,7 +909,8 @@ printf("%d %.17g %.17g %lld %lld %lld %lld %u\n", (int)code, out.tau.re, out.tau
 
 ### `automorphy_factor`
 
-- **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+**In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+
 - **Call:** `int32_t rm_elliptic_automorphy_factor(const rm_elliptic_reduced *r, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
   Single precision: `int32_t rm_elliptic_automorphy_factor_f32(const rm_elliptic_reduced_f32 *r, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`.
 - **Inputs:**

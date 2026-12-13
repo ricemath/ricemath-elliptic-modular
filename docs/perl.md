@@ -162,7 +162,8 @@ Tuple results are Perl lists: call them in list context.
 The module has no single-precision type. All Perl numbers are double precision.
 
 ### `ellipk`
-- **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+**In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+
 - **Call:** `ellipk($m)`.
 - **Inputs:** `m` (Perl number; unit: none; limits: Finite, and less than 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit. It is pi/2 when `m` is 0.
@@ -177,7 +178,8 @@ printf "%.12f\n", ellipk(0.5);
 ```
 - **Method:** It uses the arithmetic-geometric mean (AGM).
 ### `ellipe`
-- **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+**In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+
 - **Call:** `ellipe($m)`.
 - **Inputs:** `m` (Perl number; unit: none; limits: Finite and not more than 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit. It is pi/2 when `m` is 0 and 1 when `m` is 1.
@@ -192,7 +194,8 @@ printf "%.12f\n", ellipe(0.5);
 ```
 - **Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
 ### `carlson_rf`
-- **In plain words:** Gives the symmetric elliptic integral RF of Carlson. You need it as a base for the other elliptic integrals.
+**In plain words:** Gives the symmetric elliptic integral RF of Carlson. You need it as a base for the other elliptic integrals.
+
 - **Call:** `carlson_rf($x, $y, $z)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `y` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `z` (Perl number; unit: none; limits: Finite, 0 or more. At most one of x, y, z is 0): A real input.
 - **Result:** A Perl number, no unit.
@@ -207,7 +210,8 @@ printf "%.12f\n", carlson_rf(1, 2, 3);
 ```
 - **Method:** It uses the duplication method for Carlson's symmetric form RF.
 ### `carlson_rd`
-- **In plain words:** Gives the symmetric elliptic integral RD of Carlson, the form that goes with the second kind. You need it for the second-kind integrals.
+**In plain words:** Gives the symmetric elliptic integral RD of Carlson, the form that goes with the second kind. You need it for the second-kind integrals.
+
 - **Call:** `carlson_rd($x, $y, $z)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `y` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `z` (Perl number; unit: none; limits: Finite, more than 0): A real input.
 - **Result:** A Perl number, no unit.
@@ -222,7 +226,8 @@ printf "%.12f\n", carlson_rd(1, 2, 3);
 ```
 - **Method:** It uses the duplication method for Carlson's symmetric form RD.
 ### `carlson_rc`
-- **In plain words:** Gives the degenerate Carlson integral RC, a form that needs only two inputs. You need it for inverse circular and hyperbolic functions.
+**In plain words:** Gives the degenerate Carlson integral RC, a form that needs only two inputs. You need it for inverse circular and hyperbolic functions.
+
 - **Call:** `carlson_rc($x, $y)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `y` (Perl number; unit: none; limits: Finite and not 0. When y is less than 0, the result is the principal value): A real input.
 - **Result:** A Perl number, no unit.
@@ -237,7 +242,8 @@ printf "%.12f\n", carlson_rc(1, 2);
 ```
 - **Method:** It uses the duplication method for Carlson's degenerate form RC.
 ### `carlson_rj`
-- **In plain words:** Gives the symmetric elliptic integral RJ of Carlson, the form that goes with the third kind. You need it for the third-kind integrals.
+**In plain words:** Gives the symmetric elliptic integral RJ of Carlson, the form that goes with the third kind. You need it for the third-kind integrals.
+
 - **Call:** `carlson_rj($x, $y, $z, $p)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `y` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `z` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `p` (Perl number; unit: none; limits: Finite and not 0): The fourth real input of RJ.
 - **Result:** A Perl number, no unit.
@@ -252,7 +258,8 @@ printf "%.12f\n", carlson_rj(1, 2, 3, 4);
 ```
 - **Method:** It uses the duplication method for Carlson's symmetric form RJ.
 ### `carlson_rg`
-- **In plain words:** Gives the symmetric elliptic integral RG of Carlson. You need it for the arc length of an ellipse and for the incomplete second-kind integral.
+**In plain words:** Gives the symmetric elliptic integral RG of Carlson. You need it for the arc length of an ellipse and for the incomplete second-kind integral.
+
 - **Call:** `carlson_rg($x, $y, $z)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `y` (Perl number; unit: none; limits: Finite, 0 or more): A real input. `z` (Perl number; unit: none; limits: Finite, 0 or more): A real input.
 - **Result:** A Perl number, no unit.
@@ -267,7 +274,8 @@ printf "%.12f\n", carlson_rg(1, 2, 3);
 ```
 - **Method:** It combines RF and RD in the standard identity for Carlson's RG.
 ### `ellipf`
-- **In plain words:** Gives the incomplete elliptic integral of the first kind, F. You need it for the length of a part of an arc.
+**In plain words:** Gives the incomplete elliptic integral of the first kind, F. You need it for the length of a part of an arc.
+
 - **Call:** `ellipf($phi, $m)`.
 - **Inputs:** `phi` (Perl number; unit: radians; limits: Finite): The amplitude angle. `m` (Perl number; unit: none; limits: Finite and not more than 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -282,7 +290,8 @@ printf "%.12f\n", ellipf(0.5, 0.5);
 ```
 - **Method:** It writes F as sin(phi) times Carlson RF.
 ### `ellipe_incomplete`
-- **In plain words:** Gives the incomplete elliptic integral of the second kind, E. You need it for the arc length of a part of an ellipse.
+**In plain words:** Gives the incomplete elliptic integral of the second kind, E. You need it for the arc length of a part of an ellipse.
+
 - **Call:** `ellipe_incomplete($phi, $m)`.
 - **Inputs:** `phi` (Perl number; unit: radians; limits: Finite): The amplitude angle. `m` (Perl number; unit: none; limits: Finite and not more than 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -297,7 +306,8 @@ printf "%.12f\n", ellipe_incomplete(0.5, 0.5);
 ```
 - **Method:** It writes E with Carlson RF and RD.
 ### `ellippi`
-- **In plain words:** Gives the complete elliptic integral of the third kind, Pi. You need it for problems with a pole in the integrand.
+**In plain words:** Gives the complete elliptic integral of the third kind, Pi. You need it for problems with a pole in the integrand.
+
 - **Call:** `ellippi($n, $m)`.
 - **Inputs:** `n` (Perl number; unit: none; limits: Finite): The characteristic n of the third-kind integral. `m` (Perl number; unit: none; limits: Finite and not more than 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -312,7 +322,8 @@ printf "%.12f\n", ellippi(0.2, 0.5);
 ```
 - **Method:** It writes Pi with Carlson RF and RJ.
 ### `ellippi_incomplete`
-- **In plain words:** Gives the incomplete elliptic integral of the third kind, Pi. You need it for a part of an arc when the integrand has a pole.
+**In plain words:** Gives the incomplete elliptic integral of the third kind, Pi. You need it for a part of an arc when the integrand has a pole.
+
 - **Call:** `ellippi_incomplete($n, $phi, $m)`.
 - **Inputs:** `n` (Perl number; unit: none; limits: Finite): The characteristic n of the third-kind integral. `phi` (Perl number; unit: radians; limits: Finite): The amplitude angle. `m` (Perl number; unit: none; limits: Finite and not more than 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -327,7 +338,8 @@ printf "%.12f\n", ellippi_incomplete(0.2, 0.5, 0.5);
 ```
 - **Method:** It writes Pi with Carlson RF and RJ.
 ### `nome`
-- **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+**In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+
 - **Call:** `nome($m)`.
 - **Inputs:** `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit. It is 0 when `m` is 0 and 1 when `m` is 1.
@@ -342,7 +354,8 @@ printf "%.12f\n", nome(0.5);
 ```
 - **Method:** It forms q = exp(-pi K'/K) with the AGM.
 ### `parameter_from_nome`
-- **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+**In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
 - **Call:** `parameter_from_nome($q)`.
 - **Inputs:** `q` (Perl number; unit: none; limits: Finite, from 0 to 1. A q of 0.9 or more gives 1): The nome q.
 - **Result:** A Perl number, no unit. It is between 0 and 1.
@@ -357,7 +370,8 @@ printf "%.12f\n", parameter_from_nome(0.05);
 ```
 - **Method:** It computes m = (theta2(q) / theta3(q))^4 from theta-null sums.
 ### `jacobi_sn_cn_dn`
-- **In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+**In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+
 - **Call:** `jacobi_sn_cn_dn($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A list of three Perl numbers: sn, cn and dn. Call it in list context.
@@ -373,7 +387,8 @@ printf "%.9f %.9f %.9f\n", @v;
 ```
 - **Method:** It uses the descending Landen transformation.
 ### `jacobi_sn`
-- **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+**In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
 - **Call:** `jacobi_sn($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -388,7 +403,8 @@ printf "%.12f\n", jacobi_sn(0.5, 0.5);
 ```
 - **Method:** It uses the descending Landen transformation.
 ### `jacobi_cn`
-- **In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+**In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+
 - **Call:** `jacobi_cn($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -403,7 +419,8 @@ printf "%.12f\n", jacobi_cn(0.5, 0.5);
 ```
 - **Method:** It uses the descending Landen transformation.
 ### `jacobi_dn`
-- **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+**In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+
 - **Call:** `jacobi_dn($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -418,7 +435,8 @@ printf "%.12f\n", jacobi_dn(0.5, 0.5);
 ```
 - **Method:** It uses the descending Landen transformation.
 ### `jacobi_am`
-- **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+**In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
 - **Call:** `jacobi_am($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit. The unit is radians. The value grows with `u` and does not jump.
@@ -433,7 +451,8 @@ printf "%.12f\n", jacobi_am(0.5, 0.5);
 ```
 - **Method:** It follows the Landen steps and keeps the angle continuous.
 ### `jacobi_sn_cn_dn_any_m`
-- **In plain words:** Gives sn, cn and dn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+**In plain words:** Gives sn, cn and dn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+
 - **Call:** `jacobi_sn_cn_dn_any_m($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite. Any sign): The parameter m = k^2 (not the modulus k).
 - **Result:** A list of three Perl numbers: sn, cn and dn. Call it in list context.
@@ -449,7 +468,8 @@ printf "%.9f %.9f %.9f\n", @v;
 ```
 - **Method:** It maps `m` outside [0, 1] to [0, 1] with a standard modulus change, then uses the Landen transformation.
 ### `jacobi_sn_any_m`
-- **In plain words:** Gives sn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+**In plain words:** Gives sn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+
 - **Call:** `jacobi_sn_any_m($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite. Any sign): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -464,7 +484,8 @@ printf "%.12f\n", jacobi_sn_any_m(0.5, -0.5);
 ```
 - **Method:** It maps `m` outside [0, 1] to [0, 1] with a standard modulus change, then uses the Landen transformation.
 ### `jacobi_cn_any_m`
-- **In plain words:** Gives cn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+**In plain words:** Gives cn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+
 - **Call:** `jacobi_cn_any_m($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite. Any sign): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -479,7 +500,8 @@ printf "%.12f\n", jacobi_cn_any_m(0.5, -0.5);
 ```
 - **Method:** It maps `m` outside [0, 1] to [0, 1] with a standard modulus change, then uses the Landen transformation.
 ### `jacobi_dn_any_m`
-- **In plain words:** Gives dn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+**In plain words:** Gives dn for any finite `m`, also below 0 and above 1. You need it when `m` leaves the range of the basic Jacobi functions.
+
 - **Call:** `jacobi_dn_any_m($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite. Any sign): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -494,7 +516,8 @@ printf "%.12f\n", jacobi_dn_any_m(0.5, -0.5);
 ```
 - **Method:** It maps `m` outside [0, 1] to [0, 1] with a standard modulus change, then uses the Landen transformation.
 ### `jacobi_arcsn`
-- **In plain words:** Gives the number u whose sn is `x`: the inverse of sn. You need it to find the argument that gives a known sn.
+**In plain words:** Gives the number u whose sn is `x`: the inverse of sn. You need it to find the argument that gives a known sn.
+
 - **Call:** `jacobi_arcsn($x, $m)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: From -1 to 1): A real input. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit. It lies in [-K, K].
@@ -509,7 +532,8 @@ printf "%.12f\n", jacobi_arcsn(0.5, 0.5);
 ```
 - **Method:** It writes the inverse as a Carlson integral.
 ### `jacobi_arccn`
-- **In plain words:** Gives the number u whose cn is `x`: the inverse of cn. You need it to find the argument that gives a known cn.
+**In plain words:** Gives the number u whose cn is `x`: the inverse of cn. You need it to find the argument that gives a known cn.
+
 - **Call:** `jacobi_arccn($x, $m)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: From -1 to 1): A real input. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit. It lies in [0, 2K].
@@ -524,7 +548,8 @@ printf "%.12f\n", jacobi_arccn(0.5, 0.5);
 ```
 - **Method:** It writes the inverse as a Carlson integral.
 ### `jacobi_arcdn`
-- **In plain words:** Gives the number u whose dn is `x`: the inverse of dn. You need it to find the argument that gives a known dn.
+**In plain words:** Gives the number u whose dn is `x`: the inverse of dn. You need it to find the argument that gives a known dn.
+
 - **Call:** `jacobi_arcdn($x, $m)`.
 - **Inputs:** `x` (Perl number; unit: none; limits: From sqrt(1 - m) to 1): A real input. `m` (Perl number; unit: none; limits: More than 0 and not more than 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit. It lies in [0, K].
@@ -539,7 +564,8 @@ printf "%.12f\n", jacobi_arcdn(0.9, 0.5);
 ```
 - **Method:** It writes the inverse as a Carlson integral.
 ### `jacobi_epsilon`
-- **In plain words:** Gives the Jacobi epsilon function: the incomplete integral E taken at the Jacobi amplitude. You need it as a base for the Jacobi zeta function.
+**In plain words:** Gives the Jacobi epsilon function: the incomplete integral E taken at the Jacobi amplitude. You need it as a base for the Jacobi zeta function.
+
 - **Call:** `jacobi_epsilon($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -554,7 +580,8 @@ printf "%.12f\n", jacobi_epsilon(0.5, 0.5);
 ```
 - **Method:** It computes E(am(u) given m) with the Jacobi amplitude and the incomplete integral E.
 ### `jacobi_zeta`
-- **In plain words:** Gives the Jacobi zeta function. You need it in the theory of elliptic functions and in some orbit problems.
+**In plain words:** Gives the Jacobi zeta function. You need it in the theory of elliptic functions and in some orbit problems.
+
 - **Call:** `jacobi_zeta($u, $m)`.
 - **Inputs:** `u` (Perl number; unit: none; limits: Finite): The argument of the Jacobi function. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A Perl number, no unit.
@@ -569,7 +596,8 @@ printf "%.12f\n", jacobi_zeta(0.5, 0.5);
 ```
 - **Method:** It computes epsilon(u) - (E / K) * u.
 ### `jacobi_sn_cn_dn_complex`
-- **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+**In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+
 - **Call:** `jacobi_sn_cn_dn_complex($z, $m)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A list of three `Complex` objects: sn, cn and dn. Call it in list context.
@@ -588,7 +616,8 @@ printf "%.9f %+.9fi\n", $_->re, $_->im for @w;
 ```
 - **Method:** It builds the values from the theta functions of the nome of `m`.
 ### `jacobi_sn_complex`
-- **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+**In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
 - **Call:** `jacobi_sn_complex($z, $m)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -605,7 +634,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It builds the values from the theta functions of the nome of `m`.
 ### `jacobi_cn_complex`
-- **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+**In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+
 - **Call:** `jacobi_cn_complex($z, $m)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -622,7 +652,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It builds the values from the theta functions of the nome of `m`.
 ### `jacobi_dn_complex`
-- **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+**In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
 - **Call:** `jacobi_dn_complex($z, $m)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `m` (Perl number; unit: none; limits: Finite, from 0 to 1): The parameter m = k^2 (not the modulus k).
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -639,7 +670,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It builds the values from the theta functions of the nome of `m`.
 ### `theta1`
-- **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+**In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+
 - **Call:** `theta1($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -656,7 +688,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the theta series with the principal q^(1/4) branch.
 ### `theta1_prime`
-- **In plain words:** Gives the derivative of theta1 with respect to z. You need it when a formula uses the slope of a theta function.
+**In plain words:** Gives the derivative of theta1 with respect to z. You need it when a formula uses the slope of a theta function.
+
 - **Call:** `theta1_prime($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -673,7 +706,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the term-by-term derivative of the theta series.
 ### `theta2`
-- **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+**In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
 - **Call:** `theta2($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -690,7 +724,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the theta series with the principal q^(1/4) branch.
 ### `theta2_prime`
-- **In plain words:** Gives the derivative of theta2 with respect to z. You need it when a formula uses the slope of a theta function.
+**In plain words:** Gives the derivative of theta2 with respect to z. You need it when a formula uses the slope of a theta function.
+
 - **Call:** `theta2_prime($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -707,7 +742,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the term-by-term derivative of the theta series.
 ### `theta3`
-- **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+**In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+
 - **Call:** `theta3($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -724,7 +760,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the theta series with the principal q^(1/4) branch.
 ### `theta3_prime`
-- **In plain words:** Gives the derivative of theta3 with respect to z. You need it when a formula uses the slope of a theta function.
+**In plain words:** Gives the derivative of theta3 with respect to z. You need it when a formula uses the slope of a theta function.
+
 - **Call:** `theta3_prime($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -741,7 +778,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the term-by-term derivative of the theta series.
 ### `theta4`
-- **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+**In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
 - **Call:** `theta4($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -758,7 +796,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the theta series with the principal q^(1/4) branch.
 ### `theta4_prime`
-- **In plain words:** Gives the derivative of theta4 with respect to z. You need it when a formula uses the slope of a theta function.
+**In plain words:** Gives the derivative of theta4 with respect to z. You need it when a formula uses the slope of a theta function.
+
 - **Call:** `theta4_prime($z, $q)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `q` (Complex object; unit: none; limits: Both parts finite. abs(q) is 0.6 or less): The nome q, a complex number.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -775,7 +814,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the term-by-term derivative of the theta series.
 ### `theta_tau`
-- **In plain words:** Gives the four theta functions at one point `z` for a point `tau`. You need it when you know `tau` and not the nome, or when the nome is large.
+**In plain words:** Gives the four theta functions at one point `z` for a point `tau`. You need it when you know `tau` and not the nome, or when the nome is large.
+
 - **Call:** `theta_tau($z, $tau)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A list of four `Complex` objects: theta1, theta2, theta3 and theta4. Call it in list context.
@@ -795,7 +835,8 @@ printf "%.9f %+.9fi\n", $_->re, $_->im for @w;
 ```
 - **Method:** It moves `tau` into the fundamental domain with modular transformations, then sums the series.
 ### `dedekind_eta`
-- **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+**In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+
 - **Call:** `dedekind_eta($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -812,7 +853,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It reduces `tau`, then uses the eta product with the exact 24th root of unity.
 ### `eisenstein_e2`
-- **In plain words:** Gives the quasi-modular Eisenstein series E2. You need it in the theory of modular forms; it does not stay the same under the modular steps.
+**In plain words:** Gives the quasi-modular Eisenstein series E2. You need it in the theory of modular forms; it does not stay the same under the modular steps.
+
 - **Call:** `eisenstein_e2($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -829,7 +871,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It reduces `tau`, then sums the q-series with the quasi-modular correction.
 ### `eisenstein_e4`
-- **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+**In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
 - **Call:** `eisenstein_e4($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -846,7 +889,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It reduces `tau`, then sums 1 + 240 times the divisor-power series in q.
 ### `eisenstein_e6`
-- **In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+**In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+
 - **Call:** `eisenstein_e6($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -863,7 +907,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It reduces `tau`, then sums 1 - 504 times the divisor-power series in q.
 ### `modular_discriminant`
-- **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+**In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+
 - **Call:** `modular_discriminant($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -880,7 +925,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It computes eta(tau)^24.
 ### `klein_j`
-- **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+**In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
 - **Call:** `klein_j($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`. It is 1728 at tau = i.
@@ -897,7 +943,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It forms 1728 E4^3 / (E4^3 - E6^2), with the E4 and discriminant ratio, normalized so that j(i) = 1728.
 ### `weierstrass_g2`
-- **In plain words:** Gives the invariant g2 of the lattice with periods 1 and `tau`. You need it for the Weierstrass differential equation.
+**In plain words:** Gives the invariant g2 of the lattice with periods 1 and `tau`. You need it for the Weierstrass differential equation.
+
 - **Call:** `weierstrass_g2($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -914,7 +961,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It computes (4 pi^4 / 3) times E4.
 ### `weierstrass_g3`
-- **In plain words:** Gives the invariant g3 of the lattice with periods 1 and `tau`. You need it for the Weierstrass differential equation.
+**In plain words:** Gives the invariant g3 of the lattice with periods 1 and `tau`. You need it for the Weierstrass differential equation.
+
 - **Call:** `weierstrass_g3($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -931,7 +979,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It computes (8 pi^6 / 27) times E6.
 ### `weierstrass_p`
-- **In plain words:** Gives the Weierstrass p function for the lattice with periods 1 and `tau`. You need it to describe an elliptic curve.
+**In plain words:** Gives the Weierstrass p function for the lattice with periods 1 and `tau`. You need it to describe an elliptic curve.
+
 - **Call:** `weierstrass_p($z, $tau)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -948,7 +997,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It reduces `tau` and `z` to the fundamental domain, then sums the q-series.
 ### `weierstrass_p_prime`
-- **In plain words:** Gives the derivative of the Weierstrass p function with respect to `z`. You need it with p to place a point on an elliptic curve.
+**In plain words:** Gives the derivative of the Weierstrass p function with respect to `z`. You need it with p to place a point on an elliptic curve.
+
 - **Call:** `weierstrass_p_prime($z, $tau)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -965,7 +1015,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It differentiates the q-series of p.
 ### `weierstrass_zeta`
-- **In plain words:** Gives the Weierstrass zeta function, a function with a simple pole at each lattice point. You need it as the integral of minus p.
+**In plain words:** Gives the Weierstrass zeta function, a function with a simple pole at each lattice point. You need it as the integral of minus p.
+
 - **Call:** `weierstrass_zeta($z, $tau)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -982,7 +1033,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the q-series of zeta after the reduction.
 ### `weierstrass_sigma`
-- **In plain words:** Gives the Weierstrass sigma function, normalized so that sigma(z) is close to z near 0. You need it for the product form of elliptic functions.
+**In plain words:** Gives the Weierstrass sigma function, normalized so that sigma(z) is close to z near 0. You need it for the product form of elliptic functions.
+
 - **Call:** `weierstrass_sigma($z, $tau)`.
 - **Inputs:** `z` (Complex object; unit: none; limits: Both parts finite): The complex argument z. `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.
@@ -999,7 +1051,8 @@ printf "%.9f %+.9fi\n", $w->re, $w->im;
 ```
 - **Method:** It sums the q-series of sigma after the reduction.
 ### `reduce_tau`
-- **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+**In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+
 - **Call:** `reduce_tau($tau)`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: Imaginary part more than 0): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::ModularGroup::Reduced` object. Its fields are read with methods: `->tau` (a Complex object, the new point), `->a`, `->b`, `->c`, `->d` (whole numbers of the matrix) and `->eta_root` (a whole number from 0 to 23).
@@ -1020,7 +1073,8 @@ eta_root = 22
 ```
 - **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
 ### `Reduced::automorphy_factor`
-- **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+**In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+
 - **Call:** `$reduced->automorphy_factor($tau)`. `$reduced` comes from `reduce_tau`.
 - **Inputs:** `tau` (Complex object; unit: none; limits: The original `tau` that you gave to `reduce_tau`. Both parts finite): The point tau in the upper half plane.
 - **Result:** A `Math::RiceMath::EllipticModular::Complex` object. Read it with `->re` and `->im`.

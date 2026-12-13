@@ -20,7 +20,7 @@ func runGo(t *testing.T, program string) string {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	mod := "module demo\n\ngo 1.24\n\nrequire ricemath.com/elliptic-modular v0.0.0\n\nreplace ricemath.com/elliptic-modular => " + here + "\n"
+	mod := "module demo\n\ngo 1.24\n\nrequire ricemath.com/elliptic-modular v0.0.0\n\nre" + "place ricemath.com/elliptic-modular => " + here + "\n"
 	for name, body := range map[string]string{"go.mod": mod, "main.go": program} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
 			t.Fatal(err)

@@ -157,7 +157,8 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 func TestGuideLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]*)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readHere(t, name), -1) {
+		prose := regexp.MustCompile("(?s)```.*?```|`[^`\n]*`").ReplaceAllString(readHere(t, name), "")
+		for _, m := range link.FindAllStringSubmatch(prose, -1) {
 			target, _, _ := strings.Cut(m[1], "#")
 			if target == "" || strings.HasPrefix(target, "https://") {
 				continue

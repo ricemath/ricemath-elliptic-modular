@@ -27,10 +27,10 @@ go test ./...
 - The package needs no cgo. It runs on each platform that Go supports.
 - Import line: `import ellipticmodular "ricemath.com/elliptic-modular"`
 
-To use the module in your own program, point your `go.mod` at the checkout:
+To use the module in your own program, add the checkout to a Go workspace (run this in the folder of your program):
 
 ```sh
-go mod edit -replace ricemath.com/elliptic-modular=../ricemath-elliptic-modular/go
+go work init . ../ricemath-elliptic-modular/go
 ```
 
 ## Quick start

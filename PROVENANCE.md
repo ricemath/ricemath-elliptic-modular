@@ -25,3 +25,17 @@ their text and code may not be read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of mpmath or of scipy while writing this repository. Nothing was downloaded.
+
+
+## Citation read states
+
+These records name definitions and reference-value sources. They do not claim source text was read.
+The specifications keep the function-level records.
+
+| Source | Locator | Read | Use |
+|---|---|---|---|
+| NIST Digital Library of Mathematical Functions | Chapters 19, 20, 22, 23 and 27 as named in the specifications; locator missing | none | Named definitions only; text not read. |
+| Standard mathematical definitions | missing | none | AGM, descending Landen, Jacobi addition and imaginary transformations, theta-null formulas and quasi-periodicity, modular reduction, eta product and Eisenstein q-series. |
+| mpmath 1.3.0 | ellipk, ellipe, qfrom, mfrom, ellipfun, ellipf, jtheta, kleinj, eta | none | Reference values and generator cross-checks only; source text not read. |
+| scipy.special 1.16.3 | ellipk, ellipe, ellipj | none | Reference values only; source text not read. |
+| NumPy 2.3.5 | missing | none | Float mirror for tolerance factors; no source-text citation. |

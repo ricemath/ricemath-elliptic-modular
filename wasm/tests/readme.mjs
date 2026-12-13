@@ -1,4 +1,4 @@
-// README test (node --test wasm/tests/readme.mjs): runs the first "## Example (Node)" block of
+// README test (node --test wasm/tests/readme.mjs): runs the first block of "## Quick start", replays each function example of
 // wasm/js/README.md on the built wrapper and module, and checks the section order and the links.
 // The module comes from RICEMATH_ELLIPTIC_MODULAR_WASM or target/wasm/elliptic-modular.wasm.
 import assert from 'node:assert/strict';
@@ -11,8 +11,8 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const OLD_REPOSITORY = 'ricemath-elliptic-modular-rust';
-const SECTIONS = ['# @ricemath/elliptic-modular', '## Install', '## Example (Node)', '## Example (browser)',
-  '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/elliptic-modular, for JavaScript and TypeScript', '## Install', '## Quick start',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 export function checkReadme(text) {
   const lines = text.split('\n');
@@ -41,7 +41,7 @@ test('a line that names the retired repository fails the check and is named', ()
 });
 
 test('the first Node example runs on the built package and prints its expected output', () => {
-  const start = readme.indexOf('## Example (Node)');
+  const start = readme.indexOf('## Quick start');
   const block = readme.slice(start).match(/```js\n([\s\S]*?)```/)[1];
   const expected = block.split('\n').filter(l => l.startsWith('  // > ') || l.startsWith('// > '))
     .map(l => l.replace(/^\s*\/\/ > /, ''));
@@ -55,6 +55,41 @@ test('the first Node example runs on the built package and prints its expected o
     writeFileSync(join(dir, 'example.mjs'), block.replace('"@ricemath/elliptic-modular"', '"./elliptic-modular.js"'));
     const out = execFileSync('node', [join(dir, 'example.mjs')], {encoding: 'utf8'});
     assert.deepEqual(out.trimEnd().split('\n'), expected);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('each function section has the parts of the page form and an example that prints the shown result', () => {
+  const start = readme.indexOf('\n## Functions');
+  const end = readme.indexOf('\n## Errors');
+  const parts = readme.slice(start, end).split('\n### ').slice(1);
+  assert.ok(parts.length >= 50, `function sections: ${parts.length}`);
+  const dir = mkdtempSync(join(tmpdir(), 'elliptic-readme-fn-'));
+  try {
+    copyFileSync(join(root, 'wasm', 'js', 'elliptic-modular.js'), join(dir, 'elliptic-modular.js'));
+    copyFileSync(process.env.RICEMATH_ELLIPTIC_MODULAR_WASM ?? join(root, 'target', 'wasm', 'elliptic-modular.wasm'),
+      join(dir, 'elliptic-modular.wasm'));
+    writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
+    const cases = [];
+    let program = 'import {load} from "./elliptic-modular.js";\nconst m = await load();\n';
+    for (const part of parts) {
+      const name = part.split('\n')[0].replaceAll('`', '');
+      for (const label of ['**In plain words:**', '- **Call:**', '- **Inputs:**', '- **Result:**', '- **Errors:**', '- **Example:**', '- **Method:**']) {
+        assert.ok(part.includes(label), `${name}: no ${label}`);
+      }
+      const match = part.match(/- \*\*Example:\*\*\n\n```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/);
+      assert.ok(match, `${name}: no example with its printed result`);
+      cases.push([name, match[2].trimEnd()]);
+      program += `console.log("@@${name}");\n{\n${match[1]}}\n`;
+    }
+    writeFileSync(join(dir, 'examples.mjs'), program);
+    const out = execFileSync('node', [join(dir, 'examples.mjs')], {encoding: 'utf8'});
+    const got = new Map(out.split(/^@@/m).slice(1).map(chunk => {
+      const i = chunk.indexOf('\n');
+      return [chunk.slice(0, i), chunk.slice(i + 1).trimEnd()];
+    }));
+    for (const [name, expected] of cases) assert.equal(got.get(name), expected, `${name}: printed result differs`);
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }

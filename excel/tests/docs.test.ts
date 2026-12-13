@@ -92,7 +92,13 @@ await test("Given the document, when checked, then all IDs, required sections an
   ]) {
     assert.ok(document.includes(`\n## ${section}\n`), `Missing section ${section}`);
   }
-  for (const section of ["Status", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`\n### ${section}\n`), `Missing technical section ${section}`);
   }
   assert.match(document, /Owner steps/);
@@ -123,12 +129,17 @@ await test("Given each function section, when its example is replayed, then the 
   const metadata = JSON.parse(
     readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
   ) as { functions: { id: string }[] };
-  const body = document.slice(document.indexOf("\n## Functions\n"), document.indexOf("\n## Errors\n"));
+  const body = document.slice(
+    document.indexOf("\n## Functions\n"),
+    document.indexOf("\n## Errors\n"),
+  );
   const sections = body.split("\n### `ELLIPTIC.").slice(1);
   assert.equal(sections.length, metadata.functions.length, "one section for each function");
   for (const section of sections) {
     const id = section.slice(0, section.indexOf("`"));
-    const match = /\*\*Example:\*\*\n\n```text\n=ELLIPTIC\.(\w+)\(([^)]*)\)\n(.*)\n```/.exec(section);
+    const match = /\*\*Example:\*\*\n\n```text\n=ELLIPTIC\.(\w+)\(([^)]*)\)\n(.*)\n```/.exec(
+      section,
+    );
     assert.ok(match, `Missing example for ${id}`);
     assert.equal(match[1], id);
     const args = (match[2] ?? "").split(",").map(Number);
@@ -140,7 +151,9 @@ await test("Given each function section, when its example is replayed, then the 
         typeof result === "number"
           ? result.toPrecision(12)
           : result
-              .map((row: number[]): string => row.map((v: number): string => v.toPrecision(12)).join("  "))
+              .map((row: number[]): string =>
+                row.map((v: number): string => v.toPrecision(12)).join("  "),
+              )
               .join("; ");
     } catch (error) {
       assert.ok(error instanceof Error);

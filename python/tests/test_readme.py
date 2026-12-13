@@ -81,7 +81,8 @@ def test_readme_sections_in_order() -> None:
     assert "pip install pyrmathellipticmodular" in install
     assert "<!-- user-page -->" in text.rsplit("\n", 2)[-2] + text[-40:]
     assert "justanyone.com" in text
-    assert "MIT" in text and "Apache" in text
+    assert "MIT" in text
+    assert "Apache" in text
 
 
 def test_readme_links_are_absolute_and_text_is_clean() -> None:

@@ -128,7 +128,8 @@ The table is the index. Each name links to its section. Every number input must 
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number greater than 0. It is pi/2 when `m` is 0.
 
-**Errors:** `m` is not finite or is more than 1. It also fails at `m` = 1, where the value is infinite. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `m` is not finite or is more than 1. It also fails at `m` = 1, where the value is infinite. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -137,8 +138,6 @@ The table is the index. Each name links to its section. Every number input must 
 ```
 
 **Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
-
-Excel has no single precision. The library has `f32` functions, but the add-in calls the `f64` ones only.
 
 ### `ELLIPTIC.ELLIPE`
 
@@ -154,7 +153,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number. It is pi/2 when `m` is 0 and 1 when `m` is 1.
 
-**Errors:** `m` is not finite or is more than 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `m` is not finite or is more than 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -180,7 +180,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -206,7 +207,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -231,7 +233,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -256,7 +259,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -281,7 +285,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -308,7 +313,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -334,7 +340,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -359,7 +366,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -385,7 +393,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -410,7 +419,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 3 cells in one row: sn, cn, dn. Three real numbers: sn, cn and dn.
 
-**Errors:** `u` is not finite. `m` is not a number from 0 to 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -435,7 +445,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number from -1 to 1.
 
-**Errors:** `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -460,7 +471,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number from -1 to 1.
 
-**Errors:** `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -485,7 +497,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number. It is never less than the square root of 1 - `m`.
 
-**Errors:** `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -510,7 +523,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 3 cells in one row: sn, cn, dn.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -535,7 +549,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -560,7 +575,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -585,7 +601,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -610,7 +627,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number, in radians.
 
-**Errors:** `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -635,7 +653,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -660,7 +679,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -685,7 +705,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -710,7 +731,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -735,7 +757,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -761,7 +784,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 6 cells in one row: sn.re, sn.im, cn.re, cn.im, dn.re, dn.im. Three complex numbers: sn, cn and dn.
 
-**Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole (a point where the value is infinite). It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole (a point where the value is infinite). It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -787,7 +811,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -813,7 +838,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -839,7 +865,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -864,7 +891,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 7 cells in one row: tau.re, tau.im, a, b, c, d, eta_root (an integer from 0 to 23). A `Reduced` value. It holds the new `tau`, the whole numbers `a`, `b`, `c` and `d` of the matrix, and `eta_root`, a whole number from 0 to 23.
 
-**Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type,. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type,. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -889,7 +917,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -914,7 +943,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -938,7 +968,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number `q` from 0 to 1. The ends 0 and 1 give 0 and 1.
 
-**Errors:** `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -962,7 +993,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. One number in one cell. A real number `m` from 0 to 1.
 
-**Errors:** `q` is not a number from 0 to 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `q` is not a number from 0 to 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -989,7 +1021,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1016,7 +1049,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1043,7 +1077,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1070,7 +1105,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1097,7 +1133,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1124,7 +1161,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1151,7 +1189,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1178,7 +1217,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
 **Example:**
 
 ```text
@@ -1205,7 +1245,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 8 cells in one row: theta1.re, theta1.im, theta2.re, theta2.im, theta3.re, theta3.im, theta4.re, theta4.im.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1230,7 +1271,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1255,7 +1297,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1280,7 +1323,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
 
-**Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1305,7 +1349,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number. It is 1728 at `tau` = i.
 
-**Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1330,7 +1375,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1355,7 +1401,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1382,7 +1429,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1409,7 +1457,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1436,7 +1485,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text
@@ -1463,7 +1513,8 @@ Excel has no single precision. The library has `f32` functions, but the add-in c
 
 **Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
 
-**Errors:** An input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
 **Example:**
 
 ```text

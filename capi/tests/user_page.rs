@@ -74,8 +74,19 @@ fn every_c_example_prints_the_documented_output() {
     let input = directory.join("examples.c");
     let binary = directory.join("examples");
     fs::write(&input, source).unwrap();
-    let library = std::env::current_exe().unwrap().parent().unwrap()
-        .join("libricemath_elliptic_modular_capi.a");
+    let executable = std::env::current_exe().unwrap();
+    let profile = executable.ancestors().find(|path| {
+        path.file_name().is_some_and(|name| name == "debug" || name == "release")
+    }).unwrap();
+    let archive = "libricemath_elliptic_modular_capi.a";
+    let mut candidates = vec![profile.join(archive), profile.join("deps").join(archive)];
+    for package in fs::read_dir(profile.join("build")).unwrap().flatten() {
+        if package.file_name().to_string_lossy().starts_with("ricemath-elliptic-modular-capi") {
+            candidates.push(package.path().join("out").join(archive));
+        }
+    }
+    let library = candidates.into_iter().filter(|path| path.is_file())
+        .max_by_key(|path| fs::metadata(path).unwrap().modified().unwrap()).unwrap();
     let compile = Command::new("cc").args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root.join("capi/include")).arg(&input).arg(library)
         .args(["-ldl", "-lpthread", "-lm", "-o"]).arg(&binary).output().unwrap();

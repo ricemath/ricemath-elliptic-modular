@@ -117,6 +117,11 @@ For every fallible call, `panic` (code 6) means an internal panic was caught. Re
 - [`klein_j`](#klein_j)
 - [`reduce_tau`](#reduce_tau)
 - [`automorphy_factor`](#automorphy_factor)
+- [`theta_q_max`](#theta_q_max)
+- [`reduce_max_steps`](#reduce_max_steps)
+- [`error_kind`](#error_kind)
+- [`error_kind_name`](#error_kind_name)
+- [`version`](#version)
 - [`carlson_rf`](#carlson_rf)
 - [`carlson_rd`](#carlson_rd)
 - [`carlson_rc`](#carlson_rc)
@@ -153,13 +158,13 @@ For every fallible call, `panic` (code 6) means an internal panic was caught. Re
 **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
 
 - **Call:** `int32_t rm_elliptic_ellipk(double m, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_ellipk_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_ellipk_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | `double` (by value) | none | The parameter. | finite and at most 1. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. The value is above 0; it is pi/2 at `m` = 0. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -187,13 +192,13 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
 
 - **Call:** `int32_t rm_elliptic_ellipe(double m, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_ellipe_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_ellipe_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | `double` (by value) | none | The parameter. | finite and at most 1. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. It is pi/2 at `m` = 0 and 1 at `m` = 1. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -220,13 +225,13 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
 
 - **Call:** `int32_t rm_elliptic_nome(double m, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_nome_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_nome_f32(float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -252,13 +257,13 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
 
 - **Call:** `int32_t rm_elliptic_parameter_from_nome(double q, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_parameter_from_nome_f32(float q, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_parameter_from_nome_f32(float q, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `q` | `double` (by value) | none | The nome. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -285,14 +290,14 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
 
 - **Call:** `int32_t rm_elliptic_jacobi_sn_cn_dn(double u, double m, rm_elliptic_sn_cn_dn *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_sn_cn_dn_f32(float u, float m, rm_elliptic_sn_cn_dn_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_sn_cn_dn_f32(float u, float m, rm_elliptic_sn_cn_dn_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `u` | `double` (by value) | none | The argument. | any finite number. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_sn_cn_dn *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_sn_cn_dn` with the fields `sn`, `cn` and `dn`, all `double`, no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -320,14 +325,14 @@ printf("%d %.17g %.17g %.17g\n", (int)code, out.sn, out.cn, out.dn);
 **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
 
 - **Call:** `int32_t rm_elliptic_jacobi_sn(double u, double m, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_sn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_sn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `u` | `double` (by value) | none | The argument. | any finite number. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -354,14 +359,14 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
 
 - **Call:** `int32_t rm_elliptic_jacobi_cn(double u, double m, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_cn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_cn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `u` | `double` (by value) | none | The argument. | any finite number. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -388,14 +393,14 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
 
 - **Call:** `int32_t rm_elliptic_jacobi_dn(double u, double m, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_dn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_dn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `u` | `double` (by value) | none | The argument. | any finite number. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -422,14 +427,14 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
 
 - **Call:** `int32_t rm_elliptic_jacobi_am(double u, double m, double *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_am_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_am_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `u` | `double` (by value) | none | The argument. | any finite number. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `double`, no unit. Written to `*out`. The unit is radians. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -456,14 +461,14 @@ printf("%d %.17g\n", (int)code, out);
 **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
 
 - **Call:** `int32_t rm_elliptic_jacobi_sn_cn_dn_complex(rm_elliptic_complex z, double m, rm_elliptic_sn_cn_dn_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_sn_cn_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_sn_cn_dn_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_sn_cn_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_sn_cn_dn_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_sn_cn_dn_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_sn_cn_dn_complex` with the fields `sn`, `cn` and `dn`; each is a `rm_elliptic_complex`. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -491,14 +496,14 @@ printf("%d %.17g %.17g | %.17g %.17g | %.17g %.17g\n", (int)code, out.sn.re, out
 **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
 
 - **Call:** `int32_t rm_elliptic_jacobi_sn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_sn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_sn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -526,14 +531,14 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
 
 - **Call:** `int32_t rm_elliptic_jacobi_cn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_cn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_cn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -561,14 +566,14 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
 
 - **Call:** `int32_t rm_elliptic_jacobi_dn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_jacobi_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_jacobi_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `m` | `double` (by value) | none | The parameter. | 0 to 1, both included. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -596,14 +601,14 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
 
 - **Call:** `int32_t rm_elliptic_theta1(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_theta1_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_theta1_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `q` | `rm_elliptic_complex` (by value) | none | The nome. | the size of q is at most 0.6 (`rm_elliptic_theta_q_max()`). |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -633,14 +638,14 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
 
 - **Call:** `int32_t rm_elliptic_theta2(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_theta2_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_theta2_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `q` | `rm_elliptic_complex` (by value) | none | The nome. | the size of q is at most 0.6 (`rm_elliptic_theta_q_max()`). |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -670,14 +675,14 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
 
 - **Call:** `int32_t rm_elliptic_theta3(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_theta3_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_theta3_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `q` | `rm_elliptic_complex` (by value) | none | The nome. | the size of q is at most 0.6 (`rm_elliptic_theta_q_max()`). |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -707,14 +712,14 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
 
 - **Call:** `int32_t rm_elliptic_theta4(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_theta4_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_theta4_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `z` | `rm_elliptic_complex` (by value) | none | The point. | both parts finite. |
 | `q` | `rm_elliptic_complex` (by value) | none | The nome. | the size of q is at most 0.6 (`rm_elliptic_theta_q_max()`). |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -744,13 +749,13 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
 
 - **Call:** `int32_t rm_elliptic_dedekind_eta(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_dedekind_eta_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_dedekind_eta_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tau` | `rm_elliptic_complex` (by value) | none | The point in the upper half plane. | finite; the imaginary part is above 0. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -779,13 +784,13 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
 
 - **Call:** `int32_t rm_elliptic_eisenstein_e4(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_eisenstein_e4_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_eisenstein_e4_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tau` | `rm_elliptic_complex` (by value) | none | The point in the upper half plane. | finite; the imaginary part is above 0. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -814,13 +819,13 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
 
 - **Call:** `int32_t rm_elliptic_eisenstein_e6(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_eisenstein_e6_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_eisenstein_e6_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tau` | `rm_elliptic_complex` (by value) | none | The point in the upper half plane. | finite; the imaginary part is above 0. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -849,13 +854,13 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
 
 - **Call:** `int32_t rm_elliptic_modular_discriminant(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_modular_discriminant_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_modular_discriminant_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tau` | `rm_elliptic_complex` (by value) | none | The point in the upper half plane. | finite; the imaginary part is above 0. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -884,13 +889,13 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
 
 - **Call:** `int32_t rm_elliptic_klein_j(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_klein_j_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_klein_j_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tau` | `rm_elliptic_complex` (by value) | none | The point in the upper half plane. | finite; the imaginary part is above 0. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_complex *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex` with the fields `re` (real part) and `im` (imaginary part), no unit. The value is 1728 at tau = i. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -919,13 +924,13 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
 
 - **Call:** `int32_t rm_elliptic_reduce_tau(rm_elliptic_complex tau, rm_elliptic_reduced *out, rm_elliptic_error_detail *detail);`
-  Single precision: `int32_t rm_elliptic_reduce_tau_f32(rm_elliptic_complex_f32 tau, rm_elliptic_reduced_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the limits are the same).
+  Single precision: `int32_t rm_elliptic_reduce_tau_f32(rm_elliptic_complex_f32 tau, rm_elliptic_reduced_f32 *out, rm_elliptic_error_detail *detail);` (`float` and `rm_elliptic_complex_f32` replace `double` and `rm_elliptic_complex`; the input domains are the same; `float` has less range and precision).
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tau` | `rm_elliptic_complex` (by value) | none | The point in the upper half plane. | finite; the imaginary part is above 0. |
-| `out` | pointer to the result type | see Result | Receives the result on success. | Must not be null. |
+| `out` | `rm_elliptic_reduced *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_reduced` with these fields: `tau` (`rm_elliptic_complex`, the reduced point); `a`, `b`, `c`, `d` (`int64_t`, the whole numbers of the matrix); `eta_root` (`uint8_t`, from 0 to 23, the eta root is exp(i*pi*eta_root/12)). The reduced point is (a*tau+b)/(c*tau+d), with the input tau. The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -2044,6 +2049,119 @@ OUTPUT
 
 - **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
 
+### `theta_q_max`
+
+**In plain words:** Gives the largest nome size accepted by the theta functions that take `q`.
+
+- **Call:** `double rm_elliptic_theta_q_max(void);`
+- **Inputs:** None. This function takes no pointer.
+
+- **Result:** `double`. The limit on |q|, with no unit. The limit is 0.6.
+- **Errors:** None. This function does not return a status or take `detail`.
+- **Example:**
+
+```c
+printf("%.17g\n", rm_elliptic_theta_q_max());
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It returns the fixed theta nome limit.
+
+### `reduce_max_steps`
+
+**In plain words:** Gives the largest number of steps allowed in a modular reduction.
+
+- **Call:** `size_t rm_elliptic_reduce_max_steps(void);`
+- **Inputs:** None. This function takes no pointer.
+
+- **Result:** `size_t`. The step count, with no unit. The limit is 1000.
+- **Errors:** None. This function does not return a status or take `detail`.
+- **Example:**
+
+```c
+printf("%zu\n", rm_elliptic_reduce_max_steps());
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It returns the fixed reduction step limit.
+
+### `error_kind`
+
+**In plain words:** Gets the kind of an error from a full C status code. Use it before you compare the status with an error constant.
+
+- **Call:** `int32_t rm_elliptic_error_kind(int32_t code);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `code` | `int32_t` | none | The full status from a C call. | Any int32_t value. |
+
+- **Result:** `int32_t`. The kind from 0 to 255, with no unit. The argument position is removed.
+- **Errors:** None. This function does not return a status or take `detail`.
+- **Example:**
+
+```c
+printf("%d\n", (int)rm_elliptic_error_kind(514));
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It keeps the low eight bits of the code.
+
+### `error_kind_name`
+
+**In plain words:** Gets the text name of an error kind from a full C status code. Use it in an error message.
+
+- **Call:** `const char *rm_elliptic_error_kind_name(int32_t code);`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `code` | `int32_t` | none | The full status from a C call. | Any int32_t value. |
+
+- **Result:** `const char *`. A pointer to a static, null-terminated name, with no unit. The names are in the Errors table. An unrecognized kind gives `unknown`. Do not change or free the text.
+- **Errors:** None. This function does not return a status or take `detail`.
+- **Example:**
+
+```c
+printf("%s %s\n", rm_elliptic_error_kind_name(514), rm_elliptic_error_kind_name(255));
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It looks up the name for the low eight bits of the code.
+
+### `version`
+
+**In plain words:** Gives the version of the C library. Use it when you report a problem.
+
+- **Call:** `const char *rm_elliptic_version(void);`
+- **Inputs:** None. This function takes no pointer.
+
+- **Result:** `const char *`. A pointer to a static, null-terminated version string, with no unit. Do not change or free the text.
+- **Errors:** None. This function does not return a status or take `detail`.
+- **Example:**
+
+```c
+printf("%s\n", rm_elliptic_version());
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It returns the version recorded when the library was built.
+
 ## Errors
 
 Code 0 (`RM_ELLIPTIC_OK`) means success. An error with a position is
@@ -2164,7 +2282,7 @@ The project compared each function with high-precision reference values. The tab
 ## Release notes
 
 - **Unreleased:** the C library is in this repository. It is in no package registry. Build it from a checkout, as the Install section says.
-- **0.1.1 (2026-12-08):** the C library has the same version as the Rust crate, 0.1.1. `rm_elliptic_version()` returns it.
+- **Unreleased documentation:** each C function has its own plain-language section. This page includes checked examples.
 - **0.1.0 (2026-12-07):** the first release of the crate, with 23 functions in `f32` and `f64`.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
@@ -2174,6 +2292,8 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modula
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-elliptic-modular/issues).
 
 ## Technical notes
+
+The integration test `capi/tests/user_page.rs` extracts every C example above. It compiles the examples as C99, runs them through the C library, and compares each output with the next text block. It also checks every public declaration and each section label.
 
 ### Export overview
 

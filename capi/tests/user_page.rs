@@ -1,4 +1,5 @@
 //! Check the C user page against the header and execute its displayed examples.
+use core::fmt::Write;
 use std::{fs, path::PathBuf, process::Command};
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
@@ -65,16 +66,51 @@ fn page_sections_and_links_are_ready_for_users() {
     }
 }
 
-fn examples(page: &str) -> Vec<(&str, &str)> {
+fn examples(page: &str) -> Result<Vec<(&str, &str)>, Box<dyn core::error::Error>> {
     page.split("```c\n")
         .skip(1)
         .map(|tail| {
-            let (source, rest) = tail.split_once("```\n").unwrap();
-            let rest = rest.trim_start().strip_prefix("```text\n").unwrap();
-            let (output, _) = rest.split_once("```").unwrap();
-            (source, output)
+            let (source, rest) = tail.split_once("```\n").ok_or("unclosed C block")?;
+            let rest = rest
+                .trim_start()
+                .strip_prefix("```text\n")
+                .ok_or("missing output block")?;
+            let (output, _) = rest.split_once("```").ok_or("unclosed output block")?;
+            Ok((source, output))
         })
         .collect()
+}
+
+fn library_archive() -> Result<PathBuf, Box<dyn core::error::Error>> {
+    let executable = std::env::current_exe()?;
+    let profile = executable
+        .ancestors()
+        .find(|path| {
+            path.file_name()
+                .is_some_and(|name| name == "debug" || name == "release")
+        })
+        .ok_or("test executable has no build profile directory")?;
+    let archive = "libricemath_elliptic_modular_capi.a";
+    let mut candidates = vec![profile.join(archive), profile.join("deps").join(archive)];
+    let mut folders = vec![profile.join("build")];
+    for _ in 0..3 {
+        let mut next = Vec::new();
+        for folder in folders {
+            for entry in fs::read_dir(folder)? {
+                let path = entry?.path();
+                if path.is_dir() {
+                    candidates.push(path.join(archive));
+                    next.push(path);
+                }
+            }
+        }
+        folders = next;
+    }
+    candidates
+        .into_iter()
+        .filter(|path| path.is_file())
+        .max_by_key(|path| fs::metadata(path).and_then(|meta| meta.modified()).ok())
+        .ok_or_else(|| "C static library was not built".into())
 }
 
 #[test]
@@ -88,8 +124,8 @@ fn every_c_example_prints_the_documented_output() {
     fs::create_dir_all(&directory).unwrap();
     let mut source = String::from("#include <stdio.h>\n#include \"ricemath_elliptic.h\"\n");
     let mut expected = String::new();
-    let blocks = examples(PAGE);
-    assert!(!blocks.is_empty());
+    let blocks = examples(PAGE).unwrap();
+    assert!(blocks.len() > 2);
     for (index, (block, output)) in blocks.iter().enumerate() {
         if block.contains("int main(void)") {
             source.push_str(&block.replace(
@@ -97,49 +133,23 @@ fn every_c_example_prints_the_documented_output() {
                 &format!("static int example_{index}(void)"),
             ));
         } else {
-            source.push_str(&format!(
-                "static int example_{index}(void) {{\n{block}\nreturn 0;\n}}\n"
-            ));
+            writeln!(
+                source,
+                "static int example_{index}(void) {{\n{block}\nreturn 0;\n}} "
+            )
+            .unwrap();
         }
         expected.push_str(output);
     }
     source.push_str("int main(void) {\n");
     for index in 0..blocks.len() {
-        source.push_str(&format!("if (example_{index}() != 0) return 1;\n"));
+        writeln!(source, "if (example_{index}() != 0) return 1;").unwrap();
     }
     source.push_str("return 0;\n}\n");
     let input = directory.join("examples.c");
     let binary = directory.join("examples");
     fs::write(&input, source).unwrap();
-    let executable = std::env::current_exe().unwrap();
-    let profile = executable
-        .ancestors()
-        .find(|path| {
-            path.file_name()
-                .is_some_and(|name| name == "debug" || name == "release")
-        })
-        .unwrap();
-    let archive = "libricemath_elliptic_modular_capi.a";
-    let mut candidates = vec![profile.join(archive), profile.join("deps").join(archive)];
-    let mut folders = vec![profile.join("build")];
-    for _ in 0..3 {
-        let mut next = Vec::new();
-        for folder in folders {
-            for entry in fs::read_dir(folder).unwrap().flatten() {
-                let path = entry.path();
-                if path.is_dir() {
-                    candidates.push(path.join(archive));
-                    next.push(path);
-                }
-            }
-        }
-        folders = next;
-    }
-    let library = candidates
-        .into_iter()
-        .filter(|path| path.is_file())
-        .max_by_key(|path| fs::metadata(path).unwrap().modified().unwrap())
-        .unwrap();
+    let library = library_archive().unwrap();
     let compile = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root.join("capi/include"))

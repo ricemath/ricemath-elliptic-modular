@@ -20,6 +20,25 @@ fn every_public_c_function_has_a_complete_section() {
         let body = section.1.split("\n#").next().unwrap();
         assert!(PAGE.contains(&format!("[\u{60}{short}\u{60}](#{short})")));
         assert!(body.contains(declaration), "missing declaration {name}");
+        let shared = include_str!("../../docs/pages/functions.md");
+        let plain = body
+            .lines()
+            .find_map(|line| line.strip_prefix("**In plain words:** "))
+            .unwrap();
+        if ![
+            "theta_q_max",
+            "reduce_max_steps",
+            "error_kind",
+            "error_kind_name",
+            "version",
+        ]
+        .contains(&short)
+        {
+            assert!(
+                shared.contains(&format!("**In plain words:** {plain}\n")),
+                "{short}: plain words differ"
+            );
+        }
         for label in [
             "In plain words",
             "Call",

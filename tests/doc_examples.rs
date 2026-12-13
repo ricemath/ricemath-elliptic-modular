@@ -1,5 +1,7 @@
 //! Runnable README and guide examples, with checks that published blocks match their tests.
 
+use core::fmt::Write as _;
+
 #[test]
 fn readme_function_index_matches_root_exports() {
     // Given the root exports, when reading the index, then every function has one row.
@@ -83,19 +85,27 @@ fn readme_rust_blocks_run_with_printed_results() {
             .split("```")
             .next()
             .unwrap();
-        source.push_str(&format!(
+        write!(
+            source,
             "mod example_{index} {{\n{}\n}}\n",
             body.replacen("fn main()", "pub fn run()", 1)
-        ));
-        calls.push_str(&format!(
-            "println!(\"EXAMPLE_{index}\"); example_{index}::run().unwrap();\n"
-        ));
-        expected.push_str(&format!("EXAMPLE_{index}\n{output}"));
+        )
+        .unwrap();
+        writeln!(
+            calls,
+            "println!(\"EXAMPLE_{index}\"); example_{index}::run().unwrap();"
+        )
+        .unwrap();
+        write!(expected, "EXAMPLE_{index}\n{output}").unwrap();
         count += 1;
     }
     assert_eq!(count, 26, "two quick starts and 24 function examples");
     calls.push_str("}\n");
     source.push_str(&calls);
+    assert_eq!(run_readme_programs(&source), expected);
+}
+
+fn run_readme_programs(source: &str) -> String {
     let executable = std::env::current_exe().unwrap();
     let profile = executable
         .ancestors()
@@ -152,12 +162,9 @@ fn readme_rust_blocks_run_with_printed_results() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    assert_eq!(
-        String::from_utf8(output.stdout)
-            .unwrap()
-            .replace("\r\n", "\n"),
-        expected
-    );
+    String::from_utf8(output.stdout)
+        .unwrap()
+        .replace("\r\n", "\n")
 }
 
 #[test]

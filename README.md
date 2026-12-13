@@ -29,7 +29,6 @@ ricemath-elliptic-modular = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency.
 
-
 Rust 1.85 or later is required. This crate uses edition 2024.
 It supports `std` and `no_std` targets where `libm` builds.
 Host tests cover both modes.
@@ -118,6 +117,8 @@ The parameter is **`m = k²`**, where `k` is the modulus.
 | [`modular_discriminant`](#modular_discriminant) | Complex modular Δ = η²⁴ (dimensionless) | Complex `tau` (dimensionless) | q product after reduction; Im(tau) > 0. |
 | [`klein_j`](#klein_j) | Complex Klein j (dimensionless) | Complex `tau` (dimensionless) | E4³/Δ; j(i) = 1728, not the normalization j/1728. |
 
+The [`Reduced::automorphy_factor`](#reducedautomorphy_factor) method gives the factor of a reduction.
+
 - [Compute complete elliptic integrals K and E from parameter m](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/complete-elliptic-integrals-from-parameter.md).
 - [Convert between elliptic nome q and parameter m](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/elliptic-nome-and-parameter.md).
 - [Compute real Jacobi sn, cn, dn and amplitude](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/real-jacobi-elliptic-functions.md).
@@ -127,7 +128,6 @@ The parameter is **`m = k²`**, where `k` is the modulus.
 - [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/modular-functions-from-tau.md).
 
 The [guide index](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/index.md) has a map: “Which function do I need?”.
-
 
 - **Parameter `m`:** A number that sets the shape of an ellipse or of a pendulum swing. Most functions need `m` from 0 to 1.
 - **Elliptic integral:** A number that measures the length of an arc of an ellipse.
@@ -146,7 +146,6 @@ The [guide index](https://github.com/ricemath/ricemath-elliptic-modular/blob/mai
 - **Radian:** A unit of angle. A half turn is pi radians.
 - **AGM:** The arithmetic-geometric mean: a way to find a number by averaging two numbers again and again.
 - **`Result`:** The Rust type that holds a value or an error. Every function here returns it.
-
 
 The theta nome is `q = exp(i π tau)`.
 The modular series use `exp(2 π i tau)`.
@@ -947,7 +946,7 @@ fn main() -> Result<(), Error> {
 Complex { re: 0.7682254223260566, im: 0.0 }
 ```
 
-**Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
+**Method:** It reduces `tau`, multiplies the eta product, and restores the factor `exp(i π r/12)` with the principal square root.
 
 ### eisenstein_e4
 
@@ -1220,7 +1219,7 @@ Complex { re: 0.0, im: 0.5 }
 
 ## Errors
 
-The root `Error` enum is non-exhaustive.
+The root `Error` enum is non-exhaustive: a later release can add variants.
 It implements `Display` and `core::error::Error`.
 When you match its variants, add a fallback arm.
 All inputs must be finite, and this includes the two components of a complex input.
@@ -1232,6 +1231,7 @@ All inputs must be finite, and this includes the two components of a complex inp
 
 ## Number types
 
+`Float` is a sealed trait. Only `f32` and `f64` implement it.
 Choose the precision with an input suffix, for example `0.5_f32` or `0.5_f64`.
 For complex arguments, use `Complex<f32>` or `Complex<f64>`.
 A real parameter has the same underlying type.
@@ -1239,7 +1239,6 @@ A real parameter has the same underlying type.
 The default `std` feature is on.
 When you disable it, the crate builds as `no_std`.
 The crate allocates no memory and forbids unsafe code.
-
 
 `VERSION` gives the package version.
 All transcendental operations use `libm`, so results have the same bits on every platform.

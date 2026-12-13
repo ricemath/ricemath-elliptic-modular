@@ -140,6 +140,14 @@ fn readme_has_no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "PLAN.md",
+        "mutants",
+        "lint standard",
+        "fixture",
+        "route O",
+        "route X",
+        "not yet published",
+        "names no overlap",
     ] {
         assert!(
             !README.contains(forbidden),

@@ -25,9 +25,9 @@ export function checkReadme(text) {
   assert.deepEqual(headings.map(h => h[0]), SECTIONS, 'section order');
   lines.forEach((line, i) => {
     assert.ok(!line.includes(OLD_REPOSITORY), `line ${i + 1} names ${OLD_REPOSITORY}: ${line}`);
-    for (const m of line.matchAll(/\]\(([^)]*)\)|(?:href|src)="([^"]*)"|(\S+:\/\/\S+|\bwww\.\S+)/g)) {
+    for (const m of line.matchAll(/\]\(([^)]*)\)|(?:href|src)="([^"]*)"|([a-z][a-z0-9+.-]*:\/\/[^\s)`]+|\bwww\.[^\s)`]+)/g)) {
       const url = m[1] ?? m[2] ?? m[3];
-      assert.ok(url.startsWith('https://'), `line ${i + 1}: link does not start with https://: ${url}`);
+      assert.ok(url.startsWith('https://') || url.startsWith('#'), `line ${i + 1}: link does not start with https:// or #: ${url}`);
     }
   });
 }

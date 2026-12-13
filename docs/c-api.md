@@ -9,7 +9,7 @@ Another example is the length of the curve of an ellipse.
 You give the library a number. It gives back the value, or a clear error when the input is not valid.
 It works with `f32` and `f64` numbers, and it needs no extra memory.
 
-The C library is a thin layer over the Rust crate. It has no formulas of its own. Each result has the same bits as the Rust result for the same input and precision. The header also works in C++.
+The C library gives the same bits as the Rust crate for the same input and precision. The header also works in C++.
 
 ## Install
 
@@ -87,7 +87,11 @@ code=3 kind=no_value field= reason=K(1) is infinite
 
 ## Functions
 
-Each function name below links to its section. Every function has a single precision version with the suffix `_f32`.
+Each function name below links to its section. Each math function has a single precision version with the suffix `_f32`. The five status and constant helpers use the types shown in their sections.
+
+A parameter sets the shape of an elliptic function. The convention is `m = k^2`. A complex number has a real part `re` and an imaginary part `im`. A nome is the small number `q` used in theta series. A radian measures an angle; a half turn is pi radians. A pole is a point where a function has no finite value. A lattice is a grid of points. Its periods are steps that leave an elliptic function unchanged.
+
+For every fallible call, `panic` (code 6) means an internal panic was caught. Report it with the input. `unknown_error` (code 7) means the core returned an error unknown to this interface. Report it and use a matching header and library. These common errors apply to each math function below.
 
 - [`ellipk`](#ellipk)
 - [`ellipe`](#ellipe)
@@ -113,6 +117,36 @@ Each function name below links to its section. Every function has a single preci
 - [`klein_j`](#klein_j)
 - [`reduce_tau`](#reduce_tau)
 - [`automorphy_factor`](#automorphy_factor)
+- [`carlson_rf`](#carlson_rf)
+- [`carlson_rd`](#carlson_rd)
+- [`carlson_rc`](#carlson_rc)
+- [`carlson_rj`](#carlson_rj)
+- [`carlson_rg`](#carlson_rg)
+- [`ellipf`](#ellipf)
+- [`ellipe_incomplete`](#ellipe_incomplete)
+- [`ellippi`](#ellippi)
+- [`ellippi_incomplete`](#ellippi_incomplete)
+- [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m)
+- [`jacobi_sn_any_m`](#jacobi_sn_any_m)
+- [`jacobi_cn_any_m`](#jacobi_cn_any_m)
+- [`jacobi_dn_any_m`](#jacobi_dn_any_m)
+- [`jacobi_arcsn`](#jacobi_arcsn)
+- [`jacobi_arccn`](#jacobi_arccn)
+- [`jacobi_arcdn`](#jacobi_arcdn)
+- [`jacobi_epsilon`](#jacobi_epsilon)
+- [`jacobi_zeta`](#jacobi_zeta)
+- [`eisenstein_e2`](#eisenstein_e2)
+- [`weierstrass_g2`](#weierstrass_g2)
+- [`weierstrass_g3`](#weierstrass_g3)
+- [`weierstrass_p`](#weierstrass_p)
+- [`weierstrass_p_prime`](#weierstrass_p_prime)
+- [`weierstrass_zeta`](#weierstrass_zeta)
+- [`weierstrass_sigma`](#weierstrass_sigma)
+- [`theta1_prime`](#theta1_prime)
+- [`theta2_prime`](#theta2_prime)
+- [`theta3_prime`](#theta3_prime)
+- [`theta4_prime`](#theta4_prime)
+- [`theta_tau`](#theta_tau)
 
 ### `ellipk`
 
@@ -576,7 +610,9 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
   - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
@@ -611,7 +647,9 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
   - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
@@ -646,7 +684,9 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
   - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
@@ -681,7 +721,9 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `q`): A part of `q` is not finite, or the size of `q` is 1 or more. Give a finite `q` with a size below 1.
-  - `unsupported` (code 770, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
   - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
@@ -941,86 +983,1066 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 
 - **Method:** It computes `c * tau + d` with one rounding in the real part.
 
-## More functions
+### `carlson_rf`
 
-The following table lists the 46 functions and `rm_elliptic_automorphy_factor`.
-Names omit the common `rm_elliptic_` prefix. All have an `_f32` version.
-Arguments below omit the final output pointer and optional detail pointer;
-“real” means `double` and “complex” means `rm_elliptic_complex` in the f64 API.
+**In plain words:** Gives the Carlson first-kind RF integral. You can use it to build elliptic integrals from a common set of functions.
 
-| Rust module | Function | Input arguments in order | Result in `*out` |
-|---|---|---|---|
-| `complete` | `ellipk` | real `m` | Real complete first-kind integral K(m). |
-| `complete` | `ellipe` | real `m` | Real complete second-kind integral E(m). |
-| `nome` | `nome` | real `m` | Real elliptic nome q(m). |
-| `nome` | `parameter_from_nome` | real `q` | Real parameter m(q). |
-| `jacobi` | `jacobi_sn` | real `u, m` | Real Jacobi sn(u\|m). |
-| `jacobi` | `jacobi_cn` | real `u, m` | Real Jacobi cn(u\|m). |
-| `jacobi` | `jacobi_dn` | real `u, m` | Real Jacobi dn(u\|m). |
-| `jacobi` | `jacobi_am` | real `u, m` | Real continuous amplitude, radians. |
-| `jacobi` | `jacobi_sn_cn_dn` | real `u, m` | `rm_elliptic_sn_cn_dn`. |
-| `jacobi_complex` | `jacobi_sn_complex` | complex `z`, real `m` | Complex Jacobi sn(z\|m). |
-| `jacobi_complex` | `jacobi_cn_complex` | complex `z`, real `m` | Complex Jacobi cn(z\|m). |
-| `jacobi_complex` | `jacobi_dn_complex` | complex `z`, real `m` | Complex Jacobi dn(z\|m). |
-| `jacobi_complex` | `jacobi_sn_cn_dn_complex` | complex `z`, real `m` | `rm_elliptic_sn_cn_dn_complex`. |
-| `theta` | `theta1` | complex `z, q` | Complex Jacobi theta1(z,q). |
-| `theta` | `theta2` | complex `z, q` | Complex Jacobi theta2(z,q). |
-| `theta` | `theta3` | complex `z, q` | Complex Jacobi theta3(z,q). |
-| `theta` | `theta4` | complex `z, q` | Complex Jacobi theta4(z,q). |
-| `eta` | `dedekind_eta` | complex `tau` | Complex Dedekind eta(tau). |
-| `eta` | `eisenstein_e2` | complex `tau` | Complex normalized quasi-modular Eisenstein E2. |
-| `modular` | `eisenstein_e4` | complex `tau` | Complex normalized Eisenstein E4. |
-| `modular` | `eisenstein_e6` | complex `tau` | Complex normalized Eisenstein E6. |
-| `modular` | `modular_discriminant` | complex `tau` | Complex discriminant Delta = eta^24. |
-| `modular` | `klein_j` | complex `tau` | Complex Klein j, with j(i) = 1728. |
-| `modular` | `weierstrass_g2` | complex `tau` | Complex invariant g2 for periods 1, tau. |
-| `modular` | `weierstrass_g3` | complex `tau` | Complex invariant g3 for periods 1, tau. |
-| `modular` | `weierstrass_p` | complex `z, tau` | Complex Weierstrass p for periods 1, tau. |
-| `modular` | `weierstrass_p_prime` | complex `z, tau` | Complex derivative of p with respect to z. |
-| `modular_group` | `reduce_tau` | complex `tau` | `rm_elliptic_reduced`, the fundamental-domain reduction. |
-| `modular_group` | `automorphy_factor` | `const rm_elliptic_reduced *r`, complex `tau` | Complex c*tau+d at the original tau. |
-| `complete` | `carlson_rf` | real `x, y, z` | Real Carlson RF(x,y,z). |
-| `complete` | `carlson_rd` | real `x, y, z` | Real Carlson RD(x,y,z). |
-| `complete` | `carlson_rc` | real `x, y` | Real Carlson RC(x,y). |
-| `complete` | `ellipf` | real `phi, m` | Real incomplete first-kind integral F(phi\|m). |
-| `complete` | `ellipe_incomplete` | real `phi, m` | Real incomplete second-kind integral E(phi\|m). |
-| `complete` | `carlson_rj` | real `x, y, z, p` | Real Carlson RJ(x,y,z,p). |
-| `complete` | `carlson_rg` | real `x, y, z` | Real Carlson RG(x,y,z). |
-| `complete` | `ellippi` | real `n, m` | Real complete third-kind integral Pi(n\|m). |
-| `complete` | `ellippi_incomplete` | real `n, phi, m` | Real incomplete third-kind integral Pi(n;phi\|m). |
-| `jacobi` | `jacobi_sn_cn_dn_any_m` | real `u, m` | Jacobi sn, cn, dn for every finite parameter m. |
-| `jacobi` | `jacobi_sn_any_m` | real `u, m` | Jacobi sn for every finite parameter m. |
-| `jacobi` | `jacobi_cn_any_m` | real `u, m` | Jacobi cn for every finite parameter m. |
-| `jacobi` | `jacobi_dn_any_m` | real `u, m` | Jacobi dn for every finite parameter m. |
-| `jacobi` | `jacobi_arcsn` | real `x, m` | Principal inverse Jacobi sn, in [-K, K]. |
-| `jacobi` | `jacobi_arccn` | real `x, m` | Principal inverse Jacobi cn, in [0, 2K]. |
-| `jacobi` | `jacobi_arcdn` | real `x, m` | Principal inverse Jacobi dn, in [0, K]. |
-| `jacobi` | `jacobi_epsilon` | real `u, m` | Jacobi epsilon E(am(u | m) | m). |
-| `jacobi` | `jacobi_zeta` | real `u, m` | Jacobi zeta: epsilon minus u E(m)/K(m). |
+- **Call:** `int32_t rm_elliptic_carlson_rf(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_carlson_rf_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
 
-The appended `rm_elliptic_theta1_prime` through `rm_elliptic_theta4_prime` exports
-(and their `_f32` versions) take complex `z`, complex nome `q`, an output pointer
-and optional error detail. They differentiate with respect to `z` and use the
-same principal branch, input checks and `|q| <= 0.6` limit as the theta values.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite and at least 0; at most one of x, y and z may be 0. |
+| `y` | `double` | none | The second Carlson argument. | Finite and at least 0. |
+| `z` | `double` | none | The point. | Finite and at least 0. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
 
-`rm_elliptic_theta_tau(z, tau, out, detail)` and its `_f32` version instead take
-an upper-half-plane `tau`. They support nomes above 0.6 by modular transformation
-and preserve the continuous root `exp(i*pi*tau/4)`. Their output types are
-`rm_elliptic_theta` and `rm_elliptic_theta_f32`, with complex fields `theta1`,
-`theta2`, `theta3`, `theta4` in that order. Null outputs and failing inputs follow
-the existing error and output-preservation rules.
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 1029): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
 
-The appended `rm_elliptic_weierstrass_zeta(z, tau, out, detail)` and
-`rm_elliptic_weierstrass_sigma(z, tau, out, detail)` exports and their `_f32`
-versions take finite complex `z` and upper-half-plane `tau`, for periods 1 and
-`tau`. Zeta is quasi-periodic and returns `no_value` at lattice poles. Sigma
-is normalized by `sigma(z) ~ z` and returns zero at lattice points. Both use
-complex outputs, optional error detail, and the usual output-preservation rules.
+```c
+double out = {0};
+int32_t code = rm_elliptic_carlson_rf(0.5, 1.0, 1.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
 
-The appended `rm_elliptic_eisenstein_e2(tau, out, detail)` and its `_f32` twin
-return normalized quasimodular E2. The complex `tau` must have positive imaginary
-part. Output and per-call error details follow the same rules as the other series.
+```text
+OUTPUT
+```
 
+- **Method:** It uses Carlson duplication and a series near equal arguments.
+
+### `carlson_rd`
+
+**In plain words:** Gives the Carlson second-kind RD integral. You can use it to build elliptic integrals from a common set of functions.
+
+- **Call:** `int32_t rm_elliptic_carlson_rd(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_carlson_rd_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite and at least 0. |
+| `y` | `double` | none | The second Carlson argument. | Finite and at least 0. |
+| `z` | `double` | none | The point. | Finite and above 0; x and y cannot both be 0. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 1029): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_carlson_rd(0.5, 1.0, 1.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It uses Carlson duplication and a series near equal arguments.
+
+### `carlson_rc`
+
+**In plain words:** Gives the Carlson degenerate RC integral. You can use it to build elliptic integrals from a common set of functions.
+
+- **Call:** `int32_t rm_elliptic_carlson_rc(double x, double y, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_carlson_rc_f32(float x, float y, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite and at least 0. |
+| `y` | `double` | none | The second Carlson argument. | Finite and not 0; negative y selects the Cauchy principal value. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_carlson_rc(0.5, 1.0, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It uses Carlson duplication and a series near equal arguments.
+
+### `carlson_rj`
+
+**In plain words:** Gives the Carlson third-kind RJ integral. You can use it to build elliptic integrals from a common set of functions.
+
+- **Call:** `int32_t rm_elliptic_carlson_rj(double x, double y, double z, double p, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_carlson_rj_f32(float x, float y, float z, float p, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite and at least 0; at most one of x, y and z may be 0. |
+| `y` | `double` | none | The second Carlson argument. | Finite and at least 0. |
+| `z` | `double` | none | The point. | Finite and at least 0. |
+| `p` | `double` | none | The fourth Carlson argument. | Finite and above 0. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 1285): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_carlson_rj(0.5, 1.0, 1.5, 2.0, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It uses Carlson duplication and a series near equal arguments.
+
+### `carlson_rg`
+
+**In plain words:** Gives the Carlson second-kind RG integral. You can use it to build elliptic integrals from a common set of functions.
+
+- **Call:** `int32_t rm_elliptic_carlson_rg(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_carlson_rg_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite and at least 0. |
+| `y` | `double` | none | The second Carlson argument. | Finite and at least 0. |
+| `z` | `double` | none | The point. | Finite and at least 0. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 1029): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_carlson_rg(0.5, 1.0, 1.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It combines RF and RD, with separate formulas at zero arguments.
+
+### `ellipf`
+
+**In plain words:** Gives the first-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+- **Call:** `int32_t rm_elliptic_ellipf(double phi, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_ellipf_f32(float phi, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `phi` | `double` | radians | The angle of integration. | Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite and at most 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_ellipf(0.3, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### `ellipe_incomplete`
+
+**In plain words:** Gives the second-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+- **Call:** `int32_t rm_elliptic_ellipe_incomplete(double phi, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_ellipe_incomplete_f32(float phi, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `phi` | `double` | radians | The angle of integration. | Finite. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite and at most 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_ellipe_incomplete(0.3, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### `ellippi`
+
+**In plain words:** Gives the third-kind elliptic integral over a complete quarter period.
+
+- **Call:** `int32_t rm_elliptic_ellippi(double n, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_ellippi_f32(float n, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` | none | The characteristic of the third-kind integral. | Finite and below 1. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite and below 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_ellippi(0.2, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### `ellippi_incomplete`
+
+**In plain words:** Gives the third-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+- **Call:** `int32_t rm_elliptic_ellippi_incomplete(double n, double phi, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_ellippi_incomplete_f32(float n, float phi, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` | none | The characteristic of the third-kind integral. | Finite and below 1. |
+| `phi` | `double` | radians | The angle of integration. | Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite and at most 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The value of the integral. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 1029): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_ellippi_incomplete(0.2, 0.3, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### `jacobi_sn_cn_dn_any_m`
+
+**In plain words:** Gives the three Jacobi values sn, cn and dn for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+- **Call:** `int32_t rm_elliptic_jacobi_sn_cn_dn_any_m(double u, double m, rm_elliptic_sn_cn_dn *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_sn_cn_dn_any_m_f32(float u, float m, rm_elliptic_sn_cn_dn_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `double` | none | The real Jacobi argument. | Finite; its scaled value must also be finite. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Any finite number. |
+| `out` | `rm_elliptic_sn_cn_dn *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_sn_cn_dn`, no unit. Fields `sn`, `cn` and `dn` are the three real Jacobi values, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_sn_cn_dn out = {0};
+int32_t code = rm_elliptic_jacobi_sn_cn_dn_any_m(0.3, -0.5, &out, NULL);
+printf("%d %.17g %.17g %.17g\n", (int)code, out.sn, out.cn, out.dn);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### `jacobi_sn_any_m`
+
+**In plain words:** Gives the Jacobi sn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+- **Call:** `int32_t rm_elliptic_jacobi_sn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_sn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `double` | none | The real Jacobi argument. | Finite; its scaled value must also be finite. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Any finite number. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The real Jacobi sn value. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_sn_any_m(0.3, -0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### `jacobi_cn_any_m`
+
+**In plain words:** Gives the Jacobi cn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+- **Call:** `int32_t rm_elliptic_jacobi_cn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_cn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `double` | none | The real Jacobi argument. | Finite; its scaled value must also be finite. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Any finite number. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The real Jacobi cn value. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_cn_any_m(0.3, -0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### `jacobi_dn_any_m`
+
+**In plain words:** Gives the Jacobi dn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+- **Call:** `int32_t rm_elliptic_jacobi_dn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_dn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `double` | none | The real Jacobi argument. | Finite; its scaled value must also be finite. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Any finite number. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The real Jacobi dn value. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_dn_any_m(0.3, -0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### `jacobi_arcsn`
+
+**In plain words:** Finds the real argument whose Jacobi sn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
+
+- **Call:** `int32_t rm_elliptic_jacobi_arcsn(double x, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_arcsn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite, from -1 to 1. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite, from 0 to 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The argument u, in [-K, K]. At m = 1, a singular endpoint has no finite result. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_arcsn(0.5, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+### `jacobi_arccn`
+
+**In plain words:** Finds the real argument whose Jacobi cn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
+
+- **Call:** `int32_t rm_elliptic_jacobi_arccn(double x, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_arccn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite, from -1 to 1. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite, from 0 to 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The argument u, in [0, 2K]. At m = 1, a singular endpoint has no finite result. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_arccn(0.5, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+### `jacobi_arcdn`
+
+**In plain words:** Finds the real argument whose Jacobi dn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
+
+- **Call:** `int32_t rm_elliptic_jacobi_arcdn(double x, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_arcdn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | none | The first argument or inverse value. | Finite, from sqrt(1 - m) to 1. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite, above 0 and at most 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The argument u, in [0, K]. At m = 1, a singular endpoint has no finite result. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_arcdn(0.9, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+### `jacobi_epsilon`
+
+**In plain words:** Gives the second-kind integral at the Jacobi amplitude. Use it to integrate the square of dn.
+
+- **Call:** `int32_t rm_elliptic_jacobi_epsilon(double u, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_epsilon_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `double` | none | The real Jacobi argument. | Finite. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite, from 0 to 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The real Jacobi epsilon value. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_epsilon(0.3, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It evaluates E(am(u | m) | m).
+
+### `jacobi_zeta`
+
+**In plain words:** Gives the part of Jacobi epsilon left after its linear term is removed. Use it in formulas for elliptic waves.
+
+- **Call:** `int32_t rm_elliptic_jacobi_zeta(double u, double m, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_jacobi_zeta_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `double` | none | The real Jacobi argument. | Finite. |
+| `m` | `double` | none | The elliptic parameter m = k^2. | Finite, from 0 to 1. |
+| `out` | `double *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `double`, no unit. The real Jacobi zeta value. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+double out = {0};
+int32_t code = rm_elliptic_jacobi_zeta(0.3, 0.5, &out, NULL);
+printf("%d %.17g\n", (int)code, out);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It evaluates E(am(u | m) | m) and subtracts u E(m)/K(m), with a zero ratio at m = 1.
+
+### `eisenstein_e2`
+
+**In plain words:** Gives the Eisenstein series E2 at `tau`. You need it for formulas that include a correction under a modular step.
+
+- **Call:** `int32_t rm_elliptic_eisenstein_e2(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_eisenstein_e2_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (kind 2, at `tau`): a reduction matrix entry cannot stay exact. Use a less extreme `tau` or `double`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 517): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_eisenstein_e2((rm_elliptic_complex){0.1, 1.2}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces tau and sums the E2 series with its modular correction.
+
+### `weierstrass_g2`
+
+**In plain words:** Gives the lattice value g2 for periods 1 and `tau`. Use it as a coefficient in the equation for the Weierstrass function.
+
+- **Call:** `int32_t rm_elliptic_weierstrass_g2(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_weierstrass_g2_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (kind 2, at `tau`): a reduction matrix entry cannot stay exact. Use a less extreme `tau` or `double`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 517): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_weierstrass_g2((rm_elliptic_complex){0.1, 1.2}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It scales the Eisenstein series E4.
+
+### `weierstrass_g3`
+
+**In plain words:** Gives the lattice value g3 for periods 1 and `tau`. Use it with g2 in the equation for the Weierstrass function.
+
+- **Call:** `int32_t rm_elliptic_weierstrass_g3(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_weierstrass_g3_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (kind 2, at `tau`): a reduction matrix entry cannot stay exact. Use a less extreme `tau` or `double`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 517): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_weierstrass_g3((rm_elliptic_complex){0.1, 1.2}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It scales the Eisenstein series E6.
+
+### `weierstrass_p`
+
+**In plain words:** Gives the Weierstrass p value at `z` for periods 1 and `tau`. It is an elliptic function with a double pole at each lattice point.
+
+- **Call:** `int32_t rm_elliptic_weierstrass_p(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_weierstrass_p_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite; avoid lattice points a + b*tau for integers a and b. |
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (kind 2, at `tau`): a reduction matrix entry cannot stay exact. Use a less extreme `tau` or `double`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_weierstrass_p((rm_elliptic_complex){0.2, 0.1}, (rm_elliptic_complex){0.1, 1.2}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the lattice and uses theta values.
+
+### `weierstrass_p_prime`
+
+**In plain words:** Gives the rate of change of Weierstrass p with `z`. It uses periods 1 and `tau`.
+
+- **Call:** `int32_t rm_elliptic_weierstrass_p_prime(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_weierstrass_p_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite; avoid lattice points a + b*tau for integers a and b. |
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (kind 2, at `tau`): a reduction matrix entry cannot stay exact. Use a less extreme `tau` or `double`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_weierstrass_p_prime((rm_elliptic_complex){0.2, 0.1}, (rm_elliptic_complex){0.1, 1.2}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the lattice and uses theta values.
+
+### `weierstrass_zeta`
+
+**In plain words:** Gives the Weierstrass zeta value at `z` for periods 1 and `tau`. Its rate of change is minus Weierstrass p.
+
+- **Call:** `int32_t rm_elliptic_weierstrass_zeta(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_weierstrass_zeta_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite; avoid lattice points a + b*tau for integers a and b. |
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (kind 2, at `tau`): a reduction matrix entry cannot stay exact. Use a less extreme `tau` or `double`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_weierstrass_zeta((rm_elliptic_complex){0.2, 0.1}, (rm_elliptic_complex){0.1, 1.2}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the lattice and uses theta values and a theta derivative.
+
+### `weierstrass_sigma`
+
+**In plain words:** Gives the Weierstrass sigma value at `z` for periods 1 and `tau`. It is zero at lattice points and approaches `z` near zero.
+
+- **Call:** `int32_t rm_elliptic_weierstrass_sigma(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_weierstrass_sigma_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite; lattice points give zero. |
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (kind 2, at `tau`): a reduction matrix entry cannot stay exact. Use a less extreme `tau` or `double`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_weierstrass_sigma((rm_elliptic_complex){0.2, 0.1}, (rm_elliptic_complex){0.1, 1.2}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It reduces the lattice and uses theta values and a theta derivative.
+
+### `theta1_prime`
+
+**In plain words:** Gives the rate of change of theta 1 with `z`. Use it when you need a derivative in a theta formula.
+
+- **Call:** `int32_t rm_elliptic_theta1_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_theta1_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite. |
+| `q` | `rm_elliptic_complex` | none | The nome exp(i*pi*tau). | Both parts finite; size at most 0.6. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (code 514, at `q`): its size is above 0.6 but below 1. Use a smaller nome or `theta_tau`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_theta1_prime((rm_elliptic_complex){0.1, 0.1}, (rm_elliptic_complex){0.1, 0}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### `theta2_prime`
+
+**In plain words:** Gives the rate of change of theta 2 with `z`. Use it when you need a derivative in a theta formula.
+
+- **Call:** `int32_t rm_elliptic_theta2_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_theta2_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite. |
+| `q` | `rm_elliptic_complex` | none | The nome exp(i*pi*tau). | Both parts finite; size at most 0.6. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (code 514, at `q`): its size is above 0.6 but below 1. Use a smaller nome or `theta_tau`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_theta2_prime((rm_elliptic_complex){0.1, 0.1}, (rm_elliptic_complex){0.1, 0}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### `theta3_prime`
+
+**In plain words:** Gives the rate of change of theta 3 with `z`. Use it when you need a derivative in a theta formula.
+
+- **Call:** `int32_t rm_elliptic_theta3_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_theta3_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite. |
+| `q` | `rm_elliptic_complex` | none | The nome exp(i*pi*tau). | Both parts finite; size at most 0.6. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (code 514, at `q`): its size is above 0.6 but below 1. Use a smaller nome or `theta_tau`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_theta3_prime((rm_elliptic_complex){0.1, 0.1}, (rm_elliptic_complex){0.1, 0}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### `theta4_prime`
+
+**In plain words:** Gives the rate of change of theta 4 with `z`. Use it when you need a derivative in a theta formula.
+
+- **Call:** `int32_t rm_elliptic_theta4_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_theta4_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite. |
+| `q` | `rm_elliptic_complex` | none | The nome exp(i*pi*tau). | Both parts finite; size at most 0.6. |
+| `out` | `rm_elliptic_complex *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_complex`, no unit. Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (code 514, at `q`): its size is above 0.6 but below 1. Use a smaller nome or `theta_tau`.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_complex out = {0};
+int32_t code = rm_elliptic_theta4_prime((rm_elliptic_complex){0.1, 0.1}, (rm_elliptic_complex){0.1, 0}, &out, NULL);
+printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### `theta_tau`
+
+**In plain words:** Gives all four theta values from the point `tau`. Use it when the nome is too large for the functions that take `q` directly.
+
+- **Call:** `int32_t rm_elliptic_theta_tau(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_theta *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_theta_tau_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_theta_f32 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** You own all pointer storage. The library keeps no pointer after the call.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `rm_elliptic_complex` | none | The point. | Both parts finite. |
+| `tau` | `rm_elliptic_complex` | none | The period ratio; a lattice has periods 1 and tau. | Both parts finite; imaginary part above 0. |
+| `out` | `rm_elliptic_theta *` | none | Receives the result. | Valid, aligned, writable and not null. |
+| `detail` | `rm_elliptic_error_detail *` | none | Receives error details. | May be null; otherwise valid, aligned and writable. |
+
+- **Result:** `rm_elliptic_theta`, no unit. Fields `theta1`, `theta2`, `theta3` and `theta4` hold the four values. Each is a complex number with `double re` and `double im`. Status 0 writes `*out`; errors leave it unchanged.
+- **Errors:**
+  - `invalid_input` (kind 1, at the named argument): an input violates the table limits. Correct that argument.
+  - `unsupported` (code 514, at `tau`): reduction exceeded 64 steps. Use a less extreme tau.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
+  - `null_pointer` (code 773): `out` is null. Supply storage for the result.
+- **Example:** The first number is the status code.
+
+```c
+rm_elliptic_theta out = {0};
+int32_t code = rm_elliptic_theta_tau((rm_elliptic_complex){0.1, 0.1}, (rm_elliptic_complex){0.1, 0.02}, &out, NULL);
+printf("%d %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g\n", (int)code, out.theta1.re, out.theta1.im, out.theta2.re, out.theta2.im, out.theta3.re, out.theta3.im, out.theta4.re, out.theta4.im);
+```
+
+```text
+OUTPUT
+```
+
+- **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
 
 ## Errors
 
@@ -1153,6 +2175,88 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
+### Export overview
+
+The following table lists the current math functions and `rm_elliptic_automorphy_factor`.
+Names omit the common `rm_elliptic_` prefix. All have an `_f32` version.
+Arguments below omit the final output pointer and optional detail pointer;
+“real” means `double` and “complex” means `rm_elliptic_complex` in the f64 API.
+
+| Rust module | Function | Input arguments in order | Result in `*out` |
+|---|---|---|---|
+| `complete` | `ellipk` | real `m` | Real complete first-kind integral K(m). |
+| `complete` | `ellipe` | real `m` | Real complete second-kind integral E(m). |
+| `nome` | `nome` | real `m` | Real elliptic nome q(m). |
+| `nome` | `parameter_from_nome` | real `q` | Real parameter m(q). |
+| `jacobi` | `jacobi_sn` | real `u, m` | Real Jacobi sn(u\|m). |
+| `jacobi` | `jacobi_cn` | real `u, m` | Real Jacobi cn(u\|m). |
+| `jacobi` | `jacobi_dn` | real `u, m` | Real Jacobi dn(u\|m). |
+| `jacobi` | `jacobi_am` | real `u, m` | Real continuous amplitude, radians. |
+| `jacobi` | `jacobi_sn_cn_dn` | real `u, m` | `rm_elliptic_sn_cn_dn`. |
+| `jacobi_complex` | `jacobi_sn_complex` | complex `z`, real `m` | Complex Jacobi sn(z\|m). |
+| `jacobi_complex` | `jacobi_cn_complex` | complex `z`, real `m` | Complex Jacobi cn(z\|m). |
+| `jacobi_complex` | `jacobi_dn_complex` | complex `z`, real `m` | Complex Jacobi dn(z\|m). |
+| `jacobi_complex` | `jacobi_sn_cn_dn_complex` | complex `z`, real `m` | `rm_elliptic_sn_cn_dn_complex`. |
+| `theta` | `theta1` | complex `z, q` | Complex Jacobi theta1(z,q). |
+| `theta` | `theta2` | complex `z, q` | Complex Jacobi theta2(z,q). |
+| `theta` | `theta3` | complex `z, q` | Complex Jacobi theta3(z,q). |
+| `theta` | `theta4` | complex `z, q` | Complex Jacobi theta4(z,q). |
+| `eta` | `dedekind_eta` | complex `tau` | Complex Dedekind eta(tau). |
+| `eta` | `eisenstein_e2` | complex `tau` | Complex normalized quasi-modular Eisenstein E2. |
+| `modular` | `eisenstein_e4` | complex `tau` | Complex normalized Eisenstein E4. |
+| `modular` | `eisenstein_e6` | complex `tau` | Complex normalized Eisenstein E6. |
+| `modular` | `modular_discriminant` | complex `tau` | Complex discriminant Delta = eta^24. |
+| `modular` | `klein_j` | complex `tau` | Complex Klein j, with j(i) = 1728. |
+| `modular` | `weierstrass_g2` | complex `tau` | Complex invariant g2 for periods 1, tau. |
+| `modular` | `weierstrass_g3` | complex `tau` | Complex invariant g3 for periods 1, tau. |
+| `modular` | `weierstrass_p` | complex `z, tau` | Complex Weierstrass p for periods 1, tau. |
+| `modular` | `weierstrass_p_prime` | complex `z, tau` | Complex derivative of p with respect to z. |
+| `modular_group` | `reduce_tau` | complex `tau` | `rm_elliptic_reduced`, the fundamental-domain reduction. |
+| `modular_group` | `automorphy_factor` | `const rm_elliptic_reduced *r`, complex `tau` | Complex c*tau+d at the original tau. |
+| `complete` | `carlson_rf` | real `x, y, z` | Real Carlson RF(x,y,z). |
+| `complete` | `carlson_rd` | real `x, y, z` | Real Carlson RD(x,y,z). |
+| `complete` | `carlson_rc` | real `x, y` | Real Carlson RC(x,y). |
+| `complete` | `ellipf` | real `phi, m` | Real incomplete first-kind integral F(phi\|m). |
+| `complete` | `ellipe_incomplete` | real `phi, m` | Real incomplete second-kind integral E(phi\|m). |
+| `complete` | `carlson_rj` | real `x, y, z, p` | Real Carlson RJ(x,y,z,p). |
+| `complete` | `carlson_rg` | real `x, y, z` | Real Carlson RG(x,y,z). |
+| `complete` | `ellippi` | real `n, m` | Real complete third-kind integral Pi(n\|m). |
+| `complete` | `ellippi_incomplete` | real `n, phi, m` | Real incomplete third-kind integral Pi(n;phi\|m). |
+| `jacobi` | `jacobi_sn_cn_dn_any_m` | real `u, m` | Jacobi sn, cn, dn for every finite parameter m. |
+| `jacobi` | `jacobi_sn_any_m` | real `u, m` | Jacobi sn for every finite parameter m. |
+| `jacobi` | `jacobi_cn_any_m` | real `u, m` | Jacobi cn for every finite parameter m. |
+| `jacobi` | `jacobi_dn_any_m` | real `u, m` | Jacobi dn for every finite parameter m. |
+| `jacobi` | `jacobi_arcsn` | real `x, m` | Principal inverse Jacobi sn, in [-K, K]. |
+| `jacobi` | `jacobi_arccn` | real `x, m` | Principal inverse Jacobi cn, in [0, 2K]. |
+| `jacobi` | `jacobi_arcdn` | real `x, m` | Principal inverse Jacobi dn, in [0, K]. |
+| `jacobi` | `jacobi_epsilon` | real `u, m` | Jacobi epsilon E(am(u | m) | m). |
+| `jacobi` | `jacobi_zeta` | real `u, m` | Jacobi zeta: epsilon minus u E(m)/K(m). |
+
+The appended `rm_elliptic_theta1_prime` through `rm_elliptic_theta4_prime` exports
+(and their `_f32` versions) take complex `z`, complex nome `q`, an output pointer
+and optional error detail. They differentiate with respect to `z` and use the
+same principal branch, input checks and `|q| <= 0.6` limit as the theta values.
+
+`rm_elliptic_theta_tau(z, tau, out, detail)` and its `_f32` version instead take
+an upper-half-plane `tau`. They support nomes above 0.6 by modular transformation
+and preserve the continuous root `exp(i*pi*tau/4)`. Their output types are
+`rm_elliptic_theta` and `rm_elliptic_theta_f32`, with complex fields `theta1`,
+`theta2`, `theta3`, `theta4` in that order. Null outputs and failing inputs follow
+the existing error and output-preservation rules.
+
+The appended `rm_elliptic_weierstrass_zeta(z, tau, out, detail)` and
+`rm_elliptic_weierstrass_sigma(z, tau, out, detail)` exports and their `_f32`
+versions take finite complex `z` and upper-half-plane `tau`, for periods 1 and
+`tau`. Zeta is quasi-periodic and returns `no_value` at lattice poles. Sigma
+is normalized by `sigma(z) ~ z` and returns zero at lattice points. Both use
+complex outputs, optional error detail, and the usual output-preservation rules.
+
+The appended `rm_elliptic_eisenstein_e2(tau, out, detail)` and its `_f32` twin
+return normalized quasimodular E2. The complex `tau` must have positive imaginary
+part. Output and per-call error details follow the same rules as the other series.
+
+
+
 ### Build and link
 
 Build the static and shared libraries with the default `std` feature:
@@ -1187,7 +2291,7 @@ For `no_std` on a target whose OS is `none`, the library supplies a panic handle
 that spins forever. Link only one Rust static library into the firmware image;
 combine any Rust components before making that archive.
 
-As [docs/platforms.md](platforms.md) describes, `release-ci.yml` runs the gate,
+As [docs/platforms.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/platforms.md) describes, `release-ci.yml` runs the gate,
 including the C smoke test, on `ubuntu-latest`. Its native jobs build and run the
 C smoke test on `macos-latest` (Apple arm64), `windows-latest` (x86_64 MSVC), and
 `ubuntu-24.04-arm` (Linux aarch64). The platform page records no run results yet.
@@ -1215,7 +2319,7 @@ complex arithmetic themselves.
 
 ### Example
 
-[capi/examples/example.c](../capi/examples/example.c) is a C99 program using only
+[capi/examples/example.c](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/capi/examples/example.c) is a C99 program using only
 the C standard library and this header. The gate compiles it with static and
 shared linking and compares both outputs with this block.
 

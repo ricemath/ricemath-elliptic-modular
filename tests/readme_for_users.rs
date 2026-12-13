@@ -24,28 +24,56 @@ fn readme_starts_with_the_crate_name() {
 }
 
 #[test]
-fn readme_has_install_example_and_citations_in_order() {
-    // Given the README, when finding the main headings, then Install, Example and Citations follow in order.
-    let install = heading_position("## Install");
-    let example = heading_position("## Example");
-    let citations = heading_position("## Citations and licence");
-    assert!(install < example, "## Install must come before ## Example");
-    assert!(
-        example < citations,
-        "## Example must come before ## Citations and licence"
-    );
+fn readme_sections_follow_user_order() {
+    // Given the README, when reading its sections, then setup precedes functions and help comes last.
+    let headings = ["## Install", "## Quick start", "## Functions", "## Errors",
+        "## Number types", "## Accuracy", "## Sources", "## Release notes", "## Help"];
+    for pair in headings.windows(2) {
+        assert!(heading_position(pair[0]) < heading_position(pair[1]));
+    }
     assert!(README.contains("cargo add ricemath-elliptic-modular"));
 }
 
 #[test]
 fn readme_intro_describes_the_crate_before_install() {
-    // Given the README, when reading the text after the title, then a description comes before Install.
+    // Given the README, when reading the introduction, then shared words and Languages precede Install.
     let intro = &README[..heading_position("## Install")];
-    let first_paragraph = intro.lines().nth(2).unwrap_or("");
-    assert!(
-        first_paragraph.starts_with("This crate calculates"),
-        "the paragraph after the title must describe the crate"
-    );
+    let shared = include_str!("../docs/pages/functions.md");
+    let description = shared.split("## In plain words\n\n").nth(1).unwrap()
+        .split("\n## ").next().unwrap().trim();
+    assert!(intro.contains(description));
+    assert!(intro.lines().nth(2).unwrap().starts_with("**Languages:**"));
+}
+
+#[test]
+fn readme_function_sections_have_complete_contracts() {
+    // Given the shared function list, when reading each README section, then all call details are present.
+    let shared = include_str!("../docs/pages/functions.md");
+    for section in shared.split("\n### ").skip(1) {
+        let name = section.lines().next().unwrap();
+        let heading = format!("### {name}\n");
+        let body = README.split(&heading).nth(1).unwrap_or_else(|| panic!("missing {name}"))
+            .split("\n##").next().unwrap();
+        let words = section.split("**In plain words:**").nth(1).unwrap()
+            .split("\n\n").next().unwrap();
+        assert!(body.contains(&format!("**In plain words:**{words}")), "{name}");
+        for label in ["**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
+            assert!(body.contains(label), "{name}: {label}");
+        }
+        assert!(body.contains("| Name | Type | Unit | Meaning | Limits |"), "{name}");
+        assert!(body.contains("```output\n"), "{name}");
+    }
+}
+
+#[test]
+fn readme_has_releases_help_and_exact_footer() {
+    // Given the README, when reading release notes and the end, then dates, help and the shared footer exist.
+    assert!(README.contains("0.1.1 (2026-12-08)"));
+    assert!(README.contains("0.1.0 (2026-12-07)"));
+    assert!(README.contains("https://github.com/ricemath/ricemath-elliptic-modular/issues"));
+    let shared = include_str!("../docs/pages/functions.md");
+    let footer = shared.rsplit("\n---\n").next().unwrap();
+    assert!(README.ends_with(footer));
 }
 
 #[test]
@@ -69,46 +97,3 @@ fn readme_has_no_repository_work_text() {
     }
 }
 
-#[test]
-fn readme_other_languages_follow_the_example() {
-    // Given the README, when it has an Other languages section, then that section comes after Example.
-    if README.lines().any(|line| line == "## Other languages") {
-        assert!(heading_position("## Example") < heading_position("## Other languages"));
-    }
-}
-
-#[test]
-fn readme_other_languages_have_status_and_document() {
-    // Given each language header, when reading its text, then it has a status and a link to its document.
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let section_start = heading_position("## Other languages");
-    let mut previous = section_start;
-    for (heading, document) in languages {
-        let start = heading_position(heading);
-        assert!(start > previous, "{heading} is out of order");
-        previous = start;
-        let body = README[start + heading.len()..]
-            .split("\n#")
-            .next()
-            .unwrap_or("");
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{heading} must have a status"
-        );
-        assert!(
-            body.contains(&format!("See [{document}]({document}).")),
-            "{heading} must link {document}"
-        );
-    }
-    assert!(previous < heading_position("## Citations and licence"));
-}

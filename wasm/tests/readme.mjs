@@ -78,7 +78,7 @@ test('each function section has the parts of the page form and an example that p
       for (const label of ['**In plain words:**', '- **Call:**', '- **Inputs:**', '- **Result:**', '- **Errors:**', '- **Example:**', '- **Method:**']) {
         assert.ok(part.includes(label), `${name}: no ${label}`);
       }
-      const match = part.match(/- \*\*Example:\*\*\n\n```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/);
+      const match = part.match(/- \*\*Example:\*\*\n```js\n([\s\S]*?)```\n```text\n([\s\S]*?)```/);
       assert.ok(match, `${name}: no example with its printed result`);
       cases.push([name, match[2].trimEnd()]);
       program += `console.log("@@${name}");\n{\n${match[1]}}\n`;

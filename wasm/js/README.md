@@ -1,5 +1,6 @@
 # @ricemath/elliptic-modular, for JavaScript and TypeScript
 **Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
+
 This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
 An engineer or a scientist uses them when a plain sine or cosine is not enough.
 One example is a pendulum that swings far. Its time for one swing needs an elliptic integral.
@@ -78,6 +79,7 @@ Index of the functions (the inputs are in each section):
 - **Modular and Weierstrass functions:** [`dedekindEta`](#dedekindeta), [`eisensteinE4`](#eisensteine4), [`eisensteinE6`](#eisensteine6), [`modularDiscriminant`](#modulardiscriminant), [`kleinJ`](#kleinj), [`eisensteinE2`](#eisensteine2), [`weierstrassG2`](#weierstrassg2), [`weierstrassG3`](#weierstrassg3), [`weierstrassP`](#weierstrassp), [`weierstrassPPrime`](#weierstrasspprime), [`weierstrassZeta`](#weierstrasszeta), [`weierstrassSigma`](#weierstrasssigma), [`reduceTau`](#reducetau), [`automorphyFactor`](#automorphyfactor)
 ### `ellipk`
 **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+
 - **Call:** `m.f64.ellipk(m)`. Single precision: `m.f32.ellipk(m)`.
 - **Inputs:**
 
@@ -96,6 +98,7 @@ console.log(m.f64.ellipk(0.5));
 - **Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
 ### `ellipe`
 **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+
 - **Call:** `m.f64.ellipe(m)`. Single precision: `m.f32.ellipe(m)`.
 - **Inputs:**
 
@@ -114,6 +117,7 @@ console.log(m.f64.ellipe(0.5));
 - **Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
 ### `ellipf`
 **In plain words:** Gives the incomplete elliptic integral of the first kind, F, up to the angle `phi`. You need it when a swing or an arc stops before the full quarter.
+
 - **Call:** `m.f64.ellipf(phi, m)`. Single precision: `m.f32.ellipf(phi, m)`.
 - **Inputs:**
 
@@ -133,6 +137,7 @@ console.log(m.f64.ellipf(0.5, 0.5));
 - **Method:** It writes F as a Carlson integral (the Carlson symmetric form RF).
 ### `ellipeIncomplete`
 **In plain words:** Gives the incomplete elliptic integral of the second kind, E, up to the angle `phi`. You need it for the length of a part of an ellipse arc.
+
 - **Call:** `m.f64.ellipeIncomplete(phi, m)`. Single precision: `m.f32.ellipeIncomplete(phi, m)`.
 - **Inputs:**
 
@@ -152,6 +157,7 @@ console.log(m.f64.ellipeIncomplete(0.5, 0.5));
 - **Method:** It writes E as a sum of Carlson integrals (RF and RD).
 ### `ellippi`
 **In plain words:** Gives the complete elliptic integral of the third kind, Pi. You need it when a formula has a term with the characteristic `n`.
+
 - **Call:** `m.f64.ellippi(n, m)`. Single precision: `m.f32.ellippi(n, m)`.
 - **Inputs:**
 
@@ -171,6 +177,7 @@ console.log(m.f64.ellippi(0.3, 0.5));
 - **Method:** It writes Pi as a sum of Carlson integrals (RF and RJ).
 ### `ellippiIncomplete`
 **In plain words:** Gives the incomplete elliptic integral of the third kind, Pi, up to the angle `phi`. You need it when a formula has the characteristic `n` and a part of an arc.
+
 - **Call:** `m.f64.ellippiIncomplete(n, phi, m)`. Single precision: `m.f32.ellippiIncomplete(n, phi, m)`.
 - **Inputs:**
 
@@ -191,6 +198,7 @@ console.log(m.f64.ellippiIncomplete(0.3, 0.5, 0.5));
 - **Method:** It writes Pi as a sum of Carlson integrals (RF and RJ).
 ### `carlsonRf`
 **In plain words:** Gives the Carlson symmetric integral of the first kind, RF. You need it as a base to build other elliptic integrals.
+
 - **Call:** `m.f64.carlsonRf(x, y, z)`. Single precision: `m.f32.carlsonRf(x, y, z)`.
 - **Inputs:**
 
@@ -211,6 +219,7 @@ console.log(m.f64.carlsonRf(1, 2, 3));
 - **Method:** It uses the duplication method: a repeated step that brings x, y and z close to each other.
 ### `carlsonRd`
 **In plain words:** Gives the Carlson symmetric integral of the second kind, RD. You need it as a base to build other elliptic integrals.
+
 - **Call:** `m.f64.carlsonRd(x, y, z)`. Single precision: `m.f32.carlsonRd(x, y, z)`.
 - **Inputs:**
 
@@ -231,6 +240,7 @@ console.log(m.f64.carlsonRd(1, 2, 3));
 - **Method:** It uses the duplication method: a repeated step that brings x, y and z close to each other.
 ### `carlsonRg`
 **In plain words:** Gives the Carlson symmetric integral RG. You need it as a base to build other elliptic integrals.
+
 - **Call:** `m.f64.carlsonRg(x, y, z)`. Single precision: `m.f32.carlsonRg(x, y, z)`.
 - **Inputs:**
 
@@ -251,6 +261,7 @@ console.log(m.f64.carlsonRg(1, 2, 3));
 - **Method:** It writes RG with RF, RD and a square root term.
 ### `carlsonRc`
 **In plain words:** Gives the degenerate Carlson integral RC. You need it for inverse circular and hyperbolic functions in elliptic formulas.
+
 - **Call:** `m.f64.carlsonRc(x, y)`. Single precision: `m.f32.carlsonRc(x, y)`.
 - **Inputs:**
 
@@ -270,6 +281,7 @@ console.log(m.f64.carlsonRc(1, 2));
 - **Method:** It uses the duplication method: a repeated step that brings x and y close to each other.
 ### `carlsonRj`
 **In plain words:** Gives the Carlson symmetric integral of the third kind, RJ. You need it as a base for the elliptic integral of the third kind.
+
 - **Call:** `m.f64.carlsonRj(x, y, z, p)`. Single precision: `m.f32.carlsonRj(x, y, z, p)`.
 - **Inputs:**
 
@@ -291,6 +303,7 @@ console.log(m.f64.carlsonRj(1, 2, 3, 4));
 - **Method:** It uses the duplication method with a helper RC integral.
 ### `nome`
 **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+
 - **Call:** `m.f64.nome(m)`. Single precision: `m.f32.nome(m)`.
 - **Inputs:**
 
@@ -309,6 +322,7 @@ console.log(m.f64.nome(0.5));
 - **Method:** It uses a fast series for `m` up to one half, and the complementary parameter above that.
 ### `parameterFromNome`
 **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
 - **Call:** `m.f64.parameterFromNome(q)`. Single precision: `m.f32.parameterFromNome(q)`.
 - **Inputs:**
 
@@ -327,6 +341,7 @@ console.log(m.f64.parameterFromNome(0.1));
 - **Method:** It uses a ratio of theta series, and then a few Newton steps (a repeated guess that gets better each time).
 ### `jacobiSnCnDn`
 **In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+
 - **Call:** `m.f64.jacobiSnCnDn(u, m)`. Single precision: `m.f32.jacobiSnCnDn(u, m)`.
 - **Inputs:**
 
@@ -350,6 +365,7 @@ console.log(m.f64.jacobiSnCnDn(0.5, 0.5));
 - **Method:** It uses the descending Landen transformation: a chain of steps that makes the problem smaller each time.
 ### `jacobiSn`
 **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
 - **Call:** `m.f64.jacobiSn(u, m)`. Single precision: `m.f32.jacobiSn(u, m)`.
 - **Inputs:**
 
@@ -369,6 +385,7 @@ console.log(m.f64.jacobiSn(0.5, 0.5));
 - **Method:** It uses the descending Landen transformation.
 ### `jacobiCn`
 **In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+
 - **Call:** `m.f64.jacobiCn(u, m)`. Single precision: `m.f32.jacobiCn(u, m)`.
 - **Inputs:**
 
@@ -388,6 +405,7 @@ console.log(m.f64.jacobiCn(0.5, 0.5));
 - **Method:** It uses the descending Landen transformation.
 ### `jacobiDn`
 **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+
 - **Call:** `m.f64.jacobiDn(u, m)`. Single precision: `m.f32.jacobiDn(u, m)`.
 - **Inputs:**
 
@@ -407,6 +425,7 @@ console.log(m.f64.jacobiDn(0.5, 0.5));
 - **Method:** It uses the descending Landen transformation.
 ### `jacobiAm`
 **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
 - **Call:** `m.f64.jacobiAm(u, m)`. Single precision: `m.f32.jacobiAm(u, m)`.
 - **Inputs:**
 
@@ -426,6 +445,7 @@ console.log(m.f64.jacobiAm(0.5, 0.5));
 - **Method:** It uses the descending Landen transformation and builds the angle from its steps.
 ### `jacobiSnCnDnAnyM`
 **In plain words:** Gives the three Jacobi values for one input and any real parameter `m`, in one call. You need it when `m` can be outside 0 to 1.
+
 - **Call:** `m.f64.jacobiSnCnDnAnyM(u, m)`. Single precision: `m.f32.jacobiSnCnDnAnyM(u, m)`.
 - **Inputs:**
 
@@ -449,6 +469,7 @@ console.log(m.f64.jacobiSnCnDnAnyM(0.5, 2));
 - **Method:** It maps `m` to the range 0 to 1 with a standard parameter change, then uses the descending Landen transformation.
 ### `jacobiSnAnyM`
 **In plain words:** Tells you the Jacobi value sn for any real parameter `m`. You need it when `m` can be outside 0 to 1.
+
 - **Call:** `m.f64.jacobiSnAnyM(u, m)`. Single precision: `m.f32.jacobiSnAnyM(u, m)`.
 - **Inputs:**
 
@@ -468,6 +489,7 @@ console.log(m.f64.jacobiSnAnyM(0.5, 2));
 - **Method:** It maps `m` to the range 0 to 1 with a standard parameter change, then uses the descending Landen transformation.
 ### `jacobiCnAnyM`
 **In plain words:** Tells you the Jacobi value cn for any real parameter `m`. You need it when `m` can be outside 0 to 1.
+
 - **Call:** `m.f64.jacobiCnAnyM(u, m)`. Single precision: `m.f32.jacobiCnAnyM(u, m)`.
 - **Inputs:**
 
@@ -487,6 +509,7 @@ console.log(m.f64.jacobiCnAnyM(0.5, 2));
 - **Method:** It maps `m` to the range 0 to 1 with a standard parameter change, then uses the descending Landen transformation.
 ### `jacobiDnAnyM`
 **In plain words:** Tells you the Jacobi value dn for any real parameter `m`. You need it when `m` can be outside 0 to 1.
+
 - **Call:** `m.f64.jacobiDnAnyM(u, m)`. Single precision: `m.f32.jacobiDnAnyM(u, m)`.
 - **Inputs:**
 
@@ -506,6 +529,7 @@ console.log(m.f64.jacobiDnAnyM(0.5, 2));
 - **Method:** It maps `m` to the range 0 to 1 with a standard parameter change, then uses the descending Landen transformation.
 ### `jacobiSnCnDnComplex`
 **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+
 - **Call:** `m.f64.jacobiSnCnDnComplex(zRe, zIm, m)`. Single precision: `m.f32.jacobiSnCnDnComplex(zRe, zIm, m)`.
 - **Inputs:**
 
@@ -530,6 +554,7 @@ console.log(m.f64.jacobiSnCnDnComplex(0.5, 0.2, 0.5));
 - **Method:** It splits the input in two parts and joins the real Jacobi values with an addition formula.
 ### `jacobiSnComplex`
 **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
 - **Call:** `m.f64.jacobiSnComplex(zRe, zIm, m)`. Single precision: `m.f32.jacobiSnComplex(zRe, zIm, m)`.
 - **Inputs:**
 
@@ -550,6 +575,7 @@ console.log(m.f64.jacobiSnComplex(0.5, 0.2, 0.5));
 - **Method:** It takes sn from the joined complex values.
 ### `jacobiCnComplex`
 **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+
 - **Call:** `m.f64.jacobiCnComplex(zRe, zIm, m)`. Single precision: `m.f32.jacobiCnComplex(zRe, zIm, m)`.
 - **Inputs:**
 
@@ -570,6 +596,7 @@ console.log(m.f64.jacobiCnComplex(0.5, 0.2, 0.5));
 - **Method:** It takes cn from the joined complex values.
 ### `jacobiDnComplex`
 **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
 - **Call:** `m.f64.jacobiDnComplex(zRe, zIm, m)`. Single precision: `m.f32.jacobiDnComplex(zRe, zIm, m)`.
 - **Inputs:**
 
@@ -590,6 +617,7 @@ console.log(m.f64.jacobiDnComplex(0.5, 0.2, 0.5));
 - **Method:** It takes dn from the joined complex values.
 ### `jacobiArcsn`
 **In plain words:** Gives the argument `u` for which the Jacobi function sn has the value `x`. You need it to undo a call of jacobiSn.
+
 - **Call:** `m.f64.jacobiArcsn(x, m)`. Single precision: `m.f32.jacobiArcsn(x, m)`.
 - **Inputs:**
 
@@ -609,6 +637,7 @@ console.log(m.f64.jacobiArcsn(0.5, 0.5));
 - **Method:** It writes the inverse as a Carlson integral.
 ### `jacobiArccn`
 **In plain words:** Gives the argument `u` for which the Jacobi function cn has the value `x`. You need it to undo a call of jacobiCn.
+
 - **Call:** `m.f64.jacobiArccn(x, m)`. Single precision: `m.f32.jacobiArccn(x, m)`.
 - **Inputs:**
 
@@ -628,6 +657,7 @@ console.log(m.f64.jacobiArccn(0.5, 0.5));
 - **Method:** It writes the inverse as a Carlson integral.
 ### `jacobiArcdn`
 **In plain words:** Gives the argument `u` for which the Jacobi function dn has the value `x`. You need it to undo a call of jacobiDn.
+
 - **Call:** `m.f64.jacobiArcdn(x, m)`. Single precision: `m.f32.jacobiArcdn(x, m)`.
 - **Inputs:**
 
@@ -647,6 +677,7 @@ console.log(m.f64.jacobiArcdn(0.8, 0.5));
 - **Method:** It writes the inverse as a Carlson integral.
 ### `jacobiEpsilon`
 **In plain words:** Gives the Jacobi epsilon function. It is the integral of dn squared, and you need it for arc lengths on an ellipse.
+
 - **Call:** `m.f64.jacobiEpsilon(u, m)`. Single precision: `m.f32.jacobiEpsilon(u, m)`.
 - **Inputs:**
 
@@ -666,6 +697,7 @@ console.log(m.f64.jacobiEpsilon(0.5, 0.5));
 - **Method:** It writes epsilon with the incomplete elliptic integral of the second kind and the amplitude.
 ### `jacobiZeta`
 **In plain words:** Gives the Jacobi zeta function. It is the part of epsilon that repeats, and you need it in series for the theta functions.
+
 - **Call:** `m.f64.jacobiZeta(u, m)`. Single precision: `m.f32.jacobiZeta(u, m)`.
 - **Inputs:**
 
@@ -685,6 +717,7 @@ console.log(m.f64.jacobiZeta(0.5, 0.5));
 - **Method:** It uses the incomplete integral of the second kind, the complete integrals and the amplitude.
 ### `theta1`
 **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+
 - **Call:** `m.f64.theta1(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta1(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -706,6 +739,7 @@ console.log(m.f64.theta1(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of its series until the next term is too small to matter.
 ### `theta2`
 **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
 - **Call:** `m.f64.theta2(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta2(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -727,6 +761,7 @@ console.log(m.f64.theta2(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of its series until the next term is too small to matter.
 ### `theta3`
 **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+
 - **Call:** `m.f64.theta3(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta3(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -748,6 +783,7 @@ console.log(m.f64.theta3(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of its series until the next term is too small to matter.
 ### `theta4`
 **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
 - **Call:** `m.f64.theta4(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta4(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -769,6 +805,7 @@ console.log(m.f64.theta4(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of its series until the next term is too small to matter.
 ### `theta1Prime`
 **In plain words:** Tells you the derivative of theta function number 1 with respect to `z`. You need it when a formula uses the rate of change of theta 1.
+
 - **Call:** `m.f64.theta1Prime(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta1Prime(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -790,6 +827,7 @@ console.log(m.f64.theta1Prime(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of the derivative series until the next term is too small to matter.
 ### `theta2Prime`
 **In plain words:** Tells you the derivative of theta function number 2 with respect to `z`. You need it when a formula uses the rate of change of theta 2.
+
 - **Call:** `m.f64.theta2Prime(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta2Prime(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -811,6 +849,7 @@ console.log(m.f64.theta2Prime(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of the derivative series until the next term is too small to matter.
 ### `theta3Prime`
 **In plain words:** Tells you the derivative of theta function number 3 with respect to `z`. You need it when a formula uses the rate of change of theta 3.
+
 - **Call:** `m.f64.theta3Prime(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta3Prime(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -832,6 +871,7 @@ console.log(m.f64.theta3Prime(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of the derivative series until the next term is too small to matter.
 ### `theta4Prime`
 **In plain words:** Tells you the derivative of theta function number 4 with respect to `z`. You need it when a formula uses the rate of change of theta 4.
+
 - **Call:** `m.f64.theta4Prime(zRe, zIm, qRe, qIm)`. Single precision: `m.f32.theta4Prime(zRe, zIm, qRe, qIm)`.
 - **Inputs:**
 
@@ -853,6 +893,7 @@ console.log(m.f64.theta4Prime(0.3, 0.1, 0.2, 0));
 - **Method:** It adds the terms of the derivative series until the next term is too small to matter.
 ### `thetaTau`
 **In plain words:** Gives the four theta values at `z` for a given `tau`, in one call. You need it when you use all four theta functions and know `tau` rather than the nome.
+
 - **Call:** `m.f64.thetaTau(zRe, zIm, tauRe, tauIm)`. Single precision: `m.f32.thetaTau(zRe, zIm, tauRe, tauIm)`.
 - **Inputs:**
 
@@ -879,6 +920,7 @@ console.log(m.f64.thetaTau(0.3, 0.1, 0.1, 1.2));
 - **Method:** It finds the nome from `tau` and then adds the four theta series.
 ### `dedekindEta`
 **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+
 - **Call:** `m.f64.dedekindEta(tauRe, tauIm)`. Single precision: `m.f32.dedekindEta(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -898,6 +940,7 @@ console.log(m.f64.dedekindEta(0.1, 1.2));
 - **Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
 ### `eisensteinE4`
 **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
 - **Call:** `m.f64.eisensteinE4(tauRe, tauIm)`. Single precision: `m.f32.eisensteinE4(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -917,6 +960,7 @@ console.log(m.f64.eisensteinE4(0.1, 1.2));
 - **Method:** It moves `tau` to the fundamental domain and sums the q-series.
 ### `eisensteinE6`
 **In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+
 - **Call:** `m.f64.eisensteinE6(tauRe, tauIm)`. Single precision: `m.f32.eisensteinE6(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -936,6 +980,7 @@ console.log(m.f64.eisensteinE6(0.1, 1.2));
 - **Method:** It moves `tau` to the fundamental domain and sums the q-series.
 ### `modularDiscriminant`
 **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+
 - **Call:** `m.f64.modularDiscriminant(tauRe, tauIm)`. Single precision: `m.f32.modularDiscriminant(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -955,6 +1000,7 @@ console.log(m.f64.modularDiscriminant(0.1, 1.2));
 - **Method:** It moves `tau` to the fundamental domain and uses the q-product.
 ### `kleinJ`
 **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
 - **Call:** `m.f64.kleinJ(tauRe, tauIm)`. Single precision: `m.f32.kleinJ(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -974,6 +1020,7 @@ console.log(m.f64.kleinJ(0.1, 1.2));
 - **Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.
 ### `eisensteinE2`
 **In plain words:** Tells you the Eisenstein series E2 at `tau`. You need it for the rate of change of the discriminant and in formulas that use quasi-modular forms.
+
 - **Call:** `m.f64.eisensteinE2(tauRe, tauIm)`. Single precision: `m.f32.eisensteinE2(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -993,6 +1040,7 @@ console.log(m.f64.eisensteinE2(0.1, 1.2));
 - **Method:** It uses the q-series of E2 after a move of `tau` to the fundamental domain.
 ### `weierstrassG2`
 **In plain words:** Tells you the Weierstrass invariant g2 of the lattice with periods 1 and `tau`. You need it to set up the Weierstrass functions.
+
 - **Call:** `m.f64.weierstrassG2(tauRe, tauIm)`. Single precision: `m.f32.weierstrassG2(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -1012,6 +1060,7 @@ console.log(m.f64.weierstrassG2(0.1, 1.2));
 - **Method:** It uses the Eisenstein series: g2 is a multiple of E4 and g3 is a multiple of E6.
 ### `weierstrassG3`
 **In plain words:** Tells you the Weierstrass invariant g3 of the lattice with periods 1 and `tau`. You need it to set up the Weierstrass functions.
+
 - **Call:** `m.f64.weierstrassG3(tauRe, tauIm)`. Single precision: `m.f32.weierstrassG3(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -1031,6 +1080,7 @@ console.log(m.f64.weierstrassG3(0.1, 1.2));
 - **Method:** It uses the Eisenstein series: g2 is a multiple of E4 and g3 is a multiple of E6.
 ### `weierstrassP`
 **In plain words:** Gives the Weierstrass elliptic function P at `z` for the lattice with periods 1 and `tau`. You need it for problems with a doubly periodic function.
+
 - **Call:** `m.f64.weierstrassP(zRe, zIm, tauRe, tauIm)`. Single precision: `m.f32.weierstrassP(zRe, zIm, tauRe, tauIm)`.
 - **Inputs:**
 
@@ -1052,6 +1102,7 @@ console.log(m.f64.weierstrassP(0.3, 0.1, 0.1, 1.2));
 - **Method:** It writes P with theta functions.
 ### `weierstrassPPrime`
 **In plain words:** Gives the derivative of the Weierstrass function P at `z` for the lattice with periods 1 and `tau`. You need it for problems with a doubly periodic function.
+
 - **Call:** `m.f64.weierstrassPPrime(zRe, zIm, tauRe, tauIm)`. Single precision: `m.f32.weierstrassPPrime(zRe, zIm, tauRe, tauIm)`.
 - **Inputs:**
 
@@ -1073,6 +1124,7 @@ console.log(m.f64.weierstrassPPrime(0.3, 0.1, 0.1, 1.2));
 - **Method:** It writes the derivative with theta functions.
 ### `weierstrassZeta`
 **In plain words:** Gives the Weierstrass zeta function at `z` for the lattice with periods 1 and `tau`. You need it for problems with a doubly periodic function.
+
 - **Call:** `m.f64.weierstrassZeta(zRe, zIm, tauRe, tauIm)`. Single precision: `m.f32.weierstrassZeta(zRe, zIm, tauRe, tauIm)`.
 - **Inputs:**
 
@@ -1094,6 +1146,7 @@ console.log(m.f64.weierstrassZeta(0.3, 0.1, 0.1, 1.2));
 - **Method:** It uses the log-derivative of the Weierstrass sigma function.
 ### `weierstrassSigma`
 **In plain words:** Gives the Weierstrass sigma function at `z` for the lattice with periods 1 and `tau`. You need it for problems with a doubly periodic function.
+
 - **Call:** `m.f64.weierstrassSigma(zRe, zIm, tauRe, tauIm)`. Single precision: `m.f32.weierstrassSigma(zRe, zIm, tauRe, tauIm)`.
 - **Inputs:**
 
@@ -1115,6 +1168,7 @@ console.log(m.f64.weierstrassSigma(0.3, 0.1, 0.1, 1.2));
 - **Method:** It writes sigma with theta functions.
 ### `reduceTau`
 **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+
 - **Call:** `m.f64.reduceTau(tauRe, tauIm)`. Single precision: `m.f32.reduceTau(tauRe, tauIm)`.
 - **Inputs:**
 
@@ -1141,6 +1195,7 @@ console.log(m.f64.reduceTau(0.7, 0.3));
 - **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
 ### `automorphyFactor`
 **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+
 - **Call:** `m.f64.automorphyFactor()`. It is the same call in `m.f32`.
 - **Inputs:** none. The name is reserved in this package.
 - **Result:** None. The call never returns (`never` in TypeScript).
@@ -1161,7 +1216,7 @@ try {
 A failed call throws `EllipticModularError`.
 It has the members `status`, `code`, `input` and `reason`.
 - `status` is the full C code, with the argument position.
-- `code` is the status name.
+- `code` is the status name. It is `invalid_input` for a bad input (`input` names the argument), `no_value` or `unsupported` when the module cannot compute the point, and `no_convergence` when an iteration does not settle.
 - `input` names the argument.
 - `reason` is the detail text.
 

@@ -526,7 +526,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `u` (double, none): Finite; its scaled value must also be finite.
 - `m` (double, none): Any finite number.
 
-**Result:** Fields `sn`, `cn` and `dn` are the three real Jacobi values, each a `double`. No unit.
+**Result:** Fields `sn`, `cn` and `dn` are the three real Jacobi values, each a real number. No unit.
 
 **It fails when:** An input violates these limits, or the Landen iteration reaches its limit.
 
@@ -651,7 +651,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 **Inputs:**
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -664,7 +664,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 **Inputs:**
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -677,7 +677,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 **Inputs:**
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -691,7 +691,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -705,7 +705,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -719,7 +719,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -733,7 +733,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite; lattice points give zero.
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -747,7 +747,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite.
 - `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -761,7 +761,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite.
 - `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -775,7 +775,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite.
 - `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -789,7 +789,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite.
 - `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
 
-**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a `double`. No unit.
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
@@ -803,7 +803,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 - `z` (rm_elliptic_complex, none): Both parts finite.
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
-**Result:** Fields `theta1`, `theta2`, `theta3` and `theta4` hold the four values. Each is a complex number with `double re` and `double im`. No unit.
+**Result:** Fields `theta1`, `theta2`, `theta3` and `theta4` hold the four values. Each is a complex number with real part `re` and imaginary part `im`. No unit.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 

@@ -170,9 +170,9 @@ For every fallible call, `panic` (code 6) means an internal panic was caught. Re
 - **Result:** `double`, no unit. Written to `*out`. The value is above 0; it is pi/2 at `m` = 0. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `m`): `m` is not finite or is more than 1. Give a finite `m` of 1 or less.
-  - `no_value` (code 3): `m` is 1, where the value is infinite. Use an `m` below 1.
+  - `no_value` (code 3): `m` is 1, or the computed value is not finite. Use an `m` below 1 or a less extreme input.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -205,7 +205,8 @@ printf("%d %.17g\n", (int)code, out);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `m`): `m` is not finite or is more than 1. Give a finite `m` of 1 or less.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_value` (code 3): the result is too large for the number type. Use `double` or less extreme inputs.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -237,7 +238,8 @@ printf("%d %.17g\n", (int)code, out);
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -268,9 +270,9 @@ printf("%d %.17g\n", (int)code, out);
 
 - **Result:** `double`, no unit. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
-  - `invalid_input` (code 257, argument `qr`): `q` is not from 0 to 1. Give `q` from 0 to 1.
+  - `invalid_input` (code 257, argument `q`): `q` is not from 0 to 1. Give `q` from 0 to 1.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -305,7 +307,7 @@ printf("%d %.17g\n", (int)code, out);
   - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -339,7 +341,8 @@ printf("%d %.17g %.17g %.17g\n", (int)code, out.sn, out.cn, out.dn);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -373,7 +376,8 @@ printf("%d %.17g\n", (int)code, out);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -407,7 +411,8 @@ printf("%d %.17g\n", (int)code, out);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -441,7 +446,8 @@ printf("%d %.17g\n", (int)code, out);
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -476,7 +482,8 @@ printf("%d %.17g\n", (int)code, out);
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
   - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -511,7 +518,8 @@ printf("%d %.17g %.17g | %.17g %.17g | %.17g %.17g\n", (int)code, out.sn.re, out
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
   - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -546,7 +554,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
   - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -581,7 +590,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `invalid_input` (code 257, argument `z`): A part of `z` is not finite. Give a finite `z`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
   - `no_value` (code 3): `z` is at a pole (a point where the value is infinite), or the result is not finite. Move `z`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -618,7 +628,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
   - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
   - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -655,7 +665,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
   - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
   - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -692,7 +702,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
   - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
   - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -729,7 +739,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 514, argument `q`): the size of `q` is more than 0.6. Give a `q` of size 0.6 or less.
   - `no_convergence` (code 4): an iteration reached its limit. Try less extreme inputs.
   - `no_value` (code 3): the result is infinite or too large for the number type. Move away from a pole or use `double`.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 773): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -743,6 +753,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 - **Method:** It adds the terms of its series until the next term is too small to matter.
+
+A modular step shifts tau by a whole number or replaces it with -1/tau. The fundamental domain is the standard region reached by these steps. A root of unity is a complex number whose whole-number power is 1.
 
 ### `dedekind_eta`
 
@@ -764,7 +776,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
   - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -799,7 +811,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
   - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -834,7 +846,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
   - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -869,7 +881,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
   - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -904,7 +916,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
   - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -939,7 +951,7 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
   - `unsupported` (code 2 + 256 = 258, argument `tau`): the point is so far from the origin that a whole number of the reduction does not fit. Give a `tau` closer to the origin.
   - `no_value` (code 3): the reduced point or the result is not finite. Use a smaller imaginary part, or `double`.
   - `no_convergence` (code 4): the iteration did not settle. Check the input.
-  - `null_pointer` (code 5, plus the argument position): `out` is null. Give a valid pointer.
+  - `null_pointer` (code 517): `out` is null. Give a valid pointer.
 - **Example:** the first number is the status code.
 
 ```c
@@ -970,7 +982,7 @@ printf("%d %.17g %.17g %lld %lld %lld %lld %u\n", (int)code, out.tau.re, out.tau
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
 - **Result:** `rm_elliptic_complex`, no unit: c*tau+d at the original `tau`. On an error, `*out` does not change.
-- **Errors:** `null_pointer` (code 5, plus the argument position) when `r` or `out` is null. Give valid pointers. The calculation itself gives no other error.
+- **Errors:** `null_pointer` (code 261 for `r`, code 773 for `out`) when `r` or `out` is null. Give valid pointers. The calculation itself gives no other error.
 - **Example:** the first number is the status code.
 
 ```c
@@ -987,6 +999,8 @@ printf("%d %.17g %.17g\n", (int)code, out.re, out.im);
 ```
 
 - **Method:** It computes `c * tau + d` with one rounding in the real part.
+
+A Carlson symmetric integral uses arguments that can be exchanged in the defining integral. Duplication repeatedly brings the arguments closer before a short series is used. A Cauchy principal value is the limit found by removing equal small intervals on each side of a pole.
 
 ### `carlson_rf`
 
@@ -1619,6 +1633,8 @@ printf("%d %.17g\n", (int)code, out);
 ```
 
 - **Method:** It evaluates E(am(u | m) | m) and subtracts u E(m)/K(m), with a zero ratio at m = 1.
+
+An Eisenstein series is a sum associated with a lattice. E2 is quasimodular: it needs an extra correction under a modular step. The Weierstrass functions below use lattice periods 1 and tau. A derivative measures the rate of change with the argument. A quasi-periodic function has a known change when the argument moves by a period.
 
 ### `eisenstein_e2`
 
@@ -2253,7 +2269,7 @@ and `size_t rm_elliptic_reduce_max_steps(void)` (1000).
 
 ## Accuracy
 
-The project compared each function with high-precision reference values. The table shows the largest measured error divided by `eps * scale`, where `eps` is 2^-52 for `double` and 2^-23 for `float`. The value is a measurement. It is not a promise for every input. The C library gives the same bits as the Rust crate, so these numbers hold for C. See the [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json).
+The project compared the functions in the table with high-precision reference values from mpmath at 60 decimal digits. It also checked values from SciPy for the complete integrals and real Jacobi functions. The table shows the largest measured error divided by `eps * scale`, where `eps` is 2^-52 for `double` and 2^-23 for `float`. The value is a measurement. It is not a promise for every input. The C library gives the same bits as the Rust crate, so these numbers hold for C. See the [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json).
 
 | Function | `double` (f64) | `float` (f32) |
 |---|---|---|
@@ -2279,6 +2295,8 @@ The project compared each function with high-precision reference values. The tab
 | `klein_j` | 9.481e+00 | 1.778e+00 |
 | `reduce_tau` | 4.063e-01 | 2.228e-01 |
 
+The largest error in this table is 18,140 times `eps * scale` for `double`, and 44.1 times `eps * scale` for `float`. Both occur in `jacobi_cn`. Here `eps` is the spacing of numbers near 1. The scale accounts for the size of the answer and its sensitivity to input rounding. Small values of cn near an odd multiple of K can lose more digits. These measurements cover the functions listed above. The report does not give a measured maximum for the additional functions on this page.
+
 ## Release notes
 
 - **Unreleased:** the C library is in this repository. It is in no package registry. Build it from a checkout, as the Install section says.
@@ -2297,7 +2315,7 @@ The integration test `capi/tests/user_page.rs` extracts every C example above. I
 
 ### Export overview
 
-The following table lists the current math functions and `rm_elliptic_automorphy_factor`.
+The following table lists the main math functions and `rm_elliptic_automorphy_factor`.
 Names omit the common `rm_elliptic_` prefix. All have an `_f32` version.
 Arguments below omit the final output pointer and optional detail pointer;
 “real” means `double` and “complex” means `rm_elliptic_complex` in the f64 API.

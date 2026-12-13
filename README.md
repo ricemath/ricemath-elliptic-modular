@@ -61,7 +61,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+K=1.854074677301, E=1.350643881048
 ```
 
 This complete program handles a pole: a point with an infinite value.
@@ -80,7 +80,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+no value: K(1) is infinite
 ```
 
 ## Functions
@@ -202,7 +202,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+1.8540746773013717
 ```
 
 **Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
@@ -244,7 +244,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+1.3506438810476753
 ```
 
 **Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
@@ -286,7 +286,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+0.04321391826377225
 ```
 
 **Method:** It uses a fast series for `m` up to one half, and the complementary parameter above that.
@@ -328,7 +328,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+0.473428051495714
 ```
 
 **Method:** It uses the ratio of theta-null series, with the fourth-root factor removed.
@@ -370,7 +370,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+(0.803001824895644, 0.5959765676721406, 0.8231610016315962)
 ```
 
 **Method:** It uses the descending Landen transformation: a chain of steps that makes the problem smaller each time.
@@ -412,7 +412,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+0.803001824895644
 ```
 
 **Method:** It uses the descending Landen transformation.
@@ -454,7 +454,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+0.5959765676721406
 ```
 
 **Method:** It uses the descending Landen transformation.
@@ -496,7 +496,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+0.8231610016315962
 ```
 
 **Method:** It uses the descending Landen transformation.
@@ -538,7 +538,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+0.932315079883854
 ```
 
 **Method:** It uses the descending Landen transformation and builds the angle from its steps.
@@ -589,7 +589,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+(Complex { re: 0.8910001964631103, im: 0.23975448988302495 }, Complex { re: 0.618715785325609, im: -0.34526563351905837 }, Complex { re: 0.8058343797070457, im: -0.13254665162483403 })
 ```
 
 **Method:** It splits the input in two parts and joins the real Jacobi values with an addition formula.
@@ -633,7 +633,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.8910001964631103, im: 0.23975448988302495 }
 ```
 
 **Method:** It takes sn from the joined complex values.
@@ -677,7 +677,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.618715785325609, im: -0.34526563351905837 }
 ```
 
 **Method:** It takes cn from the joined complex values.
@@ -721,7 +721,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.8058343797070457, im: -0.13254665162483403 }
 ```
 
 **Method:** It takes dn from the joined complex values.
@@ -766,7 +766,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.5773940463248445, im: 0.0 }
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -811,7 +811,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 1.3075255735032947, im: 0.0 }
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -856,7 +856,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 1.3174008270968038, im: 0.0 }
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -901,7 +901,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.6691160041441827, im: 0.0 }
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -944,7 +944,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.7682254223260566, im: 0.0 }
 ```
 
 **Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
@@ -987,7 +987,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 1.4557628922687091, im: 0.0 }
 ```
 
 **Method:** It moves `tau` to the fundamental domain and sums the q-series.
@@ -1030,7 +1030,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: -3.358796536299397e-16, im: 0.0 }
 ```
 
 **Method:** It moves `tau` to the fundamental domain and sums the q-series.
@@ -1073,7 +1073,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.0017853698506421476, im: 0.0 }
 ```
 
 **Method:** It moves `tau` to the fundamental domain and uses the q-product.
@@ -1116,7 +1116,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 1728.0000000000036, im: 0.0 }
 ```
 
 **Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.
@@ -1170,7 +1170,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Reduced { tau: Complex { re: -0.0, im: 2.0 }, a: 0, b: -1, c: 1, d: 0, eta_root: 21 }
 ```
 
 **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
@@ -1213,7 +1213,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-OUTPUT_PENDING
+Complex { re: 0.0, im: 0.5 }
 ```
 
 **Method:** It computes `c * tau + d` with one rounding in the real part.

@@ -158,10 +158,12 @@ fn every_c_example_prints_the_documented_output() {
             )
             .unwrap();
         }
+        writeln!(expected, "example {index}:").unwrap();
         expected.push_str(output);
     }
     source.push_str("int main(void) {\n");
     for index in 0..blocks.len() {
+        writeln!(source, "puts(\"example {index}:\");").unwrap();
         writeln!(source, "if (example_{index}() != 0) return 1;").unwrap();
     }
     source.push_str("return 0;\n}\n");

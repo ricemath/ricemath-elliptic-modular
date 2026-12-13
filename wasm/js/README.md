@@ -1,37 +1,27 @@
 # @ricemath/elliptic-modular, for JavaScript and TypeScript
-
 **Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
-
 This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
 An engineer or a scientist uses them when a plain sine or cosine is not enough.
 One example is a pendulum that swings far. Its time for one swing needs an elliptic integral.
 Another example is the length of the curve of an ellipse.
 You give the library a number. It gives back the value, or a clear error when the input is not valid.
 It works with `f32` and `f64` numbers, and it needs no extra memory.
-
 This package gives these functions to JavaScript and TypeScript.
 It runs the library as a WebAssembly module (a small program that Node and browsers run at near native speed).
 The package has no other dependency.
-
 ## Install
-
 ```sh
 npm install @ricemath/elliptic-modular
 ```
-
 - Supported versions: Node 22 or later, and any current browser that runs WebAssembly.
 - Supported platforms: all of them. The module gives the same numbers on every platform.
 - The package is an ES module only. It has TypeScript types in `elliptic-modular.d.ts`.
 - Import line:
-
 ```js
 import {load, EllipticModularError, STATUS} from "@ricemath/elliptic-modular";
 ```
-
 ## Quick start
-
 Node: load the module once, then call the functions.
-
 ```js
 import {load, EllipticModularError} from "@ricemath/elliptic-modular";
 
@@ -48,12 +38,10 @@ try {
   // > error: status=257 code=invalid_input input=m
 }
 ```
-
 Browser: call `load()` with no argument.
 It fetches `elliptic-modular.wasm` from the folder of `elliptic-modular.js`.
 A bundler can move the .wasm file.
 Then fetch the file yourself and pass the bytes, or pass a compiled `WebAssembly.Module`.
-
 ```js
 import {load} from "@ricemath/elliptic-modular";
 
@@ -61,11 +49,8 @@ const bytes = await (await fetch("/assets/elliptic-modular.wasm")).arrayBuffer()
 const m = await load(bytes);
 console.log(m.f64.ellipk(0.5));
 ```
-
 `load(source)` accepts an `ArrayBuffer`, a typed array, a `DataView` or a `WebAssembly.Module`.
-
 ## Functions
-
 `load()` returns an object with the members `f64` and `f32`.
 `f64` computes in double precision.
 `f32` computes in single precision.
@@ -73,83 +58,24 @@ Both have the same functions.
 Each function name is a member of `Functions` in `elliptic-modular.d.ts`.
 The call `m.f64.call(name, args)` calls a module function by its name and returns an array of numbers.
 The package also exports `STATUS` (the status codes) and `EllipticModularError`.
-
 Words to know:
-
 - **Parameter `m`:** A number that sets the shape of an ellipse or of a pendulum swing. Most functions need `m` from 0 to 1.
 - **Elliptic integral:** A number that measures the length of an arc of an ellipse.
 - **Jacobi function:** A function like sine or cosine, but for an ellipse. The names are sn, cn and dn.
-- **Amplitude:** The angle, in radians, that goes with a Jacobi function.
 - **Complex number:** A number with two parts: a real part and an imaginary part.
 - **Nome `q`:** A small number that goes with `m`. Theta functions take it as input.
 - **Theta function:** A sum of many terms that repeats in two ways. It is the base of the Jacobi functions.
 - **`tau`:** A complex number with an imaginary part above 0. Modular functions take it as input.
 - **Modular function:** A function of `tau` that stays the same, or changes in a known way, when `tau` moves by a modular step.
-- **Fundamental domain:** A small region of the upper half plane. Each `tau` has a partner point there.
-- **Dedekind eta:** A function of `tau` that is the base of the discriminant.
 - **Eisenstein series:** A sum over a lattice (a grid of points). E4 and E6 are the two that this library gives.
-- **Discriminant:** A number that is zero only when a lattice is not valid. It is not zero in the upper half plane.
 - **Klein j-invariant:** A number that tells the shape of a lattice. Two lattices of the same shape have the same j.
-- **Radian:** A unit of angle. A half turn is pi radians.
-- **AGM:** The arithmetic-geometric mean: a way to find a number by averaging two numbers again and again.
 
-| Function | Inputs |
-| --- | --- |
-| [`ellipk`](#ellipk) | m |
-| [`ellipe`](#ellipe) | m |
-| [`ellipf`](#ellipf) | phi, m |
-| [`ellipeIncomplete`](#ellipeincomplete) | phi, m |
-| [`ellippi`](#ellippi) | n, m |
-| [`ellippiIncomplete`](#ellippiincomplete) | n, phi, m |
-| [`carlsonRf`](#carlsonrf) | x, y, z |
-| [`carlsonRd`](#carlsonrd) | x, y, z |
-| [`carlsonRg`](#carlsonrg) | x, y, z |
-| [`carlsonRc`](#carlsonrc) | x, y |
-| [`carlsonRj`](#carlsonrj) | x, y, z, p |
-| [`nome`](#nome) | m |
-| [`parameterFromNome`](#parameterfromnome) | q |
-| [`jacobiSnCnDn`](#jacobisncndn) | u, m |
-| [`jacobiSn`](#jacobisn) | u, m |
-| [`jacobiCn`](#jacobicn) | u, m |
-| [`jacobiDn`](#jacobidn) | u, m |
-| [`jacobiAm`](#jacobiam) | u, m |
-| [`jacobiSnCnDnAnyM`](#jacobisncndnanym) | u, m |
-| [`jacobiSnAnyM`](#jacobisnanym) | u, m |
-| [`jacobiCnAnyM`](#jacobicnanym) | u, m |
-| [`jacobiDnAnyM`](#jacobidnanym) | u, m |
-| [`jacobiSnCnDnComplex`](#jacobisncndncomplex) | zRe, zIm, m |
-| [`jacobiSnComplex`](#jacobisncomplex) | zRe, zIm, m |
-| [`jacobiCnComplex`](#jacobicncomplex) | zRe, zIm, m |
-| [`jacobiDnComplex`](#jacobidncomplex) | zRe, zIm, m |
-| [`jacobiArcsn`](#jacobiarcsn) | x, m |
-| [`jacobiArccn`](#jacobiarccn) | x, m |
-| [`jacobiArcdn`](#jacobiarcdn) | x, m |
-| [`jacobiEpsilon`](#jacobiepsilon) | u, m |
-| [`jacobiZeta`](#jacobizeta) | u, m |
-| [`theta1`](#theta1) | zRe, zIm, qRe, qIm |
-| [`theta2`](#theta2) | zRe, zIm, qRe, qIm |
-| [`theta3`](#theta3) | zRe, zIm, qRe, qIm |
-| [`theta4`](#theta4) | zRe, zIm, qRe, qIm |
-| [`theta1Prime`](#theta1prime) | zRe, zIm, qRe, qIm |
-| [`theta2Prime`](#theta2prime) | zRe, zIm, qRe, qIm |
-| [`theta3Prime`](#theta3prime) | zRe, zIm, qRe, qIm |
-| [`theta4Prime`](#theta4prime) | zRe, zIm, qRe, qIm |
-| [`thetaTau`](#thetatau) | zRe, zIm, tauRe, tauIm |
-| [`dedekindEta`](#dedekindeta) | tauRe, tauIm |
-| [`eisensteinE4`](#eisensteine4) | tauRe, tauIm |
-| [`eisensteinE6`](#eisensteine6) | tauRe, tauIm |
-| [`modularDiscriminant`](#modulardiscriminant) | tauRe, tauIm |
-| [`kleinJ`](#kleinj) | tauRe, tauIm |
-| [`eisensteinE2`](#eisensteine2) | tauRe, tauIm |
-| [`weierstrassG2`](#weierstrassg2) | tauRe, tauIm |
-| [`weierstrassG3`](#weierstrassg3) | tauRe, tauIm |
-| [`weierstrassP`](#weierstrassp) | zRe, zIm, tauRe, tauIm |
-| [`weierstrassPPrime`](#weierstrasspprime) | zRe, zIm, tauRe, tauIm |
-| [`weierstrassZeta`](#weierstrasszeta) | zRe, zIm, tauRe, tauIm |
-| [`weierstrassSigma`](#weierstrasssigma) | zRe, zIm, tauRe, tauIm |
-| [`reduceTau`](#reducetau) | tauRe, tauIm |
-| [`automorphyFactor`](#automorphyfactor) | (reserved) |
-
+Index of the functions (the inputs are in each section):
+- **Elliptic integrals:** [`ellipk`](#ellipk), [`ellipe`](#ellipe), [`ellipf`](#ellipf), [`ellipeIncomplete`](#ellipeincomplete), [`ellippi`](#ellippi), [`ellippiIncomplete`](#ellippiincomplete), [`carlsonRf`](#carlsonrf), [`carlsonRd`](#carlsonrd), [`carlsonRg`](#carlsonrg), [`carlsonRc`](#carlsonrc), [`carlsonRj`](#carlsonrj)
+- **Nome:** [`nome`](#nome), [`parameterFromNome`](#parameterfromnome)
+- **Jacobi functions:** [`jacobiSnCnDn`](#jacobisncndn), [`jacobiSn`](#jacobisn), [`jacobiCn`](#jacobicn), [`jacobiDn`](#jacobidn), [`jacobiAm`](#jacobiam), [`jacobiSnCnDnAnyM`](#jacobisncndnanym), [`jacobiSnAnyM`](#jacobisnanym), [`jacobiCnAnyM`](#jacobicnanym), [`jacobiDnAnyM`](#jacobidnanym), [`jacobiSnCnDnComplex`](#jacobisncndncomplex), [`jacobiSnComplex`](#jacobisncomplex), [`jacobiCnComplex`](#jacobicncomplex), [`jacobiDnComplex`](#jacobidncomplex), [`jacobiArcsn`](#jacobiarcsn), [`jacobiArccn`](#jacobiarccn), [`jacobiArcdn`](#jacobiarcdn), [`jacobiEpsilon`](#jacobiepsilon), [`jacobiZeta`](#jacobizeta)
+- **Theta functions:** [`theta1`](#theta1), [`theta2`](#theta2), [`theta3`](#theta3), [`theta4`](#theta4), [`theta1Prime`](#theta1prime), [`theta2Prime`](#theta2prime), [`theta3Prime`](#theta3prime), [`theta4Prime`](#theta4prime), [`thetaTau`](#thetatau)
+- **Modular and Weierstrass functions:** [`dedekindEta`](#dedekindeta), [`eisensteinE4`](#eisensteine4), [`eisensteinE6`](#eisensteine6), [`modularDiscriminant`](#modulardiscriminant), [`kleinJ`](#kleinj), [`eisensteinE2`](#eisensteine2), [`weierstrassG2`](#weierstrassg2), [`weierstrassG3`](#weierstrassg3), [`weierstrassP`](#weierstrassp), [`weierstrassPPrime`](#weierstrasspprime), [`weierstrassZeta`](#weierstrasszeta), [`weierstrassSigma`](#weierstrasssigma), [`reduceTau`](#reducetau), [`automorphyFactor`](#automorphyfactor)
 ### `ellipk`
 **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
 - **Call:** `m.f64.ellipk(m)`. Single precision: `m.f32.ellipk(m)`.
@@ -1231,12 +1157,9 @@ try {
 100 bad_call
 ```
 - **Method:** The package reserves the name and computes nothing.
-
 ## Errors
-
 A failed call throws `EllipticModularError`.
 It has the members `status`, `code`, `input` and `reason`.
-
 - `status` is the full C code, with the argument position.
 - `code` is the status name.
 - `input` names the argument.
@@ -1255,9 +1178,7 @@ It has the members `status`, `code`, `input` and `reason`.
 | `bad_call` | 100 | An unknown name, a wrong argument count or a reserved function. |
 
 A panic in the module is a `WebAssembly.RuntimeError`, not an `EllipticModularError`.
-
 ## Number types
-
 - All arguments and results are JavaScript numbers.
 - A complex input uses two arguments: the real part, then the imaginary part.
 - A complex result is a frozen object `{re, im}`.
@@ -1266,29 +1187,21 @@ A panic in the module is a `WebAssembly.RuntimeError`, not an `EllipticModularEr
 - `f32` rounds each input to single precision, computes in single precision and widens the result.
 - Use one module instance for each thread.
 - The type names `Complex`, `SnCnDn`, `SnCnDnComplex`, `Reduced` and `ThetaValues` are in `elliptic-modular.d.ts`.
-
 ## Accuracy
-
 The repository holds a validation report.
 It compares each function with reference values of high precision, in `f64` and in `f32`.
 It gives the largest error as a number of units of `eps * scale`, where `eps` is the rounding step of the number type.
 In `f64`, the largest error is 18140 (function `jacobi_cn`), and the middle value over all functions is 1.461. In `f32`, the largest error is 44.1 (function `jacobi_cn`), and the middle value is 1.551. A large value comes from a point where the exact answer is near 0, so the scale is small.
 The package gives no other accuracy guarantee.
-
 ## Release notes
-
 - Unreleased: no change in the JavaScript and TypeScript package. This page now has a section for each function.
 - 0.1.1 (2026-12-12 on npm): the package `@ricemath/elliptic-modular` runs the WebAssembly module in `f64` and `f32`.
 - 0.1.0 (2026-12-07): the Rust library, which the module wraps, was released first. The npm package did not exist yet.
 
 The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
-
 ## Help
-
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-elliptic-modular/issues).
-
 ## Technical notes
-
 - Every number comes from the packaged `elliptic-modular.wasm` file.
   The JavaScript wrapper computes nothing itself.
 - The module import list is empty: no WASI, no JavaScript math import.
@@ -1299,7 +1212,6 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

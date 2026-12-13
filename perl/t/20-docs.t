@@ -54,6 +54,17 @@ for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
     like $doc, qr/^\|[ ]`\Q$name\E`[ ]\|/xm, "API table documents $name";
 }
 
+# Given each function example in the guide, when its code is run, then the output equals the block after it.
+my @examples = $doc =~ / ^ \*\*Example:\*\* \n \n ```perl \n (.*?) ^ ``` \n \n ```text \n (.*?) ^ ``` $ /xmsg;
+cmp_ok scalar @examples, '>=', 100, 'the guide has an example for each function';
+while ( my ( $code, $want ) = splice @examples, 0, 2 ) {
+    my ($name) = $code =~ / qw \( ( [^)]+ ) \) /xms;
+    open my $run, '-|', $^X, "-I$Bin/../lib", '-Mstrict', '-Mwarnings', '-e', $code;
+    my $got = do { local $/ = undef; <$run> };
+    close $run;
+    is $got, $want, "guide example for $name";
+}
+
 done_testing;
 
 1;

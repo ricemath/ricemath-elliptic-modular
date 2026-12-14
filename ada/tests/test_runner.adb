@@ -185,6 +185,32 @@ procedure Test_Runner is
             end;
          end Test_Fixture_Edges;
 
+         --  Given reference values, the replay accepts bounds and rejects
+         --  corrupt results, NaN, and mismatched route X values.
+         procedure Test_Replay is
+            use Fixtures;
+            Eps : constant Long_Float := 2.0 ** (-Real'Machine_Mantissa + 1);
+         begin
+            Assert (Within (1.0, 1.0, 1.0, 4.0, Eps), "exact replay");
+            Assert (Within (1.0 + 4.0 * Eps, 1.0, 1.0, 4.0, Eps),
+                    "inclusive bound");
+            Assert (not Within (1.0 + 8.0 * Eps, 1.0, 1.0, 4.0, Eps),
+                    "wrong result accepted");
+            Assert (not Within (Number ("nan"), 1.0, 1.0, 4.0, Eps),
+                    "NaN accepted");
+            Assert (not Within (Number ("inf"), 1.0, 1.0, 4.0, Eps),
+                    "infinity accepted");
+            Assert (Within (1.0, 1.0, 1.0, 4.0, Eps,
+                            (True, 1.0 + Eps)), "route X bound");
+            Assert (not Within (1.0, 1.0, 1.0, 4.0, Eps,
+                                (True, Number ("nan"))), "NaN route X");
+            Assert (not Optional ("-").Present, "absent value");
+            Assert (Optional ("0").Value = 0.0, "optional zero");
+            Assert (Natural (Numbers ("1.25;-2", ';').Length) = 2,
+                    "number list");
+            Assert (Numbers ("-", ';').Is_Empty, "absent list");
+         end Test_Replay;
+
          overriding
          procedure Run_Test (T : in out Test_Case) is
          begin
@@ -193,6 +219,7 @@ procedure Test_Runner is
             Test_Constants (T);
             Test_Fixture_Counts;
             Test_Fixture_Edges;
+            Test_Replay;
          end Run_Test;
 
          overriding

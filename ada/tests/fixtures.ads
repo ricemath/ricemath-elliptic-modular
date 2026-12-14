@@ -16,4 +16,17 @@ package Fixtures with SPARK_Mode => Off is
    function Read (Path : String) return Table;
    function Column (Item : Table; Name : String) return Positive;
    function Number (Field : String) return Long_Float;
+   type Optional_Number (Present : Boolean := False) is record
+      case Present is
+         when True => Value : Long_Float;
+         when False => null;
+      end case;
+   end record;
+   function Optional (Field : String) return Optional_Number;
+   function Numbers (Field : String; Separator : Character)
+     return Fields.Vector;
+   --  Route O and route X bounds, computed in the Rust replay order.
+   function Within (Actual, Oracle, Scale, K, Epsilon : Long_Float;
+                    Route_X : Optional_Number := (Present => False))
+     return Boolean;
 end Fixtures;

@@ -52,7 +52,10 @@ fn readme_languages_line_and_description_come_before_install() {
     // Given the README, when reading the text before Install, then the Languages line and a description are there.
     let intro = &README[..heading_position("## Install")];
     let second = intro.lines().nth(2).unwrap_or("");
-    assert!(second.starts_with("**Languages:** [Rust]("), "Languages line");
+    assert!(
+        second.starts_with("**Languages:** [Rust]("),
+        "Languages line"
+    );
     let description = intro.lines().nth(4).unwrap_or("");
     assert!(
         description.starts_with("This library calculates"),
@@ -67,7 +70,13 @@ fn readme_has_release_notes_with_dates_and_footer() {
     assert!(notes.contains("### 0.1.1 (2026-12-08)"));
     assert!(notes.contains("### 0.1.0 (2026-12-07)"));
     assert!(notes.contains("CHANGELOG.md"));
-    for needed in ["justanyone.com", "Copyright (c) 2026 Kevin J. Rice", "MIT licence", "Apache Licence 2.0", "<!-- user-page -->"] {
+    for needed in [
+        "justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice",
+        "MIT licence",
+        "Apache Licence 2.0",
+        "<!-- user-page -->",
+    ] {
         assert!(README.contains(needed), "README must contain {needed:?}");
     }
     assert!(!README.contains("Progress"), "no progress table");
@@ -95,4 +104,3 @@ fn readme_has_no_repository_work_text() {
         );
     }
 }
-

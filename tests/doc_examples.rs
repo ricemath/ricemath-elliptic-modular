@@ -353,7 +353,10 @@ fn readme_function_index_matches_root_exports() {
     assert_eq!(actual, expected);
     for name in &expected {
         assert!(index.contains(&format!("](#{name})")), "{name}: no link");
-        assert!(README.contains(&format!("\n### `{name}`\n")), "{name}: no section");
+        assert!(
+            README.contains(&format!("\n### `{name}`\n")),
+            "{name}: no section"
+        );
     }
 }
 
@@ -370,7 +373,10 @@ fn readme_function_sections_have_every_part() {
         "**Method:**",
     ];
     let mut count = 0;
-    for (name, _) in EXAMPLES.iter().filter(|(n, _)| !n.starts_with("quick_start")) {
+    for (name, _) in EXAMPLES
+        .iter()
+        .filter(|(n, _)| !n.starts_with("quick_start"))
+    {
         let part = readme_part(name);
         let mut from = 0;
         for label in labels {
@@ -379,7 +385,10 @@ fn readme_function_sections_have_every_part() {
                 .unwrap_or_else(|| panic!("{name}: no {label} in order"));
             from += at + label.len();
         }
-        assert!(part.contains("| Name | Type | Unit | Meaning | Limits |"), "{name}");
+        assert!(
+            part.contains("| Name | Type | Unit | Meaning | Limits |"),
+            "{name}"
+        );
         count += 1;
     }
     assert_eq!(count, 23);
@@ -435,10 +444,7 @@ fn readme_and_guide_links_resolve() {
             }
             if is_readme && target.starts_with("https://") {
                 if let Some(path) = target.strip_prefix(BASE) {
-                    assert!(
-                        root.join(path).exists(),
-                        "README: broken link {target}"
-                    );
+                    assert!(root.join(path).exists(), "README: broken link {target}");
                 }
                 continue;
             }

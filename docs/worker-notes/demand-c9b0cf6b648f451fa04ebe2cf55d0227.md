@@ -24,3 +24,4 @@ Confirmed the git shim returns a corrupt 12,288-byte archive, while /usr/bin/git
 The final gate run is active with the two environment-only workarounds. The user-page checker passes again, and the single stale Excel assertion remains the only code change.
 The final gate passed the previously blocked standalone Go-module check and advanced to Perl checks. Environment workarounds are effective and no gate file was changed.
 The final gate advanced through Perl and WebAssembly to Python, where all 182 package tests passed. Waiting for wheel, MATLAB and Excel checks.
+The final gate passed the Python wheel checks and reached MATLAB. MATLAB generated-file, style, lint and metric checks passed; the MEX C checks are running.

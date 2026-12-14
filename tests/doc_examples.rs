@@ -111,7 +111,7 @@ fn readme_rust_blocks_run_with_printed_results() {
     assert_eq!(run_readme_programs(&source), expected);
 }
 
-fn run_readme_programs(source: &str) -> String {
+fn readme_libraries() -> Vec<std::path::PathBuf> {
     let executable = std::env::current_exe().unwrap();
     let mut profile = None;
     for path in executable.ancestors() {
@@ -136,6 +136,11 @@ fn run_readme_programs(source: &str) -> String {
             }
         }
     }
+    libraries
+}
+
+fn run_readme_programs(source: &str) -> String {
+    let libraries = readme_libraries();
     let mut library = None;
     for path in &libraries {
         if path
@@ -145,10 +150,11 @@ fn run_readme_programs(source: &str) -> String {
             .starts_with("libricemath_elliptic_modular-")
         {
             let modified = path.metadata().unwrap().modified().unwrap();
-            if library
-                .as_ref()
-                .is_none_or(|(_, latest)| modified > *latest)
-            {
+            let newer = match &library {
+                Some((_, latest)) => modified > *latest,
+                None => true,
+            };
+            if newer {
                 library = Some((path, modified));
             }
         }

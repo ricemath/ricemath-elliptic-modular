@@ -18,13 +18,9 @@ fn heading_position(heading: &str) -> usize {
 }
 
 #[test]
-fn readme_starts_with_the_crate_name() {
+fn readme_sections_follow_user_order() {
     // Given the README, when reading its first line, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-elliptic-modular"));
-}
-
-#[test]
-fn readme_sections_follow_user_order() {
     // Given the README, when reading its sections, then setup precedes functions and help comes last.
     let headings = [
         "## Install",

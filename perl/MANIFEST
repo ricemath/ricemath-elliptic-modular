@@ -26,6 +26,7 @@ t/16-nome.t
 t/17-modular.t
 t/20-docs.t
 t/21-dist.t
+t/22-pod.t
 t/fixtures/e2.tsv
 t/fixtures/e2_f32.tsv
 t/fixtures/incomplete.tsv

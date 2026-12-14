@@ -135,13 +135,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object: Eisenstein E4.
 
@@ -167,13 +161,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object: Eisenstein E6.
 
@@ -199,13 +187,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object: discriminant.
 
@@ -231,13 +213,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object: Klein j.
 
@@ -263,13 +239,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object.
 
@@ -295,13 +265,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object.
 
@@ -327,17 +291,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. point. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. point. Limits: both parts finite.
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object.
 
@@ -363,17 +319,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. point. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. point. Limits: both parts finite.
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object.
 
@@ -399,17 +347,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. point. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. point. Limits: both parts finite.
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object.
 
@@ -435,17 +375,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. point. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. point. Limits: both parts finite.
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object.
 
@@ -471,13 +403,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
 
 Returns: Number. Greater than 0. It is pi/2 when C<m> is 0.
 
@@ -501,13 +427,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
 
 Returns: Number. It is pi/2 when C<m> is 0 and 1 when C<m> is 1.
 
@@ -531,21 +451,11 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. argument. Limits: finite, at least 0, see Errors.
 
-=item C<x>
+C<y> - number. argument. Limits: finite, at least 0, see Errors.
 
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<y>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<z>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=back
+C<z> - number. argument. Limits: finite, at least 0, see Errors.
 
 Returns: Number.
 
@@ -569,21 +479,11 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. argument. Limits: finite, at least 0, see Errors.
 
-=item C<x>
+C<y> - number. argument. Limits: finite, at least 0, see Errors.
 
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<y>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<z>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=back
+C<z> - number. argument. Limits: finite, at least 0, see Errors.
 
 Returns: Number.
 
@@ -607,17 +507,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. argument. Limits: finite, at least 0.
 
-=item C<x>
-
-Number. argument. Limits: finite, at least 0.
-
-=item C<y>
-
-Number. argument. Limits: finite, not 0; a negative y gives the principal value.
-
-=back
+C<y> - number. argument. Limits: finite, not 0; a negative y gives the principal value.
 
 Returns: Number.
 
@@ -641,17 +533,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<phi> - number. amplitude angle. Limits: finite.
 
-=item C<phi>
-
-Number. amplitude angle. Limits: finite.
-
-=item C<m>
-
-Number. parameter. Limits: finite, at most 1.
-
-=back
+C<m> - number. parameter. Limits: finite, at most 1.
 
 Returns: Number.
 
@@ -675,17 +559,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<phi> - number. amplitude angle. Limits: finite.
 
-=item C<phi>
-
-Number. amplitude angle. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
 
 Returns: Number.
 
@@ -709,25 +585,13 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. argument. Limits: finite, at least 0, see Errors.
 
-=item C<x>
+C<y> - number. argument. Limits: finite, at least 0, see Errors.
 
-Number. argument. Limits: finite, at least 0, see Errors.
+C<z> - number. argument. Limits: finite, at least 0, see Errors.
 
-=item C<y>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<z>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<p>
-
-Number. argument. Limits: finite, not 0.
-
-=back
+C<p> - number. argument. Limits: finite, not 0.
 
 Returns: Number.
 
@@ -751,21 +615,11 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. argument. Limits: finite, at least 0, see Errors.
 
-=item C<x>
+C<y> - number. argument. Limits: finite, at least 0, see Errors.
 
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<y>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=item C<z>
-
-Number. argument. Limits: finite, at least 0, see Errors.
-
-=back
+C<z> - number. argument. Limits: finite, at least 0, see Errors.
 
 Returns: Number.
 
@@ -789,17 +643,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<n> - number. characteristic. Limits: finite, n E<lt> 1.
 
-=item C<n>
-
-Number. characteristic. Limits: finite, n E<ltE<gt> 1.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
 
 Returns: Number.
 
@@ -823,21 +669,11 @@ Call form:
 
 Inputs:
 
-=over 4
+C<n> - number. characteristic. Limits: finite.
 
-=item C<n>
+C<phi> - number. amplitude angle. Limits: finite.
 
-Number. characteristic. Limits: finite.
-
-=item C<phi>
-
-Number. amplitude angle. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, at most 1.
 
 Returns: Number.
 
@@ -861,17 +697,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: List of three numbers: sn, cn, dn. Call in list context.
 
@@ -896,17 +724,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number: number sn(u given m), from -1 to 1.
 
@@ -930,17 +750,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number: number cn(u given m), from -1 to 1.
 
@@ -964,17 +776,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number: number dn(u given m), at most 1.
 
@@ -998,17 +802,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k. Limits: any finite number.
-
-=back
+C<m> - number. parameter m = k*k. Limits: any finite number.
 
 Returns: List of three numbers: sn, cn, dn. Call in list context.
 
@@ -1033,17 +829,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k. Limits: any finite number.
-
-=back
+C<m> - number. parameter m = k*k. Limits: any finite number.
 
 Returns: Number.
 
@@ -1067,17 +855,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k. Limits: any finite number.
-
-=back
+C<m> - number. parameter m = k*k. Limits: any finite number.
 
 Returns: Number.
 
@@ -1101,17 +881,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k. Limits: any finite number.
-
-=back
+C<m> - number. parameter m = k*k. Limits: any finite number.
 
 Returns: Number.
 
@@ -1135,17 +907,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number: the amplitude, in radian. It keeps growing with C<u>.
 
@@ -1169,17 +933,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. value of the function. Limits: x from -1 to 1.
 
-=item C<x>
-
-Number. value of the function. Limits: x from -1 to 1.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number C<u> in the range [-K, K] (K is the complete integral ellipk(m)).
 
@@ -1203,17 +959,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. value of the function. Limits: x from -1 to 1.
 
-=item C<x>
-
-Number. value of the function. Limits: x from -1 to 1.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number C<u> in the range [0, 2K] (K is the complete integral ellipk(m)).
 
@@ -1237,17 +985,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<x> - number. value of the function. Limits: sqrt(1-m) E<lt>= x E<lt>= 1, and 0 E<lt> m E<lt>= 1.
 
-=item C<x>
-
-Number. value of the function. Limits: sqrt(1-m) E<ltE<gt>= x E<ltE<gt>= 1, and 0 E<ltE<gt> m E<ltE<gt>= 1.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number C<u> in the range [0, K] (K is the complete integral ellipk(m)).
 
@@ -1271,17 +1011,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number.
 
@@ -1305,17 +1037,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<u> - number. argument of the Jacobi function. Limits: finite.
 
-=item C<u>
-
-Number. argument of the Jacobi function. Limits: finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number.
 
@@ -1339,17 +1063,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. complex argument. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. complex argument. Limits: both parts finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: List of three C<Complex> objects: sn, cn, dn.
 
@@ -1375,17 +1091,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. complex argument. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. complex argument. Limits: both parts finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: A C<Complex> object.
 
@@ -1411,17 +1119,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. complex argument. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. complex argument. Limits: both parts finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: A C<Complex> object.
 
@@ -1447,17 +1147,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. complex argument. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. complex argument. Limits: both parts finite.
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: A C<Complex> object.
 
@@ -1483,13 +1175,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Math::RiceMath::EllipticModular::ModularGroup::Reduced> object. Accessors: C<tau> (a C<Complex> object), C<a>, C<b>, C<c>, C<d> (whole numbers) and C<eta_root> (whole number, 0 to 23).
 
@@ -1517,13 +1203,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object: Dedekind eta.
 
@@ -1549,13 +1229,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: A C<Complex> object.
 
@@ -1581,13 +1255,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<m>
-
-Number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
-
-=back
+C<m> - number. parameter m = k*k, not the modulus k. Limits: finite, 0 to 1.
 
 Returns: Number C<q> from 0 to 1. The ends 0 and 1 give 0 and 1.
 
@@ -1611,13 +1279,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<q>
-
-Number. nome. Limits: finite, 0 to 1.
-
-=back
+C<q> - number. nome. Limits: finite, 0 to 1.
 
 Returns: Number C<m> from 0 to 1. A C<q> of 0.9 or more rounds to 1.
 
@@ -1641,17 +1303,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1677,17 +1331,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1713,17 +1359,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1749,17 +1387,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1785,17 +1415,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1821,17 +1443,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1857,17 +1471,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1893,17 +1499,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<q>
-
-Complex object. nome. Limits: both parts finite; abs(q) E<ltE<gt>= 0.6.
-
-=back
+C<q> - Complex object. nome. Limits: both parts finite; abs(q) E<lt>= 0.6.
 
 Returns: A C<Complex> object.
 
@@ -1929,17 +1527,9 @@ Call form:
 
 Inputs:
 
-=over 4
+C<z> - Complex object. angle variable. Limits: both parts finite.
 
-=item C<z>
-
-Complex object. angle variable. Limits: both parts finite.
-
-=item C<tau>
-
-Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
-
-=back
+C<tau> - Complex object. point in the upper half plane. Limits: both parts finite; im E<gt> 0.
 
 Returns: List of four C<Complex> objects: theta1 to theta4.
 
@@ -1965,13 +1555,7 @@ Call form:
 
 Inputs:
 
-=over 4
-
-=item C<tau>
-
-Complex object. the original point given to C<reduce_tau>. Limits: both parts finite.
-
-=back
+C<tau> - Complex object. the original point given to C<reduce_tau>. Limits: both parts finite.
 
 Returns: A C<Complex> object: c*tau + d.
 

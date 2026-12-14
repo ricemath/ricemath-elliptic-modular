@@ -1904,3 +1904,74 @@ all doctests ran in 1.31s; merged doctests compilation took 1.02s
 
 == C library: release build
     Finished `release` profile [optimized] target(s) in 0.26s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library (thumbv7em-none-eabihf)
+    Finished `release` profile [optimized] target(s) in 0.06s
+
+== C library: C99 smoke test
+437 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/elliptic-modular	3.332s
+ok  	ricemath.com/elliptic-modular/cgo	1.222s
+?   	ricemath.com/elliptic-modular/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/elliptic-modular	0.015s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/elliptic-modular/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkEisensteinE4Go-88     	       1	      6476 ns/op
+BenchmarkEisensteinE4Cgo-88    	       1	     36660 ns/op
+BenchmarkEllipkGo-88           	       1	      1240 ns/op
+BenchmarkEllipkCgo-88          	       1	      6727 ns/op
+PASS
+ok  	ricemath.com/elliptic-modular/cgo	0.031s
+?   	ricemath.com/elliptic-modular/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/elliptic-modular	1.212s
+?   	ricemath.com/elliptic-modular/cgo	[no test files]
+?   	ricemath.com/elliptic-modular/internal/fixture	[no test files]
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/EllipticModular.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/ModularGroup.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Theta.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Error.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Eta.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Modular.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Complex.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Complete.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Jacobi.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/JacobiComplex.pm syntax OK
+perl/lib/Math/RiceMath/EllipticModular/Nome.pm syntax OK
+perl/t/16-nome.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/13-complete.t syntax OK
+perl/t/17-modular.t syntax OK
+perl/t/15-jacobi_complex.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/14-jacobi.t syntax OK
+perl/t/12-complex.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc

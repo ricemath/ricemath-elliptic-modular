@@ -25,3 +25,18 @@ their text and code may not be read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of mpmath or of scipy while writing this repository. Nothing was downloaded.
+
+## Citations
+
+The specifications in `spec/` record each citation with its source, locator and read state.
+All citations record `read: none` at this time. These citations do not claim that the source text was read.
+
+| Source | Used for | Locator | Read |
+|---|---|---|---|
+| NIST Digital Library of Mathematical Functions, chapters 19, 20, 22, 23 and 27 as the specs name them | definitions | missing | none |
+| Standard AGM, descending Landen, Jacobi addition and imaginary transformations, theta-null formulas and quasi-periodicity, modular reduction, eta product and Eisenstein q-series | named mathematical definitions | missing | none |
+| mpmath 1.3.0 (BSD-3-Clause): ellipk, ellipe, qfrom, mfrom, ellipfun, ellipf, jtheta, kleinj and eta | reference values and generator cross-checks only | missing | none |
+| scipy.special 1.16.3 (BSD-3-Clause): ellipk, ellipe and ellipj | reference values only | missing | none |
+| NumPy 2.3.5 (BSD-3-Clause) | float mirror for tolerance factors; a role, not a source-text citation | not applicable | none |
+
+Licence: **MIT OR Apache-2.0**, as `Cargo.toml` declares. See `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`.

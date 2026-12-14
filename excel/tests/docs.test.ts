@@ -106,10 +106,16 @@ await test("Given the document, when checked, then all IDs, required sections an
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /\bTODO\b/);
   const readme = readFileSync(new URL("README.md", root), "utf8");
+  const excelLink =
+    "[Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md)";
   assert.equal(
-    readme.split("\n").filter((line: string): boolean => line === "- [Excel add-in](docs/excel.md)")
-      .length,
+    readme
+      .split("\n")
+      .filter(
+        (line: string): boolean => line.startsWith("**Languages:** ") && line.includes(excelLink),
+      ).length,
     1,
+    "README Languages line must link to the Excel page",
   );
 });
 

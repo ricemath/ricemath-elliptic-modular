@@ -24,28 +24,62 @@ fn readme_starts_with_the_crate_name() {
 }
 
 #[test]
-fn readme_has_install_example_and_citations_in_order() {
-    // Given the README, when finding the main headings, then Install, Example and Citations follow in order.
-    let install = heading_position("## Install");
-    let example = heading_position("## Example");
-    let citations = heading_position("## Citations and licence");
-    assert!(install < example, "## Install must come before ## Example");
-    assert!(
-        example < citations,
-        "## Example must come before ## Citations and licence"
-    );
+fn readme_has_the_sections_in_order() {
+    // Given the README, when finding the main headings, then they follow the user order.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut previous = 0;
+    for heading in order {
+        let start = heading_position(heading);
+        assert!(start >= previous, "{heading} is out of order");
+        previous = start;
+    }
     assert!(README.contains("cargo add ricemath-elliptic-modular"));
+    assert!(!README.contains("## Other languages"));
 }
 
 #[test]
-fn readme_intro_describes_the_crate_before_install() {
-    // Given the README, when reading the text after the title, then a description comes before Install.
+fn readme_languages_line_and_description_come_before_install() {
+    // Given the README, when reading the text before Install, then the Languages line and a description are there.
     let intro = &README[..heading_position("## Install")];
-    let first_paragraph = intro.lines().nth(2).unwrap_or("");
+    let second = intro.lines().nth(2).unwrap_or("");
     assert!(
-        first_paragraph.starts_with("This crate calculates"),
-        "the paragraph after the title must describe the crate"
+        second.starts_with("**Languages:** [Rust]("),
+        "Languages line"
     );
+    let description = intro.lines().nth(4).unwrap_or("");
+    assert!(
+        description.starts_with("This library calculates"),
+        "the paragraph after the Languages line must describe the library"
+    );
+}
+
+#[test]
+fn readme_has_release_notes_with_dates_and_footer() {
+    // Given the README, when searching it, then release notes have dates and the footer is whole.
+    let notes = &README[heading_position("## Release notes")..];
+    assert!(notes.contains("### 0.1.1 (2026-12-08)"));
+    assert!(notes.contains("### 0.1.0 (2026-12-07)"));
+    assert!(notes.contains("CHANGELOG.md"));
+    for needed in [
+        "justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice",
+        "MIT licence",
+        "Apache Licence 2.0",
+        "<!-- user-page -->",
+    ] {
+        assert!(README.contains(needed), "README must contain {needed:?}");
+    }
+    assert!(!README.contains("Progress"), "no progress table");
 }
 
 #[test]
@@ -61,54 +95,12 @@ fn readme_has_no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
+        "PLAN.md",
     ] {
         assert!(
             !README.contains(forbidden),
             "README must not contain {forbidden:?}"
         );
     }
-}
-
-#[test]
-fn readme_other_languages_follow_the_example() {
-    // Given the README, when it has an Other languages section, then that section comes after Example.
-    if README.lines().any(|line| line == "## Other languages") {
-        assert!(heading_position("## Example") < heading_position("## Other languages"));
-    }
-}
-
-#[test]
-fn readme_other_languages_have_status_and_document() {
-    // Given each language header, when reading its text, then it has a status and a link to its document.
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let section_start = heading_position("## Other languages");
-    let mut previous = section_start;
-    for (heading, document) in languages {
-        let start = heading_position(heading);
-        assert!(start > previous, "{heading} is out of order");
-        previous = start;
-        let body = README[start + heading.len()..]
-            .split("\n#")
-            .next()
-            .unwrap_or("");
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{heading} must have a status"
-        );
-        assert!(
-            body.contains(&format!("See [{document}]({document}).")),
-            "{heading} must link {document}"
-        );
-    }
-    assert!(previous < heading_position("## Citations and licence"));
 }

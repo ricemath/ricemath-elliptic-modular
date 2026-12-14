@@ -5,82 +5,82 @@ mod examples {
     use ricemath_elliptic_modular::Error;
 
     thread_local! {
-        pub static OUT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+        pub(crate) static OUT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
     }
 
     macro_rules! println {
         ($($arg:tt)*) => {{
             use std::fmt::Write as _;
-            OUT.with(|o| {
+            $crate::examples::OUT.with(|o| {
                 let _ = writeln!(o.borrow_mut(), $($arg)*);
             });
         }};
     }
 
-    pub fn ellipk() -> Result<(), Error> {
+    pub(crate) fn ellipk() -> Result<(), Error> {
         use ricemath_elliptic_modular::ellipk;
         let k = ellipk(0.5_f64)?;
         println!("{k:.6}");
         Ok(())
     }
 
-    pub fn ellipe() -> Result<(), Error> {
+    pub(crate) fn ellipe() -> Result<(), Error> {
         use ricemath_elliptic_modular::ellipe;
         let e = ellipe(0.5_f64)?;
         println!("{e:.6}");
         Ok(())
     }
 
-    pub fn nome() -> Result<(), Error> {
+    pub(crate) fn nome() -> Result<(), Error> {
         use ricemath_elliptic_modular::nome;
         let q = nome(0.5_f64)?;
         println!("{q:.6}");
         Ok(())
     }
 
-    pub fn parameter_from_nome() -> Result<(), Error> {
+    pub(crate) fn parameter_from_nome() -> Result<(), Error> {
         use ricemath_elliptic_modular::parameter_from_nome;
         let m = parameter_from_nome(0.1_f64)?;
         println!("{m:.6}");
         Ok(())
     }
 
-    pub fn jacobi_sn_cn_dn() -> Result<(), Error> {
+    pub(crate) fn jacobi_sn_cn_dn() -> Result<(), Error> {
         use ricemath_elliptic_modular::jacobi_sn_cn_dn;
         let (sn, cn, dn) = jacobi_sn_cn_dn(0.5_f64, 0.5)?;
         println!("{sn:.6} {cn:.6} {dn:.6}");
         Ok(())
     }
 
-    pub fn jacobi_sn() -> Result<(), Error> {
+    pub(crate) fn jacobi_sn() -> Result<(), Error> {
         use ricemath_elliptic_modular::jacobi_sn;
         let sn = jacobi_sn(0.5_f64, 0.5)?;
         println!("{sn:.6}");
         Ok(())
     }
 
-    pub fn jacobi_cn() -> Result<(), Error> {
+    pub(crate) fn jacobi_cn() -> Result<(), Error> {
         use ricemath_elliptic_modular::jacobi_cn;
         let cn = jacobi_cn(0.5_f64, 0.5)?;
         println!("{cn:.6}");
         Ok(())
     }
 
-    pub fn jacobi_dn() -> Result<(), Error> {
+    pub(crate) fn jacobi_dn() -> Result<(), Error> {
         use ricemath_elliptic_modular::jacobi_dn;
         let dn = jacobi_dn(0.5_f64, 0.5)?;
         println!("{dn:.6}");
         Ok(())
     }
 
-    pub fn jacobi_am() -> Result<(), Error> {
+    pub(crate) fn jacobi_am() -> Result<(), Error> {
         use ricemath_elliptic_modular::jacobi_am;
         let am = jacobi_am(0.5_f64, 0.5)?;
         println!("{am:.6}");
         Ok(())
     }
 
-    pub fn jacobi_sn_cn_dn_complex() -> Result<(), Error> {
+    pub(crate) fn jacobi_sn_cn_dn_complex() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, jacobi_sn_cn_dn_complex};
         let z = Complex::new(0.5_f64, 0.25);
         let (sn, cn, dn) = jacobi_sn_cn_dn_complex(z, 0.5)?;
@@ -90,7 +90,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn jacobi_sn_complex() -> Result<(), Error> {
+    pub(crate) fn jacobi_sn_complex() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, jacobi_sn_complex};
         let z = Complex::new(0.5_f64, 0.25);
         let sn = jacobi_sn_complex(z, 0.5)?;
@@ -98,7 +98,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn jacobi_cn_complex() -> Result<(), Error> {
+    pub(crate) fn jacobi_cn_complex() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, jacobi_cn_complex};
         let z = Complex::new(0.5_f64, 0.25);
         let cn = jacobi_cn_complex(z, 0.5)?;
@@ -106,7 +106,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn jacobi_dn_complex() -> Result<(), Error> {
+    pub(crate) fn jacobi_dn_complex() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, jacobi_dn_complex};
         let z = Complex::new(0.5_f64, 0.25);
         let dn = jacobi_dn_complex(z, 0.5)?;
@@ -114,7 +114,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn theta1() -> Result<(), Error> {
+    pub(crate) fn theta1() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, theta1};
         let z = Complex::new(0.3_f64, 0.0);
         let q = Complex::new(0.2_f64, 0.0);
@@ -123,7 +123,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn theta2() -> Result<(), Error> {
+    pub(crate) fn theta2() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, theta2};
         let z = Complex::new(0.3_f64, 0.0);
         let q = Complex::new(0.2_f64, 0.0);
@@ -132,7 +132,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn theta3() -> Result<(), Error> {
+    pub(crate) fn theta3() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, theta3};
         let z = Complex::new(0.3_f64, 0.0);
         let q = Complex::new(0.2_f64, 0.0);
@@ -141,7 +141,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn theta4() -> Result<(), Error> {
+    pub(crate) fn theta4() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, theta4};
         let z = Complex::new(0.3_f64, 0.0);
         let q = Complex::new(0.2_f64, 0.0);
@@ -150,7 +150,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn reduce_tau() -> Result<(), Error> {
+    pub(crate) fn reduce_tau() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, reduce_tau};
         let tau = Complex::new(0.3_f64, 0.2);
         let r = reduce_tau(tau)?;
@@ -159,7 +159,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn dedekind_eta() -> Result<(), Error> {
+    pub(crate) fn dedekind_eta() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, dedekind_eta};
         let tau = Complex::new(0.1_f64, 1.2);
         let eta = dedekind_eta(tau)?;
@@ -167,7 +167,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn eisenstein_e4() -> Result<(), Error> {
+    pub(crate) fn eisenstein_e4() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, eisenstein_e4};
         let tau = Complex::new(0.1_f64, 1.2);
         let e4 = eisenstein_e4(tau)?;
@@ -175,7 +175,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn eisenstein_e6() -> Result<(), Error> {
+    pub(crate) fn eisenstein_e6() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, eisenstein_e6};
         let tau = Complex::new(0.1_f64, 1.2);
         let e6 = eisenstein_e6(tau)?;
@@ -183,7 +183,7 @@ mod examples {
         Ok(())
     }
 
-    pub fn modular_discriminant() -> Result<(), Error> {
+    pub(crate) fn modular_discriminant() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, modular_discriminant};
         let tau = Complex::new(0.1_f64, 1.2);
         let delta = modular_discriminant(tau)?;
@@ -191,14 +191,14 @@ mod examples {
         Ok(())
     }
 
-    pub fn klein_j() -> Result<(), Error> {
+    pub(crate) fn klein_j() -> Result<(), Error> {
         use ricemath_elliptic_modular::{Complex, klein_j};
         let j = klein_j(Complex::new(0.0_f64, 1.0))?;
         println!("{:.3} {:.3}", j.re, j.im);
         Ok(())
     }
 
-    pub mod quick_start_ok {
+    pub(crate) mod quick_start_ok {
         use ricemath_elliptic_modular::{ellipe, ellipk};
 
         fn main() -> Result<(), ricemath_elliptic_modular::Error> {
@@ -212,12 +212,12 @@ mod examples {
             println!("Legendre relation = {legendre:.6}");
             Ok(())
         }
-        pub fn run() -> Result<(), super::Error> {
+        pub(crate) fn run() -> Result<(), ricemath_elliptic_modular::Error> {
             main()
         }
     }
 
-    pub mod quick_start_err {
+    pub(crate) mod quick_start_err {
         use ricemath_elliptic_modular::{Error, ellipk};
 
         fn main() {
@@ -227,7 +227,7 @@ mod examples {
                 Err(other) => println!("other error: {other}"),
             }
         }
-        pub fn run() -> Result<(), super::Error> {
+        pub(crate) fn run() -> Result<(), Error> {
             main();
             Ok(())
         }

@@ -62,7 +62,8 @@ fn main() -> Result<(), ricemath_elliptic_modular::Error> {
 It prints:
 
 ```text
-TODO
+K = 1.854075, E = 1.350644
+Legendre relation = 1.570796
 ```
 
 This program shows an error. The parameter `m = 1.5` is more than 1, so `ellipk` returns an error.
@@ -82,7 +83,7 @@ fn main() {
 It prints:
 
 ```text
-TODO
+bad input m: outside the domain of the function
 ```
 
 ## Functions
@@ -169,7 +170,7 @@ println!("{k:.6}");
 It prints:
 
 ```text
-TODO
+1.854075
 ```
 
 **Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
@@ -210,7 +211,7 @@ println!("{e:.6}");
 It prints:
 
 ```text
-TODO
+1.350644
 ```
 
 **Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
@@ -250,7 +251,7 @@ println!("{q:.6}");
 It prints:
 
 ```text
-TODO
+0.043214
 ```
 
 **Method:** It uses a fast series for `m` up to one half, and the complementary parameter above that.
@@ -291,7 +292,7 @@ println!("{m:.6}");
 It prints:
 
 ```text
-TODO
+0.802403
 ```
 
 **Method:** It uses a ratio of theta series, and then a few Newton steps (a repeated guess that gets better each time).
@@ -333,7 +334,7 @@ println!("{sn:.6} {cn:.6} {dn:.6}");
 It prints:
 
 ```text
-TODO
+0.470750 0.882266 0.942972
 ```
 
 **Method:** It uses the descending Landen transformation: a chain of steps that makes the problem smaller each time.
@@ -375,7 +376,7 @@ println!("{sn:.6}");
 It prints:
 
 ```text
-TODO
+0.470750
 ```
 
 **Method:** It uses the descending Landen transformation.
@@ -417,7 +418,7 @@ println!("{cn:.6}");
 It prints:
 
 ```text
-TODO
+0.882266
 ```
 
 **Method:** It uses the descending Landen transformation.
@@ -459,7 +460,7 @@ println!("{dn:.6}");
 It prints:
 
 ```text
-TODO
+0.942972
 ```
 
 **Method:** It uses the descending Landen transformation.
@@ -501,7 +502,7 @@ println!("{am:.6}");
 It prints:
 
 ```text
-TODO
+0.490141
 ```
 
 **Method:** It uses the descending Landen transformation and builds the angle from its steps.
@@ -548,7 +549,9 @@ println!("{:.6} {:.6}", dn.re, dn.im);
 It prints:
 
 ```text
-TODO
+0.489964 0.209796
+0.903817 -0.113731
+0.951259 -0.054030
 ```
 
 **Method:** It splits the input in two parts and joins the real Jacobi values with an addition formula.
@@ -591,7 +594,7 @@ println!("{:.6} {:.6}", sn.re, sn.im);
 It prints:
 
 ```text
-TODO
+0.489964 0.209796
 ```
 
 **Method:** It takes sn from the joined complex values.
@@ -634,7 +637,7 @@ println!("{:.6} {:.6}", cn.re, cn.im);
 It prints:
 
 ```text
-TODO
+0.903817 -0.113731
 ```
 
 **Method:** It takes cn from the joined complex values.
@@ -677,7 +680,7 @@ println!("{:.6} {:.6}", dn.re, dn.im);
 It prints:
 
 ```text
-TODO
+0.951259 -0.054030
 ```
 
 **Method:** It takes dn from the joined complex values.
@@ -724,7 +727,7 @@ println!("{:.6} {:.6}", t.re, t.im);
 It prints:
 
 ```text
-TODO
+0.353431 0.000000
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -769,7 +772,7 @@ println!("{:.6} {:.6}", t.re, t.im);
 It prints:
 
 ```text
-TODO
+1.311006 0.000000
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -814,7 +817,7 @@ println!("{:.6} {:.6}", t.re, t.im);
 It prints:
 
 ```text
-TODO
+1.331294 0.000000
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -859,7 +862,7 @@ println!("{:.6} {:.6}", t.re, t.im);
 It prints:
 
 ```text
-TODO
+0.671026 0.000000
 ```
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
@@ -912,7 +915,8 @@ println!("{} {} {} {} {}", r.a, r.b, r.c, r.d, r.eta_root);
 It prints:
 
 ```text
-TODO
+-0.307692 1.538462
+2 -1 1 0 23
 ```
 
 **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
@@ -956,7 +960,7 @@ println!("{:.6} {:.6}", eta.re, eta.im);
 It prints:
 
 ```text
-TODO
+0.729844 0.018883
 ```
 
 **Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
@@ -1000,7 +1004,7 @@ println!("{:.6} {:.6}", e4.re, e4.im);
 It prints:
 
 ```text
-TODO
+1.103385 0.075558
 ```
 
 **Method:** It moves `tau` to the fundamental domain and sums the q-series.
@@ -1044,7 +1048,7 @@ println!("{:.6} {:.6}", e6.re, e6.im);
 It prints:
 
 ```text
-TODO
+0.781841 -0.161937
 ```
 
 **Method:** It moves `tau` to the fundamental domain and sums the q-series.
@@ -1088,7 +1092,7 @@ println!("{:.6} {:.6}", delta.re, delta.im);
 It prints:
 
 ```text
-TODO
+0.000428 0.000306
 ```
 
 **Method:** It moves `tau` to the fundamental domain and uses the q-product.
@@ -1131,7 +1135,7 @@ println!("{:.3} {:.3}", j.re, j.im);
 It prints:
 
 ```text
-TODO
+1728.000 0.000
 ```
 
 **Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.

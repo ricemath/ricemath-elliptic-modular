@@ -14,3 +14,4 @@ The launcher git shim corrupts archive output only through a pipe; the installed
 The gate passed Ada and continued through later ports, but /usr/bin-first PATH selected a Node build without TypeScript support. Retain the original tool PATH and select only system Git through a target/gate-bin symlink; rerun without source changes.
 Confirmed the Ada tree contains only its seven intended files (six counted units), with no generated build artifacts. Final gate rerun uses original Node and system Git; waiting for completion.
 Final gate rerun passed Go standalone archive, Ada formatting, 33 SPARK proof checks and both AUnit tests. It is now checking later language ports; no further changes planned.
+Full gate passed Perl, WebAssembly and Python checks and reached MATLAB validation. Ada remains clean and within its file budget; waiting for the final gate result.

@@ -10,7 +10,9 @@ fn readme_function_index_matches_root_exports() {
     let index = readme
         .split("## Functions")
         .nth(1)
-        .and_then(|section| section.split("\n## ").next())
+        .unwrap_or("")
+        .split("\n## ")
+        .next()
         .unwrap_or("");
     let mut expected = Vec::new();
     for statement in source.split("pub use ").skip(1) {
@@ -27,11 +29,12 @@ fn readme_function_index_matches_root_exports() {
             }
         }
     }
-    let mut actual: Vec<_> = index
-        .lines()
-        .filter_map(|line| line.strip_prefix("| [`"))
-        .filter_map(|line| line.split('`').next())
-        .collect();
+    let mut actual = Vec::new();
+    for line in index.lines() {
+        if let Some(row) = line.strip_prefix("| [`") {
+            actual.push(row.split('`').next().unwrap());
+        }
+    }
     expected.sort_unstable();
     actual.sort_unstable();
     assert_ne!(expected, Vec::<&str>::new());
@@ -54,7 +57,7 @@ fn readme_rust_blocks_run_with_printed_results() {
         );
         let output = rest
             .strip_prefix("\n```output\n")
-            .unwrap_or_else(|| panic!("example {index} must have an adjacent output block"))
+            .expect("each example must have an adjacent output block")
             .split("```")
             .next()
             .unwrap();
@@ -80,7 +83,7 @@ fn readme_rust_blocks_run_with_printed_results() {
     let mut guide_count = 0;
     for entry in std::fs::read_dir(directory).unwrap() {
         let path = entry.unwrap().path();
-        if path.extension().is_none_or(|ext| ext != "md") {
+        if path.extension() != Some(std::ffi::OsStr::new("md")) {
             continue;
         }
         let guide = std::fs::read_to_string(&path).unwrap();
@@ -110,13 +113,17 @@ fn readme_rust_blocks_run_with_printed_results() {
 
 fn run_readme_programs(source: &str) -> String {
     let executable = std::env::current_exe().unwrap();
-    let profile = executable
-        .ancestors()
-        .find(|path| {
-            path.file_name()
-                .is_some_and(|name| name == "debug" || name == "release")
-        })
-        .unwrap();
+    let mut profile = None;
+    for path in executable.ancestors() {
+        if matches!(
+            path.file_name().and_then(std::ffi::OsStr::to_str),
+            Some("debug" | "release")
+        ) {
+            profile = Some(path);
+            break;
+        }
+    }
+    let profile = profile.expect("test executable must be in a Cargo profile");
     let mut libraries = Vec::new();
     let mut directories = vec![profile.to_path_buf()];
     while let Some(directory) = directories.pop() {
@@ -124,21 +131,29 @@ fn run_readme_programs(source: &str) -> String {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 directories.push(path);
-            } else if path.extension().is_some_and(|ext| ext == "rlib") {
+            } else if path.extension() == Some(std::ffi::OsStr::new("rlib")) {
                 libraries.push(path);
             }
         }
     }
-    let library = libraries
-        .iter()
-        .filter(|path| {
-            path.file_name()
-                .unwrap()
-                .to_string_lossy()
-                .starts_with("libricemath_elliptic_modular-")
-        })
-        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
-        .unwrap();
+    let mut library = None;
+    for path in &libraries {
+        if path
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("libricemath_elliptic_modular-")
+        {
+            let modified = path.metadata().unwrap().modified().unwrap();
+            if library
+                .as_ref()
+                .is_none_or(|(_, latest)| modified > *latest)
+            {
+                library = Some((path, modified));
+            }
+        }
+    }
+    let (library, _) = library.expect("Cargo must build the crate library");
     let directory = std::env::temp_dir().join(format!("ricemath-readme-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let input = directory.join("examples.rs");
@@ -152,10 +167,10 @@ fn run_readme_programs(source: &str) -> String {
         .arg(format!("ricemath_elliptic_modular={}", library.display()))
         .arg("-o")
         .arg(&binary);
-    let directories: std::collections::BTreeSet<_> = libraries
-        .iter()
-        .map(|path| path.parent().unwrap())
-        .collect();
+    let mut directories = std::collections::BTreeSet::new();
+    for path in &libraries {
+        directories.insert(path.parent().unwrap());
+    }
     for dependency in directories {
         command
             .arg("-L")
@@ -196,25 +211,25 @@ fn readme_and_guide_links_resolve() {
     // Given README and guides, when following local links, then every target exists in the repository.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut pages = vec![root.join("README.md")];
-    pages.extend(
-        std::fs::read_dir(root.join("docs/guide"))
-            .unwrap()
-            .map(|entry| entry.unwrap().path())
-            .filter(|path| path.extension().is_some_and(|ext| ext == "md")),
-    );
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension() == Some(std::ffi::OsStr::new("md")) {
+            pages.push(path);
+        }
+    }
     let repository = root.canonicalize().unwrap();
     for page in pages {
         let text = std::fs::read_to_string(&page).unwrap();
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             if let Some(anchor) = target.strip_prefix('#') {
-                assert!(
-                    text.lines()
-                        .filter_map(|line| line.strip_prefix("### "))
-                        .any(|heading| heading.to_lowercase().replace("::", "") == anchor),
-                    "{}: missing anchor {anchor}",
-                    page.display()
-                );
+                let mut found = false;
+                for line in text.lines() {
+                    if let Some(heading) = line.strip_prefix("### ") {
+                        found |= heading.to_lowercase().replace("::", "") == anchor;
+                    }
+                }
+                assert!(found, "{}: missing anchor {anchor}", page.display());
                 continue;
             }
             let target = target.split('#').next().unwrap();
@@ -227,9 +242,12 @@ fn readme_and_guide_links_resolve() {
             } else {
                 page.parent().unwrap().join(target)
             };
-            let resolved = resolved
-                .canonicalize()
-                .unwrap_or_else(|_| panic!("{}: broken link {target}", page.display()));
+            assert!(
+                resolved.exists(),
+                "{}: broken link {target}",
+                page.display()
+            );
+            let resolved = resolved.canonicalize().unwrap();
             assert!(resolved.starts_with(&repository), "link leaves repository");
         }
     }
@@ -251,7 +269,10 @@ fn guide_index_covers_readme_task_groups() {
         .next()
         .unwrap();
     let mut count = 0;
-    for line in groups.lines().filter(|line| line.starts_with("- [")) {
+    for line in groups.lines() {
+        if !line.starts_with("- [") {
+            continue;
+        }
         let page = line.split("/blob/main/docs/guide/").nth(1).unwrap();
         let page = page.split(')').next().unwrap();
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");

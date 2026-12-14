@@ -5,10 +5,9 @@ const README: &str = include_str!("../README.md");
 #[test]
 fn readme_sections_follow_user_order() {
     let heading_position = |heading: &str| {
-        README.find(&format!("\n{heading}\n")).map_or_else(
-            || panic!("README must have the heading {heading}"),
-            |offset| offset + 1,
-        )
+        let offset = README.find(&format!("\n{heading}\n"));
+        assert!(offset.is_some(), "README must have the heading {heading}");
+        offset.unwrap() + 1
     };
     // Given the README, when reading its first line, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-elliptic-modular"));
@@ -31,10 +30,7 @@ fn readme_sections_follow_user_order() {
 
     // Given the README, when reading the introduction, then shared words and Languages precede Install.
     let intro = &README[..heading_position("## Install")];
-    let shared = std::fs::read_to_string(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"),
-    )
-    .unwrap_or_else(|_| README.to_owned());
+    let shared = shared_page();
     let description = shared
         .split("This library calculates")
         .nth(1)
@@ -50,21 +46,17 @@ fn readme_sections_follow_user_order() {
 #[test]
 fn readme_function_sections_have_complete_contracts() {
     // Given the shared function list, when reading each README section, then all call details are present.
-    let shared = std::fs::read_to_string(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"),
-    )
-    .unwrap_or_else(|_| README.to_owned());
-    for section in shared
-        .split("\n### ")
-        .skip(1)
-        .filter(|section| section.contains("**In plain words:**"))
-    {
+    let shared = shared_page();
+    for section in shared.split("\n### ").skip(1) {
+        if !section.contains("**In plain words:**") {
+            continue;
+        }
         let name = section.lines().next().unwrap();
         let heading = format!("### {name}\n");
         let body = README
             .split(&heading)
             .nth(1)
-            .unwrap_or_else(|| panic!("missing {name}"))
+            .expect("each shared function must have a README section")
             .split("\n##")
             .next()
             .unwrap();
@@ -103,10 +95,7 @@ fn readme_has_releases_help_and_exact_footer() {
     assert!(README.contains("0.1.1 (2026-12-08)"));
     assert!(README.contains("0.1.0 (2026-12-07)"));
     assert!(README.contains("https://github.com/ricemath/ricemath-elliptic-modular/issues"));
-    let shared = std::fs::read_to_string(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"),
-    )
-    .unwrap_or_else(|_| README.to_owned());
+    let shared = shared_page();
     let footer = shared.rsplit("\n---\n").next().unwrap();
     assert!(README.ends_with(footer));
 
@@ -134,5 +123,15 @@ fn readme_has_releases_help_and_exact_footer() {
             !README.contains(forbidden),
             "README must not contain {forbidden:?}"
         );
+    }
+}
+
+fn shared_page() -> String {
+    // Packaged tests also run without the shared page, which is outside the crate file list.
+    match std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"),
+    ) {
+        Ok(shared) => shared,
+        Err(_) => README.to_owned(),
     }
 }

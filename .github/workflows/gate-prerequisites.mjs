@@ -208,6 +208,40 @@ if (process.argv[2] === '--check-wheels') {
     assert.match(source, /sudo apt-get install[^\n]*\bwine\b/);
     assert.match(source, /rustup target add[^\n]*\bx86_64-pc-windows-gnu\b/);
   });
+  // Given each Cargo.lock of the repository, when the setup is read, then it fetches that lock.
+  test('setup fetches every Cargo.lock', () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    const locks = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' }).stdout
+      .split('\n').filter(Boolean);
+    assert.ok(locks.length > 0, 'no Cargo.lock found');
+    for (const lock of locks) {
+      const dir = dirname(lock);
+      const pattern = dir === '.'
+        ? /^cargo fetch --locked\s*$/m
+        : new RegExp(`^cargo fetch --locked --manifest-path ${dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/Cargo\\.toml\\s*$`, 'm');
+      assert.match(source, pattern, `setup does not fetch ${lock}`);
+    }
+  });
+  // Given a tool in the gate tool list, when the setup does not install it, then the test fails and names the tool.
+  test('setup provides every tool of the gate', () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    const image = new Set(['c++', 'cc', 'g++', 'gcc', 'nm', 'perl', 'prove', 'python3', 'node', 'go', 'cargo', 'rustup']);
+    const provider = {
+      'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', eslint: 'eslint@', gofumpt: 'gofumpt@',
+      goimports: 'goimports@', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@', mh_lint: 'miss_hit==',
+      mh_metric: 'miss_hit==', mh_style: 'miss_hit==', mkoctfile: 'octave-dev', octave: 'octave',
+      perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prettier: 'prettier@', ruff: 'ruff==',
+      staticcheck: 'staticcheck@', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    };
+    const list = readFileSync(gate, 'utf8').match(/for tool in ([\s\S]*?); do/)[1].replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean);
+    for (const tool of list) {
+      if (image.has(tool)) continue;
+      assert.ok(provider[tool], `tool ${tool} has no known provider`);
+      assert.ok(source.includes(provider[tool]), `setup does not install tool ${tool}`);
+    }
+    assert.ok(source.includes('pytest=='), 'setup does not install pytest');
+    assert.ok(source.includes('libtest2-suite-perl'), 'setup does not install Test2::V0');
+  });
   test('CI provisions and runs the gate directly', () => {
     const source = readFileSync('.github/workflows/release-ci.yml', 'utf8');
     assert.match(source, /run: bash \.github\/workflows\/gate-setup\.sh/);

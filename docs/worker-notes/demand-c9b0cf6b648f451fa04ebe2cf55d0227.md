@@ -23,3 +23,4 @@ The retry passed Go lint and race tests, then stopped because git archive produc
 Confirmed the git shim returns a corrupt 12,288-byte archive, while /usr/bin/git returns a valid 634,880-byte archive with 53 members. Retry the unchanged gate using system git only for its read-only archive command and writable Go lint caches.
 The final gate run is active with the two environment-only workarounds. The user-page checker passes again, and the single stale Excel assertion remains the only code change.
 The final gate passed the previously blocked standalone Go-module check and advanced to Perl checks. Environment workarounds are effective and no gate file was changed.
+The final gate advanced through Perl and WebAssembly to Python, where all 182 package tests passed. Waiting for wheel, MATLAB and Excel checks.

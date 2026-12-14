@@ -72,4 +72,4 @@ function runBlock(block, node) {
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }
-});
+}

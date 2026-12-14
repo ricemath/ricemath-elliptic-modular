@@ -17,3 +17,4 @@ Final gate rerun passed Go standalone archive, Ada formatting, 33 SPARK proof ch
 Full gate passed Perl, WebAssembly and Python checks and reached MATLAB validation. Ada remains clean and within its file budget; waiting for the final gate result.
 - 2026-12-14T22:33:45Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, ada/src/ricemath_elliptic_modular.adb, ada/src/ricemath_elliptic_modular.ads, ada/tests/test_runner.adb, docs/perl.md, docs/worker-notes/demand-b0bf4d2a3bf74e81868c6fe9f1cc6e56.md, perl/t/00-dist.t, tools/gate.sh.
 Final gate passed MATLAB and all 21 Excel tests, then Wine failed to create its runtime directory under read-only /run/user/1000. Rerun with a writable runtime directory; no library failure was found.
+The final rerun now uses a private target/runtime for Wine, with its existing prefix already under target/xll. Early lint and compilation checks pass; all source changes are complete.

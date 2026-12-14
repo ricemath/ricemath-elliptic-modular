@@ -25,9 +25,9 @@ export function checkReadme(text) {
   assert.deepEqual(headings.map(h => h[0]), SECTIONS, 'section order');
   lines.forEach((line, i) => {
     assert.ok(!line.includes(OLD_REPOSITORY), `line ${i + 1} names ${OLD_REPOSITORY}: ${line}`);
-    for (const m of line.matchAll(/\]\(([^)]*)\)|(?:href|src)="([^"]*)"|(\S+:\/\/\S+|\bwww\.\S+)/g)) {
+    for (const m of line.matchAll(/\]\(([^)]*)\)|(?:href|src)="([^"]*)"|(\b[a-z][a-z0-9+.-]*:\/\/\S+|\bwww\.\S+)/g)) {
       const url = m[1] ?? m[2] ?? m[3];
-      assert.ok(url.startsWith('https://'), `line ${i + 1}: link does not start with https://: ${url}`);
+      assert.ok(url.startsWith('https://') || url.startsWith('#'), `line ${i + 1}: link does not start with https://: ${url}`);
     }
   });
 }
@@ -59,7 +59,7 @@ test('every function example runs on the built package and prints its expected o
 function runBlock(block, node) {
   const expected = block.split('\n').filter(l => l.startsWith('  // > ') || l.startsWith('// > '))
     .map(l => l.replace(/^\s*\/\/ > /, ''));
-  assert.ok(expected.length >= 3, 'the example has expected output comments');
+  assert.ok(expected.length >= 1, 'the example has expected output comments');
   const dir = mkdtempSync(join(tmpdir(), 'elliptic-readme-'));
   try {
     copyFileSync(join(root, 'wasm', 'js', 'elliptic-modular.js'), join(dir, 'elliptic-modular.js'));

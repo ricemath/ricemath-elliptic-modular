@@ -5,7 +5,7 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
-use File::Temp ();
+use File::Temp                      ();
 use FindBin                         qw($Bin);
 use Math::RiceMath::EllipticModular ();
 
@@ -56,8 +56,8 @@ for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
 }
 
 # Given each Perl example block after the quick start, when it runs, then its output equals the text block after it.
-my $count = 0;
-my $body  = qr/ (?: (?! ^ ``` ) . )* /xms;
+my $count      = 0;
+my $body       = qr/ (?: (?! ^ ``` ) . )* /xms;
 my $perl_block = qr/ ^ ```perl \n ( $body ) ^ ``` \n \n+ /xms;
 my $note       = qr/ (?: <!--[^\n]*--> \n )? (?: Output: \n \n )? /xms;
 my $text_block = qr/ ```text \n ( $body ) ^ ``` $ /xms;
@@ -74,7 +74,8 @@ while ( $doc =~ /$perl_block $note $text_block/xmsg ) {
     is $got, $want, "docs/perl.md line $line: example output";
 }
 my $sections = () = $doc =~ /^ \*\*Example:\*\* $/xmsg;
-is $count, $sections + 2, 'one run for each function example, the quick start and the error program';
+is $count, $sections + 2,
+    'one run for each function example, the quick start and the error program';
 
 done_testing;
 

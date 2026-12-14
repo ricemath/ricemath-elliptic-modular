@@ -27,3 +27,4 @@ The final gate advanced through Perl and WebAssembly to Python, where all 182 pa
 The final gate passed the Python wheel checks and reached MATLAB. MATLAB generated-file, style, lint and metric checks passed; the MEX C checks are running.
 MATLAB checks and all Excel tests passed, including the repaired README-link check. The gate is now building the Windows XLL C API library.
 The gate passed all 21 Excel tests and the XLL build/lint checks, then Wine failed to create its runtime directory on the read-only filesystem. Retry with a private XDG_RUNTIME_DIR under /tmp, retaining the earlier cache/archive workarounds.
+The gate retry is running with a writable Wine runtime directory. The user-page checker passed again; no repository configuration or source was changed for the environment failures.

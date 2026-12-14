@@ -11,3 +11,4 @@ Confirmed the Ada gate block with all Ada tools absent: exactly five expected SK
 The first full gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG and Go lint caches under target/. Added the text-length postcondition to make message concatenation bounds explicit for SPARK.
 GNATprove now reports all 33 checks proved. Both AUnit instances pass after a strict rebuild. The full gate is rerunning with writable caches; no build artifacts appeared under ada/.
 The rerun passed Rust, C, and Go lint and tests with writable caches. It is now checking Go cross builds before the Ada gate steps.
+The gate reached Go's isolated archive check, but the environment git shim corrupts binary archive output. Reproduced the failure and confirmed /usr/bin/git produces a valid archive. Rerun the unchanged gate with the system Git and writable lint caches.

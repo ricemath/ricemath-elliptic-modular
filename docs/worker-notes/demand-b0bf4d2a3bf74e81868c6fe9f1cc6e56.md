@@ -19,3 +19,4 @@ The final full gate has passed Ada build, formatter, all 33 SPARK proofs, and bo
 The final gate passed Perl and WebAssembly checks and all 183 Python package tests. It built the wheel and is continuing through packaging and remaining bindings.
 Wheel installation tests passed. MATLAB/Octave replayed 5560 rows with no differences; the gate has reached Excel checks.
 All 21 Excel Node tests passed. The gate is now linting the XLL cross build; no further source changes are needed.
+XLL compilation and lint passed. Wine could not create its server directory under read-only /run/user/1000. Rerun the final gate with XDG_RUNTIME_DIR in target/ as well as writable lint caches and system Git.

@@ -28,6 +28,7 @@ This program calculates K and E at `m = 0.5`, then sn, cn and dn, then Klein j a
 
 ```python
 import pyrmathellipticmodular as em
+
 m = 0.5
 print(em.ellipk(m))
 print(em.ellipe(m))
@@ -47,6 +48,7 @@ This program shows an error. K is infinite at `m = 1`, so the call raises an exc
 
 ```python
 import pyrmathellipticmodular as em
+
 try:
     em.ellipk(1.0)
 except em.NoValueError as error:
@@ -78,7 +80,9 @@ Index:
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.ellipk(0.5))
+import pyrmathellipticmodular as em
+
+print(em.ellipk(0.5))
 ```
 ```text
 1.8540746773013717
@@ -97,7 +101,9 @@ import pyrmathellipticmodular as em; print(em.ellipk(0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.ellipe(0.5))
+import pyrmathellipticmodular as em
+
+print(em.ellipe(0.5))
 ```
 ```text
 1.3506438810476753
@@ -117,7 +123,9 @@ import pyrmathellipticmodular as em; print(em.ellipe(0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.ellippi(0.2, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.ellippi(0.2, 0.5))
 ```
 ```text
 2.0929565827318752
@@ -138,7 +146,9 @@ import pyrmathellipticmodular as em; print(em.ellippi(0.2, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.ellipf(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.ellipf(0.3, 0.5))
 ```
 ```text
 0.3022546685750176
@@ -158,7 +168,9 @@ import pyrmathellipticmodular as em; print(em.ellipf(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.ellipe_incomplete(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.ellipe_incomplete(0.3, 0.5))
 ```
 ```text
 0.2977753719531602
@@ -179,7 +191,9 @@ import pyrmathellipticmodular as em; print(em.ellipe_incomplete(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.ellippi_incomplete(0.2, 0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.ellippi_incomplete(0.2, 0.3, 0.5))
 ```
 ```text
 0.3040655506901384
@@ -200,7 +214,9 @@ import pyrmathellipticmodular as em; print(em.ellippi_incomplete(0.2, 0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.carlson_rf(1, 2, 3))
+import pyrmathellipticmodular as em
+
+print(em.carlson_rf(1, 2, 3))
 ```
 ```text
 0.7269459354689083
@@ -221,7 +237,9 @@ import pyrmathellipticmodular as em; print(em.carlson_rf(1, 2, 3))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.carlson_rd(1, 2, 3))
+import pyrmathellipticmodular as em
+
+print(em.carlson_rd(1, 2, 3))
 ```
 ```text
 0.29046028102899063
@@ -240,7 +258,9 @@ import pyrmathellipticmodular as em; print(em.carlson_rd(1, 2, 3))
 - **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is less than 0, or `y` is 0. Fix: Give finite numbers; Give `x` of 0 or more and `y` that is not 0.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.carlson_rc(1, 2))
+import pyrmathellipticmodular as em
+
+print(em.carlson_rc(1, 2))
 ```
 ```text
 0.7853981633974483
@@ -262,7 +282,9 @@ import pyrmathellipticmodular as em; print(em.carlson_rc(1, 2))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.carlson_rj(1, 2, 3, 4))
+import pyrmathellipticmodular as em
+
+print(em.carlson_rj(1, 2, 3, 4))
 ```
 ```text
 0.2398480997495677
@@ -283,7 +305,9 @@ import pyrmathellipticmodular as em; print(em.carlson_rj(1, 2, 3, 4))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.carlson_rg(1, 2, 3))
+import pyrmathellipticmodular as em
+
+print(em.carlson_rg(1, 2, 3))
 ```
 ```text
 1.4018470999908952
@@ -304,7 +328,9 @@ import pyrmathellipticmodular as em; print(em.carlson_rg(1, 2, 3))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_sn_cn_dn(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_cn_dn(0.3, 0.5))
 ```
 ```text
 SnCnDn(sn=0.2934127331684554, cn=0.9559858618277871, dn=0.9782405041743613)
@@ -324,7 +350,9 @@ SnCnDn(sn=0.2934127331684554, cn=0.9559858618277871, dn=0.9782405041743613)
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_sn(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn(0.3, 0.5))
 ```
 ```text
 0.2934127331684554
@@ -344,7 +372,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_sn(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_cn(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_cn(0.3, 0.5))
 ```
 ```text
 0.9559858618277871
@@ -364,7 +394,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_cn(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_dn(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_dn(0.3, 0.5))
 ```
 ```text
 0.9782405041743613
@@ -384,7 +416,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_dn(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_sn_cn_dn_any_m(0.3, 1.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_cn_dn_any_m(0.3, 1.5))
 ```
 ```text
 SnCnDn(sn=0.28921985591153093, cn=0.9572626990259848, dn=0.9351619177552997)
@@ -404,7 +438,9 @@ SnCnDn(sn=0.28921985591153093, cn=0.9572626990259848, dn=0.9351619177552997)
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_sn_any_m(0.3, 1.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_any_m(0.3, 1.5))
 ```
 ```text
 0.28921985591153093
@@ -424,7 +460,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_sn_any_m(0.3, 1.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_cn_any_m(0.3, 1.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_cn_any_m(0.3, 1.5))
 ```
 ```text
 0.9572626990259848
@@ -444,7 +482,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_cn_any_m(0.3, 1.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_dn_any_m(0.3, 1.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_dn_any_m(0.3, 1.5))
 ```
 ```text
 0.9351619177552997
@@ -464,7 +504,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_dn_any_m(0.3, 1.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_am(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_am(0.3, 0.5))
 ```
 ```text
 0.2977947491298303
@@ -484,7 +526,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_am(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_arcsn(0.5, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_arcsn(0.5, 0.5))
 ```
 ```text
 0.5356227328054033
@@ -504,7 +548,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_arcsn(0.5, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_arccn(0.5, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_arccn(0.5, 0.5))
 ```
 ```text
 1.1424290580457772
@@ -524,7 +570,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_arccn(0.5, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_arcdn(0.9, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_arcdn(0.9, 0.5))
 ```
 ```text
 0.6887927923955088
@@ -544,7 +592,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_arcdn(0.9, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_epsilon(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_epsilon(0.3, 0.5))
 ```
 ```text
 0.29561845563432537
@@ -564,7 +614,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_epsilon(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_zeta(0.3, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_zeta(0.3, 0.5))
 ```
 ```text
 0.07707646847765584
@@ -585,7 +637,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_zeta(0.3, 0.5))
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_sn_cn_dn_complex(0.3 + 0.1j, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_cn_dn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
 SnCnDnComplex(sn=(0.29549562044953126+0.09371230856152579j), cn=(0.9603623087398087-0.0288345101740644j), dn=(0.9802712214093009-0.014124446457958238j))
@@ -605,7 +659,9 @@ SnCnDnComplex(sn=(0.29549562044953126+0.09371230856152579j), cn=(0.9603623087398
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_sn_complex(0.3 + 0.1j, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
 (0.29549562044953126+0.09371230856152579j)
@@ -625,7 +681,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_sn_complex(0.3 + 0.1j, 0.5)
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_cn_complex(0.3 + 0.1j, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_cn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
 (0.9603623087398087-0.0288345101740644j)
@@ -645,7 +703,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_cn_complex(0.3 + 0.1j, 0.5)
   - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.jacobi_dn_complex(0.3 + 0.1j, 0.5))
+import pyrmathellipticmodular as em
+
+print(em.jacobi_dn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
 (0.9802712214093009-0.014124446457958238j)
@@ -663,7 +723,9 @@ import pyrmathellipticmodular as em; print(em.jacobi_dn_complex(0.3 + 0.1j, 0.5)
 - **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.nome(0.5))
+import pyrmathellipticmodular as em
+
+print(em.nome(0.5))
 ```
 ```text
 0.04321391826377225
@@ -681,7 +743,9 @@ import pyrmathellipticmodular as em; print(em.nome(0.5))
 - **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `q` is less than 0 or more than 1. Fix: Give finite numbers; Give `q` from 0 to 1.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.parameter_from_nome(0.1))
+import pyrmathellipticmodular as em
+
+print(em.parameter_from_nome(0.1))
 ```
 ```text
 0.8024032982175765
@@ -701,7 +765,9 @@ import pyrmathellipticmodular as em; print(em.parameter_from_nome(0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta1(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta1(0.3, 0.1))
 ```
 ```text
 (0.3235576292849178+0j)
@@ -721,7 +787,9 @@ import pyrmathellipticmodular as em; print(em.theta1(0.3, 0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta2(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta2(0.3, 0.1))
 ```
 ```text
 (1.0814415936176902+0j)
@@ -741,7 +809,9 @@ import pyrmathellipticmodular as em; print(em.theta2(0.3, 0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta3(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta3(0.3, 0.1))
 ```
 ```text
 (1.1651395940784266+0j)
@@ -761,7 +831,9 @@ import pyrmathellipticmodular as em; print(em.theta3(0.3, 0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta4(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta4(0.3, 0.1))
 ```
 ```text
 (0.8350053490233637+0j)
@@ -781,7 +853,9 @@ import pyrmathellipticmodular as em; print(em.theta4(0.3, 0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta1_prime(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta1_prime(0.3, 0.1))
 ```
 ```text
 (1.053477353985138+0j)
@@ -801,7 +875,9 @@ import pyrmathellipticmodular as em; print(em.theta1_prime(0.3, 0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta2_prime(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta2_prime(0.3, 0.1))
 ```
 ```text
 (-0.35880188414728004+0j)
@@ -821,7 +897,9 @@ import pyrmathellipticmodular as em; print(em.theta2_prime(0.3, 0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta3_prime(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta3_prime(0.3, 0.1))
 ```
 ```text
 (-0.2266026323129606+0j)
@@ -841,7 +919,9 @@ import pyrmathellipticmodular as em; print(em.theta3_prime(0.3, 0.1))
   - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta4_prime(0.3, 0.1))
+import pyrmathellipticmodular as em
+
+print(em.theta4_prime(0.3, 0.1))
 ```
 ```text
 (0.22511136977541088+0j)
@@ -861,7 +941,9 @@ import pyrmathellipticmodular as em; print(em.theta4_prime(0.3, 0.1))
 - **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.theta_tau(0.3, 1j))
+import pyrmathellipticmodular as em
+
+print(em.theta_tau(0.3, 1j))
 ```
 ```text
 Theta(theta1=(0.26814395627640497+0j), theta2=(0.8722071860195225+0j), theta3=(1.0713344989366258+0j), theta4=(0.9286705557255553+0j))
@@ -880,7 +962,9 @@ Theta(theta1=(0.26814395627640497+0j), theta2=(0.8722071860195225+0j), theta3=(1
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.dedekind_eta(1j))
+import pyrmathellipticmodular as em
+
+print(em.dedekind_eta(1j))
 ```
 ```text
 (0.7682254223260566+0j)
@@ -899,7 +983,9 @@ import pyrmathellipticmodular as em; print(em.dedekind_eta(1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.eisenstein_e4(1j))
+import pyrmathellipticmodular as em
+
+print(em.eisenstein_e4(1j))
 ```
 ```text
 (1.4557628922687091+0j)
@@ -918,7 +1004,9 @@ import pyrmathellipticmodular as em; print(em.eisenstein_e4(1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.eisenstein_e6(1j))
+import pyrmathellipticmodular as em
+
+print(em.eisenstein_e6(1j))
 ```
 ```text
 (-3.358796536299397e-16+0j)
@@ -937,7 +1025,9 @@ import pyrmathellipticmodular as em; print(em.eisenstein_e6(1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.modular_discriminant(1j))
+import pyrmathellipticmodular as em
+
+print(em.modular_discriminant(1j))
 ```
 ```text
 (0.0017853698506421476+0j)
@@ -956,7 +1046,9 @@ import pyrmathellipticmodular as em; print(em.modular_discriminant(1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.klein_j(1j))
+import pyrmathellipticmodular as em
+
+print(em.klein_j(1j))
 ```
 ```text
 (1728.0000000000036+0j)
@@ -975,7 +1067,9 @@ import pyrmathellipticmodular as em; print(em.klein_j(1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.eisenstein_e2(1j))
+import pyrmathellipticmodular as em
+
+print(em.eisenstein_e2(1j))
 ```
 ```text
 (0.954929658551372+0j)
@@ -997,7 +1091,9 @@ import pyrmathellipticmodular as em; print(em.eisenstein_e2(1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number; `tau` is so far from the origin that the whole-number steps do not fit in the number type. Fix: Move the input away from the extreme value; Give a `tau` of smaller size.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.reduce_tau(0.3 + 0.01j))
+import pyrmathellipticmodular as em
+
+print(em.reduce_tau(0.3 + 0.01j))
 ```
 ```text
 Reduced(tau=(0.3000000000000011+1j), a=3, b=-1, c=10, d=-3, eta_root=21)
@@ -1016,7 +1112,9 @@ Reduced(tau=(0.3000000000000011+1j), a=3, b=-1, c=10, d=-3, eta_root=21)
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.weierstrass_g2(1j))
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_g2(1j))
 ```
 ```text
 (189.0727201292338+0j)
@@ -1035,7 +1133,9 @@ import pyrmathellipticmodular as em; print(em.weierstrass_g2(1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.weierstrass_g3(1j))
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_g3(1j))
 ```
 ```text
 (-9.567735387900453e-14+0j)
@@ -1055,7 +1155,9 @@ import pyrmathellipticmodular as em; print(em.weierstrass_g3(1j))
   - `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.weierstrass_p(0.3, 1j))
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_p(0.3, 1j))
 ```
 ```text
 (11.983914315845535+0j)
@@ -1075,7 +1177,9 @@ import pyrmathellipticmodular as em; print(em.weierstrass_p(0.3, 1j))
   - `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.weierstrass_p_prime(0.3, 1j))
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_p_prime(0.3, 1j))
 ```
 ```text
 (-67.95888391909965+0j)
@@ -1095,7 +1199,9 @@ import pyrmathellipticmodular as em; print(em.weierstrass_p_prime(0.3, 1j))
   - `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.weierstrass_zeta(0.3, 1j))
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_zeta(0.3, 1j))
 ```
 ```text
 (3.2473128360704+0j)
@@ -1115,7 +1221,9 @@ import pyrmathellipticmodular as em; print(em.weierstrass_zeta(0.3, 1j))
   - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
-import pyrmathellipticmodular as em; print(em.weierstrass_sigma(0.3, 1j))
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_sigma(0.3, 1j))
 ```
 ```text
 (0.29808127736905315+0j)
@@ -1141,6 +1249,7 @@ Each error has the attributes `status`, `kind` (a `Kind` value), `kind_name`, `n
 
 ```python
 import pyrmathellipticmodular as em
+
 try:
     em.carlson_rf(0.0, 0.0, 1.0)
 except em.EllipticModularError as error:

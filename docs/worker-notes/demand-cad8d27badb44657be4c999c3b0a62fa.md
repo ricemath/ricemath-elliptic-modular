@@ -2,3 +2,5 @@ Will inspect the plan, provenance, and existing Ada test harness first.
 Will write failing tests for fixture parsing and replay, then implement within the Ada row limits.
 Will check the available libm source licence before adding provenance or reading implementation source.
 Will run focused Ada checks and the project gate and record remaining limitations.
+Progress: inspected the Ada harness and Rust/Go reader contracts; checking offline source availability before any port.
+The existing Ada AUnit suite builds and passes. The exact libm 0.2.16 source is absent from both offline Cargo source and archive caches.

@@ -101,8 +101,8 @@ func readHere(t *testing.T, name string) string {
 func TestReadmeSectionsInOrder(t *testing.T) {
 	text := readHere(t, "README.md")
 	want := []string{
-		"# ellipticmodular", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## License",
+		"# ellipticmodular, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	pos := 0
 	for _, heading := range want {
@@ -157,9 +157,10 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 func TestGuideLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]*)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readHere(t, name), -1) {
+		prose := regexp.MustCompile("(?s)```.*?```|`[^`\n]*`").ReplaceAllString(readHere(t, name), "")
+		for _, m := range link.FindAllStringSubmatch(prose, -1) {
 			target, _, _ := strings.Cut(m[1], "#")
-			if strings.HasPrefix(target, "https://") {
+			if target == "" || strings.HasPrefix(target, "https://") {
 				continue
 			}
 			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") {

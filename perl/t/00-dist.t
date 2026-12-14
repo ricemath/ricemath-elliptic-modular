@@ -25,7 +25,9 @@ close $manifest;
 chomp @listed;
 
 # Generated build and metadata files are not part of the check.
-my $generated = qr{\A(?:META\.(?:yml|json)|MYMETA\.(?:yml|json)|Makefile|Makefile\.old|pm_to_blib|blib/.*)\z}x;
+my $meta_files  = qr{(?:MY)?META[.](?:yml|json)}x;
+my $build_files = qr{Makefile(?:[.]old)?|pm_to_blib|blib/.*}x;
+my $generated   = qr{\A(?:$meta_files|$build_files)\z}x;
 @listed = grep { !/$generated/x } @listed;
 my @files;
 find(

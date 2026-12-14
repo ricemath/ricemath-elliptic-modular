@@ -2000,3 +2000,23 @@ perl/t/14-jacobi.t source OK
 perl/t/12-complex.t source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ............ ok
+perl/t/12-complex.t ......... ok
+perl/t/13-complete.t ........ ok
+perl/t/14-jacobi.t .......... ok
+perl/t/15-jacobi_complex.t .. ok
+perl/t/16-nome.t ............ ok
+perl/t/17-modular.t ......... ok
+perl/t/20-docs.t ............ ok
+perl/t/21-dist.t ............ ok
+All tests successful.
+Files=9, Tests=399,  7 wallclock secs ( 0.11 usr  0.03 sys +  5.59 cusr  0.96 csys =  6.69 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work)
+   Compiling ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work/capi)
+   Compiling ricemath-elliptic-modular-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work/wasm)

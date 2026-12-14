@@ -1,17 +1,25 @@
 # ricemath-elliptic-modular
 
-This crate calculates elliptic integrals, Jacobi elliptic functions, Jacobi theta functions and modular functions in Rust.
-It is for engineers and scientists.
-It uses the arithmetic-geometric mean (AGM), the descending Landen transformation and q-series.
-Every function is validated against high-precision reference values.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
 
-- `no_std`: disable the default `std` feature.
-- No allocation.
-- No unsafe code.
-- `f32` and `f64` for real and complex arguments.
-- All transcendental math uses `libm` through `Float`.
+This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
+An engineer or a scientist uses them when a plain sine or cosine is not enough.
+One example is a pendulum that swings far. Its time for one swing needs an elliptic integral.
+Another example is the length of the curve of an ellipse.
+You give the library a number. It gives back the value, or a clear error when the input is not valid.
+It works with `f32` and `f64` numbers, and it needs no extra memory.
+
+The library is written in Rust. It uses the arithmetic-geometric mean (AGM, a way to find a number by averaging two numbers again and again), the descending Landen transformation (a chain of steps that makes the problem smaller each time) and q-series (sums of powers of a small number `q`).
+
+- `no_std`: turn off the default `std` feature.
+- The crate does not allocate memory.
+- The crate has no unsafe code.
+- The functions work with `f32` and `f64`, for real and complex arguments.
+- All transcendental math uses `libm` through the `Float` trait.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-elliptic-modular
@@ -23,196 +31,1180 @@ Or put this line in the `[dependencies]` section of your `Cargo.toml`:
 ricemath-elliptic-modular = "0.1"
 ```
 
-For `no_std`, add `default-features = false` to the dependency.
+The crate needs Rust 1.85 or newer (edition 2024). It is tested on Linux, macOS and Windows, on x86_64 and arm64, and on big-endian and RISC-V Linux targets. The [platforms page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/platforms.md) lists the details.
 
-## Example
+To use the crate without the standard library (`no_std`), add `default-features = false` to the dependency.
 
-This example calculates K and E at the parameter `m = 1/2` with the AGM.
-Then it checks the Legendre relation.
-Put the body in a function that returns `Result<(), ricemath_elliptic_modular::Error>`.
-The same body runs in `tests/doc_examples.rs::readme_quick_start_block_1`.
+Import the functions from the crate root, for example `use ricemath_elliptic_modular::{Complex, Error, ellipe, ellipk};`.
+
+The Languages line at the top of this page links the pages for the other languages. The Go module, the C library, the Perl module, the MATLAB and Octave package and the Excel add-ins are in the repository and in no package registry. Build them from a checkout, as the page of each language says.
+
+## Quick start
+
+This program gets a result. It calculates K and E at the parameter `m = 1/2`. Then it checks the Legendre relation.
 
 ```rust
 use ricemath_elliptic_modular::{ellipe, ellipk};
-let m = 0.5_f64;
-let k = ellipk(m)?;
-let e = ellipe(m)?;
-let complementary_k = ellipk(1.0 - m)?;
-let complementary_e = ellipe(1.0 - m)?;
-let legendre = e * complementary_k + complementary_e * k - k * complementary_k;
-assert!(k.is_finite());
-assert!(e.is_finite());
-assert!((legendre - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
+
+fn main() -> Result<(), ricemath_elliptic_modular::Error> {
+    let m = 0.5_f64;
+    let k = ellipk(m)?;
+    let e = ellipe(m)?;
+    let complementary_k = ellipk(1.0 - m)?;
+    let complementary_e = ellipe(1.0 - m)?;
+    let legendre = e * complementary_k + complementary_e * k - k * complementary_k;
+    println!("K = {k:.6}, E = {e:.6}");
+    println!("Legendre relation = {legendre:.6}");
+    Ok(())
+}
 ```
 
-## What you can compute
+It prints:
 
-- [Compute complete elliptic integrals K and E from parameter m](docs/guide/complete-elliptic-integrals-from-parameter.md).
-- [Convert between elliptic nome q and parameter m](docs/guide/elliptic-nome-and-parameter.md).
-- [Compute real Jacobi sn, cn, dn and amplitude](docs/guide/real-jacobi-elliptic-functions.md).
-- [Compute complex Jacobi sn, cn and dn](docs/guide/complex-jacobi-elliptic-functions.md).
-- [Compute Jacobi theta functions from a complex nome](docs/guide/jacobi-theta-functions-from-nome.md).
-- [Reduce tau to the modular fundamental domain](docs/guide/reduce-tau-to-fundamental-domain.md).
-- [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](docs/guide/modular-functions-from-tau.md).
+```text
+TODO
+```
 
-The [guide index](docs/guide/index.md) has a map: “Which function do I need?”.
+This program shows an error. The parameter `m = 1.5` is more than 1, so `ellipk` returns an error.
 
-## Find a function
+```rust
+use ricemath_elliptic_modular::{Error, ellipk};
 
-The crate root re-exports every function below.
-Each function returns `Result<value, Error>`.
-All quantities are dimensionless.
-Angular arguments and amplitudes are the exception: they are in radians (rad).
-The elliptic arguments `u` and `z` use the dimensionless elliptic-integral convention.
-The parameter is **`m = k²`**, where `k` is the modulus.
+fn main() {
+    match ellipk(1.5_f64) {
+        Ok(k) => println!("K = {k}"),
+        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(other) => println!("other error: {other}"),
+    }
+}
+```
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `ellipk` | Complete first-kind integral K (dimensionless) | `m` (dimensionless) | AGM; finite `m <= 1`; pole at `m = 1`. |
-| `ellipe` | Complete second-kind integral E (dimensionless) | `m` (dimensionless) | AGM; finite `m <= 1`; E(1) = 1. |
-| `nome` | Elliptic nome q (dimensionless) | `m` (dimensionless) | `m` in [0, 1]; q = exp(-π K(1-m)/K(m)), with endpoint limits. |
-| `parameter_from_nome` | Parameter m (dimensionless) | Real `q` (dimensionless) | `q` in [0, 1]; `q >= 0.9` rounds to m = 1. |
-| `jacobi_sn_cn_dn` | Tuple (sn, cn, dn), each dimensionless | `u`, `m` (dimensionless) | Descending Landen; finite `u`, `m` in [0, 1]. |
-| `jacobi_sn` | Jacobi sn (dimensionless) | `u`, `m` (dimensionless) | Elliptic sine; same domain as tuple. |
-| `jacobi_cn` | Jacobi cn (dimensionless) | `u`, `m` (dimensionless) | Elliptic cosine; same domain as tuple. |
-| `jacobi_dn` | Jacobi dn (dimensionless) | `u`, `m` (dimensionless) | Delta amplitude; same domain as tuple. |
-| `jacobi_am` | Continuous Jacobi amplitude (rad) | `u`, `m` (dimensionless) | Inverse of F(amplitude, m); same real domain. |
-| `jacobi_sn_cn_dn_complex` | Complex tuple (sn, cn, dn), each dimensionless | Complex `z`, real `m` (dimensionless) | Addition formulas; finite `z`, `m` in [0, 1]. |
-| `jacobi_sn_complex` | Complex Jacobi sn (dimensionless) | Complex `z`, real `m` (dimensionless) | Same domain as complex tuple; poles give NoValue. |
-| `jacobi_cn_complex` | Complex Jacobi cn (dimensionless) | Complex `z`, real `m` (dimensionless) | Same domain as complex tuple; poles give NoValue. |
-| `jacobi_dn_complex` | Complex Jacobi dn (dimensionless) | Complex `z`, real `m` (dimensionless) | Same domain as complex tuple; poles give NoValue. |
-| `theta1` | Complex Jacobi θ₁ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Theta series; finite inputs, abs(q) <= THETA_Q_MAX. |
-| `theta2` | Complex Jacobi θ₂ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Principal q^(1/4); same theta domain. |
-| `theta3` | Complex Jacobi θ₃ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Same theta domain. |
-| `theta4` | Complex Jacobi θ₄ (dimensionless) | Complex `z` (rad), complex `q` (dimensionless) | Same theta domain. |
-| `reduce_tau` | Reduced tau, integer matrix and eta-root index (dimensionless) | Complex `tau` (dimensionless) | Fundamental domain of SL(2, Z); Im(tau) > 0. |
-| `dedekind_eta` | Complex Dedekind η (dimensionless) | Complex `tau` (dimensionless) | Eta product after reduction; Im(tau) > 0. |
-| `eisenstein_e4` | Complex normalized Eisenstein E4 (dimensionless) | Complex `tau` (dimensionless) | Weight 4 q-series after reduction; Im(tau) > 0. |
-| `eisenstein_e6` | Complex normalized Eisenstein E6 (dimensionless) | Complex `tau` (dimensionless) | Weight 6 q-series after reduction; Im(tau) > 0. |
-| `modular_discriminant` | Complex modular Δ = η²⁴ (dimensionless) | Complex `tau` (dimensionless) | q product after reduction; Im(tau) > 0. |
-| `klein_j` | Complex Klein j (dimensionless) | Complex `tau` (dimensionless) | E4³/Δ; j(i) = 1728, not the normalization j/1728. |
+It prints:
 
-The theta nome is `q = exp(i π tau)`.
-The modular q-series use `exp(2 π i tau)`.
-The crate root re-exports `THETA_Q_MAX = 0.6`.
-`Complex<T>` has the public fields `re` and `im`.
-`Reduced<T>` holds the output of the reduction.
-`Float` supports only `f32` and `f64`.
-`VERSION` gives the package version.
+```text
+TODO
+```
 
-## Handle errors and choose input types
+## Functions
 
-The root `Error` enum is non-exhaustive.
+The crate root re-exports every function below. Each function returns `Result<value, Error>`.
+The parameter is `m = k²`, where `k` is the modulus (a number that sets the shape of the ellipse).
+All quantities have no unit, except angles. Amplitudes and the angle `z` of the theta functions are in radians (rad).
+The theta nome is `q = exp(i π tau)`. The modular q-series use `exp(2 π i tau)`.
+`T` in a signature means `f32` or `f64`. Each function works with both types, and the section of a function covers both.
+Each name in the index links to its section.
+
+Guides by task:
+
+- [Compute complete elliptic integrals K and E from parameter m](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/complete-elliptic-integrals-from-parameter.md).
+- [Convert between elliptic nome q and parameter m](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/elliptic-nome-and-parameter.md).
+- [Compute real Jacobi sn, cn, dn and amplitude](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/real-jacobi-elliptic-functions.md).
+- [Compute complex Jacobi sn, cn and dn](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/complex-jacobi-elliptic-functions.md).
+- [Compute Jacobi theta functions from a complex nome](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/jacobi-theta-functions-from-nome.md).
+- [Reduce tau to the modular fundamental domain](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/reduce-tau-to-fundamental-domain.md).
+- [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/modular-functions-from-tau.md).
+
+The [guide index](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/index.md) has a map: "Which function do I need?".
+
+| Function | What it gives |
+|---|---|
+| [`ellipk`](#ellipk) | Gives the quarter length of the swing path for a pendulum, in a scaled form. |
+| [`ellipe`](#ellipe) | Gives the arc length of an ellipse, in a scaled form. |
+| [`nome`](#nome) | Turns the parameter `m` into the nome `q`. |
+| [`parameter_from_nome`](#parameter_from_nome) | Turns the nome `q` back into the parameter `m`. |
+| [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) | Gives the three Jacobi values for one input, in one call. |
+| [`jacobi_sn`](#jacobi_sn) | Tells you the sine-like Jacobi value. |
+| [`jacobi_cn`](#jacobi_cn) | Tells you the cosine-like Jacobi value. |
+| [`jacobi_dn`](#jacobi_dn) | Tells you the third Jacobi value, dn. |
+| [`jacobi_am`](#jacobi_am) | Tells you the angle of the swing, in radians, that matches the input `u`. |
+| [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) | Gives the three Jacobi values for a complex input, in one call. |
+| [`jacobi_sn_complex`](#jacobi_sn_complex) | Tells you the sine-like Jacobi value for a complex input. |
+| [`jacobi_cn_complex`](#jacobi_cn_complex) | Tells you the cosine-like Jacobi value for a complex input. |
+| [`jacobi_dn_complex`](#jacobi_dn_complex) | Tells you the third Jacobi value for a complex input. |
+| [`theta1`](#theta1) | Tells you the value of the theta function number 1 at the point `z`. |
+| [`theta2`](#theta2) | Tells you the value of the theta function number 2 at the point `z`. |
+| [`theta3`](#theta3) | Tells you the value of the theta function number 3 at the point `z`. |
+| [`theta4`](#theta4) | Tells you the value of the theta function number 4 at the point `z`. |
+| [`reduce_tau`](#reduce_tau) | Moves `tau` to the point of the same family that is easiest to use. |
+| [`dedekind_eta`](#dedekind_eta) | Tells you the Dedekind eta value at `tau`. |
+| [`eisenstein_e4`](#eisenstein_e4) | Tells you the Eisenstein series E4 at `tau`. |
+| [`eisenstein_e6`](#eisenstein_e6) | Tells you the Eisenstein series E6 at `tau`. |
+| [`modular_discriminant`](#modular_discriminant) | Tells you the modular discriminant at `tau`. |
+| [`klein_j`](#klein_j) | Tells you the Klein j-invariant at `tau`. |
+
+### `ellipk`
+
+**In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+
+**Call:**
+
+```rust
+pub fn ellipk<T: Float>(m: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | none | the parameter | a real number. It must be a finite number and not more than 1. |
+
+**Result:** Type: `T`. Unit: none. A real number greater than 0. It is pi/2 when `m` is 0.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `m` is not finite or is more than 1. It also fails at `m` = 1, where the value is infinite. It can fail when the iteration does not settle.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::ellipk;
+let k = ellipk(0.5_f64)?;
+println!("{k:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
+
+### `ellipe`
+
+**In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+
+**Call:**
+
+```rust
+pub fn ellipe<T: Float>(m: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | none | the parameter | a real number. It must be a finite number and not more than 1. |
+
+**Result:** Type: `T`. Unit: none. A real number. It is pi/2 when `m` is 0 and 1 when `m` is 1.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `m` is not finite or is more than 1. It can fail when the iteration does not settle.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::ellipe;
+let e = ellipe(0.5_f64)?;
+println!("{e:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
+
+### `nome`
+
+**In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+
+**Call:**
+
+```rust
+pub fn nome<T: Float>(m: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `T`. Unit: none. A real number `q` from 0 to 1. The ends 0 and 1 give 0 and 1.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+
+Details: `m` is not a number from 0 to 1.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::nome;
+let q = nome(0.5_f64)?;
+println!("{q:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses a fast series for `m` up to one half, and the complementary parameter above that.
+
+### `parameter_from_nome`
+
+**In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
+**Call:**
+
+```rust
+pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `T` | none | the nome | a real number from 0 to 1, including both. |
+
+**Result:** Type: `T`. Unit: none. A real number `m` from 0 to 1.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `q` is not a number from 0 to 1. It can fail when the iteration does not settle.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::parameter_from_nome;
+let m = parameter_from_nome(0.1_f64)?;
+println!("{m:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses a ratio of theta series, and then a few Newton steps (a repeated guess that gets better each time).
+
+### `jacobi_sn_cn_dn`
+
+**In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+
+**Call:**
+
+```rust
+pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `T` | none | the argument | any finite real number. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `(T, T, T)`. Unit: none. Three real numbers: sn, cn and dn. The tuple holds (sn, cn, dn).
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `u` is not finite. `m` is not a number from 0 to 1. It can fail when the iteration does not settle.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::jacobi_sn_cn_dn;
+let (sn, cn, dn) = jacobi_sn_cn_dn(0.5_f64, 0.5)?;
+println!("{sn:.6} {cn:.6} {dn:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses the descending Landen transformation: a chain of steps that makes the problem smaller each time.
+
+### `jacobi_sn`
+
+**In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
+**Call:**
+
+```rust
+pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `T` | none | the argument | any finite real number. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `T`. Unit: none. A real number from -1 to 1.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `u` is not finite. `m` is not a number from 0 to 1.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::jacobi_sn;
+let sn = jacobi_sn(0.5_f64, 0.5)?;
+println!("{sn:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses the descending Landen transformation.
+
+### `jacobi_cn`
+
+**In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+
+**Call:**
+
+```rust
+pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `T` | none | the argument | any finite real number. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `T`. Unit: none. A real number from -1 to 1.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `u` is not finite. `m` is not a number from 0 to 1.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::jacobi_cn;
+let cn = jacobi_cn(0.5_f64, 0.5)?;
+println!("{cn:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses the descending Landen transformation.
+
+### `jacobi_dn`
+
+**In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+
+**Call:**
+
+```rust
+pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `T` | none | the argument | any finite real number. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `T`. Unit: none. A real number. It is never less than the square root of 1 - `m`.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `u` is not finite. `m` is not a number from 0 to 1.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::jacobi_dn;
+let dn = jacobi_dn(0.5_f64, 0.5)?;
+println!("{dn:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses the descending Landen transformation.
+
+### `jacobi_am`
+
+**In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
+**Call:**
+
+```rust
+pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `T` | none | the argument | any finite real number. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `T`. Unit: radians (rad). A real number, in radians.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `u` is not finite. `m` is not a number from 0 to 1.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::jacobi_am;
+let am = jacobi_am(0.5_f64, 0.5)?;
+println!("{am:.6}");
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It uses the descending Landen transformation and builds the angle from its steps.
+
+### `jacobi_sn_cn_dn_complex`
+
+**In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+
+**Call:**
+
+```rust
+pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<(Complex<T>, Complex<T>, Complex<T>), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+`Complex<T>` is a struct with two public fields: `re` (the real part, type `T`) and `im` (the imaginary part, type `T`). Make a value with `Complex::new(re, im)`.
+
+**Result:** Type: `(Complex<T>, Complex<T>, Complex<T>)`. Unit: none. Three complex numbers: sn, cn and dn.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole (a point where the value is infinite). It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, jacobi_sn_cn_dn_complex};
+let z = Complex::new(0.5_f64, 0.25);
+let (sn, cn, dn) = jacobi_sn_cn_dn_complex(z, 0.5)?;
+println!("{:.6} {:.6}", sn.re, sn.im);
+println!("{:.6} {:.6}", cn.re, cn.im);
+println!("{:.6} {:.6}", dn.re, dn.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It splits the input in two parts and joins the real Jacobi values with an addition formula.
+
+### `jacobi_sn_complex`
+
+**In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
+**Call:**
+
+```rust
+pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, jacobi_sn_complex};
+let z = Complex::new(0.5_f64, 0.25);
+let sn = jacobi_sn_complex(z, 0.5)?;
+println!("{:.6} {:.6}", sn.re, sn.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It takes sn from the joined complex values.
+
+### `jacobi_cn_complex`
+
+**In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+
+**Call:**
+
+```rust
+pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, jacobi_cn_complex};
+let z = Complex::new(0.5_f64, 0.25);
+let cn = jacobi_cn_complex(z, 0.5)?;
+println!("{:.6} {:.6}", cn.re, cn.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It takes cn from the joined complex values.
+
+### `jacobi_dn_complex`
+
+**In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
+**Call:**
+
+```rust
+pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
+| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, jacobi_dn_complex};
+let z = Complex::new(0.5_f64, 0.25);
+let dn = jacobi_dn_complex(z, 0.5)?;
+println!("{:.6} {:.6}", dn.re, dn.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It takes dn from the joined complex values.
+
+### `theta1`
+
+**In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+
+**Call:**
+
+```rust
+pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
+| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+The constant `THETA_Q_MAX` is `0.6`. It is the largest size of `q` that the theta functions accept.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release).
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, theta1};
+let z = Complex::new(0.3_f64, 0.0);
+let q = Complex::new(0.2_f64, 0.0);
+let t = theta1(z, q)?;
+println!("{:.6} {:.6}", t.re, t.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `theta2`
+
+**In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
+**Call:**
+
+```rust
+pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
+| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release).
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, theta2};
+let z = Complex::new(0.3_f64, 0.0);
+let q = Complex::new(0.2_f64, 0.0);
+let t = theta2(z, q)?;
+println!("{:.6} {:.6}", t.re, t.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `theta3`
+
+**In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+
+**Call:**
+
+```rust
+pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
+| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release).
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, theta3};
+let z = Complex::new(0.3_f64, 0.0);
+let q = Complex::new(0.2_f64, 0.0);
+let t = theta3(z, q)?;
+println!("{:.6} {:.6}", t.re, t.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `theta4`
+
+**In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
+**Call:**
+
+```rust
+pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
+| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+
+Details: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release).
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, theta4};
+let z = Complex::new(0.3_f64, 0.0);
+let q = Complex::new(0.2_f64, 0.0);
+let t = theta4(z, q)?;
+println!("{:.6} {:.6}", t.re, t.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `reduce_tau`
+
+**In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+
+**Call:**
+
+```rust
+pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+
+**Result:** Type: `Reduced<T>`. Unit: none. A `Reduced` value. It holds the new `tau`, the whole numbers `a`, `b`, `c` and `d` of the matrix, and `eta_root`, a whole number from 0 to 23.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `tau` | `Complex<T>` | The reduced point, in the fundamental domain. |
+| `a`, `b`, `c`, `d` | `i64` | The entries of the matrix. They give `tau' = (a tau + b) / (c tau + d)` with `a d - b c = 1`. |
+| `eta_root` | `u8` | The index `r`, from 0 to 23, of the 24th root of unity `exp(i pi r / 12)` of the eta transformation. |
+
+`Reduced<T>` has the method `automorphy_factor`. It gives the factor `c tau + d` at the input point.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type,. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, reduce_tau};
+let tau = Complex::new(0.3_f64, 0.2);
+let r = reduce_tau(tau)?;
+println!("{:.6} {:.6}", r.tau.re, r.tau.im);
+println!("{} {} {} {} {}", r.a, r.b, r.c, r.d, r.eta_root);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
+
+### `dedekind_eta`
+
+**In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+
+**Call:**
+
+```rust
+pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, dedekind_eta};
+let tau = Complex::new(0.1_f64, 1.2);
+let eta = dedekind_eta(tau)?;
+println!("{:.6} {:.6}", eta.re, eta.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
+
+### `eisenstein_e4`
+
+**In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
+**Call:**
+
+```rust
+pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, eisenstein_e4};
+let tau = Complex::new(0.1_f64, 1.2);
+let e4 = eisenstein_e4(tau)?;
+println!("{:.6} {:.6}", e4.re, e4.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It moves `tau` to the fundamental domain and sums the q-series.
+
+### `eisenstein_e6`
+
+**In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+
+**Call:**
+
+```rust
+pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, eisenstein_e6};
+let tau = Complex::new(0.1_f64, 1.2);
+let e6 = eisenstein_e6(tau)?;
+println!("{:.6} {:.6}", e6.re, e6.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It moves `tau` to the fundamental domain and sums the q-series.
+
+### `modular_discriminant`
+
+**In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+
+**Call:**
+
+```rust
+pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, modular_discriminant};
+let tau = Complex::new(0.1_f64, 1.2);
+let delta = modular_discriminant(tau)?;
+println!("{:.6} {:.6}", delta.re, delta.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It moves `tau` to the fundamental domain and uses the q-product.
+
+### `klein_j`
+
+**In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
+**Call:**
+
+```rust
+pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+
+**Result:** Type: `Complex<T>`. Unit: none. A complex number. It is 1728 at `tau` = i.
+
+**Errors:**
+
+- `Error::InvalidInput`: an input is NaN, infinite or outside the limits in the table. Give inputs that meet the limits in the Inputs table.
+- `Error::Unsupported`: the input is valid, but this release does not support it. Give a point that this release supports.
+- `Error::NoValue`: the true value is a pole, or the result is not a finite number of the type. Move the input away from the pole, or use a smaller input.
+- `Error::NoConvergence`: an iteration does not meet its stop rule within its limit. Move the input away from the edge of its domain.
+
+Details: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type.
+
+**Example:**
+
+```rust
+use ricemath_elliptic_modular::{Complex, klein_j};
+let j = klein_j(Complex::new(0.0_f64, 1.0))?;
+println!("{:.3} {:.3}", j.re, j.im);
+```
+
+It prints:
+
+```text
+TODO
+```
+
+**Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.
+
+## Errors
+
+Every function returns `Result<value, Error>`.
+`Error` is a non-exhaustive enum. When you match its variants, add a fallback arm.
 It implements `Display` and `core::error::Error`.
-When you match its variants, add a fallback arm.
-All inputs must be finite, and this includes the two components of a complex input.
+All inputs must be finite. This includes the two parts of a complex input.
 
-- `InvalidInput { name, reason }`: NaN, infinity or an invalid domain. K and E reject `m > 1`. The nome and Jacobi functions reject `m` outside [0, 1]. The inverse nome rejects `q` outside [0, 1]. Theta rejects abs(q) >= 1. The reduction and the modular functions reject Im(tau) <= 0.
-- `Unsupported { name, reason }`: theta with `0.6 < abs(q) < 1`, or a reduction matrix entry that reaches `2^MANTISSA_DIGITS`. Eta, E4, E6, Δ and j pass on the errors of the reduction.
+- `InvalidInput { name, reason }`: an input is NaN, infinite or outside its domain. K and E reject `m > 1`. The nome and the Jacobi functions reject `m` outside [0, 1]. The inverse nome rejects `q` outside [0, 1]. Theta rejects abs(q) >= 1. The reduction and the modular functions reject Im(tau) <= 0.
+- `Unsupported { name, reason }`: theta with `0.6 < abs(q) < 1`, or a reduction matrix entry that reaches `2^MANTISSA_DIGITS`. Eta, E4, E6, the discriminant and j pass on the errors of the reduction.
 - `NoValue { reason }`: a pole or a result that is not finite. Examples: K(1), a zero denominator in the complex Jacobi functions, and overflow in the theta or modular functions.
-- `NoConvergence { reason }`: an AGM, Landen, reduction, theta or modular iteration does not meet its stop rule within its limit. The rustdoc of each function gives that limit.
+- `NoConvergence { reason }`: an iteration does not meet its stop rule within its limit. The rustdoc of each function gives that limit.
 
-Choose the precision with an input suffix, for example `0.5_f32` or `0.5_f64`.
+## Number types
+
+Choose the precision with the type of the input, for example `0.5_f32` or `0.5_f64`.
 For complex arguments, use `Complex<f32>` or `Complex<f64>`.
-A real parameter has the same underlying type.
-
-The default `std` feature is on.
-When you disable it, the crate builds as `no_std`.
+A real parameter has the same type as the complex part.
+The `Float` trait supports only `f32` and `f64`.
+`VERSION` gives the package version.
+The default `std` feature is on. When you turn it off, the crate builds as `no_std`.
 The crate allocates no memory and forbids unsafe code.
 
-## Check accuracy and validation coverage
+## Accuracy
 
-The [validation report](docs/validation-report.json) has 1,649 f64 rows (118 error cases) and 1,571 f32 rows (148 error cases).
-These counts are the sums over all its entries.
-The report gives each component of a tuple separately.
-Route O compares with mpmath at 60 digits (400 for qfrom).
-Route S cross-checks independent mpmath calculations during fixture generation.
-Route X uses scipy.special float64 values where they are available.
-Route P checks identities and transformations in Rust tests.
-[PLAN.md](PLAN.md#sources-and-validation-routes) describes these routes.
-The `worst` value of the report is the measured error divided by `eps * scale`.
-It is not a guarantee of relative error.
-Each fixture row gives its acceptance factor and scale.
-Near m = 1 and odd multiples of K, real cn and dn have larger measured errors.
-See [design point C10](PLAN.md#design-points) and the [specifications](spec/).
-Run `nice -n 10 tools/gate.sh` to replay the fixtures, check properties, compare the report, and test the default and `no_std` host builds.
-The [platforms](docs/platforms.md) document records the target coverage.
+We compared each function with values that we calculated at high precision (60 digits, and 400 digits for the nome). We also checked identities and transformations in Rust tests.
+The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists the result for each function: 1,657 `f64` rows (118 error cases) and 1,577 `f32` rows (148 error cases).
+The value `worst` in the report is the measured error divided by `eps * scale`. It is not a guarantee of relative error.
+For most functions, `worst` is below 30.
+The largest values are `jacobi_cn` (18140 for `f64`, 44.1 for `f32`) and `jacobi_dn` (16200 for `f64`, 31.2 for `f32`).
+They are large near `m = 1` and near odd multiples of K, where real cn and dn are small and the relative error grows.
+The [platforms page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/platforms.md) records the target coverage.
 
-## Other languages
+## Sources
 
-### Python
+We wrote the code new from the mathematical definitions: the AGM form of the complete elliptic integrals, the descending Landen transformation, the addition formulas of the Jacobi functions, the theta series, the q-series of the Eisenstein series, the eta product and the transformations of the modular group. We did not port code from another library.
+The reference values come from mpmath (BSD-3-Clause) and scipy.special (BSD-3-Clause), used as reference programs only. We did not read their source code.
+The NIST Digital Library of Mathematical Functions names the definitions. We did not read it for this release.
+The [provenance page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/PROVENANCE.md) gives the details, with the table of sources and what was read.
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmathellipticmodular`, `f32` and `f64`).
-Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+## Release notes
 
-### C
+### Unreleased
 
-The repository of this crate also contains a C library over this crate in `capi/` (stateless, builds without `std`, the same bits as the Rust result).
-It uses `unsafe` only at the C boundary.
-Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+- New plain-language section for each function in this page: what it answers, its inputs and limits, its result and its errors.
 
-### WebAssembly and JavaScript
+### 0.1.1 (2026-12-08)
 
-The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers, in `f32` and `f64`.
-Status: complete, not yet published.
-Install it from npm:
+- A new README for users of the crate, with an install step, an example and a list of the functions.
 
-```sh
-npm install @ricemath/elliptic-modular
-```
+### 0.1.0 (2026-12-07)
 
-See [docs/wasm.md](docs/wasm.md).
+- Complete elliptic integrals: `ellipk` and `ellipe` for finite `m <= 1`.
+- Nome and inverse: `nome` and `parameter_from_nome`.
+- Real Jacobi functions: `jacobi_sn_cn_dn`, `jacobi_sn`, `jacobi_cn`, `jacobi_dn` and `jacobi_am`.
+- Complex Jacobi functions: `jacobi_sn_cn_dn_complex`, `jacobi_sn_complex`, `jacobi_cn_complex` and `jacobi_dn_complex`.
+- Theta functions: `theta1`, `theta2`, `theta3` and `theta4` for complex arguments and `abs(q) <= 0.6`.
+- Modular functions: `reduce_tau`, `dedekind_eta`, `eisenstein_e4`, `eisenstein_e6`, `modular_discriminant` and `klein_j`.
+- All 23 functions are at the crate root and in their modules. The crate has the `Float` trait, `Complex`, `Error` and `THETA_Q_MAX`. It works with `f32` and `f64`, needs no allocation, uses `libm` and supports `no_std`.
+- A validation report lists the measured errors of each function.
 
-### Go
+The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
 
-The repository of this crate also contains a complete port for Go (package `ellipticmodular`, standard library only, `float32` and `float64`).
-Status: complete, not yet published.
-Install: `go get ricemath.com/elliptic-modular@latest`.
-Documentation: https://pkg.go.dev/ricemath.com/elliptic-modular
-See [docs/go.md](docs/go.md).
+## Help
 
-### Perl
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-elliptic-modular/issues).
 
-The repository of this crate also contains a complete port for Perl (Perl core runtime only, no compiler).
-Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-### Excel (Office add-in)
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
-The repository of this crate also contains an Office.js add-in over the WebAssembly module for Excel.
-Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
-
-- [Excel add-in](docs/excel.md)
-
-### Excel (XLL add-in)
-
-The repository of this crate also contains a binding over the C library for Excel on 64-bit Windows desktop.
-Status: complete, not yet published.
-See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The local package `pyrmathellipticmodular` uses ctypes to call the C library in both precisions.
-The PyPI package is `pyrmathellipticmodular` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave, through a MEX gateway.
-Status: complete, not yet published.
-See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The [specifications](spec/) record each citation with its source, locator and read state.
-All citations record `read: none` at this time.
-Thus, these citations do not claim that the source text was read.
-
-- NIST Digital Library of Mathematical Functions: chapters 19, 20, 22, 23 and 27 as the specs name them; `locator: missing`, `read: none`.
-- Standard AGM, descending Landen, Jacobi addition and imaginary transformations, theta-null formulas and quasi-periodicity, modular reduction, eta product and Eisenstein q-series: named mathematical definitions; source text not read, `locator: missing`, `read: none`.
-- mpmath 1.3.0 (BSD-3-Clause): reference values and generator cross-checks only. The function names include ellipk, ellipe, qfrom, mfrom, ellipfun, ellipf, jtheta, kleinj and eta; `read: none`.
-- scipy.special 1.16.3 (BSD-3-Clause): ellipk, ellipe and ellipj reference values only; `read: none`.
-- NumPy 2.3.5 (BSD-3-Clause): float mirror for fixture tolerance factors. The provenance records this role, not a source-text citation.
-
-For the use of sources, see [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
-Licence: **MIT OR Apache-2.0**, as Cargo.toml declares; see [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).
-
-Development cycle 2 starts from the cycle 1 close-out (b639f60791f2).
+<!-- user-page -->

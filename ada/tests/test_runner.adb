@@ -44,6 +44,7 @@ procedure Test_Runner is
 
          use AUnit.Assertions;
          use Ricemath_Elliptic_Modular;
+         use type Fixtures.Fields.Vector;
 
          --  The version of Cargo.toml: the first line that starts with version.
          function Cargo_Version return String is
@@ -185,6 +186,54 @@ procedure Test_Runner is
             end;
          end Test_Fixture_Edges;
 
+         --  Given absent headers, bad numbers, or missing columns, helpers
+         --  reject the input rather than return a default value.
+         procedure Test_Reader_Rejections is
+            Path : constant String := "target/ada/empty-table.tsv";
+            File : Ada.Text_IO.File_Type;
+         begin
+            Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+            Ada.Text_IO.Put_Line (File, "# no header");
+            Ada.Text_IO.Close (File);
+            begin
+               declare
+                  Item : constant Fixtures.Table := Fixtures.Read (Path);
+               begin
+                  Assert (Item.Data.Is_Empty, "header check");
+               end;
+               Assert (False, "missing header accepted");
+            exception
+               when Fixtures.Format_Error => null;
+            end;
+            for Input of Fixtures.Fields.Vector'
+              (Fixtures.Fields.To_Vector ("", 1) &
+               Fixtures.Fields.To_Vector ("invalid", 1))
+            loop
+               begin
+                  declare
+                     Value : constant Long_Float := Fixtures.Number (Input);
+                  begin
+                     Assert (Value = 0.0, "invalid number");
+                  end;
+                  Assert (False, "invalid number accepted");
+               exception
+                  when Fixtures.Format_Error => null;
+               end;
+            end loop;
+            begin
+               declare
+                  Item : constant Fixtures.Table :=
+                    Fixtures.Read ("tests/fixtures/values.tsv");
+                  Index : constant Positive := Fixtures.Column (Item, "absent");
+               begin
+                  Assert (Index = 1, "column lookup");
+               end;
+               Assert (False, "missing column accepted");
+            exception
+               when Fixtures.Format_Error => null;
+            end;
+         end Test_Reader_Rejections;
+
          function Oracle (Input : Fixtures.Row) return Fixtures.Outcome is
             use Fixtures;
             Fault : constant String := Input.Values (11);
@@ -258,6 +307,7 @@ procedure Test_Runner is
             Test_Constants (T);
             Test_Fixture_Counts;
             Test_Fixture_Edges;
+            Test_Reader_Rejections;
             Test_Replay;
             Test_Replay_Loop;
          end Run_Test;

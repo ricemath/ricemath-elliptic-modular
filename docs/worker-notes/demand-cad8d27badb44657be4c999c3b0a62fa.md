@@ -9,3 +9,4 @@ Wrote failing fixture tests first; added the reader implementation with physical
 Reader count and malformed-row tests pass for both types. Added failing replay tests, then implemented optional/list numbers and the Rust real-value O/X bounds.
 Added the reusable real/complex replay loop, error-kind/name checks, and callback rejection tests; checking both float instances again.
 The project gate passed Rust/C checks, then failed because staticcheck tried to write a read-only cache. Will rerun with cache paths under target/.
+Reader/replay checks pass in both instances; added empty-header, missing-column, and invalid-number rejection coverage. The provenance update remains outside the Ada-only scope.

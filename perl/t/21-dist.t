@@ -20,6 +20,9 @@ my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $Config{make} ) } File::Spec->path;
 plan skip_all => 'make is not installed; distribution build unavailable' if !defined $make;
 
+plan skip_all => 'repository checkout required'
+    if !-f "$Bin/../Makefile.PL" || !-f "$Bin/../../docs/perl.md";
+
 my $source = abs_path("$Bin/..");
 my $temp   = tempdir( CLEANUP => 1, TMPDIR => 1 );
 my $dist   = "$temp/perl";

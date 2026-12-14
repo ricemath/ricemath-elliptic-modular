@@ -20,6 +20,8 @@ sub read_text {
 
 my $doc_path = "$Bin/../../docs/perl.md";
 
+plan skip_all => 'repository checkout required' if !-f $doc_path;
+
 # Given the checkout, when the guide is read, then it must exist.
 ok -f $doc_path, 'Perl guide exists' or bail_out('missing docs/perl.md');
 my $doc = read_text($doc_path);

@@ -351,6 +351,15 @@ done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and passes make test outside the repository"
+perl_build="$(mktemp -d)"
+perl_unpack="$(mktemp -d)"
+cp -R perl "$perl_build/perl"
+(cd "$perl_build/perl" && perl Makefile.PL && make distcheck && make distmeta && make dist)
+tar -xzf "$perl_build/perl/Math-RiceMath-EllipticModular-v0.1.1.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-EllipticModular-v0.1.1" && perl Makefile.PL && make test)
+rm -rf "$perl_build" "$perl_unpack"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm

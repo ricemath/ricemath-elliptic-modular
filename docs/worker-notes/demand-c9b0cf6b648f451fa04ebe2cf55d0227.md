@@ -31,3 +31,4 @@ The gate retry is running with a writable Wine runtime directory. The user-page 
 The latest gate run is rechecking Rust and C successfully with cached builds. Waiting for the remaining wrappers and Wine harness under the writable runtime directory.
 The latest run passed Go, all 342 Perl tests and the WebAssembly replay of 5,560 fixture rows with identical native bits. It continues toward the final Excel/XLL checks.
 The retry again passed Python package/wheel checks and MATLAB style/lint checks. No additional code failures appeared.
+The XDG runtime override did not change Wine's server path; the latest gate again passed all checks through XLL lint and stopped on the same read-only runtime directory. Inspecting only temporary-directory environment settings to find a supported environment-only fix.

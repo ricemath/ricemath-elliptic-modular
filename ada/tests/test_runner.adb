@@ -10,6 +10,7 @@ with AUnit.Assertions;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Elliptic_Modular;
+with Ricemath_Elliptic_Modular.Floats;
 
 procedure Test_Runner is
    use type AUnit.Status;
@@ -41,6 +42,7 @@ procedure Test_Runner is
       package body Numeric_Tests is
 
          package Num is new Ricemath_Elliptic_Modular.Numeric (Real);
+         package Ops is new Ricemath_Elliptic_Modular.Floats (Real);
 
          use AUnit.Assertions;
          use Ricemath_Elliptic_Modular;
@@ -299,12 +301,35 @@ procedure Test_Runner is
             Assert (Numbers ("-", ';').Is_Empty, "absent list");
          end Test_Replay;
 
+         --  Given exact inputs from the Rust Float tests, the port returns
+         --  the same exact powers and integral values for both types.
+         procedure Test_Float_Helpers is
+         begin
+            Assert (Ops.Round (0.5) = 1.0, "positive tie");
+            Assert (Ops.Round (-2.5) = -3.0, "negative tie");
+            Assert (Ops.Round (0.5 - Ops.Epsilon / 4.0) = 0.0,
+                    "below tie");
+            Assert (Real'Copy_Sign (1.0, Ops.Round (-0.0)) = -1.0,
+                    "negative zero");
+            Assert (Ops.Scalbn (3.0, 4) = 48.0, "scale");
+            Assert (Ops.Scalbn (1.0, Real'Machine_Emax) > Real'Last,
+                    "scale overflow");
+            Assert (Ops.Scalbn (1.0, Integer'First) = 0.0,
+                    "scale extreme underflow");
+            Assert (Ops.Scalbn (0.0, Integer'Last) = 0.0,
+                    "scale zero");
+            Assert (Ops.Is_Finite (1.0) and then
+                    not Ops.Is_Finite (Ops.Scalbn (1.0, Integer'Last)),
+                    "finite check");
+         end Test_Float_Helpers;
+
          overriding
          procedure Run_Test (T : in out Test_Case) is
          begin
             Test_Version (T);
             Test_Error_Texts (T);
             Test_Constants (T);
+            Test_Float_Helpers;
             Test_Fixture_Counts;
             Test_Fixture_Edges;
             Test_Reader_Rejections;

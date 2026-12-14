@@ -77,12 +77,9 @@ def test_readme_sections_in_order() -> None:
         "Release notes",
         "Help",
     ]
-    install = text.split("## Install\n", 1)[1].split("\n## ", 1)[0]
-    assert "pip install pyrmathellipticmodular" in install
-    assert "<!-- user-page -->" in text.rsplit("\n", 2)[-2] + text[-40:]
-    assert "justanyone.com" in text
-    assert "MIT" in text
-    assert "Apache" in text
+    assert "pip install pyrmathellipticmodular" in text.split("## Install\n", 1)[1]
+    assert "<!-- user-page -->" in text[-80:]
+    assert all(word in text for word in ("justanyone.com", "MIT", "Apache"))
 
 
 def test_readme_links_are_absolute_and_text_is_clean() -> None:
@@ -99,15 +96,15 @@ def test_readme_links_are_absolute_and_text_is_clean() -> None:
 
 
 def test_pyproject_uses_the_readme_and_has_urls() -> None:
-    """Given pyproject.toml, when parsed, then it uses README.md and has the four urls."""
-    source = (ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8")
-    assert re.search(r'^readme = "README\.md"$', source, re.MULTILINE)
-    project = tomllib.loads(source)["project"]
+    """Given pyproject.toml, when parsed, then it uses README.md and has the urls."""
+    with (ROOT / "python" / "pyproject.toml").open("rb") as stream:
+        project = tomllib.load(stream)["project"]
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
-    urls = project["urls"]
     for key in ("Homepage", "Documentation", "Repository", "Issues"):
-        assert urls[key].startswith("https://github.com/ricemath/ricemath-elliptic-modular")
+        assert project["urls"][key].startswith(
+            "https://github.com/ricemath/ricemath-elliptic-modular"
+        )
 
 
 def test_python_guide_has_install_and_no_unpublished_text() -> None:

@@ -19,3 +19,4 @@ The first full gate stopped at Go staticcheck because its default cache is read-
 - 2026-12-14T01:29:07Z launcher: no commit for 60 s; 929 s elapsed. Files changed so far: docs/worker-notes/demand-c9b0cf6b648f451fa04ebe2cf55d0227.md, excel/tests/docs.test.ts, wasm/js/README.md, wasm/tests/readme.mjs.
 The full gate retry is running with a writable staticcheck cache. The page checker passes again; cached builds should reduce this run's remaining time.
 The retry has passed Rust tests, Rust documentation, embedded no_std builds and C smoke tests. It is checking Go again with the cache override.
+The retry passed Go lint and race tests, then stopped because git archive produced an invalid tar stream for the standalone Go check. Diagnosing the environment command path; no project source change is justified by this failure.

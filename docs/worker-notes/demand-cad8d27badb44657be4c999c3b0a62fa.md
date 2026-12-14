@@ -4,3 +4,4 @@ Will check the available libm source licence before adding provenance or reading
 Will run focused Ada checks and the project gate and record remaining limitations.
 Progress: inspected the Ada harness and Rust/Go reader contracts; checking offline source availability before any port.
 The existing Ada AUnit suite builds and passes. The exact libm 0.2.16 source is absent from both offline Cargo source and archive caches.
+Correction: a direct directory check found the pinned libm source and archive; the earlier file-index search missed them. No outside input is needed for source availability.

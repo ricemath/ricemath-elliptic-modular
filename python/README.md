@@ -81,6 +81,7 @@ Index:
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.ellipk(0.5))
 ```
 ```text
@@ -101,6 +102,7 @@ print(em.ellipk(0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.ellipe(0.5))
 ```
 ```text
@@ -122,6 +124,7 @@ print(em.ellipe(0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.ellippi(0.2, 0.5))
 ```
 ```text
@@ -144,6 +147,7 @@ print(em.ellippi(0.2, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.ellipf(0.3, 0.5))
 ```
 ```text
@@ -165,6 +169,7 @@ print(em.ellipf(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.ellipe_incomplete(0.3, 0.5))
 ```
 ```text
@@ -187,6 +192,7 @@ print(em.ellipe_incomplete(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.ellippi_incomplete(0.2, 0.3, 0.5))
 ```
 ```text
@@ -209,6 +215,7 @@ print(em.ellippi_incomplete(0.2, 0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.carlson_rf(1, 2, 3))
 ```
 ```text
@@ -231,6 +238,7 @@ print(em.carlson_rf(1, 2, 3))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.carlson_rd(1, 2, 3))
 ```
 ```text
@@ -251,6 +259,7 @@ print(em.carlson_rd(1, 2, 3))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.carlson_rc(1, 2))
 ```
 ```text
@@ -274,6 +283,7 @@ print(em.carlson_rc(1, 2))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.carlson_rj(1, 2, 3, 4))
 ```
 ```text
@@ -296,6 +306,7 @@ print(em.carlson_rj(1, 2, 3, 4))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.carlson_rg(1, 2, 3))
 ```
 ```text
@@ -318,6 +329,7 @@ print(em.carlson_rg(1, 2, 3))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_sn_cn_dn(0.3, 0.5))
 ```
 ```text
@@ -339,6 +351,7 @@ SnCnDn(sn=0.2934127331684554, cn=0.9559858618277871, dn=0.9782405041743613)
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_sn(0.3, 0.5))
 ```
 ```text
@@ -360,6 +373,7 @@ print(em.jacobi_sn(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_cn(0.3, 0.5))
 ```
 ```text
@@ -381,6 +395,7 @@ print(em.jacobi_cn(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_dn(0.3, 0.5))
 ```
 ```text
@@ -402,6 +417,7 @@ print(em.jacobi_dn(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_sn_cn_dn_any_m(0.3, 1.5))
 ```
 ```text
@@ -423,6 +439,7 @@ SnCnDn(sn=0.28921985591153093, cn=0.9572626990259848, dn=0.9351619177552997)
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_sn_any_m(0.3, 1.5))
 ```
 ```text
@@ -444,6 +461,7 @@ print(em.jacobi_sn_any_m(0.3, 1.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_cn_any_m(0.3, 1.5))
 ```
 ```text
@@ -465,6 +483,7 @@ print(em.jacobi_cn_any_m(0.3, 1.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_dn_any_m(0.3, 1.5))
 ```
 ```text
@@ -486,6 +505,7 @@ print(em.jacobi_dn_any_m(0.3, 1.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_am(0.3, 0.5))
 ```
 ```text
@@ -507,6 +527,7 @@ print(em.jacobi_am(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_arcsn(0.5, 0.5))
 ```
 ```text
@@ -528,6 +549,7 @@ print(em.jacobi_arcsn(0.5, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_arccn(0.5, 0.5))
 ```
 ```text
@@ -549,6 +571,7 @@ print(em.jacobi_arccn(0.5, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_arcdn(0.9, 0.5))
 ```
 ```text
@@ -570,6 +593,7 @@ print(em.jacobi_arcdn(0.9, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_epsilon(0.3, 0.5))
 ```
 ```text
@@ -591,6 +615,7 @@ print(em.jacobi_epsilon(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_zeta(0.3, 0.5))
 ```
 ```text
@@ -613,6 +638,7 @@ print(em.jacobi_zeta(0.3, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_sn_cn_dn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
@@ -634,6 +660,7 @@ SnCnDnComplex(sn=(0.29549562044953126+0.09371230856152579j), cn=(0.9603623087398
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_sn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
@@ -655,6 +682,7 @@ print(em.jacobi_sn_complex(0.3 + 0.1j, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_cn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
@@ -676,6 +704,7 @@ print(em.jacobi_cn_complex(0.3 + 0.1j, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.jacobi_dn_complex(0.3 + 0.1j, 0.5))
 ```
 ```text
@@ -695,6 +724,7 @@ print(em.jacobi_dn_complex(0.3 + 0.1j, 0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.nome(0.5))
 ```
 ```text
@@ -714,6 +744,7 @@ print(em.nome(0.5))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.parameter_from_nome(0.1))
 ```
 ```text
@@ -735,6 +766,7 @@ print(em.parameter_from_nome(0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta1(0.3, 0.1))
 ```
 ```text
@@ -756,6 +788,7 @@ print(em.theta1(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta2(0.3, 0.1))
 ```
 ```text
@@ -777,6 +810,7 @@ print(em.theta2(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta3(0.3, 0.1))
 ```
 ```text
@@ -798,6 +832,7 @@ print(em.theta3(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta4(0.3, 0.1))
 ```
 ```text
@@ -819,6 +854,7 @@ print(em.theta4(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta1_prime(0.3, 0.1))
 ```
 ```text
@@ -840,6 +876,7 @@ print(em.theta1_prime(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta2_prime(0.3, 0.1))
 ```
 ```text
@@ -861,6 +898,7 @@ print(em.theta2_prime(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta3_prime(0.3, 0.1))
 ```
 ```text
@@ -882,6 +920,7 @@ print(em.theta3_prime(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta4_prime(0.3, 0.1))
 ```
 ```text
@@ -903,6 +942,7 @@ print(em.theta4_prime(0.3, 0.1))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.theta_tau(0.3, 1j))
 ```
 ```text
@@ -923,6 +963,7 @@ Theta(theta1=(0.26814395627640497+0j), theta2=(0.8722071860195225+0j), theta3=(1
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.dedekind_eta(1j))
 ```
 ```text
@@ -943,6 +984,7 @@ print(em.dedekind_eta(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.eisenstein_e4(1j))
 ```
 ```text
@@ -963,6 +1005,7 @@ print(em.eisenstein_e4(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.eisenstein_e6(1j))
 ```
 ```text
@@ -983,6 +1026,7 @@ print(em.eisenstein_e6(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.modular_discriminant(1j))
 ```
 ```text
@@ -1003,6 +1047,7 @@ print(em.modular_discriminant(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.klein_j(1j))
 ```
 ```text
@@ -1023,6 +1068,7 @@ print(em.klein_j(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.eisenstein_e2(1j))
 ```
 ```text
@@ -1046,6 +1092,7 @@ print(em.eisenstein_e2(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.reduce_tau(0.3 + 0.01j))
 ```
 ```text
@@ -1066,6 +1113,7 @@ Reduced(tau=(0.3000000000000011+1j), a=3, b=-1, c=10, d=-3, eta_root=21)
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.weierstrass_g2(1j))
 ```
 ```text
@@ -1086,6 +1134,7 @@ print(em.weierstrass_g2(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.weierstrass_g3(1j))
 ```
 ```text
@@ -1107,6 +1156,7 @@ print(em.weierstrass_g3(1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.weierstrass_p(0.3, 1j))
 ```
 ```text
@@ -1128,6 +1178,7 @@ print(em.weierstrass_p(0.3, 1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.weierstrass_p_prime(0.3, 1j))
 ```
 ```text
@@ -1149,6 +1200,7 @@ print(em.weierstrass_p_prime(0.3, 1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.weierstrass_zeta(0.3, 1j))
 ```
 ```text
@@ -1170,6 +1222,7 @@ print(em.weierstrass_zeta(0.3, 1j))
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
+
 print(em.weierstrass_sigma(0.3, 1j))
 ```
 ```text

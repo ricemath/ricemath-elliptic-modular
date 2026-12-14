@@ -24,11 +24,14 @@ procedure Test_Runner is
          Label : String;
       package Numeric_Tests is
 
-         type Test_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
+         type Test_Case is new AUnit.Simple_Test_Cases.Test_Case
+         with null record;
 
-         overriding procedure Run_Test (T : in out Test_Case);
+         overriding
+         procedure Run_Test (T : in out Test_Case);
 
-         overriding function Name (T : Test_Case) return AUnit.Message_String;
+         overriding
+         function Name (T : Test_Case) return AUnit.Message_String;
 
       end Numeric_Tests;
 
@@ -50,7 +53,8 @@ procedure Test_Runner is
                   Line : constant String := Ada.Text_IO.Get_Line (File);
                begin
                   if Line'Length > Prefix'Length
-                    and then Line (Line'First .. Line'First + Prefix'Length - 1)
+                    and then Line
+                               (Line'First .. Line'First + Prefix'Length - 1)
                              = Prefix
                   then
                      Ada.Text_IO.Close (File);
@@ -60,30 +64,38 @@ procedure Test_Runner is
             end loop;
          end Cargo_Version;
 
-         procedure Test_Version (T : in out AUnit.Simple_Test_Cases.Test_Case'Class) is
+         procedure Test_Version
+           (T : in out AUnit.Simple_Test_Cases.Test_Case'Class)
+         is
             pragma Unreferenced (T);
          begin
-            Assert (Version = Cargo_Version, "Version differs from Cargo.toml");
+            Assert
+              (Version = Cargo_Version, "Version differs from Cargo.toml");
          end Test_Version;
 
-         procedure Test_Error_Texts (T : in out AUnit.Simple_Test_Cases.Test_Case'Class) is
+         procedure Test_Error_Texts
+           (T : in out AUnit.Simple_Test_Cases.Test_Case'Class)
+         is
             pragma Unreferenced (T);
-            Full_Text : constant String (1 .. Max_Text) := [others => 'x'];
+            Full_Text   : constant String (1 .. Max_Text) := [others => 'x'];
             Offset_Text : constant String (5 .. 8) := "pole";
          begin
             Assert
               (Message (Invalid_Input_Error ("m", "must be at most 1"))
-               = "invalid input m: must be at most 1", "invalid input text");
+               = "invalid input m: must be at most 1",
+               "invalid input text");
             Assert
               (Message (Unsupported_Error ("q", "above the limit"))
-               = "unsupported input q: above the limit", "unsupported text");
+               = "unsupported input q: above the limit",
+               "unsupported text");
             Assert
               (Message (No_Value_Error ("pole")) = "no value: pole",
                "no value text");
             Assert
-              (Message (No_Convergence_Error ("agm"))
-               = "no convergence: agm", "no convergence text");
-            Assert (Message (No_Value_Error ("")) = "no value: ", "empty reason");
+              (Message (No_Convergence_Error ("agm")) = "no convergence: agm",
+               "no convergence text");
+            Assert
+              (Message (No_Value_Error ("")) = "no value: ", "empty reason");
             Assert
               (Message (Invalid_Input_Error (Full_Text, Full_Text))
                = "invalid input " & Full_Text & ": " & Full_Text,
@@ -98,29 +110,33 @@ procedure Test_Runner is
             Assert (Actual = Expected, Label);
          end Check_Constant;
 
-         procedure Test_Constants (T : in out AUnit.Simple_Test_Cases.Test_Case'Class) is
+         procedure Test_Constants
+           (T : in out AUnit.Simple_Test_Cases.Test_Case'Class)
+         is
             pragma Unreferenced (T);
             C64 : constant Long_Float := 0.6;
          begin
-            Check_Constant (Real (Reduce_Max_Steps), 1000.0, "Reduce_Max_Steps");
+            Check_Constant
+              (Real (Reduce_Max_Steps), 1000.0, "Reduce_Max_Steps");
             Check_Constant (Num.Theta_Q_Max, Real (C64), "Theta_Q_Max");
          end Test_Constants;
 
-         overriding procedure Run_Test (T : in out Test_Case) is
+         overriding
+         procedure Run_Test (T : in out Test_Case) is
          begin
             Test_Version (T);
             Test_Error_Texts (T);
             Test_Constants (T);
          end Run_Test;
 
-         overriding function Name (T : Test_Case) return AUnit.Message_String is
+         overriding
+         function Name (T : Test_Case) return AUnit.Message_String is
             pragma Unreferenced (T);
          begin
             return AUnit.Format ("Numeric " & Label);
          end Name;
 
       end Numeric_Tests;
-
 
       package Float_Tests is new Numeric_Tests (Float, "Float");
       package Long_Tests is new Numeric_Tests (Long_Float, "Long_Float");
@@ -130,8 +146,8 @@ procedure Test_Runner is
 
       function Suite return AUnit.Test_Suites.Access_Test_Suite is
          Float_Case : constant Float_Test_Access := new Float_Tests.Test_Case;
-         Long_Case : constant Long_Test_Access := new Long_Tests.Test_Case;
-         Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+         Long_Case  : constant Long_Test_Access := new Long_Tests.Test_Case;
+         Result     : constant AUnit.Test_Suites.Access_Test_Suite :=
            new AUnit.Test_Suites.Test_Suite;
       begin
          Result.Add_Test (Float_Case);

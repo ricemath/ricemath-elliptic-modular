@@ -15,3 +15,4 @@ The standard Rust test suite passed, including fixture replay. The gate is now b
 The no_std test build is still running. All completed checks remain green; waiting for the gate to reach the language-wrapper checks and the repaired Excel test.
 Continuing the required full gate without broadening the patch. The no_std build has not reported a failure.
 The no_std tests and doctests passed. The gate moved on to cargo doc with warnings treated as errors.
+The first full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rust tests, docs and C checks passed. Rerun with STATICCHECK_CACHE under /tmp; this changes no repository configuration.

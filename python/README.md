@@ -36,7 +36,6 @@ r = em.jacobi_sn_cn_dn(0.3, m)
 print(r.sn, r.cn, r.dn)
 print(em.klein_j(1j))
 ```
-Output:
 ```text
 1.8540746773013717
 1.3506438810476753
@@ -54,7 +53,6 @@ try:
 except em.NoValueError as error:
     print(type(error).__name__, error.kind.name)
 ```
-Output:
 ```text
 NoValueError NO_VALUE
 ```
@@ -62,8 +60,6 @@ NoValueError NO_VALUE
 ## Functions
 
 The parameter `m` is `k²`, the square of the modulus `k`. Angles are in radians. Each function has an `_f32` form, for example `ellipk_f32`. It has the same inputs. It calculates in 32-bit and gives a Python `float` or `complex`.
-
-Index:
 
 [`ellipk`](#ellipk) · [`ellipe`](#ellipe) · [`ellippi`](#ellippi) · [`ellipf`](#ellipf) · [`ellipe_incomplete`](#ellipe_incomplete) · [`ellippi_incomplete`](#ellippi_incomplete) · [`carlson_rf`](#carlson_rf) · [`carlson_rd`](#carlson_rd) · [`carlson_rc`](#carlson_rc) · [`carlson_rj`](#carlson_rj) · [`carlson_rg`](#carlson_rg) · [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) · [`jacobi_sn`](#jacobi_sn) · [`jacobi_cn`](#jacobi_cn) · [`jacobi_dn`](#jacobi_dn) · [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m) · [`jacobi_sn_any_m`](#jacobi_sn_any_m) · [`jacobi_cn_any_m`](#jacobi_cn_any_m) · [`jacobi_dn_any_m`](#jacobi_dn_any_m) · [`jacobi_am`](#jacobi_am) · [`jacobi_arcsn`](#jacobi_arcsn) · [`jacobi_arccn`](#jacobi_arccn) · [`jacobi_arcdn`](#jacobi_arcdn) · [`jacobi_epsilon`](#jacobi_epsilon) · [`jacobi_zeta`](#jacobi_zeta) · [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) · [`jacobi_sn_complex`](#jacobi_sn_complex) · [`jacobi_cn_complex`](#jacobi_cn_complex) · [`jacobi_dn_complex`](#jacobi_dn_complex) · [`nome`](#nome) · [`parameter_from_nome`](#parameter_from_nome) · [`theta1`](#theta1) · [`theta2`](#theta2) · [`theta3`](#theta3) · [`theta4`](#theta4) · [`theta1_prime`](#theta1_prime) · [`theta2_prime`](#theta2_prime) · [`theta3_prime`](#theta3_prime) · [`theta4_prime`](#theta4_prime) · [`theta_tau`](#theta_tau) · [`dedekind_eta`](#dedekind_eta) · [`eisenstein_e4`](#eisenstein_e4) · [`eisenstein_e6`](#eisenstein_e6) · [`modular_discriminant`](#modular_discriminant) · [`klein_j`](#klein_j) · [`eisenstein_e2`](#eisenstein_e2) · [`reduce_tau`](#reduce_tau) · [`weierstrass_g2`](#weierstrass_g2) · [`weierstrass_g3`](#weierstrass_g3) · [`weierstrass_p`](#weierstrass_p) · [`weierstrass_p_prime`](#weierstrass_p_prime) · [`weierstrass_zeta`](#weierstrass_zeta) · [`weierstrass_sigma`](#weierstrass_sigma)
 ### `ellipk`
@@ -310,8 +306,7 @@ print(em.carlson_rg(1, 2, 3))
   |---|---|---|---|---|
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
-- **Result:** An `SnCnDn` object with the float fields `sn`, `cn` and `dn` (no unit).
-- Fields `sn`, `cn`, `dn`: `float`. The Jacobi values sn(u, m), cn(u, m) and dn(u, m). No unit. The object is frozen: you cannot change a field.
+- **Result:** An `SnCnDn` object with the float fields `sn`, `cn` and `dn` (no unit). Fields `sn`, `cn`, `dn`: `float`. The Jacobi values sn(u, m), cn(u, m) and dn(u, m). No unit. The object is frozen: you cannot change a field.
 - **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
@@ -605,8 +600,7 @@ print(em.jacobi_zeta(0.3, 0.5))
   |---|---|---|---|---|
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
-- **Result:** An `SnCnDnComplex` object with the complex fields `sn`, `cn` and `dn` (no unit).
-- Fields `sn`, `cn`, `dn`: `complex`. The complex Jacobi values. No unit. The object is frozen: you cannot change a field.
+- **Result:** An `SnCnDnComplex` object with the complex fields `sn`, `cn` and `dn` (no unit). Fields `sn`, `cn`, `dn`: `complex`. The complex Jacobi values. No unit. The object is frozen: you cannot change a field.
 - **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
@@ -898,8 +892,7 @@ print(em.theta4_prime(0.3, 0.1))
   |---|---|---|---|---|
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
-- **Result:** A `Theta` object with the complex fields `theta1`, `theta2`, `theta3` and `theta4` (no unit).
-- Fields `theta1`, `theta2`, `theta3`, `theta4`: `complex`. The four theta values. No unit. The object is frozen: you cannot change a field.
+- **Result:** A `Theta` object with the complex fields `theta1`, `theta2`, `theta3` and `theta4` (no unit). Fields `theta1`, `theta2`, `theta3`, `theta4`: `complex`. The four theta values. No unit. The object is frozen: you cannot change a field.
 - **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
 - **Example:**
 ```python
@@ -1207,7 +1200,6 @@ except em.EllipticModularError as error:
     print(error.reason)
     print(isinstance(error, ValueError))
 ```
-Output:
 ```text
 InvalidInputError
 INVALID_INPUT
@@ -1237,7 +1229,6 @@ Newest first. Only changes that a Python user can see are here.
 
 - **Unreleased:** Each function has a plain-language section on this page: what it gives, its inputs and limits, its result and its errors.
 - **0.1.1 (2026-12-09 on PyPI):** The package is on PyPI. It works in 64-bit and in 32-bit (`_f32` forms). It has a checked example.
-- **0.1.0 (2026-12-07):** Rust crate only. The Python package starts at 0.1.1.
 
 Read the [full change log](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
 

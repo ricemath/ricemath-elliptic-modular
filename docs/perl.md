@@ -103,7 +103,8 @@ The class names `Error`, `Complex` and `Complete` are also exportable. Each exam
 - Weierstrass: [`weierstrass_g2`](#weierstrass_g2), [`weierstrass_g3`](#weierstrass_g3), [`weierstrass_p`](#weierstrass_p), [`weierstrass_p_prime`](#weierstrass_p_prime), [`weierstrass_zeta`](#weierstrass_zeta), [`weierstrass_sigma`](#weierstrass_sigma)
 
 ### `ellipk`
-- **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+**In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+
 - **Call:** `my $k = ellipk($m);`
 - **Inputs:**
 
@@ -120,7 +121,8 @@ printf "%.12f\n", ellipk(0.5);
 # => 1.854074677301
 ```
 ### `ellipe`
-- **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+**In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+
 - **Call:** `my $e = ellipe($m);`
 - **Inputs:**
 
@@ -137,7 +139,8 @@ printf "%.12f\n", ellipe(0.5);
 # => 1.350643881048
 ```
 ### `ellipf`
-- **In plain words:** Gives the incomplete elliptic integral of the first kind, F(phi given m). You need it for an arc of an ellipse that is not a full quarter.
+**In plain words:** Gives the incomplete elliptic integral of the first kind, F(phi given m). You need it for an arc of an ellipse that is not a full quarter.
+
 - **Call:** `my $v = ellipf($phi, $m);`
 - **Inputs:**
 
@@ -155,7 +158,8 @@ printf "%.12f\n", ellipf(0.5, 0.5);
 # => 0.510467135628
 ```
 ### `ellipe_incomplete`
-- **In plain words:** Gives the incomplete elliptic integral of the second kind, E(phi given m). You need it for the length of a part of an ellipse.
+**In plain words:** Gives the incomplete elliptic integral of the second kind, E(phi given m). You need it for the length of a part of an ellipse.
+
 - **Call:** `my $v = ellipe_incomplete($phi, $m);`
 - **Inputs:**
 
@@ -173,7 +177,8 @@ printf "%.12f\n", ellipe_incomplete(0.5, 0.5);
 # => 0.489910959793
 ```
 ### `ellippi`
-- **In plain words:** Gives the complete elliptic integral of the third kind, Pi(n given m).
+**In plain words:** Gives the complete elliptic integral of the third kind, Pi(n given m).
+
 - **Call:** `my $v = ellippi($n, $m);`
 - **Inputs:**
 
@@ -191,7 +196,8 @@ printf "%.12f\n", ellippi(0.25, 0.5);
 # => 2.167619360767
 ```
 ### `ellippi_incomplete`
-- **In plain words:** Gives the incomplete elliptic integral of the third kind, Pi(n; phi given m).
+**In plain words:** Gives the incomplete elliptic integral of the third kind, Pi(n; phi given m).
+
 - **Call:** `my $v = ellippi_incomplete($n, $phi, $m);`
 - **Inputs:**
 
@@ -210,7 +216,8 @@ printf "%.12f\n", ellippi_incomplete(0.25, 0.5, 0.5);
 # => 0.521123122664
 ```
 ### `carlson_rf`
-- **In plain words:** Gives the Carlson symmetric integral RF. You need it as a building block for the other elliptic integrals.
+**In plain words:** Gives the Carlson symmetric integral RF. You need it as a building block for the other elliptic integrals.
+
 - **Call:** `my $v = carlson_rf($x, $y, $z);`
 - **Inputs:**
 
@@ -229,7 +236,8 @@ printf "%.12f\n", carlson_rf(1, 2, 3);
 # => 0.726945935469
 ```
 ### `carlson_rd`
-- **In plain words:** Gives the Carlson symmetric integral RD. You need it as a building block for the other elliptic integrals.
+**In plain words:** Gives the Carlson symmetric integral RD. You need it as a building block for the other elliptic integrals.
+
 - **Call:** `my $v = carlson_rd($x, $y, $z);`
 - **Inputs:**
 
@@ -248,7 +256,8 @@ printf "%.12f\n", carlson_rd(1, 2, 3);
 # => 0.290460281029
 ```
 ### `carlson_rc`
-- **In plain words:** Gives the Carlson degenerate integral RC. You need it when two of the three arguments of RF are equal.
+**In plain words:** Gives the Carlson degenerate integral RC. You need it when two of the three arguments of RF are equal.
+
 - **Call:** `my $v = carlson_rc($x, $y);`
 - **Inputs:**
 
@@ -266,7 +275,8 @@ printf "%.12f\n", carlson_rc(1, 2);
 # => 0.785398163397
 ```
 ### `carlson_rj`
-- **In plain words:** Gives the Carlson symmetric integral RJ. You need it as a building block for the third-kind integrals.
+**In plain words:** Gives the Carlson symmetric integral RJ. You need it as a building block for the third-kind integrals.
+
 - **Call:** `my $v = carlson_rj($x, $y, $z, $p);`
 - **Inputs:**
 
@@ -286,7 +296,8 @@ printf "%.12f\n", carlson_rj(1, 2, 3, 4);
 # => 0.239848099750
 ```
 ### `carlson_rg`
-- **In plain words:** Gives the Carlson symmetric integral RG. You need it as a building block for the other elliptic integrals.
+**In plain words:** Gives the Carlson symmetric integral RG. You need it as a building block for the other elliptic integrals.
+
 - **Call:** `my $v = carlson_rg($x, $y, $z);`
 - **Inputs:**
 
@@ -305,7 +316,8 @@ printf "%.12f\n", carlson_rg(1, 2, 3);
 # => 1.401847099991
 ```
 ### `nome`
-- **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+**In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+
 - **Call:** `my $q = nome($m);`
 - **Inputs:**
 
@@ -322,7 +334,8 @@ printf "%.12f\n", nome(0.5);
 # => 0.043213918264
 ```
 ### `parameter_from_nome`
-- **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+**In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
 - **Call:** `my $m = parameter_from_nome($q);`
 - **Inputs:**
 
@@ -339,7 +352,8 @@ printf "%.12f\n", parameter_from_nome(0.043213918264);
 # => 0.500000000002
 ```
 ### `jacobi_sn_cn_dn`
-- **In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+**In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+
 - **Call:** `my ($sn, $cn, $dn) = jacobi_sn_cn_dn($u, $m);`
 - **Inputs:**
 
@@ -358,7 +372,8 @@ printf "%.9f %.9f %.9f\n", $sn, $cn, $dn;
 # => 0.470750474 0.882266395 0.942972426
 ```
 ### `jacobi_sn`
-- **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+**In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
 - **Call:** `my $v = jacobi_sn($u, $m);`
 - **Inputs:**
 
@@ -376,7 +391,8 @@ printf "%.9f\n", jacobi_sn(0.5, 0.5);
 # => 0.470750474
 ```
 ### `jacobi_cn`
-- **In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+**In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+
 - **Call:** `my $v = jacobi_cn($u, $m);`
 - **Inputs:**
 
@@ -394,7 +410,8 @@ printf "%.9f\n", jacobi_cn(0.5, 0.5);
 # => 0.882266395
 ```
 ### `jacobi_dn`
-- **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+**In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+
 - **Call:** `my $v = jacobi_dn($u, $m);`
 - **Inputs:**
 
@@ -412,7 +429,8 @@ printf "%.9f\n", jacobi_dn(0.5, 0.5);
 # => 0.942972426
 ```
 ### `jacobi_am`
-- **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+**In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
 - **Call:** `my $a = jacobi_am($u, $m);`
 - **Inputs:**
 
@@ -430,7 +448,8 @@ printf "%.9f\n", jacobi_am(0.5, 0.5);
 # => 0.490141205
 ```
 ### `jacobi_sn_cn_dn_any_m`
-- **In plain words:** Gives sn, cn and dn for any finite `m`, in one call.
+**In plain words:** Gives sn, cn and dn for any finite `m`, in one call.
+
 - **Call:** `my ($sn, $cn, $dn) = jacobi_sn_cn_dn_any_m($u, $m);`
 - **Inputs:**
 
@@ -449,7 +468,8 @@ printf "%.9f %.9f %.9f\n", $sn, $cn, $dn;
 # => 0.453527910 0.891242074 0.831545941
 ```
 ### `jacobi_sn_any_m`
-- **In plain words:** Gives the Jacobi function sn for any finite `m`, also below 0 and above 1.
+**In plain words:** Gives the Jacobi function sn for any finite `m`, also below 0 and above 1.
+
 - **Call:** `my $v = jacobi_sn_any_m($u, $m);`
 - **Inputs:**
 
@@ -467,7 +487,8 @@ printf "%.9f\n", jacobi_sn_any_m(0.5, 1.5);
 # => 0.453527910
 ```
 ### `jacobi_cn_any_m`
-- **In plain words:** Gives the Jacobi function cn for any finite `m`, also below 0 and above 1.
+**In plain words:** Gives the Jacobi function cn for any finite `m`, also below 0 and above 1.
+
 - **Call:** `my $v = jacobi_cn_any_m($u, $m);`
 - **Inputs:**
 
@@ -485,7 +506,8 @@ printf "%.9f\n", jacobi_cn_any_m(0.5, 1.5);
 # => 0.891242074
 ```
 ### `jacobi_dn_any_m`
-- **In plain words:** Gives the Jacobi function dn for any finite `m`, also below 0 and above 1.
+**In plain words:** Gives the Jacobi function dn for any finite `m`, also below 0 and above 1.
+
 - **Call:** `my $v = jacobi_dn_any_m($u, $m);`
 - **Inputs:**
 
@@ -503,7 +525,8 @@ printf "%.9f\n", jacobi_dn_any_m(0.5, 1.5);
 # => 0.831545941
 ```
 ### `jacobi_arcsn`
-- **In plain words:** Gives the principal inverse of the Jacobi function sn. You need it to find `u` from a known value.
+**In plain words:** Gives the principal inverse of the Jacobi function sn. You need it to find `u` from a known value.
+
 - **Call:** `my $u = jacobi_arcsn($x, $m);`
 - **Inputs:**
 
@@ -521,7 +544,8 @@ printf "%.9f\n", jacobi_arcsn(0.5, 0.5);
 # => 0.535622733
 ```
 ### `jacobi_arccn`
-- **In plain words:** Gives the principal inverse of the Jacobi function cn. You need it to find `u` from a known value.
+**In plain words:** Gives the principal inverse of the Jacobi function cn. You need it to find `u` from a known value.
+
 - **Call:** `my $u = jacobi_arccn($x, $m);`
 - **Inputs:**
 
@@ -539,7 +563,8 @@ printf "%.9f\n", jacobi_arccn(0.5, 0.5);
 # => 1.142429058
 ```
 ### `jacobi_arcdn`
-- **In plain words:** Gives the principal inverse of the Jacobi function dn. You need it to find `u` from a known value.
+**In plain words:** Gives the principal inverse of the Jacobi function dn. You need it to find `u` from a known value.
+
 - **Call:** `my $u = jacobi_arcdn($x, $m);`
 - **Inputs:**
 
@@ -557,7 +582,8 @@ printf "%.9f\n", jacobi_arcdn(0.9, 0.5);
 # => 0.688792792
 ```
 ### `jacobi_epsilon`
-- **In plain words:** Gives E(am(u given m) given m), the Jacobi epsilon function.
+**In plain words:** Gives E(am(u given m) given m), the Jacobi epsilon function.
+
 - **Call:** `my $v = jacobi_epsilon($u, $m);`
 - **Inputs:**
 
@@ -575,7 +601,8 @@ printf "%.9f\n", jacobi_epsilon(0.5, 0.5);
 # => 0.480625146
 ```
 ### `jacobi_zeta`
-- **In plain words:** Gives the Jacobi zeta function Z(u given m).
+**In plain words:** Gives the Jacobi zeta function Z(u given m).
+
 - **Call:** `my $v = jacobi_zeta($u, $m);`
 - **Inputs:**
 
@@ -593,7 +620,8 @@ printf "%.9f\n", jacobi_zeta(0.5, 0.5);
 # => 0.116388501
 ```
 ### `jacobi_sn_cn_dn_complex`
-- **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+**In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+
 - **Call:** `my ($sn, $cn, $dn) = jacobi_sn_cn_dn_complex($z, $m);`
 - **Inputs:**
 
@@ -613,7 +641,8 @@ printf "%.9f %+.9fi\n", $sn->re, $sn->im;
 # => 0.489963904 +0.209795505i
 ```
 ### `jacobi_sn_complex`
-- **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+**In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
 - **Call:** `my $v = jacobi_sn_complex($z, $m);`
 - **Inputs:**
 
@@ -633,7 +662,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.489963904 +0.209795505i
 ```
 ### `jacobi_cn_complex`
-- **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+**In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+
 - **Call:** `my $v = jacobi_cn_complex($z, $m);`
 - **Inputs:**
 
@@ -653,7 +683,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.903816538 -0.113731295i
 ```
 ### `jacobi_dn_complex`
-- **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+**In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
 - **Call:** `my $v = jacobi_dn_complex($z, $m);`
 - **Inputs:**
 
@@ -673,7 +704,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.951259143 -0.054029559i
 ```
 ### `theta1`
-- **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+**In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+
 - **Call:** `my $t = theta1($z, $q);`
 - **Inputs:**
 
@@ -693,7 +725,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => 0.353519332 +0.117863604i
 ```
 ### `theta2`
-- **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+**In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
 - **Call:** `my $t = theta2($z, $q);`
 - **Inputs:**
 
@@ -713,7 +746,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => 1.318908313 -0.052397308i
 ```
 ### `theta3`
-- **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+**In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+
 - **Call:** `my $t = theta3($z, $q);`
 - **Inputs:**
 
@@ -733,7 +767,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => 1.338012245 -0.046698857i
 ```
 ### `theta4`
-- **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+**In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
 - **Call:** `my $t = theta4($z, $q);`
 - **Inputs:**
 
@@ -753,7 +788,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => 0.664494858 +0.044248699i
 ```
 ### `theta1_prime`
-- **In plain words:** Gives the derivative of theta1 with respect to z.
+**In plain words:** Gives the derivative of theta1 with respect to z.
+
 - **Call:** `my $t = theta1_prime($z, $q);`
 - **Inputs:**
 
@@ -773,7 +809,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => 1.179882000 -0.001528660i
 ```
 ### `theta2_prime`
-- **In plain words:** Gives the derivative of theta2 with respect to z.
+**In plain words:** Gives the derivative of theta2 with respect to z.
+
 - **Call:** `my $t = theta2_prime($z, $q);`
 - **Inputs:**
 
@@ -793,7 +830,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => -0.529134108 -0.158384290i
 ```
 ### `theta3_prime`
-- **In plain words:** Gives the derivative of theta3 with respect to z.
+**In plain words:** Gives the derivative of theta3 with respect to z.
+
 - **Call:** `my $t = theta3_prime($z, $q);`
 - **Inputs:**
 
@@ -813,7 +851,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => -0.473682808 -0.134840073i
 ```
 ### `theta4_prime`
-- **In plain words:** Gives the derivative of theta4 with respect to z.
+**In plain words:** Gives the derivative of theta4 with respect to z.
+
 - **Call:** `my $t = theta4_prime($z, $q);`
 - **Inputs:**
 
@@ -833,7 +872,8 @@ printf "%.9f %+.9fi\n", $t->re, $t->im;
 # => 0.447888204 +0.131029787i
 ```
 ### `theta_tau`
-- **In plain words:** Gives all four theta values for a `tau`, also when the nome is large.
+**In plain words:** Gives all four theta values for a `tau`, also when the nome is large.
+
 - **Call:** `my ($t1, $t2, $t3, $t4) = theta_tau($z, $tau);`
 - **Inputs:**
 
@@ -853,7 +893,8 @@ printf "%.9f %+.9fi\n", $t1->re, $t1->im;
 # => 0.224686337 +0.092225848i
 ```
 ### `dedekind_eta`
-- **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+**In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+
 - **Call:** `my $v = dedekind_eta($tau);`
 - **Inputs:**
 
@@ -872,7 +913,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.729844359 +0.018883193i
 ```
 ### `eisenstein_e2`
-- **In plain words:** Gives the quasi-modular Eisenstein series E2.
+**In plain words:** Gives the quasi-modular Eisenstein series E2.
+
 - **Call:** `my $v = eisenstein_e2($tau);`
 - **Inputs:**
 
@@ -891,7 +933,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.989674054 -0.007517033i
 ```
 ### `eisenstein_e4`
-- **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+**In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
 - **Call:** `my $v = eisenstein_e4($tau);`
 - **Inputs:**
 
@@ -910,7 +953,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 1.103384897 +0.075558023i
 ```
 ### `eisenstein_e6`
-- **In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+**In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+
 - **Call:** `my $v = eisenstein_e6($tau);`
 - **Inputs:**
 
@@ -929,7 +973,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.781840911 -0.161937104i
 ```
 ### `modular_discriminant`
-- **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+**In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+
 - **Call:** `my $v = modular_discriminant($tau);`
 - **Inputs:**
 
@@ -948,7 +993,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.000427879 +0.000305991i
 ```
 ### `klein_j`
-- **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+**In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
 - **Call:** `my $v = klein_j($tau);`
 - **Inputs:**
 
@@ -967,7 +1013,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 2352.654261183 -1038.509453250i
 ```
 ### `reduce_tau`
-- **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+**In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+
 - **Call:** `my $r = reduce_tau($tau);`
 - **Inputs:**
 
@@ -988,7 +1035,8 @@ printf "%.6f %+.6fi\n", $r->tau->re, $r->tau->im;
 # => 0.250000 +1.000000i
 ```
 ### `Reduced::automorphy_factor`
-- **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+**In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+
 - **Call:** `my $f = $r->automorphy_factor($tau);`
 - **Inputs:**
 
@@ -1008,7 +1056,8 @@ printf "%.6f %+.6fi\n", $f->re, $f->im;
 # => 1.000000 +0.000000i
 ```
 ### `weierstrass_g2`
-- **In plain words:** Gives the lattice invariant g2 of the lattice with periods 1 and `tau`.
+**In plain words:** Gives the lattice invariant g2 of the lattice with periods 1 and `tau`.
+
 - **Call:** `my $v = weierstrass_g2($tau);`
 - **Inputs:**
 
@@ -1027,7 +1076,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 143.306293222 +9.813384481i
 ```
 ### `weierstrass_g3`
-- **In plain words:** Gives the lattice invariant g3 of the lattice with periods 1 and `tau`.
+**In plain words:** Gives the lattice invariant g3 of the lattice with periods 1 and `tau`.
+
 - **Call:** `my $v = weierstrass_g3($tau);`
 - **Inputs:**
 
@@ -1046,7 +1096,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 222.712119334 -46.128765036i
 ```
 ### `weierstrass_p`
-- **In plain words:** Gives the Weierstrass function p for the lattice with periods 1 and `tau`.
+**In plain words:** Gives the Weierstrass function p for the lattice with periods 1 and `tau`.
+
 - **Call:** `my $v = weierstrass_p($z, $tau);`
 - **Inputs:**
 
@@ -1066,7 +1117,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 8.572217737 -5.442989228i
 ```
 ### `weierstrass_p_prime`
-- **In plain words:** Gives the derivative of p with respect to z for the lattice with periods 1 and `tau`.
+**In plain words:** Gives the derivative of p with respect to z for the lattice with periods 1 and `tau`.
+
 - **Call:** `my $v = weierstrass_p_prime($z, $tau);`
 - **Inputs:**
 
@@ -1086,7 +1138,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => -31.140759444 +54.792512995i
 ```
 ### `weierstrass_zeta`
-- **In plain words:** Gives the Weierstrass zeta function for the lattice with periods 1 and `tau`.
+**In plain words:** Gives the Weierstrass zeta function for the lattice with periods 1 and `tau`.
+
 - **Call:** `my $v = weierstrass_zeta($z, $tau);`
 - **Inputs:**
 
@@ -1106,7 +1159,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 2.961035419 -1.070657982i
 ```
 ### `weierstrass_sigma`
-- **In plain words:** Gives the Weierstrass sigma function, scaled so that sigma(z) is close to z near 0 for the lattice with periods 1 and `tau`.
+**In plain words:** Gives the Weierstrass sigma function, scaled so that sigma(z) is close to z near 0 for the lattice with periods 1 and `tau`.
+
 - **Call:** `my $v = weierstrass_sigma($z, $tau);`
 - **Inputs:**
 

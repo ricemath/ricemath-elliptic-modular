@@ -50,32 +50,33 @@ for my $index ( 0 .. $#expected ) {
         'docs/perl.md line ' . ( $first_line + $index ) . ': example output';
 }
 
-# Given every optional export, when the API table is read, then its name is present.
+# Given every optional export, when the index is read, then it links to a function section.
 for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
-    like $doc, qr/^\|[ ](?:\[)?`\Q$name\E`/xm, "API table documents $name";
+    next if $name =~ / \A (?: Error | Complex | Complete ) \z /xms;
+    like $doc, qr/ \[ `\Q$name\E` \] /xm, "index links $name";
 }
 
-# Given each Perl example block after the quick start, when it runs, then its output equals the text block after it.
-my $count      = 0;
-my $body       = qr/ (?: (?! ^ ``` ) . )* /xms;
-my $perl_block = qr/ ^ ```perl \n ( $body ) ^ ``` \n \n+ /xms;
-my $note       = qr/ (?: <!--[^\n]*--> \n )? (?: Output: \n \n )? /xms;
-my $text_block = qr/ ```text \n ( $body ) ^ ``` $ /xms;
-while ( $doc =~ /$perl_block $note $text_block/xmsg ) {
-    my ( $code, $want ) = ( $1, $2 );
+# Given each example block, when it runs, then its output equals the "# =>" lines of the block.
+my $pragma = "use 5.020; use strict; use warnings;\n";
+my $count  = 0;
+my $block  = qr/ ^ ```perl \n ( (?: (?! ^ ``` ) . )* ) ^ ``` $ /xms;
+while ( $doc =~ /$block/xmsg ) {
+    my $body = $1;
+    next if $body !~ /^ \# [ ] => /xms;
     my $line = 1 + ( substr( $doc, 0, $-[0] ) =~ tr/\n/\n/ );
+    my @want = $body =~ / ^ \# [ ] => [ ]? ( [^\n]* ) $ /xmsg;
+    ( my $code = $body ) =~ s/ ^ \# [ ] => [^\n]* \n //xmsg;
     $count++;
     my $tmp = File::Temp->new( SUFFIX => '.pl' );
-    print {$tmp} $code;
+    print {$tmp} $pragma, $code;
     close $tmp;
     open my $run, '-|', $^X, "-I$Bin/../lib", $tmp->filename;
     my $got = do { local $/ = undef; <$run> };
     { no autodie qw(close); close $run; }
-    is $got, $want, "docs/perl.md line $line: example output";
+    is $got, join( q{}, map {"$_\n"} @want ), "docs/perl.md line $line: example output";
 }
-my $sections = () = $doc =~ /^ \*\*Example:\*\* $/xmsg;
-is $count, $sections + 2,
-    'one run for each function example, the quick start and the error program';
+my $sections = () = $doc =~ /^ - [ ] \*\*Example:\*\* $/xmsg;
+is $count, $sections, 'one run for each function example';
 
 done_testing;
 

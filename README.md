@@ -37,7 +37,7 @@ To use the crate without the standard library (`no_std`), add `default-features 
 
 Import the functions from the crate root, for example `use ricemath_elliptic_modular::{Complex, Error, ellipe, ellipk};`.
 
-The Languages line at the top of this page links the pages for the other languages. Install the Perl module with `cpanm Math::RiceMath::EllipticModular`. See the [Perl page](docs/perl.md) for details. The Go module, the C library, the MATLAB and Octave package and the Excel add-ins are in the repository and in no package registry. Build them from a checkout, as the page of each language says.
+The Languages line at the top of this page links the pages for the other languages. Install the Perl module with `cpanm Math::RiceMath::EllipticModular`. See the [Perl page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) for details. The Go module, the C library, the MATLAB and Octave package and the Excel add-ins are in the repository and in no package registry. Build them from a checkout, as the page of each language says.
 
 ## Quick start
 

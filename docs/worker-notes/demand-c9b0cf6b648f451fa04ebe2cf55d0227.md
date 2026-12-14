@@ -29,3 +29,4 @@ MATLAB checks and all Excel tests passed, including the repaired README-link che
 The gate passed all 21 Excel tests and the XLL build/lint checks, then Wine failed to create its runtime directory on the read-only filesystem. Retry with a private XDG_RUNTIME_DIR under /tmp, retaining the earlier cache/archive workarounds.
 The gate retry is running with a writable Wine runtime directory. The user-page checker passed again; no repository configuration or source was changed for the environment failures.
 The latest gate run is rechecking Rust and C successfully with cached builds. Waiting for the remaining wrappers and Wine harness under the writable runtime directory.
+The latest run passed Go, all 342 Perl tests and the WebAssembly replay of 5,560 fixture rows with identical native bits. It continues toward the final Excel/XLL checks.

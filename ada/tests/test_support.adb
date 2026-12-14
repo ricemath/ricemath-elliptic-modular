@@ -1,6 +1,6 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
+with AUnit.Simple_Test_Cases;
 with Ricemath_Elliptic_Modular;
 
 package body Test_Support is
@@ -12,9 +12,9 @@ package body Test_Support is
       Label : String;
    package Numeric_Tests is
 
-      type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
+      type Test_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
 
-      overriding procedure Register_Tests (T : in out Test_Case);
+      overriding procedure Run_Test (T : in out Test_Case);
 
       overriding function Name (T : Test_Case) return AUnit.Message_String;
 
@@ -48,13 +48,13 @@ package body Test_Support is
          end loop;
       end Cargo_Version;
 
-      procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      procedure Test_Version (T : in out AUnit.Simple_Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
       begin
          Assert (Version = Cargo_Version, "Version differs from Cargo.toml");
       end Test_Version;
 
-      procedure Test_Error_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      procedure Test_Error_Texts (T : in out AUnit.Simple_Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
       begin
          Assert
@@ -76,7 +76,7 @@ package body Test_Support is
          Assert (Actual = Expected, Label);
       end Check_Constant;
 
-      procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      procedure Test_Constants (T : in out AUnit.Simple_Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          C64 : constant Long_Float := 0.6;
       begin
@@ -84,13 +84,12 @@ package body Test_Support is
          Check_Constant (Num.Theta_Q_Max, Real (C64), "Theta_Q_Max");
       end Test_Constants;
 
-      overriding procedure Register_Tests (T : in out Test_Case) is
-         use AUnit.Test_Cases.Registration;
+      overriding procedure Run_Test (T : in out Test_Case) is
       begin
-         Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
-         Register_Routine (T, Test_Error_Texts'Access, "Error texts");
-         Register_Routine (T, Test_Constants'Access, "Public constants");
-      end Register_Tests;
+         Test_Version (T);
+         Test_Error_Texts (T);
+         Test_Constants (T);
+      end Run_Test;
 
       overriding function Name (T : Test_Case) return AUnit.Message_String is
          pragma Unreferenced (T);
@@ -104,12 +103,17 @@ package body Test_Support is
    package Float_Tests is new Numeric_Tests (Float, "Float");
    package Long_Tests is new Numeric_Tests (Long_Float, "Long_Float");
 
+   type Float_Test_Access is access all Float_Tests.Test_Case;
+   type Long_Test_Access is access all Long_Tests.Test_Case;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Float_Case : constant Float_Test_Access := new Float_Tests.Test_Case;
+      Long_Case : constant Long_Test_Access := new Long_Tests.Test_Case;
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Float_Tests.Test_Case);
-      Result.Add_Test (new Long_Tests.Test_Case);
+      Result.Add_Test (Float_Case);
+      Result.Add_Test (Long_Case);
       return Result;
    end Suite;
 

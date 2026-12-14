@@ -21,7 +21,7 @@ use Math::RiceMath::EllipticModular::Error;
 my $C   = 'Math::RiceMath::EllipticModular::Complex';
 my $E   = 'Math::RiceMath::EllipticModular::Error';
 my $PI  = 4 * atan2 1, 1;
-my $fix = "$Bin/../../tests/fixtures";
+my $fix = "$Bin/fixtures";
 my $NZ  = -1 / ( 9**9**9 );
 my $nan = 9**9**9 - 9**9**9;
 

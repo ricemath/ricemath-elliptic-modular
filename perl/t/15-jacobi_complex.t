@@ -47,7 +47,7 @@ sub replay_values {
     my ($f32) = @_;
     my $suffix = $f32 ? '_f32' : q{};
     my @fail;
-    for my $r ( @{ read_fixture("$Bin/../../tests/fixtures/values$suffix.tsv") } ) {
+    for my $r ( @{ read_fixture("$Bin/fixtures/values$suffix.tsv") } ) {
         push @fail, value_row( $r, $f32 ) if exists $call{ $r->{function} };
     }
     is \@fail, [], "values$suffix.tsv";
@@ -59,7 +59,7 @@ sub replay_e2 {
     my ($f32) = @_;
     my $suffix = $f32 ? '_f32' : q{};
     my @fail;
-    open my $fh, '<', "$Bin/../../tests/data/e2$suffix.tsv" or die "$!\n";
+    open my $fh, '<', "$Bin/fixtures/e2$suffix.tsv" or die "$!\n";
     my @lines = <$fh>;
     close $fh;
     for my $line (@lines) {
@@ -121,7 +121,7 @@ sub replay_reduce {
     my ($f32) = @_;
     my $suffix = $f32 ? '_f32' : q{};
     my @fail;
-    for my $r ( @{ read_fixture("$Bin/../../tests/fixtures/reduce$suffix.tsv") } ) {
+    for my $r ( @{ read_fixture("$Bin/fixtures/reduce$suffix.tsv") } ) {
         push @fail, reduce_row( $r, eps($f32) );
     }
     is \@fail, [], "reduce$suffix.tsv";

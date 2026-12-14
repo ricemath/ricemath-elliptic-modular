@@ -65,7 +65,7 @@ sub replay_values {
     my ($f32) = @_;
     my $suffix = $f32 ? '_f32' : q{};
     my @fail;
-    for my $r ( @{ read_fixture("$Bin/../../tests/fixtures/values$suffix.tsv") } ) {
+    for my $r ( @{ read_fixture("$Bin/fixtures/values$suffix.tsv") } ) {
         push @fail, check_row( $r, $f32 ) if exists $call{ $r->{function} };
     }
     is \@fail, [], "Given value rows, when replayed, then Rust tolerances: $suffix";
@@ -76,7 +76,7 @@ sub replay_values {
 sub replay_four {
     my ( $kind, $f32 ) = @_;
     my $suffix = $f32 ? '_f32' : q{};
-    open my $fh, '<', "$Bin/../../tests/data/theta_$kind$suffix.tsv" or die "$!\n";
+    open my $fh, '<', "$Bin/fixtures/theta_$kind$suffix.tsv" or die "$!\n";
     my @lines = <$fh>;
     close $fh;
     my @fail;

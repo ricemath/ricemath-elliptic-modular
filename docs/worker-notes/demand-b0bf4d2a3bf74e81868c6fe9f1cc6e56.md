@@ -7,3 +7,5 @@ Fresh AUnit compilation with the installed AUnit project path passed both Float 
 The gate passed Rust and C checks, then staticcheck failed because its cache outside the checkout is read-only. Rerun with XDG_CACHE_HOME under target and the installed AUnit project path; no source workaround is needed.
 Verified the missing-gprbuild branch prints exactly five SKIPPED lines and exits zero. Verified the Ada tree has six counted files. The consolidated tests and all Ada gate checks available on this host pass.
 Focused Ada gate passed: GNATformat clean, GNATprove proved all 33 checks, AUnit 2/2 passed; gnatcheck is unavailable and printed its required SKIPPED line. Full gate has passed Go lint and tests after the cache correction.
+The second full gate stopped at the existing Go git-archive/tar pipeline with invalid archive data. A standalone archive is valid; checking pipeline reproducibility before rerunning the gate. Ada checks remain green.
+The launcher git shim corrupts archive output only through a pipe; the installed /usr/bin/git archive pipeline succeeds. Rerunning the unchanged Go gate with /usr/bin earlier on PATH and writable tool caches.

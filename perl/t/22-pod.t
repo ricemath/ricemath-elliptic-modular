@@ -38,9 +38,19 @@ for my $file ( sort @files ) {
 # Given the main module, when its headings are read, then all 13 sections exist in order.
 my $text     = slurp($main);
 my @expected = (
-    'NAME',         'VERSION',                    'SYNOPSIS', 'DESCRIPTION',
-    'INSTALLATION', 'EXPORTS',                    'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',
+    'VERSION',
+    'SYNOPSIS',
+    'DESCRIPTION',
+    'INSTALLATION',
+    'EXPORTS',
+    'FUNCTIONS',
+    'ERRORS',
+    'NUMBER TYPES AND ACCURACY',
+    'SEE ALSO',
+    'SUPPORT',
+    'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ /^=head1[ ]+(.+?)\s*$/gmx;
 is \@found, \@expected, 'the 13 required =head1 sections are present in order';
@@ -59,7 +69,7 @@ for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
 # Given the SYNOPSIS code block, when run with this perl, then it exits 0 and prints output.
 my ($synopsis) = $text =~ /^=head1[ ]SYNOPSIS\n(.*?)^=head1/msx;
 ok defined $synopsis, 'SYNOPSIS found';
-my $code = join "\n", grep { /^[ ]{4}|^\s*$/x } split /\n/x, $synopsis;
+my $code = join "\n", grep {/^[ ]{4}|^\s*$/x} split /\n/x, $synopsis;
 $code =~ s/^[ ]{4}//gmx;
 my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1, TMPDIR => 1 );
 print {$fh} $code;

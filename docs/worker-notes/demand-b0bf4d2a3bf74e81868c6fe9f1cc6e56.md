@@ -10,3 +10,4 @@ Ada 2022 aggregate warnings fixed; strict AUnit rebuild and both test cases pass
 Confirmed the Ada gate block with all Ada tools absent: exactly five expected SKIPPED lines and exit 0. The strict build and AUnit tests pass; optional formatting of the test project could not resolve aunit.gpr, so no test formatting was applied.
 The first full gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG and Go lint caches under target/. Added the text-length postcondition to make message concatenation bounds explicit for SPARK.
 GNATprove now reports all 33 checks proved. Both AUnit instances pass after a strict rebuild. The full gate is rerunning with writable caches; no build artifacts appeared under ada/.
+The rerun passed Rust, C, and Go lint and tests with writable caches. It is now checking Go cross builds before the Ada gate steps.

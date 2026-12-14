@@ -346,7 +346,7 @@ else
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if [ "$ada_have_build" = 1 ] && gprls -P aunit >/dev/null 2>&1; then
+if [ "$ada_have_build" = 1 ] && gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
   gprbuild -q -p -P ada/tests/tests.gpr
   "$ADA_OBJ/tests/test_runner"
 else

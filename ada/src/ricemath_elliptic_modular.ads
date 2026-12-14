@@ -22,7 +22,7 @@ is
 
    private
       type Bounded_String is record
-         Data : String (1 .. Max_Text) := (others => ' ');
+         Data : String (1 .. Max_Text) := [others => ' '];
          Last : Natural range 0 .. Max_Text := 0;
       end record;
    end Texts;

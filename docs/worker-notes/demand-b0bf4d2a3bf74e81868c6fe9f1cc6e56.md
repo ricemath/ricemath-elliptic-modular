@@ -5,3 +5,4 @@ Keep generated build output outside ada/ and record validation evidence.
 Reproduced both retained gnatformat failures and applied the formatter to the Ada spec and body; now checking the strict build and AUnit harness.
 The focused build exposed pre-existing AUnit accessibility errors and an invisible status operator. Moved test support to library level and use simple test cases to preserve both numeric instances without invalid callbacks.
 Strict Ada build and formatter now pass. Both AUnit numeric cases pass (version, all four error texts, and public constants); the full gate is still running.
+GNATprove rejected the standard bounded-string instantiation with warnings as errors. Replaced it with fixed-capacity SPARK text storage; added empty, maximum-length, and nondefault string-bound checks to both numeric test cases.

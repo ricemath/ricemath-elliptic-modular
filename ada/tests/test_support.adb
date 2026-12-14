@@ -56,6 +56,8 @@ package body Test_Support is
 
       procedure Test_Error_Texts (T : in out AUnit.Simple_Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
+         Full_Text : constant String (1 .. Max_Text) := [others => 'x'];
+         Offset_Text : constant String (5 .. 8) := "pole";
       begin
          Assert
            (Message (Invalid_Input_Error ("m", "must be at most 1"))
@@ -69,6 +71,14 @@ package body Test_Support is
          Assert
            (Message (No_Convergence_Error ("agm"))
             = "no convergence: agm", "no convergence text");
+         Assert (Message (No_Value_Error ("")) = "no value: ", "empty reason");
+         Assert
+           (Message (Invalid_Input_Error (Full_Text, Full_Text))
+            = "invalid input " & Full_Text & ": " & Full_Text,
+            "maximum name and reason");
+         Assert
+           (Message (No_Value_Error (Offset_Text)) = "no value: pole",
+            "reason with a nondefault lower bound");
       end Test_Error_Texts;
 
       procedure Check_Constant (Actual, Expected : Real; Label : String) is

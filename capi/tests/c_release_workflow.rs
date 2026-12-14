@@ -10,21 +10,26 @@ const TARGETS: [&str; 5] = [
     "x86_64-pc-windows-msvc",
 ];
 
-fn workflow() -> String {
+fn workflow() -> std::io::Result<String> {
     fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
     )
-    .unwrap()
 }
 
 fn check_pins(text: &str) -> bool {
     let actions: Vec<_> = text
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+        .filter_map(|line| {
+            let trimmed = line.trim();
+            trimmed
+                .strip_prefix("- ")
+                .unwrap_or(trimmed)
+                .strip_prefix("uses: ")
+        })
         .collect();
     !actions.is_empty()
         && actions.iter().all(|action| {
-            let reference = action.split_whitespace().next().unwrap();
+            let reference = action.split_whitespace().next().unwrap_or("");
             reference.split_once('@').is_some_and(|(_, sha)| {
                 sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
             })
@@ -48,7 +53,7 @@ fn check_release(text: &str) -> bool {
 #[test]
 fn workflow_builds_five_targets_and_releases_only_tag_pushes() {
     // Given the workflow, when checked offline, then triggers, pins, targets and the release boundary match the contract.
-    let text = workflow();
+    let text = workflow().unwrap();
     assert!(text.contains("on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n"));
     assert!(text.contains("\npermissions:\n  contents: read\n"));
     assert!(check_pins(&text));
@@ -90,7 +95,7 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() {
 #[test]
 fn checks_reject_manual_release_and_unpinned_actions() {
     // Given unsafe mutations, when checked, then manual release and missing or malformed pins fail.
-    let text = workflow();
+    let text = workflow().unwrap();
     assert!(check_release(&text));
     for guard in [
         "    if: always()",
@@ -101,9 +106,15 @@ fn checks_reject_manual_release_and_unpinned_actions() {
     }
     assert!(!check_release(&text.replace("    needs: build\n", "")));
     assert!(check_pins(&text));
-    let sha = "3d3c42e5aac5ba805825da76410c181273ba90b1";
-    for reference in ["v7", "", "3d3c42e5aac5ba805825da76410c181273ba90bZ"] {
-        assert!(!check_pins(&text.replace(sha, reference)));
+    for sha in [
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "0b201ec74fa43914dc39ae48a89fd1d8cb592756",
+    ] {
+        for reference in ["v7", "", "3d3c42e5aac5ba805825da76410c181273ba90bZ"] {
+            assert!(!check_pins(&text.replace(sha, reference)));
+        }
     }
 }
 

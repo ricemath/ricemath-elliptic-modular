@@ -2691,3 +2691,7 @@ ok 21 - Given absent bit fields, When decoded, Then dash is none and signed zero
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work/excel-xll/tests/harness.c.
 158761 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work/excel-xll/tests/replay.c.
+239645 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work/target/xll/wine'

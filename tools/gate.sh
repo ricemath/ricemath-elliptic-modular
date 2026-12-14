@@ -318,20 +318,21 @@ export ADA_OBJ
 ada_have_build=0
 if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
   ada_have_build=1
-  gprbuild -q -p -P ada/ricemath_elliptic_modular.gpr
+  gprbuild -q -p -j2 -P ada/ricemath_elliptic_modular.gpr
 else
   echo "SKIPPED: gprbuild"
 fi
 
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_elliptic_modular.gpr
+if [ "$ada_have_build" = 1 ] && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -U -P ada/ricemath_elliptic_modular.gpr
+  gnatformat --no-project --check ada/tests/*.adb
 else
   echo "SKIPPED: gnatformat"
 fi
 
 step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
+if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
   mkdir -p target/ada
   (cd target/ada && gnatcheck -q -P ../../ada/ricemath_elliptic_modular.gpr -rules -from=../../ada/gnatcheck.rules)
 else
@@ -339,7 +340,7 @@ else
 fi
 
 step "Ada: gnatprove level 2, silver"
-if command -v gnatprove >/dev/null 2>&1; then
+if [ "$ada_have_build" = 1 ] && command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_elliptic_modular.gpr --level=2 --mode=silver --warnings=error
 else
   echo "SKIPPED: gnatprove"
@@ -347,7 +348,7 @@ fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
 if [ "$ada_have_build" = 1 ] && gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
-  gprbuild -q -p -P ada/tests/tests.gpr
+  gprbuild -q -p -j2 -P ada/tests/tests.gpr
   "$ADA_OBJ/tests/test_runner"
 else
   echo "SKIPPED: aunit"

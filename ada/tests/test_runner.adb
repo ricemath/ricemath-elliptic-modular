@@ -1,4 +1,7 @@
 with Ada.Command_Line;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Fixtures;
 with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -121,12 +124,75 @@ procedure Test_Runner is
             Check_Constant (Num.Theta_Q_Max, Real (C64), "Theta_Q_Max");
          end Test_Constants;
 
+         --  Given the shared tables, reading gives the Go reader row counts.
+         procedure Test_Fixture_Counts is
+            procedure Check (Name : String; Count : Natural) is
+               Item : constant Fixtures.Table :=
+                 Fixtures.Read ("tests/fixtures/" & Name & ".tsv");
+            begin
+               Assert (Natural (Item.Data.Length) = Count, Name & " count");
+               Assert (Fixtures.Column (Item, "error") > 1, "column lookup");
+            end Check;
+         begin
+            Check ("values", 1613);
+            Check ("values_f32", 1533);
+            Check ("reduce", 44);
+            Check ("reduce_f32", 44);
+         end Test_Fixture_Counts;
+
+         --  Given a malformed row, reading reports its physical line.
+         procedure Test_Fixture_Edges is
+            Path : constant String := "target/ada/reader-test.tsv";
+            File : Ada.Text_IO.File_Type;
+            Tab : constant Character := Character'Val (9);
+         begin
+            Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+            Ada.Text_IO.Put_Line (File, "# comment");
+            Ada.Text_IO.Put_Line (File, "a" & Tab & "b");
+            Ada.Text_IO.Put_Line (File, "# comment");
+            Ada.Text_IO.Put_Line (File, "1" & Tab);
+            Ada.Text_IO.Close (File);
+            declare
+               Item : constant Fixtures.Table := Fixtures.Read (Path);
+            begin
+               Assert (Item.Data (1).Values (2) = "", "empty final field");
+               Assert (Item.Data (1).Line = 4, "physical line");
+            end;
+            Ada.Text_IO.Open (File, Ada.Text_IO.Append_File, Path);
+            Ada.Text_IO.Put_Line (File, "bad");
+            Ada.Text_IO.Close (File);
+            begin
+               declare
+                  Item : constant Fixtures.Table := Fixtures.Read (Path);
+               begin
+                  Assert (Item.Data.Is_Empty, "bad row accepted");
+               end;
+               Assert (False, "bad row accepted");
+            exception
+               when E : Fixtures.Format_Error =>
+                  Assert
+                    (Ada.Strings.Fixed.Index
+                       (Ada.Exceptions.Exception_Message (E), ": 5:") > 0,
+                     "bad row line missing");
+            end;
+            Assert (Fixtures.Number ("1.25") = 1.25, "number");
+            Assert (Fixtures.Number ("inf") > Long_Float'Last, "infinity");
+            Assert (Fixtures.Number ("-inf") < Long_Float'First, "negative infinity");
+            declare
+               Value : constant Long_Float := Fixtures.Number ("nan");
+            begin
+               Assert (Value /= Value, "NaN");
+            end;
+         end Test_Fixture_Edges;
+
          overriding
          procedure Run_Test (T : in out Test_Case) is
          begin
             Test_Version (T);
             Test_Error_Texts (T);
             Test_Constants (T);
+            Test_Fixture_Counts;
+            Test_Fixture_Edges;
          end Run_Test;
 
          overriding

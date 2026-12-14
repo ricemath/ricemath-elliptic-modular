@@ -149,7 +149,7 @@ procedure Test_Runner is
          procedure Test_Fixture_Edges is
             Path : constant String := "target/ada/reader-test.tsv";
             File : Ada.Text_IO.File_Type;
-            Tab : constant Character := Character'Val (9);
+            Tab  : constant Character := Character'Val (9);
          begin
             Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
             Ada.Text_IO.Put_Line (File, "# comment");
@@ -177,12 +177,15 @@ procedure Test_Runner is
                when E : Fixtures.Format_Error =>
                   Assert
                     (Ada.Strings.Fixed.Index
-                       (Ada.Exceptions.Exception_Message (E), ": 5:") > 0,
+                       (Ada.Exceptions.Exception_Message (E), ": 5:")
+                     > 0,
                      "bad row line missing");
             end;
             Assert (Fixtures.Number ("1.25") = 1.25, "number");
             Assert (Fixtures.Number ("inf") > Long_Float'Last, "infinity");
-            Assert (Fixtures.Number ("-inf") < Long_Float'First, "negative infinity");
+            Assert
+              (Fixtures.Number ("-inf") < Long_Float'First,
+               "negative infinity");
             declare
                Value : constant Long_Float := Fixtures.Number ("nan");
             begin
@@ -207,11 +210,13 @@ procedure Test_Runner is
                end;
                Assert (False, "missing header accepted");
             exception
-               when Fixtures.Format_Error => null;
+               when Fixtures.Format_Error =>
+                  null;
             end;
-            for Input of Fixtures.Fields.Vector'
-              (Fixtures.Fields.To_Vector ("", 1) &
-               Fixtures.Fields.To_Vector ("invalid", 1))
+            for Input of
+              Fixtures.Fields.Vector'
+                (Fixtures.Fields.To_Vector ("", 1)
+                 & Fixtures.Fields.To_Vector ("invalid", 1))
             loop
                begin
                   declare
@@ -221,20 +226,23 @@ procedure Test_Runner is
                   end;
                   Assert (False, "invalid number accepted");
                exception
-                  when Fixtures.Format_Error => null;
+                  when Fixtures.Format_Error =>
+                     null;
                end;
             end loop;
             begin
                declare
-                  Item : constant Fixtures.Table :=
+                  Item  : constant Fixtures.Table :=
                     Fixtures.Read ("tests/fixtures/values.tsv");
-                  Index : constant Positive := Fixtures.Column (Item, "absent");
+                  Index : constant Positive :=
+                    Fixtures.Column (Item, "absent");
                begin
                   Assert (Index = 1, "column lookup");
                end;
                Assert (False, "missing column accepted");
             exception
-               when Fixtures.Format_Error => null;
+               when Fixtures.Format_Error =>
+                  null;
             end;
          end Test_Reader_Rejections;
 
@@ -262,18 +270,20 @@ procedure Test_Runner is
             Item : constant Fixtures.Table :=
               Fixtures.Read ("tests/fixtures/values.tsv");
          begin
-            Fixtures.Replay (Item, "ellipk", 2.0 ** (-52), Oracle'Access);
+            Fixtures.Replay (Item, "ellipk", 2.0**(-52), Oracle'Access);
             begin
-               Fixtures.Replay (Item, "ellipk", 2.0 ** (-52), Wrong'Access);
+               Fixtures.Replay (Item, "ellipk", 2.0**(-52), Wrong'Access);
                Assert (False, "wrong callback accepted");
             exception
-               when Fixtures.Format_Error => null;
+               when Fixtures.Format_Error =>
+                  null;
             end;
             begin
-               Fixtures.Replay (Item, "absent", 2.0 ** (-52), Oracle'Access);
+               Fixtures.Replay (Item, "absent", 2.0**(-52), Oracle'Access);
                Assert (False, "no matching rows accepted");
             exception
-               when Fixtures.Format_Error => null;
+               when Fixtures.Format_Error =>
+                  null;
             end;
          end Test_Replay_Loop;
 
@@ -281,25 +291,31 @@ procedure Test_Runner is
          --  corrupt results, NaN, and mismatched route X values.
          procedure Test_Replay is
             use Fixtures;
-            Eps : constant Long_Float := 2.0 ** (-Real'Machine_Mantissa + 1);
+            Eps : constant Long_Float := 2.0**(-Real'Machine_Mantissa + 1);
          begin
             Assert (Within (1.0, 1.0, 1.0, 4.0, Eps), "exact replay");
-            Assert (Within (1.0 + 4.0 * Eps, 1.0, 1.0, 4.0, Eps),
-                    "inclusive bound");
-            Assert (not Within (1.0 + 8.0 * Eps, 1.0, 1.0, 4.0, Eps),
-                    "wrong result accepted");
-            Assert (not Within (Number ("nan"), 1.0, 1.0, 4.0, Eps),
-                    "NaN accepted");
-            Assert (not Within (Number ("inf"), 1.0, 1.0, 4.0, Eps),
-                    "infinity accepted");
-            Assert (Within (1.0, 1.0, 1.0, 4.0, Eps,
-                            (True, 1.0 + Eps)), "route X bound");
-            Assert (not Within (1.0, 1.0, 1.0, 4.0, Eps,
-                                (True, Number ("nan"))), "NaN route X");
+            Assert
+              (Within (1.0 + 4.0 * Eps, 1.0, 1.0, 4.0, Eps),
+               "inclusive bound");
+            Assert
+              (not Within (1.0 + 8.0 * Eps, 1.0, 1.0, 4.0, Eps),
+               "wrong result accepted");
+            Assert
+              (not Within (Number ("nan"), 1.0, 1.0, 4.0, Eps),
+               "NaN accepted");
+            Assert
+              (not Within (Number ("inf"), 1.0, 1.0, 4.0, Eps),
+               "infinity accepted");
+            Assert
+              (Within (1.0, 1.0, 1.0, 4.0, Eps, (True, 1.0 + Eps)),
+               "route X bound");
+            Assert
+              (not Within (1.0, 1.0, 1.0, 4.0, Eps, (True, Number ("nan"))),
+               "NaN route X");
             Assert (not Optional ("-").Present, "absent value");
             Assert (Optional ("0").Value = 0.0, "optional zero");
-            Assert (Natural (Numbers ("1.25;-2", ';').Length) = 2,
-                    "number list");
+            Assert
+              (Natural (Numbers ("1.25;-2", ';').Length) = 2, "number list");
             Assert (Numbers ("-", ';').Is_Empty, "absent list");
          end Test_Replay;
 
@@ -316,28 +332,30 @@ procedure Test_Runner is
          begin
             Assert (Same_Bits (Ops.Round (0.5), 1.0), "positive tie");
             Assert (Same_Bits (Ops.Round (-2.5), -3.0), "negative tie");
-            Assert (Ops.Round (0.5 - Ops.Epsilon / 4.0) = 0.0,
-                    "below tie");
-            Assert (Real'Copy_Sign (1.0, Ops.Round (-0.0)) = -1.0,
-                    "negative zero");
+            Assert (Ops.Round (0.5 - Ops.Epsilon / 4.0) = 0.0, "below tie");
+            Assert
+              (Real'Copy_Sign (1.0, Ops.Round (-0.0)) = -1.0, "negative zero");
             Assert (Same_Bits (Ops.Scalbn (3.0, 4), 48.0), "scale");
-            Assert (Ops.Scalbn (1.0, Real'Machine_Emax) > Real'Last,
-                    "scale overflow");
-            Assert (Ops.Scalbn (1.0, Integer'First) = 0.0,
-                    "scale extreme underflow");
-            Assert (Same_Bits
-                      (Ops.Scalbn (-0.0, Integer'Last), -0.0),
-                    "scale negative zero");
-            Assert (Same_Bits
-                      (Ops.Scalbn (2.0 ** (Real'Machine_Emin - 1),
-                                   -Real'Machine_Mantissa + 1),
-                       2.0 ** (Real'Machine_Emin - Real'Machine_Mantissa)),
-                    "least subnormal");
-            Assert (Ops.Scalbn (0.0, Integer'Last) = 0.0,
-                    "scale zero");
-            Assert (Ops.Is_Finite (1.0) and then
-                    not Ops.Is_Finite (Ops.Scalbn (1.0, Integer'Last)),
-                    "finite check");
+            Assert
+              (Ops.Scalbn (1.0, Real'Machine_Emax) > Real'Last,
+               "scale overflow");
+            Assert
+              (Ops.Scalbn (1.0, Integer'First) = 0.0,
+               "scale extreme underflow");
+            Assert
+              (Same_Bits (Ops.Scalbn (-0.0, Integer'Last), -0.0),
+               "scale negative zero");
+            Assert
+              (Same_Bits
+                 (Ops.Scalbn
+                    (2.0**(Real'Machine_Emin - 1), -Real'Machine_Mantissa + 1),
+                  2.0**(Real'Machine_Emin - Real'Machine_Mantissa)),
+               "least subnormal");
+            Assert (Ops.Scalbn (0.0, Integer'Last) = 0.0, "scale zero");
+            Assert
+              (Ops.Is_Finite (1.0)
+               and then not Ops.Is_Finite (Ops.Scalbn (1.0, Integer'Last)),
+               "finite check");
          end Test_Float_Helpers;
 
          overriding

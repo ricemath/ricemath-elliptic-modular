@@ -1,5 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
+with Ricemath_Elliptic_Modular;
 
 --  Test support uses dynamic storage for the oracle tables.
 package Fixtures with SPARK_Mode => Off is
@@ -31,4 +32,13 @@ package Fixtures with SPARK_Mode => Off is
    function Within (Actual, Oracle, Scale, K, Epsilon : Long_Float;
                     Route_X : Optional_Number := (Present => False))
      return Boolean;
+   type Outcome (Success : Boolean := True) is record
+      case Success is
+         when True => Re, Im : Long_Float := 0.0;
+         when False => Fault : Ricemath_Elliptic_Modular.Error;
+      end case;
+   end record;
+   type Evaluation is access function (Input : Row) return Outcome;
+   procedure Replay (Item : Table; Function_Name : String;
+                     Epsilon : Long_Float; Evaluate : Evaluation);
 end Fixtures;

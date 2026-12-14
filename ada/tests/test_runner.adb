@@ -185,6 +185,45 @@ procedure Test_Runner is
             end;
          end Test_Fixture_Edges;
 
+         function Oracle (Input : Fixtures.Row) return Fixtures.Outcome is
+            use Fixtures;
+            Fault : constant String := Input.Values (11);
+         begin
+            if Fault = "NoValue" then
+               return (False, No_Value_Error ("test"));
+            elsif Fault /= "-" then
+               return (False, Invalid_Input_Error ("m", "test"));
+            end if;
+            return (True, Number (Input.Values (6)), 0.0);
+         end Oracle;
+
+         function Wrong (Input : Fixtures.Row) return Fixtures.Outcome is
+            pragma Unreferenced (Input);
+         begin
+            return (True, -1.0, 0.0);
+         end Wrong;
+
+         --  Given a fixture callback, replay checks all selected rows and
+         --  rejects a callback that returns incorrect values or errors.
+         procedure Test_Replay_Loop is
+            Item : constant Fixtures.Table :=
+              Fixtures.Read ("tests/fixtures/values.tsv");
+         begin
+            Fixtures.Replay (Item, "ellipk", 2.0 ** (-52), Oracle'Access);
+            begin
+               Fixtures.Replay (Item, "ellipk", 2.0 ** (-52), Wrong'Access);
+               Assert (False, "wrong callback accepted");
+            exception
+               when Fixtures.Format_Error => null;
+            end;
+            begin
+               Fixtures.Replay (Item, "absent", 2.0 ** (-52), Oracle'Access);
+               Assert (False, "no matching rows accepted");
+            exception
+               when Fixtures.Format_Error => null;
+            end;
+         end Test_Replay_Loop;
+
          --  Given reference values, the replay accepts bounds and rejects
          --  corrupt results, NaN, and mismatched route X values.
          procedure Test_Replay is
@@ -220,6 +259,7 @@ procedure Test_Runner is
             Test_Fixture_Counts;
             Test_Fixture_Edges;
             Test_Replay;
+            Test_Replay_Loop;
          end Run_Test;
 
          overriding

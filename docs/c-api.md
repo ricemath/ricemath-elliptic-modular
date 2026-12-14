@@ -13,7 +13,7 @@ The C library gives the same bits as the Rust crate for the same input and preci
 
 ## Install
 
-The C library is in this repository. It is in no package registry, so you build it from a checkout.
+The C library is in this repository. Build it from a checkout, or use a prebuilt archive below.
 
 - **You need:** a Rust toolchain (version 1.85 or later), `cargo`, and a C99 compiler.
 - **Platforms:** Linux, macOS and Windows (x86_64 MSVC). The project tests the C smoke program on Linux (x86_64 and aarch64), macOS (Apple arm64) and Windows.
@@ -38,6 +38,46 @@ LD_LIBRARY_PATH=target/release ./prog
 ```
 
 - **Import line:** `#include "ricemath_elliptic.h"` (the header is `capi/include/ricemath_elliptic.h`).
+
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-elliptic-modular/releases).
+A push of a `v<version>` or `c-v<version>` tag builds the release archives.
+A manual workflow run only builds workflow artifacts.
+
+The archive name is `ricemath-elliptic-modular-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-elliptic-modular-capi-<version>-<target>.zip`.
+Select the target for your system:
+
+| System | Target |
+|---|---|
+| Linux, x86_64, glibc | `x86_64-unknown-linux-gnu` |
+| Linux, Arm64, glibc | `aarch64-unknown-linux-gnu` |
+| macOS, Intel | `x86_64-apple-darwin` |
+| macOS, Apple silicon | `aarch64-apple-darwin` |
+| Windows, x86_64, MSVC | `x86_64-pc-windows-msvc` |
+
+Each archive has one folder with the same name as the archive, without the extension.
+The folder contains `include/ricemath_elliptic.h` and libraries in `lib/`.
+Unix archives contain a shared library and a static library.
+Windows archives contain a DLL and its import library (`.dll.lib`).
+They also contain the static library (`.lib`) if the build produces it.
+Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+Download `SHA256SUMS.txt` and the five archives from the same release.
+Put the files in one folder.
+Run this command in that folder with a SHA256 tool:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+If a checksum fails, download the archive again before use.
+Extract the archive after the check passes.
+Use its `include/` and `lib/` paths when you compile and link your program.
+Put the shared library on your system library search path when you run the program.
+The Windows import library needs the matching DLL at run time.
 
 ## Quick start
 

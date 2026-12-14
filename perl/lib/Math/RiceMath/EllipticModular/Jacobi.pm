@@ -158,4 +158,14 @@ and returns the inverse in C<[0, K]>. Nonfinite C<x> is checked first.
 C<jacobi_epsilon(u, m)> is C<E(am(u|m)|m)>.
 C<jacobi_zeta(u, m)> subtracts C<u E(m)/K(m)>; at C<m = 1> this ratio is zero.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
+
 =cut

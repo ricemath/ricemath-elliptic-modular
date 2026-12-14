@@ -78,4 +78,14 @@ C<jacobi_cn_complex($z, $m)> gives C<cn>.
 
 C<jacobi_dn_complex($z, $m)> gives C<dn>.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
+
 =cut

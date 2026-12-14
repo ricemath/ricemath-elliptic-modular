@@ -159,4 +159,14 @@ Hash based class with C<new> and the accessors C<tau>, C<a>, C<b>, C<c>, C<d>, C
 
 C<automorphy_factor($tau)> gives C<c tau + d> at the input point.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
+
 =cut

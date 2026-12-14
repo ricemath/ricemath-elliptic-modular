@@ -168,6 +168,10 @@ Math::RiceMath::EllipticModular::Modular - Modular forms and Weierstrass functio
 
     use Math::RiceMath::EllipticModular::Modular qw(klein_j weierstrass_p);
 
+=head1 DESCRIPTION
+
+This module is part of L<Math::RiceMath::EllipticModular>. Read that page for the full list of functions, errors and number rules.
+
 =head1 FUNCTIONS
 
 =head2 eisenstein_e4
@@ -219,5 +223,15 @@ Nonfinite inputs throw C<InvalidInput>. Reduction limits throw C<Unsupported>,
 iteration limits throw C<NoConvergence>, and nonfinite results throw C<NoValue>.
 The functions p, p_prime and zeta throw C<NoValue> at lattice poles.
 No function exports by default. Operations follow the Rust double implementation.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

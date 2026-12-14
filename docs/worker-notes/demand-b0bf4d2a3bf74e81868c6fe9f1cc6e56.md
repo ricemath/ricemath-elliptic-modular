@@ -22,3 +22,5 @@ The final rerun now uses a private target/runtime for Wine, with its existing pr
 The rerun passed Ada again and passed Perl, WebAssembly and Python tests. Writable cache/runtime directories and the Git selection are command environment only; no project settings were changed for these host restrictions.
 MATLAB replay passed all 5560 rows with zero differences. The final gate is in Excel validation; no Ada artifacts appeared under ada/.
 - 2026-12-14T22:38:19Z launcher: no commit for 60 s; 910 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, ada/src/ricemath_elliptic_modular.adb, ada/src/ricemath_elliptic_modular.ads, ada/tests/test_runner.adb, docs/perl.md, docs/worker-notes/demand-b0bf4d2a3bf74e81868c6fe9f1cc6e56.md, perl/t/00-dist.t, tools/gate.sh.
+Excel tests passed 21/21. Gate is running XLL lint and then the Wine harness using the writable runtime directory. Source checks and Ada budget remain satisfied.
+Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR. All preceding gate stages passed; checking the installed Wine launcher and runtime options without editing unrelated project code.

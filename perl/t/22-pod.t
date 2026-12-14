@@ -4,6 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp        qw(croak);
 use File::Find  qw(find);
 use File::Spec  ();
 use File::Temp  qw(tempfile);
@@ -16,9 +17,10 @@ my $main = File::Spec->catfile( $lib, qw(Math RiceMath EllipticModular.pm) );
 
 sub slurp {
     my ($path) = @_;
-    open my $fh, '<', $path or die "cannot read $path: $!";
-    local $/ = undef;
-    return scalar <$fh>;
+    open my $fh, '<', $path or croak "cannot read $path: $!";
+    my $data = do { local $/ = undef; <$fh> };
+    close $fh or croak "cannot close $path: $!";
+    return $data;
 }
 
 # Given every .pm file under lib/, when Pod::Checker runs, then it finds 0 errors and 0 warnings.
@@ -27,7 +29,7 @@ find( { no_chdir => 1, wanted => sub { push @files, $File::Find::name if /[.]pm\
 ok scalar @files, 'found .pm files under lib/';
 for my $file ( sort @files ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
-    open my $null, '>', File::Spec->devnull or die;
+    open my $null, '>', File::Spec->devnull or croak 'cannot open devnull';
     $checker->parse_from_file( $file, $null );
     close $null;
     is [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "POD clean: $file";
@@ -62,7 +64,9 @@ $code =~ s/^[ ]{4}//gmx;
 my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1, TMPDIR => 1 );
 print {$fh} $code;
 close $fh;
-my $output = qx{"$^X" "-I$lib" "$script" 2>&1};
+open my $pipe, '-|', $^X, "-I$lib", $script or croak "cannot run synopsis: $!";
+my $output = do { local $/ = undef; <$pipe> };
+close $pipe;
 is $? >> 8, 0, 'SYNOPSIS exits 0';
 ok length $output, 'SYNOPSIS prints output';
 unlike $output, qr/\Av?\d+[.]\d+[.]\d+\s*\z/x, 'SYNOPSIS output is not just $VERSION';

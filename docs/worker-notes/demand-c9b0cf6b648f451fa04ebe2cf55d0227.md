@@ -14,3 +14,4 @@ No new gate output appeared during the last minute. Checking active build proces
 The standard Rust test suite passed, including fixture replay. The gate is now building and testing no_std mode on the host.
 The no_std test build is still running. All completed checks remain green; waiting for the gate to reach the language-wrapper checks and the repaired Excel test.
 Continuing the required full gate without broadening the patch. The no_std build has not reported a failure.
+The no_std tests and doctests passed. The gate moved on to cargo doc with warnings treated as errors.

@@ -1,0 +1,90 @@
+
+=head1 ERRORS
+
+Each failure throws an object that derives from
+C<Math::RiceMath::EllipticModular::Error>. Catch it with C<eval>. Save C<$@> at
+once, before another C<eval> can change it. Use C<< ->isa($error_class) >> to
+tell a library error from another exception.
+
+The object has these methods: C<kind> (the variant name), C<message> (the
+display text, also the string value), C<name> (the input that failed, where one
+applies), C<reason> (the cause, in words), C<to_string> (the same as
+C<message>) and C<is_error> (true for an object of this class).
+
+=over 4
+
+=item C<Math::RiceMath::EllipticModular::Error::InvalidInput>
+
+Thrown when an input is not finite or is outside the domain, for example
+m E<gt> 1 for K.
+
+=item C<Math::RiceMath::EllipticModular::Error::Unsupported>
+
+Thrown for a valid domain beyond a supported limit, for example
+0.6 E<lt> abs(q) E<lt> 1 in the nome-based theta functions.
+
+=item C<Math::RiceMath::EllipticModular::Error::NoValue>
+
+Thrown for a pole or a result that is not finite, for example K(1).
+
+=item C<Math::RiceMath::EllipticModular::Error::NoConvergence>
+
+Thrown when an iteration reaches its limit before its stop rule is met.
+
+=back
+
+Example:
+
+    my $error = Math::RiceMath::EllipticModular->Error;
+    my $ok    = eval { ellipk(2); 1 };
+    if ( !$ok && ref $@ && $@->isa($error) ) {
+        printf "error kind %s: %s\n", $@->kind, $@->message;
+    }
+
+=head1 NUMBER TYPES AND ACCURACY
+
+Real values are Perl numbers: double precision on a normal Perl. Complex values
+are C<Complex> objects with a real and an imaginary part. C<reduce_tau> gives
+whole numbers C<a>, C<b>, C<c>, C<d> and C<eta_root>. This module has no
+single-precision mode.
+
+The Perl tests compare each function with stored reference values. They use the
+same values and tolerances as the Rust library. The largest error is set by
+those tolerances. Perl uses its own C<sin>, C<cos>, C<exp> and C<atan2>, so a
+result can differ in the last digits between platforms.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::EllipticModular::Complete>,
+L<Math::RiceMath::EllipticModular::Complex>,
+L<Math::RiceMath::EllipticModular::Error>,
+L<Math::RiceMath::EllipticModular::Eta>,
+L<Math::RiceMath::EllipticModular::Jacobi>,
+L<Math::RiceMath::EllipticModular::JacobiComplex>,
+L<Math::RiceMath::EllipticModular::Modular>,
+L<Math::RiceMath::EllipticModular::ModularGroup>,
+L<Math::RiceMath::EllipticModular::Nome>,
+L<Math::RiceMath::EllipticModular::Theta>,
+L<Math::RiceMath>.
+
+L<https://github.com/ricemath/ricemath-elliptic-modular/blob/HEAD/docs/perl.md>
+
+L<https://ricemath.com/>
+
+=head1 SUPPORT
+
+Report bugs at L<https://github.com/ricemath/ricemath-elliptic-modular/issues>.
+Read this documentation online at
+L<https://metacpan.org/pod/Math::RiceMath::EllipticModular>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright Kevin J. Rice. See L<https://justanyone.com>.
+
+Licensed under MIT OR Apache-2.0, at your option.
+
+=cut

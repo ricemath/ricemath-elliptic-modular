@@ -12,9 +12,18 @@ This Perl module works with ordinary Perl numbers (double precision). It has no 
 
 ## Install
 
-The module is not on CPAN. Build it from a checkout of the repository.
 It needs Perl 5.20 or newer. It runs on any platform that has Perl.
 It has no runtime dependency outside the Perl core.
+
+Install the module from CPAN with this command:
+
+```sh
+cpanm Math::RiceMath::EllipticModular
+```
+
+See the [CPAN page](https://metacpan.org/pod/Math::RiceMath::EllipticModular) for details.
+
+You can also build the module from a checkout of the repository.
 
 To run a program straight from the checkout, run this command in the repository root:
 

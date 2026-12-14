@@ -24,8 +24,7 @@ WriteMakefile(
                 url  => 'https://github.com/ricemath/ricemath-elliptic-modular.git',
                 web  => 'https://github.com/ricemath/ricemath-elliptic-modular',
             },
-            bugtracker =>
-                { web => 'https://github.com/ricemath/ricemath-elliptic-modular/issues' },
+            bugtracker => { web => 'https://github.com/ricemath/ricemath-elliptic-modular/issues' },
         },
     },
 );

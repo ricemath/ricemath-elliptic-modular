@@ -18,7 +18,10 @@ is
       function To_Bounded_String (Value : String) return Bounded_String
       with Pre => Value'Length <= Max_Text;
 
-      function To_String (Value : Bounded_String) return String;
+      function To_String (Value : Bounded_String) return String
+      with
+        Post =>
+          To_String'Result'First = 1 and To_String'Result'Length <= Max_Text;
 
    private
       type Bounded_String is record

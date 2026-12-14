@@ -5,10 +5,10 @@ const README: &str = include_str!("../README.md");
 #[test]
 fn readme_sections_follow_user_order() {
     let heading_position = |heading: &str| {
-        README
-            .find(&format!("\n{heading}\n"))
-            .map(|offset| offset + 1)
-            .unwrap_or_else(|| panic!("README must have the heading {heading}"))
+        README.find(&format!("\n{heading}\n")).map_or_else(
+            || panic!("README must have the heading {heading}"),
+            |offset| offset + 1,
+        )
     };
     // Given the README, when reading its first line, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-elliptic-modular"));

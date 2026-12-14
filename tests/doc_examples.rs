@@ -188,9 +188,8 @@ fn run_readme_programs(source: &str) -> String {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    String::from_utf8(output.stdout)
-        .unwrap()
-        .replace("\r\n", "\n")
+    let printed = String::from_utf8(output.stdout).unwrap();
+    printed.replace("\r\n", "\n")
 }
 
 #[test]

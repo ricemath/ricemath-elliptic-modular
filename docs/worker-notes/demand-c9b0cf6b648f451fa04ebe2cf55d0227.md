@@ -6,3 +6,4 @@ Reproduced the Excel documentation test failure: it still requires the removed r
 The focused Excel check now passes, and all 19 Rust README/example tests pass. The page checker and its self-test pass. Applied the Excel Prettier configuration; the full gate is still building its language bindings.
 Confirmed Excel Prettier passes with its declared configuration. The full gate has passed page checks and Rust clippy; it is compiling the Python extension. No further source or page change is needed for the reproduced failure.
 Excel ESLint also passes. Waiting for the required full gate; its first-run dependency builds dominate the runtime.
+The full gate passed the C checks and reached JavaScript lint. The patch remains limited to the existing stale README-link assertion and this required activity record.

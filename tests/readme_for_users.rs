@@ -2,23 +2,14 @@
 
 const README: &str = include_str!("../README.md");
 
-fn heading_position(heading: &str) -> usize {
-    README
-        .lines()
-        .scan(0usize, |offset, line| {
-            let start = *offset;
-            *offset += line.len() + 1;
-            Some((start, line))
-        })
-        .find(|(_, line)| *line == heading)
-        .map_or_else(
-            || panic!("README must have the heading {heading}"),
-            |(start, _)| start,
-        )
-}
-
 #[test]
 fn readme_sections_follow_user_order() {
+    let heading_position = |heading: &str| {
+        README
+            .find(&format!("\n{heading}\n"))
+            .map(|offset| offset + 1)
+            .unwrap_or_else(|| panic!("README must have the heading {heading}"))
+    };
     // Given the README, when reading its first line, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-elliptic-modular"));
     // Given the README, when reading its sections, then setup precedes functions and help comes last.

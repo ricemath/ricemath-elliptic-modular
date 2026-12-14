@@ -38,17 +38,6 @@ fn readme_function_index_matches_root_exports() {
     assert_eq!(actual, expected);
 }
 
-fn rust_libraries(directory: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
-    for entry in std::fs::read_dir(directory).unwrap() {
-        let path = entry.unwrap().path();
-        if path.is_dir() {
-            rust_libraries(&path, found);
-        } else if path.extension().is_some_and(|ext| ext == "rlib") {
-            found.push(path);
-        }
-    }
-}
-
 #[test]
 fn readme_rust_blocks_run_with_printed_results() {
     // Given every README example, when compiling and running its exact text, then stdout matches the next block.
@@ -129,7 +118,17 @@ fn run_readme_programs(source: &str) -> String {
         })
         .unwrap();
     let mut libraries = Vec::new();
-    rust_libraries(profile, &mut libraries);
+    let mut directories = vec![profile.to_path_buf()];
+    while let Some(directory) = directories.pop() {
+        for entry in std::fs::read_dir(directory).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                directories.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rlib") {
+                libraries.push(path);
+            }
+        }
+    }
     let library = libraries
         .iter()
         .filter(|path| {

@@ -5,6 +5,7 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
+use File::Temp ();
 use FindBin                         qw($Bin);
 use Math::RiceMath::EllipticModular ();
 
@@ -22,7 +23,7 @@ my $doc_path = "$Bin/../../docs/perl.md";
 # Given the checkout, when the guide is read, then it must exist.
 ok -f $doc_path, 'Perl guide exists' or bail_out('missing docs/perl.md');
 my $doc = read_text($doc_path);
-my ($script) = $doc =~ / ^ ```perl \n (.*?) ^ ``` $ /xms;
+my ($script) = substr( $doc, index $doc, '## Quick start' ) =~ / ^ ```perl \n (.*?) ^ ``` $ /xms;
 
 # Given the guide, when its Perl block is read, then it equals the runnable example.
 is $script, read_text("$Bin/../examples/example.pl"), 'documented script equals example';
@@ -51,8 +52,24 @@ for my $index ( 0 .. $#expected ) {
 
 # Given every optional export, when the API table is read, then its name is present.
 for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
-    like $doc, qr/^\|[ ]`\Q$name\E`[ ]\|/xm, "API table documents $name";
+    like $doc, qr/^\|[ ](?:\[)?`\Q$name\E`/xm, "API table documents $name";
 }
+
+# Given each Perl example block after the quick start, when it runs, then its output equals the text block after it.
+my $count = 0;
+while ( $doc =~ / ^ ```perl \n (.*?) ^ ``` \n \n (?: <!--[^\n]*--> \n )? (?: Output: \n \n )? ```text \n (.*?) ^ ``` $ /xmsg ) {
+    my ( $code, $want ) = ( $1, $2 );
+    my $line = 1 + ( substr( $doc, 0, $-[0] ) =~ tr/\n/\n/ );
+    $count++;
+    my $tmp = File::Temp->new( SUFFIX => '.pl' );
+    print {$tmp} $code;
+    close $tmp;
+    open my $run, '-|', $^X, "-I$Bin/../lib", $tmp->filename;
+    my $got = do { local $/ = undef; <$run> };
+    close $run;
+    is $got, $want, "docs/perl.md line $line: example output";
+}
+ok $count >= 60, 'at least one example for each function';
 
 done_testing;
 

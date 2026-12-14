@@ -4,14 +4,14 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp        qw(croak);
-use File::Find  qw(find);
-use File::Spec  ();
-use File::Temp  qw(tempfile);
-use FindBin     qw($Bin);
+use Carp         qw(croak);
+use File::Find   qw(find);
+use File::Spec   ();
+use File::Temp   qw(tempfile);
+use FindBin      qw($Bin);
 use Pod::Checker qw(podchecker);
 
-my $root = File::Spec->catdir( $Bin, File::Spec->updir );
+my $root = File::Spec->catdir( $Bin,  File::Spec->updir );
 my $lib  = File::Spec->catdir( $root, 'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath EllipticModular.pm) );
 
@@ -38,18 +38,9 @@ for my $file ( sort @files ) {
 # Given the main module, when its headings are read, then all 13 sections exist in order.
 my $text     = slurp($main);
 my @expected = (
-    'NAME',
-    'VERSION',
-    'SYNOPSIS',
-    'DESCRIPTION',
-    'INSTALLATION',
-    'EXPORTS',
-    'FUNCTIONS',
-    'ERRORS',
-    'NUMBER TYPES AND ACCURACY',
-    'SEE ALSO',
-    'SUPPORT',
-    'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ /^=head1[ ]+(.+?)\s*$/gmx;

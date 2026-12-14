@@ -1,5 +1,9 @@
 # Excel XLL
 
+The main page with every function, its inputs, errors and examples is the
+[Excel page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md).
+This page keeps the install steps and the technical text of the native XLL.
+
 ## Status
 
 The native add-in supports **64-bit Excel for Windows desktop only**. It is

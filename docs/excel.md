@@ -1,126 +1,1580 @@
-# Excel add-in
+# ricemath-elliptic-modular, for Excel
 
-The private Office.js add-in in `excel/` exposes the Rust functions through the
-[WebAssembly wrapper](wasm.md). It uses the namespace `ELLIPTIC` and double
-precision (`f64`) only. No Excel installation is needed for the Node tests.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
 
-## Status
+This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
+An engineer or a scientist uses them when a plain sine or cosine is not enough.
+One example is a pendulum that swings far. Its time for one swing needs an elliptic integral.
+Another example is the length of the curve of an ellipse.
+You give the library a number. It gives back the value, or a clear error when the input is not valid.
+It works with `f32` and `f64` numbers, and it needs no extra memory.
 
+This page is for a person who types formulas in Excel cells. Every formula starts with `ELLIPTIC.`, for example `=ELLIPTIC.ELLIPK(0.5)`. Excel uses double precision (`f64`) only. The [XLL page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel-xll.md) gives the install and technical text of the native add-in.
+
+## Install
+
+There are two add-ins. Both give the same formula names. Load only one of them in an Excel session.
+
+- **Office add-in** (this page). It runs in Excel on the web, on Mac and on Windows, where Excel supports Office.js custom functions and SharedRuntime 1.1. It needs a small web server on your own computer.
+- **XLL** (a native add-in file). It runs in 64-bit Excel for Windows desktop only. It needs no web server. Choose it on Windows when you want a plain file. Its install steps are in the [XLL page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel-xll.md). It has a different function list, and a complex input is a range of two cells there.
+
+Neither add-in is in a package registry or in AppSource. You build them from a checkout of the repository. Neither add-in is signed.
+
+Steps for the Office add-in (Node 22 or later, Rust with the `wasm32-unknown-unknown` target, run from the repository root):
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --offline --locked --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm target/wasm/elliptic-modular.wasm
+node excel/tools/addin.mjs build target/excel/dist
+```
+
+1. Serve the folder `target/excel/dist` over HTTPS at `https://localhost:3000`. Trust the local certificate. Keep the folder layout: the page URL is `https://localhost:3000/excel/src/functions.html`.
+2. In Excel, choose **Insert > Add-ins > Upload My Add-in**. Choose `target/excel/dist/excel/manifest.xml`.
+3. Type `=ELLIPTIC.ELLIPK(0.5)` in a cell. The first call can be slow while the add-in starts.
+
+There is no import line. The formulas work in every cell after the add-in loads. Your Excel locale can need semicolons between arguments, as in `=ELLIPTIC.ELLIPK(0.5)`, `=ELLIPTIC.JACOBI_SN(0.3;0.5)`.
+
+## Quick start
+
+Type each formula in a cell. A formula that gives several numbers fills cells to the right. Leave those cells empty. The table shows five formulas with results and two formulas that give an error. The text in parentheses is the hover message of the error cell. Numbers have 12 significant digits here. The cell holds the full double.
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+Formula                                | Cells (left to right; error hover message)
+=ELLIPTIC.ELLIPK(0.5)                  | 1.85407467730
+=ELLIPTIC.NOME(0.5)                    | 0.0432139182638
+=ELLIPTIC.JACOBI_SN_CN_DN(0.3,0.5)     | 0.293412733168  0.955985861828  0.978240504174
+=ELLIPTIC.THETA3(0.3,-0.2,0.1,0)       | 1.17854643132  0.0465511946764
+=ELLIPTIC.DEDEKIND_ETA(0,1)            | 0.768225422326  0.00000000000
+=ELLIPTIC.ELLIPK(2)                    | #NUM! (input m: outside the domain of the function)
+=ELLIPTIC.THETA3(0,0,0.7,0)            | #VALUE! (input q: modulus exceeds THETA_Q_MAX)
+```
+
+The test `excel/tests/docs.test.ts` runs the Node program in the Technical notes and compares its output with this table.
+
+## Functions
+
+The table is the index. Each name links to its section. Every number input must be finite. The parameter is `m = k^2`, not the modulus `k`. Angles `phi` and the theta argument `z` are in radians. Most other values have no unit. The Weierstrass `z` is in lattice units. Complex values use two arguments, real part then imaginary part. Never use an Excel complex string.
+
+| Excel name | Arguments | What it gives |
+| --- | --- | --- |
+| [`ELLIPTIC.ELLIPK`](#ellipticellipk) | `m` | Complete elliptic integral of the first kind K(m). |
+| [`ELLIPTIC.ELLIPE`](#ellipticellipe) | `m` | Complete elliptic integral of the second kind E(m). |
+| [`ELLIPTIC.CARLSON_RF`](#ellipticcarlson_rf) | `x`, `y`, `z` | Carlson's symmetric first-kind integral RF(x, y, z). |
+| [`ELLIPTIC.CARLSON_RD`](#ellipticcarlson_rd) | `x`, `y`, `z` | Carlson's symmetric second-kind integral RD(x, y, z). |
+| [`ELLIPTIC.CARLSON_RC`](#ellipticcarlson_rc) | `x`, `y` | Carlson degenerate integral RC, including its real principal value. |
+| [`ELLIPTIC.ELLIPF`](#ellipticellipf) | `phi`, `m` | Real incomplete first-kind integral F(phi|m). |
+| [`ELLIPTIC.ELLIPE_INCOMPLETE`](#ellipticellipe_incomplete) | `phi`, `m` | Real incomplete second-kind integral E(phi|m). |
+| [`ELLIPTIC.CARLSON_RJ`](#ellipticcarlson_rj) | `x`, `y`, `z`, `p` | Carlson symmetric third-kind integral RJ(x,y,z,p). |
+| [`ELLIPTIC.CARLSON_RG`](#ellipticcarlson_rg) | `x`, `y`, `z` | Carlson symmetric second-kind integral RG(x,y,z). |
+| [`ELLIPTIC.ELLIPPI`](#ellipticellippi) | `n`, `m` | Complete real third-kind integral Pi(n|m). |
+| [`ELLIPTIC.ELLIPPI_INCOMPLETE`](#ellipticellippi_incomplete) | `n`, `phi`, `m` | Real incomplete third-kind integral Pi(n;phi|m). |
+| [`ELLIPTIC.JACOBI_SN_CN_DN`](#ellipticjacobi_sn_cn_dn) | `u`, `m` | Jacobi sn, cn, dn of a real argument. |
+| [`ELLIPTIC.JACOBI_SN`](#ellipticjacobi_sn) | `u`, `m` | Jacobi sn of a real argument. |
+| [`ELLIPTIC.JACOBI_CN`](#ellipticjacobi_cn) | `u`, `m` | Jacobi cn of a real argument. |
+| [`ELLIPTIC.JACOBI_DN`](#ellipticjacobi_dn) | `u`, `m` | Jacobi dn of a real argument. |
+| [`ELLIPTIC.JACOBI_SN_CN_DN_ANY_M`](#ellipticjacobi_sn_cn_dn_any_m) | `u`, `m` | Jacobi sn, cn, dn of a real argument. |
+| [`ELLIPTIC.JACOBI_SN_ANY_M`](#ellipticjacobi_sn_any_m) | `u`, `m` | Jacobi sn of a real argument. |
+| [`ELLIPTIC.JACOBI_CN_ANY_M`](#ellipticjacobi_cn_any_m) | `u`, `m` | Jacobi cn of a real argument. |
+| [`ELLIPTIC.JACOBI_DN_ANY_M`](#ellipticjacobi_dn_any_m) | `u`, `m` | Jacobi dn of a real argument. |
+| [`ELLIPTIC.JACOBI_AM`](#ellipticjacobi_am) | `u`, `m` | Continuous Jacobi amplitude in radians. |
+| [`ELLIPTIC.JACOBI_ARCSN`](#ellipticjacobi_arcsn) | `x`, `m` | Principal inverse Jacobi sine. |
+| [`ELLIPTIC.JACOBI_ARCCN`](#ellipticjacobi_arccn) | `x`, `m` | Principal inverse Jacobi cosine. |
+| [`ELLIPTIC.JACOBI_ARCDN`](#ellipticjacobi_arcdn) | `x`, `m` | Principal inverse Jacobi delta amplitude. |
+| [`ELLIPTIC.JACOBI_EPSILON`](#ellipticjacobi_epsilon) | `u`, `m` | Jacobi epsilon E(am(u|m)|m). |
+| [`ELLIPTIC.JACOBI_ZETA`](#ellipticjacobi_zeta) | `u`, `m` | Jacobi zeta epsilon(u) - u E(m) / K(m). |
+| [`ELLIPTIC.JACOBI_SN_CN_DN_COMPLEX`](#ellipticjacobi_sn_cn_dn_complex) | `zRe`, `zIm`, `m` | Jacobi sn, cn, dn of a complex argument. |
+| [`ELLIPTIC.JACOBI_SN_COMPLEX`](#ellipticjacobi_sn_complex) | `zRe`, `zIm`, `m` | Jacobi sn of a complex argument. |
+| [`ELLIPTIC.JACOBI_CN_COMPLEX`](#ellipticjacobi_cn_complex) | `zRe`, `zIm`, `m` | Jacobi cn of a complex argument. |
+| [`ELLIPTIC.JACOBI_DN_COMPLEX`](#ellipticjacobi_dn_complex) | `zRe`, `zIm`, `m` | Jacobi dn of a complex argument. |
+| [`ELLIPTIC.REDUCE_TAU`](#ellipticreduce_tau) | `tauRe`, `tauIm` | Reduce a period ratio to the modular fundamental domain. |
+| [`ELLIPTIC.DEDEKIND_ETA`](#ellipticdedekind_eta) | `tauRe`, `tauIm` | Dedekind eta of a period ratio. |
+| [`ELLIPTIC.EISENSTEIN_E2`](#ellipticeisenstein_e2) | `tauRe`, `tauIm` | Normalized weight-2 Eisenstein series. |
+| [`ELLIPTIC.NOME`](#ellipticnome) | `m` | Elliptic nome q(m), with m = k^2. |
+| [`ELLIPTIC.PARAMETER_FROM_NOME`](#ellipticparameter_from_nome) | `q` | Elliptic parameter m(q) from the real nome. |
+| [`ELLIPTIC.THETA1`](#elliptictheta1) | `zRe`, `zIm`, `qRe`, `qIm` | Jacobi theta1 with the principal nome branch. |
+| [`ELLIPTIC.THETA2`](#elliptictheta2) | `zRe`, `zIm`, `qRe`, `qIm` | Jacobi theta2 with the principal nome branch. |
+| [`ELLIPTIC.THETA3`](#elliptictheta3) | `zRe`, `zIm`, `qRe`, `qIm` | Jacobi theta3 with the principal nome branch. |
+| [`ELLIPTIC.THETA4`](#elliptictheta4) | `zRe`, `zIm`, `qRe`, `qIm` | Jacobi theta4 with the principal nome branch. |
+| [`ELLIPTIC.THETA1_PRIME`](#elliptictheta1_prime) | `zRe`, `zIm`, `qRe`, `qIm` | Derivative of Jacobi theta1 with respect to z. |
+| [`ELLIPTIC.THETA2_PRIME`](#elliptictheta2_prime) | `zRe`, `zIm`, `qRe`, `qIm` | Derivative of Jacobi theta2 with respect to z. |
+| [`ELLIPTIC.THETA3_PRIME`](#elliptictheta3_prime) | `zRe`, `zIm`, `qRe`, `qIm` | Derivative of Jacobi theta3 with respect to z. |
+| [`ELLIPTIC.THETA4_PRIME`](#elliptictheta4_prime) | `zRe`, `zIm`, `qRe`, `qIm` | Derivative of Jacobi theta4 with respect to z. |
+| [`ELLIPTIC.THETA_TAU`](#elliptictheta_tau) | `zRe`, `zIm`, `tauRe`, `tauIm` | Four Jacobi theta values with continuous tau phase. |
+| [`ELLIPTIC.EISENSTEIN_E4`](#ellipticeisenstein_e4) | `tauRe`, `tauIm` | Normalized weight-4 Eisenstein series. |
+| [`ELLIPTIC.EISENSTEIN_E6`](#ellipticeisenstein_e6) | `tauRe`, `tauIm` | Normalized weight-6 Eisenstein series. |
+| [`ELLIPTIC.MODULAR_DISCRIMINANT`](#ellipticmodular_discriminant) | `tauRe`, `tauIm` | Modular discriminant Delta = eta^24. |
+| [`ELLIPTIC.KLEIN_J`](#ellipticklein_j) | `tauRe`, `tauIm` | Klein invariant normalized by j(i) = 1728. |
+| [`ELLIPTIC.WEIERSTRASS_G2`](#ellipticweierstrass_g2) | `tauRe`, `tauIm` | Weierstrass invariant g2 of the lattice Z + Z tau. |
+| [`ELLIPTIC.WEIERSTRASS_G3`](#ellipticweierstrass_g3) | `tauRe`, `tauIm` | Weierstrass invariant g3 of the lattice Z + Z tau. |
+| [`ELLIPTIC.WEIERSTRASS_P`](#ellipticweierstrass_p) | `zRe`, `zIm`, `tauRe`, `tauIm` | Weierstrass p of the lattice Z + Z tau. |
+| [`ELLIPTIC.WEIERSTRASS_P_PRIME`](#ellipticweierstrass_p_prime) | `zRe`, `zIm`, `tauRe`, `tauIm` | Derivative of Weierstrass p with respect to z. |
+| [`ELLIPTIC.WEIERSTRASS_ZETA`](#ellipticweierstrass_zeta) | `zRe`, `zIm`, `tauRe`, `tauIm` | Weierstrass zeta of the lattice Z + Z tau. |
+| [`ELLIPTIC.WEIERSTRASS_SIGMA`](#ellipticweierstrass_sigma) | `zRe`, `zIm`, `tauRe`, `tauIm` | Weierstrass sigma normalized by sigma(z) ~ z. |
+
+### `ELLIPTIC.ELLIPK`
+
+**In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
+
+**Call:** `=ELLIPTIC.ELLIPK(m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite and at most 1 (negative is valid). |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number greater than 0. It is pi/2 when `m` is 0.
+
+**Errors:** The function fails when: `m` is not finite or is more than 1. It also fails at `m` = 1, where the value is infinite. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.ELLIPK(0.5)
+1.85407467730
+```
+
+**Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
+
+### `ELLIPTIC.ELLIPE`
+
+**In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+
+**Call:** `=ELLIPTIC.ELLIPE(m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite and at most 1 (negative is valid). |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number. It is pi/2 when `m` is 0 and 1 when `m` is 1.
+
+**Errors:** The function fails when: `m` is not finite or is more than 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.ELLIPE(0.5)
+1.35064388105
+```
+
+**Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
+
+### `ELLIPTIC.CARLSON_RF`
+
+**In plain words:** Gives the value of one special function. Carlson's symmetric first-kind integral RF(x, y, z). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.CARLSON_RF(x, y, z)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite and nonnegative, dimensionless; at most one of x, y, z is zero. |
+| `y` | number | dimensionless | Argument y | Finite and nonnegative, dimensionless. |
+| `z` | number | dimensionless | Argument z | Finite and nonnegative, dimensionless. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.CARLSON_RF(1,2,3)
+0.726945935469
+```
+
+**Method:** It evaluates this function of the library: carlson's symmetric first-kind integral RF(x, y, z).
+
+### `ELLIPTIC.CARLSON_RD`
+
+**In plain words:** Gives the value of one special function. Carlson's symmetric second-kind integral RD(x, y, z). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.CARLSON_RD(x, y, z)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite and nonnegative, dimensionless; at most one of x, y is zero. |
+| `y` | number | dimensionless | Argument y | Finite and nonnegative, dimensionless. |
+| `z` | number | dimensionless | Argument z | Finite and greater than zero, dimensionless. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.CARLSON_RD(1,2,3)
+0.290460281029
+```
+
+**Method:** It evaluates this function of the library: carlson's symmetric second-kind integral RD(x, y, z).
+
+### `ELLIPTIC.CARLSON_RC`
+
+**In plain words:** Gives the value of one special function. Carlson degenerate integral RC, including its real principal value. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.CARLSON_RC(x, y)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite dimensionless argument, nonnegative. |
+| `y` | number | dimensionless | Argument y | Finite dimensionless argument, nonzero; negative selects principal value. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.CARLSON_RC(1,2)
+0.785398163397
+```
+
+**Method:** It evaluates this function of the library: carlson degenerate integral RC, including its real principal value.
+
+### `ELLIPTIC.ELLIPF`
+
+**In plain words:** Gives the value of one special function. Real incomplete first-kind integral F(phi|m). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.ELLIPF(phi, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `phi` | number | radians | Amplitude angle | Finite amplitude in radians. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; at most 1. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.ELLIPF(0.5,0.5)
+0.510467135628
+```
+
+**Method:** It evaluates this function of the library: real incomplete first-kind integral F(phi|m).
+
+### `ELLIPTIC.ELLIPE_INCOMPLETE`
+
+**In plain words:** Gives the value of one special function. Real incomplete second-kind integral E(phi|m). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.ELLIPE_INCOMPLETE(phi, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `phi` | number | radians | Amplitude angle | Finite amplitude in radians. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; at most 1. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.ELLIPE_INCOMPLETE(0.5,0.5)
+0.489910959793
+```
+
+**Method:** It evaluates this function of the library: real incomplete second-kind integral E(phi|m).
+
+### `ELLIPTIC.CARLSON_RJ`
+
+**In plain words:** Gives the value of one special function. Carlson symmetric third-kind integral RJ(x,y,z,p). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.CARLSON_RJ(x, y, z, p)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite nonnegative dimensionless argument; at most one of x, y, z is zero. |
+| `y` | number | dimensionless | Argument y | Finite nonnegative dimensionless argument. |
+| `z` | number | dimensionless | Argument z | Finite nonnegative dimensionless argument. |
+| `p` | number | dimensionless | Argument p | Finite dimensionless argument, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.CARLSON_RJ(1,2,3,4)
+0.239848099750
+```
+
+**Method:** It evaluates this function of the library: carlson symmetric third-kind integral RJ(x,y,z,p).
+
+### `ELLIPTIC.CARLSON_RG`
+
+**In plain words:** Gives the value of one special function. Carlson symmetric second-kind integral RG(x,y,z). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.CARLSON_RG(x, y, z)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite nonnegative dimensionless argument. |
+| `y` | number | dimensionless | Argument y | Finite nonnegative dimensionless argument. |
+| `z` | number | dimensionless | Argument z | Finite nonnegative dimensionless argument. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.CARLSON_RG(1,2,3)
+1.40184709999
+```
+
+**Method:** It evaluates this function of the library: carlson symmetric second-kind integral RG(x,y,z).
+
+### `ELLIPTIC.ELLIPPI`
+
+**In plain words:** Gives the value of one special function. Complete real third-kind integral Pi(n|m). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.ELLIPPI(n, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | number | dimensionless | Characteristic n | Finite dimensionless characteristic, less than 1. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; less than 1. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.ELLIPPI(0.3,0.5)
+2.25037682194
+```
+
+**Method:** It evaluates this function of the library: complete real third-kind integral Pi(n|m).
+
+### `ELLIPTIC.ELLIPPI_INCOMPLETE`
+
+**In plain words:** Gives the value of one special function. Real incomplete third-kind integral Pi(n;phi|m). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.ELLIPPI_INCOMPLETE(n, phi, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | number | dimensionless | Characteristic n | Finite dimensionless characteristic, less than 1. |
+| `phi` | number | radians | Amplitude angle | Finite amplitude in radians. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; at most 1. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.ELLIPPI_INCOMPLETE(0.3,0.5,0.5)
+0.523349815090
+```
+
+**Method:** It evaluates this function of the library: real incomplete third-kind integral Pi(n;phi|m).
+
+### `ELLIPTIC.JACOBI_SN_CN_DN`
+
+**In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+
+**Call:** `=ELLIPTIC.JACOBI_SN_CN_DN(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. 3 cells in one row: sn, cn, dn. Three real numbers: sn, cn and dn.
+
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_SN_CN_DN(0.3,0.5)
+0.293412733168  0.955985861828  0.978240504174
+```
+
+**Method:** It uses the descending Landen transformation: a chain of steps that makes the problem smaller each time.
+
+### `ELLIPTIC.JACOBI_SN`
+
+**In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
+**Call:** `=ELLIPTIC.JACOBI_SN(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number from -1 to 1.
+
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_SN(0.3,0.5)
+0.293412733168
+```
+
+**Method:** It uses the descending Landen transformation.
+
+### `ELLIPTIC.JACOBI_CN`
+
+**In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+
+**Call:** `=ELLIPTIC.JACOBI_CN(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number from -1 to 1.
+
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_CN(0.3,0.5)
+0.955985861828
+```
+
+**Method:** It uses the descending Landen transformation.
+
+### `ELLIPTIC.JACOBI_DN`
+
+**In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+
+**Call:** `=ELLIPTIC.JACOBI_DN(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number. It is never less than the square root of 1 - `m`.
+
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_DN(0.3,0.5)
+0.978240504174
+```
+
+**Method:** It uses the descending Landen transformation.
+
+### `ELLIPTIC.JACOBI_SN_CN_DN_ANY_M`
+
+**In plain words:** Gives the value of one special function. Jacobi sn, cn, dn of a real argument. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_SN_CN_DN_ANY_M(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; any finite value. |
+
+**Result:** a number, no unit unless the table above names one. 3 cells in one row: sn, cn, dn.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_SN_CN_DN_ANY_M(0.3,-1)
+0.299757163913  0.954015535871  1.04396089837
+```
+
+**Method:** It evaluates this function of the library: jacobi sn, cn, dn of a real argument.
+
+### `ELLIPTIC.JACOBI_SN_ANY_M`
+
+**In plain words:** Gives the value of one special function. Jacobi sn of a real argument. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_SN_ANY_M(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; any finite value. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_SN_ANY_M(0.3,-1)
+0.299757163913
+```
+
+**Method:** It evaluates this function of the library: jacobi sn of a real argument.
+
+### `ELLIPTIC.JACOBI_CN_ANY_M`
+
+**In plain words:** Gives the value of one special function. Jacobi cn of a real argument. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_CN_ANY_M(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; any finite value. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_CN_ANY_M(0.3,-1)
+0.954015535871
+```
+
+**Method:** It evaluates this function of the library: jacobi cn of a real argument.
+
+### `ELLIPTIC.JACOBI_DN_ANY_M`
+
+**In plain words:** Gives the value of one special function. Jacobi dn of a real argument. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_DN_ANY_M(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; any finite value. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_DN_ANY_M(0.3,-1)
+1.04396089837
+```
+
+**Method:** It evaluates this function of the library: jacobi dn of a real argument.
+
+### `ELLIPTIC.JACOBI_AM`
+
+**In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
+**Call:** `=ELLIPTIC.JACOBI_AM(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number, in radians.
+
+**Errors:** The function fails when: `u` is not finite. `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_AM(0.3,0.5)
+0.297794749130
+```
+
+**Method:** It uses the descending Landen transformation and builds the angle from its steps.
+
+### `ELLIPTIC.JACOBI_ARCSN`
+
+**In plain words:** Gives the value of one special function. Principal inverse Jacobi sine. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_ARCSN(x, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite dimensionless value in [-1, 1]. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_ARCSN(0.5,0.5)
+0.535622732805
+```
+
+**Method:** It evaluates this function of the library: principal inverse Jacobi sine.
+
+### `ELLIPTIC.JACOBI_ARCCN`
+
+**In plain words:** Gives the value of one special function. Principal inverse Jacobi cosine. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_ARCCN(x, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite dimensionless value in [-1, 1]. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_ARCCN(0.5,0.5)
+1.14242905805
+```
+
+**Method:** It evaluates this function of the library: principal inverse Jacobi cosine.
+
+### `ELLIPTIC.JACOBI_ARCDN`
+
+**In plain words:** Gives the value of one special function. Principal inverse Jacobi delta amplitude. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_ARCDN(x, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | number | dimensionless | Argument x | Finite dimensionless value in [sqrt(1 - m), 1]. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; (0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_ARCDN(0.9,0.5)
+0.688792792396
+```
+
+**Method:** It evaluates this function of the library: principal inverse Jacobi delta amplitude.
+
+### `ELLIPTIC.JACOBI_EPSILON`
+
+**In plain words:** Gives the value of one special function. Jacobi epsilon E(am(u|m)|m). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_EPSILON(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_EPSILON(0.3,0.5)
+0.295618455634
+```
+
+**Method:** It evaluates this function of the library: jacobi epsilon E(am(u|m)|m).
+
+### `ELLIPTIC.JACOBI_ZETA`
+
+**In plain words:** Gives the value of one special function. Jacobi zeta epsilon(u) - u E(m) / K(m). Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.JACOBI_ZETA(u, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `u` | number | dimensionless | Real argument u | Finite dimensionless real argument. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_ZETA(0.3,0.5)
+0.0770764684777
+```
+
+**Method:** It evaluates this function of the library: jacobi zeta epsilon(u) - u E(m) / K(m).
+
+### `ELLIPTIC.JACOBI_SN_CN_DN_COMPLEX`
+
+**In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+
+**Call:** `=ELLIPTIC.JACOBI_SN_CN_DN_COMPLEX(zRe, zIm, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | dimensionless | Real part of z | Finite dimensionless real part of z. |
+| `zIm` | number | dimensionless | Imaginary part of z | Finite dimensionless imaginary part of z. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. 6 cells in one row: sn.re, sn.im, cn.re, cn.im, dn.re, dn.im. Three complex numbers: sn, cn and dn.
+
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole (a point where the value is infinite). It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_SN_CN_DN_COMPLEX(0.3,0.2,0.5)
+0.301848909507  0.188596676788  0.973588681105  -0.0584720245111  0.986438336782  -0.0288551747750
+```
+
+**Method:** It splits the input in two parts and joins the real Jacobi values with an addition formula.
+
+### `ELLIPTIC.JACOBI_SN_COMPLEX`
+
+**In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
+**Call:** `=ELLIPTIC.JACOBI_SN_COMPLEX(zRe, zIm, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | dimensionless | Real part of z | Finite dimensionless real part of z. |
+| `zIm` | number | dimensionless | Imaginary part of z | Finite dimensionless imaginary part of z. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_SN_COMPLEX(0.3,0.2,0.5)
+0.301848909507  0.188596676788
+```
+
+**Method:** It takes sn from the joined complex values.
+
+### `ELLIPTIC.JACOBI_CN_COMPLEX`
+
+**In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+
+**Call:** `=ELLIPTIC.JACOBI_CN_COMPLEX(zRe, zIm, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | dimensionless | Real part of z | Finite dimensionless real part of z. |
+| `zIm` | number | dimensionless | Imaginary part of z | Finite dimensionless imaginary part of z. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_CN_COMPLEX(0.3,0.2,0.5)
+0.973588681105  -0.0584720245111
+```
+
+**Method:** It takes cn from the joined complex values.
+
+### `ELLIPTIC.JACOBI_DN_COMPLEX`
+
+**In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
+**Call:** `=ELLIPTIC.JACOBI_DN_COMPLEX(zRe, zIm, m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | dimensionless | Real part of z | Finite dimensionless real part of z. |
+| `zIm` | number | dimensionless | Imaginary part of z | Finite dimensionless imaginary part of z. |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Dimensionless parameter m = k^2, finite; [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: a part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.JACOBI_DN_COMPLEX(0.3,0.2,0.5)
+0.986438336782  -0.0288551747750
+```
+
+**Method:** It takes dn from the joined complex values.
+
+### `ELLIPTIC.REDUCE_TAU`
+
+**In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+
+**Call:** `=ELLIPTIC.REDUCE_TAU(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 7 cells in one row: tau.re, tau.im, a, b, c, d, eta_root (an integer from 0 to 23). A `Reduced` value. It holds the new `tau`, the whole numbers `a`, `b`, `c` and `d` of the matrix, and `eta_root`, a whole number from 0 to 23.
+
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type,. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.REDUCE_TAU(0.1,1.2)
+0.100000000000  1.20000000000  1.00000000000  0.00000000000  0.00000000000  1.00000000000  0.00000000000
+```
+
+**Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
+
+### `ELLIPTIC.DEDEKIND_ETA`
+
+**In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+
+**Call:** `=ELLIPTIC.DEDEKIND_ETA(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.DEDEKIND_ETA(0.1,1.2)
+0.729844359380  0.0188831925200
+```
+
+**Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
+
+### `ELLIPTIC.EISENSTEIN_E2`
+
+**In plain words:** Gives the value of one special function. Normalized weight-2 Eisenstein series. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.EISENSTEIN_E2(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.EISENSTEIN_E2(0.1,1.2)
+0.989674053523  -0.00751703324292
+```
+
+**Method:** It evaluates this function of the library: normalized weight-2 Eisenstein series.
+
+### `ELLIPTIC.NOME`
+
+**In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+
+**Call:** `=ELLIPTIC.NOME(m)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | dimensionless | Parameter m = k^2 (not the modulus k) | Finite dimensionless parameter m = k^2, in [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number `q` from 0 to 1. The ends 0 and 1 give 0 and 1.
+
+**Errors:** The function fails when: `m` is not a number from 0 to 1. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.NOME(0.5)
+0.0432139182638
+```
+
+**Method:** It uses a fast series for `m` up to one half, and the complementary parameter above that.
+
+### `ELLIPTIC.PARAMETER_FROM_NOME`
+
+**In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
+**Call:** `=ELLIPTIC.PARAMETER_FROM_NOME(q)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | number | dimensionless | Nome q | Finite dimensionless nome q, in [0, 1]. |
+
+**Result:** a number, no unit unless the table above names one. One number in one cell. A real number `m` from 0 to 1.
+
+**Errors:** The function fails when: `q` is not a number from 0 to 1. It can fail when the iteration does not settle. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.PARAMETER_FROM_NOME(0.04)
+0.473428051496
+```
+
+**Method:** It uses a ratio of theta series, and then a few Newton steps (a repeated guess that gets better each time).
+
+### `ELLIPTIC.THETA1`
+
+**In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+
+**Call:** `=ELLIPTIC.THETA1(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA1(0.3,-0.2,0.1,0)
+0.328593817073  -0.211874702862
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `ELLIPTIC.THETA2`
+
+**In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
+**Call:** `=ELLIPTIC.THETA2(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA2(0.3,-0.2,0.1,0)
+1.10429898312  0.0725275317301
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `ELLIPTIC.THETA3`
+
+**In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+
+**Call:** `=ELLIPTIC.THETA3(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA3(0.3,-0.2,0.1,0)
+1.17854643132  0.0465511946764
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `ELLIPTIC.THETA4`
+
+**In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
+**Call:** `=ELLIPTIC.THETA4(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA4(0.3,-0.2,0.1,0)
+0.821647420653  -0.0462200948812
+```
+
+**Method:** It adds the terms of its series until the next term is too small to matter.
+
+### `ELLIPTIC.THETA1_PRIME`
+
+**In plain words:** Gives the value of one special function. Derivative of Jacobi theta1 with respect to z. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.THETA1_PRIME(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA1_PRIME(0.3,-0.2,0.1,0)
+1.07114846349  0.0500972812401
+```
+
+**Method:** It evaluates this function of the library: derivative of Jacobi theta1 with respect to z.
+
+### `ELLIPTIC.THETA2_PRIME`
+
+**In plain words:** Gives the value of one special function. Derivative of Jacobi theta2 with respect to z. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.THETA2_PRIME(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA2_PRIME(0.3,-0.2,0.1,0)
+-0.370376260148  0.229678812772
+```
+
+**Method:** It evaluates this function of the library: derivative of Jacobi theta2 with respect to z.
+
+### `ELLIPTIC.THETA3_PRIME`
+
+**In plain words:** Gives the value of one special function. Derivative of Jacobi theta3 with respect to z. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.THETA3_PRIME(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA3_PRIME(0.3,-0.2,0.1,0)
+-0.245165005657  0.135860854913
+```
+
+**Method:** It evaluates this function of the library: derivative of Jacobi theta3 with respect to z.
+
+### `ELLIPTIC.THETA4_PRIME`
+
+**In plain words:** Gives the value of one special function. Derivative of Jacobi theta4 with respect to z. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.THETA4_PRIME(zRe, zIm, qRe, qIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `qRe` | number | dimensionless | Real part of the nome q | Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6. |
+| `qIm` | number | dimensionless | Imaginary part of the nome q | Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above. A nome with modulus above 0.6 gives `#VALUE!`: use a smaller `q`.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA4_PRIME(0.3,-0.2,0.1,0)
+0.243170539025  -0.135345955570
+```
+
+**Method:** It evaluates this function of the library: derivative of Jacobi theta4 with respect to z.
+
+### `ELLIPTIC.THETA_TAU`
+
+**In plain words:** Gives the value of one special function. Four Jacobi theta values with continuous tau phase. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.THETA_TAU(zRe, zIm, tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | radians | Real part of z | Finite real part of z, radians. |
+| `zIm` | number | radians | Imaginary part of z | Finite imaginary part of z, radians. |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 8 cells in one row: theta1.re, theta1.im, theta2.re, theta2.im, theta3.re, theta3.im, theta4.re, theta4.im.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.THETA_TAU(0.3,-0.2,0.1,1)
+0.286159141056  -0.153800166002  0.882036242511  0.125270152742  1.06714203748  0.0428988302118  0.932849070108  -0.0428888327112
+```
+
+**Method:** It evaluates this function of the library: four Jacobi theta values with continuous tau phase.
+
+### `ELLIPTIC.EISENSTEIN_E4`
+
+**In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
+**Call:** `=ELLIPTIC.EISENSTEIN_E4(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.EISENSTEIN_E4(0.1,1.2)
+1.10338489740  0.0755580232046
+```
+
+**Method:** It moves `tau` to the fundamental domain and sums the q-series.
+
+### `ELLIPTIC.EISENSTEIN_E6`
+
+**In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+
+**Call:** `=ELLIPTIC.EISENSTEIN_E6(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.EISENSTEIN_E6(0.1,1.2)
+0.781840910814  -0.161937104178
+```
+
+**Method:** It moves `tau` to the fundamental domain and sums the q-series.
+
+### `ELLIPTIC.MODULAR_DISCRIMINANT`
+
+**In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+
+**Call:** `=ELLIPTIC.MODULAR_DISCRIMINANT(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number.
+
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.MODULAR_DISCRIMINANT(0.1,1.2)
+0.000427879467431  0.000305991294075
+```
+
+**Method:** It moves `tau` to the fundamental domain and uses the q-product.
+
+### `ELLIPTIC.KLEIN_J`
+
+**In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
+**Call:** `=ELLIPTIC.KLEIN_J(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part. A complex number. It is 1728 at `tau` = i.
+
+**Errors:** The function fails when: `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.KLEIN_J(0.1,1.2)
+2352.65426118  -1038.50945325
+```
+
+**Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.
+
+### `ELLIPTIC.WEIERSTRASS_G2`
+
+**In plain words:** Gives the value of one special function. Weierstrass invariant g2 of the lattice Z + Z tau. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.WEIERSTRASS_G2(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.WEIERSTRASS_G2(0.1,1.2)
+143.306293222  9.81338448091
+```
+
+**Method:** It evaluates this function of the library: weierstrass invariant g2 of the lattice Z + Z tau.
+
+### `ELLIPTIC.WEIERSTRASS_G3`
+
+**In plain words:** Gives the value of one special function. Weierstrass invariant g3 of the lattice Z + Z tau. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.WEIERSTRASS_G3(tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.WEIERSTRASS_G3(0.1,1.2)
+222.712119334  -46.1287650357
+```
+
+**Method:** It evaluates this function of the library: weierstrass invariant g3 of the lattice Z + Z tau.
+
+### `ELLIPTIC.WEIERSTRASS_P`
+
+**In plain words:** Gives the value of one special function. Weierstrass p of the lattice Z + Z tau. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.WEIERSTRASS_P(zRe, zIm, tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | lattice units | Real part of z | Finite real part of z, dimensionless lattice units; away from lattice poles. |
+| `zIm` | number | lattice units | Imaginary part of z | Finite imaginary part of z, dimensionless lattice units; away from lattice poles. |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.WEIERSTRASS_P(0.3,0.2,0,1)
+3.37210367374  -5.99141860046
+```
+
+**Method:** It evaluates this function of the library: weierstrass p of the lattice Z + Z tau.
+
+### `ELLIPTIC.WEIERSTRASS_P_PRIME`
+
+**In plain words:** Gives the value of one special function. Derivative of Weierstrass p with respect to z. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.WEIERSTRASS_P_PRIME(zRe, zIm, tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | lattice units | Real part of z | Finite real part of z, dimensionless lattice units; away from lattice poles. |
+| `zIm` | number | lattice units | Imaginary part of z | Finite imaginary part of z, dimensionless lattice units; away from lattice poles. |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.WEIERSTRASS_P_PRIME(0.3,0.2,0,1)
+12.8227904536  45.8388881783
+```
+
+**Method:** It evaluates this function of the library: derivative of Weierstrass p with respect to z.
+
+### `ELLIPTIC.WEIERSTRASS_ZETA`
+
+**In plain words:** Gives the value of one special function. Weierstrass zeta of the lattice Z + Z tau. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.WEIERSTRASS_ZETA(zRe, zIm, tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | lattice units | Real part of z | Finite real part of z, dimensionless lattice units; away from lattice poles. |
+| `zIm` | number | lattice units | Imaginary part of z | Finite imaginary part of z, dimensionless lattice units; away from lattice poles. |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.WEIERSTRASS_ZETA(0.3,0.2,0,1)
+2.33789552196  -1.68063825000
+```
+
+**Method:** It evaluates this function of the library: weierstrass zeta of the lattice Z + Z tau.
+
+### `ELLIPTIC.WEIERSTRASS_SIGMA`
+
+**In plain words:** Gives the value of one special function. Weierstrass sigma normalized by sigma(z) ~ z. Use it when your problem needs this quantity.
+
+**Call:** `=ELLIPTIC.WEIERSTRASS_SIGMA(zRe, zIm, tauRe, tauIm)`
+
+**Inputs:** one cell for each argument, in this order. Each cell holds one finite number.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zRe` | number | lattice units | Real part of z | Finite real part of z, dimensionless lattice units. |
+| `zIm` | number | lattice units | Imaginary part of z | Finite imaginary part of z, dimensionless lattice units. |
+| `tauRe` | number | dimensionless | Real part of tau, the period ratio | Finite real part of the dimensionless period ratio. |
+| `tauIm` | number | dimensionless | Imaginary part of tau, the period ratio | Finite imaginary part of the dimensionless period ratio, greater than zero. |
+
+**Result:** a number, no unit unless the table above names one. 2 cells in one row: real part, imaginary part.
+
+**Errors:** The function fails when: an input is outside its limits, or the result is a pole or has no finite value. The cell shows `#NUM!` for an input outside its limits and for a pole. The cell shows `#VALUE!` when the library does not support the case or does not converge. Correct the input so that it fits the limits above.
+
+**Example:**
+
+```text
+=ELLIPTIC.WEIERSTRASS_SIGMA(0.3,0.2,0,1)
+0.304690685309  0.199057993611
+```
+
+**Method:** It evaluates this function of the library: weierstrass sigma normalized by sigma(z) ~ z.
+
+## Errors
+
+A formula that fails shows an Excel error in its cell.
+
+| Cause | Excel cell | What to do |
+| --- | --- | --- |
+| An input is not finite, or is outside its limits (`invalid_input`) | `#NUM!` | Correct the input. |
+| The result is a pole or is not finite (`no_value`) | `#NUM!` | Change the input away from the pole. |
+| The library does not support the case, for example a nome with modulus above 0.6 (`unsupported`) | `#VALUE!` | Use a supported input. |
+| The iteration does not settle (`no_convergence`) | `#VALUE!` | Change the input slightly. |
+| The add-in call failed (`bad_call`) | `#VALUE!` | Reload the add-in. |
+
+Hover over an error cell to read `input <name>: <reason>`. For example, `=ELLIPTIC.ELLIPK(2)` gives `#NUM!` with `input m: outside the domain of the function`. `=ELLIPTIC.THETA3(0,0,0.7,0)` gives `#VALUE!` because this valid nome is not supported. The XLL shows no hover text.
+
+## Number types
+
+- Excel uses double precision (`f64`). The add-in has no single precision (`f32`).
+- A complex input uses two arguments: real part, then imaginary part.
+- A complex result uses two cells: real part, then imaginary part. A function with several results fills one row. Leave the cells to the right empty. `REDUCE_TAU` gives an integer `eta_root` from 0 to 23 in its last cell.
+- The add-in keeps every bit of the Rust result. Excel can show fewer digits than the cell holds. Use a number format with more decimal places to see more.
+- `KLEIN_J` gives j with j(i) = 1728. Theta functions with a nome use `q = exp(i pi tau)` and need modulus at most 0.6. `THETA_TAU` takes `tau` directly. Modular series use `exp(2 pi i tau)`. The Weierstrass lattice is `Z + Z tau`. `WEIERSTRASS_SIGMA` is scaled so that sigma(z) is close to z.
+
+## Accuracy
+
+The library was compared with high-precision reference values (mpmath at 60 digits), with scipy where it has the function, and with math identities. The f64 report has 1,657 rows, and 118 of them are error cases. The report value `worst` is the measured error divided by `eps * scale`. It is not a guarantee of relative error. The largest `worst` value for f64 is 1.814e+04, for `jacobi_cn`. The Excel add-in returns the same bits as the Rust core. A test replays each reference row through the add-in code and compares every bit. The full [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists every function.
+
+## Release notes
+
+The Excel add-ins have no release of their own yet. Newest first:
+
+- **Unreleased:** The Office add-in and the XLL are in this repository. They are in no package registry. Build them from a checkout, as the Install section says. This page has a section for each function.
+- **0.1.1 and 0.1.0:** No Excel release. The Rust library that the add-ins call came out in these versions.
+
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
+
+## Help
+
+Questions and faults: open an issue at the [issues page](https://github.com/ricemath/ricemath-elliptic-modular/issues).
+
+## Technical notes
+
+This part is for people who maintain the add-in.
+
+### Status
 The Office.js chain is complete: custom functions, error mapping, fixture replay,
 generated metadata, shared runtime, build, and this checked example. Nothing is
 published to AppSource or npm. The native XLL chain follows; this add-in does not
 provide an XLL.
 
-## Functions
-
-Enter `=ELLIPTIC.<ID>(arguments)` in a cell. The table lists every ID in
-[`functions.json`](../excel/generated/functions.json), in argument order, with
-its Rust function. The parameter is `m = k^2`, not the modulus `k`. Every numeric
-input must be finite. Arguments and results are dimensionless unless radians or
-lattice units are specified. Excel locale settings can require semicolons instead
-of the commas used in the examples.
-
-Scalar functions return one cell. Array results spill into one row; leave the
-adjacent cells empty. Complex inputs use separate real and imaginary arguments,
-never Excel complex strings. Complex outputs occupy two cells: real, imaginary.
-The other row layouts are:
-
-- `JACOBI_SN_CN_DN` and `JACOBI_SN_CN_DN_ANY_M`: sn, cn, dn.
-- `JACOBI_SN_CN_DN_COMPLEX`: sn.re, sn.im, cn.re, cn.im, dn.re, dn.im.
-- `REDUCE_TAU`: tau.re, tau.im, a, b, c, d, eta_root (an integer index 0 to 23).
-- `THETA_TAU`: theta1.re, theta1.im, theta2.re, theta2.im, theta3.re,
-  theta3.im, theta4.re, theta4.im.
-
-`JACOBI_AM` returns radians. The other results are dimensionless under the
-conventions above. Theta functions with nome arguments use `q = exp(i pi tau)`
-and the principal nome branch; their supported range is `abs(q) <= 0.6`.
-`THETA_TAU` takes tau directly with continuous tau phase. Modular series use
-`exp(2 pi i tau)`. The Weierstrass lattice is `Z + Z tau`; sigma is normalized by
-`sigma(z) ~ z`. `KLEIN_J` returns j, with j(i) = 1728, not j/1728.
-
-| Excel name | Arguments, units and ranges | Rust function |
-| --- | --- | --- |
-| `ELLIPTIC.ELLIPK` | `m`: Dimensionless parameter m = k^2, finite and at most 1 (negative is valid). | `ellipk` |
-| `ELLIPTIC.ELLIPE` | `m`: Dimensionless parameter m = k^2, finite and at most 1 (negative is valid). | `ellipe` |
-| `ELLIPTIC.CARLSON_RF` | `x`: Finite and nonnegative, dimensionless; at most one of x, y, z is zero.; `y`: Finite and nonnegative, dimensionless.; `z`: Finite and nonnegative, dimensionless. | `carlson_rf` |
-| `ELLIPTIC.CARLSON_RD` | `x`: Finite and nonnegative, dimensionless; at most one of x, y is zero.; `y`: Finite and nonnegative, dimensionless.; `z`: Finite and greater than zero, dimensionless. | `carlson_rd` |
-| `ELLIPTIC.CARLSON_RC` | `x`: Finite dimensionless argument, nonnegative.; `y`: Finite dimensionless argument, nonzero; negative selects principal value. | `carlson_rc` |
-| `ELLIPTIC.ELLIPF` | `phi`: Finite amplitude in radians.; `m`: Dimensionless parameter m = k^2, finite; at most 1. | `ellipf` |
-| `ELLIPTIC.ELLIPE_INCOMPLETE` | `phi`: Finite amplitude in radians.; `m`: Dimensionless parameter m = k^2, finite; at most 1. | `ellipe_incomplete` |
-| `ELLIPTIC.CARLSON_RJ` | `x`: Finite nonnegative dimensionless argument; at most one of x, y, z is zero.; `y`: Finite nonnegative dimensionless argument.; `z`: Finite nonnegative dimensionless argument.; `p`: Finite dimensionless argument, greater than zero. | `carlson_rj` |
-| `ELLIPTIC.CARLSON_RG` | `x`: Finite nonnegative dimensionless argument.; `y`: Finite nonnegative dimensionless argument.; `z`: Finite nonnegative dimensionless argument. | `carlson_rg` |
-| `ELLIPTIC.ELLIPPI` | `n`: Finite dimensionless characteristic, less than 1.; `m`: Dimensionless parameter m = k^2, finite; less than 1. | `ellippi` |
-| `ELLIPTIC.ELLIPPI_INCOMPLETE` | `n`: Finite dimensionless characteristic, less than 1.; `phi`: Finite amplitude in radians.; `m`: Dimensionless parameter m = k^2, finite; at most 1. | `ellippi_incomplete` |
-| `ELLIPTIC.JACOBI_SN_CN_DN` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_sn_cn_dn` |
-| `ELLIPTIC.JACOBI_SN` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_sn` |
-| `ELLIPTIC.JACOBI_CN` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_cn` |
-| `ELLIPTIC.JACOBI_DN` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_dn` |
-| `ELLIPTIC.JACOBI_SN_CN_DN_ANY_M` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; any finite value. | `jacobi_sn_cn_dn_any_m` |
-| `ELLIPTIC.JACOBI_SN_ANY_M` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; any finite value. | `jacobi_sn_any_m` |
-| `ELLIPTIC.JACOBI_CN_ANY_M` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; any finite value. | `jacobi_cn_any_m` |
-| `ELLIPTIC.JACOBI_DN_ANY_M` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; any finite value. | `jacobi_dn_any_m` |
-| `ELLIPTIC.JACOBI_AM` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_am` |
-| `ELLIPTIC.JACOBI_ARCSN` | `x`: Finite dimensionless value in [-1, 1].; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_arcsn` |
-| `ELLIPTIC.JACOBI_ARCCN` | `x`: Finite dimensionless value in [-1, 1].; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_arccn` |
-| `ELLIPTIC.JACOBI_ARCDN` | `x`: Finite dimensionless value in [sqrt(1 - m), 1].; `m`: Dimensionless parameter m = k^2, finite; (0, 1]. | `jacobi_arcdn` |
-| `ELLIPTIC.JACOBI_EPSILON` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_epsilon` |
-| `ELLIPTIC.JACOBI_ZETA` | `u`: Finite dimensionless real argument.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_zeta` |
-| `ELLIPTIC.JACOBI_SN_CN_DN_COMPLEX` | `zRe`: Finite dimensionless real part of z.; `zIm`: Finite dimensionless imaginary part of z.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_sn_cn_dn_complex` |
-| `ELLIPTIC.JACOBI_SN_COMPLEX` | `zRe`: Finite dimensionless real part of z.; `zIm`: Finite dimensionless imaginary part of z.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_sn_complex` |
-| `ELLIPTIC.JACOBI_CN_COMPLEX` | `zRe`: Finite dimensionless real part of z.; `zIm`: Finite dimensionless imaginary part of z.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_cn_complex` |
-| `ELLIPTIC.JACOBI_DN_COMPLEX` | `zRe`: Finite dimensionless real part of z.; `zIm`: Finite dimensionless imaginary part of z.; `m`: Dimensionless parameter m = k^2, finite; [0, 1]. | `jacobi_dn_complex` |
-| `ELLIPTIC.REDUCE_TAU` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `reduce_tau` |
-| `ELLIPTIC.DEDEKIND_ETA` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `dedekind_eta` |
-| `ELLIPTIC.EISENSTEIN_E2` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `eisenstein_e2` |
-| `ELLIPTIC.NOME` | `m`: Finite dimensionless parameter m = k^2, in [0, 1]. | `nome` |
-| `ELLIPTIC.PARAMETER_FROM_NOME` | `q`: Finite dimensionless nome q, in [0, 1]. | `parameter_from_nome` |
-| `ELLIPTIC.THETA1` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta1` |
-| `ELLIPTIC.THETA2` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta2` |
-| `ELLIPTIC.THETA3` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta3` |
-| `ELLIPTIC.THETA4` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta4` |
-| `ELLIPTIC.THETA1_PRIME` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta1_prime` |
-| `ELLIPTIC.THETA2_PRIME` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta2_prime` |
-| `ELLIPTIC.THETA3_PRIME` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta3_prime` |
-| `ELLIPTIC.THETA4_PRIME` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `qRe`: Finite real part of dimensionless q = exp(i pi tau), &#124;q&#124; <= 0.6.; `qIm`: Finite imaginary part of dimensionless q, &#124;q&#124; <= 0.6. | `theta4_prime` |
-| `ELLIPTIC.THETA_TAU` | `zRe`: Finite real part of z, radians.; `zIm`: Finite imaginary part of z, radians.; `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `theta_tau` |
-| `ELLIPTIC.EISENSTEIN_E4` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `eisenstein_e4` |
-| `ELLIPTIC.EISENSTEIN_E6` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `eisenstein_e6` |
-| `ELLIPTIC.MODULAR_DISCRIMINANT` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `modular_discriminant` |
-| `ELLIPTIC.KLEIN_J` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `klein_j` |
-| `ELLIPTIC.WEIERSTRASS_G2` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `weierstrass_g2` |
-| `ELLIPTIC.WEIERSTRASS_G3` | `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `weierstrass_g3` |
-| `ELLIPTIC.WEIERSTRASS_P` | `zRe`: Finite real part of z, dimensionless lattice units; away from lattice poles.; `zIm`: Finite imaginary part of z, dimensionless lattice units; away from lattice poles.; `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `weierstrass_p` |
-| `ELLIPTIC.WEIERSTRASS_P_PRIME` | `zRe`: Finite real part of z, dimensionless lattice units; away from lattice poles.; `zIm`: Finite imaginary part of z, dimensionless lattice units; away from lattice poles.; `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `weierstrass_p_prime` |
-| `ELLIPTIC.WEIERSTRASS_ZETA` | `zRe`: Finite real part of z, dimensionless lattice units; away from lattice poles.; `zIm`: Finite imaginary part of z, dimensionless lattice units; away from lattice poles.; `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `weierstrass_zeta` |
-| `ELLIPTIC.WEIERSTRASS_SIGMA` | `zRe`: Finite real part of z, dimensionless lattice units.; `zIm`: Finite imaginary part of z, dimensionless lattice units.; `tauRe`: Finite real part of the dimensionless period ratio.; `tauIm`: Finite imaginary part of the dimensionless period ratio, greater than zero. | `weierstrass_sigma` |
-
-The limits above describe accepted domains, not a guarantee that every finite
-result can be represented. `ELLIPK(1)` is a pole; `ELLIPE(1)` is 1. Incomplete
-integrals can encounter a singular path at endpoint parameters. Poles, overflow,
-and unsupported reductions return the errors below. Nome endpoints 0 and 1 are
-accepted; inverse nome values at or above 0.9 round to m = 1 in this precision.
-
-## Errors
-
-| Wrapper / core error | Excel cell |
-| --- | --- |
-| `invalid_input` / `InvalidInput` | `#NUM!` |
-| `no_value` / `NoValue` (pole or non-finite result) | `#NUM!` |
-| `unsupported` / `Unsupported` | `#VALUE!` |
-| `no_convergence` / `NoConvergence` | `#VALUE!` |
-| `bad_call` (wrapper ABI error) | `#VALUE!` |
-
-The mapping uses the low-byte kind of the C status, so a named argument keeps
-its error kind. Hover over an error cell to see `input <name>: <reason>` when
-an input is named, or the reason alone otherwise. For example, `ELLIPK(2)` gives
-`#NUM!` with `input m: outside the domain of the function`.
-`THETA3(0,0,0.7,0)` gives `#VALUE!` because this valid nome is unsupported.
-`#N/A` is in the error-factory type but no current core error maps to it.
-Unexpected JavaScript exceptions pass through; they are not mapped core errors.
-
-## How it works
-
-[`excel/src/functions.html`](../excel/src/functions.html) is the shared runtime
+### How it works
+[`excel/src/functions.html`](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/excel/src/functions.html) is the shared runtime
 page. It loads Office.js and `register.js`. On `Office.onReady`, the registration
 module fetches `ricemath_elliptic_modular_wasm.wasm`, calls `load` and `setEngine`,
 sets the `CustomFunctions.Error` factory, and associates every function ID.
@@ -129,15 +1583,14 @@ Rust result bits; the Excel layer arranges complex and tuple results into rows.
 Spreadsheet display formatting can show fewer digits.
 
 The manifest selects namespace `ELLIPTIC` and points to the page, script, and
-[`excel/generated/functions.json`](../excel/generated/functions.json). The JSON
+[`excel/generated/functions.json`](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/excel/generated/functions.json). The JSON
 is generated from JSDoc in `excel/src/`; never edit it by hand. Check it with
 `node excel/tools/addin.mjs functions-json --check`. After an authorized function
 change, `node excel/tools/addin.mjs functions-json` regenerates it. The Rust
 `wasm/` crate calls the core crate using its C ABI and shared error details;
 there are no JavaScript math imports. The add-in has no runtime npm dependency.
 
-## Build and sideload
-
+### Build and sideload
 Owner steps (not run by the gate): install and trust a local HTTPS certificate,
 serve the built directory, and sideload in an Excel host that supports custom
 functions and SharedRuntime 1.1. No hosted add-in is provided. All manifest URLs
@@ -174,8 +1627,7 @@ offline gate step and was not run for this document. The local manifest check
 validates XML structure, namespace, version, and resource references; it does not
 replace the online validation or an actual Excel sideload check.
 
-## Lint and tests
-
+### Lint and tests
 Install host tools outside the repository (owner setup, never in the gate):
 
 ```sh
@@ -218,31 +1670,18 @@ ID and the required sections. Mutation checks change each output line in memory
 and verify that failure names the document line; missing and extra output also
 fail. Each test runs in under a minute, without Excel.
 
-## Example
-
-Run the [source](../excel/examples/example.ts) from the repository root:
+### Example
+Run the [source](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/excel/examples/example.ts) from the repository root:
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/elliptic-modular.wasm
 ```
 
-The table shows five formulas from different modules and two error cells, with
+The table in Quick start shows five formulas from different modules and two error cells, with
 hover messages in parentheses. Numbers use 12 significant digits for readable
 output; the underlying calls use double precision. Each array occupies adjacent
 cells from left to right. This Node example loads the same wasm module and calls
 `setEngine`; it does not evaluate formula text or start Excel.
-
-<!-- expected output of excel/examples/example.ts -->
-```text
-Formula                                | Cells (left to right; error hover message)
-=ELLIPTIC.ELLIPK(0.5)                  | 1.85407467730
-=ELLIPTIC.NOME(0.5)                    | 0.0432139182638
-=ELLIPTIC.JACOBI_SN_CN_DN(0.3,0.5)     | 0.293412733168  0.955985861828  0.978240504174
-=ELLIPTIC.THETA3(0.3,-0.2,0.1,0)       | 1.17854643132  0.0465511946764
-=ELLIPTIC.DEDEKIND_ETA(0,1)            | 0.768225422326  0.00000000000
-=ELLIPTIC.ELLIPK(2)                    | #NUM! (input m: outside the domain of the function)
-=ELLIPTIC.THETA3(0,0,0.7,0)            | #VALUE! (input q: modulus exceeds THETA_Q_MAX)
-```
 
 The complete source follows:
 
@@ -289,3 +1728,10 @@ const rows: readonly [string, () => number | number[][]][] = [
 console.log(`${"Formula".padEnd(38)} | Cells (left to right; error hover message)`);
 for (const [formula, fn] of rows) console.log(`${formula.padEnd(38)} | ${cell(fn)}`);
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

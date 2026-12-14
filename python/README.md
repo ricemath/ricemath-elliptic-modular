@@ -1,28 +1,30 @@
 # pyrmathellipticmodular
 
-This package calculates elliptic integrals, Jacobi elliptic functions, Jacobi theta functions and modular functions in Python.
-It is for engineers and scientists.
-It uses the arithmetic-geometric mean (AGM), the descending Landen transformation and q-series.
-A compiled Rust core does all calculations.
-Each function is validated against high-precision reference values.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
+
+This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
+An engineer or a scientist uses them when a plain sine or cosine is not enough.
+One example is a pendulum that swings far. Its time for one swing needs an elliptic integral.
+Another example is the length of the curve of an ellipse.
+You give the library a number. It gives back the value, or a clear error when the input is not valid.
+It works with `float` (64-bit) numbers. Each function also has an `_f32` form that works in 32-bit.
+
+This package is the Python form of the library. You need no knowledge of Rust to use it. A compiled core does the calculations.
 
 ## Install
-
 ```sh
 pip install pyrmathellipticmodular
 ```
 
-- Python: CPython 3.11 or later (`requires-python = ">=3.11"`). One abi3 wheel serves all these versions.
-- Wheels: Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows amd64.
-- The wheel has no runtime dependency. It holds the compiled module `pyrmathellipticmodular._native_pyo3`.
+- **Python:** CPython 3.11 or later. One wheel serves all these versions.
+- **Platforms:** Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (amd64).
+- **Dependencies:** none.
+- **Import line:** `import pyrmathellipticmodular as em`
 
 Read the [install guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-notes.md).
 
-## Example
-
-This example calculates K and E at the parameter `m = 1/2`.
-Then it calculates sn, cn and dn, and Klein j at `tau = i`.
-At the end, it catches the error for the pole of K at `m = 1`.
+## Quick start
+This program calculates K and E at `m = 0.5`, then sn, cn and dn, then Klein j at `tau = i`.
 
 ```python
 import pyrmathellipticmodular as em
@@ -33,79 +35,1209 @@ print(em.ellipe(m))
 r = em.jacobi_sn_cn_dn(0.3, m)
 print(r.sn, r.cn, r.dn)
 print(em.klein_j(1j))
-try:
-    em.ellipk(1.0)
-except em.NoValueError as error:
-    print(type(error).__name__, error.kind.name)
 ```
-
-Output:
-
 ```text
 1.8540746773013717
 1.3506438810476753
 0.2934127331684554 0.9559858618277871 0.9782405041743613
 (1728.0000000000036+0j)
+```
+
+This program shows an error. K is infinite at `m = 1`, so the call raises an exception.
+
+```python
+import pyrmathellipticmodular as em
+
+try:
+    em.ellipk(1.0)
+except em.NoValueError as error:
+    print(type(error).__name__, error.kind.name)
+```
+```text
 NoValueError NO_VALUE
 ```
 
-## What you can calculate
+## Functions
 
-The parameter is `m = k²`. Angles are in radians.
-Each function has an `_f32` twin that calculates in binary32 and returns a Python `float` or `complex`.
+The parameter `m` is `k²`, the square of the modulus `k`. Angles are in radians. Each function has an `_f32` form, for example `ellipk_f32`. It has the same inputs. It calculates in 32-bit and gives a Python `float` or `complex`.
 
-- Complete elliptic integrals: `ellipk` (K), `ellipe` (E), `ellippi` (Π).
-- Incomplete elliptic integrals: `ellipf` (F), `ellipe_incomplete` (E), `ellippi_incomplete` (Π).
-- Carlson symmetric integrals: `carlson_rf`, `carlson_rd`, `carlson_rc`, `carlson_rj`, `carlson_rg`.
-- Real Jacobi functions for `m` in [0, 1]: `jacobi_sn_cn_dn`, `jacobi_sn`, `jacobi_cn`, `jacobi_dn`, `jacobi_am`.
-- Real Jacobi functions for any real `m`: `jacobi_sn_cn_dn_any_m`, `jacobi_sn_any_m`, `jacobi_cn_any_m`, `jacobi_dn_any_m`.
-- Inverse Jacobi functions: `jacobi_arcsn`, `jacobi_arccn`, `jacobi_arcdn`.
-- Jacobi epsilon and zeta: `jacobi_epsilon`, `jacobi_zeta`.
-- Complex Jacobi functions: `jacobi_sn_cn_dn_complex`, `jacobi_sn_complex`, `jacobi_cn_complex`, `jacobi_dn_complex`.
-- Nome and parameter: `nome` (q from m), `parameter_from_nome` (m from q).
-- Theta functions of the nome `q`, with `abs(q) <= 0.6`: `theta1` to `theta4`, `theta1_prime` to `theta4_prime`.
-- Theta functions of `tau` in the upper half-plane: `theta_tau` (all four, with modular transformation).
-- Modular reduction: `reduce_tau` (tau in the fundamental domain of SL(2, Z), with its matrix).
-- Modular forms: `dedekind_eta`, `eisenstein_e2`, `eisenstein_e4`, `eisenstein_e6`, `modular_discriminant`, `klein_j`.
-- Weierstrass functions with periods 1 and `tau`: `weierstrass_g2`, `weierstrass_g3`, `weierstrass_p`, `weierstrass_p_prime`, `weierstrass_zeta`, `weierstrass_sigma`.
+[`ellipk`](#ellipk) · [`ellipe`](#ellipe) · [`ellippi`](#ellippi) · [`ellipf`](#ellipf) · [`ellipe_incomplete`](#ellipe_incomplete) · [`ellippi_incomplete`](#ellippi_incomplete) · [`carlson_rf`](#carlson_rf) · [`carlson_rd`](#carlson_rd) · [`carlson_rc`](#carlson_rc) · [`carlson_rj`](#carlson_rj) · [`carlson_rg`](#carlson_rg) · [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) · [`jacobi_sn`](#jacobi_sn) · [`jacobi_cn`](#jacobi_cn) · [`jacobi_dn`](#jacobi_dn) · [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m) · [`jacobi_sn_any_m`](#jacobi_sn_any_m) · [`jacobi_cn_any_m`](#jacobi_cn_any_m) · [`jacobi_dn_any_m`](#jacobi_dn_any_m) · [`jacobi_am`](#jacobi_am) · [`jacobi_arcsn`](#jacobi_arcsn) · [`jacobi_arccn`](#jacobi_arccn) · [`jacobi_arcdn`](#jacobi_arcdn) · [`jacobi_epsilon`](#jacobi_epsilon) · [`jacobi_zeta`](#jacobi_zeta) · [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) · [`jacobi_sn_complex`](#jacobi_sn_complex) · [`jacobi_cn_complex`](#jacobi_cn_complex) · [`jacobi_dn_complex`](#jacobi_dn_complex) · [`nome`](#nome) · [`parameter_from_nome`](#parameter_from_nome) · [`theta1`](#theta1) · [`theta2`](#theta2) · [`theta3`](#theta3) · [`theta4`](#theta4) · [`theta1_prime`](#theta1_prime) · [`theta2_prime`](#theta2_prime) · [`theta3_prime`](#theta3_prime) · [`theta4_prime`](#theta4_prime) · [`theta_tau`](#theta_tau) · [`dedekind_eta`](#dedekind_eta) · [`eisenstein_e4`](#eisenstein_e4) · [`eisenstein_e6`](#eisenstein_e6) · [`modular_discriminant`](#modular_discriminant) · [`klein_j`](#klein_j) · [`eisenstein_e2`](#eisenstein_e2) · [`reduce_tau`](#reduce_tau) · [`weierstrass_g2`](#weierstrass_g2) · [`weierstrass_g3`](#weierstrass_g3) · [`weierstrass_p`](#weierstrass_p) · [`weierstrass_p_prime`](#weierstrass_p_prime) · [`weierstrass_zeta`](#weierstrass_zeta) · [`weierstrass_sigma`](#weierstrass_sigma)
+### `ellipk`
+**In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
 
-The records `SnCnDn`, `SnCnDnComplex`, `Theta` and `Reduced` are frozen.
-`__version__` gives the version of the Rust core.
+- **Call:** `ellipk(m: float) -> float` _f32 form: `ellipk_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
+- **Result:** `float`, no unit. It is greater than 0. It is pi/2 when `m` is 0.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoValueError` (an `ArithmeticError`): `m` is 1 (K is infinite). Fix: Give `m` less than 1. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
 
-## Errors and number types
+print(em.ellipk(0.5))
+```
+```text
+1.8540746773013717
+```
+- **Method:** Arithmetic-geometric mean (AGM).
+### `ellipe`
+**In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
 
-Real arguments are Python `float`. Complex arguments are Python `complex`.
-You can also give a real value to a complex argument.
-Positional and named arguments are both accepted.
+- **Call:** `ellipe(m: float) -> float` _f32 form: `ellipe_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
+- **Result:** `float`, no unit. It is pi/2 when `m` is 0 and 1 when `m` is 1.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.ellipe(0.5))
+```
+```text
+1.3506438810476753
+```
+- **Method:** Arithmetic-geometric mean (AGM) with a running sum.
+### `ellippi`
+**In plain words:** Gives the complete elliptic integral of the third kind, Π(n, m). You need it for some arc lengths and orbits, where a second number `n` is part of the problem.
+
+- **Call:** `ellippi(n: float, m: float) -> float` _f32 form: `ellippi_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `float` | none | characteristic | finite, less than 1 |
+  | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `n` is 1 or more, or `m` is 1 or more. Fix: Give finite numbers; Give `n` less than 1 and `m` less than 1. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.ellippi(0.2, 0.5))
+```
+```text
+2.0929565827318752
+```
+- **Method:** Carlson symmetric integrals `carlson_rf` and `carlson_rj`.
+### `ellipf`
+**In plain words:** Gives the incomplete elliptic integral of the first kind, F(phi, m). It is the part of K up to the angle `phi`. You need it for the time of a pendulum swing up to a given angle.
+
+- **Call:** `ellipf(phi: float, m: float) -> float` _f32 form: `ellipf_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `phi` | `float` | radian | amplitude angle | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoValueError` (an `ArithmeticError`): the path from 0 to `phi` crosses a point where F is infinite (at `m` = 1). Fix: Use a smaller `phi` or a smaller `m`. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.ellipf(0.3, 0.5))
+```
+```text
+0.3022546685750176
+```
+- **Method:** Carlson symmetric integral `carlson_rf`.
+### `ellipe_incomplete`
+**In plain words:** Gives the incomplete elliptic integral of the second kind, E(phi, m). It is the arc length of an ellipse up to the angle `phi`.
+
+- **Call:** `ellipe_incomplete(phi: float, m: float) -> float` _f32 form: `ellipe_incomplete_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `phi` | `float` | radian | amplitude angle | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.ellipe_incomplete(0.3, 0.5))
+```
+```text
+0.2977753719531602
+```
+- **Method:** Carlson symmetric integrals `carlson_rf` and `carlson_rd`.
+### `ellippi_incomplete`
+**In plain words:** Gives the incomplete elliptic integral of the third kind, Π(n, phi, m). It is the part of Π up to the angle `phi`.
+
+- **Call:** `ellippi_incomplete(n: float, phi: float, m: float) -> float` _f32 form: `ellippi_incomplete_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `float` | none | characteristic | finite, less than 1 |
+  | `phi` | `float` | radian | amplitude angle | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `n` is 1 or more, or `m` is more than 1. Fix: Give finite numbers; Give `n` less than 1 and `m` of 1 or less. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.ellippi_incomplete(0.2, 0.3, 0.5))
+```
+```text
+0.3040655506901384
+```
+- **Method:** Carlson symmetric integrals `carlson_rf` and `carlson_rj`.
+### `carlson_rf`
+**In plain words:** Gives the Carlson symmetric integral RF(x, y, z). Carlson symmetric integrals are standard forms. Other elliptic integrals are written with them. Use it when a problem is already in this form.
+
+- **Call:** `carlson_rf(x: float, y: float, z: float) -> float` _f32 form: `carlson_rf_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value | finite, 0 or more |
+  | `y` | `float` | none | value | finite, 0 or more |
+  | `z` | `float` | none | value | finite, 0 or more |
+- **Result:** `float`, no unit. It is greater than 0.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, or two inputs are 0. Fix: Give finite numbers; Give values of 0 or more. At most one value can be 0. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.carlson_rf(1, 2, 3))
+```
+```text
+0.7269459354689083
+```
+- **Method:** Duplication method of Carlson.
+### `carlson_rd`
+**In plain words:** Gives the Carlson symmetric integral RD(x, y, z). Carlson symmetric integrals are standard forms. Other elliptic integrals are written with them. It is the form that holds the second kind.
+
+- **Call:** `carlson_rd(x: float, y: float, z: float) -> float` _f32 form: `carlson_rd_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value | finite, 0 or more |
+  | `y` | `float` | none | value | finite, 0 or more |
+  | `z` | `float` | none | value | finite, greater than 0 |
+- **Result:** `float`, no unit. It is greater than 0.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, or `x` and `y` are both 0, or `z` is 0. Fix: Give finite numbers; Give `x` and `y` of 0 or more (not both 0) and `z` greater than 0. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.carlson_rd(1, 2, 3))
+```
+```text
+0.29046028102899063
+```
+- **Method:** Duplication method of Carlson.
+### `carlson_rc`
+**In plain words:** Gives the Carlson degenerate integral RC(x, y). It is the simple case of RF where two inputs are equal. It is the base for the logarithm and the inverse tangent.
+
+- **Call:** `carlson_rc(x: float, y: float) -> float` _f32 form: `carlson_rc_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value | finite, 0 or more |
+  | `y` | `float` | none | value | finite, not 0 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is less than 0, or `y` is 0. Fix: Give finite numbers; Give `x` of 0 or more and `y` that is not 0.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.carlson_rc(1, 2))
+```
+```text
+0.7853981633974483
+```
+- **Method:** Duplication method of Carlson.
+### `carlson_rj`
+**In plain words:** Gives the Carlson symmetric integral RJ(x, y, z, p). Carlson symmetric integrals are standard forms. Other elliptic integrals are written with them. It is the form that holds the third kind.
+
+- **Call:** `carlson_rj(x: float, y: float, z: float, p: float) -> float` _f32 form: `carlson_rj_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value | finite, 0 or more |
+  | `y` | `float` | none | value | finite, 0 or more |
+  | `z` | `float` | none | value | finite, 0 or more |
+  | `p` | `float` | none | value | finite, greater than 0 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, two of `x`, `y`, `z` are 0, or `p` is 0 or less. Fix: Give finite numbers; Give `x`, `y`, `z` of 0 or more (at most one is 0) and `p` greater than 0. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.carlson_rj(1, 2, 3, 4))
+```
+```text
+0.2398480997495677
+```
+- **Method:** Duplication method of Carlson.
+### `carlson_rg`
+**In plain words:** Gives the Carlson symmetric integral RG(x, y, z). Carlson symmetric integrals are standard forms. Other elliptic integrals are written with them. It is the base for the surface area of an ellipsoid.
+
+- **Call:** `carlson_rg(x: float, y: float, z: float) -> float` _f32 form: `carlson_rg_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value | finite, 0 or more |
+  | `y` | `float` | none | value | finite, 0 or more |
+  | `z` | `float` | none | value | finite, 0 or more |
+- **Result:** `float`, no unit. It is 0 or more.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0. Fix: Give finite numbers; Give values of 0 or more. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.carlson_rg(1, 2, 3))
+```
+```text
+1.4018470999908952
+```
+- **Method:** A combination of RF and RD.
+### `jacobi_sn_cn_dn`
+**In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
+
+- **Call:** `jacobi_sn_cn_dn(u: float, m: float) -> SnCnDn` _f32 form: `jacobi_sn_cn_dn_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** An `SnCnDn` object with the float fields `sn`, `cn` and `dn` (no unit). Fields `sn`, `cn`, `dn`: `float`. The Jacobi values sn(u, m), cn(u, m) and dn(u, m). No unit. The object is frozen: you cannot change a field.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_cn_dn(0.3, 0.5))
+```
+```text
+SnCnDn(sn=0.2934127331684554, cn=0.9559858618277871, dn=0.9782405041743613)
+```
+- **Method:** Descending Landen transformation (the AGM scale).
+### `jacobi_sn`
+**In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
+- **Call:** `jacobi_sn(u: float, m: float) -> float` _f32 form: `jacobi_sn_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn(0.3, 0.5))
+```
+```text
+0.2934127331684554
+```
+- **Method:** Descending Landen transformation (the AGM scale).
+### `jacobi_cn`
+**In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
+
+- **Call:** `jacobi_cn(u: float, m: float) -> float` _f32 form: `jacobi_cn_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_cn(0.3, 0.5))
+```
+```text
+0.9559858618277871
+```
+- **Method:** Descending Landen transformation (the AGM scale).
+### `jacobi_dn`
+**In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
+
+- **Call:** `jacobi_dn(u: float, m: float) -> float` _f32 form: `jacobi_dn_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_dn(0.3, 0.5))
+```
+```text
+0.9782405041743613
+```
+- **Method:** Descending Landen transformation (the AGM scale).
+### `jacobi_sn_cn_dn_any_m`
+**In plain words:** Gives sn, cn and dn together for any real `m`. The Jacobi functions sn, cn and dn are like sine, cosine and one more function, but for an ellipse. Use it when `m` can be below 0 or above 1.
+
+- **Call:** `jacobi_sn_cn_dn_any_m(u: float, m: float) -> SnCnDn` _f32 form: `jacobi_sn_cn_dn_any_m_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, any real value |
+- **Result:** An `SnCnDn` object with the float fields `sn`, `cn` and `dn` (no unit).
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_cn_dn_any_m(0.3, 1.5))
+```
+```text
+SnCnDn(sn=0.28921985591153093, cn=0.9572626990259848, dn=0.9351619177552997)
+```
+- **Method:** The transformations of `m` that bring `m` into the range 0 to 1, then the Landen transformation.
+### `jacobi_sn_any_m`
+**In plain words:** Gives the Jacobi function sn for any real `m`. Use it when `m` can be below 0 or above 1.
+
+- **Call:** `jacobi_sn_any_m(u: float, m: float) -> float` _f32 form: `jacobi_sn_any_m_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, any real value |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_any_m(0.3, 1.5))
+```
+```text
+0.28921985591153093
+```
+- **Method:** The transformations of `m` that bring `m` into the range 0 to 1, then the Landen transformation.
+### `jacobi_cn_any_m`
+**In plain words:** Gives the Jacobi function cn for any real `m`. Use it when `m` can be below 0 or above 1.
+
+- **Call:** `jacobi_cn_any_m(u: float, m: float) -> float` _f32 form: `jacobi_cn_any_m_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, any real value |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_cn_any_m(0.3, 1.5))
+```
+```text
+0.9572626990259848
+```
+- **Method:** The transformations of `m` that bring `m` into the range 0 to 1, then the Landen transformation.
+### `jacobi_dn_any_m`
+**In plain words:** Gives the Jacobi function dn for any real `m`. Use it when `m` can be below 0 or above 1.
+
+- **Call:** `jacobi_dn_any_m(u: float, m: float) -> float` _f32 form: `jacobi_dn_any_m_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, any real value |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_dn_any_m(0.3, 1.5))
+```
+```text
+0.9351619177552997
+```
+- **Method:** The transformations of `m` that bring `m` into the range 0 to 1, then the Landen transformation.
+### `jacobi_am`
+**In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
+- **Call:** `jacobi_am(u: float, m: float) -> float` _f32 form: `jacobi_am_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, in radians.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_am(0.3, 0.5))
+```
+```text
+0.2977947491298303
+```
+- **Method:** Descending Landen transformation (the AGM scale).
+### `jacobi_arcsn`
+**In plain words:** Gives the inverse of sn: the number `u` for which sn(u, m) is `x`. You need it when you know the value of sn and want the argument.
+
+- **Call:** `jacobi_arcsn(x: float, m: float) -> float` _f32 form: `jacobi_arcsn_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value of sn | finite, -1 ≤ x ≤ 1 |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit. It is the argument `u`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_arcsn(0.5, 0.5))
+```
+```text
+0.5356227328054033
+```
+- **Method:** The inverse is a Carlson integral (`carlson_rf`).
+### `jacobi_arccn`
+**In plain words:** Gives the inverse of cn: the number `u` for which cn(u, m) is `x`. You need it when you know the value of cn and want the argument.
+
+- **Call:** `jacobi_arccn(x: float, m: float) -> float` _f32 form: `jacobi_arccn_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value of cn | finite, -1 ≤ x ≤ 1 |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit. It is the argument `u`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_arccn(0.5, 0.5))
+```
+```text
+1.1424290580457772
+```
+- **Method:** The inverse is a Carlson integral (`carlson_rf`).
+### `jacobi_arcdn`
+**In plain words:** Gives the inverse of dn: the number `u` for which dn(u, m) is `x`. You need it when you know the value of dn and want the argument.
+
+- **Call:** `jacobi_arcdn(x: float, m: float) -> float` _f32 form: `jacobi_arcdn_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | value of dn | finite, sqrt(1 - m) ≤ x ≤ 1 |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit. It is the argument `u`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_arcdn(0.9, 0.5))
+```
+```text
+0.6887927923955088
+```
+- **Method:** The inverse is a Carlson integral (`carlson_rf`).
+### `jacobi_epsilon`
+**In plain words:** Gives the Jacobi epsilon function E(am(u, m), m). It is the arc length of an ellipse for the argument `u`. You need it when you work with the argument `u` instead of the angle.
+
+- **Call:** `jacobi_epsilon(u: float, m: float) -> float` _f32 form: `jacobi_epsilon_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_epsilon(0.3, 0.5))
+```
+```text
+0.29561845563432537
+```
+- **Method:** The incomplete integral `ellipe_incomplete` at the amplitude `jacobi_am(u, m)`.
+### `jacobi_zeta`
+**In plain words:** Gives the Jacobi zeta function Z(u, m). It is the Jacobi epsilon function minus the straight part `E(m) / K(m) * u`. You need it in theta function work and in the study of pendulum motion.
+
+- **Call:** `jacobi_zeta(u: float, m: float) -> float` _f32 form: `jacobi_zeta_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `u` | `float` | none | argument of the Jacobi function | finite |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_zeta(0.3, 0.5))
+```
+```text
+0.07707646847765584
+```
+- **Method:** The formula Z = epsilon(u) - E / K * u, with the complete integrals K and E.
+### `jacobi_sn_cn_dn_complex`
+**In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
+
+- **Call:** `jacobi_sn_cn_dn_complex(z: complex, m: float) -> SnCnDnComplex` _f32 form: `jacobi_sn_cn_dn_complex_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** An `SnCnDnComplex` object with the complex fields `sn`, `cn` and `dn` (no unit). Fields `sn`, `cn`, `dn`: `complex`. The complex Jacobi values. No unit. The object is frozen: you cannot change a field.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_cn_dn_complex(0.3 + 0.1j, 0.5))
+```
+```text
+SnCnDnComplex(sn=(0.29549562044953126+0.09371230856152579j), cn=(0.9603623087398087-0.0288345101740644j), dn=(0.9802712214093009-0.014124446457958238j))
+```
+- **Method:** Descending Landen transformation for complex arguments.
+### `jacobi_sn_complex`
+**In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
+- **Call:** `jacobi_sn_complex(z: complex, m: float) -> complex` _f32 form: `jacobi_sn_complex_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_sn_complex(0.3 + 0.1j, 0.5))
+```
+```text
+(0.29549562044953126+0.09371230856152579j)
+```
+- **Method:** Descending Landen transformation for complex arguments.
+### `jacobi_cn_complex`
+**In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
+
+- **Call:** `jacobi_cn_complex(z: complex, m: float) -> complex` _f32 form: `jacobi_cn_complex_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_cn_complex(0.3 + 0.1j, 0.5))
+```
+```text
+(0.9603623087398087-0.0288345101740644j)
+```
+- **Method:** Descending Landen transformation for complex arguments.
+### `jacobi_dn_complex`
+**In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
+- **Call:** `jacobi_dn_complex(z: complex, m: float) -> complex` _f32 form: `jacobi_dn_complex_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.jacobi_dn_complex(0.3 + 0.1j, 0.5))
+```
+```text
+(0.9802712214093009-0.014124446457958238j)
+```
+- **Method:** Descending Landen transformation for complex arguments.
+### `nome`
+**In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
+
+- **Call:** `nome(m: float) -> float` _f32 form: `nome_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
+- **Result:** `float`, no unit. It is from 0 to 1.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.nome(0.5))
+```
+```text
+0.04321391826377225
+```
+- **Method:** Arithmetic-geometric mean (AGM): q = exp(-pi * K'(m) / K(m)).
+### `parameter_from_nome`
+**In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
+- **Call:** `parameter_from_nome(q: float) -> float` _f32 form: `parameter_from_nome_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `float` | none | nome | finite, 0 ≤ q ≤ 1 |
+- **Result:** `float`, no unit. It is from 0 to 1.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `q` is less than 0 or more than 1. Fix: Give finite numbers; Give `q` from 0 to 1.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.parameter_from_nome(0.1))
+```
+```text
+0.8024032982175765
+```
+- **Method:** The ratio of theta functions, m = (theta2 / theta3) to the power 4.
+### `theta1`
+**In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
+
+- **Call:** `theta1(z: complex, q: complex) -> complex` _f32 form: `theta1_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta1(0.3, 0.1))
+```
+```text
+(0.3235576292849178+0j)
+```
+- **Method:** A q-series (a sum of powers of `q`).
+### `theta2`
+**In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
+- **Call:** `theta2(z: complex, q: complex) -> complex` _f32 form: `theta2_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta2(0.3, 0.1))
+```
+```text
+(1.0814415936176902+0j)
+```
+- **Method:** A q-series (a sum of powers of `q`).
+### `theta3`
+**In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
+
+- **Call:** `theta3(z: complex, q: complex) -> complex` _f32 form: `theta3_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta3(0.3, 0.1))
+```
+```text
+(1.1651395940784266+0j)
+```
+- **Method:** A q-series (a sum of powers of `q`).
+### `theta4`
+**In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
+- **Call:** `theta4(z: complex, q: complex) -> complex` _f32 form: `theta4_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta4(0.3, 0.1))
+```
+```text
+(0.8350053490233637+0j)
+```
+- **Method:** A q-series (a sum of powers of `q`).
+### `theta1_prime`
+**In plain words:** Gives the derivative of theta1 with respect to `z`. You need it for the slope of theta1, and for the formulas that join theta functions to elliptic integrals.
+
+- **Call:** `theta1_prime(z: complex, q: complex) -> complex` _f32 form: `theta1_prime_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta1_prime(0.3, 0.1))
+```
+```text
+(1.053477353985138+0j)
+```
+- **Method:** The term-by-term derivative of the q-series.
+### `theta2_prime`
+**In plain words:** Gives the derivative of theta2 with respect to `z`. You need it for the slope of theta2, and for the formulas that join theta functions to elliptic integrals.
+
+- **Call:** `theta2_prime(z: complex, q: complex) -> complex` _f32 form: `theta2_prime_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta2_prime(0.3, 0.1))
+```
+```text
+(-0.35880188414728004+0j)
+```
+- **Method:** The term-by-term derivative of the q-series.
+### `theta3_prime`
+**In plain words:** Gives the derivative of theta3 with respect to `z`. You need it for the slope of theta3, and for the formulas that join theta functions to elliptic integrals.
+
+- **Call:** `theta3_prime(z: complex, q: complex) -> complex` _f32 form: `theta3_prime_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta3_prime(0.3, 0.1))
+```
+```text
+(-0.2266026323129606+0j)
+```
+- **Method:** The term-by-term derivative of the q-series.
+### `theta4_prime`
+**In plain words:** Gives the derivative of theta4 with respect to `z`. You need it for the slope of theta4, and for the formulas that join theta functions to elliptic integrals.
+
+- **Call:** `theta4_prime(z: complex, q: complex) -> complex` _f32 form: `theta4_prime_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta4_prime(0.3, 0.1))
+```
+```text
+(0.22511136977541088+0j)
+```
+- **Method:** The term-by-term derivative of the q-series.
+### `theta_tau`
+**In plain words:** Gives all four theta functions for `z` and `tau` in one call. `tau` can be any point in the upper half-plane. You need it when you have `tau` and not the nome `q`.
+
+- **Call:** `theta_tau(z: complex, tau: complex) -> Theta` _f32 form: `theta_tau_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | argument | finite (a real value is also accepted) |
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** A `Theta` object with the complex fields `theta1`, `theta2`, `theta3` and `theta4` (no unit). Fields `theta1`, `theta2`, `theta3`, `theta4`: `complex`. The four theta values. No unit. The object is frozen: you cannot change a field.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.theta_tau(0.3, 1j))
+```
+```text
+Theta(theta1=(0.26814395627640497+0j), theta2=(0.8722071860195225+0j), theta3=(1.0713344989366258+0j), theta4=(0.9286705557255553+0j))
+```
+- **Method:** It moves `tau` into the fundamental domain with the modular transformation, then it sums the q-series with q = exp(i * pi * tau).
+### `dedekind_eta`
+**In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
+
+- **Call:** `dedekind_eta(tau: complex) -> complex` _f32 form: `dedekind_eta_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.dedekind_eta(1j))
+```
+```text
+(0.7682254223260566+0j)
+```
+- **Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
+### `eisenstein_e4`
+**In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
+- **Call:** `eisenstein_e4(tau: complex) -> complex` _f32 form: `eisenstein_e4_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.eisenstein_e4(1j))
+```
+```text
+(1.4557628922687091+0j)
+```
+- **Method:** It moves `tau` to the fundamental domain and sums the q-series.
+### `eisenstein_e6`
+**In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
+
+- **Call:** `eisenstein_e6(tau: complex) -> complex` _f32 form: `eisenstein_e6_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.eisenstein_e6(1j))
+```
+```text
+(-3.358796536299397e-16+0j)
+```
+- **Method:** It moves `tau` to the fundamental domain and sums the q-series.
+### `modular_discriminant`
+**In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
+
+- **Call:** `modular_discriminant(tau: complex) -> complex` _f32 form: `modular_discriminant_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.modular_discriminant(1j))
+```
+```text
+(0.0017853698506421476+0j)
+```
+- **Method:** It moves `tau` to the fundamental domain and uses the q-product.
+### `klein_j`
+**In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
+- **Call:** `klein_j(tau: complex) -> complex` _f32 form: `klein_j_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.klein_j(1j))
+```
+```text
+(1728.0000000000036+0j)
+```
+- **Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.
+### `eisenstein_e2`
+**In plain words:** Gives the Eisenstein series E2 of `tau`. It is the weight 2 series. It does not follow the modular rule exactly: it has an extra term. You need it for derivatives of modular functions.
+
+- **Call:** `eisenstein_e2(tau: complex) -> complex` _f32 form: `eisenstein_e2_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.eisenstein_e2(1j))
+```
+```text
+(0.954929658551372+0j)
+```
+- **Method:** It reduces `tau` with `reduce_tau`, then it sums the q-series of E2 and adds the correction term.
+### `reduce_tau`
+**In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
+
+- **Call:** `reduce_tau(tau: complex) -> Reduced` _f32 form: `reduce_tau_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** A `Reduced` object. See its fields below.
+- `tau`: `complex`, the new point in the fundamental domain.
+- `a`, `b`, `c`, `d`: `int`, the whole numbers of the matrix that moved `tau`.
+- `eta_root`: `int` from 0 to 23, a whole number that goes with `dedekind_eta`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number; `tau` is so far from the origin that the whole-number steps do not fit in the number type. Fix: Move the input away from the extreme value; Give a `tau` of smaller size.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.reduce_tau(0.3 + 0.01j))
+```
+```text
+Reduced(tau=(0.3000000000000011+1j), a=3, b=-1, c=10, d=-3, eta_root=21)
+```
+- **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
+### `weierstrass_g2`
+**In plain words:** Gives the Weierstrass invariant g2 of the lattice with the periods 1 and `tau`. You need it for the equation of an elliptic curve.
+
+- **Call:** `weierstrass_g2(tau: complex) -> complex` _f32 form: `weierstrass_g2_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_g2(1j))
+```
+```text
+(189.0727201292338+0j)
+```
+- **Method:** It scales the Eisenstein series E4 (`eisenstein_e4`).
+### `weierstrass_g3`
+**In plain words:** Gives the Weierstrass invariant g3 of the lattice with the periods 1 and `tau`. You need it for the equation of an elliptic curve.
+
+- **Call:** `weierstrass_g3(tau: complex) -> complex` _f32 form: `weierstrass_g3_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_g3(1j))
+```
+```text
+(-9.567735387900453e-14+0j)
+```
+- **Method:** It scales the Eisenstein series E6 (`eisenstein_e6`).
+### `weierstrass_p`
+**In plain words:** Gives the Weierstrass function p of `z` for the lattice with the periods 1 and `tau`. It repeats in two directions and has a double pole at each lattice point. You need it for elliptic curves.
+
+- **Call:** `weierstrass_p(z: complex, tau: complex) -> complex` _f32 form: `weierstrass_p_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_p(0.3, 1j))
+```
+```text
+(11.983914315845535+0j)
+```
+- **Method:** It joins the theta functions of `tau` to the point `z`.
+### `weierstrass_p_prime`
+**In plain words:** Gives the derivative of the Weierstrass function p with respect to `z`. You need it with `weierstrass_p` for the points of an elliptic curve.
+
+- **Call:** `weierstrass_p_prime(z: complex, tau: complex) -> complex` _f32 form: `weierstrass_p_prime_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_p_prime(0.3, 1j))
+```
+```text
+(-67.95888391909965+0j)
+```
+- **Method:** It joins the theta functions of `tau` to the point `z`.
+### `weierstrass_zeta`
+**In plain words:** Gives the Weierstrass zeta function of `z` for the lattice with the periods 1 and `tau`. It has a simple pole at each lattice point. Its negative derivative is `weierstrass_p`.
+
+- **Call:** `weierstrass_zeta(z: complex, tau: complex) -> complex` _f32 form: `weierstrass_zeta_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_zeta(0.3, 1j))
+```
+```text
+(3.2473128360704+0j)
+```
+- **Method:** The logarithmic derivative of the sigma function. It uses a theta function and `eisenstein_e2`.
+### `weierstrass_sigma`
+**In plain words:** Gives the Weierstrass sigma function of `z` for the lattice with the periods 1 and `tau`. It is 0 at each lattice point.
+
+- **Call:** `weierstrass_sigma(z: complex, tau: complex) -> complex` _f32 form: `weierstrass_sigma_f32`.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
+  | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
+- **Result:** `complex`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.weierstrass_sigma(0.3, 1j))
+```
+```text
+(0.29808127736905315+0j)
+```
+- **Method:** A theta function with an exponential factor.
+
+## Errors
+Each calculation failure raises a subclass of `EllipticModularError`. Each class is also a built-in class, so `except ValueError` or `except ArithmeticError` works.
+
+| Class | Built-in base | Cause |
+|---|---|---|
+| `InvalidInputError` | `ValueError` | an input is NaN, infinite or outside the limits |
+| `UnsupportedError` | `ValueError` | the input is valid but outside the domain that the package implements, for example `0.6 < abs(q) < 1` |
+| `NullPointerError` | `ValueError` | a required pointer is null |
+| `NoValueError` | `ArithmeticError` | a pole, or a result that is not finite |
+| `NoConvergenceError` | `ArithmeticError` | an iteration did not settle |
+| `PanicError` | `ArithmeticError` | the core stopped on an internal fault |
+| `UnknownError` | `EllipticModularError` | an unknown failure |
+
 A wrong argument type raises `TypeError` before the calculation.
 
-Each calculation failure raises a subclass of `EllipticModularError`:
+Each error has the attributes `status`, `kind` (a `Kind` value), `kind_name`, `name`, `reason` and `position`.
 
-- `InvalidInputError`: invalid input, for example NaN or `m > 1` for K. It is also a `ValueError`.
-- `UnsupportedError`: valid input outside the implemented domain, for example `0.6 < abs(q) < 1`. It is also a `ValueError`.
-- `NullPointerError`: a required pointer is null. It is also a `ValueError`.
-- `NoValueError`: a pole or a result that is not finite. It is also an `ArithmeticError`.
-- `NoConvergenceError`: an iteration did not converge. It is also an `ArithmeticError`.
-- `PanicError`: the core caught a panic. It is also an `ArithmeticError`.
-- `UnknownError`: an unknown failure.
+```python
+import pyrmathellipticmodular as em
 
-Each error has the attributes `status`, `kind` (the `Kind` IntEnum), `kind_name`, `name`, `reason` and `position`.
-`LibraryNotFoundError` (an `OSError`) occurs only in the ctypes fallback, when it cannot load the C library.
+try:
+    em.carlson_rf(0.0, 0.0, 1.0)
+except em.EllipticModularError as error:
+    print(type(error).__name__)
+    print(error.kind.name)
+    print(error.reason)
+    print(isinstance(error, ValueError))
+```
+```text
+InvalidInputError
+INVALID_INPUT
+singular Carlson arguments
+True
+```
+
+The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python.md) explains how the package finds its compiled core.
+
+## Number types
+- Real arguments are Python `float`. An `int` is also accepted.
+- Complex arguments are Python `complex`. A real value is also accepted.
+- Positional and named arguments both work.
+- The result classes `SnCnDn`, `SnCnDnComplex`, `Theta` and `Reduced` are frozen.
+- The `float` result is the 64-bit value of the core, with the sign of zero. The `_f32` result is a 32-bit value, widened to a Python `float` without change.
+- `em.__version__` gives the version of the compiled core.
 
 ## Accuracy
+The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists 21 functions in 64-bit and 21 in 32-bit. It has 1,657 64-bit rows (118 error cases) and 1,577 32-bit rows (148 error cases).
+Each row compares a result with a high-precision reference value (mpmath at 60 digits), with `scipy.special` where it has the function, and with known identities.
+The report gives a `worst` number for each function. It is the measured error divided by the machine epsilon times the size of the value. It is not a guarantee of relative error.
+The largest `worst` number in 64-bit is 18140, for `jacobi_cn`. In 32-bit it is 44.1, for `jacobi_cn`.
+The report covers the functions of the first releases of the core. It has no row for some newer functions, for example the Carlson integrals.
 
-The f64 results are the bits of the Rust core, signed zero included.
-The f32 results are widened to `float` without change.
-The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) has 1,649 f64 rows (118 error cases) and 1,571 f32 rows (148 error cases).
-It compares with mpmath at 60 digits, with scipy.special where available, and with identities.
-The `worst` value of the report is the measured error divided by `eps * scale`; it is not a guarantee of relative error.
-The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python.md) gives the full interface.
+## Release notes
+Newest first. Only changes that a Python user can see are here.
 
-## Rust core
+- **Unreleased:** Each function has a plain-language section on this page: what it gives, its inputs and limits, its result and its errors.
+- **0.1.1 (2026-12-09 on PyPI):** The package is on PyPI. It works in 64-bit and in 32-bit (`_f32` forms). It has a checked example.
 
-The package calls the Rust crate [`ricemath-elliptic-modular`](https://crates.io/crates/ricemath-elliptic-modular).
-Python does no elliptic or modular calculation itself.
+Read the [full change log](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
 
-## Licence
+## Help
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-elliptic-modular/issues).
 
-`MIT OR Apache-2.0`.
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

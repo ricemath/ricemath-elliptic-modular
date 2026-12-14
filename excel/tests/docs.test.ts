@@ -113,8 +113,7 @@ await test("Given the document, when checked, then all IDs, required sections an
       .split("\n")
       .filter(
         (line: string): boolean => line.startsWith("**Languages:** ") && line.includes(excelLink),
-      )
-      .length,
+      ).length,
     1,
     "README Languages line must link to the Excel page",
   );

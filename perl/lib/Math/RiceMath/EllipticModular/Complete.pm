@@ -362,4 +362,14 @@ C<ellippi(n, m)>: the complete third-kind integral Pi(n|m).
 
 C<ellippi_incomplete(n, phi, m)>: the incomplete third-kind integral Pi(n;phi|m).
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
+
 =cut

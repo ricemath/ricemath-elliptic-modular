@@ -82,4 +82,14 @@ C<Unsupported> (both on C<tau>), C<NoConvergence>, C<NoValue>.
 
 C<eisenstein_e2($tau)> gives the quasi-modular series C<E2(tau)>. Same errors.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
+
 =cut

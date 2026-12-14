@@ -72,6 +72,10 @@ Math::RiceMath::EllipticModular::Nome - Real elliptic nome and inverse
     use Math::RiceMath::EllipticModular::Nome qw(nome parameter_from_nome);
     my $q = nome(0.5);
 
+=head1 DESCRIPTION
+
+This module is part of L<Math::RiceMath::EllipticModular>. Read that page for the full list of functions, errors and number rules.
+
 =head1 FUNCTIONS
 
 =head2 nome
@@ -83,5 +87,15 @@ C<nome(m)> returns the real nome for finite C<m> in [0, 1]. Endpoints are exact.
 C<parameter_from_nome(q)> returns the parameter for finite C<q> in [0, 1].
 At C<q E<gt>= 0.9> it rounds to 1. Invalid inputs throw C<InvalidInput>;
 iteration failure throws C<NoConvergence>, and nonfinite results throw C<NoValue>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

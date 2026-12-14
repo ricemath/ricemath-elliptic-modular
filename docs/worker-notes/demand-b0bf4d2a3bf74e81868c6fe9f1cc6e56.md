@@ -20,3 +20,4 @@ Final gate passed MATLAB and all 21 Excel tests, then Wine failed to create its 
 The final rerun now uses a private target/runtime for Wine, with its existing prefix already under target/xll. Early lint and compilation checks pass; all source changes are complete.
 - 2026-12-14T22:35:46Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, ada/src/ricemath_elliptic_modular.adb, ada/src/ricemath_elliptic_modular.ads, ada/tests/test_runner.adb, docs/perl.md, docs/worker-notes/demand-b0bf4d2a3bf74e81868c6fe9f1cc6e56.md, perl/t/00-dist.t, tools/gate.sh.
 The rerun passed Ada again and passed Perl, WebAssembly and Python tests. Writable cache/runtime directories and the Git selection are command environment only; no project settings were changed for these host restrictions.
+MATLAB replay passed all 5560 rows with zero differences. The final gate is in Excel validation; no Ada artifacts appeared under ada/.

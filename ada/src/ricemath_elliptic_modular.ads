@@ -1,5 +1,3 @@
-with Ada.Strings.Bounded;
-
 --  Errors are values, not exceptions. The texts equal the Display text of
 --  the Rust Error in src/error.rs.
 
@@ -14,8 +12,20 @@ is
 
    Max_Text : constant := 120;
 
-   package Texts is new
-     Ada.Strings.Bounded.Generic_Bounded_Length (Max => Max_Text);
+   package Texts is
+      type Bounded_String is private;
+
+      function To_Bounded_String (Value : String) return Bounded_String
+      with Pre => Value'Length <= Max_Text;
+
+      function To_String (Value : Bounded_String) return String;
+
+   private
+      type Bounded_String is record
+         Data : String (1 .. Max_Text) := (others => ' ');
+         Last : Natural range 0 .. Max_Text := 0;
+      end record;
+   end Texts;
 
    type Error_Kind is (Invalid_Input, Unsupported, No_Value, No_Convergence);
 

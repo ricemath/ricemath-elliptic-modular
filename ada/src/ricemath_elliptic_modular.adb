@@ -2,6 +2,20 @@ package body Ricemath_Elliptic_Modular
   with SPARK_Mode => On
 is
 
+   --  Fixed storage keeps error text within SPARK and needs no allocation.
+   package body Texts is
+      function To_Bounded_String (Value : String) return Bounded_String is
+         Result : Bounded_String;
+      begin
+         Result.Last := Value'Length;
+         Result.Data (1 .. Result.Last) := Value;
+         return Result;
+      end To_Bounded_String;
+
+      function To_String (Value : Bounded_String) return String
+      is (Value.Data (1 .. Value.Last));
+   end Texts;
+
    function Invalid_Input_Error (Name, Reason : String) return Error
    is (Kind   => Invalid_Input,
        Reason => Texts.To_Bounded_String (Reason),

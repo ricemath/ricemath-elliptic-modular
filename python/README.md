@@ -75,9 +75,7 @@ Index:
   |---|---|---|---|---|
   | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
 - **Result:** `float`, no unit. It is greater than 0. It is pi/2 when `m` is 0.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less.
-  - `NoValueError` (an `ArithmeticError`): `m` is 1 (K is infinite). Fix: Give `m` less than 1.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoValueError` (an `ArithmeticError`): `m` is 1 (K is infinite). Fix: Give `m` less than 1. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -97,8 +95,7 @@ print(em.ellipk(0.5))
   |---|---|---|---|---|
   | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
 - **Result:** `float`, no unit. It is pi/2 when `m` is 0 and 1 when `m` is 1.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -119,8 +116,7 @@ print(em.ellipe(0.5))
   | `n` | `float` | none | characteristic | finite, less than 1 |
   | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `n` is 1 or more, or `m` is 1 or more. Fix: Give finite numbers; Give `n` less than 1 and `m` less than 1.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `n` is 1 or more, or `m` is 1 or more. Fix: Give finite numbers; Give `n` less than 1 and `m` less than 1. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -141,9 +137,7 @@ print(em.ellippi(0.2, 0.5))
   | `phi` | `float` | radian | amplitude angle | finite |
   | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less.
-  - `NoValueError` (an `ArithmeticError`): the path from 0 to `phi` crosses a point where F is infinite (at `m` = 1). Fix: Use a smaller `phi` or a smaller `m`.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoValueError` (an `ArithmeticError`): the path from 0 to `phi` crosses a point where F is infinite (at `m` = 1). Fix: Use a smaller `phi` or a smaller `m`. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -164,8 +158,7 @@ print(em.ellipf(0.3, 0.5))
   | `phi` | `float` | radian | amplitude angle | finite |
   | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is more than 1. Fix: Give finite numbers; Give `m` that is 1 or less. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -187,8 +180,7 @@ print(em.ellipe_incomplete(0.3, 0.5))
   | `phi` | `float` | radian | amplitude angle | finite |
   | `m` | `float` | none | parameter, m = k² | finite, m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `n` is 1 or more, or `m` is more than 1. Fix: Give finite numbers; Give `n` less than 1 and `m` of 1 or less.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `n` is 1 or more, or `m` is more than 1. Fix: Give finite numbers; Give `n` less than 1 and `m` of 1 or less. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -210,8 +202,7 @@ print(em.ellippi_incomplete(0.2, 0.3, 0.5))
   | `y` | `float` | none | value | finite, 0 or more |
   | `z` | `float` | none | value | finite, 0 or more |
 - **Result:** `float`, no unit. It is greater than 0.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, or two inputs are 0. Fix: Give finite numbers; Give values of 0 or more. At most one value can be 0.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, or two inputs are 0. Fix: Give finite numbers; Give values of 0 or more. At most one value can be 0. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -233,8 +224,7 @@ print(em.carlson_rf(1, 2, 3))
   | `y` | `float` | none | value | finite, 0 or more |
   | `z` | `float` | none | value | finite, greater than 0 |
 - **Result:** `float`, no unit. It is greater than 0.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, or `x` and `y` are both 0, or `z` is 0. Fix: Give finite numbers; Give `x` and `y` of 0 or more (not both 0) and `z` greater than 0.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, or `x` and `y` are both 0, or `z` is 0. Fix: Give finite numbers; Give `x` and `y` of 0 or more (not both 0) and `z` greater than 0. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -278,8 +268,7 @@ print(em.carlson_rc(1, 2))
   | `z` | `float` | none | value | finite, 0 or more |
   | `p` | `float` | none | value | finite, greater than 0 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, two of `x`, `y`, `z` are 0, or `p` is 0 or less. Fix: Give finite numbers; Give `x`, `y`, `z` of 0 or more (at most one is 0) and `p` greater than 0.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0, two of `x`, `y`, `z` are 0, or `p` is 0 or less. Fix: Give finite numbers; Give `x`, `y`, `z` of 0 or more (at most one is 0) and `p` greater than 0. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -301,8 +290,7 @@ print(em.carlson_rj(1, 2, 3, 4))
   | `y` | `float` | none | value | finite, 0 or more |
   | `z` | `float` | none | value | finite, 0 or more |
 - **Result:** `float`, no unit. It is 0 or more.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0. Fix: Give finite numbers; Give values of 0 or more.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; an input is less than 0. Fix: Give finite numbers; Give values of 0 or more. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -324,8 +312,7 @@ print(em.carlson_rg(1, 2, 3))
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** An `SnCnDn` object with the float fields `sn`, `cn` and `dn` (no unit).
 - Fields `sn`, `cn`, `dn`: `float`. The Jacobi values sn(u, m), cn(u, m) and dn(u, m). No unit. The object is frozen: you cannot change a field.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -346,8 +333,7 @@ SnCnDn(sn=0.2934127331684554, cn=0.9559858618277871, dn=0.9782405041743613)
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -368,8 +354,7 @@ print(em.jacobi_sn(0.3, 0.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -390,8 +375,7 @@ print(em.jacobi_cn(0.3, 0.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -412,8 +396,7 @@ print(em.jacobi_dn(0.3, 0.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, any real value |
 - **Result:** An `SnCnDn` object with the float fields `sn`, `cn` and `dn` (no unit).
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -434,8 +417,7 @@ SnCnDn(sn=0.28921985591153093, cn=0.9572626990259848, dn=0.9351619177552997)
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, any real value |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -456,8 +438,7 @@ print(em.jacobi_sn_any_m(0.3, 1.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, any real value |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -478,8 +459,7 @@ print(em.jacobi_cn_any_m(0.3, 1.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, any real value |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -500,8 +480,7 @@ print(em.jacobi_dn_any_m(0.3, 1.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, in radians.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -522,8 +501,7 @@ print(em.jacobi_am(0.3, 0.5))
   | `x` | `float` | none | value of sn | finite, -1 ≤ x ≤ 1 |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit. It is the argument `u`.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -544,8 +522,7 @@ print(em.jacobi_arcsn(0.5, 0.5))
   | `x` | `float` | none | value of cn | finite, -1 ≤ x ≤ 1 |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit. It is the argument `u`.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -566,8 +543,7 @@ print(em.jacobi_arccn(0.5, 0.5))
   | `x` | `float` | none | value of dn | finite, sqrt(1 - m) ≤ x ≤ 1 |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit. It is the argument `u`.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `x` is outside its limits, or `m` is not from 0 to 1. Fix: Give finite numbers; Give `x` and `m` inside the limits. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -588,8 +564,7 @@ print(em.jacobi_arcdn(0.9, 0.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -610,8 +585,7 @@ print(em.jacobi_epsilon(0.3, 0.5))
   | `u` | `float` | none | argument of the Jacobi function | finite |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `float`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -633,8 +607,7 @@ print(em.jacobi_zeta(0.3, 0.5))
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** An `SnCnDnComplex` object with the complex fields `sn`, `cn` and `dn` (no unit).
 - Fields `sn`, `cn`, `dn`: `complex`. The complex Jacobi values. No unit. The object is frozen: you cannot change a field.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -655,8 +628,7 @@ SnCnDnComplex(sn=(0.29549562044953126+0.09371230856152579j), cn=(0.9603623087398
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -677,8 +649,7 @@ print(em.jacobi_sn_complex(0.3 + 0.1j, 0.5))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -699,8 +670,7 @@ print(em.jacobi_cn_complex(0.3 + 0.1j, 0.5))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `m` | `float` | none | parameter, m = k² | finite, 0 ≤ m ≤ 1 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form.
-  - `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; `m` is less than 0 or more than 1. Fix: Give finite numbers; Give `m` from 0 to 1, or use the `_any_m` form. `NoConvergenceError` (an `ArithmeticError`): an iteration did not settle (rare). Fix: Change the input a little.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -761,8 +731,7 @@ print(em.parameter_from_nome(0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -783,8 +752,7 @@ print(em.theta1(0.3, 0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -805,8 +773,7 @@ print(em.theta2(0.3, 0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -827,8 +794,7 @@ print(em.theta3(0.3, 0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -849,8 +815,7 @@ print(em.theta4(0.3, 0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -871,8 +836,7 @@ print(em.theta1_prime(0.3, 0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -893,8 +857,7 @@ print(em.theta2_prime(0.3, 0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -915,8 +878,7 @@ print(em.theta3_prime(0.3, 0.1))
   | `z` | `complex` | none | argument | finite (a real value is also accepted) |
   | `q` | `complex` | none | nome | finite, abs(q) ≤ 0.6 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers.
-  - `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite. Fix: Give finite numbers. `UnsupportedError` (a `ValueError`): `abs(q)` is more than 0.6. Fix: Give `q` with `abs(q)` of 0.6 or less.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -958,8 +920,7 @@ Theta(theta1=(0.26814395627640497+0j), theta2=(0.8722071860195225+0j), theta3=(1
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -979,8 +940,7 @@ print(em.dedekind_eta(1j))
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1000,8 +960,7 @@ print(em.eisenstein_e4(1j))
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1021,8 +980,7 @@ print(em.eisenstein_e6(1j))
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1042,8 +1000,7 @@ print(em.modular_discriminant(1j))
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1063,8 +1020,7 @@ print(em.klein_j(1j))
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1087,8 +1043,7 @@ print(em.eisenstein_e2(1j))
 - `tau`: `complex`, the new point in the fundamental domain.
 - `a`, `b`, `c`, `d`: `int`, the whole numbers of the matrix that moved `tau`.
 - `eta_root`: `int` from 0 to 23, a whole number that goes with `dedekind_eta`.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number; `tau` is so far from the origin that the whole-number steps do not fit in the number type. Fix: Move the input away from the extreme value; Give a `tau` of smaller size.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number; `tau` is so far from the origin that the whole-number steps do not fit in the number type. Fix: Move the input away from the extreme value; Give a `tau` of smaller size.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1108,8 +1063,7 @@ Reduced(tau=(0.3000000000000011+1j), a=3, b=-1, c=10, d=-3, eta_root=21)
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1129,8 +1083,7 @@ print(em.weierstrass_g2(1j))
   |---|---|---|---|---|
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1151,8 +1104,7 @@ print(em.weierstrass_g3(1j))
   | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1173,8 +1125,7 @@ print(em.weierstrass_p(0.3, 1j))
   | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1195,8 +1146,7 @@ print(em.weierstrass_p_prime(0.3, 1j))
   | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): `z` is a lattice point (a pole); the result is not a finite number. Fix: Move `z` away from the points `a + b * tau`, where `a` and `b` are whole numbers; Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em
@@ -1217,8 +1167,7 @@ print(em.weierstrass_zeta(0.3, 1j))
   | `z` | `complex` | none | point in the plane | finite (a real value is also accepted) |
   | `tau` | `complex` | none | period ratio | finite, imaginary part greater than 0 |
 - **Result:** `complex`, no unit.
-- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane.
-  - `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is NaN or infinite; the imaginary part of `tau` is 0 or less. Fix: Give finite numbers; Give `tau` in the upper half-plane. `NoValueError` (an `ArithmeticError`): the result is not a finite number. Fix: Move the input away from the extreme value.
 - **Example:**
 ```python
 import pyrmathellipticmodular as em

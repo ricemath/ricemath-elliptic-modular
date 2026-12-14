@@ -23,3 +23,4 @@ XLL compilation and lint passed. Wine could not create its server directory unde
 Wine ignores the runtime-directory override and still needs read-only /run/user/1000/wine. This is an environment block after all preceding checks passed. Checking for an existing local isolation tool without changing protected paths.
 The local isolation fallback is unavailable: the kernel denies user namespaces. Do not change protected runtime paths or weaken the gate. Ada implementation and tests are complete; the full-gate Wine harness needs a writable host runtime directory.
 Final diff whitespace checks pass, and Ada has no untracked generated files. The repeated gate is through Python again; it will confirm the known Wine runtime limitation at the final step.
+The final rerun again passed wheel installation tests and is finishing MATLAB and Excel before the known Wine host restriction. Source files remain unchanged during validation.

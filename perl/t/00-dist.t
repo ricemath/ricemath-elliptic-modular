@@ -23,7 +23,7 @@ open my $manifest, '<', "$dist/MANIFEST";
 my @listed = <$manifest>;
 close $manifest;
 chomp @listed;
-s{\s.*\z}{} for @listed;
+s{\s.*\z}{}x for @listed;
 
 # Generated build and metadata files are not part of the check.
 my $meta_files  = qr{(?:MY)?META[.](?:yml|json)}x;

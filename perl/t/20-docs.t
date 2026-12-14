@@ -57,7 +57,11 @@ for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
 
 # Given each Perl example block after the quick start, when it runs, then its output equals the text block after it.
 my $count = 0;
-while ( $doc =~ / ^ ```perl \n ((?: (?! ^ ``` ) . )*) ^ ``` \n \n+ (?: <!--[^\n]*--> \n )? (?: Output: \n \n )? ```text \n ((?: (?! ^ ``` ) . )*) ^ ``` $ /xmsg ) {
+my $body  = qr/ (?: (?! ^ ``` ) . )* /xms;
+my $perl_block = qr/ ^ ```perl \n ( $body ) ^ ``` \n \n+ /xms;
+my $note       = qr/ (?: <!--[^\n]*--> \n )? (?: Output: \n \n )? /xms;
+my $text_block = qr/ ```text \n ( $body ) ^ ``` $ /xms;
+while ( $doc =~ /$perl_block $note $text_block/xmsg ) {
     my ( $code, $want ) = ( $1, $2 );
     my $line = 1 + ( substr( $doc, 0, $-[0] ) =~ tr/\n/\n/ );
     $count++;

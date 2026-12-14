@@ -13,3 +13,4 @@ The required full gate is still compiling Rust tests. Kept the two-job limit and
 No new gate output appeared during the last minute. Checking active build processes to distinguish ongoing linking or build-script work from a stopped gate.
 The standard Rust test suite passed, including fixture replay. The gate is now building and testing no_std mode on the host.
 The no_std test build is still running. All completed checks remain green; waiting for the gate to reach the language-wrapper checks and the repaired Excel test.
+Continuing the required full gate without broadening the patch. The no_std build has not reported a failure.

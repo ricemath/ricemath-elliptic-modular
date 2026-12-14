@@ -2529,3 +2529,158 @@ read and replayed 5560 R lines (END 5560), 0 differences
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, metadata is current and contains 53 functions
+ok 1 - Given JSDoc, metadata is current and contains 53 functions
+  ---
+  duration_ms: 129.091998
+  type: 'test'
+  ...
+# Subtest: Given changed or incomplete JSDoc, check fails naming the function
+ok 2 - Given changed or incomplete JSDoc, check fails naming the function
+  ---
+  duration_ms: 249.014485
+  type: 'test'
+  ...
+# Subtest: Given a manifest, wrong namespace, missing resource and malformed XML fail
+ok 3 - Given a manifest, wrong namespace, missing resource and malformed XML fail
+  ---
+  duration_ms: 388.451194
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, registration associates exactly the metadata IDs
+ok 4 - Given Office readiness, registration associates exactly the metadata IDs
+  ---
+  duration_ms: 67.302918
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 5 - engine() before setEngine throws
+  ---
+  duration_ms: 2.492496
+  type: 'test'
+  ...
+# Subtest: each function equals the wrapper member bit for bit
+ok 6 - each function equals the wrapper member bit for bit
+  ---
+  duration_ms: 3.449888
+  type: 'test'
+  ...
+# Subtest: invalid input throws \#NUM! naming the input
+ok 7 - invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 1.461731
+  type: 'test'
+  ...
+# Subtest: no value maps to \#NUM!
+ok 8 - no value maps to \#NUM!
+  ---
+  duration_ms: 0.473545
+  type: 'test'
+  ...
+# Subtest: other wrapper errors map to \#VALUE! and ordinary exceptions pass through
+ok 9 - other wrapper errors map to \#VALUE! and ordinary exceptions pass through
+  ---
+  duration_ms: 1.379074
+  type: 'test'
+  ...
+# Subtest: Given the head, when the Excel example runs, then documented output and source match
+ok 10 - Given the head, when the Excel example runs, then documented output and source match
+  ---
+  duration_ms: 209.008684
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then failure names the document line
+ok 11 - Given a changed output line, when compared, then failure names the document line
+  ---
+  duration_ms: 10.020735
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then all IDs, required sections and owner steps exist
+ok 12 - Given the document, when checked, then all IDs, required sections and owner steps exist
+  ---
+  duration_ms: 9.921793
+  type: 'test'
+  ...
+# Subtest: Given each function section, when its example is replayed, then the printed cells match the page
+ok 13 - Given each function section, when its example is replayed, then the printed cells match the page
+  ---
+  duration_ms: 48.180518
+  type: 'test'
+  ...
+# Subtest: Given part 3, When exported, Then all 24 functions exist
+ok 14 - Given part 3, When exported, Then all 24 functions exist
+  ---
+  duration_ms: 2.722247
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per function, When called, Then wrapper bits and field order match
+ok 15 - Given two valid inputs per function, When called, Then wrapper bits and field order match
+  ---
+  duration_ms: 32.023969
+  type: 'test'
+  ...
+# Subtest: Given an error in each module, When called, Then Excel errors identify the input
+ok 16 - Given an error in each module, When called, Then Excel errors identify the input
+  ---
+  duration_ms: 2.408512
+  type: 'test'
+  ...
+# Subtest: Given a missing binding, When coverage is checked, Then the member is named
+ok 17 - Given a missing binding, When coverage is checked, Then the member is named
+  ---
+  duration_ms: 3.945343
+  type: 'test'
+  ...
+# Subtest: Given exported functions, When help is read, Then each has exactly one custom function ID
+ok 18 - Given exported functions, When help is read, Then each has exactly one custom function ID
+  ---
+  duration_ms: 12.287438
+  type: 'test'
+  ...
+# Subtest: Given the new bindings, When exported, Then all 25 custom functions exist
+ok 19 - Given the new bindings, When exported, Then all 25 custom functions exist
+  ---
+  duration_ms: 0.603608
+  type: 'test'
+  ...
+# Excel replay: 2827 f64 R lines; every callable member bound
+# Subtest: Given native results, When replayed, Then bound f64 values and errors match
+ok 20 - Given native results, When replayed, Then bound f64 values and errors match
+  ---
+  duration_ms: 337.90675
+  type: 'test'
+  ...
+# Subtest: Given absent bit fields, When decoded, Then dash is none and signed zero survives
+ok 21 - Given absent bit fields, When decoded, Then dash is none and signed zero survives
+  ---
+  duration_ms: 1.103204
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1100.240169
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-elliptic-modular v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work)
+   Compiling ricemath-elliptic-modular-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123766-a60fd53569d047e4957f4712bffee99b/demand-2b6111b80fb14ac4924b9999e0f66394-20261213-190057/work/capi)
+    Finished `release` profile [optimized] target(s) in 11.40s
+
+== XLL: cross build with -Werror

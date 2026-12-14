@@ -147,7 +147,6 @@ fn run_readme_programs(source: &str) -> String {
     let mut command = std::process::Command::new("rustc");
     command
         .arg("--edition=2024")
-        .arg("--crate-name=readme_examples")
         .arg(&input)
         .arg("--extern")
         .arg(format!("ricemath_elliptic_modular={}", library.display()))

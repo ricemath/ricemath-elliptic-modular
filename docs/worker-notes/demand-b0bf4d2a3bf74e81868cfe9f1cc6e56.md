@@ -1,0 +1,1 @@
+The second full gate stopped at the existing Go git-archive/tar pipeline with invalid archive data. A standalone archive is valid; checking pipeline reproducibility before rerunning the gate. Ada checks remain green.

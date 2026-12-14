@@ -10,3 +10,4 @@ The full gate passed the C checks and reached JavaScript lint. The patch remains
 The full gate passed JavaScript, Python and shell lint and is running cargo test. No additional failure has appeared.
 Waiting on the full cargo test build under the required two-job CPU limit. Focused documentation and example tests have already passed; no additional edits are pending.
 The required full gate is still compiling Rust tests. Kept the two-job limit and made no unrelated change while waiting.
+No new gate output appeared during the last minute. Checking active build processes to distinguish ongoing linking or build-script work from a stopped gate.

@@ -57,7 +57,7 @@ for my $name (@Math::RiceMath::EllipticModular::EXPORT_OK) {
 
 # Given each Perl example block after the quick start, when it runs, then its output equals the text block after it.
 my $count = 0;
-while ( $doc =~ / ^ ```perl \n (.*?) ^ ``` \n \n (?: <!--[^\n]*--> \n )? (?: Output: \n \n )? ```text \n (.*?) ^ ``` $ /xmsg ) {
+while ( $doc =~ / ^ ```perl \n ((?: (?! ^ ``` ) . )*) ^ ``` \n \n (?: <!--[^\n]*--> \n )? (?: Output: \n \n )? ```text \n ((?: (?! ^ ``` ) . )*) ^ ``` $ /xmsg ) {
     my ( $code, $want ) = ( $1, $2 );
     my $line = 1 + ( substr( $doc, 0, $-[0] ) =~ tr/\n/\n/ );
     $count++;
@@ -66,7 +66,7 @@ while ( $doc =~ / ^ ```perl \n (.*?) ^ ``` \n \n (?: <!--[^\n]*--> \n )? (?: Out
     close $tmp;
     open my $run, '-|', $^X, "-I$Bin/../lib", $tmp->filename;
     my $got = do { local $/ = undef; <$run> };
-    close $run;
+    { no autodie qw(close); close $run; }
     is $got, $want, "docs/perl.md line $line: example output";
 }
 ok $count >= 60, 'at least one example for each function';

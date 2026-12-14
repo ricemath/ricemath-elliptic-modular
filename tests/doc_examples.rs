@@ -102,9 +102,15 @@ fn readme_rust_blocks_run_with_printed_results() {
         }
         assert_eq!(blocks.len(), 1, "{}: one runnable example", path.display());
         let body = blocks[0].split("```").next().unwrap();
+        let name = path
+            .file_stem()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .replace('-', "_");
         writeln!(
             source,
-            "#[test]\nfn guide_{guide_count}() -> Result<(), ricemath_elliptic_modular::Error> {{\n{body}\nOk(())\n}}"
+            "#[test]\nfn {name}() -> Result<(), ricemath_elliptic_modular::Error> {{\n{body}\n}}"
         )
         .unwrap();
         guide_count += 1;

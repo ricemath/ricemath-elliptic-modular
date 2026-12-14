@@ -37,10 +37,7 @@ fn readme_sections_follow_user_order() {
         assert!(heading_position(pair[0]) < heading_position(pair[1]));
     }
     assert!(README.contains("cargo add ricemath-elliptic-modular"));
-}
 
-#[test]
-fn readme_intro_describes_the_crate_before_install() {
     // Given the README, when reading the introduction, then shared words and Languages precede Install.
     let intro = &README[..heading_position("## Install")];
     let shared = std::fs::read_to_string(
@@ -121,10 +118,7 @@ fn readme_has_releases_help_and_exact_footer() {
     .unwrap_or_else(|_| README.to_owned());
     let footer = shared.rsplit("\n---\n").next().unwrap();
     assert!(README.ends_with(footer));
-}
 
-#[test]
-fn readme_has_no_repository_work_text() {
     // Given the README, when searching for repository work text, then none of it occurs.
     for forbidden in [
         "factory-progress",

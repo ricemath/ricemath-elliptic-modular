@@ -24,3 +24,4 @@ Wine ignores the runtime-directory override and still needs read-only /run/user/
 The local isolation fallback is unavailable: the kernel denies user namespaces. Do not change protected runtime paths or weaken the gate. Ada implementation and tests are complete; the full-gate Wine harness needs a writable host runtime directory.
 Final diff whitespace checks pass, and Ada has no untracked generated files. The repeated gate is through Python again; it will confirm the known Wine runtime limitation at the final step.
 The final rerun again passed wheel installation tests and is finishing MATLAB and Excel before the known Wine host restriction. Source files remain unchanged during validation.
+The final rerun passed MATLAB replay and all 21 Excel tests and has reached XLL lint. Waiting for its final Wine result; no source changes remain.

@@ -384,6 +384,431 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **Method:** It computes `c * tau + d` with one rounding in the real part.
 
+## Additional functions
+
+### carlson_rf
+
+**In plain words:** Gives the Carlson first-kind RF integral. You can use it to build elliptic integrals from a common set of functions.
+
+**Inputs:**
+- `x` (double, none): Finite and at least 0; at most one of x, y and z may be 0.
+- `y` (double, none): Finite and at least 0.
+- `z` (double, none): Finite and at least 0.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It uses Carlson duplication and a series near equal arguments.
+
+### carlson_rd
+
+**In plain words:** Gives the Carlson second-kind RD integral. You can use it to build elliptic integrals from a common set of functions.
+
+**Inputs:**
+- `x` (double, none): Finite and at least 0.
+- `y` (double, none): Finite and at least 0.
+- `z` (double, none): Finite and above 0; x and y cannot both be 0.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It uses Carlson duplication and a series near equal arguments.
+
+### carlson_rc
+
+**In plain words:** Gives the Carlson degenerate RC integral. You can use it to build elliptic integrals from a common set of functions.
+
+**Inputs:**
+- `x` (double, none): Finite and at least 0.
+- `y` (double, none): Finite and not 0; negative y selects the Cauchy principal value.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It uses Carlson duplication and a series near equal arguments.
+
+### carlson_rj
+
+**In plain words:** Gives the Carlson third-kind RJ integral. You can use it to build elliptic integrals from a common set of functions.
+
+**Inputs:**
+- `x` (double, none): Finite and at least 0; at most one of x, y and z may be 0.
+- `y` (double, none): Finite and at least 0.
+- `z` (double, none): Finite and at least 0.
+- `p` (double, none): Finite and above 0.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It uses Carlson duplication and a series near equal arguments.
+
+### carlson_rg
+
+**In plain words:** Gives the Carlson second-kind RG integral. You can use it to build elliptic integrals from a common set of functions.
+
+**Inputs:**
+- `x` (double, none): Finite and at least 0.
+- `y` (double, none): Finite and at least 0.
+- `z` (double, none): Finite and at least 0.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It combines RF and RD, with separate formulas at zero arguments.
+
+### ellipf
+
+**In plain words:** Gives the first-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+**Inputs:**
+- `phi` (double, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2.
+- `m` (double, none): Finite and at most 1.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### ellipe_incomplete
+
+**In plain words:** Gives the second-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+**Inputs:**
+- `phi` (double, radians): Finite.
+- `m` (double, none): Finite and at most 1.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### ellippi
+
+**In plain words:** Gives the third-kind elliptic integral over a complete quarter period.
+
+**Inputs:**
+- `n` (double, none): Finite and below 1.
+- `m` (double, none): Finite and below 1.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### ellippi_incomplete
+
+**In plain words:** Gives the third-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+**Inputs:**
+- `n` (double, none): Finite and below 1.
+- `phi` (double, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2.
+- `m` (double, none): Finite and at most 1.
+
+**Result:** The value of the integral. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+### jacobi_sn_cn_dn_any_m
+
+**In plain words:** Gives the three Jacobi values sn, cn and dn for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+**Inputs:**
+- `u` (double, none): Finite; its scaled value must also be finite.
+- `m` (double, none): Any finite number.
+
+**Result:** Fields `sn`, `cn` and `dn` are the three real Jacobi values, each a real number. No unit.
+
+**It fails when:** An input violates these limits, or the Landen iteration reaches its limit.
+
+**Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### jacobi_sn_any_m
+
+**In plain words:** Gives the Jacobi sn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+**Inputs:**
+- `u` (double, none): Finite; its scaled value must also be finite.
+- `m` (double, none): Any finite number.
+
+**Result:** The real Jacobi sn value. No unit.
+
+**It fails when:** An input violates these limits, or the Landen iteration reaches its limit.
+
+**Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### jacobi_cn_any_m
+
+**In plain words:** Gives the Jacobi cn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+**Inputs:**
+- `u` (double, none): Finite; its scaled value must also be finite.
+- `m` (double, none): Any finite number.
+
+**Result:** The real Jacobi cn value. No unit.
+
+**It fails when:** An input violates these limits, or the Landen iteration reaches its limit.
+
+**Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### jacobi_dn_any_m
+
+**In plain words:** Gives the Jacobi dn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+**Inputs:**
+- `u` (double, none): Finite; its scaled value must also be finite.
+- `m` (double, none): Any finite number.
+
+**Result:** The real Jacobi dn value. No unit.
+
+**It fails when:** An input violates these limits, or the Landen iteration reaches its limit.
+
+**Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+### jacobi_arcsn
+
+**In plain words:** Finds the real argument whose Jacobi sn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
+
+**Inputs:**
+- `x` (double, none): Finite, from -1 to 1.
+- `m` (double, none): Finite, from 0 to 1.
+
+**Result:** The argument u, in [-K, K]. At m = 1, a singular endpoint has no finite result. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+### jacobi_arccn
+
+**In plain words:** Finds the real argument whose Jacobi cn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
+
+**Inputs:**
+- `x` (double, none): Finite, from -1 to 1.
+- `m` (double, none): Finite, from 0 to 1.
+
+**Result:** The argument u, in [0, 2K]. At m = 1, a singular endpoint has no finite result. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+### jacobi_arcdn
+
+**In plain words:** Finds the real argument whose Jacobi dn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
+
+**Inputs:**
+- `x` (double, none): Finite, from sqrt(1 - m) to 1.
+- `m` (double, none): Finite, above 0 and at most 1.
+
+**Result:** The argument u, in [0, K]. At m = 1, a singular endpoint has no finite result. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+### jacobi_epsilon
+
+**In plain words:** Gives the second-kind integral at the Jacobi amplitude. Use it to integrate the square of dn.
+
+**Inputs:**
+- `u` (double, none): Finite.
+- `m` (double, none): Finite, from 0 to 1.
+
+**Result:** The real Jacobi epsilon value. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It evaluates E(am(u | m) | m).
+
+### jacobi_zeta
+
+**In plain words:** Gives the part of Jacobi epsilon left after its linear term is removed. Use it in formulas for elliptic waves.
+
+**Inputs:**
+- `u` (double, none): Finite.
+- `m` (double, none): Finite, from 0 to 1.
+
+**Result:** The real Jacobi zeta value. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It evaluates E(am(u | m) | m) and subtracts u E(m)/K(m), with a zero ratio at m = 1.
+
+### eisenstein_e2
+
+**In plain words:** Gives the Eisenstein series E2 at `tau`. You need it for formulas that include a correction under a modular step.
+
+**Inputs:**
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces tau and sums the E2 series with its modular correction.
+
+### weierstrass_g2
+
+**In plain words:** Gives the lattice value g2 for periods 1 and `tau`. Use it as a coefficient in the equation for the Weierstrass function.
+
+**Inputs:**
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It scales the Eisenstein series E4.
+
+### weierstrass_g3
+
+**In plain words:** Gives the lattice value g3 for periods 1 and `tau`. Use it with g2 in the equation for the Weierstrass function.
+
+**Inputs:**
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It scales the Eisenstein series E6.
+
+### weierstrass_p
+
+**In plain words:** Gives the Weierstrass p value at `z` for periods 1 and `tau`. It is an elliptic function with a double pole at each lattice point.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the lattice and uses theta values.
+
+### weierstrass_p_prime
+
+**In plain words:** Gives the rate of change of Weierstrass p with `z`. It uses periods 1 and `tau`.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the lattice and uses theta values.
+
+### weierstrass_zeta
+
+**In plain words:** Gives the Weierstrass zeta value at `z` for periods 1 and `tau`. Its rate of change is minus Weierstrass p.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the lattice and uses theta values and a theta derivative.
+
+### weierstrass_sigma
+
+**In plain words:** Gives the Weierstrass sigma value at `z` for periods 1 and `tau`. It is zero at lattice points and approaches `z` near zero.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite; lattice points give zero.
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It reduces the lattice and uses theta values and a theta derivative.
+
+### theta1_prime
+
+**In plain words:** Gives the rate of change of theta 1 with `z`. Use it when you need a derivative in a theta formula.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite.
+- `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### theta2_prime
+
+**In plain words:** Gives the rate of change of theta 2 with `z`. Use it when you need a derivative in a theta formula.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite.
+- `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### theta3_prime
+
+**In plain words:** Gives the rate of change of theta 3 with `z`. Use it when you need a derivative in a theta formula.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite.
+- `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### theta4_prime
+
+**In plain words:** Gives the rate of change of theta 4 with `z`. Use it when you need a derivative in a theta formula.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite.
+- `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
+
+**Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+### theta_tau
+
+**In plain words:** Gives all four theta values from the point `tau`. Use it when the nome is too large for the functions that take `q` directly.
+
+**Inputs:**
+- `z` (rm_elliptic_complex, none): Both parts finite.
+- `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
+
+**Result:** Fields `theta1`, `theta2`, `theta3` and `theta4` hold the four values. Each is a complex number with real part `re` and imaginary part `im`. No unit.
+
+**It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
+
+**Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

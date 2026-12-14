@@ -4,6 +4,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 
 | Source | Version | Licence | May read | Use |
 |---|---|---|---|---|
+| rust-lang/libm | 0.2.16 (Cargo.lock) | MIT; per-file notices retained | source and licence | Ada float helper ports; offline LICENSE.txt checked before source access |
 | mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle (routes O and S: `ellipk`, `ellipe`, `qfrom`, `mfrom`, `ellipfun`, `ellipf`, `jtheta`, `kleinj`, `eta`, `agm`, `diff`), imported by `tools/oracle/oracle.py`; source not read |
 | scipy (`scipy.special`) | 1.16.3 | BSD-3-Clause | documentation | route X values (`ellipk`, `ellipe`, `ellipj`); source not read |
 | numpy | 2.3.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors) |

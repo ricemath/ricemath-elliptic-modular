@@ -21,3 +21,4 @@ The full gate retry is running with a writable staticcheck cache. The page check
 The retry has passed Rust tests, Rust documentation, embedded no_std builds and C smoke tests. It is checking Go again with the cache override.
 The retry passed Go lint and race tests, then stopped because git archive produced an invalid tar stream for the standalone Go check. Diagnosing the environment command path; no project source change is justified by this failure.
 Confirmed the git shim returns a corrupt 12,288-byte archive, while /usr/bin/git returns a valid 634,880-byte archive with 53 members. Retry the unchanged gate using system git only for its read-only archive command and writable Go lint caches.
+The final gate run is active with the two environment-only workarounds. The user-page checker passes again, and the single stale Excel assertion remains the only code change.

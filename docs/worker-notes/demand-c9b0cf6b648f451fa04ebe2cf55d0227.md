@@ -9,3 +9,4 @@ Excel ESLint also passes. Waiting for the required full gate; its first-run depe
 The full gate passed the C checks and reached JavaScript lint. The patch remains limited to the existing stale README-link assertion and this required activity record.
 The full gate passed JavaScript, Python and shell lint and is running cargo test. No additional failure has appeared.
 Waiting on the full cargo test build under the required two-job CPU limit. Focused documentation and example tests have already passed; no additional edits are pending.
+The required full gate is still compiling Rust tests. Kept the two-job limit and made no unrelated change while waiting.

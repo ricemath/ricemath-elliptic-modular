@@ -7,3 +7,4 @@ The focused build exposed pre-existing AUnit accessibility errors and an invisib
 Strict Ada build and formatter now pass. Both AUnit numeric cases pass (version, all four error texts, and public constants); the full gate is still running.
 GNATprove rejected the standard bounded-string instantiation with warnings as errors. Replaced it with fixed-capacity SPARK text storage; added empty, maximum-length, and nondefault string-bound checks to both numeric test cases.
 Ada 2022 aggregate warnings fixed; strict AUnit rebuild and both test cases pass with the new boundary assertions. The full gate is progressing through the existing Rust/C checks; SPARK proof is still running.
+Confirmed the Ada gate block with all Ada tools absent: exactly five expected SKIPPED lines and exit 0. The strict build and AUnit tests pass; optional formatting of the test project could not resolve aunit.gpr, so no test formatting was applied.

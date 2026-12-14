@@ -11,8 +11,8 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const OLD_REPOSITORY = 'ricemath-elliptic-modular-rust';
-const SECTIONS = ['# @ricemath/elliptic-modular', '## Install', '## Example (Node)', '## Example (browser)',
-  '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/elliptic-modular, for JavaScript and TypeScript', '## Install', '## Quick start',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 export function checkReadme(text) {
   const lines = text.split('\n');
@@ -40,9 +40,23 @@ test('a line that names the retired repository fails the check and is named', ()
   assert.throws(() => checkReadme(`${readme}\nSee ${OLD_REPOSITORY} here.\n`), /line \d+ names ricemath-elliptic-modular-rust/);
 });
 
-test('the first Node example runs on the built package and prints its expected output', () => {
-  const start = readme.indexOf('## Example (Node)');
+test('the Node quick start runs on the built package and prints its expected output', () => {
+  const start = readme.indexOf('### Node');
   const block = readme.slice(start).match(/```js\n([\s\S]*?)```/)[1];
+  runBlock(block, true);
+});
+
+test('every function example runs on the built package and prints its expected output', () => {
+  const part = readme.slice(readme.indexOf('\n## Functions'), readme.indexOf('\n## Errors'));
+  const blocks = [...part.matchAll(/\n### `(\w+)`\n[\s\S]*?```js\n([\s\S]*?)```/g)];
+  assert.ok(blocks.length >= 50, 'each function has an example');
+  for (const [, name, code] of blocks) {
+    assert.ok(code.includes(`.${name}(`), `the example of ${name} calls ${name}`);
+    runBlock(`import {load} from "@ricemath/elliptic-modular";\nconst m = await load();\n${code}`, false);
+  }
+});
+
+function runBlock(block, node) {
   const expected = block.split('\n').filter(l => l.startsWith('  // > ') || l.startsWith('// > '))
     .map(l => l.replace(/^\s*\/\/ > /, ''));
   assert.ok(expected.length >= 3, 'the example has expected output comments');

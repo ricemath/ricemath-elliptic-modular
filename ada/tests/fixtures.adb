@@ -88,4 +88,43 @@ package body Fixtures is
          raise Format_Error with "bad number " & Field & ": " &
            Ada.Exceptions.Exception_Message (E);
    end Number;
+   function Optional (Field : String) return Optional_Number is
+   begin
+      if Field = "-" then
+         return (Present => False);
+      end if;
+      return (Present => True, Value => Number (Field));
+   end Optional;
+
+   function Numbers (Field : String; Separator : Character)
+     return Values.Vector
+   is
+      Result : Values.Vector;
+      Start : Positive := Field'First;
+   begin
+      if Field = "-" then
+         return Result;
+      end if;
+      for I in Field'Range loop
+         if Field (I) = Separator then
+            Result.Append (Number (Field (Start .. I - 1)));
+            Start := I + 1;
+         end if;
+      end loop;
+      Result.Append (Number (Field (Start .. Field'Last)));
+      return Result;
+   end Numbers;
+
+   function Within (Actual, Oracle, Scale, K, Epsilon : Long_Float;
+                    Route_X : Optional_Number := (Present => False))
+     return Boolean
+   is
+      Unit : constant Long_Float := Epsilon * Scale;
+      Bound : constant Long_Float := K * Unit;
+   begin
+      return abs (Actual - Oracle) <= Bound and then
+        (not Route_X.Present or else
+         abs (Actual - Route_X.Value) <=
+           Bound + abs (Route_X.Value - Oracle));
+   end Within;
 end Fixtures;

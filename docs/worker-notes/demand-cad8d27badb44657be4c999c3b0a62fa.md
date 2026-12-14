@@ -6,3 +6,4 @@ Progress: inspected the Ada harness and Rust/Go reader contracts; checking offli
 The existing Ada AUnit suite builds and passes. The exact libm 0.2.16 source is absent from both offline Cargo source and archive caches.
 Correction: a direct directory check found the pinned libm source and archive; the earlier file-index search missed them. No outside input is needed for source availability.
 Wrote failing fixture tests first; added the reader implementation with physical line errors and exception-safe file closure.
+Reader count and malformed-row tests pass for both types. Added failing replay tests, then implemented optional/list numbers and the Rust real-value O/X bounds.

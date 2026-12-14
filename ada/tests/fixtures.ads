@@ -1,4 +1,5 @@
 with Ada.Containers.Indefinite_Vectors;
+with Ada.Containers.Vectors;
 
 --  Test support uses dynamic storage for the oracle tables.
 package Fixtures with SPARK_Mode => Off is
@@ -23,8 +24,9 @@ package Fixtures with SPARK_Mode => Off is
       end case;
    end record;
    function Optional (Field : String) return Optional_Number;
+   package Values is new Ada.Containers.Vectors (Positive, Long_Float);
    function Numbers (Field : String; Separator : Character)
-     return Fields.Vector;
+     return Values.Vector;
    --  Route O and route X bounds, computed in the Rust replay order.
    function Within (Actual, Oracle, Scale, K, Epsilon : Long_Float;
                     Route_X : Optional_Number := (Present => False))

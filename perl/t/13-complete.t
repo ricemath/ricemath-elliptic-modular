@@ -19,8 +19,8 @@ use Math::RiceMath::EllipticModular::Complete qw(ellipk ellipe carlson_rf carlso
     ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete);
 
 my $E        = 'Math::RiceMath::EllipticModular::Error';
-my $fix      = "$Bin/../../tests/fixtures";
-my $data     = "$Bin/../../tests/data";
+my $fix      = "$Bin/fixtures";
+my $data     = "$Bin/fixtures";
 my $PI       = 4 * atan2 1, 1;
 my $EPS      = 2**-52;
 my $replayed = 0;

@@ -72,6 +72,20 @@ if ( -f "$dist/../Cargo.toml" ) {
     is $perl_version, $version, 'Perl version matches Cargo package';
 }
 
+# Given a repository checkout, when the CPAN workflow is checked, then both tag forms test and publish safely.
+if ( -f "$dist/../.github/workflows/cpan.yml" ) {
+    open my $workflow_file, '<', "$dist/../.github/workflows/cpan.yml";
+    my $workflow = do { local $/ = undef; <$workflow_file> };
+    close $workflow_file;
+    ok $workflow =~ /perl-v\*/x, 'workflow triggers on perl-v tags';
+    ok $workflow =~ /v\*/x, 'workflow triggers on v tags';
+    ok $workflow =~ /workflow_dispatch/x, 'workflow supports manual test runs';
+    ok $workflow =~ /environment:\s*cpan/x, 'publish uses the cpan environment';
+    ok $workflow =~ /fastapi\.metacpan\.org\/v1\/release/x, 'workflow checks MetaCPAN before upload';
+    like $workflow, qr/if:\s*github\.event_name\s*==\s*'push'.*?cpan-upload/xs,
+        'cpan-upload is gated on a pushed tag';
+}
+
 # Given the strict CPAN version rule, when the version is checked, then it is strict.
 require version;
 ok version::is_strict($Math::RiceMath::EllipticModular::VERSION), 'VERSION is a strict version';

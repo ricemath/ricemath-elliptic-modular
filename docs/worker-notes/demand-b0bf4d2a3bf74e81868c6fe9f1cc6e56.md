@@ -15,3 +15,4 @@ The gate passed Ada and continued through later ports, but /usr/bin-first PATH s
 Confirmed the Ada tree contains only its seven intended files (six counted units), with no generated build artifacts. Final gate rerun uses original Node and system Git; waiting for completion.
 Final gate rerun passed Go standalone archive, Ada formatting, 33 SPARK proof checks and both AUnit tests. It is now checking later language ports; no further changes planned.
 Full gate passed Perl, WebAssembly and Python checks and reached MATLAB validation. Ada remains clean and within its file budget; waiting for the final gate result.
+- 2026-12-14T22:33:45Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, ada/src/ricemath_elliptic_modular.adb, ada/src/ricemath_elliptic_modular.ads, ada/tests/test_runner.adb, docs/perl.md, docs/worker-notes/demand-b0bf4d2a3bf74e81868c6fe9f1cc6e56.md, perl/t/00-dist.t, tools/gate.sh.

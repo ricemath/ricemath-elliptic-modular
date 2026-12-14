@@ -69,7 +69,8 @@ while ( $doc =~ / ^ ```perl \n ((?: (?! ^ ``` ) . )*) ^ ``` \n \n (?: <!--[^\n]*
     { no autodie qw(close); close $run; }
     is $got, $want, "docs/perl.md line $line: example output";
 }
-ok $count >= 60, 'at least one example for each function';
+my $sections = () = $doc =~ /^ \*\*Example:\*\* $/xmsg;
+is $count, $sections + 2, 'one run for each function example, the quick start and the error program';
 
 done_testing;
 

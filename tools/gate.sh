@@ -312,6 +312,47 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: build with warnings as errors (ada/)"
+ADA_OBJ="$PWD/target/ada"
+export ADA_OBJ
+ada_have_build=0
+if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
+  ada_have_build=1
+  gprbuild -q -p -P ada/ricemath_elliptic_modular.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_elliptic_modular.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  mkdir -p target/ada
+  (cd target/ada && gnatcheck -q -P ../../ada/ricemath_elliptic_modular.gpr -rules -from=../../ada/gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_elliptic_modular.gpr --level=2 --mode=silver --warnings=error
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if [ "$ada_have_build" = 1 ] && gprls -P aunit >/dev/null 2>&1; then
+  gprbuild -q -p -P ada/tests/tests.gpr
+  "$ADA_OBJ/tests/test_runner"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 perl_files=()
 while IFS= read -r -d '' f; do

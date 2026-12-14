@@ -17,3 +17,4 @@ The full gate passed Ada build, format, and all 33 SPARK checks, but skipped ins
 The corrected Ada gate block runs both AUnit cases and proves all 33 checks. Restart the full gate against the final script: the prior run read a changed script mid-run and stopped on a truncated shell command. No further gate edits while it runs.
 The final full gate has passed Ada build, formatter, all 33 SPARK proofs, and both AUnit cases. gnatcheck is absent and prints its required SKIPPED line. Remaining checks cover the other language packages.
 The final gate passed Perl and WebAssembly checks and all 183 Python package tests. It built the wheel and is continuing through packaging and remaining bindings.
+Wheel installation tests passed. MATLAB/Octave replayed 5560 rows with no differences; the gate has reached Excel checks.

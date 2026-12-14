@@ -25,3 +25,4 @@ The final gate run is active with the two environment-only workarounds. The user
 The final gate passed the previously blocked standalone Go-module check and advanced to Perl checks. Environment workarounds are effective and no gate file was changed.
 The final gate advanced through Perl and WebAssembly to Python, where all 182 package tests passed. Waiting for wheel, MATLAB and Excel checks.
 The final gate passed the Python wheel checks and reached MATLAB. MATLAB generated-file, style, lint and metric checks passed; the MEX C checks are running.
+MATLAB checks and all Excel tests passed, including the repaired README-link check. The gate is now building the Windows XLL C API library.

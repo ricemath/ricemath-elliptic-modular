@@ -76,7 +76,7 @@ require version;
 ok version::is_strict($Math::RiceMath::EllipticModular::VERSION), 'VERSION is a strict version';
 
 # Given a repository checkout, when bundled fixtures are compared, then each equals its source.
-my @sources = grep { -d } ( "$dist/../tests/fixtures", "$dist/../tests/data" );
+my @sources = grep {-d} ( "$dist/../tests/fixtures", "$dist/../tests/data" );
 if (@sources) {
     opendir my $dh, "$dist/t/fixtures";
     my @bundled = grep { !/\A\./x } readdir $dh;

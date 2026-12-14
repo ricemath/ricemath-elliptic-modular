@@ -12,3 +12,6 @@ The project gate passed Rust/C checks, then failed because staticcheck tried to 
 Reader/replay checks pass in both instances; added empty-header, missing-column, and invalid-number rejection coverage. The provenance update remains outside the Ada-only scope.
 Checked libm MIT licence and added the task-authorized provenance entry before reading wrapper source. Most operations delegate to generic kernels; inspecting those before estimating the remaining port scope.
 Started the float package with round and scalbn ports after failing tests; retained the libm MIT notice. Remaining transcendental kernels do not fit the unused portion of the row line limit.
+Both AUnit instances pass with byte-for-byte checks for round/scalbn, signed zero, and least subnormal outputs. Preparing the owner scope question for the remaining libm ports under the 800-line cap.
+The gate retry passed Go lint/race tests but failed in its isolated Go-module tar pipeline (invalid archive). No gate file was changed.
+Correction: the gate does contain Ada build/test steps; my first pattern search used an incorrect alternation. The failing archive step occurs before Ada.

@@ -1,6 +1,8 @@
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Fixtures;
 with AUnit;
 with AUnit.Reporter.Text;
@@ -301,21 +303,36 @@ procedure Test_Runner is
             Assert (Numbers ("-", ';').Is_Empty, "absent list");
          end Test_Replay;
 
+         function Same_Bits (Left, Right : Real) return Boolean is
+            type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8;
+            function Bits is new Ada.Unchecked_Conversion (Real, Bytes);
+         begin
+            return Bits (Left) = Bits (Right);
+         end Same_Bits;
+
          --  Given exact inputs from the Rust Float tests, the port returns
          --  the same exact powers and integral values for both types.
          procedure Test_Float_Helpers is
          begin
-            Assert (Ops.Round (0.5) = 1.0, "positive tie");
-            Assert (Ops.Round (-2.5) = -3.0, "negative tie");
+            Assert (Same_Bits (Ops.Round (0.5), 1.0), "positive tie");
+            Assert (Same_Bits (Ops.Round (-2.5), -3.0), "negative tie");
             Assert (Ops.Round (0.5 - Ops.Epsilon / 4.0) = 0.0,
                     "below tie");
             Assert (Real'Copy_Sign (1.0, Ops.Round (-0.0)) = -1.0,
                     "negative zero");
-            Assert (Ops.Scalbn (3.0, 4) = 48.0, "scale");
+            Assert (Same_Bits (Ops.Scalbn (3.0, 4), 48.0), "scale");
             Assert (Ops.Scalbn (1.0, Real'Machine_Emax) > Real'Last,
                     "scale overflow");
             Assert (Ops.Scalbn (1.0, Integer'First) = 0.0,
                     "scale extreme underflow");
+            Assert (Same_Bits
+                      (Ops.Scalbn (-0.0, Integer'Last), -0.0),
+                    "scale negative zero");
+            Assert (Same_Bits
+                      (Ops.Scalbn (2.0 ** (Real'Machine_Emin - 1),
+                                   -Real'Machine_Mantissa + 1),
+                       2.0 ** (Real'Machine_Emin - Real'Machine_Mantissa)),
+                    "least subnormal");
             Assert (Ops.Scalbn (0.0, Integer'Last) = 0.0,
                     "scale zero");
             Assert (Ops.Is_Finite (1.0) and then

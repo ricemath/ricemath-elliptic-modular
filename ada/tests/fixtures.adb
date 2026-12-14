@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -127,4 +128,77 @@ package body Fixtures is
          abs (Actual - Route_X.Value) <=
            Bound + abs (Route_X.Value - Oracle));
    end Within;
+   function Error_Matches
+     (Fault : Ricemath_Elliptic_Modular.Error; Expected : String)
+     return Boolean
+   is
+      use Ricemath_Elliptic_Modular;
+   begin
+      case Fault.Kind is
+         when No_Value => return Expected = "NoValue";
+         when Invalid_Input =>
+            return Expected = "InvalidInput:" & Texts.To_String (Fault.Name);
+         when Unsupported =>
+            return Expected = "Unsupported:" & Texts.To_String (Fault.Name);
+         when No_Convergence => return False;
+      end case;
+   end Error_Matches;
+
+   function Distance (X, Y : Long_Float) return Long_Float is
+      use Ada.Numerics.Long_Elementary_Functions;
+      A : constant Long_Float := abs X;
+      B : constant Long_Float := abs Y;
+      Large : constant Long_Float := Long_Float'Max (A, B);
+      Small : constant Long_Float := Long_Float'Min (A, B);
+   begin
+      if X /= X or else Y /= Y then
+         return Number ("nan");
+      elsif Large = 0.0 or else Large > Long_Float'Last then
+         return Large;
+      end if;
+      return Large * Sqrt (1.0 + (Small / Large) ** 2);
+   end Distance;
+
+   procedure Replay (Item : Table; Function_Name : String;
+                     Epsilon : Long_Float;
+                     Evaluate : access function (Input : Row) return Outcome)
+   is
+      Count : Natural := 0;
+      function Field (Input : Row; Name : String) return String is
+        (Input.Values (Column (Item, Name)));
+      function Check (Input : Row; Got : Outcome) return Boolean is
+         Expected : constant String := Field (Input, "error");
+      begin
+         if Expected /= "-" then
+            return not Got.Success and then Error_Matches (Got.Fault, Expected);
+         elsif not Got.Success then
+            return False;
+         end if;
+         declare
+            O : constant Long_Float := Number (Field (Input, "o"));
+            O_Im : constant Optional_Number := Optional (Field (Input, "o_im"));
+            X : constant Optional_Number := Optional (Field (Input, "x"));
+            Unit : constant Long_Float := Epsilon * Number (Field (Input, "scale"));
+            Bound : constant Long_Float := Number (Field (Input, "k")) * Unit;
+            Imaginary : constant Long_Float := (if O_Im.Present then O_Im.Value else 0.0);
+         begin
+            return Distance (Got.Re - O, Got.Im - Imaginary) <= Bound
+              and then (not X.Present or else
+                        abs (Got.Re - X.Value) <= Bound + abs (X.Value - O));
+         end;
+      end Check;
+   begin
+      for Input of Item.Data loop
+         if Field (Input, "function") = Function_Name then
+            Count := Count + 1;
+            if not Check (Input, Evaluate (Input)) then
+               raise Format_Error with Function_Name & ":" & Input.Line'Image &
+                 ": replay failed";
+            end if;
+         end if;
+      end loop;
+      if Count = 0 then
+         raise Format_Error with Function_Name & ": no matching rows";
+      end if;
+   end Replay;
 end Fixtures;

@@ -38,7 +38,7 @@ package Fixtures with SPARK_Mode => Off is
          when False => Fault : Ricemath_Elliptic_Modular.Error;
       end case;
    end record;
-   type Evaluation is access function (Input : Row) return Outcome;
    procedure Replay (Item : Table; Function_Name : String;
-                     Epsilon : Long_Float; Evaluate : Evaluation);
+                     Epsilon : Long_Float;
+                     Evaluate : access function (Input : Row) return Outcome);
 end Fixtures;

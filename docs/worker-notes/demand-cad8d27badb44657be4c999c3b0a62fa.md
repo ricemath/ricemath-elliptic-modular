@@ -15,3 +15,4 @@ Started the float package with round and scalbn ports after failing tests; retai
 Both AUnit instances pass with byte-for-byte checks for round/scalbn, signed zero, and least subnormal outputs. Preparing the owner scope question for the remaining libm ports under the 800-line cap.
 The gate retry passed Go lint/race tests but failed in its isolated Go-module tar pipeline (invalid archive). No gate file was changed.
 Correction: the gate does contain Ada build/test steps; my first pattern search used an incorrect alternation. The failing archive step occurs before Ada.
+Stopping at a tested boundary: fixture/replay support and round/scalbn are implemented; remaining libm ports need an owner decision on continuation rows versus the 800-line cap. Gate retry stopped at the existing invalid git archive/tar stream before Ada; focused Ada suite passes in 0.17 s.

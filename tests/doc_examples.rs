@@ -5,12 +5,12 @@ mod examples {
     use ricemath_elliptic_modular::Error;
 
     thread_local! {
-        pub(crate) static OUT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+        pub(crate) static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
     }
 
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             $crate::examples::OUT.with(|o| {
                 let _ = writeln!(o.borrow_mut(), $($arg)*);
             });
@@ -227,9 +227,8 @@ mod examples {
                 Err(other) => println!("other error: {other}"),
             }
         }
-        pub(crate) fn run() -> Result<(), Error> {
+        pub(crate) fn run() {
             main();
-            Ok(())
         }
     }
 }
@@ -261,7 +260,10 @@ const EXAMPLES: &[(&str, Runner)] = &[
     ("modular_discriminant", examples::modular_discriminant),
     ("klein_j", examples::klein_j),
     ("quick_start_ok", examples::quick_start_ok::run),
-    ("quick_start_err", examples::quick_start_err::run),
+    ("quick_start_err", || {
+        examples::quick_start_err::run();
+        Ok(())
+    }),
 ];
 // GENERATED-EXAMPLES-END
 
@@ -409,6 +411,7 @@ fn readme_examples_are_tested_copies() {
 #[test]
 fn readme_examples_run_and_print_the_shown_result() {
     // Given each README example, when it runs, then its printed result equals the text block after it.
+    use core::fmt::Write as _;
     let mut wrong = String::new();
     for (name, run) in EXAMPLES {
         examples::OUT.with(|out| out.borrow_mut().clear());
@@ -416,7 +419,7 @@ fn readme_examples_run_and_print_the_shown_result() {
         let printed = examples::OUT.with(|out| out.borrow().clone());
         let (_, shown_text) = shown(name);
         if printed != shown_text {
-            wrong.push_str(&format!("@@{name}\n{printed}@@\n"));
+            let _ = writeln!(wrong, "@@{name}\n{printed}@@");
         }
     }
     assert!(wrong.is_empty(), "printed results differ:\n{wrong}");

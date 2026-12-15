@@ -296,6 +296,9 @@ package body Jacobi_Tests is
       Real_Properties;
       Any_Properties;
       Inverse_Properties;
+      Assert (J.Jacobi_Sn (Real'Last, 1.0).Value = 1.0, "hyperbolic limit");
+      Assert (J.Jacobi_Cn (Real'Last, 1.0).Value = 0.0, "sech limit");
+      Error_Is (J.Jacobi_Sn_Any_M (Real'Last, 4.0), "u");
       Error_Is (J.Jacobi_Sn (Nan, -1.0), "m");
       Error_Is (J.Jacobi_Sn (Nan, 0.5), "u");
       Error_Is (J.Jacobi_Arcsn (2.0, Nan), "x");

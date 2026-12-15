@@ -11,6 +11,7 @@ is
       case Success is
          when True =>
             Sn, Cn, Dn : Real;
+
          when False =>
             Err : Error;
       end case;

@@ -6,27 +6,33 @@ is
    package Ops is new Ricemath_Elliptic_Modular.Float_Ops (Real);
    use Ops;
    function Finite (Name : String; X : Real) return Result
-   is (if Is_Finite (X) then (True, 0.0)
+   is (if Is_Finite (X)
+       then (True, 0.0)
        else (False, Invalid_Input_Error (Name, "must be finite")));
    function Checked (Name : String; X, Lo, Hi : Real) return Result
-   is (if not Is_Finite (X) then Finite (Name, X)
-       elsif X >= Lo and then X <= Hi then (True, 0.0)
-       else (False, Invalid_Input_Error
-         (Name, "outside the domain of the function")));
+   is (if not Is_Finite (X)
+       then Finite (Name, X)
+       elsif X >= Lo and then X <= Hi
+       then (True, 0.0)
+       else
+         (False,
+          Invalid_Input_Error (Name, "outside the domain of the function")));
    type Values (Success : Boolean := False) is record
       case Success is
          when True =>
             Sn, Cn, Dn, Am : Real;
+
          when False =>
             Err : Error;
       end case;
    end record;
+   function Landen (U, M : Real) return Values;
    function Landen (U, M : Real) return Values is
-      R : Result := Checked ("m", M, 0.0, 1.0);
+      R              : Result := Checked ("m", M, 0.0, 1.0);
       type Vector is array (0 .. 29) of Real;
-      A, C : Vector := [others => 0.0];
+      A, C           : Vector := [others => 0.0];
       B, An, Phi, Cn : Real;
-      N : Natural := 0;
+      N              : Natural := 0;
    begin
       if not R.Success then
          return (False, R.Err);
@@ -46,8 +52,9 @@ is
       while abs C (N) > Epsilon * A (N) loop
          N := N + 1;
          if N = A'Length then
-            return (False, No_Convergence_Error
-              ("the descending Landen transformation"));
+            return
+              (False,
+               No_Convergence_Error ("the descending Landen transformation"));
          end if;
          An := (A (N - 1) + B) * 0.5;
          C (N) := (C (N - 1) * C (N - 1)) / (4.0 * An);
@@ -59,33 +66,36 @@ is
          Phi := (Phi + Asin (C (I) / A (I) * Sin (Phi))) * 0.5;
       end loop;
       Cn := Cos (Phi);
-      return (True, Sin (Phi), Cn,
-              Sqrt ((1.0 - M) + M * Cn * Cn), Phi);
+      return (True, Sin (Phi), Cn, Sqrt ((1.0 - M) + M * Cn * Cn), Phi);
    end Landen;
    function Jacobi_Sn_Cn_Dn (U, M : Real) return Triple_Result is
       V : constant Values := Landen (U, M);
    begin
-      return (if V.Success then (True, V.Sn, V.Cn, V.Dn)
-              else (False, V.Err));
+      return (if V.Success then (True, V.Sn, V.Cn, V.Dn) else (False, V.Err));
    end Jacobi_Sn_Cn_Dn;
-   type Part is (Sine, Cosine, Delta, Amplitude);
+   type Part is (Sine, Cosine, Delta_Value, Amplitude);
    function Select_Value (V : Values; P : Part) return Result
-   is (if not V.Success then (False, V.Err)
-       else (True, (case P is
-         when Sine => V.Sn, when Cosine => V.Cn,
-         when Delta => V.Dn, when Amplitude => V.Am)));
+   is (if not V.Success
+       then (False, V.Err)
+       else
+         (True,
+          (case P is
+             when Sine        => V.Sn,
+             when Cosine      => V.Cn,
+             when Delta_Value => V.Dn,
+             when Amplitude   => V.Am)));
    function Jacobi_Sn (U, M : Real) return Result
    is (Select_Value (Landen (U, M), Sine));
    function Jacobi_Cn (U, M : Real) return Result
    is (Select_Value (Landen (U, M), Cosine));
    function Jacobi_Dn (U, M : Real) return Result
-   is (Select_Value (Landen (U, M), Delta));
+   is (Select_Value (Landen (U, M), Delta_Value));
    function Jacobi_Am (U, M : Real) return Result
    is (Select_Value (Landen (U, M), Amplitude));
    function Jacobi_Sn_Cn_Dn_Any_M (U, M : Real) return Triple_Result is
       Check : Result := Finite ("m", M);
-      V : Triple_Result;
-      N, R : Real;
+      V     : Triple_Result;
+      N, R  : Real;
    begin
       if not Check.Success then
          return (False, Check.Err);
@@ -102,26 +112,34 @@ is
          N := 1.0 - M;
          R := Sqrt (N);
          V := Jacobi_Sn_Cn_Dn (U * R, -M / N);
-         return (if V.Success then
-                   (True, V.Sn / (V.Dn * R), V.Cn / V.Dn, 1.0 / V.Dn)
-                 else V);
+         return
+           (if V.Success
+            then (True, V.Sn / (V.Dn * R), V.Cn / V.Dn, 1.0 / V.Dn)
+            else V);
       end if;
       return Jacobi_Sn_Cn_Dn (U, M);
    end Jacobi_Sn_Cn_Dn_Any_M;
+   function Any_Part (U, M : Real; P : Part) return Result;
    function Any_Part (U, M : Real; P : Part) return Result is
       V : constant Triple_Result := Jacobi_Sn_Cn_Dn_Any_M (U, M);
    begin
-      return (if not V.Success then (False, V.Err)
-              else (True, (case P is
-                when Sine => V.Sn, when Cosine => V.Cn,
-                when others => V.Dn)));
+      return
+        (if not V.Success
+         then (False, V.Err)
+         else
+           (True,
+            (case P is
+               when Sine   => V.Sn,
+               when Cosine => V.Cn,
+               when others => V.Dn)));
    end Any_Part;
    function Jacobi_Sn_Any_M (U, M : Real) return Result
    is (Any_Part (U, M, Sine));
    function Jacobi_Cn_Any_M (U, M : Real) return Result
    is (Any_Part (U, M, Cosine));
    function Jacobi_Dn_Any_M (U, M : Real) return Result
-   is (Any_Part (U, M, Delta));
+   is (Any_Part (U, M, Delta_Value));
+   function Check_Inverse (X, M : Real) return Result;
    function Check_Inverse (X, M : Real) return Result is
       R : Result := Finite ("x", X);
    begin
@@ -172,12 +190,12 @@ is
    function Jacobi_Epsilon (U, M : Real) return Result is
       R : constant Result := Jacobi_Am (U, M);
    begin
-      return (if R.Success then Integrals.Ellipe_Incomplete (R.Value, M)
-              else R);
+      return
+        (if R.Success then Integrals.Ellipe_Incomplete (R.Value, M) else R);
    end Jacobi_Epsilon;
    function Jacobi_Zeta (U, M : Real) return Result is
-      Ep : constant Result := Jacobi_Epsilon (U, M);
-      E, K : Result;
+      Ep    : constant Result := Jacobi_Epsilon (U, M);
+      E, K  : Result;
       Ratio : Real;
    begin
       if not Ep.Success or else M = 1.0 then

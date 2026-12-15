@@ -15,10 +15,11 @@ is
    is (False, E);
 
    function Dedekind_Eta (Tau : Complex) return Result is
-      Reduced : constant Group.Reduce_Result := Group.Reduce_Tau (Tau);
+      Reduced                    : constant Group.Reduce_Result :=
+        Group.Reduce_Tau (Tau);
       Tp, S, Q, P, Qn, Pre, Root : Complex;
-      Stopped : Boolean := False;
-      Twelve  : constant Real := 12.0;
+      Stopped                    : Boolean := False;
+      Twelve                     : constant Real := 12.0;
    begin
       if not Reduced.Success then
          return Fail (Reduced.Err);
@@ -40,16 +41,16 @@ is
          return Fail (No_Convergence_Error ("the Dedekind eta product"));
       end if;
       Pre := Exp ((-(Pi * Tp.Im / Twelve), Pi * Tp.Re / Twelve));
-      Root :=
-        Exp ((0.0, Pi * Real (Reduced.Value.Eta_Root) / Twelve));
+      Root := Exp ((0.0, Pi * Real (Reduced.Value.Eta_Root) / Twelve));
       return Value_C (Pre * P / (Root * Sqrt (S)));
    end Dedekind_Eta;
 
    function Eisenstein_E2 (Tau : Complex) return Result is
-      Reduced : constant Group.Reduce_Result := Group.Reduce_Tau (Tau);
+      Reduced                 : constant Group.Reduce_Result :=
+        Group.Reduce_Tau (Tau);
       S, Q, E, Qn, Correction : Complex;
-      C  : Real;
-      Nt : Real;
+      C                       : Real;
+      Nt                      : Real;
    begin
       if not Reduced.Success then
          return Fail (Reduced.Err);

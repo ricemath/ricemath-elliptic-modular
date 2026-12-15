@@ -56,8 +56,7 @@ is
       Finite    : constant Complex_Result := Check_Finite_C ("tau", Tau);
       X         : constant Real := Tau.Re;
       Y         : constant Real := Tau.Im;
-      Limit     : constant Real :=
-        Ops.Scalbn (1.0, Real'Machine_Mantissa);
+      Limit     : constant Real := Ops.Scalbn (1.0, Real'Machine_Mantissa);
       Threshold : constant Real := 1.0 - 8.0 * Ops.Epsilon;
       M         : Matrix := [1.0, 0.0, 0.0, 1.0];
       Nmod      : Long_Long_Integer := 0;

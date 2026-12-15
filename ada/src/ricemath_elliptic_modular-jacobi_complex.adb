@@ -15,12 +15,12 @@ is
    function Jacobi_Sn_Cn_Dn_Complex
      (Z : Complex; M : Real) return Triple_Result
    is
-      One_M    : constant Real := 1.0 - M;
-      Real_Sc  : Real_Jacobi.Triple_Result;
-      Imag_Sc  : Real_Jacobi.Triple_Result;
-      S, C, D  : Real;
+      One_M      : constant Real := 1.0 - M;
+      Real_Sc    : Real_Jacobi.Triple_Result;
+      Imag_Sc    : Real_Jacobi.Triple_Result;
+      S, C, D    : Real;
       S1, C1, D1 : Real;
-      Den      : Real;
+      Den        : Real;
       Sn, Cn, Dn : Cx.Complex_Result;
    begin
       if not Is_Finite (M) then
@@ -30,8 +30,7 @@ is
            Fail
              (Invalid_Input_Error ("m", "outside the domain of the function"));
       elsif not Cx.Is_Finite (Z) then
-         return
-           Fail (Invalid_Input_Error ("z", "both parts must be finite"));
+         return Fail (Invalid_Input_Error ("z", "both parts must be finite"));
       end if;
       Real_Sc := Real_Jacobi.Jacobi_Sn_Cn_Dn (Z.Re, M);
       if not Real_Sc.Success then

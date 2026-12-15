@@ -11,8 +11,7 @@ is
    function Check_Finite_C (Name : String; Z : Complex) return Complex_Result
    is (if Is_Finite (Z)
        then (True, Z)
-       else
-         (False, Invalid_Input_Error (Name, "both parts must be finite")));
+       else (False, Invalid_Input_Error (Name, "both parts must be finite")));
 
    function Value_C (Z : Complex) return Complex_Result
    is (if Is_Finite (Z)

@@ -24,12 +24,14 @@ is
    function In_Range (Name : String; V, Lo, Hi : Real) return Result is
      (if V >= Lo and then V <= Hi then Ok (0.0) else
       Fail (Invalid_Input_Error (Name, "outside the domain of the function")));
+   function Check_M (M : Real) return Result;
    function Check_M (M : Real) return Result is
       R : constant Result := Finite ("m", M);
    begin
       if not R.Success then return R; end if;
       return In_Range ("m", M, -Real'Last, 1.0);
    end Check_M;
+   function Check_N (N : Real) return Result;
    function Check_N (N : Real) return Result is
       R : constant Result := Finite ("n", N);
    begin
@@ -72,6 +74,7 @@ is
       return Fail (No_Convergence_Error ("the arithmetic-geometric mean of E(m)"));
    end Ellipe;
    --  After u=A/(t+A), degree n integrates to 1/(2n+1), or 3/(2n+3).
+   function Series (D : Vector; RD : Boolean) return Real;
    function Series (D : Vector; RD : Boolean) return Real is
       P : Vector (0 .. 5) := [1.0, others => 0.0];
       Next : Vector (0 .. 5);
@@ -97,6 +100,7 @@ is
       end loop;
       return S;
    end Series;
+   function Nonnegative (A : Vector) return Result;
    function Nonnegative (A : Vector) return Result is
       Names : constant String := "xyz";
       R : Result;
@@ -109,6 +113,7 @@ is
       end loop;
       return Ok (0.0);
    end Nonnegative;
+   function Check_Carlson (A : Vector; RD : Boolean) return Result;
    function Check_Carlson (A : Vector; RD : Boolean) return Result is
       R : constant Result := Nonnegative (A);
       Zeros : Natural := 0;
@@ -123,6 +128,7 @@ is
       end if;
       return Ok (0.0);
    end Check_Carlson;
+   function Symmetric (Input : Vector; RD : Boolean) return Result;
    function Symmetric (Input : Vector; RD : Boolean) return Result is
       A : Vector := Input;
       D, Roots : Vector (0 .. 2);
@@ -161,6 +167,7 @@ is
       if not R.Success then return R; end if;
       return Symmetric ([X, Y, Z], True);
    end Carlson_RD;
+   function RC_Positive (X, Y : Real) return Result;
    function RC_Positive (X, Y : Real) return Result is
       XX : Real := X;
       YY : Real := Y;
@@ -197,6 +204,7 @@ is
       end if;
       return RC_Positive (X, Y);
    end Carlson_RC;
+   function Incomplete (Phi, M : Real; Second : Boolean) return Result;
    function Incomplete (Phi, M : Real; Second : Boolean) return Result is
       R : Result := Finite ("phi", Phi);
       J, T, S, C, Y, Local : Real;

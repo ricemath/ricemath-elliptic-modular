@@ -198,6 +198,8 @@ mod examples {
         Ok(())
     }
 
+    // README lines are at most 72 characters, so rustfmt must not rejoin them.
+    #[rustfmt::skip]
     pub(crate) mod quick_start_ok {
         use ricemath_elliptic_modular::{ellipe, ellipk};
 
@@ -207,7 +209,8 @@ mod examples {
             let e = ellipe(m)?;
             let complementary_k = ellipk(1.0 - m)?;
             let complementary_e = ellipe(1.0 - m)?;
-            let legendre = e * complementary_k + complementary_e * k - k * complementary_k;
+            let legendre = e * complementary_k + complementary_e * k
+                - k * complementary_k;
             println!("K = {k:.6}, E = {e:.6}");
             println!("Legendre relation = {legendre:.6}");
             Ok(())
@@ -217,13 +220,16 @@ mod examples {
         }
     }
 
+    #[rustfmt::skip]
     pub(crate) mod quick_start_err {
         use ricemath_elliptic_modular::{Error, ellipk};
 
         fn main() {
             match ellipk(1.5_f64) {
                 Ok(k) => println!("K = {k}"),
-                Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+                Err(Error::InvalidInput { name, reason }) => {
+                    println!("bad input {name}: {reason}")
+                }
                 Err(other) => println!("other error: {other}"),
             }
         }
@@ -387,13 +393,37 @@ fn readme_function_sections_have_every_part() {
                 .unwrap_or_else(|| panic!("{name}: no {label} in order"));
             from += at + label.len();
         }
-        assert!(
-            part.contains("| Name | Type | Unit | Meaning | Limits |"),
-            "{name}"
-        );
+        let inputs = part
+            .split("**Inputs:**")
+            .nth(1)
+            .and_then(|rest| rest.split("**Result:**").next())
+            .unwrap_or("");
+        let items: Vec<_> = inputs.lines().filter(|l| l.starts_with("- ")).collect();
+        assert!(!items.is_empty(), "{name}: no input item");
+        for item in items {
+            for field in [": Type: ", " Unit: ", " Meaning: ", " Limits: "] {
+                assert!(item.contains(field), "{name}: no {field:?} in {item}");
+            }
+        }
         count += 1;
     }
     assert_eq!(count, 23);
+}
+
+#[test]
+fn readme_tables_and_rust_lines_fit_a_narrow_column() {
+    // Given README, when measuring its tables and Rust blocks, then no table has
+    // four columns and no Rust line is over 72 characters.
+    let mut fence = None;
+    for line in README.lines() {
+        if let Some(language) = line.strip_prefix("```") {
+            fence = fence.map_or(Some(language), |_| None);
+        } else if fence == Some("rust") {
+            assert!(line.chars().count() <= 72, "long Rust line: {line}");
+        } else if fence.is_none() && line.starts_with('|') {
+            assert!(line.matches('|').count() <= 4, "wide table: {line}");
+        }
+    }
 }
 
 #[test]

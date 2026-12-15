@@ -639,7 +639,10 @@ It prints:
 **Call:**
 
 ```rust
-pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+pub fn jacobi_dn_complex<T: Float>(
+    z: Complex<T>,
+    m: T,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -680,7 +683,10 @@ It prints:
 **Call:**
 
 ```rust
-pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+pub fn theta1<T: Float>(
+    z: Complex<T>,
+    q: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -725,7 +731,10 @@ It prints:
 **Call:**
 
 ```rust
-pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+pub fn theta2<T: Float>(
+    z: Complex<T>,
+    q: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -768,7 +777,10 @@ It prints:
 **Call:**
 
 ```rust
-pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+pub fn theta3<T: Float>(
+    z: Complex<T>,
+    q: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -811,7 +823,10 @@ It prints:
 **Call:**
 
 ```rust
-pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+pub fn theta4<T: Float>(
+    z: Complex<T>,
+    q: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -854,7 +869,9 @@ It prints:
 **Call:**
 
 ```rust
-pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error>
+pub fn reduce_tau<T: Float>(
+    tau: Complex<T>,
+) -> Result<Reduced<T>, Error>
 ```
 
 **Inputs:**
@@ -906,7 +923,9 @@ It prints:
 **Call:**
 
 ```rust
-pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+pub fn dedekind_eta<T: Float>(
+    tau: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -948,7 +967,9 @@ It prints:
 **Call:**
 
 ```rust
-pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+pub fn eisenstein_e4<T: Float>(
+    tau: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -990,7 +1011,9 @@ It prints:
 **Call:**
 
 ```rust
-pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+pub fn eisenstein_e6<T: Float>(
+    tau: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
@@ -1032,7 +1055,9 @@ It prints:
 **Call:**
 
 ```rust
-pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+pub fn modular_discriminant<T: Float>(
+    tau: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**

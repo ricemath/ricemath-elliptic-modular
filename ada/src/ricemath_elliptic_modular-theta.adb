@@ -14,10 +14,14 @@ is
    function Fail (E : Error) return Result
    is (False, E);
 
+   function Ln (Z : Complex) return Complex;
+
    function Ln (Z : Complex) return Complex is
    begin
       return (Ops.Ln (Abs_C (Z)), Arg (Z));
    end Ln;
+
+   function Odd (V : Real) return Boolean;
 
    function Odd (V : Real) return Boolean is
    begin

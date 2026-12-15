@@ -13,12 +13,16 @@ is
    is (False, E);
 
    --  The range check of src/error.rs: a NaN fails.
+   function Range_Error (Name : String) return Result;
+
    function Range_Error (Name : String) return Result is
    begin
       return
         Fail
           (Invalid_Input_Error (Name, "outside the domain of the function"));
    end Range_Error;
+
+   function Finite (V : Real) return Result;
 
    function Finite (V : Real) return Result is
    begin

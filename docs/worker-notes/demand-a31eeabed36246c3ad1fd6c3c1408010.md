@@ -25,3 +25,4 @@ WebAssembly examples, 183 Python tests and 7 wheel replay tests passed. MATLAB s
 MATLAB replay passed 5,560 rows with zero differences. Excel type, lint and formatting checks passed; the remaining Excel and XLL checks continue.
 All 21 Excel tests and the add-in build passed. The XLL cross build passed with warnings as errors; XLL lint and replay steps remain.
 The gate passed XLL lint but Wine could not create its server directory under read-only /run/user/1000. I will direct the process runtime directory under target/ and rerun without changing the gate.
+Selecting a writable XDG_RUNTIME_DIR did not change Wine's server path; it still fails at read-only /run/user/1000/wine. The final XLL Wine harness cannot run in this sandbox. All prior full-gate steps passed, including Ada formatting, 13 AUnit groups and 33 proof checks. Work is complete with this environment-only validation limit; GATE GREEN was not reached.

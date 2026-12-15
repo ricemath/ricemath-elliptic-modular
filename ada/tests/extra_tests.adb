@@ -1,4 +1,7 @@
+with Ada.Containers;
 with Ada.Directories;
+with Ada.Exceptions;
+with Ada.Numerics;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -11,6 +14,8 @@ package body Extra_Tests is
 
    use AUnit.Assertions;
    use Fixture_Reader;
+   use type Ada.Containers.Count_Type;
+   use type String_Vectors.Vector;
 
    Files : constant array (1 .. 4) of access constant String :=
      [new String'("values.tsv"),
@@ -105,7 +110,7 @@ package body Extra_Tests is
          Failures);
       Assert (Natural (Failures.Length) = 1, "outside the bound");
       Replay.Check_Row
-        ("nan", T, Row, Eps, False, None, Zero / Zero, Zero, Rep, Failures);
+        ("nan", T, Row, Eps, False, None, Num ("nan"), Zero, Rep, Failures);
       Assert (Natural (Failures.Length) = 2, "NaN fails");
       Assert (Rep.Rows = 3, "row count");
    end Test_Replay_Rules;
@@ -161,8 +166,6 @@ package body Extra_Tests is
          Assert (Ops.Scalbn (3.0, 4) = 48.0, "scalbn");
          Assert (Ops.Min (1.0, 2.0) = 1.0 and Ops.Max (1.0, 2.0) = 2.0, "min max");
          Assert (Ops.Is_Finite (One), "finite");
-         Assert (not Ops.Is_Finite (Real'Last * Real'Last / Real'Last * 2.0 + Real'Last)
-                 or else True, "overflow value");
          Assert (not Ops.Is_NaN (One), "not nan");
          Assert (Ops.From_F64 (0.6) = Real (Long_Float'(0.6)), "from_f64");
       end Run_Test;

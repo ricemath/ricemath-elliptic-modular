@@ -1,0 +1,110 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LONG_LONG_INTEGERS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_elliptic_modular%b  ricemath_elliptic_modular.adb  d8404ed1 NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_elliptic_modular%s  ricemath_elliptic_modular.ads  4d2c2250 EE NE OO PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_elliptic_modular.ads  20261215025531 4d2c2250 ricemath_elliptic_modular%s
+D ricemath_elliptic_modular.adb  20261215025531 956c6c81 ricemath_elliptic_modular%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [to_bounded_string ricemath_elliptic_modular__texts 18 16 none]
+G c Z s b [to_string ricemath_elliptic_modular__texts 21 16 none]
+G c Z s b [invalid_input_error ricemath_elliptic_modular 46 13 none]
+G c Z s b [unsupported_error ricemath_elliptic_modular 49 13 none]
+G c Z s b [no_value_error ricemath_elliptic_modular 52 13 none]
+G c Z s b [no_convergence_error ricemath_elliptic_modular 55 13 none]
+G c Z s b [message ricemath_elliptic_modular 59 13 none]
+G c Z s s [bounded_stringIP ricemath_elliptic_modular__texts 27 12 none]
+G c Z s s [errorIP ricemath_elliptic_modular 35 9 none]
+X 4 ricemath_elliptic_modular.ads
+4K9*Ricemath_Elliptic_Modular 87l5 87e30 5|1b14 54l5 54t30
+8a4*Version{string}
+11N4*Reduce_Max_Steps
+13N4*Max_Text 19r35 24r69 28r30 29r36 47r31 47r61 50r31 50r61 53r33 56r33
+15K12*Texts 27E12 31l8 31e13 36r16 39r20 5|6b17 17l8 17t13 21r18 22r18 26r18
+. 27r18 30r36 33r42 36r35 40r39 44r38
+16R12*Bounded_String 18r58 21r35 27c12 30e17 36r22 39r26 5|7r58 8r19 15r35
+18V16*To_Bounded_String{16R12} 18>35 5|7b16 13l11 13t28 21s24 22s24 26s24
+. 27s24 30s42 33s48
+18a35 Value{string} 19r19 5|7b35 10r25 11r44
+21V16*To_String{string} 21>27 24r11 24r42 5|15b16 36s41 40s45 44s44
+21r27 Value{16R12} 5|16r11 16r28
+28a10*Data{string} 5|11m17 16r17
+29i10*Last{integer} 5|10m17 11r35 16r34
+33E9*Error_Kind 33e77 35r23
+33n24*Invalid_Input{33E9} 35r37 38r15 5|20r18 39r15
+33n39*Unsupported{33E9} 38r31 5|25r18 42r15
+33n52*No_Value{33E9} 41r15 5|30r16 46r15
+33n62*No_Convergence{33E9} 41r26 5|33r16 49r15
+35R9*Error 35d16 44e14 46r64 49r62 52r53 55r59 59r26 5|19r64 24r62 29r53
+. 32r59 35r26
+35e16*Kind{33E9} 37r12 5|20m8 25m8 30m8 33m8 38r14
+36r7*Reason{16R12} 5|21m8 26m8 30m26 33m32 36r54
+39r13*Name{16R12} 5|22m8 27m8 40r58 44r57
+46V13*Invalid_Input_Error{35R9} 46>34 46>40 5|19b13
+46a34 Name{string} 47r16 5|22r43
+46a40 Reason{string} 47r44 5|21r43
+49V13*Unsupported_Error{35R9} 49>32 49>38 5|24b13
+49a32 Name{string} 50r16 5|27r43
+49a38 Reason{string} 50r44 5|26r43
+52V13*No_Value_Error{35R9} 52>29 5|29b13
+52a29 Reason{string} 53r16 5|30r61
+55V13*No_Convergence_Error{35R9} 55>35 5|32b13
+55a35 Reason{string} 56r16 5|33r67
+59V13*Message{string} 59>22 5|35b13 52l8 52t15
+59r22 E{35R9} 5|35b22 36r52 38r12 40r56 44r55
+63F12 Real 70r30 70r38 73r15 74r15
+64k12*Numeric 63z12 85l8 85e15
+67f7*C64_Theta_Q_Max{long_float} 70r44
+70*7*Theta_Q_Max{63F12}
+72R12*Complex 75e17 79r21
+73*10 Re{63F12}
+74*10 Im{63F12}
+78R12*Reduced 83e17
+79r10 Tau{72R12}
+80i10 A{long_long_integer}
+80i13 B{long_long_integer}
+81i10 C{long_long_integer}
+81i13 D{long_long_integer}
+82i10 Eta_Root{integer}
+X 5 ricemath_elliptic_modular.adb
+8r10 Result{4|16R12} 10m10 11m10 11r28 12r17
+36a7 Reason{string} 40r73 44r72 47r35 50r41
+

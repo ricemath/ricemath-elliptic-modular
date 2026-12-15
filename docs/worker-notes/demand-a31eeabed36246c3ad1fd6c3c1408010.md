@@ -22,3 +22,4 @@ The third gate run has passed the earlier repository, Rust, C and lint checks an
 The standalone Go check now passes. Ada builds and gnatformat checks pass, and gnatprove proved all 33 checks; gnatcheck is unavailable and the existing gate skips it. AUnit is running in the full gate.
 All 13 Ada test groups passed inside the full gate, including nome/theta in both precisions. Perl tests and WebAssembly fixture replay also passed; remaining binding checks continue.
 WebAssembly examples, 183 Python tests and 7 wheel replay tests passed. MATLAB style, lint and metric checks passed; the gate is checking the MEX gateway next.
+MATLAB replay passed 5,560 rows with zero differences. Excel type, lint and formatting checks passed; the remaining Excel and XLL checks continue.

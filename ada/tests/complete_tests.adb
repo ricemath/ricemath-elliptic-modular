@@ -248,6 +248,26 @@ package body Complete_Tests is
          end loop;
       end loop;
    end Third_Properties;
+   procedure Cross_Precision is
+      package Wide is new Ricemath_Elliptic_Modular.Complete (Long_Float);
+      type Grid is array (Positive range <>) of Real;
+      MS   : constant Grid :=
+        [-50.0, -1.0, 0.0, 0.3, 0.9, 0.999, 1.0 - 1.0E-6];
+      K, E : Long_Float;
+   begin
+      for M of MS loop
+         K := Wide.Ellipk (Long_Float (M)).Value;
+         E := Wide.Ellipe (Long_Float (M)).Value;
+         Assert
+           (abs (Long_Float (V (C.Ellipk (M))) - K)
+            <= 8.0 * Long_Float (Eps) * K,
+            "K precision");
+         Assert
+           (abs (Long_Float (V (C.Ellipe (M))) - E)
+            <= 64.0 * Long_Float (Eps) * E,
+            "E precision");
+      end loop;
+   end Cross_Precision;
    overriding
    procedure Run_Test (T : in out Test_Case) is
       pragma Unreferenced (T);
@@ -258,6 +278,7 @@ package body Complete_Tests is
       Complete_Properties;
       Integral_Properties;
       Third_Properties;
+      Cross_Precision;
    end Run_Test;
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is

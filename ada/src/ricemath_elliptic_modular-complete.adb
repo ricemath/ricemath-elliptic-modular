@@ -102,6 +102,8 @@ is
    --  After u=A/(t+A), degree n integrates to 1/(2n+1), or 3/(2n+3).
    function Series (D : Vector; RD : Boolean) return Real;
    function Series (D : Vector; RD : Boolean) return Real is
+      Numer           : constant Real := (if RD then 3.0 else 1.0);
+      Offset          : constant Natural := (if RD then 3 else 1);
       P               : Vector (0 .. 5) := [1.0, others => 0.0];
       Next            : Vector (0 .. 5);
       Coeff, Power, S : Real;
@@ -119,21 +121,13 @@ is
                elsif RD and D'Length = 3 and I = 2
                then 1.5
                else 0.5);
-            Coeff :=
-              Coeff
-              * D (I)
-              * Real (Long_Float (K) + Long_Float (Power))
-              / Real (K + 1);
+            Coeff := Coeff * D (I) * (Real (K) + Power) / Real (K + 1);
          end loop;
          P := Next;
       end loop;
       S := 0.0;
       for N in P'Range loop
-         S :=
-           S
-           + P (N)
-             * (if RD then 3.0 else 1.0)
-             / Real (2 * N + (if RD then 3 else 1));
+         S := S + P (N) * Numer / Real (2 * N + Offset);
       end loop;
       return S;
    end Series;
@@ -175,7 +169,7 @@ is
    function Symmetric (Input : Vector; RD : Boolean) return Result;
    function Symmetric (Input : Vector; RD : Boolean) return Result is
       A              : Vector := Input;
-      D, Root        : Vector (0 .. 2);
+      D, B           : Vector (0 .. 2);
       Sum            : Real := 0.0;
       Weight         : Real := 1.0;
       Tolerance      : constant Real := Sqrt (Sqrt (Eps)) * Q;
@@ -183,43 +177,33 @@ is
    begin
       for I in 1 .. 1000 loop
          Mean := A (0) / 3.0 + A (1) / 3.0 + A (2) / 3.0;
-         for J in D'Range loop
-            D (J) := (Mean - A (J)) / Mean;
-         end loop;
+         D := [for V of A => (Mean - V) / Mean];
          if (for all V of D => abs V <= Tolerance) then
             Tail := Series (D, RD) / Sqrt (Mean);
             return
               Value (if RD then 3.0 * Sum + Weight * (Tail / Mean) else Tail);
          end if;
-         for J in Root'Range loop
-            Root (J) := Sqrt (A (J));
-         end loop;
-         L4 :=
-           (Root (0) * Q)
-           * Root (1)
-           + (Root (1) * Q) * Root (2)
-           + (Root (2) * Q) * Root (0);
+         B := [for V of A => Sqrt (V)];
+         L4 := (B (0) * Q) * B (1) + (B (1) * Q) * B (2) + (B (2) * Q) * B (0);
          if RD then
-            Sum := Sum + (Weight / Root (2)) * Q / (A (2) * Q + L4);
+            Sum := Sum + (Weight / B (2)) * Q / (A (2) * Q + L4);
             Weight := Weight * Q;
          end if;
-         for V of A loop
-            V := V * Q + L4;
-         end loop;
+         A := [for V of A => V * Q + L4];
       end loop;
       return
         Fail (No_Convergence_Error ("Carlson duplication after 1000 steps"));
    end Symmetric;
-   function Carlson_RF (X, Y, Z : Real) return Result is
-      R : constant Result := Check_Carlson ([X, Y, Z], False);
-   begin
-      return (if R.Success then Symmetric ([X, Y, Z], False) else R);
-   end Carlson_RF;
-   function Carlson_RD (X, Y, Z : Real) return Result is
-      R : constant Result := Check_Carlson ([X, Y, Z], True);
-   begin
-      return (if R.Success then Symmetric ([X, Y, Z], True) else R);
-   end Carlson_RD;
+   function Carlson_RF (X, Y, Z : Real) return Result
+   is (declare
+         R : constant Result := Check_Carlson ([X, Y, Z], False);
+       begin
+         (if R.Success then Symmetric ([X, Y, Z], False) else R));
+   function Carlson_RD (X, Y, Z : Real) return Result
+   is (declare
+         R : constant Result := Check_Carlson ([X, Y, Z], True);
+       begin
+         (if R.Success then Symmetric ([X, Y, Z], True) else R));
    function RC_Positive (X, Y : Real) return Result;
    function RC_Positive (X, Y : Real) return Result is
       XX               : Real := X;
@@ -309,10 +293,10 @@ is
    function Ellipe_Incomplete (Phi, M : Real) return Result
    is (Incomplete (Phi, M, True));
    function Carlson_RJ (X, Y, Z, P : Real) return Result is
-      R                                                  : Result :=
+      R                                               : Result :=
         Check_Carlson ([X, Y, Z], False) and Finite ("p", P);
-      Scale, Mean, Sum, Weight, Lambda, Alpha, Beta_Root : Real;
-      A, D, Root                                         : Vector (0 .. 3);
+      Scale, Mean, Sum, Weight, Lambda, Alpha, Beta_B : Real;
+      A, D, B                                         : Vector (0 .. 3);
    begin
       if not R.Success then
          return R;
@@ -329,9 +313,7 @@ is
          for V of A loop
             Mean := Mean + V * Q;
          end loop;
-         for J in D'Range loop
-            D (J) := (Mean - A (J)) / Mean;
-         end loop;
+         D := [for V of A => (Mean - V) / Mean];
          if (for all V of D => abs V <= Sqrt (Sqrt (Eps)) * Q) then
             return
               Value
@@ -339,25 +321,17 @@ is
                  / Sqrt (Scale)
                  / Scale);
          end if;
-         for J in Root'Range loop
-            Root (J) := Sqrt (A (J));
-         end loop;
-         Lambda :=
-           Root (0) * Root (1) + Root (1) * Root (2) + Root (2) * Root (0);
-         Alpha :=
-           A (3)
-           * (Root (0) + Root (1) + Root (2))
-           + Root (0) * Root (1) * Root (2);
-         Beta_Root := Root (3) * (A (3) + Lambda);
-         R := Carlson_RC (Alpha * Alpha, Beta_Root * Beta_Root);
+         B := [for V of A => Sqrt (V)];
+         Lambda := B (0) * B (1) + B (1) * B (2) + B (2) * B (0);
+         Alpha := A (3) * (B (0) + B (1) + B (2)) + B (0) * B (1) * B (2);
+         Beta_B := B (3) * (A (3) + Lambda);
+         R := Carlson_RC (Alpha * Alpha, Beta_B * Beta_B);
          if not R.Success then
             return R;
          end if;
          Sum := Sum + Weight * R.Value;
          Weight := Weight * Q;
-         for V of A loop
-            V := (V + Lambda) * Q;
-         end loop;
+         A := [for V of A => (V + Lambda) * Q];
       end loop;
       return Fail (No_Convergence_Error ("RJ duplication after 1000 steps"));
    end Carlson_RJ;

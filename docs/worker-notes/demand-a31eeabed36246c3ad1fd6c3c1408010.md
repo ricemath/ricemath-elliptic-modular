@@ -13,3 +13,4 @@ The gate stopped at Go staticcheck because its default cache is read-only in the
 - 2026-12-15T08:46:25Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-theta.adb, ada/tests/nome_theta_tests.adb, docs/worker-notes/demand-a31eeabed36246c3ad1fd6c3c1408010.md.
 The rerun passed the earlier checks and reached Go static analysis using a writable cache under target/. Waiting for the remaining gate steps.
 Go static analysis reports 0 issues with the writable cache. The gate is running Go race tests and benchmarks, then the Ada checks.
+Go race tests and single-run benchmarks passed. The gate is now building the Go port for its configured target platforms.

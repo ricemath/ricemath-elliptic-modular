@@ -33,8 +33,7 @@ package body Extra_Tests is
             Go   : constant Table := Read ("go/testdata/fixtures/" & F.all);
          begin
             Assert (Natural (Rust.Rows.Length) > 0, F.all & ": no rows");
-            Assert
-              (Rust.Rows.Length = Go.Rows.Length, F.all & ": row counts");
+            Assert (Rust.Rows.Length = Go.Rows.Length, F.all & ": row counts");
             Assert (Rust.Columns = Go.Columns, F.all & ": columns");
          end;
       end loop;
@@ -84,21 +83,32 @@ package body Extra_Tests is
 
    --  A synthetic row: o = 1, scale = 1, k = 4, x = '-'.
    procedure Test_Replay_Rules is
-      T : Table;
+      T             : Table;
       Row, Failures : String_Vectors.Vector;
-      Rep : Replay.Report;
-      None : Ricemath_Elliptic_Modular.Error;
-      Eps : constant Long_Float := 2.0 ** (-52);
-      Zero : constant Long_Float := 0.0;
+      Rep           : Replay.Report;
+      None          : Ricemath_Elliptic_Modular.Error;
+      Eps           : constant Long_Float := 2.0**(-52);
+      Zero          : constant Long_Float := 0.0;
    begin
-      for C of String_Vectors.Vector'
-        ["function", "a", "a_im", "b", "b_im", "o", "o_im", "scale", "k",
-         "x", "error"]
+      for C of
+        String_Vectors.Vector'
+          ["function",
+           "a",
+           "a_im",
+           "b",
+           "b_im",
+           "o",
+           "o_im",
+           "scale",
+           "k",
+           "x",
+           "error"]
       loop
          T.Columns.Append (C);
       end loop;
-      for V of String_Vectors.Vector'
-        ["f", "1", "-", "-", "-", "1.0", "-", "1.0", "4", "-", "-"]
+      for V of
+        String_Vectors.Vector'
+          ["f", "1", "-", "-", "-", "1.0", "-", "1.0", "4", "-", "-"]
       loop
          Row.Append (V);
       end loop;
@@ -106,7 +116,15 @@ package body Extra_Tests is
         ("in", T, Row, Eps, False, None, 1.0 + 2.0 * Eps, Zero, Rep, Failures);
       Assert (Failures.Is_Empty, "inside the bound");
       Replay.Check_Row
-        ("out", T, Row, Eps, False, None, 1.0 + 8.0 * Eps, Zero, Rep,
+        ("out",
+         T,
+         Row,
+         Eps,
+         False,
+         None,
+         1.0 + 8.0 * Eps,
+         Zero,
+         Rep,
          Failures);
       Assert (Natural (Failures.Length) = 1, "outside the bound");
       Replay.Check_Row
@@ -137,7 +155,8 @@ package body Extra_Tests is
       package Ops is new Ricemath_Elliptic_Modular.Float_Ops (Real);
 
       procedure Near (Actual, Expected : Real; Text : String) is
-         Tolerance : constant Real := 8.0 * Ops.Epsilon * Real'Max (1.0, abs Expected);
+         Tolerance : constant Real :=
+           8.0 * Ops.Epsilon * Real'Max (1.0, abs Expected);
       begin
          Assert (abs (Actual - Expected) <= Tolerance, Text);
       end Near;
@@ -157,14 +176,15 @@ package body Extra_Tests is
          Near (Ops.Asin (One), Pi / 2.0, "asin");
          Near (Ops.Atan2 (One, -One), 3.0 * Pi / 4.0, "atan2");
          Near (Ops.Hypot (3.0, -4.0), 5.0, "hypot");
-         Near (Ops.Cosh (0.7) ** 2 - Ops.Sinh (0.7) ** 2, One, "cosh sinh");
+         Near (Ops.Cosh (0.7)**2 - Ops.Sinh (0.7)**2, One, "cosh sinh");
          Near (Ops.Tanh (0.7), Ops.Sinh (0.7) / Ops.Cosh (0.7), "tanh");
          Assert (Ops.Floor (-1.5) = -2.0, "floor");
          Assert (Ops.Round (2.5) = 3.0, "round half up");
          Assert (Ops.Round (-2.5) = -3.0, "round half away");
          Assert (Ops.Mul_Add (2.0, 3.0, 1.0) = 7.0, "mul_add");
          Assert (Ops.Scalbn (3.0, 4) = 48.0, "scalbn");
-         Assert (Ops.Min (1.0, 2.0) = 1.0 and Ops.Max (1.0, 2.0) = 2.0, "min max");
+         Assert
+           (Ops.Min (1.0, 2.0) = 1.0 and Ops.Max (1.0, 2.0) = 2.0, "min max");
          Assert (Ops.Is_Finite (One), "finite");
          Assert (not Ops.Is_NaN (One), "not nan");
          Assert (Ops.From_F64 (0.6) = Real (Long_Float'(0.6)), "from_f64");

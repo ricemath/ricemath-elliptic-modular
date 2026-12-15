@@ -92,8 +92,8 @@ package body Fixture_Reader is
          begin
             if E > 0 then
                return
-                 Long_Float'Value (Text (Text'First .. E - 1) & ".0"
-                                   & Text (E .. Text'Last));
+                 Long_Float'Value
+                   (Text (Text'First .. E - 1) & ".0" & Text (E .. Text'Last));
             end if;
          end;
       end if;

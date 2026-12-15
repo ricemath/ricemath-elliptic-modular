@@ -89,8 +89,7 @@ package body Replay is
    end Check_Row;
 
    function Replay_Real
-     (T : Fixture_Reader.Table; Name : String; Eps : Long_Float)
-      return Report
+     (T : Fixture_Reader.Table; Name : String; Eps : Long_Float) return Report
    is
       Result   : Report;
       Failures : String_Vectors.Vector;
@@ -104,19 +103,27 @@ package body Replay is
          begin
             if Row (C_Func) = Name then
                declare
-                  A : constant Real := Real (Num (Row (C_A)));
-                  B : constant Real :=
-                    (if Is_None (Row (C_B)) then 0.0
+                  A      : constant Real := Real (Num (Row (C_A)));
+                  B      : constant Real :=
+                    (if Is_None (Row (C_B))
+                     then 0.0
                      else Real (Num (Row (C_B))));
-                  V : Real := 0.0;
+                  V      : Real := 0.0;
                   Failed : Boolean;
                   E      : Error;
                begin
                   F (A, B, V, Failed, E);
                   Check_Row
                     (Name & " row " & Natural'Image (I),
-                     T, Row, Eps, Failed, E, Long_Float (V), 0.0,
-                     Result, Failures);
+                     T,
+                     Row,
+                     Eps,
+                     Failed,
+                     E,
+                     Long_Float (V),
+                     0.0,
+                     Result,
+                     Failures);
                end;
             end if;
          end;
@@ -126,7 +133,8 @@ package body Replay is
            with
              "failed rows: "
              & Natural'Image (Natural (Failures.Length))
-             & " " & Failures.First_Element;
+             & " "
+             & Failures.First_Element;
       end if;
       return Result;
    end Replay_Real;

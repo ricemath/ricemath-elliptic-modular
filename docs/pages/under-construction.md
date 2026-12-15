@@ -14,12 +14,6 @@ Under construction. The R package will give you the same elliptic, theta and mod
 
 Under construction. The Java package will give you the same elliptic, theta and modular functions as the other languages. It will let you call them with the names and types that are usual in Java. Use the [Python page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) now.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The Ada package will give you the same elliptic, theta and modular functions as the other languages. It will let you call them with the names and types that are usual in Ada. Use the [C page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) now.
-
 <a id="kotlin"></a>
 
 ## Kotlin

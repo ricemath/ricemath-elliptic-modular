@@ -61,7 +61,6 @@ is
           (Long_Float (Real'Machine_Mantissa + 4) * C64_Ln2);
       Sum, Prime    : Complex;
       Converged     : Boolean := False;
-      Two_I_Unused  : constant Complex := (0.0, 0.0);
    begin
       if not Has_Log then
          Check_Input (Z, Q, Modulus, Err, Ok);

@@ -30,3 +30,4 @@ Ada gate checks passed: all 33 SPARK checks proved and all seven AUnit cases pas
 - 2026-12-15T04:42:38Z launcher: no commit for 60 s; 1520 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-complete.adb, ada/src/ricemath_elliptic_modular-complete.ads, ada/tests/complete_tests.adb, ada/tests/complete_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-f2e0b69b1aa4488ca468faac2a47cbea.md.
 WebAssembly replay, Python tests and wheel replay passed. MATLAB style, lint and metric checks passed; the gate is checking its MEX wrapper next.
 WebAssembly, Python, MATLAB and Excel checks passed. The full gate is on its final XLL build and validation steps.
+XLL build and lint passed; Wine could not write its default runtime directory. Rerunning with a private temporary XDG_RUNTIME_DIR as well as the cache and archive fixes.

@@ -12,6 +12,8 @@ package body Complete_Tests is
    package Ops is new Ricemath_Elliptic_Modular.Float_Ops (Real);
    Pi  : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
    Eps : constant Real := Ops.Epsilon;
+   package Wide is new Ricemath_Elliptic_Modular.Complete (Long_Float);
+   type Grid is array (Positive range <>) of Real;
    function V (R : C.Result) return Real
    is (R.Value);
    procedure Close (A, B : Real) is
@@ -191,9 +193,20 @@ package body Complete_Tests is
         (Message (C.Ellipf (Real (Num ("inf")), 2.0).Err)
          = "invalid input phi: must be finite",
          "phi first");
+      for M of Grid'[-50.0, -1.0, 0.0, 0.3, 0.9, 0.999, 1.0 - 1.0E-6] loop
+         Assert
+           (abs (Long_Float (V (C.Ellipk (M)))
+                 - Wide.Ellipk (Long_Float (M)).Value)
+            <= 8.0 * Long_Float (Eps) * Wide.Ellipk (Long_Float (M)).Value,
+            "K precision");
+         Assert
+           (abs (Long_Float (V (C.Ellipe (M)))
+                 - Wide.Ellipe (Long_Float (M)).Value)
+            <= 64.0 * Long_Float (Eps) * Wide.Ellipe (Long_Float (M)).Value,
+            "E precision");
+      end loop;
    end Complete_Properties;
    procedure Integral_Properties is
-      type Grid is array (Positive range <>) of Real;
       MS   : constant Grid := [-1.0E6, -2.0, 0.0, 0.5, 0.99];
       Phis : constant Grid := [0.2, 1.2, 3.0, 20.0];
       XS   : constant Grid := [0.001, 1.0, 1.0E6];
@@ -223,7 +236,6 @@ package body Complete_Tests is
       end loop;
    end Integral_Properties;
    procedure Third_Properties is
-      type Grid is array (Positive range <>) of Real;
       NS : constant Grid := [-2.0, 0.0, 0.5, 0.99];
    begin
       Assert (C.Ellippi (1.0 - Eps * 0.5, 0.0).Success, "n below one");
@@ -246,26 +258,6 @@ package body Complete_Tests is
          end loop;
       end loop;
    end Third_Properties;
-   procedure Cross_Precision is
-      package Wide is new Ricemath_Elliptic_Modular.Complete (Long_Float);
-      type Grid is array (Positive range <>) of Real;
-      MS   : constant Grid :=
-        [-50.0, -1.0, 0.0, 0.3, 0.9, 0.999, 1.0 - 1.0E-6];
-      K, E : Long_Float;
-   begin
-      for M of MS loop
-         K := Wide.Ellipk (Long_Float (M)).Value;
-         E := Wide.Ellipe (Long_Float (M)).Value;
-         Assert
-           (abs (Long_Float (V (C.Ellipk (M))) - K)
-            <= 8.0 * Long_Float (Eps) * K,
-            "K precision");
-         Assert
-           (abs (Long_Float (V (C.Ellipe (M))) - E)
-            <= 64.0 * Long_Float (Eps) * E,
-            "E precision");
-      end loop;
-   end Cross_Precision;
    overriding
    procedure Run_Test (T : in out Test_Case) is
       pragma Unreferenced (T);
@@ -276,7 +268,6 @@ package body Complete_Tests is
       Complete_Properties;
       Integral_Properties;
       Third_Properties;
-      Cross_Precision;
    end Run_Test;
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is

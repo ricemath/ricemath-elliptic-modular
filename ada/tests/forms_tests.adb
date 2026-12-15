@@ -48,30 +48,20 @@ procedure Forms_Tests is
             for Row of T.Rows loop
                if Row (Column (T, "function")) = Key (F) then
                   declare
-                     Z   : constant M.Complex :=
+                     Z : constant M.Complex :=
                        (Real (N (Row (Column (T, "a")))),
                         Real (N (Row (Column (T, "a_im")))));
-                     R   : constant M.Result := Eval (F, Z);
-                     V   : M.Complex := (0.0, 0.0);
-                     Err : Error := No_Value_Error ("");
+                     R : constant M.Result := Eval (F, Z);
                   begin
-                     if R.Success then
-                        V := R.Value;
-                     else
-                        Err := R.Err;
-                     end if;
                      Replay.Check_Row
-                       (Key (F)
-                        & Row (Column (T, "a"))
-                        & ","
-                        & Row (Column (T, "a_im")),
+                       (Key (F),
                         T,
                         Row,
                         Eps,
                         not R.Success,
-                        Err,
-                        Long_Float (V.Re),
-                        Long_Float (V.Im),
+                        (if R.Success then No_Value_Error ("") else R.Err),
+                        (if R.Success then Long_Float (R.Value.Re) else 0.0),
+                        (if R.Success then Long_Float (R.Value.Im) else 0.0),
                         Rep,
                         Failures);
                   end;

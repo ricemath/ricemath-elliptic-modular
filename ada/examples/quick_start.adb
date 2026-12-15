@@ -23,17 +23,22 @@ procedure Quick_Start is
       Ada.Text_IO.New_Line;
    end Show;
 
-   K : constant Integrals.Result := Integrals.Ellipk (0.5);
-   E : constant Integrals.Result := Integrals.Ellipe (0.5);
-   Q : constant Nomes.Result := Nomes.Nome (0.5);
-   J : constant Jacobi.Triple_Result := Jacobi.Jacobi_Sn_Cn_Dn (0.3, 0.5);
-   T : constant Theta.Result := Theta.Theta3 ((0.0, 0.0), (0.1, 0.0));
-   H : constant Eta.Result := Eta.Dedekind_Eta ((0.0, 1.0));
-   V : constant Modular.Result := Modular.Klein_J ((0.0, 1.0));
+   K   : constant Integrals.Result := Integrals.Ellipk (0.5);
+   E   : constant Integrals.Result := Integrals.Ellipe (0.5);
+   Q   : constant Nomes.Result := Nomes.Nome (0.5);
+   J   : constant Jacobi.Triple_Result := Jacobi.Jacobi_Sn_Cn_Dn (0.3, 0.5);
+   T   : constant Theta.Result := Theta.Theta3 ((0.0, 0.0), (0.1, 0.0));
+   H   : constant Eta.Result := Eta.Dedekind_Eta ((0.0, 1.0));
+   V   : constant Modular.Result := Modular.Klein_J ((0.0, 1.0));
    Bad : constant Integrals.Result := Integrals.Ellipk (1.0);
 begin
-   if K.Success and E.Success and Q.Success and J.Success
-     and T.Success and H.Success and V.Success
+   if K.Success
+     and E.Success
+     and Q.Success
+     and J.Success
+     and T.Success
+     and H.Success
+     and V.Success
    then
       Show ("K", K.Value);
       Show ("E", E.Value);

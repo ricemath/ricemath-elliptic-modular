@@ -44,7 +44,7 @@ is
       return (Ops.Mul_Add (C, Tau.Re, D), C * Tau.Im);
    end Automorphy_Factor;
 
-   --  (a*x+b i... as a complex ratio: (a tau + b) / (c tau + d).
+   --  The point (a tau + b) / (c tau + d) for tau = x + i y.
    function Mobius (X, Y : Real; M : Matrix) return Complex
    is ((Ops.Mul_Add (M (0), X, M (1)), M (0) * Y)
        / (Ops.Mul_Add (M (2), X, M (3)), M (2) * Y));
@@ -65,7 +65,8 @@ is
       Stopped   : Boolean := False;
       T         : Complex;
       N, Rr     : Real;
-      S, Point  : Complex_Result;
+      S         : Complex;
+      Point     : Complex_Result;
       R         : Long_Long_Integer;
    begin
       if not Finite.Success then
@@ -106,8 +107,8 @@ is
       if M (2) < 0.0 or else (M (2) = 0.0 and then M (3) < 0.0) then
          M := [-M (0), -M (1), -M (2), -M (3)];
       end if;
-      S := (True, (Ops.Mul_Add (M (2), X, M (3)), M (2) * Y));
-      Rr := (Phase - Arg (S.Value) * 0.5) * 12.0 / Pi;
+      S := (Ops.Mul_Add (M (2), X, M (3)), M (2) * Y);
+      Rr := (Phase - Arg (S) * 0.5) * 12.0 / Pi;
       R := (Nmod + Int (Ops.Round (Rr)) mod 24) mod 24;
       Point := Value_C (Mobius (X, Y, M));
       if not Point.Success then

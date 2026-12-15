@@ -27,7 +27,8 @@ is
    --  With (s,c,d) at (x|m) and (s1,c1,d1) at (y|1-m), den=c1**2+m*s**2*s1**2,
    --  sn=(s*d1+i*c*d*s1*c1)/den, cn=(c*c1-i*s*d*s1*d1)/den and
    --  dn=(d*c1*d1-i*m*s*c*s1)/den. Each part is divided on its own.
-   function Jacobi_Sn_Cn_Dn_Complex (Z : Complex; M : Real) return Triple_Result;
+   function Jacobi_Sn_Cn_Dn_Complex
+     (Z : Complex; M : Real) return Triple_Result;
    --  sn(z|m). Units and errors follow Jacobi_Sn_Cn_Dn_Complex.
    function Jacobi_Sn_Complex (Z : Complex; M : Real) return Result;
    --  cn(z|m). Units and errors follow Jacobi_Sn_Cn_Dn_Complex.

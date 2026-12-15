@@ -5,7 +5,6 @@ package body Ricemath_Elliptic_Modular.Jacobi_Complex
 is
    package Ops is new Ricemath_Elliptic_Modular.Float_Ops (Real);
    use Ops;
-   use type Cx.Complex_Result;
 
    function Fail (E : Error) return Triple_Result
    is (False, E);

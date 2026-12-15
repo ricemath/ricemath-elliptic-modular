@@ -9,6 +9,7 @@ with AUnit.Test_Suites;
 with Extra_Tests;
 with Complete_Tests;
 with Jacobi_Tests;
+with Modular_Tests;
 with Ricemath_Elliptic_Modular;
 
 procedure Test_Runner is
@@ -153,6 +154,10 @@ procedure Test_Runner is
 
       package Jacobi_Float is new Jacobi_Tests (Float, "Float");
       package Jacobi_Long is new Jacobi_Tests (Long_Float, "Long_Float");
+      package Modular_Float is new Modular_Tests (Float, "Float");
+      package Modular_Long is new Modular_Tests (Long_Float, "Long_Float");
+      type Modular_Float_Access is access all Modular_Float.Test_Case;
+      type Modular_Long_Access is access all Modular_Long.Test_Case;
       type Jacobi_Float_Access is access all Jacobi_Float.Test_Case;
       type Jacobi_Long_Access is access all Jacobi_Long.Test_Case;
       type Complete_Float_Access is access all Complete_Float.Test_Case;
@@ -179,6 +184,8 @@ procedure Test_Runner is
          Result.Add_Test (Complete_Long_Access'(new Complete_Long.Test_Case));
          Result.Add_Test (Jacobi_Float_Access'(new Jacobi_Float.Test_Case));
          Result.Add_Test (Jacobi_Long_Access'(new Jacobi_Long.Test_Case));
+         Result.Add_Test (Modular_Float_Access'(new Modular_Float.Test_Case));
+         Result.Add_Test (Modular_Long_Access'(new Modular_Long.Test_Case));
          return Result;
       end Suite;
 

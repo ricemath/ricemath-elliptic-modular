@@ -14,11 +14,15 @@ is
    function Fail (E : Error) return Result
    is (False, E);
 
-   function Ln (Z : Complex) return Complex
-   is (Ops.Ln (Abs_C (Z)), Arg (Z));
+   function Ln (Z : Complex) return Complex is
+   begin
+      return (Ops.Ln (Abs_C (Z)), Arg (Z));
+   end Ln;
 
-   function Odd (V : Real) return Boolean
-   is (V - 2.0 * Ops.Floor (V * 0.5) /= 0.0);
+   function Odd (V : Real) return Boolean is
+   begin
+      return V - 2.0 * Ops.Floor (V * 0.5) /= 0.0;
+   end Odd;
 
    --  The checks of the theta series; Ok is False when Err is set.
    procedure Check_Input
@@ -54,16 +58,15 @@ is
       Has_Log    : Boolean := False;
       Log_Factor : Complex := (0.0, 0.0)) return Result
    is
-      Modulus       : Real;
-      Err           : Error := No_Value_Error ("");
-      Ok            : Boolean;
-      L, W, F       : Complex;
-      Lam, K, N1    : Real;
-      Bound         : constant Real :=
-        Ops.From_F64
-          (Long_Float (Real'Machine_Mantissa + 4) * C64_Ln2);
-      Sum, Prime    : Complex;
-      Converged     : Boolean := False;
+      Modulus    : Real;
+      Err        : Error := No_Value_Error ("");
+      Ok         : Boolean;
+      L, W, F    : Complex;
+      Lam, K, N1 : Real;
+      Bound      : constant Real :=
+        Ops.From_F64 (Long_Float (Real'Machine_Mantissa + 4) * C64_Ln2);
+      Sum, Prime : Complex;
+      Converged  : Boolean := False;
    begin
       if not Has_Log then
          Check_Input (Z, Q, Modulus, Err, Ok);

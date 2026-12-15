@@ -13,17 +13,21 @@ is
    is (False, E);
 
    --  The range check of src/error.rs: a NaN fails.
-   function Range_Error (Name : String) return Result
-   is (Fail
-         (Invalid_Input_Error
-            (Name, "outside the domain of the function")));
+   function Range_Error (Name : String) return Result is
+   begin
+      return
+        Fail
+          (Invalid_Input_Error (Name, "outside the domain of the function"));
+   end Range_Error;
 
-   function Finite (V : Real) return Result
-   is (if Ops.Is_Finite (V)
-       then (True, V)
-       else
-         Fail
-           (No_Value_Error ("the result is not a finite value of the type")));
+   function Finite (V : Real) return Result is
+   begin
+      if Ops.Is_Finite (V) then
+         return (True, V);
+      end if;
+      return
+        Fail (No_Value_Error ("the result is not a finite value of the type"));
+   end Finite;
 
    function Nome (M : Real) return Result is
       Kp, R, One_Plus_R, Lam, L2, L4, Q : Real;

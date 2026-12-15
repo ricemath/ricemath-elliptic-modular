@@ -15,3 +15,5 @@ The rerun passed the earlier checks and reached Go static analysis using a writa
 Go static analysis reports 0 issues with the writable cache. The gate is running Go race tests and benchmarks, then the Ada checks.
 Go race tests and single-run benchmarks passed. The gate is now building the Go port for its configured target platforms.
 The Go cross-build step is still running without new output or errors. No code change is indicated; waiting for the gate result.
+The rerun passed Go cross builds but stopped at the standalone Go-module archive step: tar rejected the stream from git archive. I am checking this environment failure before deciding how to rerun the gate.
+Confirmed that the launcher git shim emits an invalid archive, while /usr/bin/git archive passes the same tar check. Rerunning the unchanged gate with system Git selected through an exported shell function and the writable cache.

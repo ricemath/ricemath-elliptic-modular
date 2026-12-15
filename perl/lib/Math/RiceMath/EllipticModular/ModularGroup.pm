@@ -5,7 +5,7 @@ use warnings;
 use Exporter qw(import);
 use POSIX    ();
 use Math::RiceMath::EllipticModular::Complex;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(reduce_tau check_finite_c value_c);
 my $INF = 9**9**9;
 my $E   = 'Math::RiceMath::EllipticModular::Error';
@@ -158,5 +158,15 @@ Hash based class with C<new> and the accessors C<tau>, C<a>, C<b>, C<c>, C<d>, C
 =head2 automorphy_factor
 
 C<automorphy_factor($tau)> gives C<c tau + d> at the input point.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

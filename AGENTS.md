@@ -80,6 +80,8 @@
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. The Ada crate `ada/` (Alire crate `ricemath_elliptic_modular`, Ada 2022, generic over `type Real is digits <>`) ports the public API; errors are values (a record with a discriminant), not exceptions. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), add at most 6 new files, and never edit the Ada steps of `tools/gate.sh` (the first Ada row wrote them). The gate builds in `target/ada` and leaves no file in `ada/`. Write a lint exception only as `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>");` closed by `Exempt_Off`, or as `pragma Warnings (Off, "<text>", Reason => "<reason>");`.
+
 ## 6. Where things are
 
 | Path | Content |

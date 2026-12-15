@@ -5,7 +5,7 @@ use warnings;
 use Exporter qw(import);
 use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::ModularGroup qw(reduce_tau value_c);
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(dedekind_eta eisenstein_e2);
 my $E   = 'Math::RiceMath::EllipticModular::Error';
 my $C   = 'Math::RiceMath::EllipticModular::Complex';
@@ -81,5 +81,15 @@ C<Unsupported> (both on C<tau>), C<NoConvergence>, C<NoValue>.
 =head2 eisenstein_e2
 
 C<eisenstein_e2($tau)> gives the quasi-modular series C<E2(tau)>. Same errors.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

@@ -6,7 +6,7 @@ use warnings;
 ## no critic (Subroutines::RequireArgUnpacking) -- one-line methods read $_[0] directly
 ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- method names abs, exp, sqrt and sub are the public API
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $INF = 9**9**9;
 
@@ -228,5 +228,15 @@ The negation.
 =head2 eq_exact
 
 True when both parts are equal.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

@@ -7,7 +7,7 @@ use Exporter qw(import);
 use POSIX    qw(floor);
 use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::Complete ();
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK
     = qw(theta1 theta2 theta3 theta4 theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
 my $C  = 'Math::RiceMath::EllipticModular::Complex';
@@ -137,6 +137,10 @@ Math::RiceMath::EllipticModular::Theta - Jacobi theta functions and derivatives
 
     use Math::RiceMath::EllipticModular::Theta qw(theta3 theta_tau);
 
+=head1 DESCRIPTION
+
+This module is part of L<Math::RiceMath::EllipticModular>. Read that page for the full list of functions, errors and number rules.
+
 =head1 FUNCTIONS
 
 =head2 theta1, theta2, theta3, theta4
@@ -156,5 +160,15 @@ continuous root C<exp(i pi tau / 4)> and support nomes above 0.6.
 Invalid inputs throw C<InvalidInput>, unsupported nomes or reduction limits
 throw C<Unsupported>, nonfinite results throw C<NoValue>, and series failure
 throws C<NoConvergence>. Input checks follow the Rust order.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

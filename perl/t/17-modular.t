@@ -41,7 +41,7 @@ sub check_row {
 for my $f32 ( 0, 1 ) {
     my $suffix = $f32 ? "_f32" : q{};
     my @fail;
-    for my $r ( @{ read_fixture("$Bin/../../tests/fixtures/values$suffix.tsv") } ) {
+    for my $r ( @{ read_fixture("$Bin/fixtures/values$suffix.tsv") } ) {
         my $f = $r->{function};
         next if !exists $call{$f};
         push @fail,
@@ -49,7 +49,7 @@ for my $f32 ( 0, 1 ) {
             $r->{error}, [ @{$r}{qw(o o_im scale k)} ], $f32 );
     }
     for my $kind (qw(weierstrass weierstrass_zeta)) {
-        open my $fh, "<", "$Bin/../../tests/data/$kind$suffix.tsv" or die "$!\n";
+        open my $fh, "<", "$Bin/fixtures/$kind$suffix.tsv" or die "$!\n";
         my @lines = <$fh>;
         close $fh;
         for my $line (@lines) {

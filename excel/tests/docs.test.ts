@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const root = new URL("../../", import.meta.url);
@@ -79,24 +80,94 @@ await test("Given the document, when checked, then all IDs, required sections an
     assert.ok(document.includes(`\`ELLIPTIC.${id}\``), `Missing Excel name ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
+  ]) {
+    assert.ok(document.includes(`\n## ${section}\n`), `Missing section ${section}`);
+  }
+  for (const section of [
+    "Status",
     "How it works",
     "Build and sideload",
     "Lint and tests",
     "Example",
   ]) {
-    assert.ok(document.includes(`\n## ${section}\n`), `Missing section ${section}`);
+    assert.ok(document.includes(`\n### ${section}\n`), `Missing technical section ${section}`);
   }
   assert.match(document, /Owner steps/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /\bTODO\b/);
   const readme = readFileSync(new URL("README.md", root), "utf8");
+  const excelLink =
+    "[Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md)";
   assert.equal(
-    readme.split("\n").filter((line: string): boolean => line === "- [Excel add-in](docs/excel.md)")
-      .length,
+    readme
+      .split("\n")
+      .filter(
+        (line: string): boolean => line.startsWith("**Languages:** ") && line.includes(excelLink),
+      ).length,
     1,
+    "README Languages line must link to the Excel page",
   );
+});
+
+await test("Given each function section, when its example is replayed, then the printed cells match the page", async (): Promise<void> => {
+  const document = readFileSync(new URL("docs/excel.md", root), "utf8");
+  const wasm = process.env.RICEMATH_ELLIPTIC_MODULAR_WASM;
+  assert.ok(wasm, "RICEMATH_ELLIPTIC_MODULAR_WASM is not set");
+  const { load } = await import("../../wasm/js/elliptic-modular.js");
+  const { setEngine, setErrorFactory } = await import("../src/engine.ts");
+  const functions: Record<string, unknown> = await import("../src/functions.ts");
+  setEngine(await load(await readFile(wasm)));
+  setErrorFactory((code, message): Error => {
+    const error = new Error(message);
+    error.name = code;
+    return error;
+  });
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as { functions: { id: string }[] };
+  const body = document.slice(
+    document.indexOf("\n## Functions\n"),
+    document.indexOf("\n## Errors\n"),
+  );
+  const sections = body.split("\n### `ELLIPTIC.").slice(1);
+  assert.equal(sections.length, metadata.functions.length, "one section for each function");
+  for (const section of sections) {
+    const id = section.slice(0, section.indexOf("`"));
+    const match = /\*\*Example:\*\*\n\n```text\n=ELLIPTIC\.(\w+)\(([^)]*)\)\n(.*)\n```/.exec(
+      section,
+    );
+    assert.ok(match, `Missing example for ${id}`);
+    assert.equal(match[1], id);
+    const args = (match[2] ?? "").split(",").map(Number);
+    const fn = functions[id.toLowerCase()] as (...a: number[]) => number | number[][];
+    let cells: string;
+    try {
+      const result = fn(...args);
+      cells =
+        typeof result === "number"
+          ? result.toPrecision(12)
+          : result
+              .map((row: number[]): string =>
+                row.map((v: number): string => v.toPrecision(12)).join("  "),
+              )
+              .join("; ");
+    } catch (error) {
+      assert.ok(error instanceof Error);
+      cells = `${error.name} (${error.message})`;
+    }
+    assert.equal(match[3], cells, `docs/excel.md example of ${id}`);
+    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Method"]) {
+      assert.ok(section.includes(`\n**${label}:**`), `${id}: ${label}`);
+    }
+  }
 });

@@ -5,7 +5,7 @@ use warnings;
 use Exporter                                  qw(import);
 use POSIX                                     qw(asin sinh cosh atan ldexp);
 use Math::RiceMath::EllipticModular::Complete qw(ellipf ellipe_incomplete ellipe ellipk);
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m
     jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn
     jacobi_arcdn jacobi_epsilon jacobi_zeta);
@@ -157,5 +157,15 @@ and returns the inverse in C<[0, K]>. Nonfinite C<x> is checked first.
 
 C<jacobi_epsilon(u, m)> is C<E(am(u|m)|m)>.
 C<jacobi_zeta(u, m)> subtracts C<u E(m)/K(m)>; at C<m = 1> this ratio is zero.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

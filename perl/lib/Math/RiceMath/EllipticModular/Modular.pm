@@ -8,7 +8,7 @@ use Math::RiceMath::EllipticModular::Complex;
 use Math::RiceMath::EllipticModular::ModularGroup qw(reduce_tau check_finite_c value_c);
 use Math::RiceMath::EllipticModular::Eta          qw(eisenstein_e2);
 use Math::RiceMath::EllipticModular::Theta        qw(theta1 theta2 theta3 theta4 theta1_prime);
-our $VERSION   = "0.1.1";
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(eisenstein_e4 eisenstein_e6 modular_discriminant klein_j
     weierstrass_g2 weierstrass_g3 weierstrass_p weierstrass_p_prime weierstrass_zeta weierstrass_sigma);
 my $C   = "Math::RiceMath::EllipticModular::Complex";
@@ -168,6 +168,10 @@ Math::RiceMath::EllipticModular::Modular - Modular forms and Weierstrass functio
 
     use Math::RiceMath::EllipticModular::Modular qw(klein_j weierstrass_p);
 
+=head1 DESCRIPTION
+
+This module is part of L<Math::RiceMath::EllipticModular>. Read that page for the full list of functions, errors and number rules.
+
 =head1 FUNCTIONS
 
 =head2 eisenstein_e4
@@ -219,5 +223,15 @@ Nonfinite inputs throw C<InvalidInput>. Reduction limits throw C<Unsupported>,
 iteration limits throw C<NoConvergence>, and nonfinite results throw C<NoValue>.
 The functions p, p_prime and zeta throw C<NoValue> at lattice poles.
 No function exports by default. Operations follow the Rust double implementation.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

@@ -7,7 +7,7 @@ use Exporter qw(import);
 use POSIX    ();
 use Math::RiceMath::EllipticModular::Error;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(ellipk ellipe carlson_rf carlson_rd carlson_rc ellipf ellipe_incomplete
     carlson_rj carlson_rg ellippi ellippi_incomplete);
 
@@ -361,5 +361,15 @@ C<ellippi(n, m)>: the complete third-kind integral Pi(n|m).
 =head2 ellippi_incomplete
 
 C<ellippi_incomplete(n, phi, m)>: the incomplete third-kind integral Pi(n;phi|m).
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

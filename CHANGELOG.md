@@ -1,12 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
-- Local Python ctypes package in f64 and f32, with fixture replay, thread checks, and a checked example in `docs/python.md` (not published, no wheel).
-- WebAssembly module and private JavaScript wrapper in f64 and f32, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).
-- C library `capi/` (stateless, static and shared library, `no_std` static library, error details, generated header `capi/include/ricemath_elliptic.h`, the functions listed in `docs/c-api.md` in f64 and f32, not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New page for the languages that are under construction: R, Java, Ada, Kotlin, Fortran, C# and .NET, PHP, Swift and Visual Basic.
+- The Go module, the C library, the Perl module, the MATLAB and Octave package and the Excel add-ins are in this repository. They are in no package registry. Build them from a checkout, as the page of each language says.
+- No change to the functions or their results. The Rust crate and the Python package `pyrmathellipticmodular` have version 0.1.2.
 
-## 0.1.0 (not yet published)
+## 0.1.1 (2026-12-08 on crates.io, 2026-12-09 on PyPI, 2026-12-12 on npm)
+
+- Rust: a new README for users of the crate, with an install step, an example and a list of the functions.
+- Python: the package `pyrmathellipticmodular` 0.1.1 on PyPI. It works in `f64` and `f32` and has a checked example.
+- JavaScript and TypeScript: the package `@ricemath/elliptic-modular` 0.1.1 on npm. It runs the WebAssembly module in `f64` and `f32`.
+
+## 0.1.0 (2026-12-07)
 
 - Complete elliptic integrals: `ellipk`, `ellipe` for finite `m <= 1`.
 - Nome and inverse: `nome`, `parameter_from_nome`.
@@ -16,9 +23,6 @@
 - Theta functions: `theta1`, `theta2`, `theta3`, `theta4` for complex arguments and `abs(q) <= 0.6`.
 - Modular functions: `reduce_tau`, `dedekind_eta`, `eisenstein_e4`, `eisenstein_e6`,
   `modular_discriminant`, `klein_j`.
-- All 23 functions exported at the crate root and in their modules; sealed `Float` trait,
-  `Complex`, `Error`, and `THETA_Q_MAX`; f32 and f64, no allocation, libm, and no_std support.
-- [Validation report](docs/validation-report.json): measured route O fixture errors for both types;
-  the gate reproduces and compares it. Fixtures also support independent route S checks in the
-  generator, scipy route X where available, and route P property tests in Rust.
-- [Owner release checklist](docs/release-checklist-0.1.md); publishing remains disabled.
+- All 23 functions are at the crate root and in their modules. The crate has the `Float` trait,
+  `Complex`, `Error` and `THETA_Q_MAX`. It works with `f32` and `f64`, needs no allocation, uses `libm` and supports `no_std`.
+- A [validation report](docs/validation-report.json) lists the measured errors of each function against high-precision reference values.

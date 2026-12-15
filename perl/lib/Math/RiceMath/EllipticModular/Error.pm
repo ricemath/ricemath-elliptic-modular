@@ -13,7 +13,7 @@ use overload
     'bool'   => sub {1},
     fallback => 1;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my %TEXT = (
     InvalidInput  => sub {"invalid input $_[0]{name}: $_[0]{reason}"},
@@ -112,5 +112,15 @@ The same as C<message>.
 =head2 is_error
 
 True when the value is an object of this error class.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

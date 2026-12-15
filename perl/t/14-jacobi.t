@@ -38,7 +38,7 @@ sub replay_values {
     my ($f32) = @_;
     my $suffix = $f32 ? "_f32" : q{};
     my @fail;
-    for my $r ( @{ read_fixture("$Bin/../../tests/fixtures/values$suffix.tsv") } ) {
+    for my $r ( @{ read_fixture("$Bin/fixtures/values$suffix.tsv") } ) {
         next if !exists $call{ $r->{function} };
         push @fail,
             row(
@@ -59,7 +59,7 @@ sub replay_any {
     my ($f32) = @_;
     my $suffix = $f32 ? "_f32" : q{};
     my @fail;
-    for my $r ( @{ read_fixture("$Bin/../../tests/data/jacobi_any_m$suffix.tsv") } ) {
+    for my $r ( @{ read_fixture("$Bin/fixtures/jacobi_any_m$suffix.tsv") } ) {
         for my $part (qw(sn cn dn)) {
             push @fail,
                 row(
@@ -82,7 +82,7 @@ sub replay_inverse {
     my ($f32) = @_;
     my $suffix = $f32 ? "_f32" : q{};
     my @fail;
-    open my $fh, '<', "$Bin/../../tests/data/jacobi_inverse$suffix.tsv" or die "$!\n";
+    open my $fh, '<', "$Bin/fixtures/jacobi_inverse$suffix.tsv" or die "$!\n";
     my @lines = <$fh>;
     close $fh;
     for my $line (@lines) {

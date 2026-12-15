@@ -208,6 +208,40 @@ if (process.argv[2] === '--check-wheels') {
     assert.match(source, /sudo apt-get install[^\n]*\bwine\b/);
     assert.match(source, /rustup target add[^\n]*\bx86_64-pc-windows-gnu\b/);
   });
+  // Given each Cargo.lock of the repository, when the setup is read, then it fetches that lock.
+  test('setup fetches every Cargo.lock', () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    const locks = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' }).stdout
+      .split('\n').filter(Boolean);
+    assert.ok(locks.length > 0, 'no Cargo.lock found');
+    for (const lock of locks) {
+      const dir = dirname(lock);
+      const pattern = dir === '.'
+        ? /^cargo fetch --locked\s*$/m
+        : new RegExp(`^cargo fetch --locked --manifest-path ${dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/Cargo\\.toml\\s*$`, 'm');
+      assert.match(source, pattern, `setup does not fetch ${lock}`);
+    }
+  });
+  // Given a tool in the gate tool list, when the setup does not install it, then the test fails and names the tool.
+  test('setup provides every tool of the gate', () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    const image = new Set(['c++', 'cc', 'g++', 'gcc', 'nm', 'perl', 'prove', 'python3', 'node', 'go', 'cargo', 'rustup']);
+    const provider = {
+      'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', eslint: 'eslint@', gofumpt: 'gofumpt@',
+      goimports: 'goimports@', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@', mh_lint: 'miss_hit==',
+      mh_metric: 'miss_hit==', mh_style: 'miss_hit==', mkoctfile: 'octave-dev', octave: 'octave',
+      perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prettier: 'prettier@', ruff: 'ruff==',
+      staticcheck: 'staticcheck@', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    };
+    const list = readFileSync(gate, 'utf8').match(/for tool in ([\s\S]*?); do/)[1].replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean);
+    for (const tool of list) {
+      if (image.has(tool)) continue;
+      assert.ok(provider[tool], `tool ${tool} has no known provider`);
+      assert.ok(source.includes(provider[tool]), `setup does not install tool ${tool}`);
+    }
+    assert.ok(source.includes('pytest=='), 'setup does not install pytest');
+    assert.ok(source.includes('libtest2-suite-perl'), 'setup does not install Test2::V0');
+  });
   test('CI provisions and runs the gate directly', () => {
     const source = readFileSync('.github/workflows/release-ci.yml', 'utf8');
     assert.match(source, /run: bash \.github\/workflows\/gate-setup\.sh/);
@@ -326,17 +360,17 @@ if (!process.argv[2]) {
     else assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
   });
 
-  // Given the release workflow, when read, then it publishes only from a v tag through trusted publishing.
-  test('release workflow uses a tag trigger and trusted publishing', () => {
+  // Given the release workflow, when read, then it publishes only from a v tag with the organization token.
+  test('release workflow uses a tag trigger and the organization token', () => {
     const source = readFileSync('.github/workflows/release.yml', 'utf8');
     assert.match(source, /^name: release$/m);
     assert.match(source, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
-    assert.doesNotMatch(source, /secrets\./);
-    assert.match(source, /^# This file has never run\./);
+    assert.deepEqual(source.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+    assert.match(source, /^# Publishes to crates\.io when a v\* tag is pushed\./);
     const [, check, publish] = source.split(/^  (?=check:|publish-crate:)/m);
     assert.ok(check.startsWith('check:') && publish.startsWith('publish-crate:'));
-    assert.equal(source.match(/id-token: write/g).length, 1);
-    assert.match(publish, /id-token: write/);
+    assert.doesNotMatch(source, /id-token|crates-io-auth-action/);
+    assert.doesNotMatch(check, /secrets\./);
     assert.match(publish, /^    needs: check$/m);
     assert.match(publish, /^    environment: crates-io$/m);
     assert.match(check, /run: nice -n 10 tools\/gate\.sh\n/);
@@ -344,8 +378,7 @@ if (!process.argv[2]) {
     assert.match(check, /run: cargo publish --dry-run --locked/);
     assert.match(publish, /id: exists/);
     assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-elliptic-modular/);
-    assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-    assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+    assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
     for (const line of source.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
       assert.match(line, /@[a-f0-9]{40} # v\S+$/);
     }

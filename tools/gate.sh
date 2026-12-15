@@ -162,6 +162,10 @@ python3 -I tools/check_specs.py
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: function sections, plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -308,6 +312,48 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: build with warnings as errors (ada/)"
+ADA_OBJ="$PWD/target/ada"
+export ADA_OBJ
+ada_have_build=0
+if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
+  ada_have_build=1
+  gprbuild -q -p -j2 -P ada/ricemath_elliptic_modular.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if [ "$ada_have_build" = 1 ] && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -U -P ada/ricemath_elliptic_modular.gpr
+  gnatformat --no-project --check ada/tests/*.adb
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
+  mkdir -p target/ada
+  (cd target/ada && gnatcheck -q -P ../../ada/ricemath_elliptic_modular.gpr -rules -from=../../ada/gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver"
+if [ "$ada_have_build" = 1 ] && command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_elliptic_modular.gpr --level=2 --mode=silver --warnings=error
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if [ "$ada_have_build" = 1 ] && gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
+  gprbuild -q -p -j2 -P ada/tests/tests.gpr
+  "$ADA_OBJ/tests/test_runner"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 perl_files=()
 while IFS= read -r -d '' f; do
@@ -346,6 +392,15 @@ done
 
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball builds and passes make test outside the repository"
+perl_build="$(mktemp -d)"
+perl_unpack="$(mktemp -d)"
+cp -R perl "$perl_build/perl"
+(cd "$perl_build/perl" && perl Makefile.PL && make distcheck && make distmeta && make dist)
+tar -xzf "$perl_build/perl/Math-RiceMath-EllipticModular-v0.1.2.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-EllipticModular-v0.1.2" && perl Makefile.PL && make test)
+rm -rf "$perl_build" "$perl_unpack"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-elliptic-modular-wasm --target wasm32-unknown-unknown
@@ -388,8 +443,8 @@ WHEEL=$(python3 -I - <<'PYWHEEL'
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.1-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.1-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.2-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.2-cp311-abi3-<platform> wheel, found {names}")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if not any(n.startswith("pyrmathellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
   sys.exit(f"{names[0]} has no compiled pyrmathellipticmodular/_native_pyo3 module: {members}")

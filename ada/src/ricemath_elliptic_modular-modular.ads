@@ -29,4 +29,7 @@ is
    function Weierstrass_G2 (Tau : Complex) return Result;
    --  g3 = (8 pi**6/27) E6, inverse sixth lattice units; errors of E6.
    function Weierstrass_G3 (Tau : Complex) return Result;
+private
+   function Series (Q : Complex; K : Positive; C : Long_Float) return Result;
+   function Product (Q : Complex) return Result;
 end Ricemath_Elliptic_Modular.Modular;

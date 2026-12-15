@@ -11,7 +11,6 @@ with Complete_Tests;
 with Jacobi_Tests;
 with Modular_Tests;
 with Nome_Theta_Tests;
-with Forms_Tests;
 with Ricemath_Elliptic_Modular;
 
 procedure Test_Runner is
@@ -160,10 +159,6 @@ procedure Test_Runner is
       package Modular_Long is new Modular_Tests (Long_Float, "Long_Float");
       package Nome_Float is new Nome_Theta_Tests (Float, "Float");
       package Nome_Long is new Nome_Theta_Tests (Long_Float, "Long_Float");
-      package Forms_Float is new Forms_Tests (Float, "Float");
-      package Forms_Long is new Forms_Tests (Long_Float, "Long_Float");
-      type Forms_Float_Access is access all Forms_Float.Test_Case;
-      type Forms_Long_Access is access all Forms_Long.Test_Case;
       type Nome_Float_Access is access all Nome_Float.Test_Case;
       type Nome_Long_Access is access all Nome_Long.Test_Case;
       type Modular_Float_Access is access all Modular_Float.Test_Case;
@@ -198,8 +193,6 @@ procedure Test_Runner is
          Result.Add_Test (Modular_Long_Access'(new Modular_Long.Test_Case));
          Result.Add_Test (Nome_Float_Access'(new Nome_Float.Test_Case));
          Result.Add_Test (Nome_Long_Access'(new Nome_Long.Test_Case));
-         Result.Add_Test (Forms_Float_Access'(new Forms_Float.Test_Case));
-         Result.Add_Test (Forms_Long_Access'(new Forms_Long.Test_Case));
          return Result;
       end Suite;
 

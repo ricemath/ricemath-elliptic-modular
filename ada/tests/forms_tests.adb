@@ -6,7 +6,7 @@ with Replay;
 with Ricemath_Elliptic_Modular; use Ricemath_Elliptic_Modular;
 with Ricemath_Elliptic_Modular.Modular;
 
-package body Forms_Tests is
+procedure Forms_Tests is
    package M is new Ricemath_Elliptic_Modular.Modular (Real);
    use M.Cx;
    Eps    : constant Long_Float := Long_Float (Real'Epsilon);
@@ -191,18 +191,8 @@ package body Forms_Tests is
             "discriminant identity");
       end loop;
    end Properties;
-   overriding
-   procedure Run_Test (T : in out Test_Case) is
-      pragma Unreferenced (T);
-   begin
-      Values;
-      Invariants;
-      Properties;
-   end Run_Test;
-   overriding
-   function Name (T : Test_Case) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Modular forms " & Label);
-   end Name;
+begin
+   Values;
+   Invariants;
+   Properties;
 end Forms_Tests;

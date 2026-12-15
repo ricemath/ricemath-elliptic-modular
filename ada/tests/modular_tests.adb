@@ -3,11 +3,13 @@ with Ada.Numerics.Long_Elementary_Functions;
 with AUnit.Assertions;          use AUnit.Assertions;
 with Fixture_Reader;            use Fixture_Reader;
 with Replay;
+with Forms_Tests;
 with Ricemath_Elliptic_Modular; use Ricemath_Elliptic_Modular;
 with Ricemath_Elliptic_Modular.Eta;
 with Ricemath_Elliptic_Modular.Jacobi_Complex;
 
 package body Modular_Tests is
+   procedure Forms is new Forms_Tests (Real);
    package JC is new Ricemath_Elliptic_Modular.Jacobi_Complex (Real);
    package E is new Ricemath_Elliptic_Modular.Eta (Real);
    package G renames E.Group;
@@ -283,6 +285,7 @@ package body Modular_Tests is
       Input_Rules;
       Order_And_Zero;
       Translation;
+      Forms;
    end Run_Test;
 
    overriding

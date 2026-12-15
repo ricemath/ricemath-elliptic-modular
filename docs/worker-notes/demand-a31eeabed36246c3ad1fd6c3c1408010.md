@@ -5,3 +5,4 @@ Reproduced the theta formatting failure and applied gnatformat; the only source 
 The focused formatter also found three layout differences in nome_theta_tests.adb; applied its whitespace-only output. The full gate is running with both files formatted.
 Focused formatting checks pass, and all 13 AUnit groups pass with zero failed assertions or errors, including nome/theta in both precisions. The full gate has passed initial repository checks and Rust clippy and is continuing.
 - 2026-12-15T08:41:50Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-theta.adb, ada/tests/nome_theta_tests.adb, docs/worker-notes/demand-a31eeabed36246c3ad1fd6c3c1408010.md.
+The full gate passed the Python wrapper checks and standard lint checks and is now running the C lint checks. No additional source changes are needed so far.

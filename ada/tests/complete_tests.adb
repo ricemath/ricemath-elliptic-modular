@@ -146,11 +146,12 @@ package body Complete_Tests is
       Ada.Text_IO.Close (File);
       Assert (Count >= 48, "all data rows");
    end Data_Replay;
-   --  Given complementary parameters, the Legendre relation holds.
    procedure Complete_Properties is
       Previous_K      : Real := 0.0;
       Previous_E      : Real := Real'Last;
       M, K, E, K1, E1 : Real;
+      Tail            : constant array (0 .. 5) of Real :=
+        [0.0, 0.5, 0.9, 1.0 - 1.0E-4, 1.0 - 16.0 * Eps, 1.0 - Eps];
    begin
       Close (V (C.Ellipk (0.0)), Pi * 0.5);
       Close (V (C.Ellipe (0.0)), Pi * 0.5);
@@ -168,17 +169,7 @@ package body Complete_Tests is
          M :=
            (if I < 100
             then -100.0 + Real (Long_Float'(1.01)) * Real (I)
-            elsif I = 100
-            then 0.0
-            elsif I = 101
-            then 0.5
-            elsif I = 102
-            then Real (Long_Float'(0.9))
-            elsif I = 103
-            then 1.0 - 1.0E-4
-            elsif I = 104
-            then 1.0 - 16.0 * Eps
-            else 1.0 - Eps);
+            else Tail (I - 100));
          K := V (C.Ellipk (M));
          E := V (C.Ellipe (M));
          Assert (K > Previous_K and E < Previous_E, "monotonic");

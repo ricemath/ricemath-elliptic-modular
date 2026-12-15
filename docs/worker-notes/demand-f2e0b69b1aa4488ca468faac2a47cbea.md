@@ -10,3 +10,5 @@ Ada formatting and required private helper specs are fixed; build is running wit
 Focused AUnit suite passes all seven cases in both precisions; full gate is running. Reducing duplicate validation and test adapters to meet the 800-line row limit.
 All fixture and property cases passed; consolidated side-effect-free checks while preserving first-error priority, and shortened repeated error documentation.
 Added Rust cross-precision cases and kept array operations in their original arithmetic order; checking final size and rerunning the Ada suite.
+Added first-error-priority assertions for n and phi, and verified both precision suites again; full gate continues through C and language bindings.
+Final Ada suite completed in 0.31 seconds; numerical fixtures, error names, endpoint behavior, Legendre relation, integral identities and cross-precision cases all pass.

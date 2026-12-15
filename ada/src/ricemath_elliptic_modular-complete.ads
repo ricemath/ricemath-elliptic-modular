@@ -18,11 +18,10 @@ is
    end record;
    AGM_Max_Steps : constant := 40;
    --  AGM(a,b) iterates ((a+b)/2,sqrt(a*b)); units equal those of a,b.
-   --  Internal helper for positive a and nonnegative b. No_Convergence at 40.
+   --  Requires a>0,b>=0. No_Convergence at 40 steps.
    function AGM (A, B : Real) return Result;
    --  K(m) = pi/(2*AGM(1,sqrt(1-m))), dimensionless.
    --  Invalid_Input: m not finite or m>1. No_Value: m=1 or overflow.
-   --  No_Convergence: 40 AGM steps.
    function Ellipk (M : Real) return Result;
    --  E(m) = K(m)*(1-sum(2**(n-1)*c_n**2)), dimensionless; E(1)=1.
    --  Invalid_Input: nonfinite m or m>1.
@@ -50,8 +49,7 @@ is
    --  Units: argument**(1/2). Invalid_Input: nonfinite or negative inputs.
    function Carlson_RG (X, Y, Z : Real) return Result;
    --  Pi(n|m) integrates 1/((1-n*sin(t)**2)*sqrt(1-m*sin(t)**2))
-   --  from 0 to pi/2; dimensionless. Invalid_Input: nonfinite n,m or n>=1,
-   --  m>=1.
+   --  from 0 to pi/2; dimensionless. Invalid_Input: nonfinite n,m or n,m>=1.
    function Ellippi (N, M : Real) return Result;
    --  Pi(n;phi|m) uses the same integrand from 0 to phi, in radians.
    --  Dimensionless. Invalid_Input: nonfinite n,phi,m or n>=1,m>1.

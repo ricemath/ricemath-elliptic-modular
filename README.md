@@ -54,7 +54,8 @@ fn main() -> Result<(), ricemath_elliptic_modular::Error> {
     let e = ellipe(m)?;
     let complementary_k = ellipk(1.0 - m)?;
     let complementary_e = ellipe(1.0 - m)?;
-    let legendre = e * complementary_k + complementary_e * k - k * complementary_k;
+    let legendre = e * complementary_k + complementary_e * k
+        - k * complementary_k;
     println!("K = {k:.6}, E = {e:.6}");
     println!("Legendre relation = {legendre:.6}");
     Ok(())
@@ -76,7 +77,9 @@ use ricemath_elliptic_modular::{Error, ellipk};
 fn main() {
     match ellipk(1.5_f64) {
         Ok(k) => println!("K = {k}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("bad input {name}: {reason}")
+        }
         Err(other) => println!("other error: {other}"),
     }
 }
@@ -147,9 +150,7 @@ pub fn ellipk<T: Float>(m: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | none | the parameter | a real number. It must be a finite number and not more than 1. |
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number. It must be a finite number and not more than 1.
 
 **Result:** Type: `T`. Unit: none. A real number greater than 0. It is pi/2 when `m` is 0.
 
@@ -189,9 +190,7 @@ pub fn ellipe<T: Float>(m: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | none | the parameter | a real number. It must be a finite number and not more than 1. |
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number. It must be a finite number and not more than 1.
 
 **Result:** Type: `T`. Unit: none. A real number. It is pi/2 when `m` is 0 and 1 when `m` is 1.
 
@@ -230,9 +229,7 @@ pub fn nome<T: Float>(m: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `T`. Unit: none. A real number `q` from 0 to 1. The ends 0 and 1 give 0 and 1.
 
@@ -270,9 +267,7 @@ pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q` | `T` | none | the nome | a real number from 0 to 1, including both. |
+- `q`: Type: `T`. Unit: none. Meaning: the nome. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `T`. Unit: none. A real number `m` from 0 to 1.
 
@@ -311,10 +306,8 @@ pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `T` | none | the argument | any finite real number. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `u`: Type: `T`. Unit: none. Meaning: the argument. Limits: any finite real number.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `(T, T, T)`. Unit: none. Three real numbers: sn, cn and dn. The tuple holds (sn, cn, dn).
 
@@ -353,10 +346,8 @@ pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `T` | none | the argument | any finite real number. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `u`: Type: `T`. Unit: none. Meaning: the argument. Limits: any finite real number.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `T`. Unit: none. A real number from -1 to 1.
 
@@ -395,10 +386,8 @@ pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `T` | none | the argument | any finite real number. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `u`: Type: `T`. Unit: none. Meaning: the argument. Limits: any finite real number.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `T`. Unit: none. A real number from -1 to 1.
 
@@ -437,10 +426,8 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `T` | none | the argument | any finite real number. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `u`: Type: `T`. Unit: none. Meaning: the argument. Limits: any finite real number.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `T`. Unit: none. A real number. It is never less than the square root of 1 - `m`.
 
@@ -479,10 +466,8 @@ pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `T` | none | the argument | any finite real number. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `u`: Type: `T`. Unit: none. Meaning: the argument. Limits: any finite real number.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `T`. Unit: radians (rad). A real number, in radians.
 
@@ -516,15 +501,16 @@ It prints:
 **Call:**
 
 ```rust
-pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<(Complex<T>, Complex<T>, Complex<T>), Error>
+pub fn jacobi_sn_cn_dn_complex<T: Float>(
+    z: Complex<T>,
+    m: T,
+) -> Result<(Complex<T>, Complex<T>, Complex<T>), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `z`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: both parts must be finite.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 `Complex<T>` is a struct with two public fields: `re` (the real part, type `T`) and `im` (the imaginary part, type `T`). Make a value with `Complex::new(re, im)`.
 
@@ -565,15 +551,16 @@ It prints:
 **Call:**
 
 ```rust
-pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+pub fn jacobi_sn_complex<T: Float>(
+    z: Complex<T>,
+    m: T,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `z`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: both parts must be finite.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -608,15 +595,16 @@ It prints:
 **Call:**
 
 ```rust
-pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+pub fn jacobi_cn_complex<T: Float>(
+    z: Complex<T>,
+    m: T,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `z`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: both parts must be finite.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -656,10 +644,8 @@ pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | none | a complex number | both parts must be finite. |
-| `m` | `T` | none | the parameter | a real number from 0 to 1, including both. |
+- `z`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: both parts must be finite.
+- `m`: Type: `T`. Unit: none. Meaning: the parameter. Limits: a real number from 0 to 1, including both.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -699,10 +685,8 @@ pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
-| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+- `z`: Type: `Complex<T>`. Unit: rad. Meaning: a complex angle. Limits: both parts must be finite.
+- `q`: Type: `Complex<T>`. Unit: none. Meaning: the nome. Limits: a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`).
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -746,10 +730,8 @@ pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
-| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+- `z`: Type: `Complex<T>`. Unit: rad. Meaning: a complex angle. Limits: both parts must be finite.
+- `q`: Type: `Complex<T>`. Unit: none. Meaning: the nome. Limits: a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`).
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -791,10 +773,8 @@ pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
-| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+- `z`: Type: `Complex<T>`. Unit: rad. Meaning: a complex angle. Limits: both parts must be finite.
+- `q`: Type: `Complex<T>`. Unit: none. Meaning: the nome. Limits: a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`).
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -836,10 +816,8 @@ pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `Complex<T>` | rad | a complex angle | both parts must be finite. |
-| `q` | `Complex<T>` | none | the nome | a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). |
+- `z`: Type: `Complex<T>`. Unit: rad. Meaning: a complex angle. Limits: both parts must be finite.
+- `q`: Type: `Complex<T>`. Unit: none. Meaning: the nome. Limits: a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`).
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -881,9 +859,7 @@ pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+- `tau`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: a finite number. Its imaginary part must be greater than 0.
 
 **Result:** Type: `Reduced<T>`. Unit: none. A `Reduced` value. It holds the new `tau`, the whole numbers `a`, `b`, `c` and `d` of the matrix, and `eta_root`, a whole number from 0 to 23.
 
@@ -935,9 +911,7 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+- `tau`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: a finite number. Its imaginary part must be greater than 0.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -979,9 +953,7 @@ pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+- `tau`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: a finite number. Its imaginary part must be greater than 0.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -1023,9 +995,7 @@ pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+- `tau`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: a finite number. Its imaginary part must be greater than 0.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -1067,9 +1037,7 @@ pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Err
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+- `tau`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: a finite number. Its imaginary part must be greater than 0.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number.
 
@@ -1111,9 +1079,7 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tau` | `Complex<T>` | none | a complex number | a finite number. Its imaginary part must be greater than 0. |
+- `tau`: Type: `Complex<T>`. Unit: none. Meaning: a complex number. Limits: a finite number. Its imaginary part must be greater than 0.
 
 **Result:** Type: `Complex<T>`. Unit: none. A complex number. It is 1728 at `tau` = i.
 

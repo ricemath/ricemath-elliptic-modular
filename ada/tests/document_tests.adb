@@ -91,6 +91,11 @@ package body Document_Tests is
                      Assert
                        (Index (Section, "**Call:**") > 0
                         and then Index (Section, "**Example:**") > 0
+                        and then (Index (Section, "**Inputs:**") > 0
+                                  or else Index
+                                            (Section,
+                                             "**Units, limits, result and errors:**")
+                                          > 0)
                         and then Index (Section, "errors")
                                  + Index (Section, "**Errors:**")
                                  > 0,

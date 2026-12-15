@@ -142,22 +142,22 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### C.Carlson_RF
 **In plain words:** Gives the Carlson first-kind RF integral. You can use it to build elliptic integrals from a common set of functions.
 
-**Call:** `C.Carlson_RF (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; at most one of x, y and z may be 0.; `y` (Real, none): Finite and at least 0.; `z` (Real, none): Finite and at least 0. **Result:** The value of the integral. Units: argument^(-1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RF (1.0, 2.0, 3.0);`
+**Call:** `C.Carlson_RF (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; at most one of x, y and z may be 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and at least 0. **Result:** The value of the integral. Units: argument^(-1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RF (1.0, 2.0, 3.0);`
 
 ### C.Carlson_RD
 **In plain words:** Gives the Carlson second-kind RD integral. You can use it to build elliptic integrals from a common set of functions.
 
-**Call:** `C.Carlson_RD (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0.; `y` (Real, none): Finite and at least 0.; `z` (Real, none): Finite and above 0; x and y cannot both be 0. **Result:** The value of the integral. Units: argument^(-3/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RD (1.0, 2.0, 3.0);`
+**Call:** `C.Carlson_RD (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and above 0; x and y cannot both be 0. **Result:** The value of the integral. Units: argument^(-3/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RD (1.0, 2.0, 3.0);`
 
 ### C.Carlson_RC
 **In plain words:** Gives the Carlson degenerate RC integral. You can use it to build elliptic integrals from a common set of functions.
 
-**Call:** `C.Carlson_RC (X, Y : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0.; `y` (Real, none): Finite and not 0; negative y selects the Cauchy principal value. **Result:** The value of the integral. Units: argument^(-1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RC (1.0, 2.0);`
+**Call:** `C.Carlson_RC (X, Y : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; `y` (Real, none): Finite and not 0; negative y selects the Cauchy principal value. **Result:** The value of the integral. Units: argument^(-1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RC (1.0, 2.0);`
 
 ### C.Ellipf
 **In plain words:** Gives the first-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
 
-**Call:** `C.Ellipf (Phi, M : Real) return C.Result`. **Inputs:** `phi` (Real, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2.; `m` (Real, none): Finite and at most 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellipf (0.3, 0.5);`
+**Call:** `C.Ellipf (Phi, M : Real) return C.Result`. **Inputs:** `phi` (Real, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2; `m` (Real, none): Finite and at most 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellipf (0.3, 0.5);`
 
 ### C.Ellipe_Incomplete
 **In plain words:** Gives the second-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
@@ -167,22 +167,22 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### C.Carlson_RJ
 **In plain words:** Gives the Carlson third-kind RJ integral. You can use it to build elliptic integrals from a common set of functions.
 
-**Call:** `C.Carlson_RJ (X, Y, Z, P : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; at most one of x, y and z may be 0.; `y` (Real, none): Finite and at least 0.; `z` (Real, none): Finite and at least 0.; `p` (Real, none): Finite and above 0. **Result:** The value of the integral. Units: argument^(-3/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RJ (1.0, 2.0, 3.0, 4.0);`
+**Call:** `C.Carlson_RJ (X, Y, Z, P : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; at most one of x, y and z may be 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and at least 0; `p` (Real, none): Finite and above 0. **Result:** The value of the integral. Units: argument^(-3/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RJ (1.0, 2.0, 3.0, 4.0);`
 
 ### C.Carlson_RG
 **In plain words:** Gives the Carlson second-kind RG integral. You can use it to build elliptic integrals from a common set of functions.
 
-**Call:** `C.Carlson_RG (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0.; `y` (Real, none): Finite and at least 0.; `z` (Real, none): Finite and at least 0. **Result:** The value of the integral. Units: argument^(1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RG (1.0, 2.0, 3.0);`
+**Call:** `C.Carlson_RG (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and at least 0. **Result:** The value of the integral. Units: argument^(1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RG (1.0, 2.0, 3.0);`
 
 ### C.Ellippi
 **In plain words:** Gives the third-kind elliptic integral over a complete quarter period.
 
-**Call:** `C.Ellippi (N, M : Real) return C.Result`. **Inputs:** `n` (Real, none): Finite and below 1.; `m` (Real, none): Finite and below 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellippi (0.2, 0.5);`
+**Call:** `C.Ellippi (N, M : Real) return C.Result`. **Inputs:** `n` (Real, none): Finite and below 1; `m` (Real, none): Finite and below 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellippi (0.2, 0.5);`
 
 ### C.Ellippi_Incomplete
 **In plain words:** Gives the third-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
 
-**Call:** `C.Ellippi_Incomplete (N, Phi, M : Real) return C.Result`. **Inputs:** `n` (Real, none): Finite and below 1.; `phi` (Real, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2.; `m` (Real, none): Finite and at most 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellippi_Incomplete (0.2, 0.3, 0.5);`
+**Call:** `C.Ellippi_Incomplete (N, Phi, M : Real) return C.Result`. **Inputs:** `n` (Real, none): Finite and below 1; `phi` (Real, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2; `m` (Real, none): Finite and at most 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellippi_Incomplete (0.2, 0.3, 0.5);`
 
 ### N.Nome
 **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
@@ -222,37 +222,37 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### J.Jacobi_Sn_Cn_Dn_Any_M
 **In plain words:** Gives the three Jacobi values sn, cn and dn for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
-**Call:** `J.Jacobi_Sn_Cn_Dn_Any_M (U, M : Real) return J.Triple_Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite.; `m` (Real, none): Any finite number. **Result:** Fields `Sn`, `Cn` and `Dn` are the three real Jacobi values, each a real number. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Cn_Dn_Any_M (0.3, 0.5);`
+**Call:** `J.Jacobi_Sn_Cn_Dn_Any_M (U, M : Real) return J.Triple_Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** Fields `Sn`, `Cn` and `Dn` are the three real Jacobi values, each a real number. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Cn_Dn_Any_M (0.3, 0.5);`
 
 ### J.Jacobi_Sn_Any_M
 **In plain words:** Gives the Jacobi sn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
-**Call:** `J.Jacobi_Sn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite.; `m` (Real, none): Any finite number. **Result:** The real Jacobi sn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Any_M (0.3, 0.5);`
+**Call:** `J.Jacobi_Sn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** The real Jacobi sn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Any_M (0.3, 0.5);`
 
 ### J.Jacobi_Cn_Any_M
 **In plain words:** Gives the Jacobi cn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
-**Call:** `J.Jacobi_Cn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite.; `m` (Real, none): Any finite number. **Result:** The real Jacobi cn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Cn_Any_M (0.3, 0.5);`
+**Call:** `J.Jacobi_Cn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** The real Jacobi cn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Cn_Any_M (0.3, 0.5);`
 
 ### J.Jacobi_Dn_Any_M
 **In plain words:** Gives the Jacobi dn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
-**Call:** `J.Jacobi_Dn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite.; `m` (Real, none): Any finite number. **Result:** The real Jacobi dn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Dn_Any_M (0.3, 0.5);`
+**Call:** `J.Jacobi_Dn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** The real Jacobi dn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Dn_Any_M (0.3, 0.5);`
 
 ### J.Jacobi_Arcsn
 **In plain words:** Finds the real argument whose Jacobi sn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
-**Call:** `J.Jacobi_Arcsn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from -1 to 1.; `m` (Real, none): Finite, from 0 to 1. **Result:** The argument u, in [-K, K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arcsn (0.3, 0.5);`
+**Call:** `J.Jacobi_Arcsn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from -1 to 1; `m` (Real, none): Finite, from 0 to 1. **Result:** The argument u, in [-K, K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arcsn (0.3, 0.5);`
 
 ### J.Jacobi_Arccn
 **In plain words:** Finds the real argument whose Jacobi cn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
-**Call:** `J.Jacobi_Arccn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from -1 to 1.; `m` (Real, none): Finite, from 0 to 1. **Result:** The argument u, in [0, 2K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arccn (0.3, 0.5);`
+**Call:** `J.Jacobi_Arccn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from -1 to 1; `m` (Real, none): Finite, from 0 to 1. **Result:** The argument u, in [0, 2K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arccn (0.3, 0.5);`
 
 ### J.Jacobi_Arcdn
 **In plain words:** Finds the real argument whose Jacobi dn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
-**Call:** `J.Jacobi_Arcdn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from sqrt(1 - m) to 1.; `m` (Real, none): Finite, above 0 and at most 1. **Result:** The argument u, in [0, K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arcdn (0.9, 0.5);`
+**Call:** `J.Jacobi_Arcdn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from sqrt(1 - m) to 1; `m` (Real, none): Finite, above 0 and at most 1. **Result:** The argument u, in [0, K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arcdn (0.9, 0.5);`
 
 ### J.Jacobi_Epsilon
 **In plain words:** Gives the second-kind integral at the Jacobi amplitude. Use it to integrate the square of dn.
@@ -267,62 +267,62 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### JC.Jacobi_Sn_Cn_Dn_Complex
 **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
 
-**Call:** `JC.Jacobi_Sn_Cn_Dn_Complex (Z : Complex; M : Real) return JC.Triple_Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** Three complex numbers: sn, cn and dn. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole (a point where the value is infinite). It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Sn_Cn_Dn_Complex ((0.3, 0.1), 0.5);`
+**Call:** `JC.Jacobi_Sn_Cn_Dn_Complex (Z : Complex; M : Real) return JC.Triple_Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** Three complex numbers: sn, cn and dn. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole (a point where the value is infinite). It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Sn_Cn_Dn_Complex ((0.3, 0.1), 0.5);`
 
 ### JC.Jacobi_Sn_Complex
 **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
 
-**Call:** `JC.Jacobi_Sn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Sn_Complex ((0.3, 0.1), 0.5);`
+**Call:** `JC.Jacobi_Sn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Sn_Complex ((0.3, 0.1), 0.5);`
 
 ### JC.Jacobi_Cn_Complex
 **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
 
-**Call:** `JC.Jacobi_Cn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Cn_Complex ((0.3, 0.1), 0.5);`
+**Call:** `JC.Jacobi_Cn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Cn_Complex ((0.3, 0.1), 0.5);`
 
 ### JC.Jacobi_Dn_Complex
 **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
 
-**Call:** `JC.Jacobi_Dn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Dn_Complex ((0.3, 0.1), 0.5);`
+**Call:** `JC.Jacobi_Dn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Dn_Complex ((0.3, 0.1), 0.5);`
 
 ### T.Theta1
 **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
 
-**Call:** `T.Theta1 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta1 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta1 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta1 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta2
 **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
 
-**Call:** `T.Theta2 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta2 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta2 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta2 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta3
 **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
 
-**Call:** `T.Theta3 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta3 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta3 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta3 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta4
 **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
 
-**Call:** `T.Theta4 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta4 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta4 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta4 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta1_Prime
 **In plain words:** Gives the rate of change of theta 1 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta1_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta1_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta1_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta1_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta2_Prime
 **In plain words:** Gives the rate of change of theta 2 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta2_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta2_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta2_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta2_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta3_Prime
 **In plain words:** Gives the rate of change of theta 3 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta3_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta3_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta3_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta3_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta4_Prime
 **In plain words:** Gives the rate of change of theta 4 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta4_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta4_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta4_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta4_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### H.Dedekind_Eta
 **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
@@ -357,17 +357,17 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### M.Weierstrass_G2
 **In plain words:** Gives the lattice value g2 for periods 1 and `tau`. Use it as a coefficient in the equation for the Weierstrass function.
 
-**Call:** `M.Weierstrass_G2 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G2 ((0.0, 1.0));`
+**Call:** `M.Weierstrass_G2 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. Units: lattice unit^(-4). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G2 ((0.0, 1.0));`
 
 ### M.Weierstrass_G3
 **In plain words:** Gives the lattice value g3 for periods 1 and `tau`. Use it with g2 in the equation for the Weierstrass function.
 
-**Call:** `M.Weierstrass_G3 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G3 ((0.0, 1.0));`
+**Call:** `M.Weierstrass_G3 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. Units: lattice unit^(-6). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G3 ((0.0, 1.0));`
 
 ### G.Reduce_Tau
 **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
 
-**Call:** `G.Reduce_Tau (Tau : Complex) return G.Reduce_Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A `Reduced` value. It holds the new `tau`, the whole numbers `a`, `b`, `c` and `d` of the matrix, and `eta_root`, a whole number from 0 to 23. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type,. It also fails when the result is not a finite number of the type. **Example:** `R := G.Reduce_Tau ((0.0, 1.0));`
+**Call:** `G.Reduce_Tau (Tau : Complex) return G.Reduce_Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A `Reduced` value. It holds the new `Tau`, the whole numbers `A`, `B`, `C` and `D` of the matrix, and `Eta_Root`, a whole number from 0 to 23. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when reduction does not settle. It also fails when the result is not a finite number of the type. **Example:** `R := G.Reduce_Tau ((0.0, 1.0));`
 
 ## Public support functions
 
@@ -399,15 +399,15 @@ Use `F` for an instance of `Ricemath_Elliptic_Modular.Float_Ops`.
 ### F.Is_NaN
 **Call:** `F.Is_NaN (X : Real) return Boolean`. **Units, limits, result and errors:** Returns Boolean: the input is NaN. No unit or error. **Example:** `F.Is_NaN (0.5)`.
 ### F.Abs_Of
-**Call:** `F.Abs_Of (X : Real) return Real`. **Units, limits, result and errors:** No unit; finite real inputs. Returns the named scalar operation. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Abs_Of (0.5)`.
+**Call:** `F.Abs_Of (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Abs_Of (0.5)`.
 ### F.Min
-**Call:** `F.Min (X, Y : Real) return Real`. **Units, limits, result and errors:** No unit; finite real inputs. Returns the named scalar operation. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Min (0.5, 0.5)`.
+**Call:** `F.Min (X, Y : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Min (0.5, 0.5)`.
 ### F.Max
-**Call:** `F.Max (X, Y : Real) return Real`. **Units, limits, result and errors:** No unit; finite real inputs. Returns the named scalar operation. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Max (0.5, 0.5)`.
+**Call:** `F.Max (X, Y : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Max (0.5, 0.5)`.
 ### F.Sqrt
 **Call:** `F.Sqrt (X : Real) return Real`. **Units, limits, result and errors:** Returns the principal square root; real inputs must be nonnegative. Output units are the square root of input units. **Example:** `F.Sqrt (0.5)`.
 ### F.Exp
-**Call:** `F.Exp (X : Real) return Real`. **Units, limits, result and errors:** No unit; finite real inputs. Returns the named scalar operation. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Exp (0.5)`.
+**Call:** `F.Exp (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Exp (0.5)`.
 ### F.Ln
 **Call:** `F.Ln (X : Real) return Real`. **Units, limits, result and errors:** Natural logarithm; real input must be positive and has no unit. Returns Real. Domain errors can occur. **Example:** `F.Ln (0.5)`.
 ### F.Sin
@@ -415,11 +415,11 @@ Use `F` for an instance of `Ricemath_Elliptic_Modular.Float_Ops`.
 ### F.Cos
 **Call:** `F.Cos (X : Real) return Real`. **Units, limits, result and errors:** Input in radians. Returns Real without a unit; finite inputs. No checked error. **Example:** `F.Cos (0.5)`.
 ### F.Sinh
-**Call:** `F.Sinh (X : Real) return Real`. **Units, limits, result and errors:** No unit; finite real inputs. Returns the named scalar operation. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Sinh (0.5)`.
+**Call:** `F.Sinh (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Sinh (0.5)`.
 ### F.Cosh
-**Call:** `F.Cosh (X : Real) return Real`. **Units, limits, result and errors:** No unit; finite real inputs. Returns the named scalar operation. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Cosh (0.5)`.
+**Call:** `F.Cosh (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Cosh (0.5)`.
 ### F.Tanh
-**Call:** `F.Tanh (X : Real) return Real`. **Units, limits, result and errors:** No unit; finite real inputs. Returns the named scalar operation. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Tanh (0.5)`.
+**Call:** `F.Tanh (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Tanh (0.5)`.
 ### F.Asin
 **Call:** `F.Asin (X : Real) return Real`. **Units, limits, result and errors:** Input in [-1,1], no unit. Returns radians; a domain error can occur. **Example:** `F.Asin (0.5)`.
 ### F.Atan

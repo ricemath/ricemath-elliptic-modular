@@ -24,3 +24,4 @@ Gate stopped at Go staticcheck because its default cache is read-only; rerunning
 Writable-cache gate passed Go lint and race tests; cross builds are in progress. Test registration now uses direct AUnit allocators.
 Go lint, race tests and cross builds passed; the gate stopped at its standalone Go archive step. Inspecting that step to resolve the environment issue.
 The Git shim corrupts archive output; the system Git produces a valid read-only archive. Restored typed AUnit access registrations and will rerun the gate with archive-only forwarding.
+- 2026-12-15T04:40:05Z launcher: no commit for 60 s; 1367 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-complete.adb, ada/src/ricemath_elliptic_modular-complete.ads, ada/tests/complete_tests.adb, ada/tests/complete_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-f2e0b69b1aa4488ca468faac2a47cbea.md.

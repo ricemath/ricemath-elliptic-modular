@@ -1,3 +1,4 @@
 Plan: edit release.yml to use CARGO_REGISTRY_TOKEN; update gate-prerequisites test.
 Edited release.yml and mjs test; running gate.
 - 2026-12-15T01:36:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-3cb5dabcb71c4e018eb2b13e25cf285f.md.
+- 2026-12-15T01:37:19Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-3cb5dabcb71c4e018eb2b13e25cf285f.md.

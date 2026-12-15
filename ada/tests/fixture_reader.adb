@@ -1,7 +1,10 @@
+with Ada.Containers;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 
 package body Fixture_Reader is
+
+   use type Ada.Containers.Count_Type;
 
    function Split (Line : String) return String_Vectors.Vector is
       Result : String_Vectors.Vector;
@@ -72,7 +75,7 @@ package body Fixture_Reader is
 
    function Num (Field : String) return Long_Float is
       Big  : Long_Float := Long_Float'Last;
-      Text : String := Field;
+      Text : constant String := Field;
    begin
       if Field = "inf" then
          return Big * 2.0;

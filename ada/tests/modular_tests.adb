@@ -9,7 +9,7 @@ with Ricemath_Elliptic_Modular.Eta;
 with Ricemath_Elliptic_Modular.Jacobi_Complex;
 
 package body Modular_Tests is
-   procedure Forms is new Forms_Tests (Real);
+   package Forms is new Forms_Tests (Real);
    package JC is new Ricemath_Elliptic_Modular.Jacobi_Complex (Real);
    package E is new Ricemath_Elliptic_Modular.Eta (Real);
    package G renames E.Group;
@@ -285,7 +285,7 @@ package body Modular_Tests is
       Input_Rules;
       Order_And_Zero;
       Translation;
-      Forms;
+      Forms.Run;
    end Run_Test;
 
    overriding

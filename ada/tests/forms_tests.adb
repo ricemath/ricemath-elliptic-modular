@@ -6,11 +6,11 @@ with Replay;
 with Ricemath_Elliptic_Modular; use Ricemath_Elliptic_Modular;
 with Ricemath_Elliptic_Modular.Modular;
 
-procedure Forms_Tests is
+package body Forms_Tests is
    package M is new Ricemath_Elliptic_Modular.Modular (Real);
    use M.Cx;
-   Eps         : constant Long_Float := Long_Float (Real'Epsilon);
-   Suffix      : constant String := (if Real'Size = 32 then "_f32" else "");
+   Eps    : constant Long_Float := Long_Float (Real'Epsilon);
+   Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
    function N (S : String) return Long_Float
    is (Fixture_Reader.Num ((if S = "NaN" then "nan" else S)));
    type Which is (E4, E6, Disc, J, G2, G3);
@@ -142,33 +142,34 @@ procedure Forms_Tests is
         (Abs_C (A - B) <= K * Real'Epsilon * (1.0 + Abs_C (B)), "identity");
    end Close;
    --  Given special points and transformed tau, when evaluated, then Rust identities hold.
-   Points      : constant array (1 .. 4) of M.Complex :=
-     [(0.1, 0.8), (0.3, 0.2), (-0.4, 1.7), (0.0, 2.0)];
-   Rho         : constant M.Complex :=
-     (-0.5, Real (Ada.Numerics.Long_Elementary_Functions.Sqrt (3.0) / 2.0));
-   A, B, D, Z2 : M.Complex;
-begin
-   Values;
-   Invariants;
-   Close (Eval (J, (0.0, 1.0)).Value, (1728.0, 0.0), 64.0);
-   Close (Eval (J, Rho).Value, (0.0, 0.0));
-   Close (Eval (E4, Rho).Value, (0.0, 0.0), 64.0);
-   Close (Eval (E6, (0.0, 1.0)).Value, (0.0, 0.0), 64.0);
-   for Z of Points loop
-      A := Eval (E4, Z).Value;
-      B := Eval (J, Z).Value;
-      Z2 := Z * Z;
-      Close (Eval (E4, Z + M.Complex'(1.0, 0.0)).Value, A, 64.0);
-      Close (Eval (J, Z + M.Complex'(1.0, 0.0)).Value, B);
-      Close (Eval (E4, M.Complex'(-1.0, 0.0) / Z).Value, Z2 * Z2 * A);
-      Close (Eval (J, M.Complex'(-1.0, 0.0) / Z).Value, B);
-      A := Eval (E4, Z).Value;
-      B := Eval (E6, Z).Value;
-      D := Eval (Disc, Z).Value;
-      Assert
-        (Abs_C (Scale (D, 1728.0) - (A * A * A - B * B))
-         <= Real'Max (1.0E-12, 64.0 * Real'Epsilon)
-            * (Abs_C (A)**3 + Abs_C (B)**2),
-         "discriminant identity");
-   end loop;
+   procedure Run is
+      Points      : constant array (1 .. 4) of M.Complex :=
+        [(0.1, 0.8), (0.3, 0.2), (-0.4, 1.7), (0.0, 2.0)];
+      Rho         : constant M.Complex :=
+        (-0.5, Real (Ada.Numerics.Long_Elementary_Functions.Sqrt (3.0) / 2.0));
+      A, B, D, Z2 : M.Complex;
+   begin
+      Values;
+      Invariants;
+      Close (Eval (J, (0.0, 1.0)).Value, (1728.0, 0.0), 64.0);
+      Close (Eval (J, Rho).Value, (0.0, 0.0));
+      Close (Eval (E4, Rho).Value, (0.0, 0.0), 64.0);
+      Close (Eval (E6, (0.0, 1.0)).Value, (0.0, 0.0), 64.0);
+      for Z of Points loop
+         A := Eval (E4, Z).Value;
+         B := Eval (J, Z).Value;
+         Z2 := Z * Z;
+         Close (Eval (E4, Z + M.Complex'(1.0, 0.0)).Value, A, 64.0);
+         Close (Eval (J, Z + M.Complex'(1.0, 0.0)).Value, B);
+         Close (Eval (E4, M.Complex'(-1.0, 0.0) / Z).Value, Z2 * Z2 * A);
+         Close (Eval (J, M.Complex'(-1.0, 0.0) / Z).Value, B);
+         B := Eval (E6, Z).Value;
+         D := Eval (Disc, Z).Value;
+         Assert
+           (Abs_C (Scale (D, 1728.0) - (A * A * A - B * B))
+            <= Real'Max (1.0E-12, 64.0 * Real'Epsilon)
+               * (Abs_C (A)**3 + Abs_C (B)**2),
+            "discriminant identity");
+      end loop;
+   end Run;
 end Forms_Tests;

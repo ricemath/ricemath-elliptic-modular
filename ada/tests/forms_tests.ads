@@ -1,3 +1,5 @@
 generic
    type Real is digits <>;
-procedure Forms_Tests;
+package Forms_Tests is
+   procedure Run;
+end Forms_Tests;

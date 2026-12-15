@@ -26,3 +26,4 @@ Go lint, race tests and cross builds passed; the gate stopped at its standalone 
 The Git shim corrupts archive output; the system Git produces a valid read-only archive. Restored typed AUnit access registrations and will rerun the gate with archive-only forwarding.
 - 2026-12-15T04:40:05Z launcher: no commit for 60 s; 1367 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-complete.adb, ada/src/ricemath_elliptic_modular-complete.ads, ada/tests/complete_tests.adb, ada/tests/complete_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-f2e0b69b1aa4488ca468faac2a47cbea.md.
 System Git archive forwarding passed the standalone Go check. Ada warnings-as-errors build and formatting passed; SPARK proof checks are running.
+Ada gate checks passed: all 33 SPARK checks proved and all seven AUnit cases passed. Perl checks passed; WebAssembly verification is running.

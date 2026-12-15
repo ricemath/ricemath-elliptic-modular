@@ -14,3 +14,4 @@ The gate stopped at Go staticcheck because its default cache is read-only in the
 The rerun passed the earlier checks and reached Go static analysis using a writable cache under target/. Waiting for the remaining gate steps.
 Go static analysis reports 0 issues with the writable cache. The gate is running Go race tests and benchmarks, then the Ada checks.
 Go race tests and single-run benchmarks passed. The gate is now building the Go port for its configured target platforms.
+The Go cross-build step is still running without new output or errors. No code change is indicated; waiting for the gate result.

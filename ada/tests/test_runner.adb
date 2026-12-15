@@ -150,6 +150,8 @@ procedure Test_Runner is
       package Complete_Float is new Complete_Tests (Float, "Float");
       package Complete_Long is new Complete_Tests (Long_Float, "Long_Float");
 
+      type Complete_Float_Access is access all Complete_Float.Test_Case;
+      type Complete_Long_Access is access all Complete_Long.Test_Case;
       type Fixture_Access is access all Extra_Tests.Fixture_Case;
       type Ops_Float_Access is access all Float_Ops_Float.Ops_Case;
       type Ops_Long_Access is access all Float_Ops_Long.Ops_Case;
@@ -167,7 +169,8 @@ procedure Test_Runner is
          Result.Add_Test (Fixture_Access'(new Extra_Tests.Fixture_Case));
          Result.Add_Test (Ops_Float_Access'(new Float_Ops_Float.Ops_Case));
          Result.Add_Test (Ops_Long_Access'(new Float_Ops_Long.Ops_Case));
-         Result.Add_Test (new Complete_Float.Test_Case);
+         Result.Add_Test
+           (Complete_Float_Access'(new Complete_Float.Test_Case));
          Result.Add_Test (Complete_Long_Access'(new Complete_Long.Test_Case));
          return Result;
       end Suite;

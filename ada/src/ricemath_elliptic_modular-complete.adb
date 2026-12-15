@@ -154,14 +154,11 @@ is
             Zeros := Zeros + 1;
          end if;
       end loop;
-      if R.Success and then (Zeros > 1 or else (RD and A (2) = 0.0)) then
-         return
-           Fail
-             (Invalid_Input_Error
-                ((if RD and A (2) = 0.0 then "z" else "x"),
-                 "singular Carlson arguments"));
-      end if;
-      return R;
+      return R and
+        (if Zeros > 1 or else (RD and A (2) = 0.0) then
+           Fail (Invalid_Input_Error
+             ((if RD and A (2) = 0.0 then "z" else "x"), "singular Carlson arguments"))
+         else Ok (0.0));
    end Check_Carlson;
    function Symmetric (Input : Vector; RD : Boolean) return Result;
    function Symmetric (Input : Vector; RD : Boolean) return Result is

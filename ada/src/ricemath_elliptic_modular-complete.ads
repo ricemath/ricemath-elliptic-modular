@@ -48,8 +48,8 @@ is
    --  RG = (z*RF-(x-z)*(y-z)*RD/3+sqrt(x*y/z))/2, with zero limits.
    --  Units: argument**(1/2). Invalid_Input: nonfinite or negative inputs.
    function Carlson_RG (X, Y, Z : Real) return Result;
-   --  Pi(n|m) integrates 1/((1-n*sin(t)**2)*sqrt(1-m*sin(t)**2))
-   --  from 0 to pi/2; dimensionless. Invalid_Input: nonfinite n,m or n,m>=1.
+   --  Pi integrates dt/((1-n*sin(t)**2)*sqrt(1-m*sin(t)**2)), 0..pi/2.
+   --  Dimensionless. Invalid_Input: nonfinite n,m or n,m>=1.
    function Ellippi (N, M : Real) return Result;
    --  Pi(n;phi|m) uses the same integrand from 0 to phi, in radians.
    --  Dimensionless. Invalid_Input: nonfinite n,phi,m or n>=1,m>1.

@@ -32,15 +32,12 @@ package body Complete_Tests is
    begin
       Failed := not R.Success;
       Value := (if R.Success then R.Value else 0.0);
-      if Failed then
-         Err := R.Err;
-      end if;
+      Err := (if Failed then R.Err else No_Value_Error (""));
    end Adapt;
    procedure K_Call is new Adapt (C.Ellipk);
    procedure E_Call is new Adapt (C.Ellipe);
    function K_Replay is new Replay.Replay_Real (Real, K_Call);
    function E_Replay is new Replay.Replay_Real (Real, E_Call);
-   --  Given every generated K/E row, replay both precisions and error names.
    procedure Complete_Replay is
       Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
       T      : constant Table :=
@@ -75,7 +72,6 @@ package body Complete_Tests is
          when Carlson_RG         => C.Carlson_RG (A, B, D),
          when Ellippi            => C.Ellippi (A, B),
          when Ellippi_Incomplete => C.Ellippi_Incomplete (A, B, D));
-   --  These two tables have no header and error rows have fewer columns.
    procedure Data_Row (Line : String; Third : Boolean) is
       F      : String_Vectors.Vector;
       Start  : Positive := Line'First;

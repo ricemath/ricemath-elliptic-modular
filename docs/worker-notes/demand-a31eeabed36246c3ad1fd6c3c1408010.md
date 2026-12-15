@@ -21,3 +21,4 @@ The third gate run has passed the earlier repository, Rust, C and lint checks an
 - 2026-12-15T08:53:03Z launcher: no commit for 61 s; 825 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-theta.adb, ada/tests/nome_theta_tests.adb, docs/worker-notes/demand-a31eeabed36246c3ad1fd6c3c1408010.md.
 The standalone Go check now passes. Ada builds and gnatformat checks pass, and gnatprove proved all 33 checks; gnatcheck is unavailable and the existing gate skips it. AUnit is running in the full gate.
 All 13 Ada test groups passed inside the full gate, including nome/theta in both precisions. Perl tests and WebAssembly fixture replay also passed; remaining binding checks continue.
+WebAssembly examples, 183 Python tests and 7 wheel replay tests passed. MATLAB style, lint and metric checks passed; the gate is checking the MEX gateway next.

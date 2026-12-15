@@ -186,7 +186,7 @@ D ricemath_elliptic_modular-modular_group.adb  20261215072350 c17cf813 ricemath_
 D ricemath_elliptic_modular-nome.ads  20261215072431 82e4ee10 ricemath_elliptic_modular.nome%s
 D ricemath_elliptic_modular-nome.adb  20261215072613 09f7bfad ricemath_elliptic_modular.nome%b
 D ricemath_elliptic_modular-theta.ads  20261215072448 4e9da247 ricemath_elliptic_modular.theta%s
-D ricemath_elliptic_modular-theta.adb  20261215072543 94378cb1 ricemath_elliptic_modular.theta%b
+D ricemath_elliptic_modular-theta.adb  20261215072634 5883ecd2 ricemath_elliptic_modular.theta%b
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s

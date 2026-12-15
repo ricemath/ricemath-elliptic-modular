@@ -22,6 +22,9 @@ is
 
    --  The checks of the theta series; Ok is False when Err is set.
    procedure Check_Input
+     (Z, Q : Complex; Modulus : out Real; Err : out Error; Ok : out Boolean);
+
+   procedure Check_Input
      (Z, Q : Complex; Modulus : out Real; Err : out Error; Ok : out Boolean)
    is
    begin

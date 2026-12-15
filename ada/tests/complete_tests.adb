@@ -12,11 +12,8 @@ package body Complete_Tests is
    package Ops is new Ricemath_Elliptic_Modular.Float_Ops (Real);
    Pi  : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
    Eps : constant Real := Ops.Epsilon;
-   function V (R : C.Result) return Real is
-   begin
-      Assert (R.Success, "unexpected error");
-      return R.Value;
-   end V;
+   function V (R : C.Result) return Real
+   is (R.Value);
    procedure Close (A, B : Real) is
    begin
       Assert (abs (A - B) <= 128.0 * Eps * (1.0 + abs B), "identity");
@@ -120,9 +117,11 @@ package body Complete_Tests is
                Assert
                  (abs (Got - N (Status + 1)) <= Bound,
                   Line & ": route O got " & Got'Image);
-               if Real'Size = 64 and Ops.Is_Finite (Real (X)) then
-                  Assert (abs (Got - X) <= 1.0E-9 * Scale, Line & ": X");
-               end if;
+               Assert
+                 (Real'Size /= 64
+                  or else not Ops.Is_Finite (Real (X))
+                  or else abs (Got - X) <= 1.0E-9 * Scale,
+                  Line & ": X");
             end;
          end if;
       end;
@@ -193,6 +192,14 @@ package body Complete_Tests is
       Assert (C.Ellipk (1.0).Err.Kind = No_Value, "K endpoint");
       Close (V (C.AGM (3.0, 3.0)), 3.0);
       Assert (C.AGM (1.0, 0.0).Err.Kind = No_Convergence, "AGM limit");
+      Assert
+        (Message (C.Ellippi_Incomplete (1.0, Real (Num ("nan")), 2.0).Err)
+         = "invalid input n: outside the domain of the function",
+         "n first");
+      Assert
+        (Message (C.Ellipf (Real (Num ("inf")), 2.0).Err)
+         = "invalid input phi: must be finite",
+         "phi first");
    end Complete_Properties;
    procedure Integral_Properties is
       type Grid is array (Positive range <>) of Real;

@@ -30,14 +30,14 @@ is
    is (if Is_Finite (V)
        then Ok (0.0)
        else Fail (Invalid_Input_Error (Name, "must be finite")));
-   function In_Range (Name : String; V, Lo, Hi : Real) return Result
-   is (if V >= Lo and then V <= Hi
+   function Checked (Name : String; V, Lo, Hi : Real) return Result
+   is (if not Is_Finite (V)
+       then Finite (Name, V)
+       elsif V >= Lo and then V <= Hi
        then Ok (0.0)
        else
          Fail
            (Invalid_Input_Error (Name, "outside the domain of the function")));
-   function Checked (Name : String; V, Lo, Hi : Real) return Result
-   is (if Is_Finite (V) then In_Range (Name, V, Lo, Hi) else Finite (Name, V));
    function Check_M (M : Real) return Result
    is (Checked ("m", M, -Real'Last, 1.0));
    function Check_N (N : Real) return Result
@@ -149,22 +149,19 @@ is
       R     : constant Result := Nonnegative (A);
       Zeros : Natural := 0;
    begin
-      if not R.Success then
-         return R;
-      end if;
       for V of A loop
          if V = 0.0 then
             Zeros := Zeros + 1;
          end if;
       end loop;
-      if Zeros > 1 or else (RD and A (2) = 0.0) then
+      if R.Success and then (Zeros > 1 or else (RD and A (2) = 0.0)) then
          return
            Fail
              (Invalid_Input_Error
                 ((if RD and A (2) = 0.0 then "z" else "x"),
                  "singular Carlson arguments"));
       end if;
-      return Ok (0.0);
+      return R;
    end Check_Carlson;
    function Symmetric (Input : Vector; RD : Boolean) return Result;
    function Symmetric (Input : Vector; RD : Boolean) return Result is

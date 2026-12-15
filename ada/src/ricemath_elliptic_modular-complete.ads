@@ -28,7 +28,7 @@ is
    function Ellipe (M : Real) return Result;
    --  RF = integral_0^inf dt/(2*sqrt((t+x)*(t+y)*(t+z))).
    --  Units: argument**(-1/2). Invalid_Input names nonfinite, negative or
-   --  singular arguments. No_Value: overflow. No_Convergence: duplication limit.
+   --  singular inputs. No_Value: overflow. No_Convergence: iteration limit.
    function Carlson_RF (X, Y, Z : Real) return Result;
    --  RD = 3/2*integral_0^inf dt/((t+z)*sqrt((t+x)*(t+y)*(t+z))).
    --  Units: argument**(-3/2). Invalid_Input: RF rules and z>0.

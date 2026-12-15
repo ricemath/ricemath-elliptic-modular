@@ -6,3 +6,4 @@ Read all eleven public functions and the existing fixture helpers; tests will co
 - 2026-12-15T04:20:54Z launcher: no commit for 60 s; 216 s elapsed. Files changed so far: ada/tests/complete_tests.adb, ada/tests/complete_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-f2e0b69b1aa4488ca468faac2a47cbea.md.
 The test-first build failed on the missing Complete package as expected; implemented the eleven Rust functions and AGM with discriminated results.
 First implementation build reached Ada style checks; correcting required helper declarations and formatting before numerical replay.
+Ada formatting and required private helper specs are fixed; build is running with warnings as errors, then fixture and property execution follows.

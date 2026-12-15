@@ -92,19 +92,6 @@ package body Modular_Tests is
            (Failures.Is_Empty,
             (if Failures.Is_Empty then "" else Failures.First_Element));
       end Values;
-      function Split (Line : String) return String_Vectors.Vector is
-         Fields : String_Vectors.Vector;
-         Start  : Positive := Line'First;
-      begin
-         for I in Line'Range loop
-            if Line (I) = ASCII.HT then
-               Fields.Append (Line (Start .. I - 1));
-               Start := I + 1;
-            end if;
-         end loop;
-         Fields.Append (Line (Start .. Line'Last));
-         return Fields;
-      end Split;
       procedure Invariants is
          File  : Ada.Text_IO.File_Type;
          Count : Natural := 0;

@@ -15,12 +15,17 @@ package Fixture_Reader is
      Ada.Containers.Indefinite_Vectors (Natural, String);
 
    package Row_Vectors is new
-     Ada.Containers.Vectors (Natural, String_Vectors.Vector, String_Vectors."=");
+     Ada.Containers.Vectors
+       (Natural,
+        String_Vectors.Vector,
+        String_Vectors."=");
 
    type Table is record
       Columns : String_Vectors.Vector;
       Rows    : Row_Vectors.Vector;
    end record;
+
+   function Split (Line : String) return String_Vectors.Vector;
 
    function Read (Path : String) return Table;
 

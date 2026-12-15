@@ -33,6 +33,8 @@ is
       Cn          : constant Real := 1.0 / Cosh (U);
       C64_Half_Pi : constant Long_Float := Ada.Numerics.Pi / 2.0;
    begin
+      Phi := Atan (Sinh (U));
+      Cn := 1.0 / Cosh (U);
       return (True, Sin (Phi), Cn, Cn, Phi);
    exception
       when Constraint_Error =>

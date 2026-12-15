@@ -17,6 +17,9 @@ is
    is (True, V);
    function Fail (E : Error) return Result
    is (False, E);
+   --  Checks have no side effects. Keep the first failure in Rust order.
+   function "and" (L, R : Result) return Result
+   is (if L.Success then R else L);
    function Value (V : Real) return Result
    is (if Is_Finite (V)
        then Ok (V)
@@ -237,13 +240,10 @@ is
       return Fail (No_Convergence_Error ("RC duplication after 1000 steps"));
    end RC_Positive;
    function Carlson_RC (X, Y : Real) return Result is
-      R        : Result := Checked ("x", X, 0.0, Real'Last);
+      R        : Result :=
+        Checked ("x", X, 0.0, Real'Last) and Finite ("y", Y);
       Scale, D : Real;
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Finite ("y", Y);
       if not R.Success then
          return R;
       end if;
@@ -266,13 +266,9 @@ is
    end Carlson_RC;
    function Incomplete (Phi, M : Real; Second : Boolean) return Result;
    function Incomplete (Phi, M : Real; Second : Boolean) return Result is
-      R                    : Result := Finite ("phi", Phi);
+      R                    : Result := Finite ("phi", Phi) and Check_M (M);
       J, T, S, C, Y, Local : Real;
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Check_M (M);
       if not R.Success then
          return R;
       end if;
@@ -314,14 +310,10 @@ is
    is (Incomplete (Phi, M, True));
    function Carlson_RJ (X, Y, Z, P : Real) return Result is
       R                                                  : Result :=
-        Check_Carlson ([X, Y, Z], False);
+        Check_Carlson ([X, Y, Z], False) and Finite ("p", P);
       Scale, Mean, Sum, Weight, Lambda, Alpha, Beta_Root : Real;
       A, D, Root                                         : Vector (0 .. 3);
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Finite ("p", P);
       if not R.Success then
          return R;
       end if;
@@ -412,13 +404,9 @@ is
            * Sqrt (A (2)));
    end Carlson_RG;
    function Ellippi (N, M : Real) return Result is
-      R  : Result := Check_N (N);
+      R  : Result := Check_N (N) and Check_M (M);
       RF : Real;
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Check_M (M);
       if not R.Success then
          return R;
       end if;
@@ -434,17 +422,10 @@ is
       return (if R.Success then Value (RF + N / 3.0 * R.Value) else R);
    end Ellippi;
    function Ellippi_Incomplete (N, Phi, M : Real) return Result is
-      R                           : Result := Check_N (N);
+      R                           : Result :=
+        Check_N (N) and Finite ("phi", Phi) and Check_M (M);
       J, T, S, C, Y, P, RF, Local : Real;
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Finite ("phi", Phi);
-      if not R.Success then
-         return R;
-      end if;
-      R := Check_M (M);
       if not R.Success then
          return R;
       end if;

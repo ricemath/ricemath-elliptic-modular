@@ -2,3 +2,5 @@ I will inspect the retained Ada nome and theta implementation and the gate confi
 The retained review reports a theta formatting failure; I will fix its cause within the Ada scope.
 I will run the focused Ada checks and the full project gate to preserve the acceptance criteria.
 Reproduced the theta formatting failure and applied gnatformat; the only source change joins the procedure signature and `is`. Focused Ada format and AUnit checks are running next.
+The focused formatter also found three layout differences in nome_theta_tests.adb; applied its whitespace-only output. The full gate is running with both files formatted.
+Focused formatting checks pass, and all 13 AUnit groups pass with zero failed assertions or errors, including nome/theta in both precisions. The full gate has passed initial repository checks and Rust clippy and is continuing.

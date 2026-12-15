@@ -35,3 +35,4 @@ XLL build and lint passed; Wine could not write its default runtime directory. R
 The runtime-directory retry passed Ada build, format, proof and both-precision AUnit checks again. Remaining wrapper checks are running before the final Wine test.
 - 2026-12-15T04:47:49Z launcher: no commit for 60 s; 1831 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-complete.adb, ada/src/ricemath_elliptic_modular-complete.ads, ada/tests/complete_tests.adb, ada/tests/complete_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-f2e0b69b1aa4488ca468faac2a47cbea.md.
 The final retry passed MATLAB replay with zero differences and has reached Excel and XLL again; the private Wine runtime directory is ready.
+Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR. Ada validation remains green; checking the Wine launcher and supported runtime controls before deciding whether the full gate is environment-blocked.

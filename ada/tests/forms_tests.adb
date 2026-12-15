@@ -141,7 +141,6 @@ package body Forms_Tests is
       Assert
         (Abs_C (A - B) <= K * Real'Epsilon * (1.0 + Abs_C (B)), "identity");
    end Close;
-   --  Given special points and transformed tau, when evaluated, then Rust identities hold.
    procedure Run is
       Points      : constant array (1 .. 4) of M.Complex :=
         [(0.1, 0.8), (0.3, 0.2), (-0.4, 1.7), (0.0, 2.0)];

@@ -81,7 +81,7 @@ package body Document_Tests is
                      Head := Index (Page, "### " & Ident & ASCII.LF);
                   end if;
                   Assert (Head > 0, Path & ": undocumented " & Ident);
-                  Stop := Index (Page, "### ", Head);
+                  Stop := Index (Page, "### ", Head + 1);
                   if Stop = 0 then
                      Stop := Page'Last + 1;
                   end if;

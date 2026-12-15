@@ -1,58 +1,47 @@
 # Ada library
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
-
 This native Ada 2022 library calculates elliptic integrals and functions,
 theta functions and modular functions. Use them for ellipse lengths,
-large pendulum swings and lattice calculations. It needs no Rust or C library.
+large pendulum swings and lattice calculations. It uses Ada elementary functions.
 
 ## Install
-
 Use GNAT with Ada 2022 support and GPRbuild. In an Alire application, run:
-
 ```sh
 alr with ricemath_elliptic_modular
 alr build
 ```
-
 For a local clone, run from the repository root:
-
 ```sh
 gprbuild -p -j2 -P ada/ricemath_elliptic_modular.gpr
 ```
-
 Add `with "ada/ricemath_elliptic_modular.gpr";` to your application's GPR file.
 Adjust that path to the clone. Add the needed Ada child packages with `with`.
 To build and run the example from the clone (AUnit must be installed), use:
-
 ```sh
 gprbuild -p -j2 -P ada/tests/tests.gpr
 ada/tests/obj/tests/quick_start
 ```
 
 ## Types, units and errors
-
 Each child package is generic over `type Real is digits <>`.
 Instantiate it with `Float`, `Long_Float` or your own floating type.
 For example: `package C is new Ricemath_Elliptic_Modular.Complete (Long_Float);`.
 The sections below use `C`, `N`, `J`, `JC`, `T`, `H`, `M` and `G` for instances of
 `Complete`, `Nome`, `Jacobi`, `Jacobi_Complex`, `Theta`, `Eta`, `Modular` and
-`Modular_Group`. Each package name starts with `Ricemath_Elliptic_Modular.`.
-
+`Modular_Group`. Each child name starts with `Ricemath_Elliptic_Modular.`.
 `Complex` has `Re` and `Im` fields of type `Real`. Use the type from the
 package instance you call. Separate instances have distinct complex types.
 `Result` has a `Success` discriminant. Read `Value` only when it is True.
 On failure, read `Err`. Triple results have `Sn`, `Cn` and `Dn` on success.
 `Reduce_Result.Value` has `Tau`, integer matrix entries `A`, `B`, `C`, `D`
 and `Eta_Root` (0 through 23). Its matrix has determinant 1.
-
 `Invalid_Input` means an input is outside its domain or is not finite.
 `Unsupported` means a valid input is beyond the implemented range.
 `No_Value` means a pole or a result that is not finite.
 `No_Convergence` means an iteration reached its limit.
 Use `Ricemath_Elliptic_Modular.Message (R.Err)` for the error text.
 Errors are values. Check `Success` before selecting a variant field.
-
 The parameter is `m = k²`. Parameters, nomes and tau have no unit.
 Jacobi arguments have no unit. Angles and theta arguments are in radians.
 Theta nomes use `q = exp(i pi tau)` with the principal fourth root.
@@ -61,10 +50,8 @@ Lattice periods are 1 and tau. Lattice units in the result refer to these period
 Real arithmetic uses Ada elementary functions. Last bits can depend on the compiler.
 
 ## Checked example
-
 The program in [quick_start.adb](../ada/examples/quick_start.adb) prints six decimal places.
 It checks each result and shows the error at K(1).
-
 ```ada
 with Ada.Text_IO;
 with Ricemath_Elliptic_Modular;
@@ -91,17 +78,22 @@ procedure Quick_Start is
       Ada.Text_IO.New_Line;
    end Show;
 
-   K : constant Integrals.Result := Integrals.Ellipk (0.5);
-   E : constant Integrals.Result := Integrals.Ellipe (0.5);
-   Q : constant Nomes.Result := Nomes.Nome (0.5);
-   J : constant Jacobi.Triple_Result := Jacobi.Jacobi_Sn_Cn_Dn (0.3, 0.5);
-   T : constant Theta.Result := Theta.Theta3 ((0.0, 0.0), (0.1, 0.0));
-   H : constant Eta.Result := Eta.Dedekind_Eta ((0.0, 1.0));
-   V : constant Modular.Result := Modular.Klein_J ((0.0, 1.0));
+   K   : constant Integrals.Result := Integrals.Ellipk (0.5);
+   E   : constant Integrals.Result := Integrals.Ellipe (0.5);
+   Q   : constant Nomes.Result := Nomes.Nome (0.5);
+   J   : constant Jacobi.Triple_Result := Jacobi.Jacobi_Sn_Cn_Dn (0.3, 0.5);
+   T   : constant Theta.Result := Theta.Theta3 ((0.0, 0.0), (0.1, 0.0));
+   H   : constant Eta.Result := Eta.Dedekind_Eta ((0.0, 1.0));
+   V   : constant Modular.Result := Modular.Klein_J ((0.0, 1.0));
    Bad : constant Integrals.Result := Integrals.Ellipk (1.0);
 begin
-   if K.Success and E.Success and Q.Success and J.Success
-     and T.Success and H.Success and V.Success
+   if K.Success
+     and E.Success
+     and Q.Success
+     and J.Success
+     and T.Success
+     and H.Success
+     and V.Success
    then
       Show ("K", K.Value);
       Show ("E", E.Value);
@@ -230,7 +222,7 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### J.Jacobi_Sn_Cn_Dn_Any_M
 **In plain words:** Gives the three Jacobi values sn, cn and dn for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
-**Call:** `J.Jacobi_Sn_Cn_Dn_Any_M (U, M : Real) return J.Triple_Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite.; `m` (Real, none): Any finite number. **Result:** Fields `sn`, `cn` and `dn` are the three real Jacobi values, each a real number. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Cn_Dn_Any_M (0.3, 0.5);`
+**Call:** `J.Jacobi_Sn_Cn_Dn_Any_M (U, M : Real) return J.Triple_Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite.; `m` (Real, none): Any finite number. **Result:** Fields `Sn`, `Cn` and `Dn` are the three real Jacobi values, each a real number. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Cn_Dn_Any_M (0.3, 0.5);`
 
 ### J.Jacobi_Sn_Any_M
 **In plain words:** Gives the Jacobi sn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
@@ -295,42 +287,42 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### T.Theta1
 **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
 
-**Call:** `T.Theta1 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta1 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta1 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta1 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta2
 **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
 
-**Call:** `T.Theta2 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta2 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta2 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta2 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta3
 **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
 
-**Call:** `T.Theta3 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta3 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta3 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta3 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta4
 **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
 
-**Call:** `T.Theta4 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta4 ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta4 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite.; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta4 ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta1_Prime
 **In plain words:** Gives the rate of change of theta 1 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta1_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (rm_elliptic_complex, none): Both parts finite.; `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6. **Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta1_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta1_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta1_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta2_Prime
 **In plain words:** Gives the rate of change of theta 2 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta2_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (rm_elliptic_complex, none): Both parts finite.; `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6. **Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta2_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta2_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta2_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta3_Prime
 **In plain words:** Gives the rate of change of theta 3 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta3_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (rm_elliptic_complex, none): Both parts finite.; `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6. **Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta3_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta3_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta3_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### T.Theta4_Prime
 **In plain words:** Gives the rate of change of theta 4 with `z`. Use it when you need a derivative in a theta formula.
 
-**Call:** `T.Theta4_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (rm_elliptic_complex, none): Both parts finite.; `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6. **Result:** Fields `re` and `im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta4_Prime ((0.2, 0.0), (0.1, 0.0));`
+**Call:** `T.Theta4_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite.; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta4_Prime ((0.2, 0.0), (0.1, 0.0));`
 
 ### H.Dedekind_Eta
 **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
@@ -340,7 +332,7 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### H.Eisenstein_E2
 **In plain words:** Gives the Eisenstein series E2 at `tau`. You need it for formulas that include a correction under a modular step.
 
-**Call:** `H.Eisenstein_E2 (Tau : Complex) return H.Result`. **Inputs:** `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := H.Eisenstein_E2 ((0.0, 1.0));`
+**Call:** `H.Eisenstein_E2 (Tau : Complex) return H.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := H.Eisenstein_E2 ((0.0, 1.0));`
 
 ### M.Eisenstein_E4
 **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
@@ -365,12 +357,12 @@ the input line gives the units and limits. Results have no unit unless stated.
 ### M.Weierstrass_G2
 **In plain words:** Gives the lattice value g2 for periods 1 and `tau`. Use it as a coefficient in the equation for the Weierstrass function.
 
-**Call:** `M.Weierstrass_G2 (Tau : Complex) return M.Result`. **Inputs:** `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G2 ((0.0, 1.0));`
+**Call:** `M.Weierstrass_G2 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G2 ((0.0, 1.0));`
 
 ### M.Weierstrass_G3
 **In plain words:** Gives the lattice value g3 for periods 1 and `tau`. Use it with g2 in the equation for the Weierstrass function.
 
-**Call:** `M.Weierstrass_G3 (Tau : Complex) return M.Result`. **Inputs:** `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `re` and `im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G3 ((0.0, 1.0));`
+**Call:** `M.Weierstrass_G3 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G3 ((0.0, 1.0));`
 
 ### G.Reduce_Tau
 **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.

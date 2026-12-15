@@ -29,8 +29,8 @@ is
    end record;
    function Hyperbolic (U : Real) return Values;
    function Hyperbolic (U : Real) return Values is
-      Phi         : constant Real := Atan (Sinh (U));
-      Cn          : constant Real := 1.0 / Cosh (U);
+      Phi         : Real;
+      Cn          : Real;
       C64_Half_Pi : constant Long_Float := Ada.Numerics.Pi / 2.0;
    begin
       Phi := Atan (Sinh (U));

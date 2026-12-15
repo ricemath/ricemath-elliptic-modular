@@ -60,6 +60,35 @@ procedure Forms_Tests is
                      else
                         Err := R.Err;
                      end if;
+                     if R.Success and then F = J then
+                        declare
+                           Dx : constant Long_Float :=
+                             Long_Float (V.Re) - N (Row (Column (T, "o")));
+                           Dy : constant Long_Float :=
+                             Long_Float (V.Im) - N (Row (Column (T, "o_im")));
+                           B  : constant Long_Float :=
+                             Eps
+                             * N (Row (Column (T, "scale")))
+                             * N (Row (Column (T, "k")));
+                        begin
+                           if Ada.Numerics.Long_Elementary_Functions.Sqrt
+                                (Dx * Dx + Dy * Dy)
+                             > B
+                           then
+                              Ada.Text_IO.Put_Line
+                                ("j input "
+                                 & Row (Column (T, "a"))
+                                 & ","
+                                 & Row (Column (T, "a_im"))
+                                 & " bound "
+                                 & B'Image
+                                 & " diff "
+                                 & Dx'Image
+                                 & ","
+                                 & Dy'Image);
+                           end if;
+                        end;
+                     end if;
                      Replay.Check_Row
                        (Key (F)
                         & Row (Column (T, "a"))

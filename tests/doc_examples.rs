@@ -228,7 +228,7 @@ mod examples {
             match ellipk(1.5_f64) {
                 Ok(k) => println!("K = {k}"),
                 Err(Error::InvalidInput { name, reason }) => {
-                    println!("bad input {name}: {reason}")
+                    println!("bad input {name}: {reason}");
                 }
                 Err(other) => println!("other error: {other}"),
             }

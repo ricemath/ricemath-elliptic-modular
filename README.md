@@ -17,6 +17,8 @@ The library is written in Rust. It uses the arithmetic-geometric mean (AGM, a wa
 - The functions work with `f32` and `f64`, for real and complex arguments.
 - All transcendental math uses `libm` through the `Float` trait.
 
+The native [Ada port](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/ada.md) uses Ada 2022 generic packages and Alire.
+
 ## Install
 
 Run this command in your project:

@@ -10,11 +10,11 @@ package body Forms_Tests is
    use M.Cx;
    Eps : constant Long_Float := Long_Float (Real'Epsilon);
    Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
-   type Which is (E4, E6, Delta, J, G2, G3);
+   type Which is (E4, E6, Disc, J, G2, G3);
    function Eval (F : Which; Z : M.Complex) return M.Result is
      (case F is
         when E4 => M.Eisenstein_E4 (Z), when E6 => M.Eisenstein_E6 (Z),
-        when Delta => M.Modular_Discriminant (Z), when J => M.Klein_J (Z),
+        when Disc => M.Modular_Discriminant (Z), when J => M.Klein_J (Z),
         when G2 => M.Weierstrass_G2 (Z), when G3 => M.Weierstrass_G3 (Z));
    --  Given all fixture rows, when evaluated, then values and named errors match.
    procedure Values is
@@ -28,7 +28,7 @@ package body Forms_Tests is
       function Key (F : Which) return String is
         (case F is
            when E4 => "eisenstein_e4", when E6 => "eisenstein_e6",
-           when Delta => "modular_discriminant", when others => "klein_j");
+           when Disc => "modular_discriminant", when others => "klein_j");
    begin
       for F in E4 .. J loop
          declare
@@ -126,7 +126,7 @@ package body Forms_Tests is
          Close (Value (J, M.Complex'(-1.0, 0.0) / Z), B);
       end loop;
       for Z of Identity_Points loop
-         A := Value (E4, Z); B := Value (E6, Z); D := Value (Delta, Z);
+         A := Value (E4, Z); B := Value (E6, Z); D := Value (Disc, Z);
          Assert (Abs_C (Scale (D, 1728.0) - (A * A * A - B * B)) <=
                  Real'Max (1.0E-12, 64.0 * Real'Epsilon) *
                  (Abs_C (A)**3 + Abs_C (B)**2), "discriminant identity");

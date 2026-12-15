@@ -142,7 +142,7 @@ package body Jacobi_Tests is
                  when 2      => J.Jacobi_Cn_Any_M (A, B),
                  when others => J.Jacobi_Dn_Any_M (A, B));
             if F (12) /= "-" then
-               Error_Is (R, Want (14 .. Want'Last));
+               Error_Is (R, Want (Want'First + 13 .. Want'Last));
                Assert
                  (not V.Success
                   and then V.Err.Kind = R.Err.Kind

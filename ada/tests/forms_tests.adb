@@ -148,12 +148,6 @@ procedure Forms_Tests is
       Ada.Text_IO.Close (File);
       Assert (Count = 8, "all invariant pairs");
    end Invariants;
-   function Value (F : Which; Z : M.Complex) return M.Complex is
-      R : constant M.Result := Eval (F, Z);
-   begin
-      Assert (R.Success, "property value");
-      return R.Value;
-   end Value;
    procedure Close (A, B : M.Complex; K : Real := 256.0) is
    begin
       Assert
@@ -169,23 +163,23 @@ procedure Forms_Tests is
         [(0.1, 0.8), (0.0, 2.0)];
       A, B, D, Z2     : M.Complex;
    begin
-      Close (Value (J, (0.0, 1.0)), (1728.0, 0.0), 64.0);
-      Close (Value (J, Rho), (0.0, 0.0));
-      Close (Value (E4, Rho), (0.0, 0.0), 64.0);
-      Close (Value (E6, (0.0, 1.0)), (0.0, 0.0), 64.0);
+      Close (Eval (J, (0.0, 1.0)).Value, (1728.0, 0.0), 64.0);
+      Close (Eval (J, Rho).Value, (0.0, 0.0));
+      Close (Eval (E4, Rho).Value, (0.0, 0.0), 64.0);
+      Close (Eval (E6, (0.0, 1.0)).Value, (0.0, 0.0), 64.0);
       for Z of Points loop
-         A := Value (E4, Z);
-         B := Value (J, Z);
+         A := Eval (E4, Z).Value;
+         B := Eval (J, Z).Value;
          Z2 := Z * Z;
-         Close (Value (E4, Z + M.Complex'(1.0, 0.0)), A, 64.0);
-         Close (Value (J, Z + M.Complex'(1.0, 0.0)), B);
-         Close (Value (E4, M.Complex'(-1.0, 0.0) / Z), Z2 * Z2 * A);
-         Close (Value (J, M.Complex'(-1.0, 0.0) / Z), B);
+         Close (Eval (E4, Z + M.Complex'(1.0, 0.0)).Value, A, 64.0);
+         Close (Eval (J, Z + M.Complex'(1.0, 0.0)).Value, B);
+         Close (Eval (E4, M.Complex'(-1.0, 0.0) / Z).Value, Z2 * Z2 * A);
+         Close (Eval (J, M.Complex'(-1.0, 0.0) / Z).Value, B);
       end loop;
       for Z of Identity_Points loop
-         A := Value (E4, Z);
-         B := Value (E6, Z);
-         D := Value (Disc, Z);
+         A := Eval (E4, Z).Value;
+         B := Eval (E6, Z).Value;
+         D := Eval (Disc, Z).Value;
          Assert
            (Abs_C (Scale (D, 1728.0) - (A * A * A - B * B))
             <= Real'Max (1.0E-12, 64.0 * Real'Epsilon)

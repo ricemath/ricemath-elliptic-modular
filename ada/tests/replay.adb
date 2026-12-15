@@ -14,7 +14,9 @@ package body Replay is
       Big   : constant Long_Float := Long_Float'Max (abs X, abs Y);
       Small : constant Long_Float := Long_Float'Min (abs X, abs Y);
    begin
-      if Big = 0.0 then
+      if X /= X or else Y /= Y then
+         return X + Y;
+      elsif Big = 0.0 then
          return 0.0;
       end if;
       return

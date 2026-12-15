@@ -1,53 +1,27 @@
 # Ada library
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
-This native Ada 2022 library calculates elliptic integrals and functions,
-theta functions and modular functions. Use them for ellipse lengths,
-large pendulum swings and lattice calculations. It uses Ada elementary functions.
+This native Ada 2022 library calculates elliptic integrals and functions, theta functions and modular functions. Use them for ellipse lengths, large pendulum swings and lattice calculations. It uses Ada elementary functions.
 
 ## Install
 Use GNAT with Ada 2022 support and GPRbuild. In an Alire application, run:
 ```sh
 alr with ricemath_elliptic_modular
 alr build
-```
-For a local clone, run from the repository root:
+``` For a local clone, run from the repository root:
 ```sh
 gprbuild -p -j2 -P ada/ricemath_elliptic_modular.gpr
-```
-Add `with "ada/ricemath_elliptic_modular.gpr";` to your application's GPR file.
-Adjust that path to the clone. Add the needed Ada child packages with `with`.
-To build and run the example from the clone (AUnit must be installed), use:
+``` Add `with "ada/ricemath_elliptic_modular.gpr";` to your application's GPR file. Adjust that path to the clone. Add the needed Ada child packages with `with`. To build and run the example from the clone (AUnit must be installed), use:
 ```sh
 gprbuild -p -j2 -P ada/tests/tests.gpr
 ada/tests/obj/tests/quick_start
 ```
 
 ## Types, units and errors
-Each child package is generic over `type Real is digits <>`.
-Instantiate it with `Float`, `Long_Float` or your own floating type.
-For example: `package C is new Ricemath_Elliptic_Modular.Complete (Long_Float);`.
-The sections below use `C`, `N`, `J`, `JC`, `T`, `H`, `M` and `G` for instances of
+Each child package is generic over `type Real is digits <>`. Instantiate it with `Float`, `Long_Float` or your own floating type. For example: `package C is new Ricemath_Elliptic_Modular.Complete (Long_Float);`. The sections below use `C`, `N`, `J`, `JC`, `T`, `H`, `M` and `G` for instances of
 `Complete`, `Nome`, `Jacobi`, `Jacobi_Complex`, `Theta`, `Eta`, `Modular` and
-`Modular_Group`. Each child name starts with `Ricemath_Elliptic_Modular.`.
-`Complex` has `Re` and `Im` fields of type `Real`. Use the type from the
-package instance you call. Separate instances have distinct complex types.
-`Result` has a `Success` discriminant. Read `Value` only when it is True.
-On failure, read `Err`. Triple results have `Sn`, `Cn` and `Dn` on success.
-`Reduce_Result.Value` has `Tau`, integer matrix entries `A`, `B`, `C`, `D`
-and `Eta_Root` (0 through 23). Its matrix has determinant 1.
-`Invalid_Input` means an input is outside its domain or is not finite.
-`Unsupported` means a valid input is beyond the implemented range.
-`No_Value` means a pole or a result that is not finite.
-`No_Convergence` means an iteration reached its limit.
-Use `Ricemath_Elliptic_Modular.Message (R.Err)` for the error text.
-Errors are values. Check `Success` before selecting a variant field.
-The parameter is `m = k²`. Parameters, nomes and tau have no unit.
-Jacobi arguments have no unit. Angles and theta arguments are in radians.
-Theta nomes use `q = exp(i pi tau)` with the principal fourth root.
-Modular series use `q = exp(2 pi i tau)`.
-Lattice periods are 1 and tau. Lattice units in the result refer to these periods.
-Real arithmetic uses Ada elementary functions. Last bits can depend on the compiler.
+`Modular_Group`. Each child name starts with `Ricemath_Elliptic_Modular.`. `Complex` has `Re` and `Im` fields of type `Real`. Use the type from the
+package instance you call. Separate instances have distinct complex types. `Result` has a `Success` discriminant. Read `Value` only when it is True. On failure, read `Err`. Triple results have `Sn`, `Cn` and `Dn` on success. `Reduce_Result.Value` has `Tau`, integer matrix entries `A`, `B`, `C`, `D` and `Eta_Root` (0 through 23). Its matrix has determinant 1. `Invalid_Input` means an input is outside its domain or is not finite. `Unsupported` means a valid input is beyond the implemented range. `No_Value` means a pole or a result that is not finite. `No_Convergence` means an iteration reached its limit. Use `Ricemath_Elliptic_Modular.Message (R.Err)` for the error text. Errors are values. Check `Success` before selecting a variant field. The parameter is `m = k²`. Parameters, nomes and tau have no unit. Jacobi arguments have no unit. Angles and theta arguments are in radians. Theta nomes use `q = exp(i pi tau)` with the principal fourth root. Modular series use `q = exp(2 pi i tau)`. Lattice periods are 1 and tau. Lattice units in the result refer to these periods. Real arithmetic uses Ada elementary functions. Last bits can depend on the compiler.
 
 ## Checked example
 The program in [quick_start.adb](../ada/examples/quick_start.adb) prints six decimal places.

@@ -103,8 +103,8 @@ D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_reader.ads	20261215025643 3e7f4d27 fixture_reader%s
-D fixture_reader.adb	20261215025807 45ee3f38 fixture_reader%b
+D fixture_reader.ads	20261215072350 3e7f4d27 fixture_reader%s
+D fixture_reader.adb	20261215072350 45ee3f38 fixture_reader%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
@@ -493,8 +493,8 @@ X 29 fixture_reader.adb
 42r19 Fields{9|60R9[28|14]} 44r22 54r39
 68i11 I{integer} 69r24 70r20
 77f7 Big{long_float} 81r17 83r19 85m10 85r17 86r17 86r23
-78a7 Text{string} 89r35 91r62 95r36 95r42 96r38 96r49 100r32
-91i13 E{natural} 93r16 95r56 96r44
+78a7 Text{string} 89r35 91r62 96r21 96r27 96r57 96r68 100r32
+91i13 E{natural} 93r16 96r41 96r63
 X 33 system.ads
 67M9*Address
 X 45 s-memory.ads

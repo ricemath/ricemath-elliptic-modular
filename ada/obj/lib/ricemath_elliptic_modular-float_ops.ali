@@ -46,9 +46,9 @@ D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
 D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_elliptic_modular.ads  20261215025531 4d2c2250 ricemath_elliptic_modular%s
-D ricemath_elliptic_modular-float_ops.ads  20261215025630 19f0bd2a ricemath_elliptic_modular.float_ops%s
-D ricemath_elliptic_modular-float_ops.adb  20261215025637 2fb54d41 ricemath_elliptic_modular.float_ops%b
+D ricemath_elliptic_modular.ads  20261215072350 4d2c2250 ricemath_elliptic_modular%s
+D ricemath_elliptic_modular-float_ops.ads  20261215072350 19f0bd2a ricemath_elliptic_modular.float_ops%s
+D ricemath_elliptic_modular-float_ops.adb  20261215072350 2fb54d41 ricemath_elliptic_modular.float_ops%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
@@ -60,18 +60,18 @@ X 2 a-numeri.ads
 16K13*Numerics 35e17 14|1r10 7r26
 X 9 a-ngelfu.ads
 39k22*Generic_Elementary_Functions 208e46 14|1w19 7r35
-53V13 Sqrt 14|40s17[7] 113s23[7]
+53V13 Sqrt 14|40s17[7] 114s23[7]
 76V13 Log 14|50s17[7]
 84V13 Exp 14|45s17[7]
 95V13 Sin 14|55s17[7]
 105V13 Cos 14|60s17[7]
 132V13 Arcsin 14|80s17[7]
-148V13 Arctan 14|85s17[7] 93s17[7]
+148V13 Arctan 14|85s17[7] 94s17[7]
 178V13 Sinh 14|65s17[7]
 181V13 Cosh 14|70s17[7]
 185V13 Tanh 14|75s17[7]
 X 12 ricemath_elliptic_modular.ads
-4K9*Ricemath_Elliptic_Modular 87e30 13|8r9 49r5 14|3r14 128r5
+4K9*Ricemath_Elliptic_Modular 87e30 13|8r9 49r5 14|3r14 129r5
 X 13 ricemath_elliptic_modular-float_ops.ads
 7F9 Real 12r28 15r46 16r25 18r28 19r25 21r25 21r38 22r25 22r38 23r25 23r38
 . 24r23 24r36 25r22 25r35 26r21 26r34 27r22 27r35 28r22 28r35 29r23 29r36
@@ -80,15 +80,15 @@ X 13 ricemath_elliptic_modular-float_ops.ads
 . 13r8 15r25 18r28 19r13 19r38 22r25 23r18 23r42 25r25 25r38 28r25 28r38
 . 33r25 33r38 38r23 38r36 43r22 43r35 48r21 48r34 53r22 53r35 58r22 58r35
 . 63r23 63r36 68r23 68r36 73r23 73r36 78r23 78r36 83r23 83r36 88r27 88r40
-. 97r27 97r40 98r20 99r20 100r27 116r24 116r37 117r8 119r24 119r37 120r8
-. 122r32 122r45 125r25 125r51 126r8
-8k35*Float_Ops 12|4k9 13|7z9 49l31 49e40 14|3b40 128l31 128t40
+. 98r27 98r40 99r36 100r36 101r27 117r24 117r37 118r8 120r24 120r37 121r8
+. 123r32 123r45 126r25 126r51 127r8
+8k35*Float_Ops 12|4k9 13|7z9 49l31 49e40 14|3b40 129l31 129t40
 12V13*Epsilon{7F9} 14|9b13
 15V13*From_F64{7F9} 15>23 14|12b13
 15f23 V{long_float} 14|13r14
 16V13*To_F64{long_float} 16>21 14|15b13
 16*21 X{7F9} 14|16r20
-18V13*Is_Finite{boolean} 18>24 14|18b13 109s32
+18V13*Is_Finite{boolean} 18>24 14|18b13 110s32
 18*24 X{7F9} 14|19r8 19r33
 19V13*Is_NaN{boolean} 19>21 14|22b13
 19*21 X{7F9} 14|23r13 23r37
@@ -120,29 +120,29 @@ X 13 ricemath_elliptic_modular-float_ops.ads
 32*19 X{7F9} 14|78b19 80r25
 33V13*Atan{7F9} 33>19 14|83b13 86l8 86t12
 33*19 X{7F9} 14|83b19 85r25
-36V13*Atan2{7F9} 36>20 36>23 14|88b13 94l8 94t13
-36*20 Y{7F9} 14|88b20 90r27 93r25
-36*23 X{7F9} 14|88b23 90r10 93r28
-37V13*Hypot{7F9} 37>20 37>23 14|97b13 114l8 114t13
-37*20 X{7F9} 14|97b20 98r32
-37*23 Y{7F9} 14|97b23 99r32
-38V13*Floor{7F9} 38>20 14|116b13
-38*20 X{7F9} 14|117r20
-41V13*Round{7F9} 41>20 14|119b13
-41*20 X{7F9} 14|120r23
-44V13*Mul_Add{7F9} 44>22 44>25 44>28 14|122b13
-44*22 X{7F9} 14|123r8
-44*25 A{7F9} 14|123r12
-44*28 B{7F9} 14|123r16
-47V13*Scalbn{7F9} 47>21 47>31 14|125b13
-47*21 X{7F9} 14|126r22
-47i31 N{integer} 14|126r25
+36V13*Atan2{7F9} 36>20 36>23 14|88b13 95l8 95t13
+36*20 Y{7F9} 14|88b20 90r27 94r25
+36*23 X{7F9} 14|88b23 90r10 94r28
+37V13*Hypot{7F9} 37>20 37>23 14|98b13 115l8 115t13
+37*20 X{7F9} 14|98b20 99r48
+37*23 Y{7F9} 14|98b23 100r48
+38V13*Floor{7F9} 38>20 14|117b13
+38*20 X{7F9} 14|118r20
+41V13*Round{7F9} 41>20 14|120b13
+41*20 X{7F9} 14|121r23
+44V13*Mul_Add{7F9} 44>22 44>25 44>28 14|123b13
+44*22 X{7F9} 14|124r8
+44*25 A{7F9} 14|124r12
+44*28 B{7F9} 14|124r16
+47V13*Scalbn{7F9} 47>21 47>31 14|126b13
+47*21 X{7F9} 14|127r22
+47i31 N{integer} 14|127r25
 X 14 ricemath_elliptic_modular-float_ops.adb
 7K12 Fn[9|39] 40r14 45r14 50r14 55r14 60r14 65r14 70r14 75r14 80r14 85r14
-. 93r14 113r20
-98*7 A{13|7F9} 102r10 103r17 107r19
-99*7 B{13|7F9} 102r15 104r19 106r17
-100*7 Big{13|7F9} 103m10 106m10 109r10 109r43 110r17 112r24 113r14
-100*12 Small{13|7F9} 104m10 107m10 112r16
-100*19 Ratio{13|7F9} 112m7 113r35 113r43
+. 94r14 114r20
+99*7 A{13|7F9} 103r10 104r17 108r19
+100*7 B{13|7F9} 103r15 105r19 107r17
+101*7 Big{13|7F9} 104m10 107m10 110r10 110r43 111r17 113r24 114r14
+101*12 Small{13|7F9} 105m10 108m10 113r16
+101*19 Ratio{13|7F9} 113m7 114r35 114r43
 

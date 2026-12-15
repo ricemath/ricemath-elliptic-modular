@@ -14,7 +14,9 @@ is
 
    --  The range check of src/error.rs: a NaN fails.
    function Range_Error (Name : String) return Result
-   is (Fail (Invalid_Input_Error (Name, "outside the domain of the function")));
+   is (Fail
+         (Invalid_Input_Error
+            (Name, "outside the domain of the function")));
 
    function Finite (V : Real) return Result
    is (if Ops.Is_Finite (V)

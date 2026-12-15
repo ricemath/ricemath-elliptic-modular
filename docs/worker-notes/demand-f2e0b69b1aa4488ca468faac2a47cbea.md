@@ -28,3 +28,4 @@ The Git shim corrupts archive output; the system Git produces a valid read-only 
 System Git archive forwarding passed the standalone Go check. Ada warnings-as-errors build and formatting passed; SPARK proof checks are running.
 Ada gate checks passed: all 33 SPARK checks proved and all seven AUnit cases passed. Perl checks passed; WebAssembly verification is running.
 - 2026-12-15T04:42:38Z launcher: no commit for 60 s; 1520 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-complete.adb, ada/src/ricemath_elliptic_modular-complete.ads, ada/tests/complete_tests.adb, ada/tests/complete_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-f2e0b69b1aa4488ca468faac2a47cbea.md.
+WebAssembly replay, Python tests and wheel replay passed. MATLAB style, lint and metric checks passed; the gate is checking its MEX wrapper next.

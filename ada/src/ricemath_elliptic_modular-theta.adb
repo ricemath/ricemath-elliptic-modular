@@ -33,8 +33,7 @@ is
      (Z, Q : Complex; Modulus : out Real; Err : out Error; Ok : out Boolean);
 
    procedure Check_Input
-     (Z, Q : Complex; Modulus : out Real; Err : out Error; Ok : out Boolean)
-   is
+     (Z, Q : Complex; Modulus : out Real; Err : out Error; Ok : out Boolean) is
    begin
       Err := No_Value_Error ("");
       Ok := False;

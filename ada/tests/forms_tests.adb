@@ -11,7 +11,8 @@ procedure Forms_Tests is
    use M.Cx;
    Eps    : constant Long_Float := Long_Float (Real'Epsilon);
    Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
-   function N (S : String) return Long_Float renames Fixture_Reader.Num;
+   function N (S : String) return Long_Float
+   is (Fixture_Reader.Num ((if S = "NaN" then "nan" else S)));
    type Which is (E4, E6, Disc, J, G2, G3);
    function Eval (F : Which; Z : M.Complex) return M.Result
    is (case F is
@@ -60,7 +61,10 @@ procedure Forms_Tests is
                         Err := R.Err;
                      end if;
                      Replay.Check_Row
-                       (Key (F),
+                       (Key (F)
+                        & Row (Column (T, "a"))
+                        & ","
+                        & Row (Column (T, "a_im")),
                         T,
                         Row,
                         Eps,
@@ -118,16 +122,24 @@ procedure Forms_Tests is
                        Eval (F, (Real (N (Row (3))), Real (N (Row (4)))));
                      Dx, Dy, Bound : Long_Float;
                   begin
-                     Assert (R.Success, "invariant value");
-                     Dx := Long_Float (R.Value.Re) - N (Row (Offset));
-                     Dy := Long_Float (R.Value.Im) - N (Row (Offset + 1));
-                     Bound :=
-                       N (Row (Offset + 2)) * N (Row (Offset + 3)) * Eps;
-                     Assert
-                       (Ada.Numerics.Long_Elementary_Functions.Sqrt
-                          (Dx * Dx + Dy * Dy)
-                        <= Bound,
-                        "invariant bound");
+                     if Row (5) /= "ok" then
+                        Assert
+                          (not R.Success
+                           and then R.Err.Kind = Invalid_Input
+                           and then Texts.To_String (R.Err.Name) = Row (5),
+                           "invariant error");
+                     else
+                        Assert (R.Success, "invariant value");
+                        Dx := Long_Float (R.Value.Re) - N (Row (Offset));
+                        Dy := Long_Float (R.Value.Im) - N (Row (Offset + 1));
+                        Bound :=
+                          N (Row (Offset + 2)) * N (Row (Offset + 3)) * Eps;
+                        Assert
+                          (Ada.Numerics.Long_Elementary_Functions.Sqrt
+                             (Dx * Dx + Dy * Dy)
+                           <= Bound,
+                           "invariant bound");
+                     end if;
                   end;
                end loop;
             end if;

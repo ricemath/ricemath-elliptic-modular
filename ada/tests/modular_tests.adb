@@ -6,7 +6,6 @@ with Replay;
 with Ricemath_Elliptic_Modular; use Ricemath_Elliptic_Modular;
 with Ricemath_Elliptic_Modular.Eta;
 with Ricemath_Elliptic_Modular.Jacobi_Complex;
-with Ricemath_Elliptic_Modular.Modular_Group;
 
 package body Modular_Tests is
    package JC is new Ricemath_Elliptic_Modular.Jacobi_Complex (Real);

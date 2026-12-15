@@ -22,7 +22,6 @@ procedure Forms_Tests is
          when J    => M.Klein_J (Z),
          when G2   => M.Weierstrass_G2 (Z),
          when G3   => M.Weierstrass_G3 (Z));
-   --  Given all fixture rows, when evaluated, then values and named errors match.
    procedure Values is
       T        : constant Table :=
         Read ("tests/fixtures/values" & Suffix & ".tsv");
@@ -88,7 +87,6 @@ procedure Forms_Tests is
       Fields.Append (Line (Start .. Line'Last));
       return Fields;
    end Split;
-   --  Given generated invariant pairs, when replayed, then both row bounds hold.
    procedure Invariants is
       File  : Ada.Text_IO.File_Type;
       Count : Natural := 0;
@@ -145,13 +143,11 @@ procedure Forms_Tests is
    end Close;
    --  Given special points and transformed tau, when evaluated, then Rust identities hold.
    procedure Properties is
-      Points          : constant array (1 .. 3) of M.Complex :=
-        [(0.1, 0.8), (0.3, 0.2), (-0.4, 1.7)];
-      Rho             : constant M.Complex :=
+      Points      : constant array (1 .. 4) of M.Complex :=
+        [(0.1, 0.8), (0.3, 0.2), (-0.4, 1.7), (0.0, 2.0)];
+      Rho         : constant M.Complex :=
         (-0.5, Real (Ada.Numerics.Long_Elementary_Functions.Sqrt (3.0) / 2.0));
-      Identity_Points : constant array (1 .. 2) of M.Complex :=
-        [(0.1, 0.8), (0.0, 2.0)];
-      A, B, D, Z2     : M.Complex;
+      A, B, D, Z2 : M.Complex;
    begin
       Close (Eval (J, (0.0, 1.0)).Value, (1728.0, 0.0), 64.0);
       Close (Eval (J, Rho).Value, (0.0, 0.0));
@@ -165,8 +161,6 @@ procedure Forms_Tests is
          Close (Eval (J, Z + M.Complex'(1.0, 0.0)).Value, B);
          Close (Eval (E4, M.Complex'(-1.0, 0.0) / Z).Value, Z2 * Z2 * A);
          Close (Eval (J, M.Complex'(-1.0, 0.0) / Z).Value, B);
-      end loop;
-      for Z of Identity_Points loop
          A := Eval (E4, Z).Value;
          B := Eval (E6, Z).Value;
          D := Eval (Disc, Z).Value;

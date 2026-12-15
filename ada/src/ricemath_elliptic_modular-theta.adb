@@ -71,17 +71,18 @@ is
         Ops.From_F64 (Long_Float (Real'Machine_Mantissa + 4) * C64_Ln2);
       Sum, Prime : Complex;
       Converged  : Boolean := False;
+      Flip_K     : Boolean;
+      Flip_N     : Boolean;
    begin
       if not Has_Log then
          Check_Input (Z, Q, Modulus, Err, Ok);
          if not Ok then
             return Fail (Err);
          elsif Modulus = 0.0 then
-            return
-              (True,
-               (if Derivative or else N <= 2
-                then (0.0, 0.0)
-                else (1.0, 0.0)));
+            if Derivative or else N <= 2 then
+               return (True, (0.0, 0.0));
+            end if;
+            return (True, (1.0, 0.0));
          end if;
       end if;
       L := (if Has_Log then Q else Ln (Q));
@@ -138,9 +139,9 @@ is
       if Derivative then
          Sum := Prime - (0.0, 2.0 * K) * Sum;
       end if;
-      if ((N = 1 or else N = 4) and then Odd (K))
-        /= ((N = 1 or else N = 2) and then Odd (N1))
-      then
+      Flip_K := (N = 1 or else N = 4) and then Odd (K);
+      Flip_N := (N = 1 or else N = 2) and then Odd (N1);
+      if Flip_K /= Flip_N then
          Sum := -Sum;
       end if;
       return Value_C (F * Sum);

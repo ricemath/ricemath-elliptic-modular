@@ -74,10 +74,7 @@ package body Nome_Theta_Tests is
 
    --  Adapter of the scalar nome functions for the replay helper.
    procedure Adapt_Nome
-     (A, B   : Real;
-      Value  : out Real;
-      Failed : out Boolean;
-      Err    : out Error)
+     (A, B : Real; Value : out Real; Failed : out Boolean; Err : out Error)
    is
       pragma Unreferenced (B);
       R : constant N.Result := N.Nome (A);
@@ -88,10 +85,7 @@ package body Nome_Theta_Tests is
    end Adapt_Nome;
 
    procedure Adapt_Parameter
-     (A, B   : Real;
-      Value  : out Real;
-      Failed : out Boolean;
-      Err    : out Error)
+     (A, B : Real; Value : out Real; Failed : out Boolean; Err : out Error)
    is
       pragma Unreferenced (B);
       R : constant N.Result := N.Parameter_From_Nome (A);
@@ -154,8 +148,7 @@ package body Nome_Theta_Tests is
       Assert (not R.Success and then R.Err.Kind = Unsupported, "q too big");
       R := Th.Theta3 (Zero, (0.001, 0.0));
       Assert
-        (R.Success and then abs (R.Value.Re - 1.002) <= 1.0E-5,
-         "small nome");
+        (R.Success and then abs (R.Value.Re - 1.002) <= 1.0E-5, "small nome");
    end Port_Theta_Tests;
 
    overriding

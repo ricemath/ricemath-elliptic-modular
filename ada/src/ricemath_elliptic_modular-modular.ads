@@ -9,11 +9,10 @@ is
    package Cx renames Group.Cx;
    subtype Complex is Cx.Complex;
    subtype Result is Cx.Complex_Result;
-   --  Dimensionless tau: Invalid_Input "tau" for nonfinite parts or Im<=0;
+   --  Unitless tau, q=exp(2 pi i tau). Invalid_Input "tau": nonfinite, Im<=0;
    --  Unsupported "tau" for inexact matrix entries; No_Convergence after
    --  1000 reduction steps; No_Value for nonfinite reduced points or results.
-   --  E4 = 1 + 240 sum sigma_3(n) q**n, q = exp(2 pi i tau), dimensionless.
-   --  Errors above; No_Convergence if the series exceeds 64 terms.
+   --  E4=1+240 sum sigma_3(n)q**n; unitless; No_Convergence after 64 terms.
    function Eisenstein_E4 (Tau : Complex) return Result;
    --  E6 = 1 - 504 sum sigma_5(n) q**n, dimensionless, with the E4 errors.
    function Eisenstein_E6 (Tau : Complex) return Result;

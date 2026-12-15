@@ -23,3 +23,4 @@ The standalone Go check now passes. Ada builds and gnatformat checks pass, and g
 All 13 Ada test groups passed inside the full gate, including nome/theta in both precisions. Perl tests and WebAssembly fixture replay also passed; remaining binding checks continue.
 WebAssembly examples, 183 Python tests and 7 wheel replay tests passed. MATLAB style, lint and metric checks passed; the gate is checking the MEX gateway next.
 MATLAB replay passed 5,560 rows with zero differences. Excel type, lint and formatting checks passed; the remaining Excel and XLL checks continue.
+All 21 Excel tests and the add-in build passed. The XLL cross build passed with warnings as errors; XLL lint and replay steps remain.

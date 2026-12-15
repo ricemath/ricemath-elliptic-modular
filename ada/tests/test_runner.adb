@@ -7,6 +7,7 @@ with AUnit.Assertions;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
 with Extra_Tests;
+with Document_Tests;
 with Complete_Tests;
 with Jacobi_Tests;
 with Modular_Tests;
@@ -167,6 +168,7 @@ procedure Test_Runner is
       type Jacobi_Long_Access is access all Jacobi_Long.Test_Case;
       type Complete_Float_Access is access all Complete_Float.Test_Case;
       type Complete_Long_Access is access all Complete_Long.Test_Case;
+      type Document_Access is access all Document_Tests.Test_Case;
       type Fixture_Access is access all Extra_Tests.Fixture_Case;
       type Ops_Float_Access is access all Float_Ops_Float.Ops_Case;
       type Ops_Long_Access is access all Float_Ops_Long.Ops_Case;
@@ -179,6 +181,7 @@ procedure Test_Runner is
          Result     : constant AUnit.Test_Suites.Access_Test_Suite :=
            new AUnit.Test_Suites.Test_Suite;
       begin
+         Result.Add_Test (Document_Access'(new Document_Tests.Test_Case));
          Result.Add_Test (Float_Case);
          Result.Add_Test (Long_Case);
          Result.Add_Test (Fixture_Access'(new Extra_Tests.Fixture_Case));

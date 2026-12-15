@@ -33,24 +33,12 @@ is
        else
          Fail
            (Invalid_Input_Error (Name, "outside the domain of the function")));
-   function Check_M (M : Real) return Result;
-   function Check_M (M : Real) return Result is
-      R : constant Result := Finite ("m", M);
-   begin
-      if not R.Success then
-         return R;
-      end if;
-      return In_Range ("m", M, -Real'Last, 1.0);
-   end Check_M;
-   function Check_N (N : Real) return Result;
-   function Check_N (N : Real) return Result is
-      R : constant Result := Finite ("n", N);
-   begin
-      if not R.Success then
-         return R;
-      end if;
-      return In_Range ("n", N, -Real'Last, 1.0 - Eps * 0.5);
-   end Check_N;
+   function Checked (Name : String; V, Lo, Hi : Real) return Result
+   is (if Is_Finite (V) then In_Range (Name, V, Lo, Hi) else Finite (Name, V));
+   function Check_M (M : Real) return Result
+   is (Checked ("m", M, -Real'Last, 1.0));
+   function Check_N (N : Real) return Result
+   is (Checked ("n", N, -Real'Last, 1.0 - Eps * 0.5));
    function AGM (A, B : Real) return Result is
       AA : Real := A;
       BB : Real := B;
@@ -76,10 +64,7 @@ is
          return Fail (No_Value_Error ("K(1) is infinite"));
       end if;
       R := AGM (1.0, Sqrt (1.0 - M));
-      if not R.Success then
-         return R;
-      end if;
-      return Value (Half_Pi / R.Value);
+      return (if R.Success then Value (Half_Pi / R.Value) else R);
    end Ellipk;
    function Ellipe (M : Real) return Result is
       R                       : constant Result := Check_M (M);
@@ -114,27 +99,27 @@ is
    --  After u=A/(t+A), degree n integrates to 1/(2n+1), or 3/(2n+3).
    function Series (D : Vector; RD : Boolean) return Real;
    function Series (D : Vector; RD : Boolean) return Real is
-      P                        : Vector (0 .. 5) := [1.0, others => 0.0];
-      Next                     : Vector (0 .. 5);
-      Coefficient, Exponent, S : Real;
+      P               : Vector (0 .. 5) := [1.0, others => 0.0];
+      Next            : Vector (0 .. 5);
+      Coeff, Power, S : Real;
    begin
       for I in D'Range loop
          Next := [others => 0.0];
-         Coefficient := 1.0;
+         Coeff := 1.0;
          for K in 0 .. 5 loop
             for J in K .. 5 loop
-               Next (J) := Next (J) + P (J - K) * Coefficient;
+               Next (J) := Next (J) + P (J - K) * Coeff;
             end loop;
-            Exponent :=
+            Power :=
               (if I = 3
                then 1.0
                elsif RD and D'Length = 3 and I = 2
                then 1.5
                else 0.5);
-            Coefficient :=
-              Coefficient
+            Coeff :=
+              Coeff
               * D (I)
-              * Real (Long_Float (K) + Long_Float (Exponent))
+              * Real (Long_Float (K) + Long_Float (Power))
               / Real (K + 1);
          end loop;
          P := Next;
@@ -155,11 +140,7 @@ is
       R     : Result;
    begin
       for I in A'Range loop
-         R := Finite (Names (I + 1 .. I + 1), A (I));
-         if not R.Success then
-            return R;
-         end if;
-         R := In_Range (Names (I + 1 .. I + 1), A (I), 0.0, Real'Last);
+         R := Checked (Names (I + 1 .. I + 1), A (I), 0.0, Real'Last);
          if not R.Success then
             return R;
          end if;
@@ -190,12 +171,12 @@ is
    end Check_Carlson;
    function Symmetric (Input : Vector; RD : Boolean) return Result;
    function Symmetric (Input : Vector; RD : Boolean) return Result is
-      A                   : Vector := Input;
-      D, Roots            : Vector (0 .. 2);
-      Sum                 : Real := 0.0;
-      Weight              : Real := 1.0;
-      Tolerance           : constant Real := Sqrt (Sqrt (Eps)) * Q;
-      Mean, Tail, Lambda4 : Real;
+      A              : Vector := Input;
+      D, Root        : Vector (0 .. 2);
+      Sum            : Real := 0.0;
+      Weight         : Real := 1.0;
+      Tolerance      : constant Real := Sqrt (Sqrt (Eps)) * Q;
+      Mean, Tail, L4 : Real;
    begin
       for I in 1 .. 1000 loop
          Mean := A (0) / 3.0 + A (1) / 3.0 + A (2) / 3.0;
@@ -207,20 +188,20 @@ is
             return
               Value (if RD then 3.0 * Sum + Weight * (Tail / Mean) else Tail);
          end if;
-         for J in Roots'Range loop
-            Roots (J) := Sqrt (A (J));
+         for J in Root'Range loop
+            Root (J) := Sqrt (A (J));
          end loop;
-         Lambda4 :=
-           (Roots (0) * Q)
-           * Roots (1)
-           + (Roots (1) * Q) * Roots (2)
-           + (Roots (2) * Q) * Roots (0);
+         L4 :=
+           (Root (0) * Q)
+           * Root (1)
+           + (Root (1) * Q) * Root (2)
+           + (Root (2) * Q) * Root (0);
          if RD then
-            Sum := Sum + (Weight / Roots (2)) * Q / (A (2) * Q + Lambda4);
+            Sum := Sum + (Weight / Root (2)) * Q / (A (2) * Q + L4);
             Weight := Weight * Q;
          end if;
          for V of A loop
-            V := V * Q + Lambda4;
+            V := V * Q + L4;
          end loop;
       end loop;
       return
@@ -229,24 +210,18 @@ is
    function Carlson_RF (X, Y, Z : Real) return Result is
       R : constant Result := Check_Carlson ([X, Y, Z], False);
    begin
-      if not R.Success then
-         return R;
-      end if;
-      return Symmetric ([X, Y, Z], False);
+      return (if R.Success then Symmetric ([X, Y, Z], False) else R);
    end Carlson_RF;
    function Carlson_RD (X, Y, Z : Real) return Result is
       R : constant Result := Check_Carlson ([X, Y, Z], True);
    begin
-      if not R.Success then
-         return R;
-      end if;
-      return Symmetric ([X, Y, Z], True);
+      return (if R.Success then Symmetric ([X, Y, Z], True) else R);
    end Carlson_RD;
    function RC_Positive (X, Y : Real) return Result;
    function RC_Positive (X, Y : Real) return Result is
-      XX                    : Real := X;
-      YY                    : Real := Y;
-      Mean, DX, DY, Lambda4 : Real;
+      XX               : Real := X;
+      YY               : Real := Y;
+      Mean, DX, DY, L4 : Real;
    begin
       for I in 1 .. 1000 loop
          Mean := XX / 3.0 + (YY / 3.0) * 2.0;
@@ -255,20 +230,16 @@ is
          if Max (abs DX, abs DY) <= Sqrt (Sqrt (Eps)) * Q then
             return Value (Series ([DX, DY, DY], False) / Sqrt (Mean));
          end if;
-         Lambda4 := (Sqrt (XX) * 0.5) * Sqrt (YY) + YY * Q;
-         XX := XX * Q + Lambda4;
-         YY := YY * Q + Lambda4;
+         L4 := (Sqrt (XX) * 0.5) * Sqrt (YY) + YY * Q;
+         XX := XX * Q + L4;
+         YY := YY * Q + L4;
       end loop;
       return Fail (No_Convergence_Error ("RC duplication after 1000 steps"));
    end RC_Positive;
    function Carlson_RC (X, Y : Real) return Result is
-      R        : Result := Finite ("x", X);
+      R        : Result := Checked ("x", X, 0.0, Real'Last);
       Scale, D : Real;
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := In_Range ("x", X, 0.0, Real'Last);
       if not R.Success then
          return R;
       end if;
@@ -335,10 +306,7 @@ is
          return Value (Local);
       end if;
       R := (if Second then Ellipe (M) else Ellipk (M));
-      if not R.Success then
-         return R;
-      end if;
-      return Value (Local + 2.0 * J * R.Value);
+      return (if R.Success then Value (Local + 2.0 * J * R.Value) else R);
    end Incomplete;
    function Ellipf (Phi, M : Real) return Result
    is (Incomplete (Phi, M, False));
@@ -348,7 +316,7 @@ is
       R                                                  : Result :=
         Check_Carlson ([X, Y, Z], False);
       Scale, Mean, Sum, Weight, Lambda, Alpha, Beta_Root : Real;
-      A, D, Roots                                        : Vector (0 .. 3);
+      A, D, Root                                         : Vector (0 .. 3);
    begin
       if not R.Success then
          return R;
@@ -379,19 +347,16 @@ is
                  / Sqrt (Scale)
                  / Scale);
          end if;
-         for J in Roots'Range loop
-            Roots (J) := Sqrt (A (J));
+         for J in Root'Range loop
+            Root (J) := Sqrt (A (J));
          end loop;
          Lambda :=
-           Roots (0)
-           * Roots (1)
-           + Roots (1) * Roots (2)
-           + Roots (2) * Roots (0);
+           Root (0) * Root (1) + Root (1) * Root (2) + Root (2) * Root (0);
          Alpha :=
            A (3)
-           * (Roots (0) + Roots (1) + Roots (2))
-           + Roots (0) * Roots (1) * Roots (2);
-         Beta_Root := Roots (3) * (A (3) + Lambda);
+           * (Root (0) + Root (1) + Root (2))
+           + Root (0) * Root (1) * Root (2);
+         Beta_Root := Root (3) * (A (3) + Lambda);
          R := Carlson_RC (Alpha * Alpha, Beta_Root * Beta_Root);
          if not R.Success then
             return R;
@@ -466,10 +431,7 @@ is
       end if;
       RF := R.Value;
       R := Carlson_RJ (0.0, 1.0 - M, 1.0, 1.0 - N);
-      if not R.Success then
-         return R;
-      end if;
-      return Value (RF + N / 3.0 * R.Value);
+      return (if R.Success then Value (RF + N / 3.0 * R.Value) else R);
    end Ellippi;
    function Ellippi_Incomplete (N, Phi, M : Real) return Result is
       R                           : Result := Check_N (N);
@@ -509,9 +471,6 @@ is
          return Value (Local);
       end if;
       R := Ellippi (N, M);
-      if not R.Success then
-         return R;
-      end if;
-      return Value (Local + 2.0 * J * R.Value);
+      return (if R.Success then Value (Local + 2.0 * J * R.Value) else R);
    end Ellippi_Incomplete;
 end Ricemath_Elliptic_Modular.Complete;

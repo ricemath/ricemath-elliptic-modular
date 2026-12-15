@@ -21,30 +21,24 @@ package body Complete_Tests is
    begin
       Assert (abs (A - B) <= 128.0 * Eps * (1.0 + abs B), "identity");
    end Close;
-   procedure K_Call
+   generic
+      with function Integral (M : Real) return C.Result;
+   procedure Adapt
+     (A, B : Real; Value : out Real; Failed : out Boolean; Err : out Error);
+   procedure Adapt
      (A, B : Real; Value : out Real; Failed : out Boolean; Err : out Error)
    is
       pragma Unreferenced (B);
-      R : constant C.Result := C.Ellipk (A);
+      R : constant C.Result := Integral (A);
    begin
       Failed := not R.Success;
       Value := (if R.Success then R.Value else 0.0);
       if Failed then
          Err := R.Err;
       end if;
-   end K_Call;
-   procedure E_Call
-     (A, B : Real; Value : out Real; Failed : out Boolean; Err : out Error)
-   is
-      pragma Unreferenced (B);
-      R : constant C.Result := C.Ellipe (A);
-   begin
-      Failed := not R.Success;
-      Value := (if R.Success then R.Value else 0.0);
-      if Failed then
-         Err := R.Err;
-      end if;
-   end E_Call;
+   end Adapt;
+   procedure K_Call is new Adapt (C.Ellipk);
+   procedure E_Call is new Adapt (C.Ellipe);
    function K_Replay is new Replay.Replay_Real (Real, K_Call);
    function E_Replay is new Replay.Replay_Real (Real, E_Call);
    --  Given every generated K/E row, replay both precisions and error names.
@@ -61,29 +55,27 @@ package body Complete_Tests is
       Assert (E.Rows = K.Rows, "E rows");
       Assert (K.Error_Rows = 6 and E.Error_Rows = 5, "error rows");
    end Complete_Replay;
-   function Call (Key : String; A, B, D, P : Real) return C.Result is
-   begin
-      if Key = "carlson_rf" then
-         return C.Carlson_RF (A, B, D);
-      elsif Key = "carlson_rd" then
-         return C.Carlson_RD (A, B, D);
-      elsif Key = "carlson_rc" then
-         return C.Carlson_RC (A, B);
-      elsif Key = "ellipf" then
-         return C.Ellipf (A, B);
-      elsif Key = "ellipe_incomplete" then
-         return C.Ellipe_Incomplete (A, B);
-      elsif Key = "carlson_rj" then
-         return C.Carlson_RJ (A, B, D, P);
-      elsif Key = "carlson_rg" then
-         return C.Carlson_RG (A, B, D);
-      elsif Key = "ellippi" then
-         return C.Ellippi (A, B);
-      else
-         Assert (Key = "ellippi_incomplete", "unknown key");
-         return C.Ellippi_Incomplete (A, B, D);
-      end if;
-   end Call;
+   type Function_Key is
+     (Carlson_RF,
+      Carlson_RD,
+      Carlson_RC,
+      Ellipf,
+      Ellipe_Incomplete,
+      Carlson_RJ,
+      Carlson_RG,
+      Ellippi,
+      Ellippi_Incomplete);
+   function Call (Key : String; A, B, D, P : Real) return C.Result
+   is (case Function_Key'Value (Key) is
+         when Carlson_RF         => C.Carlson_RF (A, B, D),
+         when Carlson_RD         => C.Carlson_RD (A, B, D),
+         when Carlson_RC         => C.Carlson_RC (A, B),
+         when Ellipf             => C.Ellipf (A, B),
+         when Ellipe_Incomplete  => C.Ellipe_Incomplete (A, B),
+         when Carlson_RJ         => C.Carlson_RJ (A, B, D, P),
+         when Carlson_RG         => C.Carlson_RG (A, B, D),
+         when Ellippi            => C.Ellippi (A, B),
+         when Ellippi_Incomplete => C.Ellippi_Incomplete (A, B, D));
    --  These two tables have no header and error rows have fewer columns.
    procedure Data_Row (Line : String; Third : Boolean) is
       F      : String_Vectors.Vector;

@@ -89,14 +89,15 @@ is
    begin
       if X = 0.0 and then Y = 0.0 then
          return 0.0;  --  Arctan (0, 0) raises Argument_Error in Ada
+
       end if;
       return Fn.Arctan (Y, X);
    end Atan2;
 
    --  The larger value scales the smaller, so the squares do not overflow.
    function Hypot (X, Y : Real) return Real is
-      A : constant Real := abs X;
-      B : constant Real := abs Y;
+      A                 : constant Real := abs X;
+      B                 : constant Real := abs Y;
       Big, Small, Ratio : Real;
    begin
       if A >= B then

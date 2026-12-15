@@ -5,8 +5,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Elliptic_Modular.Float_Ops
-  with SPARK_Mode => Off  --  float arithmetic and NaN tests
+package Ricemath_Elliptic_Modular.Float_Ops with
+    SPARK_Mode => Off  --  float arithmetic and NaN tests
 is
 
    function Epsilon return Real;

@@ -32,3 +32,4 @@ WebAssembly replay, Python tests and wheel replay passed. MATLAB style, lint and
 WebAssembly, Python, MATLAB and Excel checks passed. The full gate is on its final XLL build and validation steps.
 XLL build and lint passed; Wine could not write its default runtime directory. Rerunning with a private temporary XDG_RUNTIME_DIR as well as the cache and archive fixes.
 - 2026-12-15T04:45:46Z launcher: no commit for 60 s; 1708 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-complete.adb, ada/src/ricemath_elliptic_modular-complete.ads, ada/tests/complete_tests.adb, ada/tests/complete_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-f2e0b69b1aa4488ca468faac2a47cbea.md.
+The runtime-directory retry passed Ada build, format, proof and both-precision AUnit checks again. Remaining wrapper checks are running before the final Wine test.

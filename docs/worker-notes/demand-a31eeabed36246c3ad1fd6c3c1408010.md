@@ -19,3 +19,4 @@ The rerun passed Go cross builds but stopped at the standalone Go-module archive
 Confirmed that the launcher git shim emits an invalid archive, while /usr/bin/git archive passes the same tar check. Rerunning the unchanged gate with system Git selected through an exported shell function and the writable cache.
 The third gate run has passed the earlier repository, Rust, C and lint checks and reached Go analysis. The cache and Git adjustments are process-local; no project settings changed.
 - 2026-12-15T08:53:03Z launcher: no commit for 61 s; 825 s elapsed. Files changed so far: ada/src/ricemath_elliptic_modular-theta.adb, ada/tests/nome_theta_tests.adb, docs/worker-notes/demand-a31eeabed36246c3ad1fd6c3c1408010.md.
+The standalone Go check now passes. Ada builds and gnatformat checks pass, and gnatprove proved all 33 checks; gnatcheck is unavailable and the existing gate skips it. AUnit is running in the full gate.

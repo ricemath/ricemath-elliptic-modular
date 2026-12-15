@@ -1,6 +1,0 @@
-README: input tables as lists, Rust lines at most 72 characters
-
-No Rust line is left longer than 72 characters.
-tests/doc_examples.rs checks the new list form and both width rules.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

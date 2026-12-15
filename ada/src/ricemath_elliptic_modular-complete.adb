@@ -17,7 +17,6 @@ is
    is (True, V);
    function Fail (E : Error) return Result
    is (False, E);
-   --  Checks have no side effects. Keep the first failure in Rust order.
    function "and" (L, R : Result) return Result
    is (if L.Success then R else L);
    function Value (V : Real) return Result
@@ -99,7 +98,6 @@ is
       return
         Fail (No_Convergence_Error ("the arithmetic-geometric mean of E(m)"));
    end Ellipe;
-   --  After u=A/(t+A), degree n integrates to 1/(2n+1), or 3/(2n+3).
    function Series (D : Vector; RD : Boolean) return Real;
    function Series (D : Vector; RD : Boolean) return Real is
       Numer           : constant Real := (if RD then 3.0 else 1.0);

@@ -16,3 +16,4 @@ Formatting checks pass; reused the property-test grid for cross-precision compar
 Final review found no fixture changes or added dependencies; all subprograms stay within 80 lines. Waiting for the full gate.
 Rust standard-mode tests passed in the full gate; no_std verification is now running. The Ada suite remains green.
 Final source build and both Ada instances pass after the zero-count simplification; the full gate is still running no_std checks.
+The full gate passed no_std tests and doctests; documentation and remaining language checks are in progress.

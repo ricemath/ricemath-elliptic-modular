@@ -1,4 +1,5 @@
 with Ada.Directories;
+with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
@@ -55,8 +56,15 @@ package body Document_Tests is
    end Check_Block;
 
    procedure Check_Spec (Path, Page : String) is
-      File : File_Type;
+      File       : File_Type;
+      Base       : constant String := Ada.Directories.Simple_Name (Path);
+      Prefix     : String := Base (Base'First .. Base'Last - 4);
+      Dash       : constant Natural := Index (Prefix, "-");
+      Lower_Page : constant String := Ada.Characters.Handling.To_Lower (Page);
    begin
+      if Dash > 0 then
+         Prefix (Dash) := '.';
+      end if;
       Open (File, In_File, Path);
       while not End_Of_File (File) loop
          declare
@@ -76,10 +84,17 @@ package body Document_Tests is
                declare
                   Ident : constant String := Line (Start + 9 .. Last - 1);
                begin
-                  Head := Index (Page, "." & Ident & ASCII.LF);
-                  if Head = 0 then
-                     Head := Index (Page, "### " & Ident & ASCII.LF);
-                  end if;
+                  Head :=
+                    Index
+                      (Lower_Page,
+                       "### "
+                       & Prefix
+                       & "."
+                       & (if Ident = "To_String" or Ident = "To_Bounded_String"
+                          then "texts."
+                          else "")
+                       & Ada.Characters.Handling.To_Lower (Ident)
+                       & ASCII.LF);
                   Assert (Head > 0, Path & ": undocumented " & Ident);
                   Stop := Index (Page, "### ", Head + 1);
                   if Stop = 0 then

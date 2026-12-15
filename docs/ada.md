@@ -129,340 +129,339 @@ For each example, declare `R` with the return type of the call.
 Check `R.Success` before reading its value. The call gives the parameter types;
 the input line gives the units and limits. Results have no unit unless stated.
 
-### C.Ellipk
+### Ricemath_Elliptic_Modular.Complete.Ellipk
 **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
 
 **Call:** `C.Ellipk (M : Real) return C.Result`. **Inputs:** `m` (the parameter, no unit): a real number. It must be a finite number and not more than 1. **Result:** A real number greater than 0. It is pi/2 when `m` is 0. **Errors:** `m` is not finite or is more than 1. It also fails at `m` = 1, where the value is infinite. It can fail when the iteration does not settle. **Example:** `R := C.Ellipk (0.5);`
 
-### C.Ellipe
+### Ricemath_Elliptic_Modular.Complete.Ellipe
 **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
 
 **Call:** `C.Ellipe (M : Real) return C.Result`. **Inputs:** `m` (the parameter, no unit): a real number. It must be a finite number and not more than 1. **Result:** A real number. It is pi/2 when `m` is 0 and 1 when `m` is 1. **Errors:** `m` is not finite or is more than 1. It can fail when the iteration does not settle. **Example:** `R := C.Ellipe (0.5);`
 
-### C.Carlson_RF
+### Ricemath_Elliptic_Modular.Complete.Carlson_RF
 **In plain words:** Gives the Carlson first-kind RF integral. You can use it to build elliptic integrals from a common set of functions.
 
 **Call:** `C.Carlson_RF (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; at most one of x, y and z may be 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and at least 0. **Result:** The value of the integral. Units: argument^(-1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RF (1.0, 2.0, 3.0);`
 
-### C.Carlson_RD
+### Ricemath_Elliptic_Modular.Complete.Carlson_RD
 **In plain words:** Gives the Carlson second-kind RD integral. You can use it to build elliptic integrals from a common set of functions.
 
 **Call:** `C.Carlson_RD (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and above 0; x and y cannot both be 0. **Result:** The value of the integral. Units: argument^(-3/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RD (1.0, 2.0, 3.0);`
 
-### C.Carlson_RC
+### Ricemath_Elliptic_Modular.Complete.Carlson_RC
 **In plain words:** Gives the Carlson degenerate RC integral. You can use it to build elliptic integrals from a common set of functions.
 
 **Call:** `C.Carlson_RC (X, Y : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; `y` (Real, none): Finite and not 0; negative y selects the Cauchy principal value. **Result:** The value of the integral. Units: argument^(-1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RC (1.0, 2.0);`
 
-### C.Ellipf
+### Ricemath_Elliptic_Modular.Complete.Ellipf
 **In plain words:** Gives the first-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
 
 **Call:** `C.Ellipf (Phi, M : Real) return C.Result`. **Inputs:** `phi` (Real, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2; `m` (Real, none): Finite and at most 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellipf (0.3, 0.5);`
 
-### C.Ellipe_Incomplete
+### Ricemath_Elliptic_Modular.Complete.Ellipe_Incomplete
 **In plain words:** Gives the second-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
 
 **Call:** `C.Ellipe_Incomplete (Phi, M : Real) return C.Result`. **Inputs:** `phi` (Real, radians): Finite.; `m` (Real, none): Finite and at most 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellipe_Incomplete (0.3, 0.5);`
 
-### C.Carlson_RJ
+### Ricemath_Elliptic_Modular.Complete.Carlson_RJ
 **In plain words:** Gives the Carlson third-kind RJ integral. You can use it to build elliptic integrals from a common set of functions.
 
 **Call:** `C.Carlson_RJ (X, Y, Z, P : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; at most one of x, y and z may be 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and at least 0; `p` (Real, none): Finite and above 0. **Result:** The value of the integral. Units: argument^(-3/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RJ (1.0, 2.0, 3.0, 4.0);`
 
-### C.Carlson_RG
+### Ricemath_Elliptic_Modular.Complete.Carlson_RG
 **In plain words:** Gives the Carlson second-kind RG integral. You can use it to build elliptic integrals from a common set of functions.
 
 **Call:** `C.Carlson_RG (X, Y, Z : Real) return C.Result`. **Inputs:** `x` (Real, none): Finite and at least 0; `y` (Real, none): Finite and at least 0; `z` (Real, none): Finite and at least 0. **Result:** The value of the integral. Units: argument^(1/2). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Carlson_RG (1.0, 2.0, 3.0);`
 
-### C.Ellippi
+### Ricemath_Elliptic_Modular.Complete.Ellippi
 **In plain words:** Gives the third-kind elliptic integral over a complete quarter period.
 
 **Call:** `C.Ellippi (N, M : Real) return C.Result`. **Inputs:** `n` (Real, none): Finite and below 1; `m` (Real, none): Finite and below 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellippi (0.2, 0.5);`
 
-### C.Ellippi_Incomplete
+### Ricemath_Elliptic_Modular.Complete.Ellippi_Incomplete
 **In plain words:** Gives the third-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
 
 **Call:** `C.Ellippi_Incomplete (N, Phi, M : Real) return C.Result`. **Inputs:** `n` (Real, none): Finite and below 1; `phi` (Real, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2; `m` (Real, none): Finite and at most 1. **Result:** The value of the integral. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := C.Ellippi_Incomplete (0.2, 0.3, 0.5);`
 
-### N.Nome
+### Ricemath_Elliptic_Modular.Nome.Nome
 **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
 
 **Call:** `N.Nome (M : Real) return N.Result`. **Inputs:** `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A real number `q` from 0 to 1. The ends 0 and 1 give 0 and 1. **Errors:** `m` is not a number from 0 to 1. **Example:** `R := N.Nome (0.5);`
 
-### N.Parameter_From_Nome
+### Ricemath_Elliptic_Modular.Nome.Parameter_From_Nome
 **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
 
 **Call:** `N.Parameter_From_Nome (Q : Real) return N.Result`. **Inputs:** `q` (the nome, no unit): a real number from 0 to 1, including both. **Result:** A real number `m` from 0 to 1. **Errors:** `q` is not a number from 0 to 1. It can fail when the iteration does not settle. **Example:** `R := N.Parameter_From_Nome (0.1);`
 
-### J.Jacobi_Sn_Cn_Dn
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Sn_Cn_Dn
 **In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
 
 **Call:** `J.Jacobi_Sn_Cn_Dn (U, M : Real) return J.Triple_Result`. **Inputs:** `u` (the argument, no unit): any finite real number.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** Three real numbers: sn, cn and dn. **Errors:** `u` is not finite. `m` is not a number from 0 to 1. It can fail when the iteration does not settle. **Example:** `R := J.Jacobi_Sn_Cn_Dn (0.3, 0.5);`
 
-### J.Jacobi_Sn
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Sn
 **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
 
 **Call:** `J.Jacobi_Sn (U, M : Real) return J.Result`. **Inputs:** `u` (the argument, no unit): any finite real number.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A real number from -1 to 1. **Errors:** `u` is not finite. `m` is not a number from 0 to 1. **Example:** `R := J.Jacobi_Sn (0.3, 0.5);`
 
-### J.Jacobi_Cn
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Cn
 **In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
 
 **Call:** `J.Jacobi_Cn (U, M : Real) return J.Result`. **Inputs:** `u` (the argument, no unit): any finite real number.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A real number from -1 to 1. **Errors:** `u` is not finite. `m` is not a number from 0 to 1. **Example:** `R := J.Jacobi_Cn (0.3, 0.5);`
 
-### J.Jacobi_Dn
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Dn
 **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
 
 **Call:** `J.Jacobi_Dn (U, M : Real) return J.Result`. **Inputs:** `u` (the argument, no unit): any finite real number.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A real number. It is never less than the square root of 1 - `m`. **Errors:** `u` is not finite. `m` is not a number from 0 to 1. **Example:** `R := J.Jacobi_Dn (0.3, 0.5);`
 
-### J.Jacobi_Am
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Am
 **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
 
 **Call:** `J.Jacobi_Am (U, M : Real) return J.Result`. **Inputs:** `u` (the argument, no unit): any finite real number.; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A real number, in radians. **Errors:** `u` is not finite. `m` is not a number from 0 to 1. **Example:** `R := J.Jacobi_Am (0.3, 0.5);`
 
-### J.Jacobi_Sn_Cn_Dn_Any_M
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Sn_Cn_Dn_Any_M
 **In plain words:** Gives the three Jacobi values sn, cn and dn for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
 **Call:** `J.Jacobi_Sn_Cn_Dn_Any_M (U, M : Real) return J.Triple_Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** Fields `Sn`, `Cn` and `Dn` are the three real Jacobi values, each a real number. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Cn_Dn_Any_M (0.3, 0.5);`
 
-### J.Jacobi_Sn_Any_M
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Sn_Any_M
 **In plain words:** Gives the Jacobi sn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
 **Call:** `J.Jacobi_Sn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** The real Jacobi sn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Sn_Any_M (0.3, 0.5);`
 
-### J.Jacobi_Cn_Any_M
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Cn_Any_M
 **In plain words:** Gives the Jacobi cn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
 **Call:** `J.Jacobi_Cn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** The real Jacobi cn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Cn_Any_M (0.3, 0.5);`
 
-### J.Jacobi_Dn_Any_M
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Dn_Any_M
 **In plain words:** Gives the Jacobi dn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
 **Call:** `J.Jacobi_Dn_Any_M (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite; its scaled value must also be finite; `m` (Real, none): Any finite number. **Result:** The real Jacobi dn value. No unit. **Errors:** An input violates these limits, or the Landen iteration reaches its limit. **Example:** `R := J.Jacobi_Dn_Any_M (0.3, 0.5);`
 
-### J.Jacobi_Arcsn
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Arcsn
 **In plain words:** Finds the real argument whose Jacobi sn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
 **Call:** `J.Jacobi_Arcsn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from -1 to 1; `m` (Real, none): Finite, from 0 to 1. **Result:** The argument u, in [-K, K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arcsn (0.3, 0.5);`
 
-### J.Jacobi_Arccn
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Arccn
 **In plain words:** Finds the real argument whose Jacobi cn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
 **Call:** `J.Jacobi_Arccn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from -1 to 1; `m` (Real, none): Finite, from 0 to 1. **Result:** The argument u, in [0, 2K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arccn (0.3, 0.5);`
 
-### J.Jacobi_Arcdn
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Arcdn
 **In plain words:** Finds the real argument whose Jacobi dn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
 **Call:** `J.Jacobi_Arcdn (X, M : Real) return J.Result`. **Inputs:** `x` (Real, none): Finite, from sqrt(1 - m) to 1; `m` (Real, none): Finite, above 0 and at most 1. **Result:** The argument u, in [0, K]. At m = 1, a singular endpoint has no finite result. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Arcdn (0.9, 0.5);`
 
-### J.Jacobi_Epsilon
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Epsilon
 **In plain words:** Gives the second-kind integral at the Jacobi amplitude. Use it to integrate the square of dn.
 
 **Call:** `J.Jacobi_Epsilon (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite.; `m` (Real, none): Finite, from 0 to 1. **Result:** The real Jacobi epsilon value. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Epsilon (0.3, 0.5);`
 
-### J.Jacobi_Zeta
+### Ricemath_Elliptic_Modular.Jacobi.Jacobi_Zeta
 **In plain words:** Gives the part of Jacobi epsilon left after its linear term is removed. Use it in formulas for elliptic waves.
 
 **Call:** `J.Jacobi_Zeta (U, M : Real) return J.Result`. **Inputs:** `u` (Real, none): Finite.; `m` (Real, none): Finite, from 0 to 1. **Result:** The real Jacobi zeta value. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := J.Jacobi_Zeta (0.3, 0.5);`
 
-### JC.Jacobi_Sn_Cn_Dn_Complex
+### Ricemath_Elliptic_Modular.Jacobi_Complex.Jacobi_Sn_Cn_Dn_Complex
 **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
 
 **Call:** `JC.Jacobi_Sn_Cn_Dn_Complex (Z : Complex; M : Real) return JC.Triple_Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** Three complex numbers: sn, cn and dn. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole (a point where the value is infinite). It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Sn_Cn_Dn_Complex ((0.3, 0.1), 0.5);`
 
-### JC.Jacobi_Sn_Complex
+### Ricemath_Elliptic_Modular.Jacobi_Complex.Jacobi_Sn_Complex
 **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
 
 **Call:** `JC.Jacobi_Sn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Sn_Complex ((0.3, 0.1), 0.5);`
 
-### JC.Jacobi_Cn_Complex
+### Ricemath_Elliptic_Modular.Jacobi_Complex.Jacobi_Cn_Complex
 **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
 
 **Call:** `JC.Jacobi_Cn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Cn_Complex ((0.3, 0.1), 0.5);`
 
-### JC.Jacobi_Dn_Complex
+### Ricemath_Elliptic_Modular.Jacobi_Complex.Jacobi_Dn_Complex
 **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
 
 **Call:** `JC.Jacobi_Dn_Complex (Z : Complex; M : Real) return JC.Result`. **Inputs:** `z` (a complex number, no unit): both parts must be finite; `m` (the parameter, no unit): a real number from 0 to 1, including both. **Result:** A complex number. **Errors:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type. **Example:** `R := JC.Jacobi_Dn_Complex ((0.3, 0.1), 0.5);`
 
-### T.Theta1
+### Ricemath_Elliptic_Modular.Theta.Theta1
 **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
 
 **Call:** `T.Theta1 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta1 ((0.2, 0.0), (0.1, 0.0));`
 
-### T.Theta2
+### Ricemath_Elliptic_Modular.Theta.Theta2
 **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
 
 **Call:** `T.Theta2 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta2 ((0.2, 0.0), (0.1, 0.0));`
 
-### T.Theta3
+### Ricemath_Elliptic_Modular.Theta.Theta3
 **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
 
 **Call:** `T.Theta3 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta3 ((0.2, 0.0), (0.1, 0.0));`
 
-### T.Theta4
+### Ricemath_Elliptic_Modular.Theta.Theta4
 **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
 
 **Call:** `T.Theta4 (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): both parts must be finite; `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`T.Cx.Num.Theta_Q_Max`). **Result:** A complex number. **Errors:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release). **Example:** `R := T.Theta4 ((0.2, 0.0), (0.1, 0.0));`
 
-### T.Theta1_Prime
+### Ricemath_Elliptic_Modular.Theta.Theta1_Prime
 **In plain words:** Gives the rate of change of theta 1 with `z`. Use it when you need a derivative in a theta formula.
 
 **Call:** `T.Theta1_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta1_Prime ((0.2, 0.0), (0.1, 0.0));`
 
-### T.Theta2_Prime
+### Ricemath_Elliptic_Modular.Theta.Theta2_Prime
 **In plain words:** Gives the rate of change of theta 2 with `z`. Use it when you need a derivative in a theta formula.
 
 **Call:** `T.Theta2_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta2_Prime ((0.2, 0.0), (0.1, 0.0));`
 
-### T.Theta3_Prime
+### Ricemath_Elliptic_Modular.Theta.Theta3_Prime
 **In plain words:** Gives the rate of change of theta 3 with `z`. Use it when you need a derivative in a theta formula.
 
 **Call:** `T.Theta3_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta3_Prime ((0.2, 0.0), (0.1, 0.0));`
 
-### T.Theta4_Prime
+### Ricemath_Elliptic_Modular.Theta.Theta4_Prime
 **In plain words:** Gives the rate of change of theta 4 with `z`. Use it when you need a derivative in a theta formula.
 
 **Call:** `T.Theta4_Prime (Z, Q : Complex) return T.Result`. **Inputs:** `z` (Complex, radians): Both parts finite; `q` (Complex, none): Both parts finite; size at most 0.6. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. Units: per radian. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := T.Theta4_Prime ((0.2, 0.0), (0.1, 0.0));`
 
-### H.Dedekind_Eta
+### Ricemath_Elliptic_Modular.Eta.Dedekind_Eta
 **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
 
 **Call:** `H.Dedekind_Eta (Tau : Complex) return H.Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A complex number. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. **Example:** `R := H.Dedekind_Eta ((0.0, 1.0));`
 
-### H.Eisenstein_E2
+### Ricemath_Elliptic_Modular.Eta.Eisenstein_E2
 **In plain words:** Gives the Eisenstein series E2 at `tau`. You need it for formulas that include a correction under a modular step.
 
 **Call:** `H.Eisenstein_E2 (Tau : Complex) return H.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. No unit. **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := H.Eisenstein_E2 ((0.0, 1.0));`
 
-### M.Eisenstein_E4
+### Ricemath_Elliptic_Modular.Modular.Eisenstein_E4
 **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
 
 **Call:** `M.Eisenstein_E4 (Tau : Complex) return M.Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A complex number. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. **Example:** `R := M.Eisenstein_E4 ((0.0, 1.0));`
 
-### M.Eisenstein_E6
+### Ricemath_Elliptic_Modular.Modular.Eisenstein_E6
 **In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
 
 **Call:** `M.Eisenstein_E6 (Tau : Complex) return M.Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A complex number. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. **Example:** `R := M.Eisenstein_E6 ((0.0, 1.0));`
 
-### M.Modular_Discriminant
+### Ricemath_Elliptic_Modular.Modular.Modular_Discriminant
 **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
 
 **Call:** `M.Modular_Discriminant (Tau : Complex) return M.Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A complex number. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. **Example:** `R := M.Modular_Discriminant ((0.0, 1.0));`
 
-### M.Klein_J
+### Ricemath_Elliptic_Modular.Modular.Klein_J
 **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
 
 **Call:** `M.Klein_J (Tau : Complex) return M.Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A complex number. It is 1728 at `tau` = i. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type. **Example:** `R := M.Klein_J ((0.0, 1.0));`
 
-### M.Weierstrass_G2
+### Ricemath_Elliptic_Modular.Modular.Weierstrass_G2
 **In plain words:** Gives the lattice value g2 for periods 1 and `tau`. Use it as a coefficient in the equation for the Weierstrass function.
 
 **Call:** `M.Weierstrass_G2 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. Units: lattice unit^(-4). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G2 ((0.0, 1.0));`
 
-### M.Weierstrass_G3
+### Ricemath_Elliptic_Modular.Modular.Weierstrass_G3
 **In plain words:** Gives the lattice value g3 for periods 1 and `tau`. Use it with g2 in the equation for the Weierstrass function.
 
 **Call:** `M.Weierstrass_G3 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. Units: lattice unit^(-6). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G3 ((0.0, 1.0));`
 
-### G.Reduce_Tau
+### Ricemath_Elliptic_Modular.Modular_Group.Reduce_Tau
 **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
 
 **Call:** `G.Reduce_Tau (Tau : Complex) return G.Reduce_Result`. **Inputs:** `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0. **Result:** A `Reduced` value. It holds the new `Tau`, the whole numbers `A`, `B`, `C` and `D` of the matrix, and `Eta_Root`, a whole number from 0 to 23. **Errors:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when reduction does not settle. It also fails when the result is not a finite number of the type. **Example:** `R := G.Reduce_Tau ((0.0, 1.0));`
 
 ## Public support functions
-
 These helpers are for callers who need the lower level operations.
 Use finite inputs and keep intermediate values in the range of `Real`.
 For unchecked arithmetic, an invalid input can raise an Ada arithmetic exception.
 The fallible wrappers return error records. String preconditions must hold.
 
-### AGM
+### Ricemath_Elliptic_Modular.Complete.AGM
 **Call:** `C.AGM (A, B : Real) return C.Result`. **Units, limits, result and errors:** Arithmetic-geometric mean; A > 0 and B >= 0. Same units as A and B. No_Convergence at 40 steps. **Example:** `C.AGM (1.0, 0.5)`.
-### Theta
+### Ricemath_Elliptic_Modular.Theta.Theta
 **Call:** `T.Theta (N : Positive; Z, Q : T.Complex; Derivative, Has_Log : Boolean := False; Log_Factor : T.Complex := (0.0, 0.0)) return T.Result`. **Units, limits, result and errors:** Theta N, for N in 1..4. Units and errors follow Theta1. Derivative selects the derivative. Leave Has_Log False for checked inputs; True replaces ln(q) with Log_Factor and skips checks. **Example:** `T.Theta (3, (0.0, 0.0), (0.1, 0.0))`.
-### Matrix_Float
+### Ricemath_Elliptic_Modular.Modular_Group.Matrix_Float
 **Call:** `G.Matrix_Float (V : Long_Long_Integer) return Long_Float`. **Units, limits, result and errors:** Nearest real matrix entry; no unit, no error. **Example:** `G.Matrix_Float (1)`.
-### Matrix_Integer
+### Ricemath_Elliptic_Modular.Modular_Group.Matrix_Integer
 **Call:** `G.Matrix_Integer (V : Long_Float) return Long_Long_Integer`. **Units, limits, result and errors:** Truncate a matrix entry; no unit. NaN maps to zero. Out of range saturates. **Example:** `G.Matrix_Integer (1.5)`.
-### Automorphy_Factor
+### Ricemath_Elliptic_Modular.Modular_Group.Automorphy_Factor
 **Call:** `G.Automorphy_Factor (R : G.Reduced; Tau : G.Complex) return G.Complex`. **Units, limits, result and errors:** Returns c*tau+d; no unit. No checked error. **Example:** `G.Automorphy_Factor (R.Value, (0.0, 1.0))`.
 Use `F` for an instance of `Ricemath_Elliptic_Modular.Float_Ops`.
 
-### F.Epsilon
+### Ricemath_Elliptic_Modular.Float_Ops.Epsilon
 **Call:** `F.Epsilon return Real`. **Units, limits, result and errors:** No input or unit. Returns the spacing above 1. **Example:** `F.Epsilon`.
-### F.From_F64
+### Ricemath_Elliptic_Modular.Float_Ops.From_F64
 **Call:** `F.From_F64 (V : Long_Float) return Real`. **Units, limits, result and errors:** Converts Long_Float to Real in one rounding. Units stay the same. Range errors can occur. **Example:** `F.From_F64 (0.5)`.
-### F.To_F64
+### Ricemath_Elliptic_Modular.Float_Ops.To_F64
 **Call:** `F.To_F64 (X : Real) return Long_Float`. **Units, limits, result and errors:** Converts Real to Long_Float. Units stay the same. Range errors can occur. **Example:** `F.To_F64 (0.5)`.
-### F.Is_Finite
+### Ricemath_Elliptic_Modular.Float_Ops.Is_Finite
 **Call:** `F.Is_Finite (X : Real) return Boolean`. **Units, limits, result and errors:** Returns Boolean: all parts are finite. No unit or error. **Example:** `F.Is_Finite (0.5)`.
-### F.Is_NaN
+### Ricemath_Elliptic_Modular.Float_Ops.Is_NaN
 **Call:** `F.Is_NaN (X : Real) return Boolean`. **Units, limits, result and errors:** Returns Boolean: the input is NaN. No unit or error. **Example:** `F.Is_NaN (0.5)`.
-### F.Abs_Of
+### Ricemath_Elliptic_Modular.Float_Ops.Abs_Of
 **Call:** `F.Abs_Of (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Abs_Of (0.5)`.
-### F.Min
+### Ricemath_Elliptic_Modular.Float_Ops.Min
 **Call:** `F.Min (X, Y : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Min (0.5, 0.5)`.
-### F.Max
+### Ricemath_Elliptic_Modular.Float_Ops.Max
 **Call:** `F.Max (X, Y : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Max (0.5, 0.5)`.
-### F.Sqrt
+### Ricemath_Elliptic_Modular.Float_Ops.Sqrt
 **Call:** `F.Sqrt (X : Real) return Real`. **Units, limits, result and errors:** Returns the principal square root; real inputs must be nonnegative. Output units are the square root of input units. **Example:** `F.Sqrt (0.5)`.
-### F.Exp
+### Ricemath_Elliptic_Modular.Float_Ops.Exp
 **Call:** `F.Exp (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Exp (0.5)`.
-### F.Ln
+### Ricemath_Elliptic_Modular.Float_Ops.Ln
 **Call:** `F.Ln (X : Real) return Real`. **Units, limits, result and errors:** Natural logarithm; real input must be positive and has no unit. Returns Real. Domain errors can occur. **Example:** `F.Ln (0.5)`.
-### F.Sin
+### Ricemath_Elliptic_Modular.Float_Ops.Sin
 **Call:** `F.Sin (X : Real) return Real`. **Units, limits, result and errors:** Input in radians. Returns Real without a unit; finite inputs. No checked error. **Example:** `F.Sin (0.5)`.
-### F.Cos
+### Ricemath_Elliptic_Modular.Float_Ops.Cos
 **Call:** `F.Cos (X : Real) return Real`. **Units, limits, result and errors:** Input in radians. Returns Real without a unit; finite inputs. No checked error. **Example:** `F.Cos (0.5)`.
-### F.Sinh
+### Ricemath_Elliptic_Modular.Float_Ops.Sinh
 **Call:** `F.Sinh (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Sinh (0.5)`.
-### F.Cosh
+### Ricemath_Elliptic_Modular.Float_Ops.Cosh
 **Call:** `F.Cosh (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Cosh (0.5)`.
-### F.Tanh
+### Ricemath_Elliptic_Modular.Float_Ops.Tanh
 **Call:** `F.Tanh (X : Real) return Real`. **Units, limits, result and errors:** Finite real inputs; returns the named operation. Abs_Of, Min and Max keep the input units; Exp, Sinh, Cosh and Tanh take and return values with no unit. Ada arithmetic exceptions can occur outside its domain or range. **Example:** `F.Tanh (0.5)`.
-### F.Asin
+### Ricemath_Elliptic_Modular.Float_Ops.Asin
 **Call:** `F.Asin (X : Real) return Real`. **Units, limits, result and errors:** Input in [-1,1], no unit. Returns radians; a domain error can occur. **Example:** `F.Asin (0.5)`.
-### F.Atan
+### Ricemath_Elliptic_Modular.Float_Ops.Atan
 **Call:** `F.Atan (X : Real) return Real`. **Units, limits, result and errors:** Input has no unit. Returns radians. **Example:** `F.Atan (0.5)`.
-### F.Atan2
+### Ricemath_Elliptic_Modular.Float_Ops.Atan2
 **Call:** `F.Atan2 (Y, X : Real) return Real`. **Units, limits, result and errors:** Returns the angle of (X,Y), in radians. Finite inputs; no checked error. **Example:** `F.Atan2 (0.5, 0.5)`.
-### F.Hypot
+### Ricemath_Elliptic_Modular.Float_Ops.Hypot
 **Call:** `F.Hypot (X, Y : Real) return Real`. **Units, limits, result and errors:** Returns sqrt(X*X+Y*Y) in the input units. Finite inputs; range errors can occur. **Example:** `F.Hypot (0.5, 0.5)`.
-### F.Floor
+### Ricemath_Elliptic_Modular.Float_Ops.Floor
 **Call:** `F.Floor (X : Real) return Real`. **Units, limits, result and errors:** Rounds down to an integer value of Real. Same units; no checked error. **Example:** `F.Floor (0.5)`.
-### F.Round
+### Ricemath_Elliptic_Modular.Float_Ops.Round
 **Call:** `F.Round (X : Real) return Real`. **Units, limits, result and errors:** Rounds half away from zero. Same units as input; no checked error. **Example:** `F.Round (0.5)`.
-### F.Mul_Add
+### Ricemath_Elliptic_Modular.Float_Ops.Mul_Add
 **Call:** `F.Mul_Add (X, A, B : Real) return Real`. **Units, limits, result and errors:** Returns X*A+B with two roundings. Products and B must have the same units; range errors can occur. **Example:** `F.Mul_Add (0.5, 0.5, 0.5)`.
-### F.Scalbn
+### Ricemath_Elliptic_Modular.Float_Ops.Scalbn
 **Call:** `F.Scalbn (X : Real; N : Integer) return Real`. **Units, limits, result and errors:** Returns X*2**N in the input units; range errors can occur. **Example:** `F.Scalbn (0.5, 2)`.
 Use `X` for an instance of `Ricemath_Elliptic_Modular.Complex_Ops`.
 
-### X.Is_Finite
+### Ricemath_Elliptic_Modular.Complex_Ops.Is_Finite
 **Call:** `X.Is_Finite (Z : Complex) return Boolean`. **Units, limits, result and errors:** Returns Boolean: all parts are finite. No unit or error. **Example:** `X.Is_Finite ((0.5, 0.0))`.
-### X.Check_Finite_C
+### Ricemath_Elliptic_Modular.Complex_Ops.Check_Finite_C
 **Call:** `X.Check_Finite_C (Name : String; Z : Complex) return Complex_Result`. **Units, limits, result and errors:** Returns Z on success; Invalid_Input with Name if a part is not finite. Units stay the same. **Example:** `X.Check_Finite_C ("m", (0.5, 0.0))`.
-### X.Value_C
+### Ricemath_Elliptic_Modular.Complex_Ops.Value_C
 **Call:** `X.Value_C (Z : Complex) return Complex_Result`. **Units, limits, result and errors:** Returns Z on success; No_Value if a part is not finite. Units stay the same. **Example:** `X.Value_C ((0.5, 0.0))`.
-### X."+"
+### Ricemath_Elliptic_Modular.Complex_Ops."+"
 **Call:** `X."+" (L, R : Complex) return Complex`. **Units, limits, result and errors:** Complex arithmetic on finite values. Add and subtract equal units; multiplication and division combine units. No checked error; avoid a zero divisor. **Example:** `X."+" ((0.5, 0.0), (0.5, 0.0))`.
-### X."-"
+### Ricemath_Elliptic_Modular.Complex_Ops."-"
 **Call:** `X."-" (L, R : Complex) return Complex`. **Units, limits, result and errors:** Complex arithmetic on finite values. Add and subtract equal units; multiplication and division combine units. No checked error; avoid a zero divisor. **Example:** `X."-" ((0.5, 0.0), (0.5, 0.0))`.
-### X."-"
+### Ricemath_Elliptic_Modular.Complex_Ops."-"
 **Call:** `X."-" (Z : Complex) return Complex`. **Units, limits, result and errors:** Complex arithmetic on finite values. Add and subtract equal units; multiplication and division combine units. No checked error; avoid a zero divisor. **Example:** `X."-" ((0.5, 0.0))`.
-### X."*"
+### Ricemath_Elliptic_Modular.Complex_Ops."*"
 **Call:** `X."*" (L, R : Complex) return Complex`. **Units, limits, result and errors:** Complex arithmetic on finite values. Add and subtract equal units; multiplication and division combine units. No checked error; avoid a zero divisor. **Example:** `X."*" ((0.5, 0.0), (0.5, 0.0))`.
-### X."/"
+### Ricemath_Elliptic_Modular.Complex_Ops."/"
 **Call:** `X."/" (L, R : Complex) return Complex`. **Units, limits, result and errors:** Complex arithmetic on finite values. Add and subtract equal units; multiplication and division combine units. No checked error; avoid a zero divisor. **Example:** `X."/" ((0.5, 0.0), (0.5, 0.0))`.
-### X.Scale
+### Ricemath_Elliptic_Modular.Complex_Ops.Scale
 **Call:** `X.Scale (Z : Complex; K : Real) return Complex`. **Units, limits, result and errors:** Returns Z*K; finite inputs. Units multiply. No checked error. **Example:** `X.Scale ((0.5, 0.0), 0.5)`.
-### X.Abs_C
+### Ricemath_Elliptic_Modular.Complex_Ops.Abs_C
 **Call:** `X.Abs_C (Z : Complex) return Real`. **Units, limits, result and errors:** Returns the modulus in the input units; finite inputs. No checked error. **Example:** `X.Abs_C ((0.5, 0.0))`.
-### X.Arg
+### Ricemath_Elliptic_Modular.Complex_Ops.Arg
 **Call:** `X.Arg (Z : Complex) return Real`. **Units, limits, result and errors:** Returns the principal argument in radians; finite input. No checked error. **Example:** `X.Arg ((0.5, 0.0))`.
-### X.Exp
+### Ricemath_Elliptic_Modular.Complex_Ops.Exp
 **Call:** `X.Exp (Z : Complex) return Complex`. **Units, limits, result and errors:** Principal complex exponential; no units. Finite inputs; no checked error. **Example:** `X.Exp ((0.5, 0.0))`.
-### X.Sqrt
+### Ricemath_Elliptic_Modular.Complex_Ops.Sqrt
 **Call:** `X.Sqrt (Z : Complex) return Complex`. **Units, limits, result and errors:** Principal complex square root; square root of input units. Finite inputs; no checked error. **Example:** `X.Sqrt ((0.5, 0.0))`.
 The following functions belong to the root package (and its `Texts` package).
 
@@ -481,7 +480,6 @@ The following functions belong to the root package (and its `Texts` package).
 ### Ricemath_Elliptic_Modular.Message
 **Call:** `Ricemath_Elliptic_Modular.Message (E : Error) return String`. **Units, limits, result and errors:** Returns the error as a String. No unit or error. **Example:** `Ricemath_Elliptic_Modular.Message (No_Value_Error ("pole"))`.
 ## Release notes
-
 Version 0.1.1 adds the native Ada 2022 interface, generic real types,
 error values and this checked example. This interface includes complete,
 incomplete and Carlson integrals, real and complex Jacobi functions, inverses,
@@ -491,7 +489,6 @@ and the lattice invariants g2 and g3.
 Not in this language: theta_tau, weierstrass_p, weierstrass_p_prime, weierstrass_zeta, weierstrass_sigma
 
 ## Licence
-
 Choose the MIT licence or the Apache Licence 2.0. The links below give both texts.
 
 ---

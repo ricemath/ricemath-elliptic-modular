@@ -1,0 +1,243 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_elliptic_modular.jacobi%b  ricemath_elliptic_modular-jacobi.adb  6c15088d NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_elliptic_modular%s  ricemath_elliptic_modular.adb  ricemath_elliptic_modular.ali
+W ricemath_elliptic_modular.float_ops%s  ricemath_elliptic_modular-float_ops.adb  ricemath_elliptic_modular-float_ops.ali
+
+U ricemath_elliptic_modular.jacobi%s  ricemath_elliptic_modular-jacobi.ads  03cff78f BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+Z ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_elliptic_modular%s  ricemath_elliptic_modular.adb  ricemath_elliptic_modular.ali
+W ricemath_elliptic_modular.complete%s  ricemath_elliptic_modular-complete.adb  ricemath_elliptic_modular-complete.ali
+Z ricemath_elliptic_modular.float_ops%s  ricemath_elliptic_modular-float_ops.adb  ricemath_elliptic_modular-float_ops.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_elliptic_modular.ads  20261215072350 4d2c2250 ricemath_elliptic_modular%s
+D ricemath_elliptic_modular-complete.ads  20261215072350 62069ea3 ricemath_elliptic_modular.complete%s
+D ricemath_elliptic_modular-complete.adb  20261215072350 58db25fd ricemath_elliptic_modular.complete%b
+D ricemath_elliptic_modular-float_ops.ads  20261215072350 19f0bd2a ricemath_elliptic_modular.float_ops%s
+D ricemath_elliptic_modular-float_ops.adb  20261215072350 2fb54d41 ricemath_elliptic_modular.float_ops%b
+D ricemath_elliptic_modular-jacobi.ads  20261215072350 2ce54b7c ricemath_elliptic_modular.jacobi%s
+D ricemath_elliptic_modular-jacobi.adb  20261215072350 ddbe5978 ricemath_elliptic_modular.jacobi%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [jacobi ricemath_elliptic_modular 5 35 none]
+X 1 ada.ads
+16K9*Ada 20e8 18|1r6 34r44
+X 2 a-numeri.ads
+16K13*Numerics 35e17 18|1w10 34r48
+21N4*Pi 18|34r57
+X 12 ricemath_elliptic_modular.ads
+4K9*Ricemath_Elliptic_Modular 87e30 17|1r6 5r9 8r29 62r5 18|2r6 4r14 7r23
+. 234r5
+35R9*Error 44e14 17|16r19 18|27r19
+46V13*Invalid_Input_Error{35R9} 18|12s21 20s11 200s25
+55V13*No_Convergence_Error{35R9} 18|76s16
+X 13 ricemath_elliptic_modular-complete.ads
+5k35*Complete 58e39 17|1w32 8r55
+10R9 Result 17|9r32[8]
+10b17 Success{boolean} 18|58r16[17|8] 62r16[17|8] 119r20[17|8] 123r20[17|8]
+. 165r16[17|8] 174r16[17|8] 178r20[17|8] 183r16[17|8] 187r16[17|8] 196r16[17|8]
+. 203r16[17|8] 213r15[17|8] 220r17[17|8] 224r16[17|8] 228r16[17|8]
+13*13 Value{17|4F9} 18|213r59[17|8] 231r18[17|8] 231r28[17|8] 232r24[17|8]
+16r13 Err{12|35R9} 18|59r27[17|8] 63r27[17|8] 120r31[17|8] 124r31[17|8]
+25V13 Ellipk{10R9[17|8]} 18|227s22[17|8]
+28V13 Ellipe{10R9[17|8]} 18|223s22[17|8]
+41V13 Ellipf{10R9[17|8]} 18|178s43[17|8] 190s24[17|8] 207s24[17|8]
+44V13 Ellipe_Incomplete{10R9[17|8]} 18|213s38[17|8]
+X 15 ricemath_elliptic_modular-float_ops.ads
+8k35*Float_Ops 49e40 18|2w32 7r49
+12V13 Epsilon{17|4F9} 18|71s25[7]
+18V13 Is_Finite{boolean} 18|10s11[7] 14s15[7]
+22V13 Min{17|4F9} 18|206s12[7]
+24V13 Sqrt{17|4F9} 18|69s16[7] 70s12[7] 80s15[7] 88s36[7] 127s15[7] 132s15[7]
+. 190s39[7] 202s29[7] 206s17[7]
+27V13 Sin{17|4F9} 18|38s21[7] 85s46[7] 88s21[7]
+28V13 Cos{17|4F9} 18|87s13[7]
+29V13 Sinh{17|4F9} 18|36s20[7]
+30V13 Cosh{17|4F9} 18|37s19[7]
+32V13 Asin{17|4F9} 18|85s24[7] 178s51[7] 207s32[7]
+33V13 Atan{17|4F9} 18|36s14[7]
+36V13 Atan2{17|4F9} 18|190s32[7]
+47V13 Scalbn{17|4F9} 18|83s14[7]
+X 17 ricemath_elliptic_modular-jacobi.ads
+4F9 Real 8r65 13r26 24r37 26r31 28r31 30r31 33r31 38r43 40r37 42r37 44r37
+. 48r34 51r34 55r34 58r36 61r33 18|7r60 9r40 13r49 24r30 30r29 31r29 32r21
+. 33r21 48r31 48r55 50r28 51r28 53r41 55r24 90r37 106r31 108r31 110r31 112r31
+. 114r43 117r15 141r30 142r30 155r37 157r37 159r37 161r35 162r35 171r34 180r34
+. 192r34 194r11 209r36 215r33 218r15
+5k35*Jacobi 12|4k9 17|4z9 62l31 62e37 18|4b40 234l31 234t37
+8K12*Integrals[13|5] 9r22 18|178r33 190r14 207r14 213r28 223r12 227r12
+9R12*Result{13|10R9[8]} 26r44 28r44 30r44 33r44 40r50 42r50 44r50 48r47 51r47
+. 55r47 58r49 61r46 18|9r53 13r62 52r24 96r56 106r44 108r44 110r44 112r44
+. 115r15 141r53 142r53 155r50 157r50 159r50 161r48 162r48 163r11 171r47 172r11
+. 180r47 181r11 192r47 193r11 209r49 210r20 215r46 216r24 217r15
+10R9*Triple_Result 10d24 18e14 24r50 38r56 18|90r50 114r56 116r15 143r20
+10b24 Success{boolean} 11r12 18|129r23 135r18 146r19
+13*13 Sn{4F9} 18|129r45 136r27 151r33
+13*17 Cn{4F9} 18|129r61 136r46 152r33
+13*21 Dn{4F9} 18|129r55 136r35 136r53 136r65 153r33
+16r13 Err{12|35R9} 18|147r25
+24V13*Jacobi_Sn_Cn_Dn{10R9} 24>30 24>33 18|90b13 94l8 94t23 128s15 133s15
+. 139s14
+24*30 U{4F9} 18|90b30 91r38
+24*33 M{4F9} 18|90b33 91r41
+26V13*Jacobi_Sn{9R12} 26>24 26>27 18|106b13
+26*24 U{4F9} 18|107r30
+26*27 M{4F9} 18|107r33
+28V13*Jacobi_Cn{9R12} 28>24 28>27 18|108b13
+28*24 U{4F9} 18|109r30
+28*27 M{4F9} 18|109r33
+30V13*Jacobi_Dn{9R12} 30>24 30>27 18|110b13
+30*24 U{4F9} 18|111r30
+30*27 M{4F9} 18|111r33
+33V13*Jacobi_Am{9R12} 33>24 33>27 18|112b13 210s30
+33*24 U{4F9} 18|113r30
+33*27 M{4F9} 18|113r33
+38V13*Jacobi_Sn_Cn_Dn_Any_M{10R9} 38>36 38>39 18|114b13 140l8 140t29 143s37
+38*36 U{4F9} 18|114b36 122r29 128r32 133r32 139r31
+38*39 M{4F9} 18|114b39 115r38 126r10 127r21 128r45 130r13 131r21 133r40 139r34
+40V13*Jacobi_Sn_Any_M{9R12} 40>30 40>33 18|155b13
+40*30 U{4F9} 18|156r18
+40*33 M{4F9} 18|156r21
+42V13*Jacobi_Cn_Any_M{9R12} 42>30 42>33 18|157b13
+42*30 U{4F9} 18|158r18
+42*33 M{4F9} 18|158r21
+44V13*Jacobi_Dn_Any_M{9R12} 44>30 44>33 18|159b13
+44*30 U{4F9} 18|160r18
+44*33 M{4F9} 18|160r21
+48V13*Jacobi_Arcsn{9R12} 48>27 48>30 18|171b13 179l8 179t20
+48*27 X{4F9} 18|171b27 172r35 177r27 178r57
+48*30 M{4F9} 18|171b30 177r30 178r61
+51V13*Jacobi_Arccn{9R12} 51>27 51>30 18|180b13 191l8 191t20
+51*27 X{4F9} 18|180b27 181r35 186r27 190r52 190r64 190r69
+51*30 M{4F9} 18|180b30 186r30 190r73
+55V13*Jacobi_Arcdn{9R12} 55>27 55>30 18|192b13 208l8 208t20
+55*27 X{4F9} 18|192b27 193r36 202r26 206r30 206r42
+55*30 M{4F9} 18|192b30 193r39 199r10 202r41 206r47 207r42
+58V13*Jacobi_Epsilon{9R12} 58>29 58>32 18|209b13 214l8 214t22 216s34
+58*29 U{4F9} 18|209b29 210r41
+58*32 M{4F9} 18|209b32 210r44 213r66
+61V13*Jacobi_Zeta{9R12} 61>26 61>29 18|215b13 233l8 233t19
+61*26 U{4F9} 18|215b26 216r50 232r32
+61*29 M{4F9} 18|215b29 216r53 220r33 223r30 227r30
+X 18 ricemath_elliptic_modular-jacobi.adb
+7K12 Ops[15|8] 8r8
+9V13 Finite{17|9R12} 9>21 9>36 15s13 61s12 115s25 122s16 163s21
+9a21 Name{string} 12r42
+9*36 X{17|4F9} 10r22
+13V13 Checked{17|9R12} 13>22 13>37 13>40 13>44 52s34 168s12 172s21 181s21
+. 202s12
+13a22 Name{string} 15r21 20r32
+13*37 X{17|4F9} 14r26 15r27 16r14 16r31
+13*40 Lo{17|4F9} 16r19
+13*44 Hi{17|4F9} 16r36
+21R9 Values 21d17 29e14 30r42 31r42 50r41 51r41 91r20 96r31
+21b17 Success{boolean} 22r12 93r20 97r17
+24*13 Sn{17|4F9} 93r42 102r36
+24*17 Cn{17|4F9} 93r48 103r36
+24*21 Dn{17|4F9} 93r54 104r36
+24*25 Am{17|4F9} 105r36
+27r13 Err{12|35R9} 93r73 98r23
+30V13 Hyperbolic{21R9} 30>25 31b13 49l8 49t18 66s17
+30*25 U{17|4F9} 31b25 36r26 37r25 45r17 48r17
+32*7 Phi{17|4F9} 36m7 38r26 38r40
+33*7 Cn{17|4F9} 37m7 38r32 38r36
+34f7 C64_Half_Pi{long_float} 48r37 48r61
+50V13 Landen{21R9} 50>21 50>24 51b13 89l8 89t14 91s30 107s22 109s22 111s22
+. 113s22
+50*21 U{17|4F9} 51b21 61r25 66r29 83r22
+50*24 M{17|4F9} 51b24 52r48 65r10 69r22 70r24 88r49 88r54
+52r7 R{17|9R12} 58r14 59r25 61m7 62r14 63r25
+53A12 Vector(17|4F9)<integer> 54r24
+54a7 A{53A12} 68m7 71r35 73r17 78r17 80r21 81m10 83r26 85r38
+54a10 C{53A12} 69m7 71r17 79m10 79r20 79r32 85r30
+55*7 B{17|4F9} 70m7 78r29 80m10 80r33
+55*10 An{17|4F9} 78m10 79r52 81r19
+55*14 Phi{17|4F9} 83m7 85m10 85r18 85r51 87r18 88r26 88r68
+55*19 Cn{17|4F9} 87m7 88r32 88r58 88r63
+56i7 N{natural} 71r20 71r38 72m10 72r15 73r13 78r20 79r13 79r23 79r35 80r24
+. 81r13 83r29 83r33 84r29
+84i11 I{integer} 85r33 85r41
+91r7 V{21R9} 93r18 93r40 93r46 93r52 93r71
+95E9 Part 95e55 96r43 141r40 142r40
+95n18 Sine{95E9} 102r19 107r37 151r21 156r24
+95n24 Cosine{95E9} 103r19 109r37 152r21 158r24
+95n32 Delta_Value{95E9} 104r19 111r37 160r24
+95n45 Amplitude{95E9} 105r19 113r37
+96V13 Select_Value{17|9R12} 96>27 96>39 107s8 109s8 111s8 113s8
+96r27 V{21R9} 97r15 98r21 102r34 103r34 104r34 105r34
+96e39 P{95E9} 101r17
+115r7 Check{17|9R12} 119r14 120r25 122m7 123r14 124r25
+116r7 V{17|10R9} 128m10 129r21 129r43 129r53 129r59 129r70 133m10 135r16
+. 136r25 136r33 136r44 136r51 136r63 137r18
+117*7 N{17|4F9} 131m10 132r21 133r44
+117*10 R{17|4F9} 127m10 128r36 129r50 132m10 133r36 136r40
+141V13 Any_Part{17|9R12} 141>23 141>26 141>36 142b13 154l8 154t16 156s8 158s8
+. 160s8
+141*23 U{17|4F9} 142b23 143r60
+141*26 M{17|4F9} 142b26 143r63
+141e36 P{95E9} 142b36 150r19
+143r7 V{17|10R9} 146r17 147r23 151r31 152r31 153r31
+161V13 Check_Inverse{17|9R12} 161>28 161>31 162b13 170l8 170t21 177s12 186s12
+. 193s21
+161*28 X{17|4F9} 162b28 163r34
+161*31 M{17|4F9} 162b31 168r26
+163r7 R{17|9R12} 165r14 166r17 168m7 169r14
+172r7 R{17|9R12} 174r14 175r17 177m7 178r18 178r69
+181r7 R{17|9R12} 183r14 184r17 186m7 187r14 188r17
+193r7 R{17|9R12} 196r14 197r17 202m7 203r14 204r17
+194*7 S{17|4F9} 206m7 207r38
+210r7 R{17|9R12} 213r13 213r57 213r74
+216r7 Ep{17|9R12} 220r14 221r17 232r21
+217r7 E{17|9R12} 223m7 224r14 225r17 231r16
+217r10 K{17|9R12} 227m7 228r14 229r17 231r26
+218*7 Ratio{17|4F9} 231m7 232r36
+

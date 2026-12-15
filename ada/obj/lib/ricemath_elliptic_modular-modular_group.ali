@@ -1,0 +1,178 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_LONG_LONG_INTEGERS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_elliptic_modular.modular_group%b  ricemath_elliptic_modular-modular_group.adb  ff627421 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_elliptic_modular%s  ricemath_elliptic_modular.adb  ricemath_elliptic_modular.ali
+W ricemath_elliptic_modular.float_ops%s  ricemath_elliptic_modular-float_ops.adb  ricemath_elliptic_modular-float_ops.ali
+
+U ricemath_elliptic_modular.modular_group%s  ricemath_elliptic_modular-modular_group.ads  8013f937 BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_elliptic_modular%s  ricemath_elliptic_modular.adb  ricemath_elliptic_modular.ali
+W ricemath_elliptic_modular.complex_ops%s  ricemath_elliptic_modular-complex_ops.adb  ricemath_elliptic_modular-complex_ops.ali
+Z ricemath_elliptic_modular.float_ops%s  ricemath_elliptic_modular-float_ops.adb  ricemath_elliptic_modular-float_ops.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_elliptic_modular.ads  20261215072350 4d2c2250 ricemath_elliptic_modular%s
+D ricemath_elliptic_modular.adb  20261215072350 956c6c81 ricemath_elliptic_modular%b
+D ricemath_elliptic_modular-complex_ops.ads  20261215072350 6e6f4ddc ricemath_elliptic_modular.complex_ops%s
+D ricemath_elliptic_modular-complex_ops.adb  20261215072350 b50d662f ricemath_elliptic_modular.complex_ops%b
+D ricemath_elliptic_modular-float_ops.ads  20261215072350 19f0bd2a ricemath_elliptic_modular.float_ops%s
+D ricemath_elliptic_modular-float_ops.adb  20261215072350 2fb54d41 ricemath_elliptic_modular.float_ops%b
+D ricemath_elliptic_modular-modular_group.ads  20261215072350 a35096bb ricemath_elliptic_modular.modular_group%s
+D ricemath_elliptic_modular-modular_group.adb  20261215072350 c17cf813 ricemath_elliptic_modular.modular_group%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [modular_group ricemath_elliptic_modular 5 35 none]
+X 1 ada.ads
+16K9*Ada 20e8 20|1r6 10r41 11r41
+X 3 a-numeri.ads
+16K13*Numerics 35e17 20|1w10 10r45 11r45
+21N4*Pi 20|10r54 11r54
+X 13 ricemath_elliptic_modular.ads
+4K9*Ricemath_Elliptic_Modular 87e30 19|1r6 5r9 8r22 36r5 20|2r6 4r14 7r23
+. 126r5
+11N4*Reduce_Max_Steps 20|78r31
+35R9*Error 44e14 19|17r19
+46V13*Invalid_Input_Error{35R9} 20|76s13
+49V13*Unsupported_Error{35R9} 20|87s19
+55V13*No_Convergence_Error{35R9} 20|104s13
+72R12 Complex
+73*10 Re{19|4F9} 20|44r35[15|10[19|8]] 57r40[15|10[19|8]] 80r28[15|10[19|8]]
+. 94r20[15|10[19|8]] 94r27[15|10[19|8]]
+74*10 Im{19|4F9} 20|44r51[15|10[19|8]] 58r40[15|10[19|8]] 94r34[15|10[19|8]]
+. 94r41[15|10[19|8]]
+78R12 Reduced 19|10r30[15|10[19|8]]
+79r10 Tau{72R12[15|10[19|8]]} 20|118m11[15|10[19|8]]
+80i10 A{long_long_integer} 20|119m11[15|10[19|8]]
+80i13 B{long_long_integer} 20|120m11[15|10[19|8]]
+81i10 C{long_long_integer} 20|41r50[15|10[19|8]] 121m11[15|10[19|8]]
+81i13 D{long_long_integer} 20|42r50[15|10[19|8]] 122m11[15|10[19|8]]
+82i10 Eta_Root{integer} 20|123m11[15|10[19|8]]
+X 15 ricemath_elliptic_modular-complex_ops.ads
+6k35*Complex_Ops 47e42 19|1w32 8r48
+10K12 Num[13|64] 19|10r26[8]
+11R12 Complex{13|72R12[10[19|8]]} 19|9r26[8]
+13R9 Complex_Result 20|56r28[19|8] 68r19[19|8]
+13b25 Success{boolean} 20|71r21[19|8] 113r20[19|8]
+16r13 Value{11R12[19|8]} 20|118r29[19|8]
+19r13 Err{13|35R9} 20|72r32[19|8] 114r31[19|8]
+26V13 Check_Finite_C{13R9[19|8]} 20|56s46[19|8]
+29V13 Value_C{13R9[19|8]} 20|112s16[19|8]
+37V14 "/"{11R12[19|8]} 20|50s8[19|8]
+41V13 Arg{19|4F9} 20|98s28[19|8] 110s22[19|8]
+X 17 ricemath_elliptic_modular-float_ops.ads
+8k35*Float_Ops 49e40 20|2w32 7r49
+12V13 Epsilon{19|4F9} 20|60s52[7]
+16V13 To_F64{long_float} 20|53s28[7]
+41V13 Round{19|4F9} 20|80s19[7] 111s29[7]
+44V13 Mul_Add{19|4F9} 20|44s19[7] 49s13[7] 50s15[7] 109s17[7]
+47V13 Scalbn{19|4F9} 20|59s40[7]
+X 19 ricemath_elliptic_modular-modular_group.ads
+4F9 Real 8r61 20|7r60 12r27 12r35 13r27 13r35 16r37 41r20 41r28 42r20 42r28
+. 48r28 52r22 57r28 58r28 59r28 59r53 60r28 63r19 66r19
+5k35*Modular_Group 13|4k9 19|4z9 36l31 36e44 20|4b40 126l31 126t44
+8K12*Cx[15|6] 9r23 10r23 20|8r8
+9R12*Complex{15|11R12[8]} 26r51 26r67 35r31 20|40r51 40r67 48r53 55r31 65r19
+. 67r19
+10R12*Reduced{13|78R12[15|10[19|8]]} 14r21 26r36 20|40r36
+11R9*Reduce_Result 11d24 19e14 35r47 20|55r47
+11b24 Success{boolean} 12r12
+14r13 Value{10R12}
+17r13 Err{13|35R9}
+21V13*Matrix_Float{long_float} 21>27 20|18b13 41s34 42s34
+21i27 V{long_long_integer} 20|19r20
+24V13*Matrix_Integer{long_long_integer} 24>29 20|21b13 38l8 38t22 53s8
+24f29 V{long_float} 20|21b29 23r15 23r46 24r13 26r16 30r17 32r13 34r13 37r56
+26V13*Automorphy_Factor{9R12} 26>32 26>45 20|40b13 45l8 45t25
+26r32 R{10R12} 20|40b32 41r48 42r48
+26r45 Tau{9R12} 20|40b45 44r31 44r47
+35V13*Reduce_Tau{11R9} 35>25 20|55b13 124l8 124t18
+35r25 Tau{9R12} 20|55b25 56r69 57r36 58r36
+X 20 ricemath_elliptic_modular-modular_group.adb
+7K12 Ops[17|8] 44r15 49r9 50r11 53r24 59r36 60r48 80r15 109r13 111r25
+10f4 C64_Pi{long_float} 12r41
+11f4 C64_Half_Pi{long_float} 13r41
+12*4 Pi{19|4F9} 110r46
+13*4 Half_Pi{19|4F9} 98r38
+14f4 Two_63{long_float} 32r18 34r19
+16A9 Matrix(19|4F9)<integer> 48r38 61r19
+41*7 C{19|4F9} 44r28 44r43
+42*7 D{19|4F9} 44r39
+48V13 Mobius{19|9R12} 48>21 48>24 48>34 79s15 92s18 112s25
+48*21 X{19|4F9} 49r29 50r31
+48*24 Y{19|4F9} 49r48 50r50
+48a34 M{16A9} 49r22 49r32 49r40 50r24 50r34 50r42
+52V13 Int{long_long_integer} 52>18 91s29 111s20 119s23 120s23 121s23 122s23
+52*18 V{19|4F9} 53r36
+56r7 Finite{15|13R9[19|8]} 71r14 72r25
+57*7 X{19|4F9} 79r23 92r26 109r33 112r33
+58*7 Y{19|4F9} 73r13 79r26 92r29 109r52 112r36
+59*7 Limit{19|4F9} 84r29 84r56
+60*7 Threshold{19|4F9} 94r46
+61a7 M{16A9} 79r29 82m13 82r22 82r34 83m13 83r22 83r34 84r20 84r47 92r32
+. 99m10 99r17 99r25 99r32 99r39 106r10 106r31 106r52 107m10 107r17 107r25
+. 107r33 107r41 109r26 109r36 109r44 112r39 119r28 120r28 121r28 122r28
+62i7 Nmod{long_long_integer} 91m13 91r22 111r13
+63*7 Phase{19|4F9} 98m10 98r19 110r14
+64b7 Stopped{boolean} 95m13 101r14
+65r7 T{19|9R12} 79m10 80r26 92m13 94r18 94r25 94r32 94r39 98r33
+66*7 N{19|4F9} 80m10 81r13 82r30 83r30 91r34
+66*10 Rr{19|4F9} 110m7 111r36
+67r7 S{19|9R12} 109m7 110r27
+68r7 Point{15|13R9[19|8]} 112m7 113r14 114r25 118r23
+69i7 R{long_long_integer} 111m7 123r32
+78i11 Unused_Step{integer}
+

@@ -12,3 +12,4 @@ All fixture and property cases passed; consolidated side-effect-free checks whil
 Added Rust cross-precision cases and kept array operations in their original arithmetic order; checking final size and rerunning the Ada suite.
 Added first-error-priority assertions for n and phi, and verified both precision suites again; full gate continues through C and language bindings.
 Final Ada suite completed in 0.31 seconds; numerical fixtures, error names, endpoint behavior, Legendre relation, integral identities and cross-precision cases all pass.
+Formatting checks pass; reused the property-test grid for cross-precision comparisons to keep the complete change small.

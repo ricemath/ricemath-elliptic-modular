@@ -1,3 +1,4 @@
+with Ada.Numerics;
 with Ricemath_Elliptic_Modular.Float_Ops;
 
 package body Ricemath_Elliptic_Modular.Jacobi
@@ -26,6 +27,24 @@ is
             Err : Error;
       end case;
    end record;
+   function Hyperbolic (U : Real) return Values;
+   function Hyperbolic (U : Real) return Values is
+      Phi         : constant Real := Atan (Sinh (U));
+      Cn          : constant Real := 1.0 / Cosh (U);
+      C64_Half_Pi : constant Long_Float := Ada.Numerics.Pi / 2.0;
+   begin
+      return (True, Sin (Phi), Cn, Cn, Phi);
+   exception
+      when Constraint_Error =>
+         --  Ada hyperbolic overflow replaces Rust's infinities. The Jacobi
+         --  values have already rounded to their finite limits here.
+         return
+           (True,
+            (if U < 0.0 then -1.0 else 1.0),
+            0.0,
+            0.0,
+            (if U < 0.0 then -Real (C64_Half_Pi) else Real (C64_Half_Pi)));
+   end Hyperbolic;
    function Landen (U, M : Real) return Values;
    function Landen (U, M : Real) return Values is
       R              : Result := Checked ("m", M, 0.0, 1.0);
@@ -42,9 +61,7 @@ is
          return (False, R.Err);
       end if;
       if M = 1.0 then
-         Phi := Atan (Sinh (U));
-         Cn := 1.0 / Cosh (U);
-         return (True, Sin (Phi), Cn, Cn, Phi);
+         return Hyperbolic (U);
       end if;
       A (0) := 1.0;
       C (0) := Sqrt (M);

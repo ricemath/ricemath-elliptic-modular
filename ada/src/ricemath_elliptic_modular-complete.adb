@@ -147,13 +147,11 @@ is
    function Check_Carlson (A : Vector; RD : Boolean) return Result;
    function Check_Carlson (A : Vector; RD : Boolean) return Result is
       R     : constant Result := Nonnegative (A);
-      Zeros : Natural := 0;
+      Zeros : constant Natural :=
+        Boolean'Pos (A (0) = 0.0)
+        + Boolean'Pos (A (1) = 0.0)
+        + Boolean'Pos (A (2) = 0.0);
    begin
-      for V of A loop
-         if V = 0.0 then
-            Zeros := Zeros + 1;
-         end if;
-      end loop;
       return
         R
         and (if Zeros > 1 or else (RD and A (2) = 0.0)

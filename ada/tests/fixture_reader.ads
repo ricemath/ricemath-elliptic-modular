@@ -22,6 +22,7 @@ package Fixture_Reader is
       Rows    : Row_Vectors.Vector;
    end record;
 
+   function Split (Line : String) return String_Vectors.Vector;
    function Read (Path : String) return Table;
 
    --  The index of a column (Bad_Fixture when it is missing).

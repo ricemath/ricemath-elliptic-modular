@@ -10,8 +10,17 @@ package body Replay is
    function Within (Err, Bound : Long_Float) return Boolean
    is (Err <= Bound);
 
-   function Hypot (X, Y : Long_Float) return Long_Float
-   is (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y));
+   function Hypot (X, Y : Long_Float) return Long_Float is
+      Big   : constant Long_Float := Long_Float'Max (abs X, abs Y);
+      Small : constant Long_Float := Long_Float'Min (abs X, abs Y);
+   begin
+      if Big = 0.0 or else X /= X or else Y /= Y then
+         return X + Y;
+      end if;
+      return
+        Big
+        * Ada.Numerics.Long_Elementary_Functions.Sqrt (1.0 + (Small / Big)**2);
+   end Hypot;
 
    --  The error of an error field: the kind and the input name must agree.
    function Same_Error (Got : Error; Want : String) return Boolean is

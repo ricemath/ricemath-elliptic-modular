@@ -6,6 +6,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with Extra_Tests;
 with Ricemath_Elliptic_Modular;
 
 procedure Test_Runner is
@@ -141,6 +142,13 @@ procedure Test_Runner is
       package Float_Tests is new Numeric_Tests (Float, "Float");
       package Long_Tests is new Numeric_Tests (Long_Float, "Long_Float");
 
+      package Float_Ops_Float is new Extra_Tests.Ops_Tests (Float, "Float");
+      package Float_Ops_Long is new
+        Extra_Tests.Ops_Tests (Long_Float, "Long_Float");
+
+      type Fixture_Access is access all Extra_Tests.Fixture_Case;
+      type Ops_Float_Access is access all Float_Ops_Float.Ops_Case;
+      type Ops_Long_Access is access all Float_Ops_Long.Ops_Case;
       type Float_Test_Access is access all Float_Tests.Test_Case;
       type Long_Test_Access is access all Long_Tests.Test_Case;
 
@@ -152,6 +160,9 @@ procedure Test_Runner is
       begin
          Result.Add_Test (Float_Case);
          Result.Add_Test (Long_Case);
+         Result.Add_Test (Fixture_Access'(new Extra_Tests.Fixture_Case));
+         Result.Add_Test (Ops_Float_Access'(new Float_Ops_Float.Ops_Case));
+         Result.Add_Test (Ops_Long_Access'(new Float_Ops_Long.Ops_Case));
          return Result;
       end Suite;
 

@@ -24,3 +24,4 @@ All 13 Ada test groups passed inside the full gate, including nome/theta in both
 WebAssembly examples, 183 Python tests and 7 wheel replay tests passed. MATLAB style, lint and metric checks passed; the gate is checking the MEX gateway next.
 MATLAB replay passed 5,560 rows with zero differences. Excel type, lint and formatting checks passed; the remaining Excel and XLL checks continue.
 All 21 Excel tests and the add-in build passed. The XLL cross build passed with warnings as errors; XLL lint and replay steps remain.
+The gate passed XLL lint but Wine could not create its server directory under read-only /run/user/1000. I will direct the process runtime directory under target/ and rerun without changing the gate.

@@ -1,7 +1,7 @@
 with Ada.Numerics;
 with Ada.Text_IO;
-with AUnit.Assertions; use AUnit.Assertions;
-with Fixture_Reader; use Fixture_Reader;
+with AUnit.Assertions;          use AUnit.Assertions;
+with Fixture_Reader;            use Fixture_Reader;
 with Replay;
 with Ricemath_Elliptic_Modular; use Ricemath_Elliptic_Modular;
 with Ricemath_Elliptic_Modular.Complete;
@@ -10,7 +10,7 @@ with Ricemath_Elliptic_Modular.Float_Ops;
 package body Complete_Tests is
    package C is new Ricemath_Elliptic_Modular.Complete (Real);
    package Ops is new Ricemath_Elliptic_Modular.Float_Ops (Real);
-   Pi : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
+   Pi  : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
    Eps : constant Real := Ops.Epsilon;
    function V (R : C.Result) return Real is
    begin
@@ -21,32 +21,41 @@ package body Complete_Tests is
    begin
       Assert (abs (A - B) <= 128.0 * Eps * (1.0 + abs B), "identity");
    end Close;
-   procedure K_Call (A, B : Real; Value : out Real;
-                     Failed : out Boolean; Err : out Error) is
+   procedure K_Call
+     (A, B : Real; Value : out Real; Failed : out Boolean; Err : out Error)
+   is
       pragma Unreferenced (B);
       R : constant C.Result := C.Ellipk (A);
    begin
       Failed := not R.Success;
       Value := (if R.Success then R.Value else 0.0);
-      if Failed then Err := R.Err; end if;
+      if Failed then
+         Err := R.Err;
+      end if;
    end K_Call;
-   procedure E_Call (A, B : Real; Value : out Real;
-                     Failed : out Boolean; Err : out Error) is
+   procedure E_Call
+     (A, B : Real; Value : out Real; Failed : out Boolean; Err : out Error)
+   is
       pragma Unreferenced (B);
       R : constant C.Result := C.Ellipe (A);
    begin
       Failed := not R.Success;
       Value := (if R.Success then R.Value else 0.0);
-      if Failed then Err := R.Err; end if;
+      if Failed then
+         Err := R.Err;
+      end if;
    end E_Call;
    function K_Replay is new Replay.Replay_Real (Real, K_Call);
    function E_Replay is new Replay.Replay_Real (Real, E_Call);
    --  Given every generated K/E row, replay both precisions and error names.
    procedure Complete_Replay is
       Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
-      T : constant Table := Read ("tests/fixtures/values" & Suffix & ".tsv");
-      K : constant Replay.Report := K_Replay (T, "ellipk", Long_Float (Eps));
-      E : constant Replay.Report := E_Replay (T, "ellipe", Long_Float (Eps));
+      T      : constant Table :=
+        Read ("tests/fixtures/values" & Suffix & ".tsv");
+      K      : constant Replay.Report :=
+        K_Replay (T, "ellipk", Long_Float (Eps));
+      E      : constant Replay.Report :=
+        E_Replay (T, "ellipe", Long_Float (Eps));
    begin
       Assert (K.Rows = (if Real'Size = 32 then 28 else 34), "K rows");
       Assert (E.Rows = K.Rows, "E rows");
@@ -54,14 +63,22 @@ package body Complete_Tests is
    end Complete_Replay;
    function Call (Key : String; A, B, D, P : Real) return C.Result is
    begin
-      if Key = "carlson_rf" then return C.Carlson_RF (A, B, D);
-      elsif Key = "carlson_rd" then return C.Carlson_RD (A, B, D);
-      elsif Key = "carlson_rc" then return C.Carlson_RC (A, B);
-      elsif Key = "ellipf" then return C.Ellipf (A, B);
-      elsif Key = "ellipe_incomplete" then return C.Ellipe_Incomplete (A, B);
-      elsif Key = "carlson_rj" then return C.Carlson_RJ (A, B, D, P);
-      elsif Key = "carlson_rg" then return C.Carlson_RG (A, B, D);
-      elsif Key = "ellippi" then return C.Ellippi (A, B);
+      if Key = "carlson_rf" then
+         return C.Carlson_RF (A, B, D);
+      elsif Key = "carlson_rd" then
+         return C.Carlson_RD (A, B, D);
+      elsif Key = "carlson_rc" then
+         return C.Carlson_RC (A, B);
+      elsif Key = "ellipf" then
+         return C.Ellipf (A, B);
+      elsif Key = "ellipe_incomplete" then
+         return C.Ellipe_Incomplete (A, B);
+      elsif Key = "carlson_rj" then
+         return C.Carlson_RJ (A, B, D, P);
+      elsif Key = "carlson_rg" then
+         return C.Carlson_RG (A, B, D);
+      elsif Key = "ellippi" then
+         return C.Ellippi (A, B);
       else
          Assert (Key = "ellippi_incomplete", "unknown key");
          return C.Ellippi_Incomplete (A, B, D);
@@ -69,21 +86,27 @@ package body Complete_Tests is
    end Call;
    --  These two tables have no header and error rows have fewer columns.
    procedure Data_Row (Line : String; Third : Boolean) is
-      F : String_Vectors.Vector;
-      Start : Positive := Line'First;
+      F      : String_Vectors.Vector;
+      Start  : Positive := Line'First;
       Status : constant Natural := (if Third then 5 else 4);
-      function N (I : Natural) return Long_Float is (Num (F (I)));
+      function N (I : Natural) return Long_Float
+      is (Num (F (I)));
    begin
       for I in Line'Range loop
          if Line (I) = ASCII.HT then
-            F.Append (Line (Start .. I - 1)); Start := I + 1;
+            F.Append (Line (Start .. I - 1));
+            Start := I + 1;
          end if;
       end loop;
       F.Append (Line (Start .. Line'Last));
       declare
-         R : constant C.Result := Call
-           (F (0), Real (N (1)), Real (N (2)), Real (N (3)),
-            (if Third then Real (N (4)) else 0.0));
+         R    : constant C.Result :=
+           Call
+             (F (0),
+              Real (N (1)),
+              Real (N (2)),
+              Real (N (3)),
+              (if Third then Real (N (4)) else 0.0));
          Want : constant String := F (Status);
       begin
          if Want /= "ok" then
@@ -96,14 +119,15 @@ package body Complete_Tests is
             end if;
          else
             declare
-               Got : constant Long_Float := Long_Float (V (R));
+               Got   : constant Long_Float := Long_Float (V (R));
                Scale : constant Long_Float := N (Status + 2);
                Bound : constant Long_Float :=
                  Scale * N (Status + 3) * Long_Float (Eps);
-               X : constant Long_Float := N (Status + 4);
+               X     : constant Long_Float := N (Status + 4);
             begin
-               Assert (abs (Got - N (Status + 1)) <= Bound,
-                       Line & ": route O got " & Got'Image);
+               Assert
+                 (abs (Got - N (Status + 1)) <= Bound,
+                  Line & ": route O got " & Got'Image);
                if Real'Size = 64 and Ops.Is_Finite (Real (X)) then
                   Assert (abs (Got - X) <= 1.0E-9 * Scale, Line & ": X");
                end if;
@@ -112,18 +136,19 @@ package body Complete_Tests is
       end;
    end Data_Row;
    procedure Data_Replay (Base : String; Third : Boolean) is
-      File : Ada.Text_IO.File_Type;
+      File   : Ada.Text_IO.File_Type;
       Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
-      Count : Natural := 0;
+      Count  : Natural := 0;
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File,
-                        "tests/data/" & Base & Suffix & ".tsv");
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/" & Base & Suffix & ".tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
             if Line'Length > 0 and then Line (Line'First) /= '#' then
-               Data_Row (Line, Third); Count := Count + 1;
+               Data_Row (Line, Third);
+               Count := Count + 1;
             end if;
          end;
       end loop;
@@ -132,31 +157,45 @@ package body Complete_Tests is
    end Data_Replay;
    --  Given complementary parameters, the Legendre relation holds.
    procedure Complete_Properties is
-      Previous_K : Real := 0.0;
-      Previous_E : Real := Real'Last;
+      Previous_K      : Real := 0.0;
+      Previous_E      : Real := Real'Last;
       M, K, E, K1, E1 : Real;
    begin
       Close (V (C.Ellipk (0.0)), Pi * 0.5);
       Close (V (C.Ellipe (0.0)), Pi * 0.5);
       for I in 1 .. 199 loop
          M := Real (I) / 200.0;
-         K := V (C.Ellipk (M)); E := V (C.Ellipe (M));
-         K1 := V (C.Ellipk (1.0 - M)); E1 := V (C.Ellipe (1.0 - M));
-         Assert (abs (E * K1 + E1 * K - K * K1 - Pi * 0.5)
-                 <= 32.0 * Eps * K * K1, "Legendre relation");
+         K := V (C.Ellipk (M));
+         E := V (C.Ellipe (M));
+         K1 := V (C.Ellipk (1.0 - M));
+         E1 := V (C.Ellipe (1.0 - M));
+         Assert
+           (abs (E * K1 + E1 * K - K * K1 - Pi * 0.5) <= 32.0 * Eps * K * K1,
+            "Legendre relation");
       end loop;
       for I in 0 .. 105 loop
-         M := (if I < 100 then -100.0 + Real (Long_Float'(1.01)) * Real (I)
-               elsif I = 100 then 0.0 elsif I = 101 then 0.5
-               elsif I = 102 then Real (Long_Float'(0.9))
-               elsif I = 103 then 1.0 - 1.0E-4
-               elsif I = 104 then 1.0 - 16.0 * Eps else 1.0 - Eps);
-         K := V (C.Ellipk (M)); E := V (C.Ellipe (M));
+         M :=
+           (if I < 100
+            then -100.0 + Real (Long_Float'(1.01)) * Real (I)
+            elsif I = 100
+            then 0.0
+            elsif I = 101
+            then 0.5
+            elsif I = 102
+            then Real (Long_Float'(0.9))
+            elsif I = 103
+            then 1.0 - 1.0E-4
+            elsif I = 104
+            then 1.0 - 16.0 * Eps
+            else 1.0 - Eps);
+         K := V (C.Ellipk (M));
+         E := V (C.Ellipe (M));
          Assert (K > Previous_K and E < Previous_E, "monotonic");
          if M >= 0.0 then
             Assert (E <= Pi * 0.5 + Eps and K >= Pi * 0.5 - Eps, "bounds");
          end if;
-         Previous_K := K; Previous_E := E;
+         Previous_K := K;
+         Previous_E := E;
       end loop;
       Assert (C.Ellipe (1.0).Value = 1.0, "E endpoint");
       Assert (C.Ellipk (1.0).Err.Kind = No_Value, "K endpoint");
@@ -165,18 +204,19 @@ package body Complete_Tests is
    end Complete_Properties;
    procedure Integral_Properties is
       type Grid is array (Positive range <>) of Real;
-      MS : constant Grid := [-1.0E6, -2.0, 0.0, 0.5, 0.99];
+      MS   : constant Grid := [-1.0E6, -2.0, 0.0, 0.5, 0.99];
       Phis : constant Grid := [0.2, 1.2, 3.0, 20.0];
-      XS : constant Grid := [0.001, 1.0, 1.0E6];
-      YS : constant Grid := [0.01, 1.0, 100.0];
+      XS   : constant Grid := [0.001, 1.0, 1.0E6];
+      YS   : constant Grid := [0.01, 1.0, 100.0];
    begin
       for M of MS loop
          Close (V (C.Ellipf (Pi * 0.5, M)), V (C.Ellipk (M)));
          Close (V (C.Ellipe_Incomplete (Pi * 0.5, M)), V (C.Ellipe (M)));
          for P of Phis loop
             Close (V (C.Ellipf (-P, M)), -V (C.Ellipf (P, M)));
-            Close (V (C.Ellipe_Incomplete (-P, M)),
-                   -V (C.Ellipe_Incomplete (P, M)));
+            Close
+              (V (C.Ellipe_Incomplete (-P, M)),
+               -V (C.Ellipe_Incomplete (P, M)));
          end loop;
       end loop;
       for X of XS loop
@@ -186,8 +226,9 @@ package body Complete_Tests is
             Close (V (C.Carlson_RC (X, Y)), V (C.Carlson_RF (X, Y, Y)));
          end loop;
          for Y of Grid'[0.0, 0.1, 100.0] loop
-            Close (V (C.Carlson_RJ (X, Y, 1.0, 1.0)),
-                   V (C.Carlson_RD (X, Y, 1.0)));
+            Close
+              (V (C.Carlson_RJ (X, Y, 1.0, 1.0)),
+               V (C.Carlson_RD (X, Y, 1.0)));
          end loop;
       end loop;
    end Integral_Properties;
@@ -196,22 +237,27 @@ package body Complete_Tests is
       NS : constant Grid := [-2.0, 0.0, 0.5, 0.99];
    begin
       Assert (C.Ellippi (1.0 - Eps * 0.5, 0.0).Success, "n below one");
-      Assert (C.Ellippi_Incomplete (1.0 - Eps * 0.5, 0.2, 0.0).Success,
-              "incomplete n below one");
+      Assert
+        (C.Ellippi_Incomplete (1.0 - Eps * 0.5, 0.2, 0.0).Success,
+         "incomplete n below one");
       for N of NS loop
          Close (V (C.Ellippi (N, 0.0)), Pi * 0.5 / Ops.Sqrt (1.0 - N));
          for M of NS loop
-            Close (V (C.Ellippi_Incomplete (N, Pi * 0.5, M)),
-                   V (C.Ellippi (N, M)));
+            Close
+              (V (C.Ellippi_Incomplete (N, Pi * 0.5, M)),
+               V (C.Ellippi (N, M)));
             for P of Grid'[0.0, 0.2, 1.2, 3.0, 10.0] loop
-               Close (V (C.Ellippi_Incomplete (0.0, P, M)), V (C.Ellipf (P, M)));
-               Close (V (C.Ellippi_Incomplete (N, -P, M)),
-                      -V (C.Ellippi_Incomplete (N, P, M)));
+               Close
+                 (V (C.Ellippi_Incomplete (0.0, P, M)), V (C.Ellipf (P, M)));
+               Close
+                 (V (C.Ellippi_Incomplete (N, -P, M)),
+                  -V (C.Ellippi_Incomplete (N, P, M)));
             end loop;
          end loop;
       end loop;
    end Third_Properties;
-   overriding procedure Run_Test (T : in out Test_Case) is
+   overriding
+   procedure Run_Test (T : in out Test_Case) is
       pragma Unreferenced (T);
    begin
       Complete_Replay;
@@ -221,7 +267,8 @@ package body Complete_Tests is
       Integral_Properties;
       Third_Properties;
    end Run_Test;
-   overriding function Name (T : Test_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Complete integrals " & Label);

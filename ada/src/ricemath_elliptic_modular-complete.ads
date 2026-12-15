@@ -1,13 +1,17 @@
 --  Real elliptic integrals. The parameter is m = k**2.
+
 generic
    type Real is digits <>;
 package Ricemath_Elliptic_Modular.Complete with
-   SPARK_Mode => Off  --  Float arithmetic uses Ada elementary functions.
+    SPARK_Mode => Off  --  Float arithmetic uses Ada elementary functions.
 is
    type Result (Success : Boolean := False) is record
       case Success is
-         when True => Value : Real;
-         when False => Err : Error;
+         when True =>
+            Value : Real;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    AGM_Max_Steps : constant := 40;

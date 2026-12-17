@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'g++', 'gcc', 'go',
+const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
   'prettier', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
@@ -228,7 +228,7 @@ if (process.argv[2] === '--check-wheels') {
     const image = new Set(['c++', 'cc', 'g++', 'gcc', 'nm', 'perl', 'prove', 'python3', 'node', 'go', 'cargo', 'rustup']);
     const provider = {
       'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', eslint: 'eslint@', gofumpt: 'gofumpt@',
-      goimports: 'goimports@', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@', mh_lint: 'miss_hit==',
+      gfortran: 'gfortran', fpm: 'fpm', goimports: 'goimports@', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@', mh_lint: 'miss_hit==',
       mh_metric: 'miss_hit==', R: 'r-base-core', Rscript: 'r-base-core', mh_style: 'miss_hit==', mkoctfile: 'octave-dev', octave: 'octave',
       perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prettier: 'prettier@', ruff: 'ruff==',
       staticcheck: 'staticcheck@', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',

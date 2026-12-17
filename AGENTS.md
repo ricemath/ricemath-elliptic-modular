@@ -84,6 +84,8 @@
 
 13. The R package `r/` calls the C library through `.Call`; R rows edit only `r/` (the document row also `README.md`), keep the R steps of `tools/gate.sh` green, and leave no build output in `r/`.
 
+14. The Fortran module `fortran/` (fpm package, `iso_c_binding`) calls the C library; `fortran/src/ricemath_elliptic.f90` follows the header `capi/include/ricemath_elliptic.h`, `fortran/test/check.f90` replays the cases of `r/tests/c_reference.c`; Fortran rows edit only `fortran/` (the document row also `README.md`), keep the Fortran step of `tools/gate.sh` green, and leave no build output in `fortran/`.
+
 ## 6. Where things are
 
 | Path | Content |

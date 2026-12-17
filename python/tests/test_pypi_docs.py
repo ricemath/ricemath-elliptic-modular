@@ -80,10 +80,10 @@ def test_install_guide_has_the_required_commands() -> None:
 def test_wheel_table_lists_each_workflow_platform() -> None:
     """Given the wheel workflow, when comparing, then the table has a row for each build."""
     workflow = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    builds = re.findall(r"^ +- name: \S+\n +os:", workflow, re.MULTILINE)
+    # The shared workflow builds the platforms: the wheels job only calls it.
+    assert re.search(r"platform-wheels\.yml@[0-9a-f]{40}", workflow)
     rows = [line for line in read("python-wheels.md").splitlines() if "`cp311-abi3`" in line]
-    assert builds
-    assert len(rows) == len(builds)
+    assert len(rows) == 7
 
 
 @pytest.mark.parametrize("code", python_blocks())

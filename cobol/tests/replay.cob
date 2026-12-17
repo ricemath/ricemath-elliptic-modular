@@ -288,7 +288,9 @@ CHECK-PARA.
     IF WS-FAIL = 1
         ADD 1 TO WS-FAILS
         DISPLAY "FAIL " FUNCTION TRIM(WS-NAME) " a=" FUNCTION TRIM(F-A)
-            " b=" FUNCTION TRIM(F-B) " status=" WS-STATUS
+            " ai=" FUNCTION TRIM(F-AI) " b=" FUNCTION TRIM(F-B)
+            " status=" WS-STATUS " got=" OUT-RE " " OUT-IM
+            " want=" WANT-RE " " WANT-IM
     END-IF.
 
 *> Input that the C library rejects gives a status; the program goes on.

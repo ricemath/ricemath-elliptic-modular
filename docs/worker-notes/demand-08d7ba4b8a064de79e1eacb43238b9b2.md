@@ -2,3 +2,4 @@ Plan: read workflows, replace jobs with shared calls, add .gitattributes, fix ma
 Done: workflows, .gitattributes, fn_docs skip. Running gate.
 - 2026-12-17T16:10:52Z launcher: no commit for 61 s; 92 s elapsed. Files changed so far: .github/workflows/release-ci.yml, .github/workflows/wheels.yml, docs/worker-notes/demand-08d7ba4b8a064de79e1eacb43238b9b2.md, tests/fn_docs.rs.
 - 2026-12-17T16:11:53Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: .github/workflows/release-ci.yml, .github/workflows/wheels.yml, docs/worker-notes/demand-08d7ba4b8a064de79e1eacb43238b9b2.md, tests/fn_docs.rs.
+- 2026-12-17T16:12:54Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: .github/workflows/release-ci.yml, .github/workflows/wheels.yml, docs/worker-notes/demand-08d7ba4b8a064de79e1eacb43238b9b2.md, tests/fn_docs.rs.

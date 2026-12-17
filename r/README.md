@@ -42,7 +42,8 @@ cat(sprintf("sn=%.6f cn=%.6f dn=%.6f\n", v$sn, v$cn, v$dn))
 The output is:
 
 ```text
-EXAMPLE_OUTPUT
+2.367842 s
+sn=0.470750 cn=0.882266 dn=0.942972
 ```
 
 ## How to read an error

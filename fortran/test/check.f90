@@ -3762,6 +3762,7 @@ program check
   if (failures > 0 .or. cases /= 216) stop 1
 contains
   subroutine compare(unit, label, st, vals, n, failures, cases)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
     integer, intent(in) :: unit, n
     character(len=*), intent(in) :: label
     integer(c_int32_t), intent(in) :: st
@@ -3806,7 +3807,7 @@ contains
       return
     end if
     do i = 1, n
-      if (.not. (vals(i) == want(i) .or. (vals(i) /= vals(i) .and. want(i) /= want(i)))) then
+      if (.not. (abs(vals(i) - want(i)) <= 0.0_dp .or. (ieee_is_nan(vals(i)) .and. ieee_is_nan(want(i))))) then
         failures = failures + 1
         print '(2a,i0,2es26.17e3)', 'value differs: ', label // ' #', i, vals(i), want(i)
         return

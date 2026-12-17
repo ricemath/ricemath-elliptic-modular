@@ -8,7 +8,7 @@ import { after, test } from 'node:test';
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'eslint', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'prettier', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
+  'prettier', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const gate = resolve('tools/gate.sh');
 
@@ -229,7 +229,7 @@ if (process.argv[2] === '--check-wheels') {
     const provider = {
       'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', eslint: 'eslint@', gofumpt: 'gofumpt@',
       goimports: 'goimports@', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@', mh_lint: 'miss_hit==',
-      mh_metric: 'miss_hit==', mh_style: 'miss_hit==', mkoctfile: 'octave-dev', octave: 'octave',
+      mh_metric: 'miss_hit==', R: 'r-base-core', Rscript: 'r-base-core', mh_style: 'miss_hit==', mkoctfile: 'octave-dev', octave: 'octave',
       perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prettier: 'prettier@', ruff: 'ruff==',
       staticcheck: 'staticcheck@', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
     };
@@ -241,6 +241,7 @@ if (process.argv[2] === '--check-wheels') {
     }
     assert.ok(source.includes('pytest=='), 'setup does not install pytest');
     assert.ok(source.includes('libtest2-suite-perl'), 'setup does not install Test2::V0');
+    assert.ok(source.includes('r-cran-testthat'), 'setup does not install testthat');
   });
   test('CI provisions and runs the gate directly', () => {
     const source = readFileSync('.github/workflows/release-ci.yml', 'utf8');

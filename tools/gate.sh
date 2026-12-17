@@ -9,6 +9,8 @@ cd "$(dirname "$0")/.."
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export CARGO_NET_OFFLINE=true
+# The default cache is under $HOME, which a sandboxed gate run cannot always write.
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cache}"
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }

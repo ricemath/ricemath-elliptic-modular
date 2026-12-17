@@ -34,8 +34,10 @@ done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu
-cobc_version=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9][0-9]*.*/\1/p')
-[[ "${cobc_version:-0}" -ge 3 ]] || fail "cobc must be GnuCOBOL 3 or later"
+IFS= read -r cobc_first_line < <(cobc --version) || true
+cobc_version=0
+[[ "$cobc_first_line" =~ ([0-9]+)\.[0-9]+ ]] && cobc_version="${BASH_REMATCH[1]}"
+[[ "$cobc_version" -ge 3 ]] || fail "cobc must be GnuCOBOL 3 or later"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"

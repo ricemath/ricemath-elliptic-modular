@@ -6,13 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
-PLATFORMS = (
-    "linux-x86_64",
-    "linux-aarch64",
-    "macos-x86_64",
-    "macos-arm64",
-    "windows-amd64",
-)
 
 
 def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:

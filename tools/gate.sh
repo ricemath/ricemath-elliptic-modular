@@ -26,7 +26,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -34,6 +34,10 @@ done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu
+IFS= read -r cobc_first_line < <(cobc --version) || true
+cobc_version=0
+[[ "$cobc_first_line" =~ ([0-9]+)\.[0-9]+ ]] && cobc_version="${BASH_REMATCH[1]}"
+[[ "$cobc_version" -ge 3 ]] || fail "cobc must be GnuCOBOL 3 or later"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
@@ -482,6 +486,12 @@ cp -R r "$r_build/pkg"
 RICEMATH_ELLIPTIC_ROOT="$PWD" R CMD INSTALL --library="$r_build/lib" "$r_build/pkg"
 (cd "$r_build/pkg/tests" && R_LIBS="$r_build/lib" RICEMATH_ELLIPTIC_ROOT="$OLDPWD" RICEMATH_ELLIPTIC_C_REFERENCE="$r_build/reference.txt" Rscript testthat.R)
 rm -rf "$r_build"
+
+step "COBOL cobol/: GnuCOBOL replay of the reference rows over the C library"
+cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+cobol_build="$(mktemp -d)"
+bash cobol/tests/run.sh "$PWD/target/release/libricemath_elliptic_modular_capi.a" "$cobol_build"
+rm -rf "$cobol_build"
 
 step "Fortran: C reference program, fpm build and test of a copy of fortran/"
 f_build="$(mktemp -d)"

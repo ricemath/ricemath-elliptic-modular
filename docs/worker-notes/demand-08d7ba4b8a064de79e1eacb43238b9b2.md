@@ -1,0 +1,1 @@
+- Post-check: root .gitattributes is required by task but rejected by lint; wrote NEEDS_OWNER.json, kept file.

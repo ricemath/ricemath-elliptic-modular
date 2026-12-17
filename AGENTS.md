@@ -82,6 +82,8 @@
 
 12. The Ada crate `ada/` (Alire crate `ricemath_elliptic_modular`, Ada 2022, generic over `type Real is digits <>`) ports the public API; errors are values (a record with a discriminant), not exceptions. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), add at most 6 new files, and never edit the Ada steps of `tools/gate.sh` (the first Ada row wrote them). The gate builds in `target/ada` and leaves no file in `ada/`. Write a lint exception only as `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>");` closed by `Exempt_Off`, or as `pragma Warnings (Off, "<text>", Reason => "<reason>");`.
 
+13. The R package `r/` calls the C library through `.Call`; R rows edit only `r/` (the document row also `README.md`), keep the R steps of `tools/gate.sh` green, and leave no build output in `r/`.
+
 ## 6. Where things are
 
 | Path | Content |

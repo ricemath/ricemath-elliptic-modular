@@ -30,10 +30,13 @@ test_that("each function gives the result of the C library", {
 })
 
 test_that("each function raises an error for input that the C library rejects", {
-  for (key in grep(":bad$", names(reference_calls), value = TRUE)) {
-    # automorphy_factor takes the reduction first; its bad input is tau.
+  bad <- grep(":bad$", names(reference_calls), value = TRUE)
+  # The C library accepts a NaN tau in automorphy_factor and returns NaN.
+  accepted <- c("automorphy_factor:bad", "automorphy_factor_f32:bad")
+  expect_identical(bad[vapply(reference[bad], `[`, 0, 1) == 0], accepted)
+  for (key in setdiff(bad, accepted)) {
     error <- tryCatch(reference_calls[[key]](), elliptic_error = function(e) e)
-    expect_s3_class(error, "elliptic_error")
+    expect_true(inherits(error, "elliptic_error"), label = key)
     expect_identical(as.numeric(error$code), reference[[key]][1], label = key)
   }
 })

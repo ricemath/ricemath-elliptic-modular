@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <libloaderapi.h>
+#include "docs.h"
 
 static const char *const doc_ids[] = {
 #define UDF(name, id, shape, help, units) "| `ELLIPTIC." #id "` |",
@@ -62,7 +63,7 @@ static int doc_output(FILE *file, size_t *number, const char *const expected[4])
     return 1;
 }
 
-static int xll_docs(HMODULE module, const char *path) {
+int xll_docs(HMODULE module, const char *path) {
     char output[4][160];
     const char *const expected[] = {output[0], output[1], output[2], output[3]};
     char line[2048];

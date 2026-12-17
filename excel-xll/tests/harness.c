@@ -12,8 +12,7 @@
 #include <errhandlingapi.h>
 
 #include <stdint.h>
-/* The gate compiles this translation unit, including its document checks. */
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c and replay.c.
+#include "docs.h"
 
 static unsigned registrations, frees, failures;
 static int seen[52];

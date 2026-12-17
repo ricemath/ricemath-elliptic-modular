@@ -564,7 +564,7 @@ NATIVE=$(printf '%s\n' "$XLL_NATIVE" | sed -n 's/.*native-static-libs: //p')
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_elliptic_modular_capi.a"
 $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -static-libgcc -o target/xll/ricemath_ellipticmodular.xll
-$XLL_CC $XLL_FLAGS -Wl,--export-all-symbols excel-xll/tests/harness.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+$XLL_CC $XLL_FLAGS -Wl,--export-all-symbols excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
 XLL_SYSTEM=$($XLL_CC -print-sysroot)
 XLL_SYSTEM=${XLL_SYSTEM:-/usr/x86_64-w64-mingw32}

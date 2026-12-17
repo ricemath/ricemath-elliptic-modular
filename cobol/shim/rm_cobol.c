@@ -5,6 +5,7 @@
  * two doubles (re, im) and calls the C function of the same name with the struct by value.
  * Nothing else is computed here.
  */
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -89,6 +90,14 @@ int32_t rmc_parse_double(const char *text, double *out) {
   char *end = NULL;
   *out = strtod(text, &end);
   return (end == text || *end != '\0') ? 1 : 0;
+}
+
+/* Compare in binary64 (COBOL decimal arithmetic does not): 1 when |got - want| <= k * eps * scale,
+ * with |.| the modulus of a complex number; 0 otherwise. */
+int32_t rmc_within(const double *got, const double *want, const double *k, const double *eps,
+                   const double *scale) {
+  double diff = hypot(got[0] - want[0], got[1] - want[1]);
+  return diff <= (*k) * (*eps) * (*scale) ? 1 : 0;
 }
 
 /* Copy the null-terminated name of an error kind into a COBOL field of size bytes (space padded). */

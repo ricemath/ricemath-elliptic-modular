@@ -25,6 +25,10 @@ COPY RMELLIPT.
 01  WS-FAILS                BINARY-LONG VALUE 0.
 01  WS-STATUS               BINARY-LONG.
 01  WS-KIND                 BINARY-LONG.
+01  WS-WITHIN              BINARY-LONG.
+01  WANT-C.
+    05  WANT-RE             COMP-2.
+    05  WANT-IM             COMP-2.
 01  WS-WANT-KIND            BINARY-LONG.
 01  WS-NAME                 PIC X(40).
 01  WS-TXT                  PIC X(80).
@@ -50,8 +54,6 @@ COPY RMELLIPT.
 01  OUT-C.
     05  OUT-RE              COMP-2.
     05  OUT-IM              COMP-2.
-01  WANT-RE                 COMP-2.
-01  WANT-IM                 COMP-2.
 01  WS-SCALE                COMP-2.
 01  WS-K                    COMP-2.
 01  WS-DIFF                 COMP-2.
@@ -261,11 +263,12 @@ CHECK-PARA.
         IF WS-STATUS NOT = 0
             MOVE 1 TO WS-FAIL
         ELSE
-            COMPUTE WS-DIFF = FUNCTION SQRT(
-                (OUT-RE - WANT-RE) * (OUT-RE - WANT-RE)
-                + (OUT-IM - WANT-IM) * (OUT-IM - WANT-IM))
-            COMPUTE WS-LIMIT = WS-K * WS-EPS * WS-SCALE
-            IF WS-DIFF > WS-LIMIT
+            CALL STATIC "rmc_within" USING
+                BY REFERENCE OUT-C BY REFERENCE WANT-C BY REFERENCE WS-K
+                BY REFERENCE WS-EPS BY REFERENCE WS-SCALE
+                RETURNING WS-WITHIN
+            END-CALL
+            IF WS-WITHIN NOT = 1
                 MOVE 1 TO WS-FAIL
             END-IF
         END-IF

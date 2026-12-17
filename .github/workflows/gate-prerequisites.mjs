@@ -116,6 +116,7 @@ if (process.argv[2] === '--check-wheels') {
         : "echo 'unexpected cargo invocation' >&2\nexit 73";
       if (tool === 'rustup') body = rustupFails ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`;
+      if (tool === 'cobc') body = "echo 'cobc (GnuCOBOL) 3.2.0'";
       if (tool === 'perl' && moduleMissing) body = 'exit 9';
       if (tool === 'python3' && pythonModuleMissing) body = 'exit 9';
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });

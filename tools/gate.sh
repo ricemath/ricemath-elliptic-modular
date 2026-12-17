@@ -26,7 +26,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -482,6 +482,15 @@ cp -R r "$r_build/pkg"
 RICEMATH_ELLIPTIC_ROOT="$PWD" R CMD INSTALL --library="$r_build/lib" "$r_build/pkg"
 (cd "$r_build/pkg/tests" && R_LIBS="$r_build/lib" RICEMATH_ELLIPTIC_ROOT="$OLDPWD" RICEMATH_ELLIPTIC_C_REFERENCE="$r_build/reference.txt" Rscript testthat.R)
 rm -rf "$r_build"
+
+step "Fortran: C reference program, fpm build and test of a copy of fortran/"
+f_build="$(mktemp -d)"
+cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include r/tests/c_reference.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o "$f_build/c_reference"
+"$f_build/c_reference" > "$f_build/reference.txt"
+cp -R fortran "$f_build/fortran"
+(cd "$f_build/fortran" && RICEMATH_ELLIPTIC_C_REFERENCE="$f_build/reference.txt" fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "$OLDPWD/target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm")
+rm -rf "$f_build"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

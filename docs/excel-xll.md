@@ -181,8 +181,9 @@ with `--platform=win64 --enable=warning,style,performance,portability
 
 Lint exceptions use `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>` and are counted in
-`tools/lint/baseline.txt`. The justified docs.c include lets the fixed harness
-compilation include the documentation checks without editing the gate.
+`tools/lint/baseline.txt`. The XLL sources hold none now. The gate compiles the
+documentation checks (`excel-xll/tests/docs.c`, declared in `docs.h`) as their
+own translation unit of the harness.
 
 The harness checks all 52 registrations once, export presence, lifecycle,
 errors and exact C result bits. The gate produces native fixture results via

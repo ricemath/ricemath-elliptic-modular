@@ -3,7 +3,9 @@
 #include "xll_abi.h"
 #include <stdio.h>
 #include <string.h>
+#include <minwindef.h>
 #include <libloaderapi.h>
+#include "docs.h"
 
 static const char *const doc_ids[] = {
 #define UDF(name, id, shape, help, units) "| `ELLIPTIC." #id "` |",
@@ -43,7 +45,8 @@ static int doc_example(HMODULE module, char lines[4][160]) {
 static int doc_line(FILE *file, char *line, size_t size, size_t *number) {
     if (fgets(line, (int)size, file) == NULL) { return 0; }
     ++*number;
-    line[strcspn(line, "\r\n")] = '\0';
+    char *const end = strpbrk(line, "\r\n");
+    if (end != NULL) { *end = '\0'; }
     return 1;
 }
 
@@ -62,7 +65,7 @@ static int doc_output(FILE *file, size_t *number, const char *const expected[4])
     return 1;
 }
 
-static int xll_docs(HMODULE module, const char *path) {
+int xll_docs(HMODULE module, const char *path) {
     char output[4][160];
     const char *const expected[] = {output[0], output[1], output[2], output[3]};
     char line[2048];

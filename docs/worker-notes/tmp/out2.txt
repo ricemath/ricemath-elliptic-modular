@@ -2062,3 +2062,174 @@ perl/t/20-docs.t syntax OK
 perl/t/13-complete.t syntax OK
 perl/t/22-pod.t syntax OK
 perl/t/17-modular.t syntax OK
+perl/t/15-jacobi_complex.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/14-jacobi.t syntax OK
+perl/t/12-complex.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/EllipticModular.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/ModularGroup.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Theta.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Error.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Eta.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Modular.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Complex.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Complete.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Jacobi.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/JacobiComplex.pm source OK
+perl/lib/Math/RiceMath/EllipticModular/Nome.pm source OK
+perl/t/16-nome.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+perl/t/20-docs.t source OK
+perl/t/13-complete.t source OK
+perl/t/22-pod.t source OK
+perl/t/17-modular.t source OK
+perl/t/15-jacobi_complex.t source OK
+perl/t/00-dist.t source OK
+perl/t/14-jacobi.t source OK
+perl/t/12-complex.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ............ ok
+perl/t/12-complex.t ......... ok
+perl/t/13-complete.t ........ ok
+perl/t/14-jacobi.t .......... ok
+perl/t/15-jacobi_complex.t .. ok
+perl/t/16-nome.t ............ ok
+perl/t/17-modular.t ......... ok
+perl/t/20-docs.t ............ ok
+perl/t/21-dist.t ............ ok
+perl/t/22-pod.t ............. ok
+All tests successful.
+Files=10, Tests=547,  7 wallclock secs ( 0.12 usr  0.02 sys +  5.47 cusr  0.98 csys =  6.59 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball builds and passes make test outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::EllipticModular
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-EllipticModular-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-EllipticModular-v0.1.1', 'best');"
+mkdir Math-RiceMath-EllipticModular-v0.1.1
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib/Math
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular
+mkdir Math-RiceMath-EllipticModular-v0.1.1/t
+mkdir Math-RiceMath-EllipticModular-v0.1.1/t/fixtures
+mkdir Math-RiceMath-EllipticModular-v0.1.1/t/lib
+mkdir Math-RiceMath-EllipticModular-v0.1.1/examples
+Generating META.yml
+Generating META.json
+rm -rf Math-RiceMath-EllipticModular-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-EllipticModular-v0.1.1', 'best');"
+mkdir Math-RiceMath-EllipticModular-v0.1.1
+mkdir Math-RiceMath-EllipticModular-v0.1.1/t
+mkdir Math-RiceMath-EllipticModular-v0.1.1/t/fixtures
+mkdir Math-RiceMath-EllipticModular-v0.1.1/t/lib
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib/Math
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular
+mkdir Math-RiceMath-EllipticModular-v0.1.1/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-EllipticModular-v0.1.1.tar Math-RiceMath-EllipticModular-v0.1.1
+Math-RiceMath-EllipticModular-v0.1.1/
+Math-RiceMath-EllipticModular-v0.1.1/META.json
+Math-RiceMath-EllipticModular-v0.1.1/META.yml
+Math-RiceMath-EllipticModular-v0.1.1/.perlcriticrc
+Math-RiceMath-EllipticModular-v0.1.1/LICENSE
+Math-RiceMath-EllipticModular-v0.1.1/examples/
+Math-RiceMath-EllipticModular-v0.1.1/examples/example.pl
+Math-RiceMath-EllipticModular-v0.1.1/Makefile.PL
+Math-RiceMath-EllipticModular-v0.1.1/MANIFEST
+Math-RiceMath-EllipticModular-v0.1.1/.perltidyrc
+Math-RiceMath-EllipticModular-v0.1.1/README.md
+Math-RiceMath-EllipticModular-v0.1.1/Changes
+Math-RiceMath-EllipticModular-v0.1.1/lib/
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Complete.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/ModularGroup.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/JacobiComplex.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Error.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Theta.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Eta.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Complex.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Jacobi.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Modular.pm
+Math-RiceMath-EllipticModular-v0.1.1/lib/Math/RiceMath/EllipticModular/Nome.pm
+Math-RiceMath-EllipticModular-v0.1.1/t/
+Math-RiceMath-EllipticModular-v0.1.1/t/00-dist.t
+Math-RiceMath-EllipticModular-v0.1.1/t/14-jacobi.t
+Math-RiceMath-EllipticModular-v0.1.1/t/13-complete.t
+Math-RiceMath-EllipticModular-v0.1.1/t/16-nome.t
+Math-RiceMath-EllipticModular-v0.1.1/t/21-dist.t
+Math-RiceMath-EllipticModular-v0.1.1/t/22-pod.t
+Math-RiceMath-EllipticModular-v0.1.1/t/12-complex.t
+Math-RiceMath-EllipticModular-v0.1.1/t/20-docs.t
+Math-RiceMath-EllipticModular-v0.1.1/t/15-jacobi_complex.t
+Math-RiceMath-EllipticModular-v0.1.1/t/17-modular.t
+Math-RiceMath-EllipticModular-v0.1.1/t/lib/
+Math-RiceMath-EllipticModular-v0.1.1/t/lib/Fixture.pm
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/weierstrass_zeta.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/jacobi_inverse.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/third_kind.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/jacobi_any_m_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/incomplete_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/values.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/reduce.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/incomplete.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/theta_prime.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/weierstrass_zeta_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/jacobi_inverse_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/third_kind_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/weierstrass_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/theta_tau.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/e2.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/values_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/weierstrass.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/reduce_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/theta_tau_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/theta_prime_f32.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/jacobi_any_m.tsv
+Math-RiceMath-EllipticModular-v0.1.1/t/fixtures/e2_f32.tsv
+rm -rf Math-RiceMath-EllipticModular-v0.1.1
+gzip --best Math-RiceMath-EllipticModular-v0.1.1.tar
+Created Math-RiceMath-EllipticModular-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::EllipticModular
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/EllipticModular/Complex.pm blib/lib/Math/RiceMath/EllipticModular/Complex.pm
+cp lib/Math/RiceMath/EllipticModular/Nome.pm blib/lib/Math/RiceMath/EllipticModular/Nome.pm
+cp lib/Math/RiceMath/EllipticModular/Complete.pm blib/lib/Math/RiceMath/EllipticModular/Complete.pm
+cp lib/Math/RiceMath/EllipticModular/Jacobi.pm blib/lib/Math/RiceMath/EllipticModular/Jacobi.pm
+cp lib/Math/RiceMath/EllipticModular/Eta.pm blib/lib/Math/RiceMath/EllipticModular/Eta.pm
+cp lib/Math/RiceMath/EllipticModular/Modular.pm blib/lib/Math/RiceMath/EllipticModular/Modular.pm
+cp lib/Math/RiceMath/EllipticModular.pm blib/lib/Math/RiceMath/EllipticModular.pm
+cp lib/Math/RiceMath/EllipticModular/Theta.pm blib/lib/Math/RiceMath/EllipticModular/Theta.pm
+cp lib/Math/RiceMath/EllipticModular/JacobiComplex.pm blib/lib/Math/RiceMath/EllipticModular/JacobiComplex.pm
+cp lib/Math/RiceMath/EllipticModular/ModularGroup.pm blib/lib/Math/RiceMath/EllipticModular/ModularGroup.pm
+cp lib/Math/RiceMath/EllipticModular/Error.pm blib/lib/Math/RiceMath/EllipticModular/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ............ ok
+t/12-complex.t ......... ok
+t/13-complete.t ........ ok
+t/14-jacobi.t .......... ok

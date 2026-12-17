@@ -26,11 +26,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-<<<<<<< HEAD
-for tool in c++ cargo cc clang-tidy cobc cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
-=======
-for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
->>>>>>> 06f45022c530cb4afd0f9062a8a5cf85f5aedfe5
+for tool in c++ cargo cc clang-tidy cobc cppcheck eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -489,13 +485,12 @@ RICEMATH_ELLIPTIC_ROOT="$PWD" R CMD INSTALL --library="$r_build/lib" "$r_build/p
 (cd "$r_build/pkg/tests" && R_LIBS="$r_build/lib" RICEMATH_ELLIPTIC_ROOT="$OLDPWD" RICEMATH_ELLIPTIC_C_REFERENCE="$r_build/reference.txt" Rscript testthat.R)
 rm -rf "$r_build"
 
-<<<<<<< HEAD
 step "COBOL cobol/: GnuCOBOL replay of the reference rows over the C library"
 cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
 cobol_build="$(mktemp -d)"
 bash cobol/tests/run.sh "$PWD/target/release/libricemath_elliptic_modular_capi.a" "$cobol_build"
 rm -rf "$cobol_build"
-=======
+
 step "Fortran: C reference program, fpm build and test of a copy of fortran/"
 f_build="$(mktemp -d)"
 cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
@@ -504,7 +499,6 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include r/tests/c_reference.
 cp -R fortran "$f_build/fortran"
 (cd "$f_build/fortran" && RICEMATH_ELLIPTIC_C_REFERENCE="$f_build/reference.txt" fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-Wl,--whole-archive $OLDPWD/target/release/libricemath_elliptic_modular_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm")
 rm -rf "$f_build"
->>>>>>> 06f45022c530cb4afd0f9062a8a5cf85f5aedfe5
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

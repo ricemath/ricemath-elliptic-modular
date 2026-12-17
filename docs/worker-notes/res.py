@@ -1,5 +1,5 @@
 import re
-files="README.md docs/ada.md docs/c-api.md docs/excel.md docs/matlab.md docs/pages/functions.md docs/perl.md go/README.md python/README.md r/README.md wasm/js/README.md".split()
+files=["docs/pages/under-construction.md"]
 cob="[COBOL](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/cobol/README.md)"
 for f in files:
     L=open(f).read().split("\n")

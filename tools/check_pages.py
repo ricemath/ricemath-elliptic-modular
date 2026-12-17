@@ -30,11 +30,7 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap")
 LABELS = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
 PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-<<<<<<< HEAD
-         "cobol/README.md", "docs/*.md",
-=======
-         "fortran/README.md", "docs/*.md",
->>>>>>> 06f45022c530cb4afd0f9062a8a5cf85f5aedfe5
+         "cobol/README.md", "fortran/README.md", "docs/*.md",
          "docs/pages/*.md")
 FUNCTIONS = "docs/pages/functions.md"
 NO_FUNCTIONS = (FUNCTIONS, "docs/pages/under-construction.md")

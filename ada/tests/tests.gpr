@@ -5,10 +5,10 @@ project Tests is
 
    Obj_Dir := external ("ADA_OBJ", "obj");
 
-   for Source_Dirs use (".");
+   for Source_Dirs use (".", "../examples");
    for Object_Dir use Obj_Dir & "/tests";
    for Exec_Dir use Obj_Dir & "/tests";
-   for Main use ("test_runner.adb");
+   for Main use ("test_runner.adb", "quick_start.adb");
    for Create_Missing_Dirs use "True";
 
    package Compiler is

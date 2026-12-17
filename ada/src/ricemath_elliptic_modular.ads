@@ -5,7 +5,7 @@ package Ricemath_Elliptic_Modular
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    --  The largest number of steps of the reduction rule.
    Reduce_Max_Steps : constant := 1000;

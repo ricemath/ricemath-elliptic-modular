@@ -6,6 +6,12 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with Extra_Tests;
+with Document_Tests;
+with Complete_Tests;
+with Jacobi_Tests;
+with Modular_Tests;
+with Nome_Theta_Tests;
 with Ricemath_Elliptic_Modular;
 
 procedure Test_Runner is
@@ -141,6 +147,31 @@ procedure Test_Runner is
       package Float_Tests is new Numeric_Tests (Float, "Float");
       package Long_Tests is new Numeric_Tests (Long_Float, "Long_Float");
 
+      package Float_Ops_Float is new Extra_Tests.Ops_Tests (Float, "Float");
+      package Float_Ops_Long is new
+        Extra_Tests.Ops_Tests (Long_Float, "Long_Float");
+
+      package Complete_Float is new Complete_Tests (Float, "Float");
+      package Complete_Long is new Complete_Tests (Long_Float, "Long_Float");
+
+      package Jacobi_Float is new Jacobi_Tests (Float, "Float");
+      package Jacobi_Long is new Jacobi_Tests (Long_Float, "Long_Float");
+      package Modular_Float is new Modular_Tests (Float, "Float");
+      package Modular_Long is new Modular_Tests (Long_Float, "Long_Float");
+      package Nome_Float is new Nome_Theta_Tests (Float, "Float");
+      package Nome_Long is new Nome_Theta_Tests (Long_Float, "Long_Float");
+      type Nome_Float_Access is access all Nome_Float.Test_Case;
+      type Nome_Long_Access is access all Nome_Long.Test_Case;
+      type Modular_Float_Access is access all Modular_Float.Test_Case;
+      type Modular_Long_Access is access all Modular_Long.Test_Case;
+      type Jacobi_Float_Access is access all Jacobi_Float.Test_Case;
+      type Jacobi_Long_Access is access all Jacobi_Long.Test_Case;
+      type Complete_Float_Access is access all Complete_Float.Test_Case;
+      type Complete_Long_Access is access all Complete_Long.Test_Case;
+      type Document_Access is access all Document_Tests.Test_Case;
+      type Fixture_Access is access all Extra_Tests.Fixture_Case;
+      type Ops_Float_Access is access all Float_Ops_Float.Ops_Case;
+      type Ops_Long_Access is access all Float_Ops_Long.Ops_Case;
       type Float_Test_Access is access all Float_Tests.Test_Case;
       type Long_Test_Access is access all Long_Tests.Test_Case;
 
@@ -150,8 +181,21 @@ procedure Test_Runner is
          Result     : constant AUnit.Test_Suites.Access_Test_Suite :=
            new AUnit.Test_Suites.Test_Suite;
       begin
+         Result.Add_Test (Document_Access'(new Document_Tests.Test_Case));
          Result.Add_Test (Float_Case);
          Result.Add_Test (Long_Case);
+         Result.Add_Test (Fixture_Access'(new Extra_Tests.Fixture_Case));
+         Result.Add_Test (Ops_Float_Access'(new Float_Ops_Float.Ops_Case));
+         Result.Add_Test (Ops_Long_Access'(new Float_Ops_Long.Ops_Case));
+         Result.Add_Test
+           (Complete_Float_Access'(new Complete_Float.Test_Case));
+         Result.Add_Test (Complete_Long_Access'(new Complete_Long.Test_Case));
+         Result.Add_Test (Jacobi_Float_Access'(new Jacobi_Float.Test_Case));
+         Result.Add_Test (Jacobi_Long_Access'(new Jacobi_Long.Test_Case));
+         Result.Add_Test (Modular_Float_Access'(new Modular_Float.Test_Case));
+         Result.Add_Test (Modular_Long_Access'(new Modular_Long.Test_Case));
+         Result.Add_Test (Nome_Float_Access'(new Nome_Float.Test_Case));
+         Result.Add_Test (Nome_Long_Access'(new Nome_Long.Test_Case));
          return Result;
       end Suite;
 

@@ -4,6 +4,11 @@ use std::{fs, process::Command};
 
 #[test]
 fn public_function_docs_gate() -> Result<(), Box<dyn core::error::Error>> {
+    // The repository tool needs Python. Skip with a reason when it is missing.
+    if Command::new("python3").arg("-V").output().is_err() {
+        eprintln!("skipped: python3 is not installed");
+        return Ok(());
+    }
     let root = std::env::temp_dir().join(format!("fn-docs-{}", std::process::id()));
     fs::create_dir_all(root.join("src/nested"))?;
     let source = root.join("src/nested/sample.rs");

@@ -36,8 +36,13 @@ func TestReadmeFunctionExamplesRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = os.RemoveAll(dir) }()
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(prog.String()), 0o600); err != nil {
+	defer func() {
+		if rmErr := os.RemoveAll(dir); rmErr != nil {
+			t.Errorf("remove %s: %v", dir, rmErr)
+		}
+	}()
+	err = os.WriteFile(filepath.Join(dir, "main.go"), []byte(prog.String()), 0o600)
+	if err != nil {
 		t.Fatal(err)
 	}
 	out, err := exec.Command("go", "run", "./"+dir).CombinedOutput() //nolint:gosec // dir is made by MkdirTemp in this test

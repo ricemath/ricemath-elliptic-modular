@@ -1,0 +1,17 @@
+Package: ricemathelliptic
+Type: Package
+Title: Elliptic, Theta and Modular Functions
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@users.noreply.github.com")
+Description: Complete and incomplete elliptic integrals, Carlson integrals, the nome,
+    Jacobi elliptic functions, theta functions, modular functions and Weierstrass
+    functions, computed by the 'ricemath-elliptic-modular' C library.
+License: Apache License (== 2.0) | MIT + file LICENSE
+URL: https://github.com/ricemath/ricemath-elliptic-modular/tree/main/r
+BugReports: https://github.com/ricemath/ricemath-elliptic-modular/issues
+Depends: R (>= 4.0)
+Suggests: testthat (>= 3.0.0)
+SystemRequirements: Rust (cargo), to build the C library
+NeedsCompilation: yes
+Encoding: UTF-8
+Config/testthat/edition: 3

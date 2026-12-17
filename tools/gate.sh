@@ -3,12 +3,14 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export CARGO_NET_OFFLINE=true
+# The default cache is under $HOME, which a sandboxed gate run cannot always write.
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cache}"
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
@@ -26,7 +28,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  prettier python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -34,6 +36,7 @@ require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 for package in typescript typescript-eslint @types/node; do
   [[ -d "$JS_TOOLS/node_modules/$package" ]] || fail "required JavaScript package $package is missing"
 done
@@ -468,6 +471,17 @@ mkdir -p target/wheel-run
     RICEMATH_ELLIPTIC_MODULAR_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
     "$VENV_PY" -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py"
 )
+
+step "R package r/: C reference program, R CMD INSTALL of a copy, testthat"
+r_build="$(mktemp -d)"
+cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include r/tests/c_reference.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o "$r_build/c_reference"
+"$r_build/c_reference" > "$r_build/reference.txt"
+mkdir "$r_build/lib"
+cp -R r "$r_build/pkg"
+RICEMATH_ELLIPTIC_ROOT="$PWD" R CMD INSTALL --library="$r_build/lib" "$r_build/pkg"
+(cd "$r_build/pkg/tests" && R_LIBS="$r_build/lib" RICEMATH_ELLIPTIC_ROOT="$OLDPWD" RICEMATH_ELLIPTIC_C_REFERENCE="$r_build/reference.txt" Rscript testthat.R)
+rm -rf "$r_build"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

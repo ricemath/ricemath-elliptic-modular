@@ -2308,3 +2308,263 @@ All checks passed!
 
 == R package r/: C reference program, R CMD INSTALL of a copy, testthat
     Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemathelliptic’ ...
+** this is package ‘ricemathelliptic’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG -I"/home/kevin/.cache/skybuild-keeper-runs/run-137819-4330f3779e2b4bc8b372f9d462ebbf15/demand-3a26316a1590463dbb6e7a08afcd1b1d-20261217-085153/work/capi/include"      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c wrappers.c -o wrappers.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o ricemathelliptic.so wrappers.o /home/kevin/.cache/skybuild-keeper-runs/run-137819-4330f3779e2b4bc8b372f9d462ebbf15/demand-3a26316a1590463dbb6e7a08afcd1b1d-20261217-085153/work/target/release/libricemath_elliptic_modular_capi.a -lpthread -ldl -lm -L/usr/lib/R/lib -lR
+installing to /tmp/skybuild-worker-demand-3a26316a1590463dbb6e7a08afcd1b1d/tmp.CVjTzZ2t2D/lib/00LOCK-pkg/00new/ricemathelliptic/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathelliptic)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 457 ]
+
+== Fortran: C reference program, fpm build and test of a copy of fortran/
+    Finished `release` profile [optimized] target(s) in 0.02s
+ + mkdir -p build/dependencies
+[  0%]          ricemath_elliptic.f90
+[ 25%]          ricemath_elliptic.f90  done.
+[ 25%]         libricemath_elliptic.a
+[ 50%]         libricemath_elliptic.a  done.
+[ 50%]                      check.f90
+[ 75%]                      check.f90  done.
+[ 75%]                          check
+[100%]                          check  done.
+
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_sigma_f32':
+ricemath_elliptic.f90:(.text+0x4f0): undefined reference to `rm_elliptic_weierstrass_sigma_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_sigma':
+ricemath_elliptic.f90:(.text+0x596): undefined reference to `rm_elliptic_weierstrass_sigma'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_zeta_f32':
+ricemath_elliptic.f90:(.text+0x66e): undefined reference to `rm_elliptic_weierstrass_zeta_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_zeta':
+ricemath_elliptic.f90:(.text+0x714): undefined reference to `rm_elliptic_weierstrass_zeta'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta_tau_f32':
+ricemath_elliptic.f90:(.text+0x857): undefined reference to `rm_elliptic_theta_tau_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta_tau':
+ricemath_elliptic.f90:(.text+0xa1f): undefined reference to `rm_elliptic_theta_tau'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta4_prime_f32':
+ricemath_elliptic.f90:(.text+0xb71): undefined reference to `rm_elliptic_theta4_prime_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta4_prime':
+ricemath_elliptic.f90:(.text+0xc17): undefined reference to `rm_elliptic_theta4_prime'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta3_prime_f32':
+ricemath_elliptic.f90:(.text+0xcef): undefined reference to `rm_elliptic_theta3_prime_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta3_prime':
+ricemath_elliptic.f90:(.text+0xd95): undefined reference to `rm_elliptic_theta3_prime'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta2_prime_f32':
+ricemath_elliptic.f90:(.text+0xe6d): undefined reference to `rm_elliptic_theta2_prime_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta2_prime':
+ricemath_elliptic.f90:(.text+0xf13): undefined reference to `rm_elliptic_theta2_prime'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta1_prime_f32':
+ricemath_elliptic.f90:(.text+0xfeb): undefined reference to `rm_elliptic_theta1_prime_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta1_prime':
+ricemath_elliptic.f90:(.text+0x1091): undefined reference to `rm_elliptic_theta1_prime'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_zeta_f32':
+ricemath_elliptic.f90:(.text+0x1102): undefined reference to `rm_elliptic_jacobi_zeta_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_zeta':
+ricemath_elliptic.f90:(.text+0x114f): undefined reference to `rm_elliptic_jacobi_zeta'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_epsilon_f32':
+ricemath_elliptic.f90:(.text+0x1199): undefined reference to `rm_elliptic_jacobi_epsilon_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_epsilon':
+ricemath_elliptic.f90:(.text+0x11e6): undefined reference to `rm_elliptic_jacobi_epsilon'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_arcdn_f32':
+ricemath_elliptic.f90:(.text+0x1230): undefined reference to `rm_elliptic_jacobi_arcdn_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_arcdn':
+ricemath_elliptic.f90:(.text+0x127d): undefined reference to `rm_elliptic_jacobi_arcdn'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_arccn_f32':
+ricemath_elliptic.f90:(.text+0x12c7): undefined reference to `rm_elliptic_jacobi_arccn_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_arccn':
+ricemath_elliptic.f90:(.text+0x1314): undefined reference to `rm_elliptic_jacobi_arccn'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_arcsn_f32':
+ricemath_elliptic.f90:(.text+0x135e): undefined reference to `rm_elliptic_jacobi_arcsn_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_arcsn':
+ricemath_elliptic.f90:(.text+0x13ab): undefined reference to `rm_elliptic_jacobi_arcsn'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_dn_any_m_f32':
+ricemath_elliptic.f90:(.text+0x13f5): undefined reference to `rm_elliptic_jacobi_dn_any_m_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_dn_any_m':
+ricemath_elliptic.f90:(.text+0x1442): undefined reference to `rm_elliptic_jacobi_dn_any_m'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_cn_any_m_f32':
+ricemath_elliptic.f90:(.text+0x148c): undefined reference to `rm_elliptic_jacobi_cn_any_m_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_cn_any_m':
+ricemath_elliptic.f90:(.text+0x14d9): undefined reference to `rm_elliptic_jacobi_cn_any_m'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_any_m_f32':
+ricemath_elliptic.f90:(.text+0x1523): undefined reference to `rm_elliptic_jacobi_sn_any_m_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_any_m':
+ricemath_elliptic.f90:(.text+0x1570): undefined reference to `rm_elliptic_jacobi_sn_any_m'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_cn_dn_any_m_f32':
+ricemath_elliptic.f90:(.text+0x15e6): undefined reference to `rm_elliptic_jacobi_sn_cn_dn_any_m_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_cn_dn_any_m':
+ricemath_elliptic.f90:(.text+0x169e): undefined reference to `rm_elliptic_jacobi_sn_cn_dn_any_m'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellippi_incomplete_f32':
+ricemath_elliptic.f90:(.text+0x172c): undefined reference to `rm_elliptic_ellippi_incomplete_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellippi_incomplete':
+ricemath_elliptic.f90:(.text+0x1789): undefined reference to `rm_elliptic_ellippi_incomplete'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellippi_f32':
+ricemath_elliptic.f90:(.text+0x17d3): undefined reference to `rm_elliptic_ellippi_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellippi':
+ricemath_elliptic.f90:(.text+0x1820): undefined reference to `rm_elliptic_ellippi'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rg_f32':
+ricemath_elliptic.f90:(.text+0x1879): undefined reference to `rm_elliptic_carlson_rg_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rg':
+ricemath_elliptic.f90:(.text+0x18d6): undefined reference to `rm_elliptic_carlson_rg'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rj_f32':
+ricemath_elliptic.f90:(.text+0x193e): undefined reference to `rm_elliptic_carlson_rj_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rj':
+ricemath_elliptic.f90:(.text+0x19ab): undefined reference to `rm_elliptic_carlson_rj'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipe_incomplete_f32':
+ricemath_elliptic.f90:(.text+0x19f5): undefined reference to `rm_elliptic_ellipe_incomplete_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipe_incomplete':
+ricemath_elliptic.f90:(.text+0x1a42): undefined reference to `rm_elliptic_ellipe_incomplete'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipf_f32':
+ricemath_elliptic.f90:(.text+0x1a8c): undefined reference to `rm_elliptic_ellipf_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipf':
+ricemath_elliptic.f90:(.text+0x1ad9): undefined reference to `rm_elliptic_ellipf'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rc_f32':
+ricemath_elliptic.f90:(.text+0x1b23): undefined reference to `rm_elliptic_carlson_rc_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rc':
+ricemath_elliptic.f90:(.text+0x1b70): undefined reference to `rm_elliptic_carlson_rc'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rd_f32':
+ricemath_elliptic.f90:(.text+0x1bc9): undefined reference to `rm_elliptic_carlson_rd_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rd':
+ricemath_elliptic.f90:(.text+0x1c26): undefined reference to `rm_elliptic_carlson_rd'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rf_f32':
+ricemath_elliptic.f90:(.text+0x1c7f): undefined reference to `rm_elliptic_carlson_rf_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_carlson_rf':
+ricemath_elliptic.f90:(.text+0x1cdc): undefined reference to `rm_elliptic_carlson_rf'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_automorphy_factor_f32':
+ricemath_elliptic.f90:(.text+0x1dc4): undefined reference to `rm_elliptic_automorphy_factor_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_automorphy_factor':
+ricemath_elliptic.f90:(.text+0x1ea7): undefined reference to `rm_elliptic_automorphy_factor'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_reduce_tau_f32':
+ricemath_elliptic.f90:(.text+0x1fad): undefined reference to `rm_elliptic_reduce_tau_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_reduce_tau':
+ricemath_elliptic.f90:(.text+0x210e): undefined reference to `rm_elliptic_reduce_tau'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_p_prime_f32':
+ricemath_elliptic.f90:(.text+0x2240): undefined reference to `rm_elliptic_weierstrass_p_prime_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_p_prime':
+ricemath_elliptic.f90:(.text+0x22e6): undefined reference to `rm_elliptic_weierstrass_p_prime'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_p_f32':
+ricemath_elliptic.f90:(.text+0x23be): undefined reference to `rm_elliptic_weierstrass_p_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_p':
+ricemath_elliptic.f90:(.text+0x2464): undefined reference to `rm_elliptic_weierstrass_p'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_g3_f32':
+ricemath_elliptic.f90:(.text+0x24f9): undefined reference to `rm_elliptic_weierstrass_g3_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_g3':
+ricemath_elliptic.f90:(.text+0x2576): undefined reference to `rm_elliptic_weierstrass_g3'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_g2_f32':
+ricemath_elliptic.f90:(.text+0x260b): undefined reference to `rm_elliptic_weierstrass_g2_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_weierstrass_g2':
+ricemath_elliptic.f90:(.text+0x2688): undefined reference to `rm_elliptic_weierstrass_g2'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_klein_j_f32':
+ricemath_elliptic.f90:(.text+0x271d): undefined reference to `rm_elliptic_klein_j_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_klein_j':
+ricemath_elliptic.f90:(.text+0x279a): undefined reference to `rm_elliptic_klein_j'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_modular_discriminant_f32':
+ricemath_elliptic.f90:(.text+0x282f): undefined reference to `rm_elliptic_modular_discriminant_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_modular_discriminant':
+ricemath_elliptic.f90:(.text+0x28ac): undefined reference to `rm_elliptic_modular_discriminant'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_eisenstein_e6_f32':
+ricemath_elliptic.f90:(.text+0x2941): undefined reference to `rm_elliptic_eisenstein_e6_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_eisenstein_e6':
+ricemath_elliptic.f90:(.text+0x29be): undefined reference to `rm_elliptic_eisenstein_e6'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_eisenstein_e4_f32':
+ricemath_elliptic.f90:(.text+0x2a53): undefined reference to `rm_elliptic_eisenstein_e4_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_eisenstein_e4':
+ricemath_elliptic.f90:(.text+0x2ad0): undefined reference to `rm_elliptic_eisenstein_e4'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_eisenstein_e2_f32':
+ricemath_elliptic.f90:(.text+0x2b65): undefined reference to `rm_elliptic_eisenstein_e2_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_eisenstein_e2':
+ricemath_elliptic.f90:(.text+0x2be2): undefined reference to `rm_elliptic_eisenstein_e2'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_dedekind_eta_f32':
+ricemath_elliptic.f90:(.text+0x2c77): undefined reference to `rm_elliptic_dedekind_eta_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_dedekind_eta':
+ricemath_elliptic.f90:(.text+0x2cf4): undefined reference to `rm_elliptic_dedekind_eta'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta4_f32':
+ricemath_elliptic.f90:(.text+0x2dcc): undefined reference to `rm_elliptic_theta4_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta4':
+ricemath_elliptic.f90:(.text+0x2e72): undefined reference to `rm_elliptic_theta4'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta3_f32':
+ricemath_elliptic.f90:(.text+0x2f4a): undefined reference to `rm_elliptic_theta3_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta3':
+ricemath_elliptic.f90:(.text+0x2ff0): undefined reference to `rm_elliptic_theta3'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta2_f32':
+ricemath_elliptic.f90:(.text+0x30c8): undefined reference to `rm_elliptic_theta2_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta2':
+ricemath_elliptic.f90:(.text+0x316e): undefined reference to `rm_elliptic_theta2'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta1_f32':
+ricemath_elliptic.f90:(.text+0x3246): undefined reference to `rm_elliptic_theta1_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta1':
+ricemath_elliptic.f90:(.text+0x32ec): undefined reference to `rm_elliptic_theta1'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_cn_dn_complex_f32':
+ricemath_elliptic.f90:(.text+0x33e2): undefined reference to `rm_elliptic_jacobi_sn_cn_dn_complex_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_cn_dn_complex':
+ricemath_elliptic.f90:(.text+0x3531): undefined reference to `rm_elliptic_jacobi_sn_cn_dn_complex'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_dn_complex_f32':
+ricemath_elliptic.f90:(.text+0x362a): undefined reference to `rm_elliptic_jacobi_dn_complex_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_dn_complex':
+ricemath_elliptic.f90:(.text+0x36bf): undefined reference to `rm_elliptic_jacobi_dn_complex'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_cn_complex_f32':
+ricemath_elliptic.f90:(.text+0x3764): undefined reference to `rm_elliptic_jacobi_cn_complex_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_cn_complex':
+ricemath_elliptic.f90:(.text+0x37f9): undefined reference to `rm_elliptic_jacobi_cn_complex'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_complex_f32':
+ricemath_elliptic.f90:(.text+0x389e): undefined reference to `rm_elliptic_jacobi_sn_complex_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_complex':
+ricemath_elliptic.f90:(.text+0x3933): undefined reference to `rm_elliptic_jacobi_sn_complex'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_cn_dn_f32':
+ricemath_elliptic.f90:(.text+0x39d0): undefined reference to `rm_elliptic_jacobi_sn_cn_dn_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_cn_dn':
+ricemath_elliptic.f90:(.text+0x3a88): undefined reference to `rm_elliptic_jacobi_sn_cn_dn'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_am_f32':
+ricemath_elliptic.f90:(.text+0x3b07): undefined reference to `rm_elliptic_jacobi_am_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_am':
+ricemath_elliptic.f90:(.text+0x3b54): undefined reference to `rm_elliptic_jacobi_am'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_dn_f32':
+ricemath_elliptic.f90:(.text+0x3b9e): undefined reference to `rm_elliptic_jacobi_dn_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_dn':
+ricemath_elliptic.f90:(.text+0x3beb): undefined reference to `rm_elliptic_jacobi_dn'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_cn_f32':
+ricemath_elliptic.f90:(.text+0x3c35): undefined reference to `rm_elliptic_jacobi_cn_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_cn':
+ricemath_elliptic.f90:(.text+0x3c82): undefined reference to `rm_elliptic_jacobi_cn'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn_f32':
+ricemath_elliptic.f90:(.text+0x3ccc): undefined reference to `rm_elliptic_jacobi_sn_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_jacobi_sn':
+ricemath_elliptic.f90:(.text+0x3d19): undefined reference to `rm_elliptic_jacobi_sn'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_parameter_from_nome_f32':
+ricemath_elliptic.f90:(.text+0x3d54): undefined reference to `rm_elliptic_parameter_from_nome_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_parameter_from_nome':
+ricemath_elliptic.f90:(.text+0x3d91): undefined reference to `rm_elliptic_parameter_from_nome'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_nome_f32':
+ricemath_elliptic.f90:(.text+0x3dcc): undefined reference to `rm_elliptic_nome_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_nome':
+ricemath_elliptic.f90:(.text+0x3e09): undefined reference to `rm_elliptic_nome'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipe_f32':
+<ERROR> Compilation failed for object " check "
+ricemath_elliptic.f90:(.text+0x3e44): undefined reference to `rm_elliptic_ellipe_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipe':
+ricemath_elliptic.f90:(.text+0x3e81): undefined reference to `rm_elliptic_ellipe'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipk_f32':
+ricemath_elliptic.f90:(.text+0x3ebc): undefined reference to `rm_elliptic_ellipk_f32'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_ellipk':
+ricemath_elliptic.f90:(.text+0x3ef9): undefined reference to `rm_elliptic_ellipk'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_version':
+ricemath_elliptic.f90:(.text+0x3f2f): undefined reference to `rm_elliptic_version'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_error_name':
+ricemath_elliptic.f90:(.text+0x408c): undefined reference to `rm_elliptic_error_kind_name'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_reduce_max_steps':
+ricemath_elliptic.f90:(.text+0x4737): undefined reference to `rm_elliptic_reduce_max_steps'
+/usr/bin/x86_64-linux-gnu-ld.bfd: build/gfortran_65E37E7A24D3F767/ricemath_elliptic/libricemath_elliptic.a(src_ricemath_elliptic.f90.o): in function `__ricemath_elliptic_MOD_theta_q_max':
+ricemath_elliptic.f90:(.text+0x474e): undefined reference to `rm_elliptic_theta_q_max'
+collect2: error: ld returned 1 exit status
+<ERROR>stopping due to failed compilation
+STOP 1

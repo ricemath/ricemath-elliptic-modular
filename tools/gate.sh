@@ -489,7 +489,7 @@ cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include r/tests/c_reference.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o "$f_build/c_reference"
 "$f_build/c_reference" > "$f_build/reference.txt"
 cp -R fortran "$f_build/fortran"
-(cd "$f_build/fortran" && RICEMATH_ELLIPTIC_C_REFERENCE="$f_build/reference.txt" fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "$OLDPWD/target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm")
+(cd "$f_build/fortran" && RICEMATH_ELLIPTIC_C_REFERENCE="$f_build/reference.txt" fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-Wl,--whole-archive $OLDPWD/target/release/libricemath_elliptic_modular_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm")
 rm -rf "$f_build"
 
 step "MATLAB: generated files match the C header"

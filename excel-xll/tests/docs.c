@@ -3,6 +3,7 @@
 #include "xll_abi.h"
 #include <stdio.h>
 #include <string.h>
+#include <minwindef.h>
 #include <libloaderapi.h>
 #include "docs.h"
 
@@ -44,7 +45,8 @@ static int doc_example(HMODULE module, char lines[4][160]) {
 static int doc_line(FILE *file, char *line, size_t size, size_t *number) {
     if (fgets(line, (int)size, file) == NULL) { return 0; }
     ++*number;
-    line[strcspn(line, "\r\n")] = '\0';
+    char *const end = strpbrk(line, "\r\n");
+    if (end != NULL) { *end = '\0'; }
     return 1;
 }
 

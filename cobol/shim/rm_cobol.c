@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "ricemath_elliptic.h"
+#include "rm_cobol.h"
 
 /* Complex input from a pointer to (re, im). */
 static rm_elliptic_complex cplx(const double *p) {

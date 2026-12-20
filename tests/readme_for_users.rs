@@ -67,6 +67,7 @@ fn readme_languages_line_and_description_come_before_install() {
 fn readme_has_release_notes_with_dates_and_footer() {
     // Given the README, when searching it, then release notes have dates and the footer is whole.
     let notes = &README[heading_position("## Release notes")..];
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
     assert!(notes.contains("### 0.1.1 (2026-12-08)"));
     assert!(notes.contains("### 0.1.0 (2026-12-07)"));
     assert!(notes.contains("CHANGELOG.md"));

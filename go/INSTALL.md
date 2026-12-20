@@ -11,7 +11,7 @@
 go get ricemath.com/elliptic-modular@latest
 ```
 
-To use a fixed version, write `@v0.1.1` in place of `@latest`.
+To use a fixed version, write `@v0.1.2` in place of `@latest`.
 Import the package with:
 
 ```go

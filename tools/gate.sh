@@ -405,8 +405,8 @@ perl_build="$(mktemp -d)"
 perl_unpack="$(mktemp -d)"
 cp -R perl "$perl_build/perl"
 (cd "$perl_build/perl" && perl Makefile.PL && make distcheck && make distmeta && make dist)
-tar -xzf "$perl_build/perl/Math-RiceMath-EllipticModular-v0.1.1.tar.gz" -C "$perl_unpack"
-(cd "$perl_unpack/Math-RiceMath-EllipticModular-v0.1.1" && perl Makefile.PL && make test)
+tar -xzf "$perl_build/perl/Math-RiceMath-EllipticModular-v0.1.2.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-EllipticModular-v0.1.2" && perl Makefile.PL && make test)
 rm -rf "$perl_build" "$perl_unpack"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
@@ -450,8 +450,8 @@ WHEEL=$(python3 -I - <<'PYWHEEL'
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.1-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.1-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathellipticmodular-0.1.2-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected exactly one pyrmathellipticmodular-0.1.2-cp311-abi3-<platform> wheel, found {names}")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if not any(n.startswith("pyrmathellipticmodular/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in members):
   sys.exit(f"{names[0]} has no compiled pyrmathellipticmodular/_native_pyo3 module: {members}")

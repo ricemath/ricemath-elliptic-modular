@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
 - New plain-language page for each function: what it answers, its inputs and limits, its result and when it fails.
 - New page for the languages that are under construction: R, Java, Ada, Kotlin, Fortran, C# and .NET, PHP, Swift and Visual Basic.
 - The Go module, the C library, the Perl module, the MATLAB and Octave package and the Excel add-ins are in this repository. They are in no package registry. Build them from a checkout, as the page of each language says.
+- No change to the functions or their results. The Rust crate and the Python package `pyrmathellipticmodular` have version 0.1.2.
 
 ## 0.1.1 (2026-12-08 on crates.io, 2026-12-09 on PyPI, 2026-12-12 on npm)
 

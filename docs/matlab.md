@@ -15,7 +15,7 @@ This page is for MATLAB and Octave. Every call is `ricemath.ellipticmodular.<fun
 
 The package is in this repository only. It is in no package registry, and it is not on File Exchange. You build it from a checkout of the repository.
 
-- **Version:** 0.1.1 (it matches `Cargo.toml`).
+- **Version:** 0.1.2 (it matches `Cargo.toml`).
 - **Octave:** 8 or newer. The gate builds and tests on Linux.
 - **MATLAB:** a MEX file that you build from the same sources. No MATLAB licence was available, so MATLAB is not run by the test gate.
 - **Tools to build:** Rust, Python 3 (only to make metadata, not needed at run time), and `mkoctfile` for Octave.

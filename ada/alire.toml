@@ -1,5 +1,5 @@
 name = "ricemath_elliptic_modular"
-version = "0.1.1"
+version = "0.1.2"
 description = "Elliptic and modular functions: Jacobi, theta, eta, complete integrals"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_elliptic_modular.gpr"]

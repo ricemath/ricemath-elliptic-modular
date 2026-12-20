@@ -2213,7 +2213,7 @@ printf("%s\n", rm_elliptic_version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version recorded when the library was built.

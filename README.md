@@ -1174,7 +1174,7 @@ The [provenance page](https://github.com/ricemath/ricemath-elliptic-modular/blob
 
 ## Release notes
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - New plain-language section for each function in this page: what it answers, its inputs and limits, its result and its errors.
 

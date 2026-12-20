@@ -140,7 +140,7 @@ def check(text: str, name: str) -> list[str]:
     return [f"{name}:{at + 1}: {rule}" for at, rule in sorted(errors)]
 
 
-CHECKOUT = "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
+CHECKOUT = "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
 TAG_CHECK_RUN = (
     '        run: test "$GITHUB_REF_NAME" = "npm-v$(node -p "'
     "require('./package.json').version"
@@ -218,7 +218,7 @@ def self_test() -> int:
     )
     variant(
         "unpinned action",
-        "@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "@v4",
         "commit sha",
     )

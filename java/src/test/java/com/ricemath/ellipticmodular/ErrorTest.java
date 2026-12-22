@@ -1,0 +1,94 @@
+package com.ricemath.ellipticmodular;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/** Checks the errors of the binding and the message of a failed load. */
+public final class ErrorTest {
+    private ErrorTest() {
+    }
+
+    private static void check(boolean ok, String what) {
+        if (!ok) {
+            System.err.println("ErrorTest FAILED: " + what);
+            System.exit(1);
+        }
+    }
+
+    private static EllipticException expectError(Runnable call) {
+        try {
+            call.run();
+        } catch (EllipticException e) {
+            return e;
+        }
+        throw new AssertionError("no exception");
+    }
+
+    private static void probe() {
+        try {
+            Elliptic.ellipk(0.5);
+            System.out.println("LOADED");
+        } catch (UnsatisfiedLinkError e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    /**
+     * Runs the checks.
+     *
+     * @param args {@code probe} makes a child run that only tries a call
+     * @throws IOException when the child process cannot start
+     * @throws InterruptedException when the wait for the child is interrupted
+     */
+    public static void main(String[] args) throws IOException, InterruptedException {
+        if (args.length > 0 && args[0].equals("probe")) {
+            probe();
+            return;
+        }
+        EllipticException e = expectError(() -> Elliptic.ellipk(2.0));
+        check(e.kind() == ErrorKind.INVALID_INPUT, "kind of ellipk(2) is " + e.kind());
+        check(e.field().equals("m"), "field is " + e.field());
+        check(e.position().isPresent() && e.position().getAsInt() == 0, "position is " + e.position());
+        check(!e.reason().isEmpty() && e.getMessage().contains("invalid_input"), "message " + e.getMessage());
+        e = expectError(() -> Elliptic.ellipk(1.0));
+        check(e.kind() == ErrorKind.NO_VALUE, "kind of ellipk(1) is " + e.kind());
+        e = expectError(() -> Elliptic.ellipk(Double.NaN));
+        check(e.kind() == ErrorKind.INVALID_INPUT, "kind of ellipk(NaN) is " + e.kind());
+        e = expectError(() -> Elliptic.theta3(new Complex(0.1, 0), new Complex(0.99, 0)));
+        check(e.kind() == ErrorKind.UNSUPPORTED && e.field().equals("q"), "theta3 error " + e.getMessage());
+        e = expectError(() -> Elliptic.ellipk(2.0f));
+        check(e.kind() == ErrorKind.INVALID_INPUT, "kind of the single precision call is " + e.kind());
+        // The process is alive and a good call still works after the errors.
+        check(Math.abs(Elliptic.ellipk(0.0) - Math.PI / 2) < 1e-15, "ellipk(0)");
+        check(!Elliptic.version().isEmpty(), "version");
+        check(Elliptic.thetaQMax() > 0.5 && Elliptic.reduceMaxSteps() > 0, "limits");
+
+        // A load that cannot work names the property and the file.
+        String java = Path0.javaBin();
+        ProcessBuilder pb = new ProcessBuilder(List.of(java, "--enable-native-access=ALL-UNNAMED",
+                "-Dricemath.elliptic-modular.lib=/nonexistent/none.so", "-cp", System.getProperty("java.class.path"),
+                "com.ricemath.ellipticmodular.ErrorTest", "probe"));
+        Map<String, String> env = pb.environment();
+        env.remove("RICEMATH_ELLIPTIC_MODULAR_LIB");
+        env.remove("LD_LIBRARY_PATH");
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+        String out = new String(p.getInputStream().readAllBytes());
+        p.waitFor();
+        List<String> need = new ArrayList<>(List.of("ricemath.elliptic-modular.lib", "RICEMATH_ELLIPTIC_MODULAR_LIB",
+                System.mapLibraryName("ricemath_elliptic_modular_capi")));
+        for (String s : need) {
+            check(out.contains(s), "load message lacks " + s + ": " + out);
+        }
+        System.out.println("ErrorTest ok");
+    }
+
+    /** Finds the java launcher of the running JVM. */
+    private static final class Path0 {
+        static String javaBin() {
+            return System.getProperty("java.home") + "/bin/java";
+        }
+    }
+}

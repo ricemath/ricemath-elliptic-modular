@@ -91,6 +91,41 @@ if (process.argv[2] === '--check-wheels') {
     process.exitCode = 1;
   }
 } else {
+  // Given the local workflows, when inspected, then all jobs stay local and use portable targets.
+  test('platform workflows use local jobs and portable build flags', () => {
+    for (const file of readdirSync('.github/workflows').filter((name) => /\.ya?ml$/.test(name))) {
+      const source = readFileSync(join('.github/workflows', file), 'utf8');
+      assert.doesNotMatch(source, /uses:\s*[^\s]+\/\.github\/workflows\//, file);
+      assert.doesNotMatch(source, /macos-1[34]\b|-march=native|target-cpu=native/, file);
+    }
+    checkActions('.github/workflows');
+  });
+
+  // Given the adapted template, when its guide is read, then the table gives this library's values.
+  test('platform template guide records library values and pinned source', () => {
+    const guide = readFileSync('docs/ci-template.md', 'utf8');
+    for (const [name, value] of [
+      ['LIB_CRATE', 'ricemath-elliptic-modular'],
+      ['LIB_CAPI_PACKAGE', 'ricemath-elliptic-modular-capi'],
+      ['LIB_CAPI_FILE', 'ricemath_elliptic_modular_capi'],
+      ['LIB_HEADER', 'ricemath_elliptic.h'],
+      ['LIB_WASM_PACKAGE', 'ricemath-elliptic-modular-wasm'],
+      ['LIB_PYTHON_PACKAGE', 'pyrmathellipticmodular'],
+      ['LIB_REPLAY_EXAMPLE', 'fixture_results'],
+    ]) assert.ok(guide.includes(`| \`${name}\` | \`${value}\` |`), name);
+    assert.ok(guide.includes('15fc77b485c44db343662499f8178473234f911f'));
+  });
+
+  // Given the wheel matrix, when built on Linux or a native runner, then both routes replay this library's fixtures.
+  test('wheel template preserves the library fixture replay on both routes', () => {
+    const source = readFileSync('.github/workflows/wheels.yml', 'utf8');
+    assert.doesNotMatch(source, /--features catalog|catalog_results|wheel_replay\.py|pyrmathroots/);
+    assert.match(source, /LIB_REPLAY_EXAMPLE: fixture_results/);
+    assert.equal(source.match(/python\/tests\/test_replay\.py/g)?.length, 2);
+    assert.equal(source.match(/RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel/g)?.length, 2);
+    checkWheels('.github/workflows/wheels.yml');
+  });
+
   const temporaryFolders = [];
   after(() => {
     for (const folder of temporaryFolders) rmSync(folder, { recursive: true, force: true });

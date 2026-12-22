@@ -4,6 +4,10 @@ use std::{fs, process::Command};
 
 #[test]
 fn public_function_docs_gate() -> Result<(), Box<dyn core::error::Error>> {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
+        eprintln!("SKIP public_function_docs_gate: cannot start python3: {error}");
+        return Ok(());
+    }
     let root = std::env::temp_dir().join(format!("fn-docs-{}", std::process::id()));
     fs::create_dir_all(root.join("src/nested"))?;
     let source = root.join("src/nested/sample.rs");

@@ -13,25 +13,21 @@ public final class EllipticException extends RuntimeException {
     private final int position;
     private final String field;
     private final String reason;
-    private final OptionalLong expected;
-    private final OptionalLong found;
-    private final OptionalLong index;
-    private final OptionalDouble expectedValue;
-    private final OptionalDouble foundValue;
+    private final int set;
+    private final long[] counts;
+    private final double[] values;
 
-    EllipticException(ErrorKind kind, int position, String field, String reason, OptionalLong[] counts,
-            OptionalDouble[] values) {
+    EllipticException(ErrorKind kind, int position, String field, String reason, int set, long[] counts,
+            double[] values) {
         super(kind.name().toLowerCase(Locale.ROOT) + (field.isEmpty() ? "" : " at " + field)
                 + (reason.isEmpty() ? "" : ": " + reason));
         this.kind = kind;
         this.position = position;
         this.field = field;
         this.reason = reason;
-        this.expected = counts[0];
-        this.found = counts[1];
-        this.index = counts[2];
-        this.expectedValue = values[0];
-        this.foundValue = values[1];
+        this.set = set;
+        this.counts = counts.clone();
+        this.values = values.clone();
     }
 
     /**
@@ -76,7 +72,7 @@ public final class EllipticException extends RuntimeException {
      * @return the expected count or empty
      */
     public OptionalLong expected() {
-        return expected;
+        return (set & 1) != 0 ? OptionalLong.of(counts[0]) : OptionalLong.empty();
     }
 
     /**
@@ -85,7 +81,7 @@ public final class EllipticException extends RuntimeException {
      * @return the found count or empty
      */
     public OptionalLong found() {
-        return found;
+        return (set & 2) != 0 ? OptionalLong.of(counts[1]) : OptionalLong.empty();
     }
 
     /**
@@ -94,7 +90,7 @@ public final class EllipticException extends RuntimeException {
      * @return the index or empty
      */
     public OptionalLong index() {
-        return index;
+        return (set & 4) != 0 ? OptionalLong.of(counts[2]) : OptionalLong.empty();
     }
 
     /**
@@ -103,7 +99,7 @@ public final class EllipticException extends RuntimeException {
      * @return the expected value or empty
      */
     public OptionalDouble expectedValue() {
-        return expectedValue;
+        return (set & 8) != 0 ? OptionalDouble.of(values[0]) : OptionalDouble.empty();
     }
 
     /**
@@ -112,6 +108,6 @@ public final class EllipticException extends RuntimeException {
      * @return the found value or empty
      */
     public OptionalDouble foundValue() {
-        return foundValue;
+        return (set & 16) != 0 ? OptionalDouble.of(values[1]) : OptionalDouble.empty();
     }
 }

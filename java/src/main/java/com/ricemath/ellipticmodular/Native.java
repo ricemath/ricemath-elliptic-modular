@@ -17,11 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** The loader of the C library and the one place that makes native calls. */
+@SuppressWarnings("restricted")
 final class Native {
     static final String PROPERTY = "ricemath.elliptic-modular.lib";
     static final String ENVIRONMENT = "RICEMATH_ELLIPTIC_MODULAR_LIB";
@@ -161,22 +160,15 @@ final class Native {
         }
     }
 
-    private static OptionalLong count(int set, int bit, MemorySegment d, long off) {
-        return (set & bit) != 0 ? OptionalLong.of(d.get(ValueLayout.JAVA_LONG, off)) : OptionalLong.empty();
-    }
-
-    private static OptionalDouble number(int set, int bit, MemorySegment d, long off) {
-        return (set & bit) != 0 ? OptionalDouble.of(d.get(ValueLayout.JAVA_DOUBLE, off)) : OptionalDouble.empty();
-    }
-
     private static EllipticException error(int code, MemorySegment d) {
         int kindNumber = (Integer) call1("rm_elliptic_error_kind", code);
         int set = d.get(ValueLayout.JAVA_INT, 4);
         int position = code >= 256 ? (code >>> 8) - 1 : -1;
-        OptionalLong[] counts = {count(set, 1, d, 8), count(set, 2, d, 16), count(set, 4, d, 24)};
-        OptionalDouble[] values = {number(set, 8, d, 32), number(set, 16, d, 40)};
+        long[] counts = {d.get(ValueLayout.JAVA_LONG, 8), d.get(ValueLayout.JAVA_LONG, 16),
+            d.get(ValueLayout.JAVA_LONG, 24)};
+        double[] values = {d.get(ValueLayout.JAVA_DOUBLE, 32), d.get(ValueLayout.JAVA_DOUBLE, 40)};
         return new EllipticException(ErrorKind.ofNumber(kindNumber), position, d.getString(48), d.getString(80),
-                counts, values);
+                set, counts, values);
     }
 
     private static Object call1(String name, int arg) {

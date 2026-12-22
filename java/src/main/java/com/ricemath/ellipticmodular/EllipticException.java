@@ -19,7 +19,6 @@ public final class EllipticException extends RuntimeException {
     private final OptionalDouble expectedValue;
     private final OptionalDouble foundValue;
 
-    @SuppressWarnings("checkstyle:ParameterNumber")
     EllipticException(ErrorKind kind, int position, String field, String reason, OptionalLong[] counts,
             OptionalDouble[] values) {
         super(kind.name().toLowerCase(Locale.ROOT) + (field.isEmpty() ? "" : " at " + field)

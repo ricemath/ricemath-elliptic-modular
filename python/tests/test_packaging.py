@@ -11,7 +11,7 @@ PLATFORMS = (
     "linux-aarch64",
     "macos-x86_64",
     "macos-arm64",
-    "windows-amd64",
+    "windows-x64",
 )
 
 
@@ -31,9 +31,9 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
 def test_wheels_workflow_publishes_only_on_py_tag() -> None:
     """Given wheels.yml, then maturin-action builds all platforms and only publish publishes."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    assert "python -m maturin build" in text
     assert "cibuildwheel" not in text
-    names = set(re.findall(r"^\s*- name: ([\w-]+)$", text, re.MULTILINE))
+    names = set(re.findall(r"^\s*- \{ name: ([\w-]+),", text, re.MULTILINE))
     assert set(PLATFORMS) <= names, f"missing platforms {set(PLATFORMS) - names}"
     assert not re.search(r"secrets\.|twine", text)
     jobs = re.split(r"^  (?=[a-z][a-z-]*:\s*$)", text, flags=re.MULTILINE)[1:]

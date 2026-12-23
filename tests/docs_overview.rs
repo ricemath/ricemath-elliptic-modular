@@ -88,3 +88,42 @@ fn drawing_is_safe_and_referenced() {
     assert!(PAGE.contains("](../images/function-groups.svg)"));
     assert!(PAGE.contains("Illustration, not to scale"));
 }
+
+#[test]
+fn first_uses_explain_glossary_terms() {
+    // Given glossary terms above the glossary, when first used, then a hover explains them.
+    let overview = between("## In plain words", "## Words to know");
+    for term in ["nome", "theta", "lattice", "Jacobi", "modular", "tau", "AGM"] {
+        let first = overview.find(term).expect("overview term");
+        let prefix = &overview[..first];
+        let open = prefix.rfind("<abbr title=\"").expect("first-use hover");
+        assert!(!prefix[open..].contains("</abbr>"), "unexplained {term}");
+    }
+    for tooltip in overview.split("<abbr title=\"").skip(1) {
+        let definition = tooltip.split('"').next().unwrap();
+        assert!(definition.ends_with('.'), "use a complete plain sentence");
+    }
+}
+
+#[test]
+fn map_describes_callable_input_output_paths() {
+    // Given the map, when following its paths, then conversions and optional reduction are explicit.
+    let map = between("## How the parts fit together", "## Complete elliptic integrals");
+    assert!(map.contains("Complex::from_real(q)"));
+    assert!(map.contains("0.6"));
+    assert!(map.contains("reduce internally"));
+    assert!(map.contains("reduced.tau"));
+    assert!(map.contains("jacobi_am"));
+    assert!(map.contains("ellipe_incomplete"));
+    assert!(map.contains("weierstrass_p"));
+}
+
+#[test]
+fn drawing_routes_tau_to_independent_groups() {
+    // Given tau, when following the diagram, then its lines reach each consumer independently.
+    assert!(SVG.contains("M170 255 L270 258"));
+    assert!(SVG.contains("M170 270 L500 270 L520 258"));
+    assert!(!SVG.contains("M460 258 L520 258"));
+    assert!(SVG.contains("Complex::from_real(q)"));
+    assert!(SVG.contains("q &lt;= 0.6"));
+}

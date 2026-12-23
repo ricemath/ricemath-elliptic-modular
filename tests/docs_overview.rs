@@ -134,6 +134,8 @@ fn first_uses_explain_glossary_terms() {
 
 #[test]
 fn map_describes_callable_input_output_paths() {
+    use ricemath_elliptic_modular::{Complex, klein_j, nome, reduce_tau, theta3};
+
     // Given the map, when following its paths, then conversions and optional reduction are explicit.
     let map = between(
         "## How the parts fit together",
@@ -148,7 +150,6 @@ fn map_describes_callable_input_output_paths() {
     assert!(map.contains("weierstrass_p"));
 
     // The documented outputs must actually be accepted by the next functions.
-    use ricemath_elliptic_modular::{Complex, klein_j, nome, reduce_tau, theta3};
     let q = nome(0.5_f64).unwrap();
     assert!(theta3(Complex::zero(), Complex::from_real(q)).is_ok());
     assert!(theta3(Complex::zero(), Complex::from_real(nome(1.0_f64).unwrap())).is_err());

@@ -50,7 +50,7 @@ Each term with a suitable article links to English Wikipedia. Read the article o
 - **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** A number with two parts: a real part and an imaginary part.
 - **[Nome](https://en.wikipedia.org/wiki/Nome_(mathematics)) `q`:** A small number that goes with `m`. Theta functions take it as input.
 - **[Theta function](https://en.wikipedia.org/wiki/Theta_function):** A sum of many terms that repeats in two ways. It is the base of the Jacobi functions.
-- **<abbr title="A complex number with an imaginary part above 0. Modular functions take it as input.">`tau`</abbr>:** A complex number with an imaginary part above 0. Modular functions take it as input.
+- **<abbr title="A complex number with an imaginary part above 0 that modular functions take as input.">`tau`</abbr>:** A complex number with an imaginary part above 0. Modular functions take it as input.
 - **[Modular function](https://en.wikipedia.org/wiki/Modular_function):** A function of `tau` that stays the same, or changes in a known way, when `tau` moves by a modular step.
 - **[Fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain):** A small region of the upper half plane. Each `tau` has a partner point there.
 - **[Dedekind eta](https://en.wikipedia.org/wiki/Dedekind_eta_function):** A function of `tau` that is the base of the discriminant.

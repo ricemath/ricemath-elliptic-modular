@@ -93,7 +93,7 @@ for ret, name, ps, pend in funcs:
             last_desc = pend
         pub += ['    /// <summary>%s</summary>' % doc(last_desc),
                 '    /// <exception cref="EllipticException">The library rejected the input.</exception>',
-                '    public static %s %s(%s)' % (outt, P, ', '.join(pa)),
+                '    public static %s %s(%s)' % (outt, pas(short[:-4] if short.endswith('_f32') else short), ', '.join(pa)),
                 '    {',
                 '        NativeDetail detail = default;',
                 '        int code = Native.%s(%s);' % (P, ', '.join(ca)),

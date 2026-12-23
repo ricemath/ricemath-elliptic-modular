@@ -26,7 +26,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -488,6 +488,17 @@ for java_test in CoverageTest ReplayTest ErrorTest ThreadsTest; do
   RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" \
     java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test "com.ricemath.ellipticmodular.$java_test"
 done
+
+step "C#: dotnet build with no package source, dotnet format check, and the tests over the C library"
+require_tool dotnet
+cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+for csharp_project in csharp/src/RiceMath.EllipticModular.csproj csharp/tests/RiceMath.EllipticModular.Tests.csproj; do
+  dotnet restore "$csharp_project" --source "" -p:RestoreIgnoreFailedSources=true
+  dotnet build "$csharp_project" --no-restore -c Release
+  dotnet format "$csharp_project" --verify-no-changes --no-restore
+done
+RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" \
+  dotnet target/csharp/bin/RiceMath.EllipticModular.Tests/Release/net10.0/RiceMath.EllipticModular.Tests.dll
 
 step "Java jar: pom.xml, a jar for this platform made with the jar tool, and the replay from the jar alone"
 python3 -I java/ci/check_pom.py java/pom.xml Cargo.toml .github/workflows/maven.yml

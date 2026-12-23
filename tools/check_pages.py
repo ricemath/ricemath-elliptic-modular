@@ -8,14 +8,23 @@ import tempfile
 BASE = "https://github.com/ricemath/ricemath-elliptic-modular/blob/main/"
 UC = "docs/pages/under-construction.md#"
 LINKS = (
-    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-    ("R", "r/README.md"), ("Perl", "docs/perl.md"), ("COBOL", "cobol/README.md"),
-    ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
+    ("Rust", "README.md"),
+    ("Go", "go/README.md"),
+    ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"),
+    ("C", "docs/c-api.md"),
+    ("R", "r/README.md"),
+    ("Perl", "docs/perl.md"),
+    ("COBOL", "cobol/README.md"),
+    ("Java (under construction)", UC + "java"),
+    ("Ada (under construction)", UC + "ada"),
     ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran", "fortran/README.md"), ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"), ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
+    ("Fortran", "fortran/README.md"),
+    ("MATLAB and Octave", "docs/matlab.md"),
+    ("C# and .NET", "csharp/README.md"),
+    ("Excel", "docs/excel.md"),
+    ("PHP (under construction)", UC + "php"),
+    ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
 )
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in LINKS)
@@ -26,12 +35,37 @@ FOOTER = (
     "at your option.\n\n<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap")
-LABELS = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
-PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "cobol/README.md", "fortran/README.md", "docs/*.md",
-         "docs/pages/*.md")
+BANNED = (
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+)
+LABELS = (
+    "**In plain words:**",
+    "**Inputs:**",
+    "**Result:**",
+    "**It fails when:**",
+    "**Method:**",
+)
+PAGES = (
+    "README.md",
+    "csharp/README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "cobol/README.md",
+    "fortran/README.md",
+    "docs/*.md",
+    "docs/pages/*.md",
+)
 FUNCTIONS = "docs/pages/functions.md"
 NO_FUNCTIONS = (FUNCTIONS, "docs/pages/under-construction.md")
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
@@ -56,8 +90,8 @@ def paragraph(body: list[str]) -> str:
     """Return the In plain words paragraph of a section as one line."""
     for i, line in enumerate(body):
         if line.startswith(LABELS[0]):
-            parts = [line[len(LABELS[0]):].strip()]
-            for later in body[i + 1:]:
+            parts = [line[len(LABELS[0]) :].strip()]
+            for later in body[i + 1 :]:
                 if not later.strip():
                     break
                 parts.append(later.strip())
@@ -74,7 +108,7 @@ def sections(text: str) -> dict[str, tuple[str, list[str]]]:
             continue
         head = re.split(r"[(\s]", line[4:].replace("`", "").strip())[0]
         body = []
-        for later in lines[i + 1:]:
+        for later in lines[i + 1 :]:
             if later.startswith("#"):
                 break
             body.append(later)
@@ -93,7 +127,11 @@ def check_source(root: pathlib.Path, functions: list[str]) -> list[str]:
             errors.append(f"{FUNCTIONS}: no ### header for {name}")
         elif not words:
             errors.append(f"{FUNCTIONS}: no In plain words paragraph for {name}")
-        errors += [f"{FUNCTIONS}: {name} has no {x}" for x in LABELS if words and x not in labels]
+        errors += [
+            f"{FUNCTIONS}: {name} has no {x}"
+            for x in LABELS
+            if words and x not in labels
+        ]
     return errors
 
 
@@ -101,17 +139,27 @@ def check_page(rel: str, text: str, functions: list[str], plain: dict) -> list[s
     """Return the faults of one user page."""
     lines = text.splitlines()
     visible = text.rsplit("\n## Technical notes", 1)[0]
-    errors = [f"{rel}: the {what} is missing or changed" for what, ok in (
-        ("Languages line", LANGUAGES in lines), ("footer text", FOOTER in text)) if not ok]
+    errors = [
+        f"{rel}: the {what} is missing or changed"
+        for what, ok in (
+            ("Languages line", LANGUAGES in lines),
+            ("footer text", FOOTER in text),
+        )
+        if not ok
+    ]
     if (rel in NO_FUNCTIONS) == ("## Release notes" in lines):
-        errors.append(f"{rel}: ## Release notes must be there, except in the two shared pages")
+        errors.append(
+            f"{rel}: ## Release notes must be there, except in the two shared pages"
+        )
     errors += [f"{rel}: banned text {w!r}" for w in BANNED if w in visible]
     if rel not in NO_FUNCTIONS:
         errors += check_functions(rel, text, functions, plain)
     return errors
 
 
-def check_functions(rel: str, text: str, functions: list[str], plain: dict) -> list[str]:
+def check_functions(
+    rel: str, text: str, functions: list[str], plain: dict
+) -> list[str]:
     """Each function is documented with the exact plain words, or named as left out."""
     errors = []
     mine = sections(text)
@@ -125,7 +173,9 @@ def check_functions(rel: str, text: str, functions: list[str], plain: dict) -> l
         if hit is None and key not in skipped:
             errors.append(f"{rel}: no section for {name}")
         elif hit is not None and mine[hit][0] != plain.get(key, ("",))[0]:
-            errors.append(f"{rel}: the In plain words paragraph of {name} differs from {FUNCTIONS}")
+            errors.append(
+                f"{rel}: the In plain words paragraph of {name} differs from {FUNCTIONS}"
+            )
     return errors
 
 
@@ -139,7 +189,9 @@ def check(root: pathlib.Path) -> list[str]:
     for path in sorted({p for pattern in PAGES for p in root.glob(pattern)}):
         text = path.read_text(encoding="utf-8")
         if MARK in text.splitlines():
-            errors += check_page(path.relative_to(root).as_posix(), text, functions, plain)
+            errors += check_page(
+                path.relative_to(root).as_posix(), text, functions, plain
+            )
     return errors
 
 
@@ -147,11 +199,15 @@ def make_tree(root: pathlib.Path, page: str, functions_text: str = "") -> None:
     """Write a small repository for the self-test."""
     (root / "docs/pages").mkdir(parents=True)
     (root / "src").mkdir()
-    (root / "src/lib.rs").write_text("pub use a::{rafter_length, ridge_height};\npub use b::tau;")
+    (root / "src/lib.rs").write_text(
+        "pub use a::{rafter_length, ridge_height};\npub use b::tau;"
+    )
     part = "**Inputs:** x.\n\n**Result:** y.\n\n**It fails when:** z.\n\n**Method:** w.\n\n"
     sec = "### {0}\n**In plain words:** Tells you the {0}.\n\n" + part
     body = "".join(sec.format(n) for n in ("rafter_length", "ridge_height", "tau"))
-    (root / FUNCTIONS).write_text(functions_text or f"# t\n\n{LANGUAGES}\n\n{body}{FOOTER}\n")
+    (root / FUNCTIONS).write_text(
+        functions_text or f"# t\n\n{LANGUAGES}\n\n{body}{FOOTER}\n"
+    )
     (root / "README.md").write_text(page)
 
 
@@ -163,14 +219,38 @@ def self_test() -> int:
     good = f"# t\n\n{LANGUAGES}\n\n{notes}Not in this language: tau\n\n{FOOTER}\n"
     cases = (
         ("good page", good, None),
-        ("missing section", good.replace("### ridgeHeight", "### other"), "no section for ridge"),
-        ("changed words", good.replace("Tells you the rafter", "Tells you more"), "differs"),
+        (
+            "missing section",
+            good.replace("### ridgeHeight", "### other"),
+            "no section for ridge",
+        ),
+        (
+            "changed words",
+            good.replace("Tells you the rafter", "Tells you more"),
+            "differs",
+        ),
         ("missing footer", good.replace("Kevin J. Rice, who", "Kevin, who"), "footer"),
-        ("banned text", good.replace("## Release", "see PLAN.md\n## Release"), "banned text"),
+        (
+            "banned text",
+            good.replace("## Release", "see PLAN.md\n## Release"),
+            "banned text",
+        ),
         ("missing languages", good.replace("| [Go]", "| [Gone]"), "Languages line"),
-        ("missing notes", good.replace("## Release notes", "## History"), "Release notes"),
-        ("not listed", good.replace("Not in this language: tau", ""), "no section for tau"),
-        ("technical notes", good.replace(FOOTER, "## Technical notes\nPLAN.md\n" + FOOTER), None),
+        (
+            "missing notes",
+            good.replace("## Release notes", "## History"),
+            "Release notes",
+        ),
+        (
+            "not listed",
+            good.replace("Not in this language: tau", ""),
+            "no section for tau",
+        ),
+        (
+            "technical notes",
+            good.replace(FOOTER, "## Technical notes\nPLAN.md\n" + FOOTER),
+            None,
+        ),
     )
     failed = []
     for label, page, expect in cases:
@@ -193,7 +273,9 @@ def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
     errors = check(pathlib.Path(__file__).resolve().parent.parent)
-    sys.stdout.write("".join(f"check_pages: {e}\n" for e in errors) or "check_pages: ok\n")
+    sys.stdout.write(
+        "".join(f"check_pages: {e}\n" for e in errors) or "check_pages: ok\n"
+    )
     return 1 if errors else 0
 
 

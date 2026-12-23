@@ -78,7 +78,7 @@ public final class ErrorTest {
         String out = new String(p.getInputStream().readAllBytes());
         p.waitFor();
         List<String> need = new ArrayList<>(List.of("ricemath.elliptic-modular.lib", "RICEMATH_ELLIPTIC_MODULAR_LIB",
-                System.mapLibraryName("ricemath_elliptic_modular_capi")));
+                System.mapLibraryName("ricemath_elliptic_modular_capi"), Native.platform()));
         for (String s : need) {
             check(out.contains(s), "load message lacks " + s + ": " + out);
         }

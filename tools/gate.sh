@@ -489,6 +489,20 @@ for java_test in CoverageTest ReplayTest ErrorTest ThreadsTest; do
     java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test "com.ricemath.ellipticmodular.$java_test"
 done
 
+step "Java jar: pom.xml, a jar for this platform made with the jar tool, and the replay from the jar alone"
+python3 -I java/ci/check_pom.py java/pom.xml Cargo.toml .github/workflows/maven.yml
+case "$(uname -m)" in aarch64 | arm64) jar_arch=aarch64 ;; *) jar_arch=x86_64 ;; esac
+jar_dir="$PWD/target/java-jar"
+rm -rf "$jar_dir"
+mkdir -p "$jar_dir/res/native/linux-$jar_arch" "$jar_dir/test"
+cp target/release/libricemath_elliptic_modular_capi.so "$jar_dir/res/native/linux-$jar_arch/"
+jar --create --file "$jar_dir/ricemath-elliptic-modular.jar" -C target/java/classes . -C "$jar_dir/res" .
+jar tf "$jar_dir/ricemath-elliptic-modular.jar" | grep -q "native/linux-$jar_arch/libricemath_elliptic_modular_capi.so"
+find java/src/test -name '*.java' -print0 | xargs -0 javac -Xlint:all -Werror -cp "$jar_dir/ricemath-elliptic-modular.jar" -d "$jar_dir/test"
+# ErrorTest runs above on the classes with no jar library: its failed load names the platform and the property.
+env -u RICEMATH_ELLIPTIC_MODULAR_LIB -u LD_LIBRARY_PATH \
+  java --enable-native-access=ALL-UNNAMED -cp "$jar_dir/ricemath-elliptic-modular.jar:$jar_dir/test" com.ricemath.ellipticmodular.ReplayTest
+
 step "R package r/: C reference program, R CMD INSTALL of a copy, testthat"
 r_build="$(mktemp -d)"
 cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi

@@ -55,6 +55,16 @@ fn worked_example_is_correct() {
     let k = ricemath_elliptic_modular::ellipk(0.5_f64).unwrap();
     assert!((k - 1.854_074_677_301_371_7).abs() < 1e-14);
     let g = 9.80665_f64;
+    let printed_root: f64 = PAGE
+        .split("So T = 4 × ")
+        .nth(1)
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!((printed_root - (1.0 / g).sqrt()).abs() <= 0.5e-6);
     assert!((4.0 * (1.0 / g).sqrt() * k - 2.3682).abs() < 5e-5);
     assert!((2.0 * core::f64::consts::PI * (1.0 / g).sqrt() - 2.0064).abs() < 5e-5);
     assert!(PAGE.contains("1.8540746773013717") && PAGE.contains("2.3682 s"));

@@ -56,6 +56,8 @@ use crate::complete::agm;
 use crate::error::{Error, check_range, value};
 use crate::float::Float;
 
+/// Converts the elliptic parameter, a number that controls the shape of the functions, into a nome. Use the nome as the input that controls a theta series.
+///
 /// The elliptic nome `q(m) = exp(-pi K(1 - m) / K(m))`.
 ///
 /// # Usage
@@ -86,6 +88,8 @@ use crate::float::Float;
 /// - [`parameter_from_nome`]: recover the parameter from a real nome.
 /// - [`crate::ellipk`]: compute the complete integral used to define the nome.
 /// - [`crate::theta3`]: evaluate a theta function using the nome as input.
+///
+/// Reading aid: [Wikipedia: Nome (mathematics)](https://en.wikipedia.org/wiki/Nome_(mathematics)).
 pub fn nome<T: Float>(m: T) -> Result<T, Error> {
     check_range("m", m, T::ZERO, T::ONE)?;
     if m == T::ZERO || m == T::ONE {
@@ -109,6 +113,8 @@ pub fn nome<T: Float>(m: T) -> Result<T, Error> {
     value(q)
 }
 
+/// Converts a real nome back into the elliptic parameter that controls the shape of the functions. Use it before calling an integral or a Jacobi function when you know the nome.
+///
 /// The parameter `m(q) = (theta2(0, q) / theta3(0, q))^4` of an elliptic nome.
 ///
 /// # Usage
@@ -140,6 +146,8 @@ pub fn nome<T: Float>(m: T) -> Result<T, Error> {
 /// - [`nome`]: convert the parameter back to a real nome.
 /// - [`crate::theta2`]: evaluate the numerator theta function at a complex argument.
 /// - [`crate::theta3`]: evaluate the denominator theta function at a complex argument.
+///
+/// Reading aid: [Wikipedia: Nome (mathematics)](https://en.wikipedia.org/wiki/Nome_(mathematics)).
 pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::ONE)?;
     if q == T::ZERO {

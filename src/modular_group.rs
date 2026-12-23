@@ -35,6 +35,8 @@ pub struct Reduced<T> {
 }
 
 impl<T: Float> Reduced<T> {
+    /// Computes the factor associated with the bottom row of a recorded change-of-basis matrix. Use it at the original period ratio when transforming modular values back.
+    ///
     /// The factor `c tau + d` at the input point `tau` (the real part with one rounding,
     /// `fma(c, Re tau, d)`, so it does not cancel when `tau` is near the real axis).
     ///
@@ -59,6 +61,8 @@ impl<T: Float> Reduced<T> {
     ///
     /// [`reduce_tau`] supplies the matrix; [`crate::dedekind_eta`] uses the
     /// principal square root of this factor.
+    ///
+    /// Reading aid: [Wikipedia: Modular form](https://en.wikipedia.org/wiki/Modular_form).
     pub fn automorphy_factor(&self, tau: Complex<T>) -> Complex<T> {
         let c = T::from_f64(matrix_float(self.c));
         let d = T::from_f64(matrix_float(self.d));
@@ -112,6 +116,8 @@ fn mobius<T: Float>(x: T, y: T, m: [T; 4]) -> Complex<T> {
     Complex::new(a.mul_add(x, b), a * y) / Complex::new(c.mul_add(x, d), c * y)
 }
 
+/// Finds a standard representative of a period ratio and records the change of basis. Use it to inspect how a repeating complex grid moves into the standard region.
+///
 /// Reduces `tau` (with `Im tau > 0`) to the fundamental domain
 /// `|Re tau'| <= 1/2`, `|tau'| >= 1` (within the rounding of the type).
 ///
@@ -159,6 +165,8 @@ fn mobius<T: Float>(x: T, y: T, m: [T; 4]) -> Complex<T> {
 ///
 /// [`Reduced::automorphy_factor`] evaluates `c tau + d` at the original point;
 /// [`crate::dedekind_eta`] uses the eta root; [`crate::klein_j`] is modular invariant.
+///
+/// Reading aid: [Wikipedia: Modular group](https://en.wikipedia.org/wiki/Modular_group).
 pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error> {
     check_finite_c("tau", tau)?;
     let (x, y) = (tau.re, tau.im);

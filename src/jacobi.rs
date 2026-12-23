@@ -113,6 +113,8 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
     Ok((sn, cn, dn, phi))
 }
 
+/// Computes the three real Jacobi functions, relatives of sine and cosine whose shape depends on a parameter. Use it when a calculation needs all three values at the same argument.
+///
 /// The Jacobi elliptic functions `sn(u | m)`, `cn(u | m)` and `dn(u | m)`.
 ///
 /// `sn = sin(phi)`, `cn = cos(phi)` and `dn = sqrt(1 - m + m cn^2)`, where
@@ -150,11 +152,15 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
 /// [`jacobi_sn`], [`jacobi_cn`] and [`jacobi_dn`] select one value;
 /// [`jacobi_am`] returns the amplitude in radians;
 /// [`crate::jacobi_sn_cn_dn_complex`] accepts a complex argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     let (sn, cn, dn, _) = sn_cn_dn_am(u, m)?;
     Ok((sn, cn, dn))
 }
 
+/// Computes the real Jacobi sine, a version of sine whose shape depends on a parameter. Use it when you need only the sine-like value.
+///
 /// The Jacobi elliptic function `sn(u | m)`.
 ///
 /// `sn = sin(am(u | m))`. For `m = 1`, `sn = tanh(u)`. For `m = 0`, `sn = sin(u)`.
@@ -186,11 +192,15 @@ pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 ///
 /// [`jacobi_sn_cn_dn`] returns all three values; [`jacobi_am`] returns radians;
 /// [`crate::jacobi_sn_complex`] accepts a complex argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _, _) = sn_cn_dn_am(u, m)?;
     Ok(sn)
 }
 
+/// Computes the real Jacobi cosine, a version of cosine whose shape depends on a parameter. Use it when you need only the cosine-like value.
+///
 /// The Jacobi elliptic function `cn(u | m)`.
 ///
 /// `cn = cos(am(u | m))`. For `m = 1`, `cn = 1 / cosh(u)`. For `m = 0`, `cn = cos(u)`.
@@ -222,11 +232,15 @@ pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// [`jacobi_sn_cn_dn`] returns all three values; [`jacobi_am`] returns radians;
 /// [`crate::jacobi_cn_complex`] accepts a complex argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _, _) = sn_cn_dn_am(u, m)?;
     Ok(cn)
 }
 
+/// Computes the real Jacobi delta function, which describes how the Jacobi angle changes with the argument. Use it when you need this rate rather than the sine-like or cosine-like value.
+///
 /// The Jacobi elliptic function `dn(u | m)`.
 ///
 /// `dn = sqrt(1 - m + m cn(u | m)^2)`. For `m = 1`, `dn = 1 / cosh(u)`. For `m = 0`,
@@ -259,11 +273,15 @@ pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// [`jacobi_sn_cn_dn`] returns all three values; [`jacobi_am`] returns radians;
 /// [`crate::jacobi_dn_complex`] accepts a complex argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn, _) = sn_cn_dn_am(u, m)?;
     Ok(dn)
 }
 
+/// Computes all three real Jacobi functions for a shape parameter that can lie outside the usual interval. Use it when the restricted real functions do not accept your parameter.
+///
 /// `(sn, cn, dn)` of `u` for every finite parameter `m`.
 ///
 /// For `m` in `[0, 1]` the result is that of [`jacobi_sn_cn_dn`]. Else the parameter is moved
@@ -301,6 +319,8 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// [`jacobi_sn_cn_dn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_any_m`], [`jacobi_cn_any_m`]
 /// and [`jacobi_dn_any_m`] return one value.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     check_finite("m", m)?;
     check_finite("u", u)?;
@@ -318,6 +338,8 @@ pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     }
 }
 
+/// Computes the real Jacobi sine for a shape parameter that can lie outside the usual interval. Use it when you need only the sine-like value for such a parameter.
+///
 /// `sn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
 ///
 /// # Usage
@@ -339,11 +361,15 @@ pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 /// # See also
 ///
 /// [`jacobi_sn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(sn)
 }
 
+/// Computes the real Jacobi cosine for a shape parameter that can lie outside the usual interval. Use it when you need only the cosine-like value for such a parameter.
+///
 /// `cn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
 ///
 /// # Usage
@@ -365,11 +391,15 @@ pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`jacobi_cn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(cn)
 }
 
+/// Computes the real Jacobi delta function for a shape parameter that can lie outside the usual interval. Use it when you need only this member of the Jacobi family.
+///
 /// `dn(u | m)` for every finite parameter `m`; see [`jacobi_sn_cn_dn_any_m`].
 ///
 /// # Usage
@@ -391,11 +421,15 @@ pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`jacobi_dn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(dn)
 }
 
+/// Computes the Jacobi amplitude, the angle whose sine and cosine give the Jacobi sine and cosine. Use it to recover an angle from the argument of an elliptic function.
+///
 /// The Jacobi amplitude `am(u | m)`, continuous in `u` (`am(u + 2 K(m)) = am(u) + pi`).
 ///
 /// `phi = am(u | m)` is the inverse of the incomplete elliptic integral of the first kind,
@@ -430,6 +464,8 @@ pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 ///
 /// [`jacobi_sn`] and [`jacobi_cn`] give its sine and cosine;
 /// [`jacobi_sn_cn_dn`] returns the three elliptic functions.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, _, am) = sn_cn_dn_am(u, m)?;
     Ok(am)
@@ -442,6 +478,8 @@ fn check_inverse<T: Float>(x: T, m: T) -> Result<(), Error> {
     check_range("m", m, T::ZERO, T::ONE)
 }
 
+/// Recovers an argument from a real Jacobi sine value on the selected inverse branch. Use it to undo the sine-like function within that branch.
+///
 /// The inverse of [`jacobi_sn`]: `F(asin x | m)`, a value in `[-K, K]`.
 ///
 /// `x` in `[-1, 1]` (else `Error::InvalidInput` `"x"`, checked first), `m` finite in
@@ -468,6 +506,8 @@ fn check_inverse<T: Float>(x: T, m: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`jacobi_sn`] is the inverse of this function.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, -T::ONE, T::ONE)?;
@@ -475,6 +515,8 @@ pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
     crate::complete::ellipf(x.asin(), m)
 }
 
+/// Recovers an argument from a real Jacobi cosine value on the selected inverse branch. Use it to undo the cosine-like function within that branch.
+///
 /// The inverse of [`jacobi_cn`]: `F(acos x | m)`, a value in `[0, 2K]`.
 ///
 /// `x` in `[-1, 1]` (else `Error::InvalidInput` `"x"`, checked first), `m` finite in
@@ -500,6 +542,8 @@ pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`jacobi_cn`] is the inverse of this function.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, -T::ONE, T::ONE)?;
@@ -508,6 +552,8 @@ pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
     crate::complete::ellipf(phi, m)
 }
 
+/// Recovers an argument from a real Jacobi delta value on the selected inverse branch. Use it to undo the delta function within that branch.
+///
 /// The inverse of [`jacobi_dn`]: `F(asin(sqrt((1 - x)(1 + x) / m)) | m)`, in `[0, K]`.
 ///
 /// `m` in `(0, 1]` (else `Error::InvalidInput` `"m"`), `x` in `[sqrt(1 - m), 1]` (else
@@ -533,6 +579,8 @@ pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`jacobi_dn`] is the inverse of this function.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_inverse(x, m)?;
     if m <= T::ZERO {
@@ -546,6 +594,8 @@ pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
     crate::complete::ellipf(s.asin(), m)
 }
 
+/// Computes the second-kind elliptic integral at the angle supplied by the Jacobi amplitude. Use it when your input is a Jacobi argument rather than an angle.
+///
 /// The Jacobi epsilon function `E(am(u | m) | m)` of a real `u` and `m` in `[0, 1]`.
 ///
 /// The inputs follow [`jacobi_am`] (`m` first, then `u`).
@@ -570,11 +620,15 @@ pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`jacobi_zeta`] subtracts the linear part.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
     let am = jacobi_am(u, m)?;
     crate::complete::ellipe_incomplete(am, m)
 }
 
+/// Computes the part of Jacobi epsilon left after subtracting its linear trend. Use it when you need the repeating correction rather than the accumulated integral.
+///
 /// The Jacobi zeta function `epsilon(u) - u E(m) / K(m)`.
 ///
 /// The inputs follow [`jacobi_am`]. At `m = 1` the ratio `E / K` is taken as 0, so
@@ -600,6 +654,8 @@ pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`jacobi_epsilon`] is the first term.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error> {
     let eps = jacobi_epsilon(u, m)?;
     if m == T::ONE {

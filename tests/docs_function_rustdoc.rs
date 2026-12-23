@@ -167,6 +167,7 @@ def check(url):
         assert title.endswith(' - Wikipedia'), title
         assert 'Wikipedia does not have an article' not in text, title
         assert not any(error in title.lower() for error in ('not found', 'error', 'access denied')), title
+        print(f'{url} -> {title}')
         return None
     except Exception as error:
         return f'{url}: {error}'
@@ -183,6 +184,7 @@ print(f'Wikipedia destinations: {len(urls)} existing English articles')
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("run the standard-library link checker");
+    print!("{}", String::from_utf8_lossy(&output.stdout));
     assert!(
         output.status.success(),
         "{}{}",

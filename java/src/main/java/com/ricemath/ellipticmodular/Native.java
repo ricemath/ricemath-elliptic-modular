@@ -74,7 +74,7 @@ final class Native {
         } catch (IllegalArgumentException e) {
             tried.add("system library path: " + e.getMessage());
         }
-        throw new UnsatisfiedLinkError("cannot load the C library " + fileName() + ". Set the system property "
+        throw new UnsatisfiedLinkError("cannot load the C library " + fileName() + " for the platform " + platform() + ". Set the system property "
                 + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file " + fileName()
                 + ". Tried: " + String.join("; ", tried));
     }
@@ -88,16 +88,33 @@ final class Native {
         }
     }
 
+    /** Gives the platform name of the jar folders: os-arch, for example linux-x86_64. */
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String osName = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.contains("linux") ? "linux" : os.replace(" ", "");
+        String archName = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+                : arch.equals("arm64") || arch.equals("aarch64") ? "aarch64" : arch;
+        return osName + "-" + archName;
+    }
+
     private static Optional<SymbolLookup> fromJar(List<String> tried) {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(" ", "");
-        String resource = "/native/" + os + "-" + System.getProperty("os.arch", "") + "/" + fileName();
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + fileName();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in == null) {
+                tried.add("the jar holds no library for the platform " + platform + " (" + resource + ")");
                 return Optional.empty();
             }
-            Path temp = Files.createTempFile("ricemath-elliptic-", "-" + fileName());
-            temp.toFile().deleteOnExit();
+            Path dir = Files.createTempDirectory("ricemath-elliptic-");
+            Path temp = dir.resolve(fileName());
             Files.copy(in, temp, StandardCopyOption.REPLACE_EXISTING);
+            // The folder is private to this process and goes away at its end.
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                temp.toFile().delete();
+                dir.toFile().delete();
+            }));
             return fromFile(temp, tried);
         } catch (IOException e) {
             tried.add(resource + ": " + e.getMessage());

@@ -157,6 +157,8 @@ fn theta<T: Float>(
     value_c(f * sum)
 }
 
+/// Computes the Jacobi theta function numbered 1, a repeating function built from a sum of sine or cosine terms. Use it when the input specifies a complex argument and a nome, the number that controls the sum.
+///
 /// `theta1(z, q) = 2 q^(1/4) sum_{j>=0} (-1)^j q^(j(j+1)) sin((2j+1)z)`.
 ///
 /// # Usage
@@ -190,10 +192,14 @@ fn theta<T: Float>(
 /// - [`theta2`]: the half-integer cosine series.
 /// - [`theta3`]: the integer cosine series.
 /// - [`theta4`]: the alternating integer cosine series.
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, false, None)
 }
 
+/// Computes the Jacobi theta function numbered 2, a repeating function built from a sum of sine or cosine terms. Use it when the input specifies a complex argument and a nome, the number that controls the sum.
+///
 /// `theta2(z, q) = 2 q^(1/4) sum_{j>=0} q^(j(j+1)) cos((2j+1)z)`.
 ///
 /// # Usage
@@ -228,10 +234,14 @@ pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`theta1`]: the half-integer sine series.
 /// - [`theta3`]: the integer cosine series.
 /// - [`crate::parameter_from_nome`]: recover the real parameter using theta-null sums.
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, false, None)
 }
 
+/// Computes the Jacobi theta function numbered 3, a repeating function built from a sum of sine or cosine terms. Use it when the input specifies a complex argument and a nome, the number that controls the sum.
+///
 /// `theta3(z, q) = 1 + 2 sum_{j>=1} q^(j^2) cos(2jz)`.
 ///
 /// # Usage
@@ -266,10 +276,14 @@ pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`theta2`]: the half-integer cosine series.
 /// - [`theta4`]: the alternating integer cosine series.
 /// - [`crate::nome()`]: obtain a real nome from an elliptic parameter.
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, false, None)
 }
 
+/// Computes the Jacobi theta function numbered 4, a repeating function built from a sum of sine or cosine terms. Use it when the input specifies a complex argument and a nome, the number that controls the sum.
+///
 /// `theta4(z, q) = 1 + 2 sum_{j>=1} (-1)^j q^(j^2) cos(2jz)`.
 ///
 /// # Usage
@@ -304,10 +318,14 @@ pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`theta3`]: the integer cosine series without alternating signs.
 /// - [`theta1`]: the half-integer sine series.
 /// - [`theta2`]: the half-integer cosine series.
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, false, None)
 }
 
+/// Computes how theta1 changes with its argument, holding the nome fixed. Use it for slopes or formulas that need the derivative rather than the function value.
+///
 /// The z derivative of [`theta1`], with the same principal nome branch and input limits.
 ///
 /// # Usage
@@ -322,10 +340,14 @@ pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// ```
 /// # See also
 /// [`theta1`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, true, None)
 }
 
+/// Computes how theta2 changes with its argument, holding the nome fixed. Use it for slopes or formulas that need the derivative rather than the function value.
+///
 /// The z derivative of [`theta2`], with the same principal nome branch and input limits.
 ///
 /// # Usage
@@ -340,10 +362,14 @@ pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// ```
 /// # See also
 /// [`theta2`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, true, None)
 }
 
+/// Computes how theta3 changes with its argument, holding the nome fixed. Use it for slopes or formulas that need the derivative rather than the function value.
+///
 /// The z derivative of [`theta3`], with the same principal nome branch and input limits.
 ///
 /// # Usage
@@ -358,10 +384,14 @@ pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// ```
 /// # See also
 /// [`theta3`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, true, None)
 }
 
+/// Computes how theta4 changes with its argument, holding the nome fixed. Use it for slopes or formulas that need the derivative rather than the function value.
+///
 /// The z derivative of [`theta4`], with the same principal nome branch and input limits.
 ///
 /// # Usage
@@ -376,10 +406,14 @@ pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// ```
 /// # See also
 /// [`theta4`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, true, None)
 }
 
+/// Computes all four Jacobi theta functions from a complex period ratio, which specifies two directions of repetition. Use it when you need the four values together or have a nome outside the direct series range.
+///
 /// The four Jacobi theta functions of an upper-half-plane parameter.
 /// # Usage
 /// Supply finite `z` in radians and finite `tau` with positive imaginary part.
@@ -399,6 +433,8 @@ pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// ```
 /// # See also
 /// [`theta1_tau`], [`theta2_tau`], [`theta3_tau`], [`theta4_tau`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>; 4], Error> {
     check_finite_c("tau", tau)?;
     if tau.im <= T::ZERO {
@@ -472,6 +508,8 @@ macro_rules! theta_tau_component {
 }
 
 theta_tau_component! {
+/// Computes theta1 from a complex period ratio, which specifies two directions of repetition. Use it when your input is that ratio rather than a nome.
+///
 /// Jacobi theta1 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -484,10 +522,14 @@ theta_tau_component! {
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta1`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 0
 }
 
 theta_tau_component! {
+/// Computes theta2 from a complex period ratio, which specifies two directions of repetition. Use it when your input is that ratio rather than a nome.
+///
 /// Jacobi theta2 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -500,10 +542,14 @@ theta_tau_component! {
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta2`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 1
 }
 
 theta_tau_component! {
+/// Computes theta3 from a complex period ratio, which specifies two directions of repetition. Use it when your input is that ratio rather than a nome.
+///
 /// Jacobi theta3 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -516,10 +562,14 @@ theta_tau_component! {
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta3`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 2
 }
 
 theta_tau_component! {
+/// Computes theta4 from a complex period ratio, which specifies two directions of repetition. Use it when your input is that ratio rather than a nome.
+///
 /// Jacobi theta4 with the continuous tau phase.
 /// # Usage
 /// Supply finite `z` and upper-half-plane `tau`; conventions follow [`theta_tau`].
@@ -532,6 +582,8 @@ theta_tau_component! {
 /// ```
 /// # See also
 /// [`theta_tau`], [`theta4`].
+///
+/// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
 pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 3
 }
 

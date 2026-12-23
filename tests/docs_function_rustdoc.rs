@@ -17,7 +17,10 @@ fn sources(dir: &Path, found: &mut Vec<std::path::PathBuf>) {
 fn public_function_rustdoc_coverage() {
     // Given public functions, when reading Rustdoc, then explain purpose, use and connections.
     let mut paths = Vec::new();
-    sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut paths);
+    sources(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut paths,
+    );
     let mut checked = 0;
     for path in paths {
         let source = fs::read_to_string(&path).unwrap();
@@ -37,18 +40,29 @@ fn public_function_rustdoc_coverage() {
             if (public || trait_method) && !line.contains('$') {
                 let at = format!("{}:{}", path.display(), index + 1);
                 let opening = docs.split("\n\n").next().unwrap_or("");
-                assert!(opening.contains("Use "), "{at}: explain when to use it in the opening");
-                let related = docs.split_once("# See also\n")
+                assert!(
+                    opening.contains("Use "),
+                    "{at}: explain when to use it in the opening"
+                );
+                let related = docs
+                    .split_once("# See also\n")
                     .or_else(|| docs.split_once("# How it fits\n"))
-                    .unwrap_or_else(|| panic!("{at}: missing related section")).1;
+                    .unwrap_or_else(|| panic!("{at}: missing related section"))
+                    .1;
                 assert!(related.contains("[`"), "{at}: missing intra-doc connection");
-                assert!(related.contains("https://en.wikipedia.org/wiki/"), "{at}: missing reading aid");
+                assert!(
+                    related.contains("https://en.wikipedia.org/wiki/"),
+                    "{at}: missing reading aid"
+                );
                 checked += 1;
             }
             docs.clear();
         }
     }
-    assert!(checked > 90, "include Float methods and macro-generated theta functions");
+    assert!(
+        checked > 90,
+        "include Float methods and macro-generated theta functions"
+    );
 }
 
 #[test]
@@ -57,8 +71,12 @@ fn function_sections_have_detail_and_resolved_connections() {
     let page = include_str!("../docs/pages/functions.md");
     let mut anchors = Vec::new();
     for line in page.lines().filter(|line| line.starts_with('#')) {
-        let text = line.trim_start_matches('#').trim().to_ascii_lowercase()
-            .replace("::", "").replace(' ', "-");
+        let text = line
+            .trim_start_matches('#')
+            .trim()
+            .to_ascii_lowercase()
+            .replace("::", "")
+            .replace(' ', "-");
         let count = anchors.iter().filter(|a: &&String| **a == text).count();
         if count > 0 {
             anchors.push(format!("{text}-{count}"));
@@ -68,13 +86,39 @@ fn function_sections_have_detail_and_resolved_connections() {
     }
     for section in page.split("\n### ").skip(1) {
         let name = section.lines().next().unwrap();
-        for label in ["In plain words", "Inputs", "Result", "It fails when", "Method", "More detail", "How it fits"] {
-            assert!(section.contains(&format!("**{label}:**")), "{name}: missing {label}");
+        for label in [
+            "In plain words",
+            "Inputs",
+            "Result",
+            "It fails when",
+            "Method",
+            "More detail",
+            "How it fits",
+        ] {
+            assert!(
+                section.contains(&format!("**{label}:**")),
+                "{name}: missing {label}"
+            );
         }
-        let detail = section.split("**More detail:** ").nth(1).unwrap().split("\n\n").next().unwrap();
+        let detail = section
+            .split("**More detail:** ")
+            .nth(1)
+            .unwrap()
+            .split("\n\n")
+            .next()
+            .unwrap();
         let sentences = detail.split(". ").count();
-        assert!((2..=6).contains(&sentences), "{name}: expected two to six sentences");
-        let fits = section.split("**How it fits:** ").nth(1).unwrap().split("\n\n").next().unwrap();
+        assert!(
+            (2..=6).contains(&sentences),
+            "{name}: expected two to six sentences"
+        );
+        let fits = section
+            .split("**How it fits:** ")
+            .nth(1)
+            .unwrap()
+            .split("\n\n")
+            .next()
+            .unwrap();
         assert!(fits.contains("](#"), "{name}: link to another function");
     }
     for target in page.split("](#").skip(1) {

@@ -47,6 +47,8 @@ use crate::jacobi::jacobi_sn_cn_dn;
 /// The complex Jacobi values in `(sn, cn, dn)` order.
 type JacobiValues<T> = (Complex<T>, Complex<T>, Complex<T>);
 
+/// Computes all three Jacobi functions for an argument with real and imaginary parts. Use it when your argument lies off the real number line and you need the three values together.
+///
 /// The Jacobi functions `(sn(z | m), cn(z | m), dn(z | m))` by the addition formulas.
 ///
 /// With `(s, c, d)` at `(Re z | m)` and `(s1, c1, d1)` at `(Im z | 1 - m)`,
@@ -84,6 +86,8 @@ type JacobiValues<T> = (Complex<T>, Complex<T>, Complex<T>);
 ///
 /// [`jacobi_sn_complex`], [`jacobi_cn_complex`] and [`jacobi_dn_complex`] select
 /// one value; [`crate::jacobi_sn_cn_dn`] accepts a real argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiValues<T>, Error> {
     check_finite("m", m)?;
     check_range("m", m, T::ZERO, T::ONE)?;
@@ -102,6 +106,8 @@ pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiVa
     Ok((sn, cn, dn))
 }
 
+/// Computes the Jacobi sine for an argument with real and imaginary parts. Use it when you need only the sine-like value away from the real number line.
+///
 /// The Jacobi function `sn(z | m) = (s d1 + i c d s1 c1) / den`.
 ///
 /// The real factors and `den` are defined in [`jacobi_sn_cn_dn_complex`].
@@ -134,11 +140,15 @@ pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiVa
 ///
 /// [`jacobi_sn_cn_dn_complex`] returns all three values;
 /// [`crate::jacobi_sn`] accepts a real argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(sn)
 }
 
+/// Computes the Jacobi cosine for an argument with real and imaginary parts. Use it when you need only the cosine-like value away from the real number line.
+///
 /// The Jacobi function `cn(z | m) = (c c1 - i s d s1 d1) / den`.
 ///
 /// The real factors and `den` are defined in [`jacobi_sn_cn_dn_complex`].
@@ -171,11 +181,15 @@ pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 ///
 /// [`jacobi_sn_cn_dn_complex`] returns all three values;
 /// [`crate::jacobi_cn`] accepts a real argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(cn)
 }
 
+/// Computes the Jacobi delta function for an argument with real and imaginary parts. Use it when you need only this member of the complex Jacobi family.
+///
 /// The Jacobi function `dn(z | m) = (d c1 d1 - i m s c s1) / den`.
 ///
 /// The real factors and `den` are defined in [`jacobi_sn_cn_dn_complex`].
@@ -208,6 +222,8 @@ pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 ///
 /// [`jacobi_sn_cn_dn_complex`] returns all three values;
 /// [`crate::jacobi_dn`] accepts a real argument.
+///
+/// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
 pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(dn)

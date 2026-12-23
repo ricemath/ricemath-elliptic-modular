@@ -107,6 +107,8 @@ fn discriminant_product<T: Float>(q: Complex<T>) -> Result<Complex<T>, Error> {
     })
 }
 
+/// Computes the Eisenstein series of weight four, a sum associated with a repeating grid in the complex plane. Use it to build the grid constants or the Klein invariant.
+///
 /// The normalized Eisenstein series `E4 = 1 + 240 sum sigma_3(n) q^n`,
 /// where `q = exp(2 pi i tau)`. Both parts of `tau` must be finite and `Im tau > 0`.
 ///
@@ -140,6 +142,8 @@ fn discriminant_product<T: Float>(q: Complex<T>) -> Result<Complex<T>, Error> {
 ///
 /// [`eisenstein_e6`] has weight 6; [`modular_discriminant`] has weight 12;
 /// [`klein_j`] is invariant under modular transformations.
+///
+/// Reading aid: [Wikipedia: Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series).
 pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -148,6 +152,8 @@ pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     value_c(eisenstein_series(reduced_nome(r.tau), 4, 240.0)? / s4)
 }
 
+/// Computes the Eisenstein series of weight six, a sum associated with a repeating grid in the complex plane. Use it to build the grid constants alongside the weight-four series.
+///
 /// The normalized Eisenstein series `E6 = 1 - 504 sum sigma_5(n) q^n`,
 /// where `q = exp(2 pi i tau)`. Both parts of `tau` must be finite and `Im tau > 0`.
 ///
@@ -181,6 +187,8 @@ pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 ///
 /// [`eisenstein_e4`] has weight 4; [`modular_discriminant`] has weight 12;
 /// [`klein_j`] is invariant under modular transformations.
+///
+/// Reading aid: [Wikipedia: Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series).
 pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -188,6 +196,8 @@ pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     value_c(eisenstein_series(reduced_nome(r.tau), 6, -504.0)? / (s2 * s2 * s2))
 }
 
+/// Computes the modular discriminant, the twenty-fourth power of Dedekind eta. Use it as the denominator in the Klein invariant or when you need this power directly.
+///
 /// The modular discriminant `Delta = q prod (1 - q^n)^24`, with `q = exp(2 pi i tau)`.
 /// Both parts of `tau` must be finite and `Im tau > 0`.
 ///
@@ -222,6 +232,8 @@ pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 ///
 /// [`crate::dedekind_eta`] returns eta itself; [`eisenstein_e4`] and
 /// [`eisenstein_e6`] give the related series; [`klein_j`] computes `E4^3 / Delta`.
+///
+/// Reading aid: [Wikipedia: Modular discriminant](https://en.wikipedia.org/wiki/Modular_discriminant).
 pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -230,6 +242,8 @@ pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Err
     value_c(discriminant_product(reduced_nome(r.tau))? / (s4 * s4 * s4))
 }
 
+/// Computes the Klein invariant, a number that identifies the shape of a repeating complex grid under changes of basis. Use it to compare shapes represented by different period ratios.
+///
 /// The Klein invariant `j = E4^3 / Delta`, normalized so that `j(i) = 1728`.
 /// Both parts of `tau` must be finite and `Im tau > 0`.
 ///
@@ -265,6 +279,8 @@ pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Err
 ///
 /// [`eisenstein_e4`] and [`modular_discriminant`] form `j = E4^3 / Delta`;
 /// [`crate::reduce_tau`] exposes the equivalent point in the fundamental domain.
+///
+/// Reading aid: [Wikipedia: J-invariant](https://en.wikipedia.org/wiki/J-invariant).
 pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let q = reduced_nome(r.tau);
@@ -272,6 +288,8 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     value_c(e4 * e4 * e4 / discriminant_product(q)?)
 }
 
+/// Computes the first constant in the differential equation for the Weierstrass function of a repeating complex grid. Use it with the second constant to describe that equation.
+///
 /// The invariant `g2 = (4 pi^4 / 3) E4` of the lattice `Z + Z tau`.
 /// # Usage
 /// Use a finite lattice parameter `tau` with positive imaginary part.
@@ -284,10 +302,14 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// ```
 /// # See also
 /// [`eisenstein_e4`].
+///
+/// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
 pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e4(tau)?.scale(T::from_f64(4.0) * pi2 * pi2 / T::from_f64(3.0)))
 }
+/// Computes the second constant in the differential equation for the Weierstrass function of a repeating complex grid. Use it with the first constant to describe that equation.
+///
 /// The invariant `g3 = (8 pi^6 / 27) E6` of the lattice `Z + Z tau`.
 /// # Usage
 /// Use a finite lattice parameter `tau` with positive imaginary part.
@@ -300,6 +322,8 @@ pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// ```
 /// # See also
 /// [`eisenstein_e6`].
+///
+/// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
 pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e6(tau)?.scale(T::from_f64(8.0) * pi2 * pi2 * pi2 / T::from_f64(27.0)))
@@ -354,6 +378,8 @@ fn weierstrass<T: Float>(
         )
     }
 }
+/// Computes the Weierstrass function, which repeats along two independent directions in the complex plane. Use it to evaluate an elliptic function specified by a grid rather than a real shape parameter.
+///
 /// The Weierstrass `p(z; tau)` of the lattice `Z + Z tau`, with periods `1` and `tau`.
 /// # Usage
 /// Use finite `tau` with positive imaginary part and finite `z` away from lattice poles.
@@ -367,9 +393,13 @@ fn weierstrass<T: Float>(
 /// ```
 /// # See also
 /// [`weierstrass_p_prime`].
+///
+/// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
 pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, false)
 }
+/// Computes the rate of change of the Weierstrass function with respect to its argument. Use it for slopes or differential equations involving that function.
+///
 /// The derivative of [`weierstrass_p`] with respect to `z`.
 /// # Usage
 /// Use finite `tau` with positive imaginary part and finite `z` away from lattice poles.
@@ -382,6 +412,8 @@ pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex
 /// ```
 /// # See also
 /// [`weierstrass_p`].
+///
+/// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
 pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, true)
 }
@@ -424,6 +456,8 @@ fn weierstrass_zeta_sigma<T: Float>(
     }
 }
 
+/// Computes Weierstrass zeta, whose derivative is the negative of the Weierstrass function. Use it when working with antiderivatives on a repeating complex grid.
+///
 /// Weierstrass zeta of the lattice `Z + Z tau`, with periods `1` and `tau`.
 /// # Usage
 /// Pass finite `z` and finite `tau` with positive imaginary part. Zeta is quasi-periodic.
@@ -437,10 +471,14 @@ fn weierstrass_zeta_sigma<T: Float>(
 /// ```
 /// # See also
 /// [`weierstrass_sigma`], [`weierstrass_p`].
+///
+/// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
 pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass_zeta_sigma(z, tau, false)
 }
 
+/// Computes Weierstrass sigma, a function whose zeros lie at the points of a repeating complex grid. Use it when a formula is expressed through those zeros or through Weierstrass zeta.
+///
 /// Weierstrass sigma of the lattice `Z + Z tau`, normalized by `sigma(z) ~ z`.
 /// # Usage
 /// Pass finite `z` and finite `tau` with positive imaginary part. Lattice points are zeros.
@@ -454,6 +492,8 @@ pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Comp
 /// ```
 /// # See also
 /// [`weierstrass_zeta`].
+///
+/// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
 pub fn weierstrass_sigma<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass_zeta_sigma(z, tau, true)
 }

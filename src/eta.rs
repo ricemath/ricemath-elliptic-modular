@@ -35,6 +35,8 @@ use crate::complex::Complex;
 use crate::error::{Error, value_c};
 use crate::float::Float;
 
+/// Computes Dedekind eta, a function of the two directions of a repeating grid in the complex plane. Use it to build modular expressions involving its product or its transformation factor.
+///
 /// Computes `eta(tau) = exp(pi i tau / 12) prod (1 - exp(2 pi i n tau))`.
 ///
 /// Both parts of `tau` must be finite and `Im tau > 0`. The product is evaluated
@@ -73,6 +75,8 @@ use crate::float::Float;
 ///
 /// [`crate::modular_discriminant`] computes `eta^24` directly;
 /// [`crate::reduce_tau`] exposes the reduction matrix and eta root.
+///
+/// Reading aid: [Wikipedia: Dedekind eta function](https://en.wikipedia.org/wiki/Dedekind_eta_function).
 pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let tp = r.tau;
@@ -100,6 +104,8 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     value_c(pre * p / (root * s.sqrt()))
 }
 
+/// Computes the Eisenstein series of weight two, a sum that follows a corrected transformation rule when the grid basis changes. Use it when this correction matters in a modular calculation.
+///
 /// Computes the quasi-modular Eisenstein series `E2(tau)` in the upper half plane.
 ///
 /// Evaluates `1 - 24 sum n q^n / (1 - q^n)` after reduction, where
@@ -133,6 +139,8 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// [`crate::modular::eisenstein_e4`] and [`crate::modular::eisenstein_e6`]
 /// evaluate the modular series of weights four and six; [`dedekind_eta`]
 /// evaluates eta at the same period ratio.
+///
+/// Reading aid: [Wikipedia: Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series).
 pub fn eisenstein_e2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);

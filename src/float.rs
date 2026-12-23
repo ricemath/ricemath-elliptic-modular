@@ -51,70 +51,277 @@ pub trait Float:
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
+    /// Converts a double-precision value to the selected floating-point type. Use it to supply constants in generic numerical code.
+    ///
     /// The value nearest to `v`.
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::to_f64`] to convert back to double precision.
+    ///
+    /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn from_f64(v: f64) -> Self;
+    /// Converts a value to double precision. Use it to inspect or report a result from generic numerical code.
+    ///
     /// The value as `f64` (exact).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::from_f64`] to convert a double-precision input to the selected type.
+    ///
+    /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn to_f64(self) -> f64;
+    /// Computes the distance of a real number from zero. Use it to compare magnitudes without their signs.
+    ///
     /// The absolute value.
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::max`] to choose the larger of two magnitudes.
+    ///
+    /// Reading aid: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     #[must_use]
     fn abs(self) -> Self;
+    /// Selects the smaller of two real values. Use it to enforce an upper bound.
+    ///
     /// The smaller of two values (`other` when `self` is NaN).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::max`] to enforce a lower bound.
+    ///
+    /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     #[must_use]
     fn min(self, other: Self) -> Self;
+    /// Selects the larger of two real values. Use it to enforce a lower bound.
+    ///
     /// The larger of two values (`other` when `self` is NaN).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::min`] to enforce an upper bound.
+    ///
+    /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     #[must_use]
     fn max(self, other: Self) -> Self;
+    /// Computes the nonnegative square root of a real value. Use it to undo squaring for a nonnegative input.
+    ///
     /// The square root (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::hypot`] to find a length from two components without squaring them directly.
+    ///
+    /// Reading aid: [Wikipedia: Square root](https://en.wikipedia.org/wiki/Square_root).
     #[must_use]
     fn sqrt(self) -> Self;
+    /// Computes the exponential with base e. Use it for exponential growth or decay.
+    ///
     /// `e` raised to the power `self` (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::ln`] to undo the exponential for a positive finite value.
+    ///
+    /// Reading aid: [Wikipedia: Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     #[must_use]
     fn exp(self) -> Self;
+    /// Computes the natural logarithm, the inverse of the exponential for positive real values. Use it to turn products into sums.
+    ///
     /// The natural logarithm (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::exp`] to turn the logarithm back into a value.
+    ///
+    /// Reading aid: [Wikipedia: Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm).
     #[must_use]
     fn ln(self) -> Self;
+    /// Computes the sine of an angle in radians. Use it for the vertical component of a unit-circle direction.
+    ///
     /// The sine (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::cos`] to obtain the horizontal component.
+    ///
+    /// Reading aid: [Wikipedia: Trigonometric functions](https://en.wikipedia.org/wiki/Trigonometric_functions).
     #[must_use]
     fn sin(self) -> Self;
+    /// Computes the cosine of an angle in radians. Use it for the horizontal component of a unit-circle direction.
+    ///
     /// The cosine (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::sin`] to obtain the vertical component.
+    ///
+    /// Reading aid: [Wikipedia: Trigonometric functions](https://en.wikipedia.org/wiki/Trigonometric_functions).
     #[must_use]
     fn cos(self) -> Self;
+    /// Computes the hyperbolic sine, the difference of two opposite exponentials divided by two. Use it in hyperbolic-function formulas.
+    ///
     /// The hyperbolic sine (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::cosh`] to obtain the matching hyperbolic cosine.
+    ///
+    /// Reading aid: [Wikipedia: Hyperbolic functions](https://en.wikipedia.org/wiki/Hyperbolic_functions).
     #[must_use]
     fn sinh(self) -> Self;
+    /// Computes the hyperbolic cosine, the sum of two opposite exponentials divided by two. Use it in hyperbolic-function formulas.
+    ///
     /// The hyperbolic cosine (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::sinh`] to obtain the matching hyperbolic sine.
+    ///
+    /// Reading aid: [Wikipedia: Hyperbolic functions](https://en.wikipedia.org/wiki/Hyperbolic_functions).
     #[must_use]
     fn cosh(self) -> Self;
+    /// Computes the hyperbolic tangent, the ratio of hyperbolic sine to hyperbolic cosine. Use it for a bounded version of exponential growth.
+    ///
     /// The hyperbolic tangent (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::sinh`] to obtain the numerator of that ratio.
+    ///
+    /// Reading aid: [Wikipedia: Hyperbolic functions](https://en.wikipedia.org/wiki/Hyperbolic_functions).
     #[must_use]
     fn tanh(self) -> Self;
+    /// Computes the principal angle whose sine is the input. Use it to recover an angle in radians from a sine value.
+    ///
     /// The inverse sine (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::sin`] to evaluate the sine of the recovered angle.
+    ///
+    /// Reading aid: [Wikipedia: Inverse trigonometric functions](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions).
     #[must_use]
     fn asin(self) -> Self;
+    /// Computes the principal angle whose tangent is the input. Use it to recover an angle in radians from a slope.
+    ///
     /// The inverse tangent (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::atan2`] to also distinguish opposite directions.
+    ///
+    /// Reading aid: [Wikipedia: Inverse trigonometric functions](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions).
     #[must_use]
     fn atan(self) -> Self;
+    /// Computes the angle of a point using both coordinates to select its direction. Use it when a slope alone would lose the quadrant.
+    ///
     /// The angle of the point `(other, self)`: `atan2(self, other)` (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::hypot`] to obtain the distance of the same point from zero.
+    ///
+    /// Reading aid: [Wikipedia: Atan2](https://en.wikipedia.org/wiki/Atan2).
     #[must_use]
     fn atan2(self, other: Self) -> Self;
+    /// Computes the length of a vector from two real components. Use it to avoid overflow from directly squaring large components.
+    ///
     /// `sqrt(self^2 + other^2)` with no overflow of the squares (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::sqrt`] to take the root of an already available squared length.
+    ///
+    /// Reading aid: [Wikipedia: Hypot](https://en.wikipedia.org/wiki/Hypot).
     #[must_use]
     fn hypot(self, other: Self) -> Self;
+    /// Rounds downward to an integer-valued real number. Use it to find the lower integer boundary.
+    ///
     /// The largest integer value not greater than `self` (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::round`] to choose the nearest integer instead.
+    ///
+    /// Reading aid: [Wikipedia: Floor and ceiling functions](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
     #[must_use]
     fn floor(self) -> Self;
+    /// Rounds to the nearest integer-valued real number, sending halfway cases away from zero. Use it to select the closest integer shift.
+    ///
     /// The nearest integer value, half-way cases away from 0 (libm).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::floor`] to round downward instead.
+    ///
+    /// Reading aid: [Wikipedia: Rounding](https://en.wikipedia.org/wiki/Rounding).
     #[must_use]
     fn round(self) -> Self;
+    /// Multiplies and adds with one final rounding. Use it when rounding the intermediate product could lose needed digits.
+    ///
     /// `self * a + b` with one rounding (libm `fma`).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::scalbn`] to scale by an integer power of two.
+    ///
+    /// Reading aid: [Wikipedia: Multiply–accumulate operation](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation).
     #[must_use]
     fn mul_add(self, a: Self, b: Self) -> Self;
+    /// Scales a value by an integer power of two. Use it to change the binary exponent without forming that power separately.
+    ///
     /// `self * 2^n`, exact when the result is a normal value (libm `scalbn`).
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::mul_add`] to combine multiplication and addition with one rounding.
+    ///
+    /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     #[must_use]
     fn scalbn(self, n: i32) -> Self;
+    /// Checks whether a value is not a number, the floating-point marker for an undefined numerical result. Use it to detect that marker before comparisons.
+    ///
     /// True for NaN.
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::is_finite`] to also reject infinite values.
+    ///
+    /// Reading aid: [Wikipedia: NaN](https://en.wikipedia.org/wiki/NaN).
     fn is_nan(self) -> bool;
+    /// Checks whether a value is neither infinite nor not a number. Use it to validate real inputs before a numerical calculation.
+    ///
     /// True when the value is neither infinite nor NaN.
+    ///
+    /// # See also
+    ///
+    ///
+    /// Use [`Self::is_nan`] to distinguish the not-a-number case.
+    ///
+    /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn is_finite(self) -> bool;
 }
 

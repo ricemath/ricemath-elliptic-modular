@@ -19,6 +19,8 @@ pub struct Complex<T> {
 }
 
 impl<T: Float> Complex<T> {
+    /// Constructs a complex number from its real and imaginary parts. Use it when both components are known.
+    ///
     /// The number `re + i im`.
     /// # Usage
     /// Construct a value from its real and imaginary parts.
@@ -29,10 +31,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::from_real`].
+    ///
+    /// Use [`Complex::from_real`] to construct a value with no imaginary part.
+    ///
+    /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
+    /// Constructs a complex number from a real value. Use it to pass real data to a function that expects complex input.
+    ///
     /// The real number `re` (imaginary part 0).
     /// # Usage
     /// Construct a complex value with a zero imaginary part.
@@ -43,10 +51,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::new`].
+    ///
+    /// Use [`Complex::new`] to supply both components.
+    ///
+    /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     pub fn from_real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
 
+    /// Constructs complex zero, the value that leaves a sum unchanged. Use it to initialize a sum or specify a zero argument.
+    ///
     /// 0.
     /// # Usage
     /// Construct the additive identity for the selected float type.
@@ -57,10 +71,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::one`].
+    ///
+    /// Use [`Complex::one`] to initialize a product instead.
+    ///
+    /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     pub fn zero() -> Self {
         Self::new(T::ZERO, T::ZERO)
     }
 
+    /// Constructs complex one, the value that leaves a product unchanged. Use it to initialize a product.
+    ///
     /// 1.
     /// # Usage
     /// Construct the multiplicative identity for the selected float type.
@@ -71,10 +91,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::zero`].
+    ///
+    /// Use [`Complex::zero`] to initialize a sum instead.
+    ///
+    /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     pub fn one() -> Self {
         Self::new(T::ONE, T::ZERO)
     }
 
+    /// Constructs the imaginary unit, whose square is negative one. Use it to express a purely imaginary direction.
+    ///
     /// The imaginary unit `i`.
     /// # Usage
     /// Construct the imaginary unit for the selected float type.
@@ -85,10 +111,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::one`].
+    ///
+    /// Use [`Complex::new`] to construct other imaginary values.
+    ///
+    /// Reading aid: [Wikipedia: Imaginary unit](https://en.wikipedia.org/wiki/Imaginary_unit).
     pub fn i() -> Self {
         Self::new(T::ZERO, T::ONE)
     }
 
+    /// Reflects a complex number across the real axis by reversing its imaginary part. Use it in formulas involving complex conjugates.
+    ///
     /// The complex conjugate `re - i im`.
     /// # Usage
     /// Reverse the sign of the imaginary part.
@@ -99,11 +131,17 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::norm_sqr`].
+    ///
+    /// Use [`Complex::norm_sqr`] to obtain the real product of a value and its conjugate.
+    ///
+    /// Reading aid: [Wikipedia: Complex conjugate](https://en.wikipedia.org/wiki/Complex_conjugate).
     #[must_use]
     pub fn conj(self) -> Self {
         Self::new(self.re, -self.im)
     }
 
+    /// Multiplies both parts of a complex number by a real value. Use it to change its size or reverse its direction.
+    ///
     /// The number times the real number `k`.
     /// # Usage
     /// Multiply both components by a real scalar.
@@ -114,11 +152,17 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::new`].
+    ///
+    /// Use [`Complex::abs`] to measure the size after scaling.
+    ///
+    /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     #[must_use]
     pub fn scale(self, k: T) -> Self {
         Self::new(self.re * k, self.im * k)
     }
 
+    /// Computes the squared distance of a complex number from zero. Use it when a formula needs the squared size and the components are small enough to square safely.
+    ///
     /// `re^2 + im^2` (it can overflow; [`Complex::abs`] does not).
     /// # Usage
     /// Compute the squared modulus; large components can overflow.
@@ -129,10 +173,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::abs`].
+    ///
+    /// Use [`Complex::abs`] to measure distance without directly squaring the components.
+    ///
+    /// Reading aid: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
+    /// Computes the distance of a complex number from zero. Use it to measure size without directly squaring its components.
+    ///
     /// The modulus `|z|` (libm `hypot`).
     /// # Usage
     /// Compute the modulus without squaring large components directly.
@@ -143,10 +193,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::norm_sqr`].
+    ///
+    /// Use [`Complex::norm_sqr`] to obtain the squared distance when that is what a formula needs.
+    ///
+    /// Reading aid: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
+    /// Computes the angle of a complex number measured from the positive real axis. Use it when you need its direction in radians.
+    ///
     /// The argument in `(-pi, pi]` (libm `atan2`).
     /// # Usage
     /// Compute the phase in radians with the signed-zero convention of atan2.
@@ -157,10 +213,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::ln`].
+    ///
+    /// Use [`Complex::ln`] to combine this angle with the logarithm of the distance.
+    ///
+    /// Reading aid: [Wikipedia: Argument (complex analysis)](https://en.wikipedia.org/wiki/Argument_(complex_analysis)).
     pub fn arg(self) -> T {
         self.im.atan2(self.re)
     }
 
+    /// Checks whether both components are ordinary finite numbers. Use it to detect infinities and not-a-number values before a calculation.
+    ///
     /// True when both parts are finite.
     /// # Usage
     /// Check both components before passing a value to a numerical function.
@@ -171,10 +233,16 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::new`].
+    ///
+    /// Use [`Complex::new`] to construct a value whose components you can check.
+    ///
+    /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }
 
+    /// Computes the exponential of a complex number. Use it when the real part controls size and the imaginary part controls rotation.
+    ///
     /// `e^z = e^re (cos im + i sin im)`.
     /// # Usage
     /// Compute the complex exponential; large real parts can overflow.
@@ -185,12 +253,18 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::ln`].
+    ///
+    /// Use [`Complex::ln`] to recover a principal logarithm of a value.
+    ///
+    /// Reading aid: [Wikipedia: Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     #[must_use]
     pub fn exp(self) -> Self {
         let e = self.re.exp();
         Self::new(e * self.im.cos(), e * self.im.sin())
     }
 
+    /// Computes the principal natural logarithm of a complex number, choosing one angle for its imaginary part. Use it when a complex formula needs this branch of the logarithm.
+    ///
     /// The principal logarithm `ln |z| + i arg z`.
     /// # Usage
     /// Compute the principal logarithm, with a cut on the negative real axis.
@@ -201,11 +275,17 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::exp`].
+    ///
+    /// Use [`Complex::exp`] to map the logarithm back to its value.
+    ///
+    /// Reading aid: [Wikipedia: Complex logarithm](https://en.wikipedia.org/wiki/Complex_logarithm).
     #[must_use]
     pub fn ln(self) -> Self {
         Self::new(self.abs().ln(), self.arg())
     }
 
+    /// Computes the principal complex square root, selecting the root with a nonnegative real part. Use it when a formula requires a consistent choice between the two square roots.
+    ///
     /// The principal square root (real part at least 0; on the negative real axis the sign
     /// of the imaginary part follows the sign of `im`, so `-0.0` gives `-i sqrt(-re)`).
     /// # Usage
@@ -217,6 +297,10 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Complex::ln`].
+    ///
+    /// Use [`Complex::arg`] to inspect the angle that determines the root direction.
+    ///
+    /// Reading aid: [Wikipedia: Square root](https://en.wikipedia.org/wiki/Square_root).
     #[must_use]
     pub fn sqrt(self) -> Self {
         if self.re == T::ZERO && self.im == T::ZERO {

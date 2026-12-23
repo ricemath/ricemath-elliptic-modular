@@ -41,6 +41,8 @@ fn check_m<T: Float>(m: T) -> Result<(), Error> {
     check_range("m", m, -T::MAX, T::ONE)
 }
 
+/// Computes the complete first-kind elliptic integral, which sets the period of a pendulum. Use it to calculate a full period rather than an arc ending at a supplied angle.
+///
 /// The complete elliptic integral of the first kind `K(m)`.
 ///
 /// `K(m) = pi / (2 agm(1, sqrt(1 - m)))`. `1 - m` is exact for `m` in `[1/2, 1]`, so `K`
@@ -71,6 +73,8 @@ fn check_m<T: Float>(m: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`crate::ellipe`] computes `E(m)`; [`crate::nome()`] converts `m` to the nome.
+///
+/// Reading aid: [Wikipedia: Arithmetic–geometric mean](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean).
 pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {
@@ -82,6 +86,8 @@ pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
     value(T::FRAC_PI_2 / g)
 }
 
+/// Computes the complete second-kind elliptic integral, used to measure ellipse arcs. Use it when the integral covers a full quarter turn.
+///
 /// The complete elliptic integral of the second kind `E(m)`.
 ///
 /// The AGM with the sequence `c`: `a0 = 1`, `b0 = sqrt(1 - m)`, `c0^2 = m`; each step
@@ -112,6 +118,8 @@ pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::ellipk`] computes `K(m)`; [`crate::jacobi_am`] computes the Jacobi amplitude.
+///
+/// Reading aid: [Wikipedia: Arithmetic–geometric mean](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean).
 pub fn ellipe<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {
@@ -211,6 +219,8 @@ fn check_carlson<T: Float>(a: [T; 3], rd: bool) -> Result<(), Error> {
     Ok(())
 }
 
+/// Computes Carlson RF, a symmetric form of the first-kind elliptic integral. Use it when the problem supplies three real arguments instead of an angle and a shape parameter.
+///
 /// Carlson's symmetric first-kind integral RF(x,y,z), by duplication.
 /// # Usage
 /// Pass finite nonnegative arguments, with at most one zero.
@@ -223,10 +233,14 @@ fn check_carlson<T: Float>(a: [T; 3], rd: bool) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`carlson_rd`], [`carlson_rc`].
+///
+/// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
 pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     check_carlson([x, y, z], false)?;
     symmetric([x, y, z], false)
 }
+/// Computes Carlson RD, a second-kind elliptic integral with a distinguished third argument. Use it with Carlson RF to express other real elliptic integrals.
+///
 /// Carlson's symmetric second-kind integral RD(x,y,z), by duplication.
 /// # Usage
 /// Pass finite nonnegative arguments, at most one zero, and z > 0.
@@ -239,10 +253,14 @@ pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`carlson_rf`], [`ellipe_incomplete`].
+///
+/// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
 pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     check_carlson([x, y, z], true)?;
     symmetric([x, y, z], true)
 }
+/// Computes Carlson RC, the two-argument special case of the symmetric first-kind integral. Use it when two arguments of that three-argument form coincide.
+///
 /// Carlson's degenerate integral RC(x,y), including its real principal value.
 /// # Usage
 /// Pass finite x >= 0 and nonzero y; negative y selects the Cauchy principal value.
@@ -254,6 +272,8 @@ pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`carlson_rf`].
+///
+/// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
 pub fn carlson_rc<T: Float>(x: T, y: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, T::ZERO, T::MAX)?;
@@ -326,6 +346,8 @@ fn incomplete<T: Float>(phi: T, m: T, second: bool) -> Result<T, Error> {
     }
     value(local + T::TWO * j * if second { ellipe(m)? } else { ellipk(m)? })
 }
+/// Computes the first-kind elliptic integral up to a supplied angle. Use it to turn an angle into the argument of the Jacobi functions.
+///
 /// The real incomplete first-kind integral F(phi|m).
 /// # Usage
 /// Pass a finite amplitude phi in radians and a finite parameter m <= 1.
@@ -339,9 +361,13 @@ fn incomplete<T: Float>(phi: T, m: T, second: bool) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`ellipk`], [`ellipe_incomplete`].
+///
+/// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
 pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, false)
 }
+/// Computes the second-kind elliptic integral up to a supplied angle. Use it for an ellipse arc that ends before or after a quarter turn.
+///
 /// The real incomplete second-kind integral E(phi|m).
 /// # Usage
 /// Pass a finite amplitude phi in radians and a finite parameter m <= 1.
@@ -355,10 +381,14 @@ pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`ellipe`], [`ellipf`].
+///
+/// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
 pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, true)
 }
 
+/// Computes Carlson RJ, a symmetric form of the third-kind elliptic integral with a separate pole parameter. Use it to express third-kind integrals in terms of real arguments.
+///
 /// Carlson's symmetric third-kind integral RJ(x,y,z,p), by duplication.
 /// # Usage
 /// Pass finite nonnegative x,y,z with at most one zero, and finite p > 0.
@@ -370,6 +400,8 @@ pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`carlson_rd`], [`ellippi`].
+///
+/// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
 pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
     check_carlson([x, y, z], false)?;
     check_finite("p", p)?;
@@ -405,6 +437,8 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
         reason: "RJ duplication after 1000 steps",
     })
 }
+/// Computes Carlson RG, a symmetric form of the second-kind elliptic integral. Use it when no one of the three arguments should have a special role.
+///
 /// Carlson's symmetric second-kind integral RG(x,y,z).
 /// # Usage
 /// Pass three finite nonnegative arguments; zeros are allowed.
@@ -416,6 +450,8 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`carlson_rf`], [`carlson_rd`].
+///
+/// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
 pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     for (name, v) in ["x", "y", "z"].into_iter().zip([x, y, z]) {
         check_finite(name, v)?;
@@ -439,6 +475,8 @@ pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
             * z.sqrt(),
     )
 }
+/// Computes the complete third-kind elliptic integral, which includes an extra denominator parameter. Use it when the integral spans a full quarter turn.
+///
 /// The complete real third-kind elliptic integral Pi(n|m).
 /// # Usage
 /// Pass finite n < 1 and m < 1, using the parameter m = k^2.
@@ -450,6 +488,8 @@ pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`ellippi_incomplete`], [`ellipk`].
+///
+/// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
 pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
     check_finite("n", n)?;
     check_range("n", n, -T::MAX, T::ONE - T::EPSILON * T::HALF)?;
@@ -465,6 +505,8 @@ pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
             + n / T::from_f64(3.0) * carlson_rj(T::ZERO, T::ONE - m, T::ONE, T::ONE - n)?,
     )
 }
+/// Computes the third-kind elliptic integral up to a supplied angle, with an extra denominator parameter. Use it when the endpoint angle is part of your problem.
+///
 /// The real incomplete third-kind integral Pi(n;phi|m), with amplitude in radians.
 /// # Usage
 /// Pass finite n < 1, finite phi, and finite m <= 1.
@@ -477,6 +519,8 @@ pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`ellippi`], [`ellipf`].
+///
+/// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
 pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
     check_finite("n", n)?;
     check_range("n", n, -T::MAX, T::ONE - T::EPSILON * T::HALF)?;

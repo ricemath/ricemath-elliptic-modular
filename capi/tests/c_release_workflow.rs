@@ -67,26 +67,26 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() {
     for required in [
         "fail-fast: false",
         "--locked --release --target",
-        "-p ricemath-elliptic-modular-capi",
-        "capi/include/ricemath_elliptic.h",
+        "LIB_CAPI_PACKAGE: ricemath-elliptic-modular-capi\n",
+        "LIB_CAPI_FILE: ricemath_elliptic_modular_capi\n",
+        "LIB_HEADER: ricemath_elliptic.h\n",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "capi/include/\"$LIB_HEADER\"",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "NOTICE",
-        "libricemath_elliptic_modular_capi.so",
-        "libricemath_elliptic_modular_capi.dylib",
-        "libricemath_elliptic_modular_capi.a",
-        "ricemath_elliptic_modular_capi.dll",
-        "ricemath_elliptic_modular_capi.dll.lib",
-        "ricemath_elliptic_modular_capi.lib",
-        "sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt",
+        "${LIB_CAPI_FILE}.dll.lib",
+        "shared: so\n",
+        "shared: dylib\n",
+        "shared: dll\n",
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
         "gh release create",
         "gh release upload",
         "--clobber",
-        "tag=${tag#c-}",
-        "tag=${tag#v}",
-        "test \"$tag\" = \"$version\"",
+        "tag_version=\"${GITHUB_REF_NAME#c-}\"",
+        "test \"${tag_version#v}\" = \"$version\"",
     ] {
         assert!(text.contains(required), "missing {required}");
     }
@@ -110,7 +110,6 @@ fn checks_reject_manual_release_and_unpinned_actions() {
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
         "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         "9000827ccba6bdab643e8b6fd33ac0654aef8333",
-        "0b201ec74fa43914dc39ae48a89fd1d8cb592756",
     ] {
         for reference in ["v7", "", "3d3c42e5aac5ba805825da76410c181273ba90bZ"] {
             assert!(!check_pins(&text.replace(sha, reference)));

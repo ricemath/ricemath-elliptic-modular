@@ -91,6 +91,67 @@ if (process.argv[2] === '--check-wheels') {
     process.exitCode = 1;
   }
 } else {
+  // Given the local workflows, when inspected, then all jobs stay local and use portable targets.
+  test('platform workflows use local jobs and portable build flags', () => {
+    for (const file of readdirSync('.github/workflows').filter((name) => /\.ya?ml$/.test(name))) {
+      const source = readFileSync(join('.github/workflows', file), 'utf8');
+      assert.doesNotMatch(source, /uses:\s*[^\s]+\/\.github\/workflows\//, file);
+      assert.doesNotMatch(source, /macos-1[34]\b|-march=native|target-cpu=native/, file);
+    }
+    checkActions('.github/workflows');
+  });
+
+  // Given the adapted template, when its guide is read, then the table gives this library's values.
+  test('platform template guide records library values and pinned source', () => {
+    const guide = readFileSync('docs/ci-template.md', 'utf8');
+    for (const [name, value] of [
+      ['LIB_CRATE', 'ricemath-elliptic-modular'],
+      ['LIB_CAPI_PACKAGE', 'ricemath-elliptic-modular-capi'],
+      ['LIB_CAPI_FILE', 'ricemath_elliptic_modular_capi'],
+      ['LIB_HEADER', 'ricemath_elliptic.h'],
+      ['LIB_WASM_PACKAGE', 'ricemath-elliptic-modular-wasm'],
+      ['LIB_PYTHON_PACKAGE', 'pyrmathellipticmodular'],
+      ['LIB_REPLAY_EXAMPLE', 'fixture_results'],
+    ]) assert.ok(guide.includes(`| \`${name}\` | \`${value}\` |`), name);
+    assert.ok(guide.includes('15fc77b485c44db343662499f8178473234f911f'));
+  });
+
+  // Given the pinned template copies, when adapted, then platform jobs and the wheel matrix keep their template definitions.
+  test('platform jobs and wheel matrix match the pinned template copies', () => {
+    const read = (folder, file) => readFileSync(join(folder, file), 'utf8');
+    const local = '.github/workflows';
+    const template = 'docs/sources/ci-template';
+    const release = read(local, 'release-ci.yml');
+    const releaseTemplate = read(template, 'release-ci.yml');
+    assert.equal(release.slice(release.indexOf('  native:')), releaseTemplate.slice(releaseTemplate.indexOf('  native:')));
+    assert.equal(release.split('env:')[0], releaseTemplate.split('env:')[0]);
+    const cRelease = read(local, 'c-release.yml');
+    const cTemplate = read(template, 'c-release.yml');
+    assert.equal(cRelease.slice(cRelease.indexOf('jobs:')), cTemplate.slice(cTemplate.indexOf('jobs:')));
+    const matrix = (source) => source.split('        include:\n')[1].split('    steps:\n')[0];
+    assert.equal(matrix(read(local, 'wheels.yml')), matrix(read(template, 'wheels.yml')));
+    for (const file of ['release-ci.yml', 'wheels.yml', 'c-release.yml']) {
+      const source = read(local, file);
+      for (const line of source.split('env:\n')[1].split('\n')) {
+        if (/^\S/.test(line)) break;
+        if (!line.startsWith('  LIB_')) continue;
+        const [name, value] = line.trim().split(': ');
+        if (name === 'LIB_MUSL_IMAGE') continue;
+        assert.ok(readFileSync('docs/ci-template.md', 'utf8').includes(`| \`${name}\` | \`${value}\` |`), name);
+      }
+    }
+  });
+
+  // Given the wheel matrix, when built on Linux or a native runner, then both routes replay this library's fixtures.
+  test('wheel template preserves the library fixture replay on both routes', () => {
+    const source = readFileSync('.github/workflows/wheels.yml', 'utf8');
+    assert.doesNotMatch(source, /--features catalog|catalog_results|wheel_replay\.py|pyrmathroots/);
+    assert.match(source, /LIB_REPLAY_EXAMPLE: fixture_results/);
+    assert.equal(source.match(/python\/tests\/test_replay\.py/g)?.length, 2);
+    assert.equal(source.match(/RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel/g)?.length, 2);
+    checkWheels('.github/workflows/wheels.yml');
+  });
+
   const temporaryFolders = [];
   after(() => {
     for (const folder of temporaryFolders) rmSync(folder, { recursive: true, force: true });

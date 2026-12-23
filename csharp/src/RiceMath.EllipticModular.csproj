@@ -7,5 +7,25 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Elliptic integrals, Jacobi functions, theta functions and modular forms over the ricemath C library.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <PackageId>RiceMath.EllipticModular</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-elliptic-modular</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>elliptic;theta;modular;special-functions;math</PackageTags>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <NativeLibsDir Condition="'$(NativeLibsDir)' == ''">$(MSBuildThisFileDirectory)../../target/nuget-native</NativeLibsDir>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeLibsDir)/linux-x64/*" Pack="true" PackagePath="runtimes/linux-x64/native/" Visible="false" />
+    <None Include="$(NativeLibsDir)/linux-arm64/*" Pack="true" PackagePath="runtimes/linux-arm64/native/" Visible="false" />
+    <None Include="$(NativeLibsDir)/osx-x64/*" Pack="true" PackagePath="runtimes/osx-x64/native/" Visible="false" />
+    <None Include="$(NativeLibsDir)/osx-arm64/*" Pack="true" PackagePath="runtimes/osx-arm64/native/" Visible="false" />
+    <None Include="$(NativeLibsDir)/win-x64/*" Pack="true" PackagePath="runtimes/win-x64/native/" Visible="false" />
+    <None Include="$(NativeLibsDir)/win-arm64/*" Pack="true" PackagePath="runtimes/win-arm64/native/" Visible="false" />
+  </ItemGroup>
 </Project>

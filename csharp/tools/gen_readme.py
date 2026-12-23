@@ -86,17 +86,25 @@ w(
 w("")
 w("## Install")
 w("")
+w("Use .NET 10 or later. Add the package. It holds the C library, so you install nothing else:")
+w("")
+w("```sh")
+w("dotnet add package RiceMath.EllipticModular")
+w("```")
+w("")
 w(
-    "Use .NET 10 or later. The assembly needs the C library `ricemath_elliptic_modular_capi`."
+    "The package has the C library in `runtimes/<rid>/native/` for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`."
 )
-w("Build the C library and the assembly from a checkout of the repository:")
+w(
+    "There is no library for `win-arm64`: the repository does not build the C library for that platform. On it, build the C library yourself and set the variable below."
+)
+w("")
+w("To build from a checkout of the repository instead:")
 w("")
 w("```sh")
 w("cargo build --release -p ricemath-elliptic-modular-capi")
 w("dotnet build csharp/src/RiceMath.EllipticModular.csproj")
 w("```")
-w("")
-w("Add the file `RiceMath.EllipticModular.dll` to your project as a reference.")
 w("")
 w("The assembly finds the C library in this order:")
 w("")

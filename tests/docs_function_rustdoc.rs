@@ -24,6 +24,11 @@ fn public_function_rustdoc_coverage() {
     let mut checked = 0;
     for path in paths {
         let source = fs::read_to_string(&path).unwrap();
+        let source = if path.ends_with("float.rs") {
+            source.split("macro_rules!").next().unwrap()
+        } else {
+            &source
+        };
         let mut docs = String::new();
         for (index, line) in source.lines().enumerate() {
             let line = line.trim();

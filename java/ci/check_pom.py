@@ -7,6 +7,7 @@ publishes, each action has a full commit id and no uses line names a workflow of
 import re
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 TAGS = ("groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm")
@@ -28,8 +29,7 @@ def check_pom(pom_path, cargo_path):
         return f"{pom_path} must have no dependency"
     if (_text(root, "groupId"), _text(root, "artifactId")) != ("com.ricemath", "ricemath-elliptic-modular"):
         return f"{pom_path} coordinates are wrong"
-    with open(cargo_path, encoding="utf-8") as handle:
-        found = re.search(r'^version = "([^"]*)"', handle.read(), re.MULTILINE)
+    found = re.search(r'^version = "([^"]*)"', Path(cargo_path).read_text(encoding="utf-8"), re.MULTILINE)
     cargo = found.group(1) if found else ""
     pom = _text(root, "version")
     if pom != cargo:
@@ -38,8 +38,7 @@ def check_pom(pom_path, cargo_path):
 
 
 def check_flow(flow_path):
-    with open(flow_path, encoding="utf-8") as handle:
-        flow = handle.read()
+    flow = Path(flow_path).read_text(encoding="utf-8")
     for line in flow.splitlines():
         match = re.match(r"\s*(?:-\s*)?uses:\s*(\S+)", line)
         if match is None:

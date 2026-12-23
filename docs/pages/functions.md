@@ -61,12 +61,12 @@ Each term with a suitable article links to English Wikipedia. Read the article o
 - **[AGM](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean):** The arithmetic-geometric mean: a way to find a number by averaging two numbers again and again.
 - **[`Result`](https://en.wikipedia.org/wiki/Result_type):** The Rust type that holds a value or an error. Every function here returns it.
 
-- **<abbr title="A lattice is a repeating grid of points in the plane.">Lattice</abbr>:** A repeating grid of points. Here `tau` specifies the second direction when the first direction is 1.
-- **<abbr title="The period is the time needed for one full repeating motion.">Period</abbr>:** The time for a pendulum to return to the same position and direction.
-- **<abbr title="An incomplete integral stops at a supplied angle instead of covering the full standard range.">Incomplete integral</abbr>:** An elliptic integral that ends at an input angle.
-- **<abbr title="Carlson forms express elliptic integrals with arguments that can be exchanged without changing the value.">Carlson forms</abbr>:** Symmetric forms of elliptic integrals, such as `carlson_rf` and `carlson_rd`.
+- **[Lattice](https://en.wikipedia.org/wiki/Lattice_(group)):** A repeating grid of points. Here `tau` specifies the second direction when the first direction is 1.
+- **[Period](https://en.wikipedia.org/wiki/Oscillation):** The time for a pendulum to return to the same position and direction.
+- **[Incomplete integral](https://en.wikipedia.org/wiki/Elliptic_integral):** An elliptic integral that ends at an input angle.
+- **[Carlson forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form):** Symmetric forms of elliptic integrals, such as `carlson_rf` and `carlson_rd`.
 - **[Weierstrass function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function):** A function that repeats along two independent lattice directions.
-- **<abbr title="The upper half plane consists of complex numbers with a positive imaginary part.">Upper half plane</abbr>:** The allowed region for `tau`.
+- **[Upper half plane](https://en.wikipedia.org/wiki/Upper_half-plane):** The allowed region for `tau`.
 
 ## How the parts fit together
 

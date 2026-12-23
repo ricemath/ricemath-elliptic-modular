@@ -93,7 +93,9 @@ fn drawing_is_safe_and_referenced() {
 fn first_uses_explain_glossary_terms() {
     // Given glossary terms above the glossary, when first used, then a hover explains them.
     let overview = between("## In plain words", "## Words to know");
-    for term in ["nome", "theta", "lattice", "Jacobi", "modular", "tau", "AGM"] {
+    for term in [
+        "nome", "theta", "lattice", "Jacobi", "modular", "tau", "AGM",
+    ] {
         let first = overview.find(term).expect("overview term");
         let prefix = &overview[..first];
         let open = prefix.rfind("<abbr title=\"").expect("first-use hover");
@@ -108,7 +110,10 @@ fn first_uses_explain_glossary_terms() {
 #[test]
 fn map_describes_callable_input_output_paths() {
     // Given the map, when following its paths, then conversions and optional reduction are explicit.
-    let map = between("## How the parts fit together", "## Complete elliptic integrals");
+    let map = between(
+        "## How the parts fit together",
+        "## Complete elliptic integrals",
+    );
     assert!(map.contains("Complex::from_real(q)"));
     assert!(map.contains("0.6"));
     assert!(map.contains("reduce internally"));

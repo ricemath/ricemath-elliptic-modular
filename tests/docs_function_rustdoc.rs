@@ -131,3 +131,62 @@ fn function_sections_have_detail_and_resolved_connections() {
         assert!(anchors.iter().any(|a| a == target), "unresolved #{target}");
     }
 }
+
+#[test]
+#[ignore = "requires access to English Wikipedia; the repository gate is offline"]
+fn wikipedia_destinations_are_existing_english_articles() {
+    // Given reading links, when fetched, then each resolves to an English article with a title.
+    let script = r#"
+import concurrent.futures
+import html
+import pathlib
+import re
+import urllib.parse
+import urllib.request
+
+root = pathlib.Path('.')
+texts = [p.read_text() for p in (root / 'src').rglob('*.rs')]
+texts.append((root / 'docs/pages/functions.md').read_text())
+# Parentheses are legal inside article names, so match balanced Markdown destinations.
+pattern = r'https://en\.wikipedia\.org/wiki/(?:[^\s<>"()]|\([^\s<>"()]*\))+'
+urls = sorted(set(re.findall(pattern, '\n'.join(texts))))
+assert urls, 'no reading links found'
+
+def check(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'RiceMath-documentation-link-check/0.1'})
+    try:
+        with urllib.request.urlopen(request, timeout=4) as response:
+            assert response.status == 200, response.status
+            final = urllib.parse.urlsplit(response.url)
+            assert final.hostname == 'en.wikipedia.org', response.url
+            assert final.path.startswith('/wiki/'), response.url
+            text = response.read(262144).decode('utf-8')
+        title = re.search(r'<title[^>]*>(.*?)</title>', text, re.S)
+        assert title, 'missing article title'
+        title = html.unescape(title[1]).strip()
+        assert title.endswith(' - Wikipedia'), title
+        assert 'Wikipedia does not have an article' not in text, title
+        assert not any(error in title.lower() for error in ('not found', 'error', 'access denied')), title
+        return None
+    except Exception as error:
+        return f'{url}: {error}'
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+    errors = [error for error in pool.map(check, urls) if error]
+for error in errors:
+    print(error)
+assert not errors, f'{len(errors)} of {len(urls)} reading destinations failed'
+print(f'Wikipedia destinations: {len(urls)} existing English articles')
+"#;
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run the standard-library link checker");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

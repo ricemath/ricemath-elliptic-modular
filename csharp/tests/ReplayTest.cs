@@ -23,6 +23,17 @@ internal static class ReplayTest
         }
     }
 
+    private static double Hypot(double x, double y)
+    {
+        double m = Math.Max(Math.Abs(x), Math.Abs(y));
+        if (m == 0.0 || double.IsNaN(m) || double.IsInfinity(m))
+        {
+            return m;
+        }
+
+        return m * Math.Sqrt(Math.Pow(x / m, 2) + Math.Pow(y / m, 2));
+    }
+
     private static double Opt(string s) => s == "-" ? 0.0 : Num(s);
 
     private static double[] Parts(Complex z) => new[] { z.Re, z.Im };
@@ -147,7 +158,7 @@ internal static class ReplayTest
                     continue;
                 }
 
-                double dist = Math.Sqrt(Math.Pow(y[0] - Num(r[5]), 2) + Math.Pow(y[1] - Opt(r[6]), 2));
+                double dist = Hypot(y[0] - Num(r[5]), y[1] - Opt(r[6]));
                 if (!(dist <= Num(r[8]) * eps * Num(r[7])))
                 {
                     failures.Add(label + " got " + y[0] + " " + y[1]);
@@ -211,7 +222,7 @@ internal static class ReplayTest
                     continue;
                 }
 
-                double dist = Math.Sqrt(Math.Pow(t[0] - Num(r[2]), 2) + Math.Pow(t[1] - Num(r[3]), 2));
+                double dist = Hypot(t[0] - Num(r[2]), t[1] - Num(r[3]));
                 if (!(dist <= Num(r[10]) * eps * Num(r[9])))
                 {
                     failures.Add(label + " got " + t[0] + " " + t[1]);

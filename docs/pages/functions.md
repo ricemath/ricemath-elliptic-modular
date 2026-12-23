@@ -67,6 +67,13 @@ Each term with a suitable article links to English Wikipedia. Read the article o
 - **[Carlson forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form):** Symmetric forms of elliptic integrals, such as `carlson_rf` and `carlson_rd`.
 - **[Weierstrass function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function):** A function that repeats along two independent lattice directions.
 - **[Upper half plane](https://en.wikipedia.org/wiki/Upper_half-plane):** The allowed region for `tau`.
+- **[Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation):** A step that turns a Jacobi problem into one with a smaller parameter. A chain of steps ends near a plain sine or cosine.
+- **[Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method):** A repeated guess that uses the slope of a curve to get closer to a root each time.
+- **[Series](https://en.wikipedia.org/wiki/Series_(mathematics)):** A sum of many terms, one after another. The code stops when the next term is too small to matter.
+- **[Modular group](https://en.wikipedia.org/wiki/Modular_group):** The set of steps that shift `tau` by a whole number or invert it. Modular functions change in a known way under these steps.
+- **[Pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)):** A point where a function has an infinite value.
+- **[Root of unity](https://en.wikipedia.org/wiki/Root_of_unity):** A complex number of size 1 that returns to 1 when raised to a whole-number power.
+- **[Derivative](https://en.wikipedia.org/wiki/Derivative):** The rate at which a function changes.
 
 ## How the parts fit together
 
@@ -86,6 +93,10 @@ A complete elliptic integral is a number that measures the length of an arc of a
 
 **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
 
+**More detail:** The result is the complete [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral) of the first kind, K(m). It grows without limit as `m` goes to 1, so `m` = 1 is an error. The method is the [arithmetic-geometric mean](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean): each step replaces two numbers by their average and their geometric mean, and the two numbers meet quickly. The formula is K = pi / (2 * AGM(1, sqrt(1 - m))).
+
+**How it fits:** Call [`ellipe`](#ellipe) for the second-kind partner. Call [`nome`](#nome-1) when you need `q` for the same `m`. Use [`ellipf`](#ellipf) when the arc ends at an angle.
+
 **Inputs:**
 - `m` (the parameter, no unit): a real number. It must be a finite number and not more than 1.
 
@@ -98,6 +109,10 @@ A complete elliptic integral is a number that measures the length of an arc of a
 ### ellipe
 
 **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
+
+**More detail:** The result is the complete [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral) of the second kind, E(m). It falls from pi/2 at `m` = 0 to 1 at `m` = 1, and it stays finite at both ends. The method is the [arithmetic-geometric mean](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean) with a running sum of the gaps between the two means.
+
+**How it fits:** Pair it with [`ellipk`](#ellipk), which uses the same `m`. Use [`ellipe_incomplete`](#ellipe_incomplete) when the arc ends at an angle.
 
 **Inputs:**
 - `m` (the parameter, no unit): a real number. It must be a finite number and not more than 1.
@@ -116,6 +131,10 @@ The nome is a small number `q` that goes with the parameter `m`. It is the input
 
 **In plain words:** Turns the parameter `m` into the nome `q`. You need it when you know `m` and must call a theta function.
 
+**More detail:** The result is the [nome](https://en.wikipedia.org/wiki/Nome_(mathematics)) `q` = exp(-pi * K(1 - m) / K(m)). It rises from 0 at `m` = 0 to 1 at `m` = 1. The code uses a fast [series](https://en.wikipedia.org/wiki/Series_(mathematics)) when `m` is up to one half. Above one half it works with the complementary parameter 1 - `m`.
+
+**How it fits:** Pass the result to [`theta3`](#theta3) and the other theta functions. Use [`parameter_from_nome`](#parameter_from_nome) to go back to `m`. Note that `q` = 1 is outside the range of the theta functions.
+
 **Inputs:**
 - `m` (the parameter, no unit): a real number from 0 to 1, including both.
 
@@ -128,6 +147,10 @@ The nome is a small number `q` that goes with the parameter `m`. It is the input
 ### parameter_from_nome
 
 **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
+
+**More detail:** The result is the parameter `m` that belongs to a given nome `q`. It undoes [`nome`](#nome-1). The code first finds a start value from a ratio of [theta function](https://en.wikipedia.org/wiki/Theta_function) values. It then refines it with a few steps of [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method), which uses the slope of the curve to improve a guess each time.
+
+**How it fits:** Call it after [`nome`](#nome-1) to test a round trip. Feed its result to [`ellipk`](#ellipk) or [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn).
 
 **Inputs:**
 - `q` (the nome, no unit): a real number from 0 to 1, including both.
@@ -146,6 +169,10 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **In plain words:** Gives the three Jacobi values for one input, in one call. You need it when you want more than one of sn, cn and dn, because it costs less than three calls.
 
+**More detail:** The result is sn, cn and dn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at the real argument `u` and parameter `m` from 0 to 1. The three values satisfy sn^2 + cn^2 = 1 and dn^2 = 1 - m * sn^2. The method is the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation): a chain of steps that replaces `m` by a smaller one each time, until the problem is nearly a plain sine or cosine. The code then climbs back up the chain.
+
+**How it fits:** Use [`jacobi_sn`](#jacobi_sn), [`jacobi_cn`](#jacobi_cn) or [`jacobi_dn`](#jacobi_dn) when you need one value. Use the [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m) form when `m` is outside 0 to 1, and the [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) form for a complex argument.
+
 **Inputs:**
 - `u` (the argument, no unit): any finite real number.
 - `m` (the parameter, no unit): a real number from 0 to 1, including both.
@@ -159,6 +186,10 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 ### jacobi_sn
 
 **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
+
+**More detail:** The result is sn, the sine-like value, of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at the real argument `u` and parameter `m` from 0 to 1. It is the sine of the amplitude. The method is the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation): a chain of steps that replaces `m` by a smaller one each time, until the problem is nearly a plain sine or cosine. The code then climbs back up the chain.
+
+**How it fits:** Use [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) when you need all three values. Use the [`jacobi_sn_any_m`](#jacobi_sn_any_m) form when `m` is outside 0 to 1, and the [`jacobi_sn_complex`](#jacobi_sn_complex) form for a complex argument.
 
 **Inputs:**
 - `u` (the argument, no unit): any finite real number.
@@ -174,6 +205,10 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **In plain words:** Tells you the cosine-like Jacobi value. You need it when you want the other part of the swing, next to sn.
 
+**More detail:** The result is cn, the cosine-like value, of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at the real argument `u` and parameter `m` from 0 to 1. It is the cosine of the amplitude. The method is the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation): a chain of steps that replaces `m` by a smaller one each time, until the problem is nearly a plain sine or cosine. The code then climbs back up the chain.
+
+**How it fits:** Use [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) when you need all three values. Use the [`jacobi_cn_any_m`](#jacobi_cn_any_m) form when `m` is outside 0 to 1, and the [`jacobi_cn_complex`](#jacobi_cn_complex) form for a complex argument.
+
 **Inputs:**
 - `u` (the argument, no unit): any finite real number.
 - `m` (the parameter, no unit): a real number from 0 to 1, including both.
@@ -188,6 +223,10 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
 
+**More detail:** The result is dn, the value that tells how fast the amplitude grows, of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at the real argument `u` and parameter `m` from 0 to 1. It is the square root of 1 - m * sn^2. The method is the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation): a chain of steps that replaces `m` by a smaller one each time, until the problem is nearly a plain sine or cosine. The code then climbs back up the chain.
+
+**How it fits:** Use [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) when you need all three values. Use the [`jacobi_dn_any_m`](#jacobi_dn_any_m) form when `m` is outside 0 to 1, and the [`jacobi_dn_complex`](#jacobi_dn_complex) form for a complex argument.
+
 **Inputs:**
 - `u` (the argument, no unit): any finite real number.
 - `m` (the parameter, no unit): a real number from 0 to 1, including both.
@@ -201,6 +240,10 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 ### jacobi_am
 
 **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
+
+**More detail:** The result is the amplitude: the angle whose sine is sn(`u`, `m`). It grows by about pi for each period of `u`, so it is not limited to one turn. The code builds it from the same [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation) steps that give the other [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+
+**How it fits:** Call [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) when you need sn, cn and dn at the same `u`. Call [`jacobi_epsilon`](#jacobi_epsilon) for the integral of dn squared.
 
 **Inputs:**
 - `u` (the argument, no unit): any finite real number.
@@ -220,6 +263,10 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **In plain words:** Gives the three Jacobi values for a complex input, in one call. You need it when your input has two parts, for example in a wave problem.
 
+**More detail:** The result is sn, cn and dn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at a complex argument `z`. The code splits `z` into its real and imaginary parts. It evaluates the real functions for each part, then joins them with an addition formula. A [pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)), where the value is infinite, gives an error.
+
+**How it fits:** Use [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) for a real argument. Use [`jacobi_sn_complex`](#jacobi_sn_complex), [`jacobi_cn_complex`](#jacobi_cn_complex) or [`jacobi_dn_complex`](#jacobi_dn_complex) for one value.
+
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
 - `m` (the parameter, no unit): a real number from 0 to 1, including both.
@@ -233,6 +280,10 @@ A complex number has two parts: a real part and an imaginary part. These functio
 ### jacobi_sn_complex
 
 **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
+
+**More detail:** The result is sn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at a complex argument `z`. The code splits `z` into its real and imaginary parts. It evaluates the real functions for each part, then joins them with an addition formula. A [pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)), where the value is infinite, gives an error.
+
+**How it fits:** Use [`jacobi_sn`](#jacobi_sn) for a real argument. Use [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) for all three values.
 
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
@@ -248,6 +299,10 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **In plain words:** Tells you the cosine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only cn.
 
+**More detail:** The result is cn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at a complex argument `z`. The code splits `z` into its real and imaginary parts. It evaluates the real functions for each part, then joins them with an addition formula. A [pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)), where the value is infinite, gives an error.
+
+**How it fits:** Use [`jacobi_cn`](#jacobi_cn) for a real argument. Use [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) for all three values.
+
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
 - `m` (the parameter, no unit): a real number from 0 to 1, including both.
@@ -261,6 +316,10 @@ A complex number has two parts: a real part and an imaginary part. These functio
 ### jacobi_dn_complex
 
 **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
+
+**More detail:** The result is dn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) at a complex argument `z`. The code splits `z` into its real and imaginary parts. It evaluates the real functions for each part, then joins them with an addition formula. A [pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)), where the value is infinite, gives an error.
+
+**How it fits:** Use [`jacobi_dn`](#jacobi_dn) for a real argument. Use [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) for all three values.
 
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
@@ -280,6 +339,10 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
 
+**More detail:** The result is the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 1, which is odd in `z`. It is a [series](https://en.wikipedia.org/wiki/Series_(mathematics)) in the nome `q` and the argument `z`. The code adds terms until the next term is too small to matter. The size of `q` must be at most 0.6, because the series converges slowly near 1.
+
+**How it fits:** Get `q` from [`nome`](#nome-1). Use [`theta1_prime`](#theta1_prime) for the derivative in `z`, or [`theta_tau`](#theta_tau) for all four values from `tau`.
+
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
 - `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`).
@@ -293,6 +356,10 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 ### theta2
 
 **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
+
+**More detail:** The result is the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 2, which is even in `z`. It is a [series](https://en.wikipedia.org/wiki/Series_(mathematics)) in the nome `q` and the argument `z`. The code adds terms until the next term is too small to matter. The size of `q` must be at most 0.6, because the series converges slowly near 1.
+
+**How it fits:** Get `q` from [`nome`](#nome-1). Use [`theta2_prime`](#theta2_prime) for the derivative in `z`, or [`theta_tau`](#theta_tau) for all four values from `tau`.
 
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
@@ -308,6 +375,10 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **In plain words:** Tells you the value of the theta function number 3 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 3.
 
+**More detail:** The result is the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 3, which is even in `z`. It is a [series](https://en.wikipedia.org/wiki/Series_(mathematics)) in the nome `q` and the argument `z`. The code adds terms until the next term is too small to matter. The size of `q` must be at most 0.6, because the series converges slowly near 1.
+
+**How it fits:** Get `q` from [`nome`](#nome-1). Use [`theta3_prime`](#theta3_prime) for the derivative in `z`, or [`theta_tau`](#theta_tau) for all four values from `tau`.
+
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
 - `q` (the nome, no unit): a complex number. Its size must be 0.6 or less (`THETA_Q_MAX`).
@@ -321,6 +392,10 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 ### theta4
 
 **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
+
+**More detail:** The result is the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 4, which is even in `z`, with alternating signs in its terms. It is a [series](https://en.wikipedia.org/wiki/Series_(mathematics)) in the nome `q` and the argument `z`. The code adds terms until the next term is too small to matter. The size of `q` must be at most 0.6, because the series converges slowly near 1.
+
+**How it fits:** Get `q` from [`nome`](#nome-1). Use [`theta4_prime`](#theta4_prime) for the derivative in `z`, or [`theta_tau`](#theta_tau) for all four values from `tau`.
 
 **Inputs:**
 - `z` (a complex number, no unit): both parts must be finite.
@@ -340,6 +415,10 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **In plain words:** Tells you the Dedekind eta value at `tau`. You need it when a number problem or a string model asks for eta.
 
+**More detail:** The result is the [Dedekind eta function](https://en.wikipedia.org/wiki/Dedekind_eta_function) of `tau`, a product that is the base of the discriminant. The code moves `tau` into the [fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain) with steps of the [modular group](https://en.wikipedia.org/wiki/Modular_group). It sums the product there and puts back the root of unity (a complex number of size 1) that the steps changed.
+
+**How it fits:** It is the base of [`modular_discriminant`](#modular_discriminant). Use [`reduce_tau`](#reduce_tau) to see the steps that the code takes.
+
 **Inputs:**
 - `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0.
 
@@ -352,6 +431,10 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 ### eisenstein_e4
 
 **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
+
+**More detail:** The result is the [Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series) E4: a sum over a lattice of points. The code moves `tau` into the [fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain). It then sums the q-series, a [series](https://en.wikipedia.org/wiki/Series_(mathematics)) in the nome of the reduced point. The code puts back the factor of the move, so the result is the value at the original `tau`.
+
+**How it fits:** Use it with [`eisenstein_e6`](#eisenstein_e6) to build [`klein_j`](#klein_j) or [`weierstrass_g2`](#weierstrass_g2).
 
 **Inputs:**
 - `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0.
@@ -366,6 +449,10 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **In plain words:** Tells you the Eisenstein series E6 at `tau`. You need it next to E4 for the shape of a lattice.
 
+**More detail:** The result is the [Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series) E6: a sum over a lattice of points. The code moves `tau` into the [fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain). It then sums the q-series, a [series](https://en.wikipedia.org/wiki/Series_(mathematics)) in the nome of the reduced point. The code puts back the factor of the move, so the result is the value at the original `tau`.
+
+**How it fits:** Use it with [`eisenstein_e4`](#eisenstein_e4) to build [`klein_j`](#klein_j) or [`weierstrass_g3`](#weierstrass_g3).
+
 **Inputs:**
 - `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0.
 
@@ -379,6 +466,10 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
 
+**More detail:** The result is the [modular discriminant](https://en.wikipedia.org/wiki/Modular_discriminant), a number that is never zero in the upper half plane. The code moves `tau` into the [fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain) and uses the q-product, which is a product of terms in the nome. It equals eta to the 24th power.
+
+**How it fits:** It comes from [`dedekind_eta`](#dedekind_eta). It is the denominator in [`klein_j`](#klein_j).
+
 **Inputs:**
 - `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0.
 
@@ -391,6 +482,10 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 ### klein_j
 
 **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
+
+**More detail:** The result is the [Klein j-invariant](https://en.wikipedia.org/wiki/J-invariant): a number that is the same for two lattices of the same shape. The code takes the ratio of E4 cubed to the discriminant, in a scaled form. At `tau` = i the value is 1728.
+
+**How it fits:** It joins [`eisenstein_e4`](#eisenstein_e4) and [`modular_discriminant`](#modular_discriminant). Use [`reduce_tau`](#reduce_tau) to move `tau` first when you need the reduced point.
 
 **Inputs:**
 - `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0.
@@ -409,6 +504,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
 
+**More detail:** The result is a point of the [fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain) that matches `tau` under the [modular group](https://en.wikipedia.org/wiki/Modular_group). It also holds the matrix of whole numbers `a`, `b`, `c` and `d` that did the move, and `eta_root`. The method shifts `tau` by whole numbers and inverts it, one step at a time, until the point is inside the domain. The whole numbers are exact, so a point very far from the origin is an error.
+
+**How it fits:** The modular functions such as [`dedekind_eta`](#dedekind_eta) and [`klein_j`](#klein_j) call it for you. Use [`Reduced::automorphy_factor`](#reducedautomorphy_factor) to get the factor `c * tau + d` from the result.
+
 **Inputs:**
 - `tau` (a complex number, no unit): a finite number. Its imaginary part must be greater than 0.
 
@@ -421,6 +520,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### Reduced::automorphy_factor
 
 **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
+
+**More detail:** The result is the complex number `c * tau + d` that goes with the matrix of a reduction. It is the factor by which modular functions change under the [modular group](https://en.wikipedia.org/wiki/Modular_group). The code rounds the real part once, so the result is as close to exact as the number type allows.
+
+**How it fits:** Call [`reduce_tau`](#reduce_tau) first: this method belongs to its result. Use the factor to relate [`eisenstein_e4`](#eisenstein_e4) at the reduced point to the value at `tau`.
 
 **Inputs:**
 - `tau` (a complex number, no unit): the original point that you gave to `reduce_tau`. Both parts must be finite.
@@ -437,6 +540,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the Carlson first-kind RF integral. You can use it to build elliptic integrals from a common set of functions.
 
+**More detail:** The result is the symmetric form of the first kind, RF(x, y, z). The [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form) are integrals that treat their arguments alike, so many other [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral)s can be written with them. Duplication repeats a step that shrinks the spread of the arguments, and a short series finishes the job when they are nearly equal. The arguments must be finite and at least 0.
+
+**How it fits:** Use [`ellipf`](#ellipf) for the angle form, or [`carlson_rd`](#carlson_rd) for the second-kind partner.
+
 **Inputs:**
 - `x` (double, none): Finite and at least 0; at most one of x, y and z may be 0.
 - `y` (double, none): Finite and at least 0.
@@ -451,6 +558,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### carlson_rd
 
 **In plain words:** Gives the Carlson second-kind RD integral. You can use it to build elliptic integrals from a common set of functions.
+
+**More detail:** The result is the symmetric form of the second kind, RD(x, y, z). The [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form) are integrals that treat their arguments alike, so many other [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral)s can be written with them. Duplication repeats a step that shrinks the spread of the arguments, and a short series finishes the job when they are nearly equal. The arguments must be finite and at least 0.
+
+**How it fits:** Use [`carlson_rf`](#carlson_rf) for the first-kind partner. Use [`ellipe_incomplete`](#ellipe_incomplete) for an arc ending at an angle.
 
 **Inputs:**
 - `x` (double, none): Finite and at least 0.
@@ -467,6 +578,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the Carlson degenerate RC integral. You can use it to build elliptic integrals from a common set of functions.
 
+**More detail:** The result is the degenerate form RC(x, y), where two arguments are equal. The [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form) are integrals that treat their arguments alike, so many other [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral)s can be written with them. Duplication repeats a step that shrinks the spread of the arguments, and a short series finishes the job when they are nearly equal. The arguments must be finite and at least 0.
+
+**How it fits:** It is a special case of [`carlson_rf`](#carlson_rf). Use [`carlson_rj`](#carlson_rj) when you need the third-kind form.
+
 **Inputs:**
 - `x` (double, none): Finite and at least 0.
 - `y` (double, none): Finite and not 0; negative y selects the Cauchy principal value.
@@ -480,6 +595,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### carlson_rj
 
 **In plain words:** Gives the Carlson third-kind RJ integral. You can use it to build elliptic integrals from a common set of functions.
+
+**More detail:** The result is the symmetric form of the third kind, RJ(x, y, z, p). The [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form) are integrals that treat their arguments alike, so many other [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral)s can be written with them. Duplication repeats a step that shrinks the spread of the arguments, and a short series finishes the job when they are nearly equal. The arguments must be finite and at least 0.
+
+**How it fits:** Use [`carlson_rc`](#carlson_rc) for the degenerate case. Use [`ellippi`](#ellippi) for the angle form.
 
 **Inputs:**
 - `x` (double, none): Finite and at least 0; at most one of x, y and z may be 0.
@@ -497,6 +616,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the Carlson second-kind RG integral. You can use it to build elliptic integrals from a common set of functions.
 
+**More detail:** The result is the symmetric form RG(x, y, z), which gives the second-kind integral. The [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form) are integrals that treat their arguments alike, so many other [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral)s can be written with them. It uses RF and RD in one formula and has separate formulas for arguments equal to 0. The arguments must be finite and at least 0.
+
+**How it fits:** It builds on [`carlson_rf`](#carlson_rf) and [`carlson_rd`](#carlson_rd).
+
 **Inputs:**
 - `x` (double, none): Finite and at least 0.
 - `y` (double, none): Finite and at least 0.
@@ -512,6 +635,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the first-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
 
+**More detail:** The result is the incomplete first kind F(phi | m) [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral). It uses RF with arguments from the sine and cosine of the angle. The code reduces the angle to a small range first when needed, then applies the [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+
+**How it fits:** Use [`ellipk`](#ellipk) for the full range. [`jacobi_arcsn`](#jacobi_arcsn) inverts it.
+
 **Inputs:**
 - `phi` (double, radians): Finite; at m = 1, first- and third-kind integrals need |phi| below pi/2.
 - `m` (double, none): Finite and at most 1.
@@ -525,6 +652,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### ellipe_incomplete
 
 **In plain words:** Gives the second-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+**More detail:** The result is the incomplete second kind E(phi | m) [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral). It uses RF and RD with arguments from the sine and cosine of the angle. The code reduces the angle to a small range first when needed, then applies the [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+
+**How it fits:** Use [`ellipe`](#ellipe) for the full range. It pairs with [`ellipf`](#ellipf).
 
 **Inputs:**
 - `phi` (double, radians): Finite.
@@ -540,6 +671,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the third-kind elliptic integral over a complete quarter period.
 
+**More detail:** The result is the complete third kind Pi(n | m) [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral). It uses RF and RJ. The code reduces the angle to a small range first when needed, then applies the [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+
+**How it fits:** Use [`ellippi_incomplete`](#ellippi_incomplete) when the arc ends at an angle. See [`ellipk`](#ellipk) for the first kind.
+
 **Inputs:**
 - `n` (double, none): Finite and below 1.
 - `m` (double, none): Finite and below 1.
@@ -553,6 +688,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### ellippi_incomplete
 
 **In plain words:** Gives the third-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
+
+**More detail:** The result is the incomplete third kind Pi(n; phi | m) [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral). It uses RF and RJ with arguments from the sine and cosine of the angle. The code reduces the angle to a small range first when needed, then applies the [Carlson symmetric forms](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+
+**How it fits:** Use [`ellippi`](#ellippi) for the full range. It builds on [`carlson_rj`](#carlson_rj).
 
 **Inputs:**
 - `n` (double, none): Finite and below 1.
@@ -569,6 +708,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the three Jacobi values sn, cn and dn for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
+**More detail:** The result is sn, cn and dn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) for any real `m`, including negative `m` and `m` above 1. The code maps the parameter into 0 to 1 with a known transformation, then applies the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation). It then maps the answer back to the original `m`.
+
+**How it fits:** Use [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) when `m` is in 0 to 1: it has fewer steps. Use [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) for a complex argument.
+
 **Inputs:**
 - `u` (double, none): Finite; its scaled value must also be finite.
 - `m` (double, none): Any finite number.
@@ -582,6 +725,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### jacobi_sn_any_m
 
 **In plain words:** Gives the Jacobi sn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+**More detail:** The result is sn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) for any real `m`, including negative `m` and `m` above 1. The code maps the parameter into 0 to 1 with a known transformation, then applies the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation). It then maps the answer back to the original `m`.
+
+**How it fits:** Use [`jacobi_sn`](#jacobi_sn) when `m` is in 0 to 1: it has fewer steps. Use [`jacobi_sn_complex`](#jacobi_sn_complex) for a complex argument.
 
 **Inputs:**
 - `u` (double, none): Finite; its scaled value must also be finite.
@@ -597,6 +744,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the Jacobi cn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
 
+**More detail:** The result is cn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) for any real `m`, including negative `m` and `m` above 1. The code maps the parameter into 0 to 1 with a known transformation, then applies the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation). It then maps the answer back to the original `m`.
+
+**How it fits:** Use [`jacobi_cn`](#jacobi_cn) when `m` is in 0 to 1: it has fewer steps. Use [`jacobi_cn_complex`](#jacobi_cn_complex) for a complex argument.
+
 **Inputs:**
 - `u` (double, none): Finite; its scaled value must also be finite.
 - `m` (double, none): Any finite number.
@@ -610,6 +761,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### jacobi_dn_any_m
 
 **In plain words:** Gives the Jacobi dn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
+
+**More detail:** The result is dn of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions) for any real `m`, including negative `m` and `m` above 1. The code maps the parameter into 0 to 1 with a known transformation, then applies the [descending Landen transformation](https://en.wikipedia.org/wiki/Landen%27s_transformation). It then maps the answer back to the original `m`.
+
+**How it fits:** Use [`jacobi_dn`](#jacobi_dn) when `m` is in 0 to 1: it has fewer steps. Use [`jacobi_dn_complex`](#jacobi_dn_complex) for a complex argument.
 
 **Inputs:**
 - `u` (double, none): Finite; its scaled value must also be finite.
@@ -625,6 +780,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Finds the real argument whose Jacobi sn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
+**More detail:** The result is the inverse of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions): it finds `u` from an `sn` value. The code turns the value into an angle and evaluates the incomplete first-kind integral [`ellipf`](#ellipf) there. The Result paragraph gives the range of `u`. At `m` = 1 the end point has no finite result.
+
+**How it fits:** It undoes [`jacobi_sn`](#jacobi_sn). It builds on [`ellipf`](#ellipf).
+
 **Inputs:**
 - `x` (double, none): Finite, from -1 to 1.
 - `m` (double, none): Finite, from 0 to 1.
@@ -638,6 +797,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### jacobi_arccn
 
 **In plain words:** Finds the real argument whose Jacobi cn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
+
+**More detail:** The result is the inverse of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions): it finds `u` from a `cn` value. The code turns the value into an angle and evaluates the incomplete first-kind integral [`ellipf`](#ellipf) there. The Result paragraph gives the range of `u`. At `m` = 1 the end point has no finite result.
+
+**How it fits:** It undoes [`jacobi_cn`](#jacobi_cn). It builds on [`ellipf`](#ellipf).
 
 **Inputs:**
 - `x` (double, none): Finite, from -1 to 1.
@@ -653,6 +816,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Finds the real argument whose Jacobi dn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
 
+**More detail:** The result is the inverse of the [Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions): it finds `u` from a `dn` value. The code turns the value into an angle and evaluates the incomplete first-kind integral [`ellipf`](#ellipf) there. The Result paragraph gives the range of `u`. At `m` = 1 the end point has no finite result.
+
+**How it fits:** It undoes [`jacobi_dn`](#jacobi_dn). It builds on [`ellipf`](#ellipf).
+
 **Inputs:**
 - `x` (double, none): Finite, from sqrt(1 - m) to 1.
 - `m` (double, none): Finite, above 0 and at most 1.
@@ -666,6 +833,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### jacobi_epsilon
 
 **In plain words:** Gives the second-kind integral at the Jacobi amplitude. Use it to integrate the square of dn.
+
+**More detail:** The result is the Jacobi epsilon function: the incomplete second-kind [elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral) E at the amplitude of `u`. It is the integral of dn squared. The code evaluates E(am(`u` | `m`) | `m`).
+
+**How it fits:** It builds on [`jacobi_am`](#jacobi_am) and [`ellipe_incomplete`](#ellipe_incomplete). It is part of [`jacobi_zeta`](#jacobi_zeta).
 
 **Inputs:**
 - `u` (double, none): Finite.
@@ -681,6 +852,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the part of Jacobi epsilon left after its linear term is removed. Use it in formulas for elliptic waves.
 
+**More detail:** The result is the [Jacobi zeta function](https://en.wikipedia.org/wiki/Jacobi_zeta_function), the part of epsilon that is not a straight line in `u`. It equals E(am(`u`)) - `u` * E(m) / K(m). At `m` = 1 the code uses a ratio of 0.
+
+**How it fits:** It builds on [`jacobi_epsilon`](#jacobi_epsilon), [`ellipe`](#ellipe) and [`ellipk`](#ellipk).
+
 **Inputs:**
 - `u` (double, none): Finite.
 - `m` (double, none): Finite, from 0 to 1.
@@ -695,6 +870,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the Eisenstein series E2 at `tau`. You need it for formulas that include a correction under a modular step.
 
+**More detail:** The result is the [Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series) E2. E2 is not a true modular function: it gets an extra term when `tau` moves by the [modular group](https://en.wikipedia.org/wiki/Modular_group). The code reduces `tau` into the [fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain), sums the series there, and adds the correction term.
+
+**How it fits:** It is the odd one among [`eisenstein_e4`](#eisenstein_e4) and [`eisenstein_e6`](#eisenstein_e6), which need no extra term.
+
 **Inputs:**
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
@@ -707,6 +886,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### weierstrass_g2
 
 **In plain words:** Gives the lattice value g2 for periods 1 and `tau`. Use it as a coefficient in the equation for the Weierstrass function.
+
+**More detail:** The result is the invariant g2 of the lattice with periods 1 and `tau`. The invariants fix the [Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function). The code scales the [Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series) E4 by a constant.
+
+**How it fits:** It builds on [`eisenstein_e4`](#eisenstein_e4). Use it with [`weierstrass_g3`](#weierstrass_g3) to describe the lattice of [`weierstrass_p`](#weierstrass_p).
 
 **Inputs:**
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
@@ -721,6 +904,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the lattice value g3 for periods 1 and `tau`. Use it with g2 in the equation for the Weierstrass function.
 
+**More detail:** The result is the invariant g3 of the lattice with periods 1 and `tau`. With g2 it fixes the [Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function). The code scales the [Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series) E6 by a constant.
+
+**How it fits:** It builds on [`eisenstein_e6`](#eisenstein_e6). Use it with [`weierstrass_g2`](#weierstrass_g2).
+
 **Inputs:**
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
 
@@ -733,6 +920,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### weierstrass_p
 
 **In plain words:** Gives the Weierstrass p value at `z` for periods 1 and `tau`. It is an elliptic function with a double pole at each lattice point.
+
+**More detail:** The result is the [Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function) P(`z`; `tau`): a function with a double [pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)) at each lattice point. The lattice has the periods 1 and `tau`. The code reduces the lattice with the [modular group](https://en.wikipedia.org/wiki/Modular_group) and evaluates theta values (each a [theta function](https://en.wikipedia.org/wiki/Theta_function) value).
+
+**How it fits:** It is the base of [`weierstrass_p_prime`](#weierstrass_p_prime) and [`weierstrass_zeta`](#weierstrass_zeta). Use [`weierstrass_g2`](#weierstrass_g2) and [`weierstrass_g3`](#weierstrass_g3) for its invariants.
 
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
@@ -748,6 +939,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the rate of change of Weierstrass p with `z`. It uses periods 1 and `tau`.
 
+**More detail:** The result is the derivative of the [Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function), which has a triple [pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)) at each lattice point. The lattice has the periods 1 and `tau`. The code reduces the lattice with the [modular group](https://en.wikipedia.org/wiki/Modular_group) and evaluates theta values (each a [theta function](https://en.wikipedia.org/wiki/Theta_function) value).
+
+**How it fits:** It is the derivative of [`weierstrass_p`](#weierstrass_p). It uses the same lattice.
+
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
@@ -761,6 +956,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### weierstrass_zeta
 
 **In plain words:** Gives the Weierstrass zeta value at `z` for periods 1 and `tau`. Its rate of change is minus Weierstrass p.
+
+**More detail:** The result is the Weierstrass zeta function, the negative integral of the [Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function). It is not periodic: it gains a constant when `z` moves by a lattice step. The lattice has the periods 1 and `tau`. The code reduces the lattice with the [modular group](https://en.wikipedia.org/wiki/Modular_group) and evaluates theta values and a theta derivative (each a [theta function](https://en.wikipedia.org/wiki/Theta_function) value).
+
+**How it fits:** It pairs with [`weierstrass_p`](#weierstrass_p) and [`weierstrass_sigma`](#weierstrass_sigma).
 
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite; avoid lattice points a + b*tau for integers a and b.
@@ -776,6 +975,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the Weierstrass sigma value at `z` for periods 1 and `tau`. It is zero at lattice points and approaches `z` near zero.
 
+**More detail:** The result is the Weierstrass sigma function, whose zeros are the lattice points. Its log-derivative is the zeta function. The lattice has the periods 1 and `tau`. The code reduces the lattice with the [modular group](https://en.wikipedia.org/wiki/Modular_group) and evaluates theta values and a theta derivative (each a [theta function](https://en.wikipedia.org/wiki/Theta_function) value).
+
+**How it fits:** It builds on [`weierstrass_zeta`](#weierstrass_zeta). See [`weierstrass_p`](#weierstrass_p) for the elliptic function.
+
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite; lattice points give zero.
 - `tau` (rm_elliptic_complex, none): Both parts finite; imaginary part above 0.
@@ -789,6 +992,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### theta1_prime
 
 **In plain words:** Gives the rate of change of theta 1 with `z`. Use it when you need a derivative in a theta formula.
+
+**More detail:** The result is the derivative of the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 1 with respect to `z`. The derivative is the rate at which the function changes. The code differentiates the [series](https://en.wikipedia.org/wiki/Series_(mathematics)) term by term and restores the factors that argument reduction takes out.
+
+**How it fits:** It pairs with [`theta1`](#theta1). The functions [`weierstrass_zeta`](#weierstrass_zeta) and [`weierstrass_sigma`](#weierstrass_sigma) use such derivatives.
 
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite.
@@ -804,6 +1011,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the rate of change of theta 2 with `z`. Use it when you need a derivative in a theta formula.
 
+**More detail:** The result is the derivative of the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 2 with respect to `z`. The derivative is the rate at which the function changes. The code differentiates the [series](https://en.wikipedia.org/wiki/Series_(mathematics)) term by term and restores the factors that argument reduction takes out.
+
+**How it fits:** It pairs with [`theta2`](#theta2). The functions [`weierstrass_zeta`](#weierstrass_zeta) and [`weierstrass_sigma`](#weierstrass_sigma) use such derivatives.
+
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite.
 - `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
@@ -817,6 +1028,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### theta3_prime
 
 **In plain words:** Gives the rate of change of theta 3 with `z`. Use it when you need a derivative in a theta formula.
+
+**More detail:** The result is the derivative of the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 3 with respect to `z`. The derivative is the rate at which the function changes. The code differentiates the [series](https://en.wikipedia.org/wiki/Series_(mathematics)) term by term and restores the factors that argument reduction takes out.
+
+**How it fits:** It pairs with [`theta3`](#theta3). The functions [`weierstrass_zeta`](#weierstrass_zeta) and [`weierstrass_sigma`](#weierstrass_sigma) use such derivatives.
 
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite.
@@ -832,6 +1047,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **In plain words:** Gives the rate of change of theta 4 with `z`. Use it when you need a derivative in a theta formula.
 
+**More detail:** The result is the derivative of the [theta function](https://en.wikipedia.org/wiki/Theta_function) of kind 4 with respect to `z`. The derivative is the rate at which the function changes. The code differentiates the [series](https://en.wikipedia.org/wiki/Series_(mathematics)) term by term and restores the factors that argument reduction takes out.
+
+**How it fits:** It pairs with [`theta4`](#theta4). The functions [`weierstrass_zeta`](#weierstrass_zeta) and [`weierstrass_sigma`](#weierstrass_sigma) use such derivatives.
+
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite.
 - `q` (rm_elliptic_complex, none): Both parts finite; size at most 0.6.
@@ -845,6 +1064,10 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 ### theta_tau
 
 **In plain words:** Gives all four theta values from the point `tau`. Use it when the nome is too large for the functions that take `q` directly.
+
+**More detail:** The result is all four [theta function](https://en.wikipedia.org/wiki/Theta_function) values for the nome of `tau`, so the series are summed in one pass. The nome is exp(i*pi*`tau`), and the code uses the continuous root exp(i*pi*`tau`/4) so that the value does not jump. It first moves `tau` with the [modular group](https://en.wikipedia.org/wiki/Modular_group).
+
+**How it fits:** It is the `tau` form of [`theta1`](#theta1) to [`theta4`](#theta4). [`weierstrass_p`](#weierstrass_p) uses the same kind of values.
 
 **Inputs:**
 - `z` (rm_elliptic_complex, none): Both parts finite.

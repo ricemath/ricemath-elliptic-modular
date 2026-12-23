@@ -4,32 +4,71 @@
 
 ## In plain words
 
-This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
-An engineer or a scientist uses them when a plain sine or cosine is not enough.
-One example is a pendulum that swings far. Its time for one swing needs an elliptic integral.
-Another example is the length of the curve of an ellipse.
-You give the library a number. It gives back the value, or a clear error when the input is not valid.
-It works with `f32` and `f64` numbers, and it needs no extra memory.
+Some curves and swings are not simple circles. This library gives you the numbers for them.
+
+An engineer or a scientist uses it when a plain sine or cosine is not enough. You give the library a number. It gives back the value, or a clear error when the input is not valid. It works with `f32` and `f64` numbers, and it needs no extra memory.
+
+**What you can do with it:**
+- Find the time of one big pendulum swing with [`ellipk`](#ellipk).
+- Find the length of an arc of an ellipse with [`ellipe_incomplete`](#ellipe_incomplete).
+- Follow a swing at any moment with [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn).
+- Turn the shape number <abbr title="A number that sets the shape of an ellipse or of a pendulum swing.">`m`</abbr> into the nome `q` with [`nome`](#nome-1).
+- Sum a theta series with [`theta3`](#theta3).
+- Tell whether two lattices have the same shape with [`klein_j`](#klein_j).
+- Draw the Weierstrass curve of a lattice with [`weierstrass_p`](#weierstrass_p).
+
+**Who uses it:**
+- Mechanical engineers find the period of a large pendulum or a swinging arm.
+- Physicists solve motion that a simple sine cannot describe.
+- Number theorists test modular forms with `klein_j` and `dedekind_eta`.
+- Signal engineers design elliptic filters, which need Jacobi functions.
+
+**Main topics:**
+- [Complete elliptic integrals](#complete-elliptic-integrals) ([Wikipedia](https://en.wikipedia.org/wiki/Elliptic_integral)): the arc length of a quarter of an ellipse.
+- [Nome](#nome) ([Wikipedia](https://en.wikipedia.org/wiki/Nome_(mathematics))): the small number `q` that links `m` to theta functions.
+- [Real Jacobi functions](#real-jacobi-functions) ([Wikipedia](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions)): sine-like functions for an ellipse.
+- [Complex Jacobi functions](#complex-jacobi-functions) ([Wikipedia](https://en.wikipedia.org/wiki/Complex_number)): the same functions for complex input.
+- [Theta functions](#theta-functions) ([Wikipedia](https://en.wikipedia.org/wiki/Theta_function)): fast-converging sums that build the other functions.
+- [Modular functions](#modular-functions) ([Wikipedia](https://en.wikipedia.org/wiki/Modular_form)): functions of `tau` with known symmetry.
+- [Modular group](#modular-group) ([Wikipedia](https://en.wikipedia.org/wiki/Modular_group)): moves `tau` into a small standard region.
+- [Additional functions](#additional-functions) ([Wikipedia](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function)): incomplete integrals, Carlson forms and Weierstrass functions.
+
+**Worked example.** A pendulum has length L = 1 m. Gravity is g = 9.80665 m/s². You release it at 90 degrees. Then `m` = sin²(45 degrees) = 0.5. The period is T = 4 sqrt(L/g) K(m). Here `ellipk(0.5)` returns 1.8540746773013717 (the AGM gives the same value). So T = 4 × 0.319336 × 1.854075 = 2.3682 s. A small swing would take 2π sqrt(L/g) = 2.0064 s. The large swing is slower.
+
+![A diagram of the function groups: m feeds the integrals, the Jacobi functions and the nome; the nome feeds the theta functions; tau feeds the modular functions and the modular group.](../images/function-groups.svg)
+
+*Illustration, not to scale.*
 
 ## Words to know
 
-- **Parameter `m`:** A number that sets the shape of an ellipse or of a pendulum swing. Most functions need `m` from 0 to 1.
-- **Elliptic integral:** A number that measures the length of an arc of an ellipse.
-- **Jacobi function:** A function like sine or cosine, but for an ellipse. The names are sn, cn and dn.
-- **Amplitude:** The angle, in radians, that goes with a Jacobi function.
-- **Complex number:** A number with two parts: a real part and an imaginary part.
-- **Nome `q`:** A small number that goes with `m`. Theta functions take it as input.
-- **Theta function:** A sum of many terms that repeats in two ways. It is the base of the Jacobi functions.
-- **`tau`:** A complex number with an imaginary part above 0. Modular functions take it as input.
-- **Modular function:** A function of `tau` that stays the same, or changes in a known way, when `tau` moves by a modular step.
-- **Fundamental domain:** A small region of the upper half plane. Each `tau` has a partner point there.
-- **Dedekind eta:** A function of `tau` that is the base of the discriminant.
-- **Eisenstein series:** A sum over a lattice (a grid of points). E4 and E6 are the two that this library gives.
-- **Discriminant:** A number that is zero only when a lattice is not valid. It is not zero in the upper half plane.
-- **Klein j-invariant:** A number that tells the shape of a lattice. Two lattices of the same shape have the same j.
-- **Radian:** A unit of angle. A half turn is pi radians.
-- **AGM:** The arithmetic-geometric mean: a way to find a number by averaging two numbers again and again.
-- **`Result`:** The Rust type that holds a value or an error. Every function here returns it.
+Each term with a suitable article links to English Wikipedia. Read the article only as a reading aid. The meaning in this library is the one given here.
+
+- **<abbr title="A number that sets the shape of an ellipse or of a pendulum swing.">Parameter `m`</abbr>:** A number that sets the shape of an ellipse or of a pendulum swing. Most functions need `m` from 0 to 1.
+- **[Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral):** A number that measures the length of an arc of an ellipse.
+- **[Jacobi function](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions):** A function like sine or cosine, but for an ellipse. The names are sn, cn and dn.
+- **[Amplitude](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions):** The angle, in radians, that goes with a Jacobi function.
+- **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** A number with two parts: a real part and an imaginary part.
+- **[Nome](https://en.wikipedia.org/wiki/Nome_(mathematics)) `q`:** A small number that goes with `m`. Theta functions take it as input.
+- **[Theta function](https://en.wikipedia.org/wiki/Theta_function):** A sum of many terms that repeats in two ways. It is the base of the Jacobi functions.
+- **<abbr title="A complex number with an imaginary part above 0. Modular functions take it as input.">`tau`</abbr>:** A complex number with an imaginary part above 0. Modular functions take it as input.
+- **[Modular function](https://en.wikipedia.org/wiki/Modular_function):** A function of `tau` that stays the same, or changes in a known way, when `tau` moves by a modular step.
+- **[Fundamental domain](https://en.wikipedia.org/wiki/Fundamental_domain):** A small region of the upper half plane. Each `tau` has a partner point there.
+- **[Dedekind eta](https://en.wikipedia.org/wiki/Dedekind_eta_function):** A function of `tau` that is the base of the discriminant.
+- **[Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series):** A sum over a lattice (a grid of points). E4 and E6 are the two that this library gives.
+- **[Discriminant](https://en.wikipedia.org/wiki/Modular_discriminant):** A number that is zero only when a lattice is not valid. It is not zero in the upper half plane.
+- **[Klein j-invariant](https://en.wikipedia.org/wiki/J-invariant):** A number that tells the shape of a lattice. Two lattices of the same shape have the same j.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** A unit of angle. A half turn is pi radians.
+- **[AGM](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean):** The arithmetic-geometric mean: a way to find a number by averaging two numbers again and again.
+- **[`Result`](https://en.wikipedia.org/wiki/Result_type):** The Rust type that holds a value or an error. Every function here returns it.
+
+## How the parts fit together
+
+- **Groups.** The library has eight groups: integrals, nome, real and complex Jacobi functions, theta functions, modular functions, the modular group and additional functions.
+- **Real path.** Start with `m`. Call `ellipk` or `ellipe` for the full integral. Call `jacobi_sn_cn_dn` for the three Jacobi values at once.
+- **Theta path.** Call `nome` to turn `m` into `q`. Use `parameter_from_nome` to go back. The theta functions use the nome as input.
+- **Modular path.** Start with `tau`. Call `reduce_tau` first to move `tau` into the fundamental domain. Then call `dedekind_eta`, `eisenstein_e4`, `eisenstein_e6`, `modular_discriminant` or `klein_j`.
+- **Output as input.** The output `q` of `nome` is the input of the theta functions. The output of `reduce_tau` is the input of the modular functions.
+- **Alternatives.** Use `jacobi_sn_cn_dn` when you need all three values. Use `jacobi_sn`, `jacobi_cn` or `jacobi_dn` when you need one. Use the `_any_m` forms when `m` is outside 0 to 1. Use the `_complex` forms for complex input.
 
 ## Complete elliptic integrals
 

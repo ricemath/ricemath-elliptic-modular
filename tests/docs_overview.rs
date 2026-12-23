@@ -26,7 +26,12 @@ fn overview_has_tasks_professions_and_topics() {
     for part in s.split("](#").skip(1) {
         let anchor = part.split(')').next().unwrap();
         let has = PAGE.lines().any(|l| {
-            l.starts_with('#') && l.trim_start_matches('#').trim().to_lowercase().replace(' ', "-") == anchor.trim_end_matches("-1")
+            l.starts_with('#')
+                && l.trim_start_matches('#')
+                    .trim()
+                    .to_lowercase()
+                    .replace(' ', "-")
+                    == anchor.trim_end_matches("-1")
         });
         assert!(has, "anchor {anchor} has no heading");
     }
@@ -51,7 +56,13 @@ fn glossary_links_and_fit_section_follow() {
     assert!(g.contains("<abbr title="));
     assert!(PAGE.contains("## How the parts fit together"));
     for f in ["ellipk", "nome", "reduce_tau", "jacobi_sn_cn_dn", "klein_j"] {
-        assert!(between("## How the parts fit together", "## Complete elliptic integrals").contains(f));
+        assert!(
+            between(
+                "## How the parts fit together",
+                "## Complete elliptic integrals"
+            )
+            .contains(f)
+        );
     }
 }
 
@@ -60,7 +71,14 @@ fn drawing_is_safe_and_referenced() {
     // Given the drawing, when scanning its markup, then it is small, titled and inert.
     assert!(SVG.len() <= 40 * 1024);
     assert!(SVG.contains("<title") && SVG.contains("<desc"));
-    for bad in ["<script", "onload", "onclick", "href", "@font-face", "http://www.w3.org/1999/xlink"] {
+    for bad in [
+        "<script",
+        "onload",
+        "onclick",
+        "href",
+        "@font-face",
+        "http://www.w3.org/1999/xlink",
+    ] {
         assert!(!SVG.contains(bad), "found {bad}");
     }
     for part in SVG.split("font-size=\"").skip(1) {

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="t d">
+  <title id="t">How the function groups connect</title>
+  <desc id="d">Arrows run from the parameter m to the complete integrals, the real Jacobi functions and the nome. The nome feeds the theta functions. The complex number tau feeds the modular functions and the modular group.</desc>
+  <rect width="720" height="300" fill="#ffffff"/>
+  <g font-family="sans-serif" font-size="14" fill="#111111" stroke="#111111" stroke-width="2">
+    <rect x="20" y="30" width="150" height="50" fill="#e8f0ff"/>
+    <text x="95" y="60" text-anchor="middle" stroke="none">parameter m</text>
+    <rect x="270" y="10" width="190" height="44" fill="#e8f0ff"/>
+    <text x="365" y="37" text-anchor="middle" stroke="none">ellipk, ellipe</text>
+    <rect x="270" y="80" width="190" height="44" fill="#e8f0ff"/>
+    <text x="365" y="107" text-anchor="middle" stroke="none">jacobi_sn_cn_dn</text>
+    <rect x="270" y="150" width="190" height="44" fill="#e8f0ff"/>
+    <text x="365" y="177" text-anchor="middle" stroke="none">nome</text>
+    <rect x="520" y="150" width="180" height="44" fill="#e8f0ff"/>
+    <text x="610" y="177" text-anchor="middle" stroke="none">theta1 to theta4</text>
+    <rect x="20" y="230" width="150" height="50" fill="#fff2d8"/>
+    <text x="95" y="260" text-anchor="middle" stroke="none">complex tau</text>
+    <rect x="270" y="236" width="190" height="44" fill="#fff2d8"/>
+    <text x="365" y="263" text-anchor="middle" stroke="none">dedekind_eta, klein_j</text>
+    <rect x="520" y="236" width="180" height="44" fill="#fff2d8"/>
+    <text x="610" y="263" text-anchor="middle" stroke="none">reduce_tau</text>
+    <g fill="none">
+      <path d="M170 50 L270 32"/><path d="M170 55 L270 102"/><path d="M170 65 L270 172"/>
+      <path d="M460 172 L520 172"/>
+      <path d="M170 255 L270 258"/><path d="M460 258 L520 258"/>
+    </g>
+  </g>
+  <text x="360" y="296" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#111111">Illustration, not to scale. Lines join an input to the functions that use it.</text>
+</svg>

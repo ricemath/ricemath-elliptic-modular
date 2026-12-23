@@ -22,6 +22,18 @@ fn overview_has_tasks_professions_and_topics() {
     assert!((3..=8).contains(&list("**What you can do with it:**")));
     assert!((2..=5).contains(&list("**Who uses it:**")));
     assert!(list("**Main topics:**") >= 6);
+    let opening = s.split("\n\n").nth(1).unwrap();
+    assert!((1..=2).contains(&opening.matches('.').count()));
+    let topics = &s[s.find("**Main topics:**").unwrap()..];
+    let topics = topics.split("\n\n").next().unwrap();
+    assert_eq!(
+        topics.lines().filter(|line| line.starts_with("- ")).count(),
+        8
+    );
+    for topic in topics.lines().filter(|line| line.starts_with("- ")) {
+        assert!(topic.contains("https://en.wikipedia.org/wiki/"));
+        assert!(topic.ends_with('.'));
+    }
     // every linked function anchor names a real function heading
     for part in s.split("](#").skip(1) {
         let anchor = part.split(')').next().unwrap();
@@ -85,6 +97,19 @@ fn drawing_is_safe_and_referenced() {
         let n: u32 = part.split('"').next().unwrap().parse().unwrap();
         assert!(n >= 12);
     }
+    for attribute in SVG.split_whitespace() {
+        let name = attribute.split('=').next().unwrap();
+        assert!(!name.to_ascii_lowercase().starts_with("on"));
+    }
+    for reference in SVG.split("url(").skip(1) {
+        assert!(
+            reference.starts_with('#'),
+            "only internal drawing references"
+        );
+    }
+    assert!(SVG.contains("aria-labelledby=\"t d\""));
+    assert!(SVG.contains("width=\"720\" height=\"300\" fill=\"#ffffff\""));
+    assert!(SVG.contains("fill=\"#111111\""));
     assert!(PAGE.contains("](../images/function-groups.svg)"));
     assert!(PAGE.contains("Illustration, not to scale"));
 }
@@ -121,6 +146,17 @@ fn map_describes_callable_input_output_paths() {
     assert!(map.contains("jacobi_am"));
     assert!(map.contains("ellipe_incomplete"));
     assert!(map.contains("weierstrass_p"));
+
+    // The documented outputs must actually be accepted by the next functions.
+    use ricemath_elliptic_modular::{Complex, klein_j, nome, reduce_tau, theta3};
+    let q = nome(0.5_f64).unwrap();
+    assert!(theta3(Complex::zero(), Complex::from_real(q)).is_ok());
+    assert!(theta3(Complex::zero(), Complex::from_real(nome(1.0_f64).unwrap())).is_err());
+    let tau = Complex::new(1.25_f64, 0.75);
+    let reduced = reduce_tau(tau).unwrap();
+    let original_j = klein_j(tau).unwrap();
+    let reduced_j = klein_j(reduced.tau).unwrap();
+    assert!((original_j - reduced_j).abs() <= 128.0 * f64::EPSILON * original_j.abs());
 }
 
 #[test]

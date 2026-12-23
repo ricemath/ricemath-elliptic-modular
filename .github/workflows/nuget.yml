@@ -1,0 +1,168 @@
+# Publish the NuGet package RiceMath.EllipticModular (csharp/) on a tag v<version>.
+# The package holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64,
+# the same platforms that c-release.yml builds. win-arm64 is not built (see csharp/README.md).
+# A manual run (workflow_dispatch) builds and tests only. Only a tag v* publishes, and only from
+# the GitHub environment `nuget`. The publish job needs the secret NUGET_API_KEY in that environment.
+name: nuget
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+concurrency:
+  group: nuget-${{ github.ref }}
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            file: libricemath_elliptic_modular_capi.so
+          - rid: linux-arm64
+            target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            file: libricemath_elliptic_modular_capi.so
+          - rid: osx-x64
+            target: x86_64-apple-darwin
+            os: macos-15-intel
+            file: libricemath_elliptic_modular_capi.dylib
+          - rid: osx-arm64
+            target: aarch64-apple-darwin
+            os: macos-15
+            file: libricemath_elliptic_modular_capi.dylib
+          - rid: win-x64
+            target: x86_64-pc-windows-msvc
+            os: windows-2025
+            file: ricemath_elliptic_modular_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "${{ matrix.target }}"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "${{ matrix.target }}" -p ricemath-elliptic-modular-capi
+      - name: Stage the library under its runtime identifier
+        run: |
+          mkdir -p "native/${{ matrix.rid }}"
+          cp "target/${{ matrix.target }}/release/${{ matrix.file }}" "native/${{ matrix.rid }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.rid }}
+          path: native/${{ matrix.rid }}/*
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          path: native-download
+      - name: Put each library in its folder
+        run: |
+          for dir in native-download/nuget-native-*; do
+            rid="${dir#native-download/nuget-native-}"
+            mkdir -p "native/$rid"
+            cp "$dir"/* "native/$rid/"
+          done
+          find native -type f | sort
+      - name: Check the tag is v plus the version of Cargo.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "tag $GITHUB_REF_NAME must be v$version (the version of Cargo.toml)" >&2; exit 1; }
+      - name: Pack
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          dotnet pack csharp/src/RiceMath.EllipticModular.csproj -c Release -o nupkg -p:NativeLibsDir="$PWD/native"
+          test -s "nupkg/RiceMath.EllipticModular.$version.nupkg"
+          python3 -m zipfile -l "nupkg/RiceMath.EllipticModular.$version.nupkg" > listing.txt
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            grep -q "runtimes/$rid/native/" listing.txt || { echo "package lacks the library for $rid" >&2; exit 1; }
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nupkg
+          path: nupkg/*.nupkg
+          if-no-files-found: error
+
+  test:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+          - os: ubuntu-24.04-arm
+          - os: macos-15-intel
+          - os: macos-15
+          - os: windows-2025
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: nupkg
+      - name: Replay the fixtures from the package, with no library variable and no other package source
+        run: |
+          unset RICEMATH_ELLIPTIC_MODULAR_LIB
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          project=csharp/package-tests/RiceMath.EllipticModular.PackageTests.csproj
+          flags=(-p:PackageVersion="$version" -p:RestorePackagesPath="$PWD/target/nuget-packages")
+          dotnet restore "$project" --source "$PWD/nupkg" "${flags[@]}"
+          dotnet build "$project" --no-restore -c Release "${flags[@]}"
+          dotnet target/csharp/bin/RiceMath.EllipticModular.PackageTests/Release/net10.0/RiceMath.EllipticModular.Tests.dll
+
+  publish:
+    needs: test
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: nupkg
+      - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "ERROR: the secret NUGET_API_KEY is not set in the environment nuget. Add it and run the job again." >&2
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          id=ricemath.ellipticmodular
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/$version/$id.nuspec")
+          if [ "$status" = 200 ]; then
+            echo "Version $version is already on NuGet. Nothing to do."
+            exit 0
+          fi
+          dotnet nuget push "nupkg/RiceMath.EllipticModular.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

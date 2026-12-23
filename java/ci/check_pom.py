@@ -9,24 +9,37 @@ import sys
 import xml.etree.ElementTree as ET
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
+TAGS = ("groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm")
 
 
-def check(pom_path, cargo_path, flow_path):
+def _text(root, tag):
+    node = root.find("m:" + tag, NS)
+    return "" if node is None or node.text is None else node.text
+
+
+def check_pom(pom_path, cargo_path):
     root = ET.parse(pom_path).getroot()
-    for tag in ["groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm"]:
+    for tag in TAGS:
         if root.find("m:" + tag, NS) is None:
             return f"{pom_path} lacks {tag}"
     if len(root.findall("m:licenses/m:license", NS)) != 2:
         return f"{pom_path} needs the two licences MIT and Apache-2.0"
     if root.find("m:dependencies", NS) is not None:
         return f"{pom_path} must have no dependency"
-    if root.find("m:groupId", NS).text != "com.ricemath" or root.find("m:artifactId", NS).text != "ricemath-elliptic-modular":
+    if (_text(root, "groupId"), _text(root, "artifactId")) != ("com.ricemath", "ricemath-elliptic-modular"):
         return f"{pom_path} coordinates are wrong"
-    cargo = re.search(r'^version = "([^"]*)"', open(cargo_path).read(), re.M).group(1)
-    pom = root.find("m:version", NS).text
+    with open(cargo_path, encoding="utf-8") as handle:
+        found = re.search(r'^version = "([^"]*)"', handle.read(), re.MULTILINE)
+    cargo = found.group(1) if found else ""
+    pom = _text(root, "version")
     if pom != cargo:
         return f"{pom_path} version {pom} differs from {cargo_path} version {cargo}"
-    flow = open(flow_path).read()
+    return None
+
+
+def check_flow(flow_path):
+    with open(flow_path, encoding="utf-8") as handle:
+        flow = handle.read()
     for line in flow.splitlines():
         match = re.match(r"\s*(?:-\s*)?uses:\s*(\S+)", line)
         if match is None:
@@ -40,6 +53,10 @@ def check(pom_path, cargo_path, flow_path):
     if not ifs or any("refs/tags/v'" not in line for line in ifs):
         return f"{flow_path}: only a v* tag may publish"
     return None
+
+
+def check(pom_path, cargo_path, flow_path):
+    return check_pom(pom_path, cargo_path) or check_flow(flow_path)
 
 
 if __name__ == "__main__":

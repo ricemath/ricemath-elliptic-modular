@@ -70,6 +70,12 @@ internal static class ErrorTest
 
     private static void MissingLibrary(List<string> failures)
     {
+        // The package carries the library, so a program that runs from the package always finds it.
+        if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "runtimes")))
+        {
+            return;
+        }
+
         string host = Environment.ProcessPath ?? "dotnet";
         var start = new ProcessStartInfo(host) { RedirectStandardOutput = true, UseShellExecute = false };
         if (Path.GetFileNameWithoutExtension(host) == "dotnet")

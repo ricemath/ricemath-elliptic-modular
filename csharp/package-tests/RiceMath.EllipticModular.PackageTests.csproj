@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same tests as csharp/tests, run against the NuGet package from a local folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.EllipticModular.Tests</AssemblyName>
+    <RootNamespace>RiceMath.EllipticModular.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.EllipticModular" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>

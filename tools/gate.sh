@@ -500,6 +500,42 @@ done
 RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" \
   dotnet target/csharp/bin/RiceMath.EllipticModular.Tests/Release/net10.0/RiceMath.EllipticModular.Tests.dll
 
+step "C#: dotnet pack for this platform, version of Cargo.toml, and the replay from the package alone"
+cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -m)" in aarch64 | arm64) nuget_rid=linux-arm64 ;; *) nuget_rid=linux-x64 ;; esac
+nuget_dir="$PWD/target/nuget"
+nuget_native="$PWD/target/nuget-native"
+rm -rf "$nuget_dir" "$nuget_native" "$PWD/target/nuget-packages"
+mkdir -p "$nuget_dir" "$nuget_native/$nuget_rid"
+cp target/release/libricemath_elliptic_modular_capi.so "$nuget_native/$nuget_rid/"
+dotnet pack csharp/src/RiceMath.EllipticModular.csproj -c Release -o "$nuget_dir" -p:NativeLibsDir="$nuget_native" --source "" -p:RestoreIgnoreFailedSources=true
+nuget_file="$nuget_dir/RiceMath.EllipticModular.$cargo_version.nupkg"
+[[ -f "$nuget_file" ]] || fail "the package version is not the version of Cargo.toml ($cargo_version)"
+python3 -I - "$nuget_file" "$cargo_version" "$nuget_rid" <<'PY'
+import re
+import sys
+import zipfile
+
+package, version, rid = sys.argv[1:4]
+with zipfile.ZipFile(package) as z:
+    names = z.namelist()
+    spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+for field in ("<id>RiceMath.EllipticModular</id>", f"<version>{version}</version>",
+              "<license type=\"expression\">MIT OR Apache-2.0</license>",
+              "<readme>README.md</readme>", "<repository "):
+    assert field in spec, f"nuspec lacks {field}"
+assert "<dependency " not in spec, "the package has a dependency"
+assert re.search(r"<projectUrl>https://ricemath.com/?</projectUrl>", spec), "nuspec lacks projectUrl"
+for need in ("README.md", f"runtimes/{rid}/native/libricemath_elliptic_modular_capi.so", "lib/net10.0/RiceMath.EllipticModular.dll", "lib/net10.0/RiceMath.EllipticModular.xml"):
+    assert need in names, f"package lacks {need}"
+PY
+package_tests=csharp/package-tests/RiceMath.EllipticModular.PackageTests.csproj
+package_flags=(-p:PackageVersion="$cargo_version" -p:RestorePackagesPath="$PWD/target/nuget-packages")
+dotnet restore "$package_tests" --source "$nuget_dir" "${package_flags[@]}"
+dotnet build "$package_tests" --no-restore -c Release "${package_flags[@]}"
+env -u RICEMATH_ELLIPTIC_MODULAR_LIB \
+  dotnet target/csharp/bin/RiceMath.EllipticModular.PackageTests/Release/net10.0/RiceMath.EllipticModular.Tests.dll
+
 step "Java jar: pom.xml, a jar for this platform made with the jar tool, and the replay from the jar alone"
 python3 -I java/ci/check_pom.py java/pom.xml Cargo.toml .github/workflows/maven.yml
 case "$(uname -m)" in aarch64 | arm64) jar_arch=aarch64 ;; *) jar_arch=x86_64 ;; esac

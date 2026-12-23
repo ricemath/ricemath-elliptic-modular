@@ -127,7 +127,7 @@ fn map_describes_callable_input_output_paths() {
 fn drawing_routes_tau_to_independent_groups() {
     // Given tau, when following the diagram, then its lines reach each consumer independently.
     assert!(SVG.contains("M170 255 L270 258"));
-    assert!(SVG.contains("M170 270 L500 270 L520 258"));
+    assert!(SVG.contains("M170 240 L200 218 L500 218 L520 248"));
     assert!(!SVG.contains("M460 258 L520 258"));
     assert!(SVG.contains("Complex::from_real(q)"));
     assert!(SVG.contains("q &lt;= 0.6"));

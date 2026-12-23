@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="t d">
   <title id="t">How the function groups connect</title>
   <desc id="d">Arrows run from the parameter m to the complete integrals, the real Jacobi functions and the nome. The nome feeds the theta functions after conversion to a complex number, for q at most 0.6. The Jacobi and theta functions also need an argument. The complex number tau feeds the modular functions and the modular group.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6 Z" fill="#111111"/>
+    </marker>
+  </defs>
   <rect width="720" height="300" fill="#ffffff"/>
   <g font-family="sans-serif" font-size="14" fill="#111111" stroke="#111111" stroke-width="2">
     <rect x="20" y="30" width="150" height="50" fill="#e8f0ff"/>
@@ -20,10 +25,10 @@
     <text x="365" y="263" text-anchor="middle" stroke="none">dedekind_eta, klein_j</text>
     <rect x="520" y="236" width="180" height="44" fill="#fff2d8"/>
     <text x="610" y="263" text-anchor="middle" stroke="none">reduce_tau</text>
-    <g fill="none">
+    <g fill="none" marker-end="url(#arrow)">
       <path d="M170 50 L270 32"/><path d="M170 55 L270 102"/><path d="M170 65 L270 172"/>
       <path d="M460 172 L520 172"/>
-      <path d="M170 255 L270 258"/><path d="M170 270 L500 270 L520 258"/>
+      <path d="M170 255 L270 258"/><path d="M170 240 L200 218 L500 218 L520 248"/>
     </g>
   </g>
   <text x="360" y="296" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#111111">Illustration, not to scale. Lines join an input to the functions that use it.</text>

@@ -1,0 +1,49 @@
+"""Check java/pom.xml and .github/workflows/maven.yml (standard library only).
+
+Given pom.xml, when the gate reads it, then it has the fields that Maven Central requires, no
+dependency, and the version of Cargo.toml. Given maven.yml, when it is read, then only a v* tag
+publishes, each action has a full commit id and no uses line names a workflow of another repository.
+"""
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+NS = {"m": "http://maven.apache.org/POM/4.0.0"}
+
+
+def check(pom_path, cargo_path, flow_path):
+    root = ET.parse(pom_path).getroot()
+    for tag in ["groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm"]:
+        if root.find("m:" + tag, NS) is None:
+            return f"{pom_path} lacks {tag}"
+    if len(root.findall("m:licenses/m:license", NS)) != 2:
+        return f"{pom_path} needs the two licences MIT and Apache-2.0"
+    if root.find("m:dependencies", NS) is not None:
+        return f"{pom_path} must have no dependency"
+    if root.find("m:groupId", NS).text != "com.ricemath" or root.find("m:artifactId", NS).text != "ricemath-elliptic-modular":
+        return f"{pom_path} coordinates are wrong"
+    cargo = re.search(r'^version = "([^"]*)"', open(cargo_path).read(), re.M).group(1)
+    pom = root.find("m:version", NS).text
+    if pom != cargo:
+        return f"{pom_path} version {pom} differs from {cargo_path} version {cargo}"
+    flow = open(flow_path).read()
+    for line in flow.splitlines():
+        match = re.match(r"\s*(?:-\s*)?uses:\s*(\S+)", line)
+        if match is None:
+            continue
+        ref = match.group(1)
+        if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref) or ref.startswith("ricemath/") or ".yml@" in ref:
+            return f"{flow_path}: bad uses line: {line.strip()}"
+    if "environment: maven-central" not in flow:
+        return f"{flow_path}: the publish job needs the environment maven-central"
+    ifs = [line for line in flow.splitlines() if "refs/tags/" in line]
+    if not ifs or any("refs/tags/v'" not in line for line in ifs):
+        return f"{flow_path}: only a v* tag may publish"
+    return None
+
+
+if __name__ == "__main__":
+    problem = check(*sys.argv[1:4])
+    if problem:
+        sys.exit(problem)
+    print("java pom and maven workflow ok")

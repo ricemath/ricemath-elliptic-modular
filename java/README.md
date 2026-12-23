@@ -1,0 +1,166 @@
+
+# ellipticmodular, for Java
+
+LANGLINE
+
+This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
+The Java package `com.ricemath.ellipticmodular` calls the C library of this repository through the Foreign Function and Memory API.
+You give the library a number. It gives back the value, or an `EllipticException` when the input is not valid.
+
+## Install
+
+The Java package is not released yet. Build it from a checkout of this repository. Java 25 or later is needed.
+
+```sh
+cargo build --release -p ricemath-elliptic-modular-capi
+mkdir -p target/java/classes
+javac -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/ellipticmodular/*.java
+```
+
+The package finds the C library in this order: the system property `ricemath.elliptic-modular.lib`, the environment variable `RICEMATH_ELLIPTIC_MODULAR_LIB`, then the platform library path. Start the JVM with `--enable-native-access=ALL-UNNAMED`.
+
+## Quick start
+
+```java
+import com.ricemath.ellipticmodular.Elliptic;
+
+public final class Example {
+    public static void main(String[] args) {
+        System.out.println(Elliptic.ellipk(0.0));
+    }
+}
+```
+
+This prints `1.5707963267948966`, which is pi / 2.
+
+## Precision
+
+A method that takes `double` values works in double precision. A method that takes `float` values works in single precision and returns the `F32` type of the result. A call with an `int` literal picks the single precision form: write `1.0` for double precision.
+Complex numbers are the types `Complex` and `ComplexF32`. Their parts are in radians where an angle is meant, and in plain numbers otherwise.
+
+## Errors
+
+A call that the library rejects throws `EllipticException`. Its `kind()` gives an `ErrorKind`. The C library has the functions `error_kind` and `error_kind_name`. They have no public Java method: the binding reads the kind of a status code itself and gives it as the enum `ErrorKind`, so no text lookup is needed. `CoverageTest` checks this list.
+
+## Units and inputs
+
+- `m` is the parameter m = k squared (no unit). `q` is the nome. `tau` is a point in the upper half plane. An angle `phi` is in radians.
+- The valid range of each input is in the Javadoc of the method and on the function page of the C library, `docs/c-api.md`.
+
+## Functions
+
+Each section names the double precision method. The single precision method has the same name and `float` arguments.
+Constants and the version: `thetaQMax`, `reduceMaxSteps` and `version`.
+
+### ellipk
+The complete elliptic integral K(m).
+### ellipe
+The complete elliptic integral E(m).
+### nome
+The nome q of the parameter m.
+### parameterFromNome
+The parameter m of the nome q.
+### jacobiSn
+The Jacobi function sn(u, m).
+### jacobiCn
+The Jacobi function cn(u, m).
+### jacobiDn
+The Jacobi function dn(u, m).
+### jacobiAm
+The Jacobi amplitude am(u, m), in radians.
+### jacobiSnCnDn
+The three Jacobi functions sn, cn and dn in one call.
+### jacobiSnComplex
+The function sn for a complex argument.
+### jacobiCnComplex
+The function cn for a complex argument.
+### jacobiDnComplex
+The function dn for a complex argument.
+### jacobiSnCnDnComplex
+The three Jacobi functions for a complex argument in one call.
+### theta1
+The theta function 1 of z and the nome q.
+### theta2
+The theta function 2 of z and the nome q.
+### theta3
+The theta function 3 of z and the nome q.
+### theta4
+The theta function 4 of z and the nome q.
+### dedekindEta
+The Dedekind eta function of tau.
+### eisensteinE2
+The Eisenstein series E2 of tau.
+### eisensteinE4
+The Eisenstein series E4 of tau.
+### eisensteinE6
+The Eisenstein series E6 of tau.
+### modularDiscriminant
+The modular discriminant of tau.
+### kleinJ
+The Klein invariant j of tau.
+### weierstrassG2
+The Weierstrass invariant g2 of tau.
+### weierstrassG3
+The Weierstrass invariant g3 of tau.
+### weierstrassP
+The Weierstrass function P(z, tau).
+### weierstrassPPrime
+The derivative of the Weierstrass function P(z, tau).
+### reduceTau
+Moves tau into the fundamental domain and gives the matrix of the move.
+### automorphyFactor
+The factor of a reduction for tau.
+### carlsonRf
+The Carlson integral RF(x, y, z).
+### carlsonRd
+The Carlson integral RD(x, y, z).
+### carlsonRc
+The Carlson integral RC(x, y).
+### ellipf
+The incomplete elliptic integral of the first kind F(phi, m); phi in radians.
+### ellipeIncomplete
+The incomplete elliptic integral of the second kind E(phi, m); phi in radians.
+### carlsonRj
+The Carlson integral RJ(x, y, z, p).
+### carlsonRg
+The Carlson integral RG(x, y, z).
+### ellippi
+The complete elliptic integral of the third kind Pi(n, m).
+### ellippiIncomplete
+The incomplete elliptic integral of the third kind Pi(n, phi, m); phi in radians.
+### jacobiSnCnDnAnyM
+The three Jacobi functions for any real m.
+### jacobiSnAnyM
+The function sn for any real m.
+### jacobiCnAnyM
+The function cn for any real m.
+### jacobiDnAnyM
+The function dn for any real m.
+### jacobiArcsn
+The inverse of sn.
+### jacobiArccn
+The inverse of cn.
+### jacobiArcdn
+The inverse of dn.
+### jacobiEpsilon
+The Jacobi epsilon function.
+### jacobiZeta
+The Jacobi zeta function.
+### theta1Prime
+The derivative of theta 1 with respect to z.
+### theta2Prime
+The derivative of theta 2 with respect to z.
+### theta3Prime
+The derivative of theta 3 with respect to z.
+### theta4Prime
+The derivative of theta 4 with respect to z.
+### thetaTau
+The four theta functions of z and tau in one call.
+### weierstrassZeta
+The Weierstrass zeta function of z and tau.
+### weierstrassSigma
+The Weierstrass sigma function of z and tau.
+
+## Tests
+
+`tools/gate.sh` compiles the Java code with `-Xlint:all -Werror` and runs `CoverageTest` (each C function has a Java method), `ReplayTest` (the fixture tables of `tests/fixtures`), `ErrorTest` and `ThreadsTest`.

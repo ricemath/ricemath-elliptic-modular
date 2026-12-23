@@ -9,7 +9,31 @@ You give the library a number. It gives back the value, or an `EllipticException
 
 ## Install
 
-The Java package is not released yet. Build it from a checkout of this repository. Java 25 or later is needed.
+Java 25 or later is needed. The jar holds the C library for each platform, so no C library has to be installed.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-elliptic-modular</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-elliptic-modular:0.1.2'
+```
+
+Platforms in the jar: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64 and Windows x86_64. On another platform the loader throws an error that names the platform and the property `ricemath.elliptic-modular.lib`. Set that property to a C library that you built to use it there.
+
+The loader copies the library from `native/<os>-<arch>/` in the jar to a private temporary folder of the process, loads it, and removes it when the process ends.
+
+The workflow `.github/workflows/maven.yml` builds the jar on real runners and publishes it to Maven Central on a `v*` tag.
+
+To build the package from a checkout of this repository instead:
 
 ```sh
 cargo build --release -p ricemath-elliptic-modular-capi

@@ -1,0 +1,1532 @@
+using System.Runtime.InteropServices;
+
+namespace RiceMath.EllipticModular;
+
+/// <summary>The functions of the library. Each call is thread safe and keeps no state.</summary>
+public static class Elliptic
+{
+    /// <summary>The complete elliptic integral of the first kind <c>K(m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double Ellipk(double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.Ellipk(m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The complete elliptic integral of the first kind <c>K(m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float EllipkF32(float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllipkF32(m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The complete elliptic integral of the second kind <c>E(m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double Ellipe(double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.Ellipe(m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The complete elliptic integral of the second kind <c>E(m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float EllipeF32(float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllipeF32(m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The elliptic nome <c>q(m) = exp(-pi K(1 - m) / K(m))</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double Nome(double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.Nome(m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The elliptic nome <c>q(m) = exp(-pi K(1 - m) / K(m))</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float NomeF32(float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.NomeF32(m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The parameter <c>m(q) = (theta2(0, q) / theta3(0, q))^4</c> of an elliptic nome.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double ParameterFromNome(double q)
+    {
+        NativeDetail detail = default;
+        int code = Native.ParameterFromNome(q, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The parameter <c>m(q) = (theta2(0, q) / theta3(0, q))^4</c> of an elliptic nome.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float ParameterFromNomeF32(float q)
+    {
+        NativeDetail detail = default;
+        int code = Native.ParameterFromNomeF32(q, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic function <c>sn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiSn(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSn(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic function <c>sn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiSnF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic function <c>cn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiCn(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiCn(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic function <c>cn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiCnF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiCnF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic function <c>dn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiDn(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiDn(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic function <c>dn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiDnF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiDnF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi amplitude <c>am(u | m)</c>, continuous in <c>u</c> (<c>am(u + 2 K(m)) = am(u) + pi</c>).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiAm(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiAm(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi amplitude <c>am(u | m)</c>, continuous in <c>u</c> (<c>am(u + 2 K(m)) = am(u) + pi</c>).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiAmF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiAmF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic functions <c>sn(u | m)</c>, <c>cn(u | m)</c> and <c>dn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static SnCnDn JacobiSnCnDn(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnCnDn(u, m, out SnCnDn result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Jacobi elliptic functions <c>sn(u | m)</c>, <c>cn(u | m)</c> and <c>dn(u | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static SnCnDnF32 JacobiSnCnDnF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnCnDnF32(u, m, out SnCnDnF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>sn(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex JacobiSnComplex(Complex z, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnComplex(z, m, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>sn(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 JacobiSnComplexF32(ComplexF32 z, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnComplexF32(z, m, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>cn(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex JacobiCnComplex(Complex z, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiCnComplex(z, m, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>cn(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 JacobiCnComplexF32(ComplexF32 z, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiCnComplexF32(z, m, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>dn(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex JacobiDnComplex(Complex z, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiDnComplex(z, m, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>dn(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 JacobiDnComplexF32(ComplexF32 z, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiDnComplexF32(z, m, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>(sn, cn, dn)(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static SnCnDnComplex JacobiSnCnDnComplex(Complex z, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnCnDnComplex(z, m, out SnCnDnComplex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Complex Jacobi <c>(sn, cn, dn)(z | m)</c>, with <c>m = k^2</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static SnCnDnComplexF32 JacobiSnCnDnComplexF32(ComplexF32 z, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnCnDnComplexF32(z, m, out SnCnDnComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta1 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta1(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta1(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta1 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta1F32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta1F32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta2 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta2(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta2(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta2 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta2F32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta2F32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta3 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta3(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta3(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta3 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta3F32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta3F32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta4 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta4(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta4(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi theta4 with nome <c>q = exp(i pi tau)</c> and principal <c>q^(1/4)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta4F32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta4F32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Dedekind eta, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex DedekindEta(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.DedekindEta(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Dedekind eta, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 DedekindEtaF32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.DedekindEtaF32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Quasi-modular Eisenstein E2, using <c>q = exp(2 pi i tau)</c> in its series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex EisensteinE2(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.EisensteinE2(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Quasi-modular Eisenstein E2, using <c>q = exp(2 pi i tau)</c> in its series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 EisensteinE2F32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.EisensteinE2F32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Eisenstein E4, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex EisensteinE4(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.EisensteinE4(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Eisenstein E4, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 EisensteinE4F32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.EisensteinE4F32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Eisenstein E6, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex EisensteinE6(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.EisensteinE6(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Eisenstein E6, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 EisensteinE6F32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.EisensteinE6F32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Modular discriminant, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex ModularDiscriminant(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.ModularDiscriminant(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Modular discriminant, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 ModularDiscriminantF32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.ModularDiscriminantF32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Klein j, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex KleinJ(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.KleinJ(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Klein j, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 KleinJF32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.KleinJF32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass g2 for periods 1 and tau, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex WeierstrassG2(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassG2(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass g2 for periods 1 and tau, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 WeierstrassG2F32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassG2F32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass g3 for periods 1 and tau, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex WeierstrassG3(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassG3(tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass g3 for periods 1 and tau, using <c>q = exp(2 pi i tau)</c> in modular q-series.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 WeierstrassG3F32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassG3F32(tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass p for periods 1 and tau; modular q-series use <c>exp(2 pi i tau)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex WeierstrassP(Complex z, Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassP(z, tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass p for periods 1 and tau; modular q-series use <c>exp(2 pi i tau)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 WeierstrassPF32(ComplexF32 z, ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassPF32(z, tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass p prime for periods 1 and tau; modular q-series use <c>exp(2 pi i tau)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex WeierstrassPPrime(Complex z, Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassPPrime(z, tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass p prime for periods 1 and tau; modular q-series use <c>exp(2 pi i tau)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 WeierstrassPPrimeF32(ComplexF32 z, ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassPPrimeF32(z, tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Reduce the period ratio tau to the modular fundamental domain.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Reduced ReduceTau(Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.ReduceTau(tau, out Reduced result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Reduce the period ratio tau to the modular fundamental domain.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ReducedF32 ReduceTauF32(ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.ReduceTauF32(tau, out ReducedF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The factor <c>c tau + d</c> at the original period ratio tau.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex AutomorphyFactor(Reduced r, Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.AutomorphyFactor(in r, tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The factor <c>c tau + d</c> at the original period ratio tau.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 AutomorphyFactorF32(ReducedF32 r, ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.AutomorphyFactorF32(in r, tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric first-kind integral <c>RF(x, y, z)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double CarlsonRf(double x, double y, double z)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRf(x, y, z, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric first-kind integral <c>RF(x, y, z)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float CarlsonRfF32(float x, float y, float z)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRfF32(x, y, z, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric second-kind integral <c>RD(x, y, z)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double CarlsonRd(double x, double y, double z)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRd(x, y, z, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric second-kind integral <c>RD(x, y, z)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float CarlsonRdF32(float x, float y, float z)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRdF32(x, y, z, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson degenerate integral <c>RC(x, y)</c>, with the principal value for negative y.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double CarlsonRc(double x, double y)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRc(x, y, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson degenerate integral <c>RC(x, y)</c>, with the principal value for negative y.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float CarlsonRcF32(float x, float y)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRcF32(x, y, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The incomplete elliptic integral of the first kind <c>F(phi | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double Ellipf(double phi, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.Ellipf(phi, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The incomplete elliptic integral of the first kind <c>F(phi | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float EllipfF32(float phi, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllipfF32(phi, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The incomplete elliptic integral of the second kind <c>E(phi | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double EllipeIncomplete(double phi, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllipeIncomplete(phi, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The incomplete elliptic integral of the second kind <c>E(phi | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float EllipeIncompleteF32(float phi, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllipeIncompleteF32(phi, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric third-kind integral <c>RJ(x, y, z, p)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double CarlsonRj(double x, double y, double z, double p)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRj(x, y, z, p, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric third-kind integral <c>RJ(x, y, z, p)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float CarlsonRjF32(float x, float y, float z, float p)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRjF32(x, y, z, p, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric integral <c>RG(x, y, z)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double CarlsonRg(double x, double y, double z)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRg(x, y, z, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Carlson symmetric integral <c>RG(x, y, z)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float CarlsonRgF32(float x, float y, float z)
+    {
+        NativeDetail detail = default;
+        int code = Native.CarlsonRgF32(x, y, z, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The complete elliptic integral of the third kind <c>Pi(n | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double Ellippi(double n, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.Ellippi(n, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The complete elliptic integral of the third kind <c>Pi(n | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float EllippiF32(float n, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllippiF32(n, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The incomplete elliptic integral of the third kind <c>Pi(n; phi | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double EllippiIncomplete(double n, double phi, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllippiIncomplete(n, phi, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The incomplete elliptic integral of the third kind <c>Pi(n; phi | m)</c>.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float EllippiIncompleteF32(float n, float phi, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.EllippiIncompleteF32(n, phi, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi sn, cn, dn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static SnCnDn JacobiSnCnDnAnyM(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnCnDnAnyM(u, m, out SnCnDn result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi sn, cn, dn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static SnCnDnF32 JacobiSnCnDnAnyMF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnCnDnAnyMF32(u, m, out SnCnDnF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi sn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiSnAnyM(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnAnyM(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi sn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiSnAnyMF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiSnAnyMF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi cn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiCnAnyM(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiCnAnyM(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi cn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiCnAnyMF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiCnAnyMF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi dn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiDnAnyM(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiDnAnyM(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi dn for every finite parameter m.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiDnAnyMF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiDnAnyMF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Principal inverse Jacobi sn, in [-K, K].</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiArcsn(double x, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiArcsn(x, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Principal inverse Jacobi sn, in [-K, K].</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiArcsnF32(float x, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiArcsnF32(x, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Principal inverse Jacobi cn, in [0, 2K].</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiArccn(double x, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiArccn(x, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Principal inverse Jacobi cn, in [0, 2K].</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiArccnF32(float x, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiArccnF32(x, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Principal inverse Jacobi dn, in [0, K].</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiArcdn(double x, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiArcdn(x, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Principal inverse Jacobi dn, in [0, K].</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiArcdnF32(float x, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiArcdnF32(x, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi epsilon E(am(u | m) | m).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiEpsilon(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiEpsilon(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi epsilon E(am(u | m) | m).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiEpsilonF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiEpsilonF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi zeta: epsilon minus u E(m)/K(m).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double JacobiZeta(double u, double m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiZeta(u, m, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Jacobi zeta: epsilon minus u E(m)/K(m).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static float JacobiZetaF32(float u, float m)
+    {
+        NativeDetail detail = default;
+        int code = Native.JacobiZetaF32(u, m, out float result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta1, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta1Prime(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta1Prime(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta1, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta1PrimeF32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta1PrimeF32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta2, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta2Prime(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta2Prime(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta2, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta2PrimeF32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta2PrimeF32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta3, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta3Prime(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta3Prime(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta3, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta3PrimeF32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta3PrimeF32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta4, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex Theta4Prime(Complex z, Complex q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta4Prime(z, q, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The z derivative of theta4, with nome modulus at most 0.6.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 Theta4PrimeF32(ComplexF32 z, ComplexF32 q)
+    {
+        NativeDetail detail = default;
+        int code = Native.Theta4PrimeF32(z, q, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Four theta values with continuous tau phase and modular transformation.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Theta ThetaTau(Complex z, Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.ThetaTau(z, tau, out Theta result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Four theta values with continuous tau phase and modular transformation.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ThetaF32 ThetaTauF32(ComplexF32 z, ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.ThetaTauF32(z, tau, out ThetaF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass zeta for periods 1 and tau.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex WeierstrassZeta(Complex z, Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassZeta(z, tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass zeta for periods 1 and tau.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 WeierstrassZetaF32(ComplexF32 z, ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassZetaF32(z, tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass sigma for periods 1 and tau.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Complex WeierstrassSigma(Complex z, Complex tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassSigma(z, tau, out Complex result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Weierstrass sigma for periods 1 and tau.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ComplexF32 WeierstrassSigmaF32(ComplexF32 z, ComplexF32 tau)
+    {
+        NativeDetail detail = default;
+        int code = Native.WeierstrassSigmaF32(z, tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The constant theta q max of the C library.</summary>
+    /// <returns>The value.</returns>
+    public static double ThetaQMax() => Native.ThetaQMax();
+
+    /// <summary>The constant reduce max steps of the C library.</summary>
+    /// <returns>The value.</returns>
+    public static ulong ReduceMaxSteps() => (ulong)Native.ReduceMaxSteps();
+
+    /// <summary>The version text of the C library.</summary>
+    /// <returns>The version text.</returns>
+    public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;
+
+}

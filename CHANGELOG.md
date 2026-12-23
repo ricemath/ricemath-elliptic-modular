@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C# and .NET: the NuGet package `RiceMath.EllipticModular` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds and tests it, and publishes on a `v*` tag from the environment `nuget`. Nothing is published yet.
+
 ## 0.1.2 (2026-12-14)
 
 - New plain-language page for each function: what it answers, its inputs and limits, its result and when it fails.

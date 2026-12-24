@@ -25,17 +25,11 @@ def _text(root: ET.Element, tag: str) -> str:
 def check_pom(pom_path: str, cargo_path: str) -> str | None:
     """Return a problem text for the pom file, or None when it is right."""
     # The pom is a file of this repository, not input from outside.
-    parser = ET.XMLPullParser(events=("end",))
+    parser = ET.XMLParser()
     parser.feed(Path(pom_path).read_bytes())
-    parser.close()
-    # The last end event is the end of the root element.
-    root: ET.Element | None = None
-    for event in parser.read_events():
-        element = event[1]
-        if isinstance(element, ET.Element):
-            root = element
-    if root is None:
-        root = ET.Element("project")  # an empty pom then lacks the first tag
+    # close() returns the root element of the document.
+    closed = parser.close()
+    root = closed if isinstance(closed, ET.Element) else ET.Element("project")
     for tag in TAGS:
         if root.find("m:" + tag, NS) is None:
             return f"{pom_path} lacks {tag}"

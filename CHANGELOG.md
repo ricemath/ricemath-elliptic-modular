@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C: the release has archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86_64. The normal archives stay baseline.
 - Provenance: DLMF is listed as a source of definitions. The 21 spec citations are not yet checked at the source and stay `read: none`; they are listed in `PROVENANCE.md`.
 - C# and .NET: the NuGet package `RiceMath.EllipticModular` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds and tests it, and publishes on a `v*` tag from the environment `nuget`. Nothing is published yet.
 - Ada: `Float_Ops.Epsilon` and the stop rules now use `Real'Model_Epsilon` (the machine epsilon, as in Rust) instead of `Real'Epsilon`. For `Float` the value is 2**-23 instead of 2**-20, and for `Long_Float` it is 2**-52 instead of 2**-50, so a series or a limit can stop a few steps later and results can change in the last digits.

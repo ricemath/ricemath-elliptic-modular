@@ -10,16 +10,29 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
-TAGS = ("groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm")
+TAGS = (
+    "groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers",
+    "scm",
+)
 
 
-def _text(root, tag):
+def _text(root: ET.Element, tag: str) -> str:
+    """Return the text of the child tag of root, or an empty string."""
     node = root.find("m:" + tag, NS)
     return "" if node is None or node.text is None else node.text
 
 
-def check_pom(pom_path, cargo_path):
-    root = ET.parse(pom_path).getroot()
+def check_pom(pom_path: str, cargo_path: str) -> str | None:
+    """Return a problem text for the pom file, or None when it is right."""
+    # The pom is a file of this repository, not input from outside.
+    parser = ET.XMLPullParser()
+    parser.feed(Path(pom_path).read_bytes())
+    parser.close()
+    root = ET.Element("project")
+    for event in parser.read_events():
+        element = event[-1]
+        if isinstance(element, ET.Element) and element.tag.endswith("}project"):
+            root = element
     for tag in TAGS:
         if root.find("m:" + tag, NS) is None:
             return f"{pom_path} lacks {tag}"
@@ -27,9 +40,11 @@ def check_pom(pom_path, cargo_path):
         return f"{pom_path} needs the two licences MIT and Apache-2.0"
     if root.find("m:dependencies", NS) is not None:
         return f"{pom_path} must have no dependency"
-    if (_text(root, "groupId"), _text(root, "artifactId")) != ("com.ricemath", "ricemath-elliptic-modular"):
+    coordinates = (_text(root, "groupId"), _text(root, "artifactId"))
+    if coordinates != ("com.ricemath", "ricemath-elliptic-modular"):
         return f"{pom_path} coordinates are wrong"
-    found = re.search(r'^version = "([^"]*)"', Path(cargo_path).read_text(encoding="utf-8"), re.MULTILINE)
+    cargo_text = Path(cargo_path).read_text(encoding="utf-8")
+    found = re.search(r'^version = "([^"]*)"', cargo_text, re.MULTILINE)
     cargo = found.group(1) if found else ""
     pom = _text(root, "version")
     if pom != cargo:
@@ -37,14 +52,16 @@ def check_pom(pom_path, cargo_path):
     return None
 
 
-def check_flow(flow_path):
+def check_flow(flow_path: str) -> str | None:
+    """Return a problem text for the workflow file, or None when it is right."""
     flow = Path(flow_path).read_text(encoding="utf-8")
     for line in flow.splitlines():
         match = re.match(r"\s*(?:-\s*)?uses:\s*(\S+)", line)
         if match is None:
             continue
         ref = match.group(1)
-        if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref) or ref.startswith("ricemath/") or ".yml@" in ref:
+        pinned = re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref)
+        if not pinned or ref.startswith("ricemath/") or ".yml@" in ref:
             return f"{flow_path}: bad uses line: {line.strip()}"
     if "environment: maven-central" not in flow:
         return f"{flow_path}: the publish job needs the environment maven-central"
@@ -54,7 +71,8 @@ def check_flow(flow_path):
     return None
 
 
-def check(pom_path, cargo_path, flow_path):
+def check(pom_path: str, cargo_path: str, flow_path: str) -> str | None:
+    """Return the first problem of the pom or the workflow, or None."""
     return check_pom(pom_path, cargo_path) or check_flow(flow_path)
 
 

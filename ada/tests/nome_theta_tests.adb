@@ -8,7 +8,7 @@ with Ricemath_Elliptic_Modular.Theta;
 package body Nome_Theta_Tests is
    package N is new Ricemath_Elliptic_Modular.Nome (Real);
    package Th is new Ricemath_Elliptic_Modular.Theta (Real);
-   Eps    : constant Long_Float := Long_Float (Real'Epsilon);
+   Eps    : constant Long_Float := Long_Float (Real'Model_Epsilon);
    Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
 
    type Which is (T1, T2, T3, T4);
@@ -109,7 +109,8 @@ package body Nome_Theta_Tests is
          Q := N.Nome (X);
          M := N.Parameter_From_Nome (Q.Value);
          Assert (Q.Success and then M.Success, "pair");
-         Assert (abs (M.Value - X) <= 64.0 * Real'Epsilon * X, "round trip");
+         Assert
+           (abs (M.Value - X) <= 64.0 * Real'Model_Epsilon * X, "round trip");
       end loop;
       Assert (N.Nome (0.0).Value = 0.0 and N.Nome (1.0).Value = 1.0, "ends");
       Assert (N.Parameter_From_Nome (0.0).Value = 0.0, "q = 0");

@@ -319,6 +319,14 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: no 'Epsilon attribute (use Model_Epsilon)"
+# Real'Epsilon follows the declared digits of a type; Real'Model_Epsilon is the machine epsilon.
+if hits=$(grep -rn "'Epsilon" ada/ --include='*.ads' --include='*.adb' --include='*.gpr' 2>/dev/null); [ -n "$hits" ]; then
+  printf '%s\n' "$hits" >&2
+  echo "FAILED: use Model_Epsilon instead of the 'Epsilon attribute (file:line above)" >&2
+  exit 1
+fi
+
 step "Ada: build with warnings as errors (ada/)"
 ADA_OBJ="$PWD/target/ada"
 export ADA_OBJ

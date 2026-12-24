@@ -25,7 +25,7 @@ def _text(root: ET.Element, tag: str) -> str:
 def check_pom(pom_path: str, cargo_path: str) -> str | None:
     """Return a problem text for the pom file, or None when it is right."""
     # The pom is a file of this repository, not input from outside.
-    parser = ET.XMLParser()
+    parser = ET.XMLParser()  # noqa: S314 - repository file, not outside input
     parser.feed(Path(pom_path).read_bytes())
     # close() returns the root element of the document.
     closed = parser.close()

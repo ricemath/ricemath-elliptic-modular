@@ -9,3 +9,4 @@ Verify by running generators before/after into temp dirs and comparing, plus gat
 - 2026-12-24T02:06:57Z launcher: no commit for 60 s; 525 s elapsed. Files changed so far: csharp/tools/gen_native.py, csharp/tools/gen_readme.py, docs/worker-notes/demand-4652d5afa9dc4ff3b6492a70b84ed12e.md, java/ci/check_pom.py.
 - 2026-12-24T02:07:59Z launcher: no commit for 60 s; 587 s elapsed. Files changed so far: csharp/tools/gen_native.py, csharp/tools/gen_readme.py, docs/worker-notes/demand-4652d5afa9dc4ff3b6492a70b84ed12e.md, java/ci/check_pom.py.
 - 2026-12-24T02:09:02Z launcher: no commit for 60 s; 649 s elapsed. Files changed so far: csharp/tools/gen_native.py, csharp/tools/gen_readme.py, docs/worker-notes/demand-4652d5afa9dc4ff3b6492a70b84ed12e.md, java/ci/check_pom.py.
+- done: ruff clean on 3 files, generators output byte-identical, check_lints ok, check_fixtures ok, check_pom ok; full gate.sh exceeded 550 s here, not completed.

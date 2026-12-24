@@ -28,8 +28,11 @@ def check_pom(pom_path: str, cargo_path: str) -> str | None:
     parser = ET.XMLPullParser()
     parser.feed(Path(pom_path).read_bytes())
     parser.close()
-    roots = [element for _, element in parser.read_events() if element.tag.endswith("}project")]
-    root = roots[-1] if roots else ET.Element("project")
+    root = ET.Element("project")
+    for event in parser.read_events():
+        element = event[-1]
+        if isinstance(element, ET.Element) and element.tag.endswith("}project"):
+            root = element
     for tag in TAGS:
         if root.find("m:" + tag, NS) is None:
             return f"{pom_path} lacks {tag}"

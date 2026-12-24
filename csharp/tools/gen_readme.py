@@ -18,9 +18,12 @@ FUNCS = (ROOT / cp.FUNCTIONS).read_text(encoding="utf-8").split("\n")
 URL = "https://github.com/ricemath/ricemath-elliptic-modular/tree/main/csharp"
 
 
-def pas(s: str) -> str:
-    """Return the PascalCase form of a snake_case name."""
-    return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
+def pascal_name(name: str) -> str:
+    """Return the name with each underscore part capitalised and the underscores removed."""
+    result = ""
+    for part in name.split("_"):
+        result += part[:1].upper() + part[1:]
+    return result
 
 
 # C function names (f64 form) and the header comment of each
@@ -272,7 +275,7 @@ for n in names:
     if n.startswith("error_kind"):
         continue
     key = cp.norm(n)
-    w("### " + pas(n))
+    w("### " + pascal_name(n))
     if key in secs:
         w(secs[key])
     else:

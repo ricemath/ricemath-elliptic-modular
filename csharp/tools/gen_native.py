@@ -107,7 +107,7 @@ for ret, name, ps, pend in funcs:
         nat += [entry, f'    internal static partial int {P}({", ".join(args)});', ""]
         if pend:
             last_desc = pend
-        pub_name = pas(short[:-4] if short.endswith("_f32") else short)
+        pub_name = pas(short.removesuffix("_f32"))
         pub += [
             f"    /// <summary>{doc(last_desc)}</summary>",
             (
@@ -136,8 +136,10 @@ for ret, name, ps, pend in funcs:
         pub += [
             "    /// <summary>The version text of the C library.</summary>",
             "    /// <returns>The version text.</returns>",
-            "    public static string Version() => "
-            "Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;",
+            (
+                "    public static string Version() => "
+                "Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;"
+            ),
             "",
         ]
     else:

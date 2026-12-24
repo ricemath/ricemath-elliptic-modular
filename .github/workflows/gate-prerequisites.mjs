@@ -457,7 +457,7 @@ if (!process.argv[2]) {
     assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[a-f0-9]{40} # v\S+\n/);
     assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
     for (const line of source.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
-      assert.match(line, /@[a-f0-9]{40} # v\S+$/);
+      assert.match(line, /@[a-f0-9]{40} # (v\S+|stable)$/);
     }
   }
 

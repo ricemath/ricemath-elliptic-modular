@@ -109,7 +109,8 @@ package body Nome_Theta_Tests is
          Q := N.Nome (X);
          M := N.Parameter_From_Nome (Q.Value);
          Assert (Q.Success and then M.Success, "pair");
-         Assert (abs (M.Value - X) <= 64.0 * Real'Model_Epsilon * X, "round trip");
+         Assert
+           (abs (M.Value - X) <= 64.0 * Real'Model_Epsilon * X, "round trip");
       end loop;
       Assert (N.Nome (0.0).Value = 0.0 and N.Nome (1.0).Value = 1.0, "ends");
       Assert (N.Parameter_From_Nome (0.0).Value = 0.0, "q = 0");

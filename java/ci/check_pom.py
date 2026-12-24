@@ -10,16 +10,24 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
-TAGS = ("groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm")
+TAGS = (
+    "groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers",
+    "scm",
+)
 
 
-def _text(root, tag):
+def _text(root: ET.Element, tag: str) -> str:
+    """Return the text of the child tag of root, or an empty string."""
     node = root.find("m:" + tag, NS)
     return "" if node is None or node.text is None else node.text
 
 
-def check_pom(pom_path, cargo_path):
-    root = ET.parse(pom_path).getroot()
+def check_pom(pom_path: str, cargo_path: str) -> str | None:
+    """Return a problem text for the pom file, or None when it is right."""
+    # The pom is a file of this repository, not input from outside.
+    parser = ET.XMLParser()
+    parser.feed(Path(pom_path).read_bytes())
+    root = parser.close()
     for tag in TAGS:
         if root.find("m:" + tag, NS) is None:
             return f"{pom_path} lacks {tag}"
@@ -37,7 +45,8 @@ def check_pom(pom_path, cargo_path):
     return None
 
 
-def check_flow(flow_path):
+def check_flow(flow_path: str) -> str | None:
+    """Return a problem text for the workflow file, or None when it is right."""
     flow = Path(flow_path).read_text(encoding="utf-8")
     for line in flow.splitlines():
         match = re.match(r"\s*(?:-\s*)?uses:\s*(\S+)", line)

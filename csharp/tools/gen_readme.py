@@ -59,7 +59,9 @@ c_keys = {cp.norm(n) for n in names}
 missing = [f for f in root_fn if cp.norm(f) not in c_keys]
 
 SPECIAL = {
-    "theta_q_max": "The largest modulus of the nome q that the theta functions accept (a plain number).",
+    "theta_q_max": (
+        "The largest modulus of the nome q that the theta functions accept (a plain number)."
+    ),
     "reduce_max_steps": "The step limit of `ReduceTau`, as a count.",
     "version": "The version text of the C library.",
 }
@@ -76,13 +78,16 @@ w(
 )
 w("")
 w(
-    "This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions."
+    "This library calculates a group of special math functions. They are called elliptic "
+    "functions, theta functions and modular functions."
 )
 w(
-    "The assembly `RiceMath.EllipticModular` calls the C library of this repository. It targets `net10.0` and has no other package."
+    "The assembly `RiceMath.EllipticModular` calls the C library of this repository. "
+    "It targets `net10.0` and has no other package."
 )
 w(
-    "You give the library a number. It gives back the value, or an `EllipticException` when the input is not valid."
+    "You give the library a number. It gives back the value, or an `EllipticException` "
+    "when the input is not valid."
 )
 w("")
 w("## Install")
@@ -94,10 +99,12 @@ w("dotnet add package RiceMath.EllipticModular")
 w("```")
 w("")
 w(
-    "The package has the C library in `runtimes/<rid>/native/` for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`."
+    "The package has the C library in `runtimes/<rid>/native/` for `linux-x64`, "
+    "`linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`."
 )
 w(
-    "There is no library for `win-arm64`: the repository does not build the C library for that platform. On it, build the C library yourself and set the variable below."
+    "There is no library for `win-arm64`: the repository does not build the C library for "
+    "that platform. On it, build the C library yourself and set the variable below."
 )
 w("")
 w("To build from a checkout of the repository instead:")
@@ -112,11 +119,14 @@ w("")
 w("1. The file named by the environment variable `RICEMATH_ELLIPTIC_MODULAR_LIB`.")
 w("2. The library of the package, in `runtimes/<rid>/native/` next to your program.")
 w(
-    "3. The system search, for the file `libricemath_elliptic_modular_capi.so` (Linux), `libricemath_elliptic_modular_capi.dylib` (macOS) or `ricemath_elliptic_modular_capi.dll` (Windows)."
+    "3. The system search, for the file `libricemath_elliptic_modular_capi.so` (Linux), "
+    "`libricemath_elliptic_modular_capi.dylib` (macOS) or "
+    "`ricemath_elliptic_modular_capi.dll` (Windows)."
 )
 w("")
 w(
-    "When none works, the call throws a `DllNotFoundException`. Its message names the variable and the file name that it expects."
+    "When none works, the call throws a `DllNotFoundException`. Its message names the "
+    "variable and the file name that it expects."
 )
 w("")
 w("## Quick start")
@@ -147,16 +157,24 @@ w("")
 w("## Precision")
 w("")
 w(
-    "A method that takes `double` values works in double precision. A method that takes `float` values works in single precision and returns the `F32` type of the result. A call with an `int` literal picks the single precision form: write `1.0` for double precision."
+    "A method that takes `double` values works in double precision. A method that takes "
+    "`float` values works in single precision and returns the `F32` type of the result. "
+    "A call with an `int` literal picks the single precision form: write `1.0` for double "
+    "precision."
 )
 w(
-    "A complex number is the type `Complex` or `ComplexF32`. A result with more than one part is a `readonly record struct`, for example `SnCnDn`, `Theta` or `Reduced`."
+    "A complex number is the type `Complex` or `ComplexF32`. A result with more than one "
+    "part is a `readonly record struct`, for example `SnCnDn`, `Theta` or `Reduced`."
 )
 w("")
 w("## Errors")
 w("")
 w(
-    "A call that the library rejects throws one class, `EllipticException`. It has these properties: `Kind` (an `ErrorKind`), `Position` (the zero-based C argument, or null), `Field` (the name of the input), `Reason`, and, when the library sets them, `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. A status code of the C library never reaches your code as a number. The process goes on after an error."
+    "A call that the library rejects throws one class, `EllipticException`. It has these "
+    "properties: `Kind` (an `ErrorKind`), `Position` (the zero-based C argument, or null), "
+    "`Field` (the name of the input), `Reason`, and, when the library sets them, "
+    "`Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. A status code of the "
+    "C library never reaches your code as a number. The process goes on after an error."
 )
 w("")
 w("```csharp")
@@ -179,14 +197,18 @@ w("")
 w("The C library has two functions that have no public C# method:")
 w("")
 w(
-    "- `rm_elliptic_error_kind` turns a status code into the error kind. The assembly calls it inside and gives you the enum `ErrorKind`."
+    "- `rm_elliptic_error_kind` turns a status code into the error kind. The assembly calls "
+    "it inside and gives you the enum `ErrorKind`."
 )
 w(
-    "- `rm_elliptic_error_kind_name` gives a text for the kind. The enum has the names, so no text lookup is needed."
+    "- `rm_elliptic_error_kind_name` gives a text for the kind. The enum has the names, so "
+    "no text lookup is needed."
 )
 w("")
 w(
-    "The C header has no function that takes a slice and no function that takes a callback, so no method takes a `ReadOnlySpan` or a delegate. A call is one set of numbers in and one result out."
+    "The C header has no function that takes a slice and no function that takes a callback, "
+    "so no method takes a `ReadOnlySpan` or a delegate. A call is one set of numbers in "
+    "and one result out."
 )
 w("")
 w("## F# example")
@@ -224,22 +246,26 @@ w("End Module")
 w("```")
 w("")
 w(
-    "This prints `1.8540746773013717` and then `InvalidInput m`. Write `0.5R` so that Visual Basic picks the double precision method."
+    "This prints `1.8540746773013717` and then `InvalidInput m`. Write `0.5R` so that "
+    "Visual Basic picks the double precision method."
 )
 w("")
 w("## Units and inputs")
 w("")
 w(
-    "- `m` is the parameter m = k squared (no unit). `q` is the nome. `tau` is a point in the upper half plane. An angle `phi` is in radians."
+    "- `m` is the parameter m = k squared (no unit). `q` is the nome. `tau` is a point in "
+    "the upper half plane. An angle `phi` is in radians."
 )
 w(
-    "- The valid range of each input is in the XML documentation of the method and on the function page of the C library, `docs/c-api.md`."
+    "- The valid range of each input is in the XML documentation of the method and on the "
+    "function page of the C library, `docs/c-api.md`."
 )
 w("")
 w("## Functions")
 w("")
 w(
-    "Each section names the double precision method. The single precision method has the same name and `float` arguments."
+    "Each section names the double precision method. The single precision method has the "
+    "same name and `float` arguments."
 )
 w("")
 for n in names:
@@ -258,7 +284,8 @@ if missing:
 w("## Release notes")
 w("")
 w(
-    "- 0.1.2: the first release of the C# assembly. It has a method for each function of the C library, a single exception class and the loader above."
+    "- 0.1.2: the first release of the C# assembly. It has a method for each function of the "
+    "C library, a single exception class and the loader above."
 )
 w("")
 w("More: " + URL)

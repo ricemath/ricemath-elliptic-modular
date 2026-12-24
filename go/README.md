@@ -13,8 +13,13 @@ The Go package `ellipticmodular` works with `float32` and `float64` numbers. It 
 
 ## Install
 
-The Go module is not released yet. The command `go get` does not work for it today.
-Build it from a checkout of this repository:
+Install the module with the Go tool. Version 0.1.2 is on proxy.golang.org:
+
+```sh
+go get ricemath.com/elliptic-modular@v0.1.2
+```
+
+To build it from a checkout of this repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-elliptic-modular
@@ -1982,7 +1987,7 @@ A function that can fail returns a value and an `error`. A good call returns a n
 Newest first. This list holds what a Go user can see. The [full change log](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md) has the rest.
 
 - Unreleased: This page lists each function in plain words, with its inputs, limits, result, errors and an example.
-- Unreleased: The Go module is in this repository and in no package registry. Build it from a checkout, as the install section says.
+- 0.1.2: The Go module is on proxy.golang.org. Install it with `go get ricemath.com/elliptic-modular@v0.1.2`, or build it from a checkout, as the install section says.
 - 0.1.1 (Rust crate 2026-12-08): The Go module holds the first Go version of all the functions: elliptic integrals, nome, Jacobi functions, theta functions, modular functions, Weierstrass functions, the `Complex` type and typed errors.
 
 ## Help

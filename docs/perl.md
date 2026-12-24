@@ -1215,7 +1215,7 @@ The Perl tests compare each function with stored reference values. They use the 
 
 Newest first. These are the changes that a Perl user can see.
 
-- **Unreleased:** This page has one section for each function. The module is in this repository and in no package registry.
+- **Unreleased:** This page has one section for each function. The module is on CPAN as version 0.1.2. Install it with `cpanm Math::RiceMath::EllipticModular`.
 - **0.1.2 (the version in the repository):** The module has the functions above, the `Complex` and error classes, and a runnable example. It needs Perl 5.20 or newer.
 
 The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).

@@ -7,7 +7,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle (routes O and S: `ellipk`, `ellipe`, `qfrom`, `mfrom`, `ellipfun`, `ellipf`, `jtheta`, `kleinj`, `eta`, `agm`, `diff`), imported by `tools/oracle/oracle.py`; source not read |
 | scipy (`scipy.special`) | 1.16.3 | BSD-3-Clause | documentation | route X values (`ellipk`, `ellipe`, `ellipj`); source not read |
 | numpy | 2.3.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors) |
-| NIST Digital Library of Mathematical Functions, chapters 19 to 23 | as published | not code | text | named by the plan as a source of the definitions; not read for the seed (`read: none`) |
+| NIST Digital Library of Mathematical Functions, chapters 19 to 23 | as published | not code | text | source of definitions (facts and formulas only; no text is copied). Planned reading of sections 19.2, 19.8, 19.16, 19.25, 20.2, 20.4, 20.7, 20.9, 22.2, 22.5, 22.6, 22.8, 22.15 to 22.17, 22.20, 23.2, 23.6, 23.9, 23.10, 23.15, 23.18 and 27.14. Date of the reading: none yet. On 2026-12-24 dlmf.nist.gov was not an allowed host, so no page was read and every DLMF citation stays `read: none` |
 
 The Rust code is written new from the mathematical definitions (the AGM form of the complete elliptic
 integrals, the descending Landen transformation, the addition formulas of the Jacobi functions, the theta

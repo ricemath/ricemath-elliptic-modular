@@ -5,7 +5,7 @@
 ## 1. Sources (provenance)
 
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, scipy and numpy for the oracle; no text source
-   was read for the formulas). To add a source: check its licence, then add a row to `PROVENANCE.md` first.
+   was read for the formulas yet; DLMF is listed for definitions and its citations are not yet checked at the source). To add a source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
    text), GSL and any other GPL or LGPL code. Papers and books may be read.
 3. No upstream code is ported. Write the Rust code new from the mathematical definition in the spec. The
@@ -55,8 +55,8 @@
 1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`
    (taken from another source, named in `via`) or `none` (no source text was read).
 2. Never write an equation number, page, section, DOI or locator that you did not read. A missing locator is
-   written `missing`. In the seed every citation is `read: none`: the DLMF chapters 19 to 23 and the
-   textbooks were not read; mpmath and scipy are cited by their function names only.
+   written `missing`. Today every citation is `read: none`: the DLMF chapters 19 to 23 and the
+   textbooks were not read yet (DLMF is not an allowed host in offline runs); mpmath and scipy are cited by their function names only.
 
 ## 5. Quality rules
 

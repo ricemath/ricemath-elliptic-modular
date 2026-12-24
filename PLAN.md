@@ -67,7 +67,7 @@ other languages, the platform matrix of the owner decision of 2026-11-28 (a row 
 No source text was read in the seed session, and nothing was downloaded. The formulas are the standard ones
 (the AGM, the descending Landen transformation, the addition formulas, the theta series and their
 quasi-periodicity, the q-series of the Eisenstein series, the eta product and its transformation). Each spec
-cites them and DLMF chapters 19 to 23 with `read: none` and no locator. No mpmath code was read or copied.
+cites them and DLMF chapters 19 to 23 with `read: none` and no locator (not yet checked at the source). No mpmath code was read or copied.
 
 | Route | What | Where |
 |---|---|---|

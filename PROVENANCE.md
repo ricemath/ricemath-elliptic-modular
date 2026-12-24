@@ -41,3 +41,12 @@ All citations record `read: none` at this time. These citations do not claim tha
 
 Licence: **MIT OR Apache-2.0**, as `Cargo.toml` declares. See `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`.
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+
+### DLMF: not yet checked at the source
+
+The 21 specs `dedekind_eta`, `eisenstein`, `eisenstein_e2`, `ellipe`, `ellipk`, `incomplete`, `jacobi`, `jacobi_am`,
+`jacobi_any_m`, `jacobi_complex`, `jacobi_inverse`, `klein_j`, `nome`, `parameter_from_nome`, `reduce_tau`, `theta`,
+`theta_prime`, `theta_tau`, `third_kind`, `weierstrass` and `weierstrass_zeta` cite the DLMF. None of these
+citations is checked at the source yet: the formula and the code were not compared with an equation of the DLMF,
+and no equation number is written. Each stays `read: none`. A later run that can read the pages sets
+`read: direct` and the locator `Eq. <number>, https://dlmf.nist.gov/<section>#E<n>` per spec.

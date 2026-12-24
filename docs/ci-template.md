@@ -48,3 +48,6 @@ It also keeps this library's gate job.
 The separate `release.yml` workflow keeps this library's crate release steps.
 It checks a `v*` tag and runs the gate before the publish job.
 The publish job uses the `crates-io` environment and the organisation token.
+
+The `jobs:` part of `docs/sources/ci-template/c-release.yml` follows `.github/workflows/c-release.yml`
+(owner decision D214): it adds the Windows ARM64 archive, the `x86-64-v3` and `x86-64-v4` archives and the replay step.

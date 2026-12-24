@@ -153,9 +153,7 @@ jobs:
         run: |
           mkdir -p target/c-archives dist-notes
           rustc --edition 2021 tests/c-archives/cpu.rs -o target/c-archives/cpu
-          level="$LEVEL"
-          if [[ "$level" == baseline ]]; then level=x86-64; fi
-          if target/c-archives/cpu "$level"; then
+          if target/c-archives/cpu "$LEVEL"; then
             echo "run=yes" >> "$GITHUB_OUTPUT"
           elif [[ "$LEVEL" == x86-64-v4 ]]; then
             echo "run=no" >> "$GITHUB_OUTPUT"

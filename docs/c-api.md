@@ -47,15 +47,30 @@ A manual workflow run only builds workflow artifacts.
 
 The archive name is `ricemath-elliptic-modular-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-elliptic-modular-capi-<version>-<target>.zip`.
-Select the target for your system:
+The archives for a fixed processor level add the level: `ricemath-elliptic-modular-capi-<version>-<target>-<level>`.
+Select the archive for your system. Use the normal archive (level `baseline`) unless you know that your processor has a higher level.
 
-| System | Target |
-|---|---|
-| Linux, x86_64, glibc | `x86_64-unknown-linux-gnu` |
-| Linux, Arm64, glibc | `aarch64-unknown-linux-gnu` |
-| macOS, Intel | `x86_64-apple-darwin` |
-| macOS, Apple silicon | `aarch64-apple-darwin` |
-| Windows, x86_64, MSVC | `x86_64-pc-windows-msvc` |
+| Archive | System | Target | Level |
+|---|---|---|---|
+| Normal, recommended | Linux, x86_64, glibc | `x86_64-unknown-linux-gnu` | baseline |
+| Normal, recommended | Linux, Arm64, glibc | `aarch64-unknown-linux-gnu` | baseline |
+| Normal, recommended | macOS, Intel | `x86_64-apple-darwin` | baseline |
+| Normal, recommended | macOS, Apple silicon | `aarch64-apple-darwin` | baseline |
+| Normal, recommended | Windows, x86_64, MSVC | `x86_64-pc-windows-msvc` | baseline |
+| Normal, recommended | Windows, Arm64, MSVC | `aarch64-pc-windows-msvc` | baseline |
+| Processor level | Linux, x86_64, glibc | `x86_64-unknown-linux-gnu` | `x86-64-v3` |
+| Processor level | Linux, x86_64, glibc | `x86_64-unknown-linux-gnu` | `x86-64-v4` |
+| Processor level | Windows, x86_64, MSVC | `x86_64-pc-windows-msvc` | `x86-64-v3` |
+| Processor level | Windows, x86_64, MSVC | `x86_64-pc-windows-msvc` | `x86-64-v4` |
+
+The level archives are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+Their results are replayed against the baseline results before release.
+If the build machine has no processor of level `x86-64-v4`, the release text says `<target> x86-64-v4: built and not run`.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end of the output marks each level, for example `x86-64-v3 (supported, searched)`.
+A program stops (illegal instruction) on a processor below the level of its archive.
+Use the normal archive if you are not sure.
 
 Each archive has one folder with the same name as the archive, without the extension.
 The folder contains `include/ricemath_elliptic.h` and libraries in `lib/`.
@@ -64,7 +79,7 @@ Windows archives contain a DLL and its import library (`.dll.lib`).
 They also contain the static library (`.lib`) if the build produces it.
 Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 
-Download `SHA256SUMS.txt` and the five archives from the same release.
+Download `SHA256SUMS.txt` and the ten archives from the same release.
 Put the files in one folder.
 Run this command in that folder with a SHA256 tool:
 

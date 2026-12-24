@@ -139,3 +139,58 @@ fn prebuilt_documentation_names_archives_targets_and_verification() {
         assert!(section.contains(required), "missing {required}");
     }
 }
+
+#[test]
+fn workflow_has_ten_matrix_entries_with_levels_and_ten_archive_count() {
+    // Given the workflow, when read, then it has 10 entries, the level flags and the count 10.
+    let text = workflow().unwrap();
+    let build = text.split_once("\n  release:\n").unwrap().0;
+    assert_eq!(build.matches("\n          - target: ").count(), 10);
+    assert_eq!(build.matches("            level: baseline\n").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(
+            build
+                .matches(&format!("            level: {level}\n"))
+                .count(),
+            2
+        );
+    }
+    assert!(
+        build.contains(
+            "          - target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"
+        )
+    );
+    assert!(text.contains("RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(text.contains("-eq 10"));
+    assert!(!text.contains("-eq 5"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("RICEMATH_ELLIPTIC_MODULAR_LIB"));
+    assert!(text.contains("test_fixture_rows_replay and ctypes"));
+}
+
+#[test]
+fn documentation_table_lists_ten_archives_with_normal_first() {
+    // Given the C page, when read, then the normal archive comes first and the level text is there.
+    let text =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md")).unwrap();
+    let section = text
+        .split_once("## Prebuilt archives\n")
+        .unwrap()
+        .1
+        .split("\n## ")
+        .next()
+        .unwrap();
+    let rows: Vec<_> = section
+        .lines()
+        .filter(|l| l.starts_with("| Normal") || l.starts_with("| Processor"))
+        .collect();
+    assert_eq!(rows.len(), 10);
+    assert!(rows[0].starts_with("| Normal, recommended"));
+    assert!(rows[0].contains("x86_64-unknown-linux-gnu"));
+    assert!(section.contains("aarch64-pc-windows-msvc"));
+    assert!(section.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(section.contains("x86-64-v3") && section.contains("x86-64-v4"));
+}

@@ -362,7 +362,7 @@ The fallible wrappers return error records. String preconditions must hold.
 Use `F` for an instance of `Ricemath_Elliptic_Modular.Float_Ops`.
 
 ### Ricemath_Elliptic_Modular.Float_Ops.Epsilon
-**Call:** `F.Epsilon return Real`. **Units, limits, result and errors:** No input or unit. Returns the spacing above 1. **Example:** `F.Epsilon`.
+**Call:** `F.Epsilon return Real`. **Units, limits, result and errors:** No input or unit. Returns the machine epsilon of Real (Real'Model_Epsilon). **Example:** `F.Epsilon`.
 ### Ricemath_Elliptic_Modular.Float_Ops.From_F64
 **Call:** `F.From_F64 (V : Long_Float) return Real`. **Units, limits, result and errors:** Converts Long_Float to Real in one rounding. Units stay the same. Range errors can occur. **Example:** `F.From_F64 (0.5)`.
 ### Ricemath_Elliptic_Modular.Float_Ops.To_F64

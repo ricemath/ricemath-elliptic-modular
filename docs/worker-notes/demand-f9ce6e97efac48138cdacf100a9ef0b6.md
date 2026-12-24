@@ -1,0 +1,3 @@
+- Plan: replace Ada 'Epsilon uses with Model_Epsilon where Rust uses EPSILON; add gate check; CHANGELOG line.
+- Starting exploration of ada/ and tools/gate.sh.
+- Replaced Real'Epsilon with Real'Model_Epsilon in ada src/tests + docs/ada.md:365. Next: gate check, CHANGELOG, build.

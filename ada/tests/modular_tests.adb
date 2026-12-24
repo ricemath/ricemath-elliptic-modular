@@ -15,7 +15,7 @@ package body Modular_Tests is
    package G renames E.Group;
    use type G.Complex;
    use type JC.Complex;
-   Eps    : constant Long_Float := Long_Float (Real'Epsilon);
+   Eps    : constant Long_Float := Long_Float (Real'Model_Epsilon);
    Suffix : constant String := (if Real'Size = 32 then "_f32" else "");
 
    package Forms is
@@ -145,7 +145,8 @@ package body Modular_Tests is
       procedure Close (A, B : M.Complex; K : Real := 256.0) is
       begin
          Assert
-           (Abs_C (A - B) <= K * Real'Epsilon * (1.0 + Abs_C (B)), "identity");
+           (Abs_C (A - B) <= K * Real'Model_Epsilon * (1.0 + Abs_C (B)),
+            "identity");
       end Close;
       procedure Run is
          Points      : constant array (1 .. 4) of M.Complex :=
@@ -173,7 +174,7 @@ package body Modular_Tests is
             D := Eval (Disc, Z).Value;
             Assert
               (Abs_C (Scale (D, 1728.0) - (A * A * A - B * B))
-               <= Real'Max (1.0E-12, 64.0 * Real'Epsilon)
+               <= Real'Max (1.0E-12, 64.0 * Real'Model_Epsilon)
                   * (Abs_C (A)**3 + Abs_C (B)**2),
                "discriminant identity");
          end loop;

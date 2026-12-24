@@ -5,14 +5,13 @@ Run from the repository root: python3 -I csharp/tools/gen_native.py
 """
 
 import re
+import sys
 from pathlib import Path
 
+sys.path.insert(0, "csharp/tools")
+from naming import pas
+
 HEADER = Path("capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
-
-
-def pas(s: str) -> str:
-    """Return the PascalCase form of a snake_case name."""
-    return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
 
 
 PRIM = {

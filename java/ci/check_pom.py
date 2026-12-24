@@ -29,7 +29,13 @@ def check_pom(pom_path: str, cargo_path: str) -> str | None:
     parser.feed(Path(pom_path).read_bytes())
     parser.close()
     # The last end event is the end of the root element.
-    root = [element for _, element in parser.read_events()][-1]
+    root: ET.Element | None = None
+    for event in parser.read_events():
+        element = event[1]
+        if isinstance(element, ET.Element):
+            root = element
+    if root is None:
+        root = ET.Element("project")  # an empty pom then lacks the first tag
     for tag in TAGS:
         if root.find("m:" + tag, NS) is None:
             return f"{pom_path} lacks {tag}"

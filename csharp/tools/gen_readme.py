@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, "tools")
 import check_pages as cp
 
-ROOT = pathlib.Path(".")
+ROOT = pathlib.Path()
 HEADER = (
     (ROOT / "capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
 )
@@ -18,7 +18,8 @@ FUNCS = (ROOT / cp.FUNCTIONS).read_text(encoding="utf-8").split("\n")
 URL = "https://github.com/ricemath/ricemath-elliptic-modular/tree/main/csharp"
 
 
-def pas(s):
+def pas(s: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
     return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
 
 

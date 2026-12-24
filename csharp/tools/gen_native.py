@@ -1,22 +1,29 @@
-"""Writes csharp/src/Types.cs, Native.Generated.cs and Elliptic.cs from capi/include/ricemath_elliptic.h.
+"""Writes csharp/src/Types.cs, Native.Generated.cs and Elliptic.cs from the C header.
 
+The header is capi/include/ricemath_elliptic.h.
 Run from the repository root: python3 -I csharp/tools/gen_native.py
 """
 
 import re
+from pathlib import Path
 
-HEADER = open("capi/include/ricemath_elliptic.h", encoding="utf-8").read().split("\n")
+HEADER = Path("capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
 
 
-def pas(s):
+def pas(s: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
     return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
 
 
-PRIM = {"double": "double", "float": "float", "int32_t": "int", "int64_t": "long", "uint8_t": "byte",
-        "uint32_t": "uint", "uint64_t": "ulong", "size_t": "nuint", "void": "void"}
+PRIM = {
+    "double": "double", "float": "float", "int32_t": "int", "int64_t": "long",
+    "uint8_t": "byte", "uint32_t": "uint", "uint64_t": "ulong", "size_t": "nuint",
+    "void": "void",
+}
 
 
-def ty(c):
+def ty(c: str) -> str:
+    """Return the C# type name of a C type name."""
     c = c.strip()
     if c in PRIM:
         return PRIM[c]
@@ -24,7 +31,8 @@ def ty(c):
     return pas(c[len("rm_elliptic_"):])
 
 
-def doc(s):
+def doc(s: str) -> str:
+    """Return the text escaped for an XML comment, with backticks as c tags."""
     s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     return re.sub(r"`([^`]*)`", r"<c>\1</c>", s)
 
@@ -51,81 +59,101 @@ for ln in HEADER:
 
 out = ["namespace RiceMath.EllipticModular;", ""]
 for n, fs in structs:
+    fields = ", ".join(f"{a} {b}" for a, b in fs)
     out.append("/// <summary>The C struct of the same name.</summary>")
-    out.append("public readonly record struct %s(%s);" % (n, ", ".join("%s %s" % (a, b) for a, b in fs)))
+    out.append(f"public readonly record struct {n}({fields});")
     out.append("")
-open("csharp/src/Types.cs", "w", encoding="utf-8").write("\n".join(out))
+Path("csharp/src/Types.cs").write_text("\n".join(out), encoding="utf-8")
 
-nat = ["using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
-       "internal static partial class Native", "{",
-       '    internal const string Library = "ricemath_elliptic_modular_capi";', ""]
-pub = ["using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
-       "/// <summary>The functions of the library. Each call is thread safe and keeps no state.</summary>",
-       "public static class Elliptic", "{"]
+nat = [
+    "using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
+    "internal static partial class Native", "{",
+    '    internal const string Library = "ricemath_elliptic_modular_capi";', "",
+]
+pub = [
+    "using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
+    (
+        "/// <summary>The functions of the library. Each call is thread safe and keeps no state."
+        "</summary>"
+    ),
+    "public static class Elliptic", "{",
+]
 last_desc = ""
 for ret, name, ps, pend in funcs:
     short = name[len("rm_elliptic_"):]
     P = pas(short)
-    entry = '    [LibraryImport(Library, EntryPoint = "%s")]' % name
+    entry = f'    [LibraryImport(Library, EntryPoint = "{name}")]'
     if ret == "int32_t" and short != "error_kind":
         args, pa, ca = [], [], []
         outt = None
         for p in ps:
             if p.endswith("*out"):
                 outt = ty(p[:-4])
-                args.append("out %s result" % outt)
-                ca.append("out %s result" % outt)
+                args.append(f"out {outt} result")
+                ca.append(f"out {outt} result")
             elif p.endswith("*detail"):
                 args.append("ref NativeDetail detail")
                 ca.append("ref detail")
             elif p.startswith("const"):
                 mm = re.match(r"const (\w+) \*(\w+)", p)
-                args.append("in %s %s" % (ty(mm.group(1)), mm.group(2)))
-                pa.append("%s %s" % (ty(mm.group(1)), mm.group(2)))
+                args.append(f"in {ty(mm.group(1))} {mm.group(2)}")
+                pa.append(f"{ty(mm.group(1))} {mm.group(2)}")
                 ca.append("in " + mm.group(2))
             else:
                 t, n = p.rsplit(" ", 1)
-                args.append("%s %s" % (ty(t), n))
-                pa.append("%s %s" % (ty(t), n))
+                args.append(f"{ty(t)} {n}")
+                pa.append(f"{ty(t)} {n}")
                 ca.append(n)
-        nat += [entry, "    internal static partial int %s(%s);" % (P, ", ".join(args)), ""]
+        nat += [entry, f'    internal static partial int {P}({", ".join(args)});', ""]
         if pend:
             last_desc = pend
-        pub += ["    /// <summary>%s</summary>" % doc(last_desc),
-                '    /// <exception cref="EllipticException">The library rejected the input.</exception>',
-                "    public static %s %s(%s)" % (outt, pas(short.removesuffix("_f32")), ", ".join(pa)),
-                "    {",
-                "        NativeDetail detail = default;",
-                "        int code = Native.%s(%s);" % (P, ", ".join(ca)),
-                "        if (code != 0)",
-                "        {",
-                "            throw EllipticException.FromNative(code, in detail);",
-                "        }",
-                "",
-                "        return result;",
-                "    }",
-                ""]
+        pub_name = pas(short[:-4] if short.endswith("_f32") else short)
+        pub += [
+            f"    /// <summary>{doc(last_desc)}</summary>",
+            (
+                '    /// <exception cref="EllipticException">The library rejected the input.'
+                "</exception>"
+            ),
+            f'    public static {outt} {pub_name}({", ".join(pa)})',
+            "    {",
+            "        NativeDetail detail = default;",
+            f'        int code = Native.{P}({", ".join(ca)});',
+            "        if (code != 0)",
+            "        {",
+            "            throw EllipticException.FromNative(code, in detail);",
+            "        }",
+            "",
+            "        return result;",
+            "    }",
+            "",
+        ]
     elif short == "error_kind":
         nat += [entry, "    internal static partial int ErrorKind(int code);", ""]
     elif short == "error_kind_name":
         nat += [entry, "    internal static partial nint ErrorKindName(int code);", ""]
     elif short == "version":
         nat += [entry, "    internal static partial nint Version();", ""]
-        pub += ["    /// <summary>The version text of the C library.</summary>",
-                "    /// <returns>The version text.</returns>",
-                "    public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;",
-                ""]
+        pub += [
+            "    /// <summary>The version text of the C library.</summary>",
+            "    /// <returns>The version text.</returns>",
+            "    public static string Version() => "
+            "Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;",
+            "",
+        ]
     else:
         rt = ty(ret)
-        nat += [entry, "    internal static partial %s %s();" % (rt, P), ""]
+        nat += [entry, f"    internal static partial {rt} {P}();", ""]
         pt = "ulong" if rt == "nuint" else rt
         cast = "(ulong)" if rt == "nuint" else ""
-        pub += ["    /// <summary>The constant %s of the C library.</summary>" % short.replace("_", " "),
-                "    /// <returns>The value.</returns>",
-                "    public static %s %s() => %sNative.%s();" % (pt, P, cast, P),
-                ""]
+        const_name = short.replace("_", " ")
+        pub += [
+            f"    /// <summary>The constant {const_name} of the C library.</summary>",
+            "    /// <returns>The value.</returns>",
+            f"    public static {pt} {P}() => {cast}Native.{P}();",
+            "",
+        ]
 nat.append("}")
 pub.append("}")
-open("csharp/src/Native.Generated.cs", "w", encoding="utf-8").write("\n".join(nat) + "\n")
-open("csharp/src/Elliptic.cs", "w", encoding="utf-8").write("\n".join(pub) + "\n")
+Path("csharp/src/Native.Generated.cs").write_text("\n".join(nat) + "\n", encoding="utf-8")
+Path("csharp/src/Elliptic.cs").write_text("\n".join(pub) + "\n", encoding="utf-8")
 print(len(funcs), "functions")

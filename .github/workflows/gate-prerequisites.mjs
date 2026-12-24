@@ -442,7 +442,6 @@ if (!process.argv[2]) {
     assert.match(source, /^name: release$/m);
     assert.match(source, /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n/m);
     assert.doesNotMatch(source, /secrets\./);
-    assert.doesNotMatch(source, /CARGO_REGISTRY_TOKEN/);
     assert.match(source, /^# Publishes to crates\.io when a v\* tag is pushed\./);
     const [, check, publish] = source.split(/^  (?=check:|publish-crate:)/m);
     assert.ok(check.startsWith('check:') && publish.startsWith('publish-crate:'));

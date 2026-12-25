@@ -1055,7 +1055,7 @@ If you give a text, or more than one number, R gives a plain error.
 
 **Result:** A real number, no unit.
 
-**It fails when:** An input is outside its limits, for example `good` is not 0 or 1.
+**It fails when:** `s` is not finite, or `p` is not prime.
 
 ### curve_point_count_work_len
 

@@ -242,7 +242,7 @@ reference_calls <- list(
   "sato_tate_angle" = function() sato_tate_angle(3, 23),
   "sato_tate_angle:bad" = function() sato_tate_angle(100, 23),
   "euler_factor" = function() euler_factor(3, 23, 1, 2),
-  "euler_factor:bad" = function() euler_factor(3, 23, 2, 2),
+  "euler_factor:bad" = function() euler_factor(3, 23, 1, NaN),
   "curve_point_count_work_len" = function() curve_point_count_work_len(23),
   "curve_is_prime" = function() curve_is_prime(97),
   "l_coefficients" = function() l_coefficients(c(1, -2, 0, 2, -1, 3), c(0, 0, 1, 0, 0, 0)),

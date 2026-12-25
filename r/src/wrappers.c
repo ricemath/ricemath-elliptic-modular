@@ -1256,7 +1256,15 @@ static SEXP w_weierstrass_sigma_f32(SEXP s0, SEXP s1)
 
 static double i128_to_double(rm_elliptic_i128 v)
 {
-    return (double)v.hi * 18446744073709551616.0 + (double)v.lo;
+    uint64_t lo = v.lo;
+    uint64_t hi = (uint64_t)v.hi;
+    int negative = v.hi < 0;
+    if (negative) {
+        lo = ~lo + 1;
+        hi = ~hi + (lo == 0);
+    }
+    double mag = (double)hi * 18446744073709551616.0 + (double)lo;
+    return negative ? -mag : mag;
 }
 
 static rm_elliptic_point as_point(SEXP s)

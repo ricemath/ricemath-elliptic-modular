@@ -19,7 +19,19 @@ static void show_sn_cn_dn_complex_f32(rm_elliptic_sn_cn_dn_complex_f32 v) { show
 static void show_theta_f32(rm_elliptic_theta_f32 v) { show_complex_f32(v.theta1); show_complex_f32(v.theta2); show_complex_f32(v.theta3); show_complex_f32(v.theta4); }
 static void show_reduced_f32(rm_elliptic_reduced_f32 v) { show_complex_f32(v.tau); show_double((double)v.a); show_double((double)v.b); show_double((double)v.c); show_double((double)v.d); show_double((double)v.eta_root); }
 
-static double i128_to_double(rm_elliptic_i128 v) { return (double)v.hi * 18446744073709551616.0 + (double)v.lo; }
+static double i128_to_double(rm_elliptic_i128 v)
+{
+    uint64_t lo = v.lo;
+    uint64_t hi = (uint64_t)v.hi;
+    int negative = v.hi < 0;
+    double mag;
+    if (negative) {
+        lo = ~lo + 1;
+        hi = ~hi + (lo == 0);
+    }
+    mag = (double)hi * 18446744073709551616.0 + (double)lo;
+    return negative ? -mag : mag;
+}
 static void show_point(rm_elliptic_point v) { show_double((double)v.infinity); show_double((double)v.x); show_double((double)v.y); }
 
 int main(void)
@@ -2392,7 +2404,7 @@ int main(void)
     }
     {
         double out;
-        int32_t code = rm_elliptic_euler_factor((int64_t)3, (uint64_t)23, (int32_t)2, (double)2, &out, NULL);
+        int32_t code = rm_elliptic_euler_factor((int64_t)3, (uint64_t)23, (int32_t)1, (double)NAN, &out, NULL);
         printf("euler_factor:bad %d", (int)code);
         if (code == 0) {
             show_double(out);

@@ -13,7 +13,7 @@ euler_factor(a_p, p, good, s)
 \description{
 Gives the local factor of the L-series at the prime p and the real number s.
 
-It fails with an elliptic_error when: An input is outside its limits, for example good is not 0 or 1.
+It fails with an elliptic_error when: s is not finite, or p is not prime.
 }
 \value{
 A real number, no unit.

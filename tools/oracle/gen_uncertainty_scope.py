@@ -9,32 +9,34 @@ without a decision stops the generator. Steps and slopes are mpmath values (work
 import re
 import sys
 from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 from mpmath import mp, mpf
 
-mp.dps = 80
+setattr(mp, "dps", 80)
 ROOT = Path(__file__).resolve().parents[2]
 SIGMA = mpf("1e-3")  # typical std_dev of an output value
 H = mpf("1e-20")  # one-sided step of the slopes
 RULE = SIGMA / 100  # corner when |step| <= 1 % of std_dev
-Fn = Callable[[mpf], mpf]
-Row = tuple[str, str, mpf, mpf, mpf, str]
+Num = Any  # mpmath mpf values (the library has no type stubs)
+Fn = Callable[[Num], Num]
+Row = tuple[str, str, Num, Num, Num, str]
 HALF = mpf(1) / 2
 E1 = mpf(1) - mpf("1e-40")  # m just below 1: the value limit
 
 
-def slope_left(f: Fn, s: mpf) -> mpf:
+def slope_left(f: Fn, s: Num) -> Num:
     """Return the slope of `f` on the left of `s`."""
     return (f(s) - f(s - H)) / H
 
 
-def slope_right(f: Fn, s: mpf) -> mpf:
+def slope_right(f: Fn, s: Num) -> Num:
     """Return the slope of `f` on the right of `s`."""
     return (f(s + H) - f(s)) / H
 
 
-def nome_series(m: mpf) -> mpf:
+def nome_series(m: Num) -> Num:
     """Return the branch of `nome` for m <= 1/2, as written in src/nome.rs (series in lambda)."""
     kp = mp.sqrt(1 - m)
     r = mp.sqrt(kp)
@@ -43,14 +45,14 @@ def nome_series(m: mpf) -> mpf:
     return lam * (1 + l4 * (2 + l4 * (15 + l4 * (150 + l4 * 1707))))
 
 
-def jac(kind: str, u: mpf) -> Fn:
+def jac(kind: str, u: Num) -> Fn:
     """Return `m -> sn, cn, dn or am of (u, m)`."""
     if kind == "am":
         return lambda m: mp.asin(mp.ellipfun("sn", u, m=m))
     return lambda m: mp.re(mp.ellipfun(kind, u, m=m))
 
 
-def seam(fn: str, where: str, left: Fn, right: Fn, s: mpf) -> Row:
+def seam(fn: str, where: str, left: Fn, right: Fn, s: Num) -> Row:
     """Return one seam row: the step is right(s) - left(s)."""
     step = right(s) - left(s)
     kind = "corner" if abs(step) <= RULE else "jump"
@@ -191,10 +193,10 @@ POLES = {
 }
 
 
-def fmt(x: mpf) -> str:
+def fmt(x: Num) -> str:
     """Return `x` with 6 digits."""
     x = mpf(x)
-    return "0" if x == 0 else mp.nstr(x, 6)
+    return "0" if x == 0 else str(mp.nstr(x, 6))
 
 
 def functions() -> list[tuple[str, str]]:

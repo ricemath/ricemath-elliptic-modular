@@ -1199,7 +1199,6 @@ print(em.curve_discriminant(1, 1))
 -496
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_j_invariant`
 **In plain words:** Gives the j-invariant of the curve as a float.
 
@@ -1221,7 +1220,6 @@ print(em.curve_j_invariant(1, 1))
 222.96774193548387
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_j_invariant_fraction`
 **In plain words:** Gives the j-invariant as a reduced fraction `(numerator, denominator)`.
 
@@ -1243,7 +1241,6 @@ print(em.curve_j_invariant_fraction(1, 1))
 (6912, 31)
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_is_on_curve`
 **In plain words:** Tells if a point is on the curve over the field with `p` elements.
 
@@ -1267,7 +1264,6 @@ print(em.curve_is_on_curve(1, 1, 101, (0, 1)))
 True
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_neg`
 **In plain words:** Gives the negative of a point.
 
@@ -1291,7 +1287,6 @@ print(em.curve_neg(1, 1, 101, (0, 1)))
 (0, 100)
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_double`
 **In plain words:** Gives twice a point.
 
@@ -1315,7 +1310,6 @@ print(em.curve_double(1, 1, 101, (0, 1)))
 (76, 62)
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_add`
 **In plain words:** Gives the sum of two points.
 
@@ -1340,7 +1334,6 @@ print(em.curve_add(1, 1, 101, (0, 1), (0, 1)))
 (76, 62)
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_scalar_mul`
 **In plain words:** Gives the point `k` times a point.
 
@@ -1365,7 +1358,6 @@ print(em.curve_scalar_mul(1, 1, 101, (0, 1), 5))
 (74, 17)
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_point_count_work_len`
 **In plain words:** Gives the number of work values that the point count needs. The package makes the work buffer itself.
 
@@ -1386,7 +1378,6 @@ print(em.curve_point_count_work_len(101))
 4
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_is_prime`
 **In plain words:** Tells if `n` is prime.
 
@@ -1407,7 +1398,6 @@ print(em.curve_is_prime(101))
 True
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_point_count`
 **In plain words:** Counts the points of the curve over the field with `p` elements. It uses the Legendre sum for a small `p` and baby steps and giant steps for a large `p`.
 
@@ -1430,7 +1420,6 @@ print(em.curve_point_count(1, 1, 101))
 105
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_point_count_legendre`
 **In plain words:** Counts the points of the curve by the Legendre sum. Use it for a small `p`.
 
@@ -1453,7 +1442,6 @@ print(em.curve_point_count_legendre(1, 1, 101))
 105
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `curve_point_count_bsgs`
 **In plain words:** Counts the points of the curve by baby steps and giant steps.
 
@@ -1476,7 +1464,6 @@ print(em.curve_point_count_bsgs(1, 1, 101))
 105
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `frobenius_trace`
 **In plain words:** Gives the Frobenius trace `p + 1 - count`. It checks the Hasse bound.
 
@@ -1498,7 +1485,6 @@ print(em.frobenius_trace(101, 96))
 6
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `sato_tate_angle`
 **In plain words:** Gives the Sato-Tate angle `acos(a_p / (2 sqrt p))`.
 
@@ -1520,7 +1506,6 @@ print(em.sato_tate_angle(5, 101))
 1.319397252074314
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `euler_factor`
 **In plain words:** Gives the Euler factor of the L-series at `s`.
 
@@ -1544,7 +1529,6 @@ print(em.euler_factor(5, 101, 1, 1.0))
 1.041237113402062
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `l_coefficients`
 **In plain words:** Gives the L-series coefficients `a(1)` to `a(n)`. Entry `i` of `ap` and `bad` stands for `n = i + 1`.
 
@@ -1566,7 +1550,6 @@ print(em.l_coefficients([0, 1, -2, 0, 1], [False] * 5))
 [1, 1, -2, -1, 1]
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `l_series`
 **In plain words:** Sums the L-series from its coefficients. It gives `(value, tail_bound)`.
 
@@ -1588,7 +1571,6 @@ print(em.l_series([1, -2, -1, 2, 1], 2.0))
 (0.5538888888888889, 7.066054299905181)
 ```
 - **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
-
 ### `l_value_at_1`
 **In plain words:** Gives the L-value at 1 from the coefficients. It gives `(value, tail_bound)`.
 

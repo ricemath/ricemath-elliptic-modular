@@ -2262,7 +2262,6 @@ printf("%s\n", rm_elliptic_version());
 |---|---|---|---|---|
 | `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
 | `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
-| `out` | `rm_elliptic_i128 *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2290,7 +2289,6 @@ printf("%d %lld %llu\n", (int)code, (long long)d.hi, (unsigned long long)d.lo);
 |---|---|---|---|---|
 | `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
 | `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
-| `out` | `double *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2318,7 +2316,6 @@ printf("%d %.17g\n", (int)code, j);
 |---|---|---|---|---|
 | `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
 | `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
-| `out` | `rm_elliptic_fraction *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2348,7 +2345,6 @@ printf("%d %llu %llu\n", (int)code, (unsigned long long)f.num.lo, (unsigned long
 | `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
-| `out` | `int32_t *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2379,7 +2375,6 @@ printf("%d %d\n", (int)code, (int)on);
 | `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
-| `out` | `rm_elliptic_point *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2411,7 +2406,6 @@ printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x,
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `p1` | `rm_elliptic_point` | none | The first point. | See the Rust limits. |
 | `p2` | `rm_elliptic_point` | none | The second point. | See the Rust limits. |
-| `out` | `rm_elliptic_point *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2442,7 +2436,6 @@ printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x,
 | `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
-| `out` | `rm_elliptic_point *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2474,7 +2467,6 @@ printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x,
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
 | `k` | `uint64_t` | none | The multiplier. | See the Rust limits. |
-| `out` | `rm_elliptic_point *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2506,7 +2498,6 @@ printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x,
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `work` | `uint64_t *` | none | Work memory of the caller. | Must not be null. |
 | `work_len` | `size_t` | none | Number of values in work. | See the Rust limits. |
-| `out` | `uint64_t *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2536,7 +2527,6 @@ printf("%d %llu\n", (int)code, (unsigned long long)n);
 | `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
 | `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
-| `out` | `uint64_t *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2567,7 +2557,6 @@ printf("%d %llu\n", (int)code, (unsigned long long)n);
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `work` | `uint64_t *` | none | Work memory of the caller. | Must not be null. |
 | `work_len` | `size_t` | none | Number of values in work. | See the Rust limits. |
-| `out` | `uint64_t *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2645,7 +2634,6 @@ printf("%d %d\n", (int)rm_elliptic_curve_is_prime(97), (int)rm_elliptic_curve_is
 |---|---|---|---|---|
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `count` | `uint64_t` | none | The number of points. | See the Rust limits. |
-| `out` | `int64_t *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2673,7 +2661,6 @@ printf("%d %lld\n", (int)code, (long long)t);
 |---|---|---|---|---|
 | `a_p` | `int64_t` | none | The trace a_p. | See the Rust limits. |
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
-| `out` | `double *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2703,7 +2690,6 @@ printf("%d %.17g\n", (int)code, a);
 | `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
 | `good` | `int32_t` | none | 1 for good reduction, else 0. | See the Rust limits. |
 | `s` | `double` | none | The real number s. | See the Rust limits. |
-| `out` | `double *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2732,7 +2718,6 @@ printf("%d %.17g\n", (int)code, e);
 | `ap` | `const int64_t *` | none | The traces; index i is the number i + 1. | Must not be null. |
 | `bad` | `const uint8_t *` | none | 0 or 1 for each index. | Must not be null. |
 | `n` | `size_t` | none | The count of values (or the number to test). | See the Rust limits. |
-| `out` | `int64_t *` | none | Receives the result on success. | Must not be null. |
 | `out_len` | `size_t` | none | Number of values in out. | See the Rust limits. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
@@ -2764,7 +2749,6 @@ printf("%d %lld %lld %lld\n", (int)code, (long long)out[0], (long long)out[1], (
 | `coeffs` | `const int64_t *` | none | The coefficients; index i is the number i + 1. | Must not be null. |
 | `n` | `size_t` | none | The count of values (or the number to test). | See the Rust limits. |
 | `s` | `double` | none | The real number s. | See the Rust limits. |
-| `out` | `rm_elliptic_l_value *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
@@ -2795,7 +2779,6 @@ printf("%d %.17g %d\n", (int)code, v.value, v.tail_bound > 0.0 ? 1 : 0);
 | `n` | `size_t` | none | The count of values (or the number to test). | See the Rust limits. |
 | `conductor` | `uint64_t` | none | The conductor N. | See the Rust limits. |
 | `root_number` | `int32_t` | none | 1 or -1. | See the Rust limits. |
-| `out` | `rm_elliptic_l_value *` | none | Receives the result on success. | Must not be null. |
 
 - **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.

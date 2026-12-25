@@ -10,8 +10,8 @@
 //! ```
 //!
 //! A new function or a new point is allowed. A changed or missing signature or result fails.
+use core::fmt::Write as _;
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 use std::path::Path;
 
 use ricemath_elliptic_modular::Float;
@@ -59,20 +59,39 @@ const POINTS: &[(&str, &[&[f64]])] = &[
     ("jacobi_sn_any_m", &[&[0.3, 0.2], &[1.1, -0.7], &[0.8, 1.6]]),
     ("jacobi_cn_any_m", &[&[0.3, 0.2], &[1.1, -0.7], &[0.8, 1.6]]),
     ("jacobi_dn_any_m", &[&[0.3, 0.2], &[1.1, -0.7], &[0.8, 1.6]]),
-    ("jacobi_sn_cn_dn_any_m", &[&[0.3, 0.2], &[1.1, -0.7], &[0.8, 1.6]]),
+    (
+        "jacobi_sn_cn_dn_any_m",
+        &[&[0.3, 0.2], &[1.1, -0.7], &[0.8, 1.6]],
+    ),
     ("jacobi_arcsn", &[&[0.3, 0.2], &[0.6, 0.5], &[0.9, 0.7]]),
     ("jacobi_arccn", &[&[0.3, 0.2], &[0.6, 0.5], &[0.9, 0.7]]),
     ("jacobi_arcdn", &[&[0.9, 0.3], &[0.95, 0.5], &[0.98, 0.7]]),
-    ("carlson_rf", &[&[1.0, 2.0, 3.0], &[0.5, 1.5, 4.0], &[2.0, 2.5, 0.3]]),
-    ("carlson_rd", &[&[1.0, 2.0, 3.0], &[0.5, 1.5, 4.0], &[2.0, 2.5, 0.3]]),
-    ("carlson_rg", &[&[1.0, 2.0, 3.0], &[0.5, 1.5, 4.0], &[2.0, 2.5, 0.3]]),
+    (
+        "carlson_rf",
+        &[&[1.0, 2.0, 3.0], &[0.5, 1.5, 4.0], &[2.0, 2.5, 0.3]],
+    ),
+    (
+        "carlson_rd",
+        &[&[1.0, 2.0, 3.0], &[0.5, 1.5, 4.0], &[2.0, 2.5, 0.3]],
+    ),
+    (
+        "carlson_rg",
+        &[&[1.0, 2.0, 3.0], &[0.5, 1.5, 4.0], &[2.0, 2.5, 0.3]],
+    ),
     (
         "carlson_rj",
-        &[&[1.0, 2.0, 3.0, 4.0], &[0.5, 1.5, 4.0, 2.0], &[2.0, 2.5, 0.3, 1.0]],
+        &[
+            &[1.0, 2.0, 3.0, 4.0],
+            &[0.5, 1.5, 4.0, 2.0],
+            &[2.0, 2.5, 0.3, 1.0],
+        ],
     ),
     ("carlson_rc", &[&[1.0, 2.0], &[0.5, 3.0], &[4.0, 0.7]]),
     ("ellipf", &[&[0.3, 0.2], &[1.0, 0.5], &[1.4, 0.9]]),
-    ("ellipe_incomplete", &[&[0.3, 0.2], &[1.0, 0.5], &[1.4, 0.9]]),
+    (
+        "ellipe_incomplete",
+        &[&[0.3, 0.2], &[1.0, 0.5], &[1.4, 0.9]],
+    ),
     ("ellippi", &[&[0.3, 0.2], &[0.5, 0.6], &[-0.4, 0.8]]),
     (
         "ellippi_incomplete",
@@ -80,42 +99,71 @@ const POINTS: &[(&str, &[&[f64]])] = &[
     ),
 ];
 
+type Res<T> = Result<T, ricemath_elliptic_modular::Error>;
+
+fn one<T>(r: Res<T>) -> Option<Vec<T>> {
+    r.ok().map(|v| vec![v])
+}
+
+fn three<T>(r: Res<(T, T, T)>) -> Option<Vec<T>> {
+    r.ok().map(|(s, c, d)| vec![s, c, d])
+}
+
+/// Functions of one argument.
+fn call1<T: Float>(name: &str, x: T) -> Option<Vec<T>> {
+    match name {
+        "ellipk" => one(ellipk(x)),
+        "ellipe" => one(ellipe(x)),
+        "nome" => one(nome(x)),
+        "parameter_from_nome" => one(parameter_from_nome(x)),
+        _ => None,
+    }
+}
+
+/// Functions of two arguments.
+fn call2<T: Float>(name: &str, x: T, y: T) -> Option<Vec<T>> {
+    match name {
+        "jacobi_sn" => one(jacobi_sn(x, y)),
+        "jacobi_cn" => one(jacobi_cn(x, y)),
+        "jacobi_dn" => one(jacobi_dn(x, y)),
+        "jacobi_am" => one(jacobi_am(x, y)),
+        "jacobi_sn_cn_dn" => three(jacobi_sn_cn_dn(x, y)),
+        "jacobi_epsilon" => one(jacobi_epsilon(x, y)),
+        "jacobi_zeta" => one(jacobi_zeta(x, y)),
+        "jacobi_sn_any_m" => one(jacobi_sn_any_m(x, y)),
+        "jacobi_cn_any_m" => one(jacobi_cn_any_m(x, y)),
+        "jacobi_dn_any_m" => one(jacobi_dn_any_m(x, y)),
+        "jacobi_sn_cn_dn_any_m" => three(jacobi_sn_cn_dn_any_m(x, y)),
+        "jacobi_arcsn" => one(jacobi_arcsn(x, y)),
+        "jacobi_arccn" => one(jacobi_arccn(x, y)),
+        "jacobi_arcdn" => one(jacobi_arcdn(x, y)),
+        "carlson_rc" => one(carlson_rc(x, y)),
+        "ellipf" => one(ellipf(x, y)),
+        "ellipe_incomplete" => one(ellipe_incomplete(x, y)),
+        "ellippi" => one(ellippi(x, y)),
+        _ => None,
+    }
+}
+
+/// Functions of three or four arguments.
+fn call3<T: Float>(name: &str, a: &[T]) -> Option<Vec<T>> {
+    let (x, y, z) = (*a.first()?, *a.get(1)?, *a.get(2)?);
+    match name {
+        "carlson_rf" => one(carlson_rf(x, y, z)),
+        "carlson_rd" => one(carlson_rd(x, y, z)),
+        "carlson_rg" => one(carlson_rg(x, y, z)),
+        "carlson_rj" => one(carlson_rj(x, y, z, *a.get(3)?)),
+        "ellippi_incomplete" => one(ellippi_incomplete(x, y, z)),
+        _ => None,
+    }
+}
+
 /// Calls the function `name`; `None` when the name is unknown or the call returns an error.
 fn call<T: Float>(name: &str, a: &[T]) -> Option<Vec<T>> {
-    let one = |r: Result<T, ricemath_elliptic_modular::Error>| r.ok().map(|v| vec![v]);
-    let three = |r: Result<(T, T, T), ricemath_elliptic_modular::Error>| {
-        r.ok().map(|(s, c, d)| vec![s, c, d])
-    };
-    let g = |i: usize| a.get(i).copied();
-    match name {
-        "ellipk" => one(ellipk(g(0)?)),
-        "ellipe" => one(ellipe(g(0)?)),
-        "nome" => one(nome(g(0)?)),
-        "parameter_from_nome" => one(parameter_from_nome(g(0)?)),
-        "jacobi_sn" => one(jacobi_sn(g(0)?, g(1)?)),
-        "jacobi_cn" => one(jacobi_cn(g(0)?, g(1)?)),
-        "jacobi_dn" => one(jacobi_dn(g(0)?, g(1)?)),
-        "jacobi_am" => one(jacobi_am(g(0)?, g(1)?)),
-        "jacobi_sn_cn_dn" => three(jacobi_sn_cn_dn(g(0)?, g(1)?)),
-        "jacobi_epsilon" => one(jacobi_epsilon(g(0)?, g(1)?)),
-        "jacobi_zeta" => one(jacobi_zeta(g(0)?, g(1)?)),
-        "jacobi_sn_any_m" => one(jacobi_sn_any_m(g(0)?, g(1)?)),
-        "jacobi_cn_any_m" => one(jacobi_cn_any_m(g(0)?, g(1)?)),
-        "jacobi_dn_any_m" => one(jacobi_dn_any_m(g(0)?, g(1)?)),
-        "jacobi_sn_cn_dn_any_m" => three(jacobi_sn_cn_dn_any_m(g(0)?, g(1)?)),
-        "jacobi_arcsn" => one(jacobi_arcsn(g(0)?, g(1)?)),
-        "jacobi_arccn" => one(jacobi_arccn(g(0)?, g(1)?)),
-        "jacobi_arcdn" => one(jacobi_arcdn(g(0)?, g(1)?)),
-        "carlson_rf" => one(carlson_rf(g(0)?, g(1)?, g(2)?)),
-        "carlson_rd" => one(carlson_rd(g(0)?, g(1)?, g(2)?)),
-        "carlson_rg" => one(carlson_rg(g(0)?, g(1)?, g(2)?)),
-        "carlson_rj" => one(carlson_rj(g(0)?, g(1)?, g(2)?, g(3)?)),
-        "carlson_rc" => one(carlson_rc(g(0)?, g(1)?)),
-        "ellipf" => one(ellipf(g(0)?, g(1)?)),
-        "ellipe_incomplete" => one(ellipe_incomplete(g(0)?, g(1)?)),
-        "ellippi" => one(ellippi(g(0)?, g(1)?)),
-        "ellippi_incomplete" => one(ellippi_incomplete(g(0)?, g(1)?, g(2)?)),
-        _ => None,
+    match a {
+        [x] => call1(name, *x),
+        [x, y] => call2(name, *x, *y),
+        _ => call3(name, a),
     }
 }
 
@@ -165,7 +213,9 @@ fn signatures() -> BTreeSet<String> {
 fn c_functions() -> BTreeSet<String> {
     let text = std::fs::read_to_string("capi/include/ricemath_elliptic.h").expect("read header");
     text.lines()
-        .filter(|l| l.starts_with("int32_t rm_elliptic_") || l.contains(" rm_elliptic_") && l.contains('('))
+        .filter(|l| {
+            l.starts_with("int32_t rm_elliptic_") || l.contains(" rm_elliptic_") && l.contains('(')
+        })
         .filter(|l| !l.starts_with("typedef") && !l.starts_with('#') && !l.starts_with("/*"))
         .map(|l| format!("c {}", l.split_whitespace().collect::<Vec<_>>().join(" ")))
         .collect()
@@ -179,7 +229,10 @@ fn current() -> std::collections::BTreeMap<String, String> {
     }
     for (name, pts) in POINTS {
         for p in *pts {
-            for (k, v) in [result_line::<f64>("f64", name, p), result_line::<f32>("f32", name, p)] {
+            for (k, v) in [
+                result_line::<f64>("f64", name, p),
+                result_line::<f32>("f32", name, p),
+            ] {
                 m.insert(k, v);
             }
         }
@@ -190,7 +243,10 @@ fn current() -> std::collections::BTreeMap<String, String> {
 /// Problems of `pinned` (text of the data file) against `now`.
 fn compare(pinned: &str, now: &std::collections::BTreeMap<String, String>) -> Vec<String> {
     let mut problems = Vec::new();
-    for line in pinned.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
+    for line in pinned
+        .lines()
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+    {
         // A result line ends with ` = <value>`; a signature or C line has no value.
         let (key, val) = line.rsplit_once(" = ").unwrap_or((line, "-"));
         match now.get(key) {
@@ -203,7 +259,9 @@ fn compare(pinned: &str, now: &std::collections::BTreeMap<String, String>) -> Ve
 }
 
 fn render(now: &std::collections::BTreeMap<String, String>) -> String {
-    let mut s = String::from("# Pinned plain API. Written by the command in tests/plain_api_unchanged.rs.\n");
+    let mut s = String::from(
+        "# Pinned plain API. Written by the command in tests/plain_api_unchanged.rs.\n",
+    );
     for (k, v) in now {
         if v == "-" {
             writeln!(s, "{k}").expect("string write");
@@ -218,7 +276,11 @@ fn render(now: &std::collections::BTreeMap<String, String>) -> String {
 fn plain_api_is_unchanged() {
     let pinned = std::fs::read_to_string(Path::new(DATA)).expect("tests/data/plain_api.txt");
     let problems = compare(&pinned, &current());
-    assert!(problems.is_empty(), "plain API changed:\n{}", problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "plain API changed:\n{}",
+        problems.join("\n")
+    );
 }
 
 #[test]
@@ -226,7 +288,10 @@ fn data_pins_enough() {
     let pinned = std::fs::read_to_string(Path::new(DATA)).expect("tests/data/plain_api.txt");
     let count = |p: &str| pinned.lines().filter(|l| l.starts_with(p)).count();
     assert!(count("sig ") >= 40, "signatures pinned");
-    assert!(count("c rm_elliptic_") + count("c int32_t") >= 50, "C functions pinned");
+    assert!(
+        count("c rm_elliptic_") + count("c int32_t") >= 50,
+        "C functions pinned"
+    );
     assert!(count("res f64 ") >= 3 * POINTS.len());
     assert!(count("res f32 ") >= 3 * POINTS.len());
 }
@@ -235,15 +300,21 @@ fn data_pins_enough() {
 fn a_changed_result_signature_or_missing_function_fails() {
     let now = current();
     let text = render(&now);
-    assert!(compare(&text, &now).is_empty());
+    assert_eq!(compare(&text, &now).len(), 0);
     // Flip one result bit.
-    let line = text.lines().find(|l| l.starts_with("res f64 ellipk")).expect("ellipk line");
+    let line = text
+        .lines()
+        .find(|l| l.starts_with("res f64 ellipk"))
+        .expect("ellipk line");
     let (head, val) = line.rsplit_once(" = ").expect("value");
     let last = val.pop_last_digit();
     let bad = text.replace(line, &format!("{head} = {last}"));
     assert_eq!(compare(&bad, &now).len(), 1);
     // Change a signature.
-    let sig = text.lines().find(|l| l.starts_with("sig complete.rs pub fn ellipk")).expect("sig");
+    let sig = text
+        .lines()
+        .find(|l| l.starts_with("sig complete.rs pub fn ellipk"))
+        .expect("sig");
     let bad = text.replace(sig, &sig.replace("m: T", "m: f64"));
     assert_eq!(compare(&bad, &now).len(), 1);
     // Pin a function that does not exist.
@@ -252,7 +323,7 @@ fn a_changed_result_signature_or_missing_function_fails() {
     // A new function is allowed.
     let mut more = now.clone();
     more.insert("sig new.rs pub fn extra()".into(), "-".into());
-    assert!(compare(&text, &more).is_empty());
+    assert_eq!(compare(&text, &more).len(), 0);
 }
 
 trait PopLast {

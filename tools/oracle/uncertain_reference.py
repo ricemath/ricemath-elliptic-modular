@@ -186,6 +186,24 @@ F.update(
 )
 
 
+def _nome(m: float) -> float:
+    """Return the nome from its definition q = exp(-pi K(1 - m) / K(m)) (spec/nome.yaml)."""
+    return mp.exp(-mp.pi * mp.ellipk(1 - m) / mp.ellipk(m))
+
+
+def _param(q: float) -> float:
+    """Return the parameter m = (theta2 / theta3)^4 (spec/parameter_from_nome.yaml)."""
+    return (mp.jtheta(2, 0, q) / mp.jtheta(3, 0, q)) ** 4
+
+
+F.update(
+    {
+        "nome": (_nome, [[0.001], [0.2], [0.45], [0.55], [0.8], [0.99]]),
+        "parameter_from_nome": (_param, [[0.001], [0.05], [0.2], [0.5], [0.8], [0.85]]),
+    }
+)
+
+
 def fmt(v: object) -> str:
     """Write a value with 25 digits."""
     return str(mp.nstr(v, 25))

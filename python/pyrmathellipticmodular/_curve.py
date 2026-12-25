@@ -55,6 +55,8 @@ _SIGNATURES = {
     "l_series": [_P(_i64), ct.c_size_t, _f64, _P(_LValue)],
     "l_value_at_1": [_P(_i64), ct.c_size_t, _u64, ct.c_int32, _P(_LValue)],
 }
+
+
 def _bind(name: str, res: type, args: list) -> None:
     fn = LIB["rm_elliptic_" + name]
     fn.restype = res
@@ -92,21 +94,21 @@ def curve_discriminant(a: int, b: int) -> int:
 
 
 def curve_j_invariant(a: int, b: int) -> float:
-    """The j-invariant as a float."""
+    """Return the j-invariant as a float."""
     out = ct.c_double()
     _call("curve_j_invariant", a, b, ct.byref(out))
     return out.value
 
 
 def curve_j_invariant_fraction(a: int, b: int) -> tuple[int, int]:
-    """The j-invariant as a reduced fraction ``(numerator, denominator)``."""
+    """Return the j-invariant as a reduced fraction ``(numerator, denominator)``."""
     out = _Fraction()
     _call("curve_j_invariant_fraction", a, b, ct.byref(out))
     return _i128(out.num), _i128(out.den)
 
 
 def curve_is_on_curve(a: int, b: int, p: int, point: tuple[int, int] | None) -> bool:
-    """True when the point is on the curve over ``F_p``."""
+    """Return True when the point is on the curve over ``F_p``."""
     out = ct.c_int32()
     _call("curve_is_on_curve", a, b, p, _pt(point), ct.byref(out))
     return bool(out.value)
@@ -120,16 +122,12 @@ def _unary(
     return _from(out)
 
 
-def curve_neg(
-    a: int, b: int, p: int, point: tuple[int, int] | None
-) -> tuple[int, int] | None:
-    """The negative of a point."""
+def curve_neg(a: int, b: int, p: int, point: tuple[int, int] | None) -> tuple[int, int] | None:
+    """Return the negative of a point."""
     return _unary("curve_neg", a, b, p, point)
 
 
-def curve_double(
-    a: int, b: int, p: int, point: tuple[int, int] | None
-) -> tuple[int, int] | None:
+def curve_double(a: int, b: int, p: int, point: tuple[int, int] | None) -> tuple[int, int] | None:
     """Twice a point."""
     return _unary("curve_double", a, b, p, point)
 
@@ -137,7 +135,7 @@ def curve_double(
 def curve_add(
     a: int, b: int, p: int, p1: tuple[int, int] | None, p2: tuple[int, int] | None
 ) -> tuple[int, int] | None:
-    """The sum of two points."""
+    """Return the sum of two points."""
     out = _Point()
     _call("curve_add", a, b, p, _pt(p1), _pt(p2), ct.byref(out))
     return _from(out)
@@ -146,19 +144,19 @@ def curve_add(
 def curve_scalar_mul(
     a: int, b: int, p: int, point: tuple[int, int] | None, k: int
 ) -> tuple[int, int] | None:
-    """The point ``k P``."""
+    """Return the point ``k P``."""
     out = _Point()
     _call("curve_scalar_mul", a, b, p, _pt(point), k, ct.byref(out))
     return _from(out)
 
 
 def curve_point_count_work_len(p: int) -> int:
-    """The number of work values that the point count needs."""
+    """Return the number of work values that the point count needs."""
     return int(LIB.rm_elliptic_curve_point_count_work_len(p))
 
 
 def curve_is_prime(n: int) -> bool:
-    """True when ``n`` is prime."""
+    """Return True when ``n`` is prime."""
     return bool(LIB.rm_elliptic_curve_is_prime(n))
 
 
@@ -173,17 +171,17 @@ def _count(name: str, a: int, b: int, p: int, *, work: bool) -> int:
 
 
 def curve_point_count(a: int, b: int, p: int) -> int:
-    """The number of points over ``F_p`` (Legendre sum or baby steps and giant steps)."""
+    """Count the points over ``F_p`` (Legendre sum or baby steps and giant steps)."""
     return _count("curve_point_count", a, b, p, work=True)
 
 
 def curve_point_count_legendre(a: int, b: int, p: int) -> int:
-    """The number of points over ``F_p`` by the Legendre sum (small ``p``)."""
+    """Count the points over ``F_p`` by the Legendre sum (small ``p``)."""
     return _count("curve_point_count_legendre", a, b, p, work=False)
 
 
 def curve_point_count_bsgs(a: int, b: int, p: int) -> int:
-    """The number of points over ``F_p`` by baby steps and giant steps."""
+    """Count the points over ``F_p`` by baby steps and giant steps."""
     return _count("curve_point_count_bsgs", a, b, p, work=True)
 
 
@@ -201,18 +199,19 @@ def sato_tate_angle(a_p: int, p: int) -> float:
     return out.value
 
 
-def euler_factor(a_p: int, p: int, good: bool, s: float) -> float:
-    """The Euler factor at ``s``."""
+def euler_factor(a_p: int, p: int, good: bool, s: float) -> float:  # noqa: FBT001
+    """Return the Euler factor at ``s``."""
     out = ct.c_double()
     _call("euler_factor", a_p, p, int(good), s, ct.byref(out))
     return out.value
 
 
 def l_coefficients(ap: list[int], bad: list[bool]) -> list[int]:
-    """The coefficients ``a(1)`` to ``a(n)``; ``ap`` and ``bad`` have one entry per ``n``."""
+    """Return the coefficients ``a(1)`` to ``a(n)``; ``ap`` and ``bad`` have one entry per ``n``."""
     n = len(ap)
     if len(bad) != n:
-        raise ValueError("ap and bad need the same length")
+        msg = "ap and bad need the same length"
+        raise ValueError(msg)
     out = (ct.c_int64 * n)()
     _call(
         "l_coefficients",
@@ -226,17 +225,15 @@ def l_coefficients(ap: list[int], bad: list[bool]) -> list[int]:
 
 
 def l_series(coeffs: list[int], s: float) -> tuple[float, float]:
-    """The sum and a bound of the rest: ``(value, tail_bound)``."""
+    """Return the sum and a bound of the rest: ``(value, tail_bound)``."""
     out = _LValue()
     n = len(coeffs)
     _call("l_series", (ct.c_int64 * n)(*coeffs), n, s, ct.byref(out))
     return out.value, out.tail_bound
 
 
-def l_value_at_1(
-    coeffs: list[int], conductor: int, root_number: int
-) -> tuple[float, float]:
-    """The value at 1: ``(value, tail_bound)``."""
+def l_value_at_1(coeffs: list[int], conductor: int, root_number: int) -> tuple[float, float]:
+    """Return the value at 1: ``(value, tail_bound)``."""
     out = _LValue()
     n = len(coeffs)
     _call(

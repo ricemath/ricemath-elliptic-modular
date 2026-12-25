@@ -1,5 +1,7 @@
 """Curve functions of the Python package against tests/data/curve.tsv (read in place)."""
 
+# ruff: noqa: D103, PLW2901
+
 import math
 from pathlib import Path
 
@@ -23,9 +25,9 @@ def test_discriminant_and_j_invariant() -> None:
     for a, b, disc, num, den in rows("curve"):
         assert m.curve_discriminant(int(a), int(b)) == int(disc)
         assert m.curve_j_invariant_fraction(int(a), int(b)) == (int(num), int(den))
-        assert abs(
-            m.curve_j_invariant(int(a), int(b)) - int(num) / int(den)
-        ) <= 1e-9 * max(1.0, abs(int(num) / int(den)))
+        assert abs(m.curve_j_invariant(int(a), int(b)) - int(num) / int(den)) <= 1e-9 * max(
+            1.0, abs(int(num) / int(den))
+        )
 
 
 def test_point_counts_and_traces() -> None:
@@ -63,5 +65,5 @@ def test_l_functions() -> None:
 
 
 def test_invalid_input() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="prime"):
         m.curve_point_count(1, 1, 15)

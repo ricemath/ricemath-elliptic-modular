@@ -384,7 +384,34 @@ fi
 step "Ada: gnatcheck"
 if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
   mkdir -p target/ada
-  (cd target/ada && gnatcheck -q -P ../../ada/ricemath_elliptic_modular.gpr -rules -from=../../ada/gnatcheck.rules)
+  # Remove an old findings file first, so that this run cannot print findings of an earlier run.
+  gc_out="$ADA_OBJ/gnatcheck.out"
+  rm -f "$gc_out"
+  gc_rc=0
+  gc_gpr="$PWD/ada/ricemath_elliptic_modular.gpr"
+  gc_rules="$PWD/ada/gnatcheck.rules"
+  (cd "$ADA_OBJ" && gnatcheck -q -P "$gc_gpr" -rules -from="$gc_rules") || gc_rc=$?
+  if [ "$gc_rc" -ne 0 ]; then
+    # Print each finding (file:line:column and the rule text) from gnatcheck.out.
+    gc_hits=""
+    if [ -f "$gc_out" ]; then
+      gc_hits="$(grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$gc_out" || true)"
+    fi
+    if [ -n "$gc_hits" ]; then
+      printf '%s\n' "$gc_hits" >&2
+    else
+      echo "gnatcheck failed (exit $gc_rc) and gave no finding with file:line:column." >&2
+      echo "Looked for findings in: $gc_out" >&2
+      if [ -f "$gc_out" ]; then
+        echo "--- contents of $gc_out ---" >&2
+        cat "$gc_out" >&2
+      else
+        echo "(the file does not exist)" >&2
+      fi
+    fi
+    echo "FAILED: gnatcheck (exit $gc_rc)" >&2
+    exit 1
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi

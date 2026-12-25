@@ -1,7 +1,5 @@
 """Curve functions of the Python package against tests/data/curve.tsv (read in place)."""
 
-# ruff: noqa: D103, PLW2901
-
 import math
 from pathlib import Path
 
@@ -18,10 +16,12 @@ ROWS = [
 
 
 def rows(kind: str) -> list[list[str]]:
+    """Return the rows of one kind."""
     return [r[1:] for r in ROWS if r[0] == kind]
 
 
 def test_discriminant_and_j_invariant() -> None:
+    """Discriminant and j-invariant match the reference file."""
     for a, b, disc, num, den in rows("curve"):
         assert m.curve_discriminant(int(a), int(b)) == int(disc)
         assert m.curve_j_invariant_fraction(int(a), int(b)) == (int(num), int(den))
@@ -31,8 +31,9 @@ def test_discriminant_and_j_invariant() -> None:
 
 
 def test_point_counts_and_traces() -> None:
-    for a, b, p, n in rows("count"):
-        a, b, p, n = int(a), int(b), int(p), int(n)
+    """Point counts and traces match the reference file."""
+    for row in rows("count"):
+        a, b, p, n = (int(x) for x in row)
         assert m.curve_point_count(a, b, p) == n
         if p >= 101:  # as in tests/curve.rs
             assert m.curve_point_count_bsgs(a, b, p) == n
@@ -41,6 +42,7 @@ def test_point_counts_and_traces() -> None:
 
 
 def test_scalar_multiplication() -> None:
+    """Group law results match the reference file."""
     for a, b, p, x, y, k, rx, ry in (list(map(int, r)) for r in rows("mul")):
         assert m.curve_is_on_curve(a, b, p, (x, y))
         assert m.curve_scalar_mul(a, b, p, (x, y), k) == (rx, ry)
@@ -49,6 +51,7 @@ def test_scalar_multiplication() -> None:
 
 
 def test_l_functions() -> None:
+    """L-series results match the reference file."""
     for a_p, p, theta in (list(map(float, r)) for r in rows("angle")):
         assert abs(m.sato_tate_angle(int(a_p), int(p)) - theta) <= 1e-14
     for a_p, p, good, s, f in rows("euler"):
@@ -65,5 +68,6 @@ def test_l_functions() -> None:
 
 
 def test_invalid_input() -> None:
+    """A composite modulus raises ValueError."""
     with pytest.raises(ValueError, match="prime"):
         m.curve_point_count(1, 1, 15)

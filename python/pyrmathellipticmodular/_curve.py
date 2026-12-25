@@ -199,7 +199,7 @@ def sato_tate_angle(a_p: int, p: int) -> float:
     return out.value
 
 
-def euler_factor(a_p: int, p: int, good: bool, s: float) -> float:  # noqa: FBT001
+def euler_factor(a_p: int, p: int, good: int, s: float) -> float:
     """Return the Euler factor at ``s``."""
     out = ct.c_double()
     _call("euler_factor", a_p, p, int(good), s, ct.byref(out))

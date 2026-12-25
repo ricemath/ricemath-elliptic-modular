@@ -116,9 +116,9 @@ Notes:
 - The step is the difference of the two branches at the seam. Where a branch is a closed form
   at the exact edge (`m = 1`, `m = 0`, `q = 0.9`), the seam is evaluated at 1e-40 or 1e-20
   from the edge.
-- A closed form at `m = 1` or `m = 0` does not depend on `m`: its slope in `m` is 0, while the
-  slope of the exact function on the other side is not. Only a call at that exact `m` sees it,
-  and only a method that takes the slope from the branch is wrong there.
+- A closed form at `m = 1` or `m = 0` does not depend on `m`: its slope in `m` is 0,
+  while the slope of the exact function on the other side is not. Only a call at that
+  exact `m` sees it, and only a method that takes the slope from the branch is wrong there.
 - `carlson_rc` at `y = 0`: the value is continuous (it tends to pi/2 for `x = 1`), but both
   slopes grow like `1/sqrt(|y|)` with opposite signs (a cusp). The slopes in the table are at
   a distance of 1e-10.

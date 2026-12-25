@@ -68,10 +68,10 @@ def headings(root: Path, file: str) -> set[str] | None:
     path = root / file
     if not path.exists():
         return None
-    return {slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text(), re.M)}
+    return {slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text(), re.MULTILINE)}
 
 
-def is_complete(name, funcs, memo=None) -> bool:
+def is_complete(name, funcs) -> bool:
     entry = funcs.get(name)
     if not entry:
         return False
@@ -90,7 +90,7 @@ def spec_citations(root: Path):
     """Yield (file, work, read) for each spec citation that carries a `work:` key."""
     for path in sorted((root / "spec").glob("*.yaml")):
         work = read = None
-        for line in path.read_text().splitlines() + ["  - end"]:
+        for line in [*path.read_text().splitlines(), "  - end"]:
             if line.startswith("  - "):
                 if work:
                     yield path.name, work, read
@@ -109,7 +109,7 @@ def check(root: Path) -> list[str]:
     for name in sorted(src):
         covered = name in funcs or f"{name.split('::')[0]}::*" in funcs
         if not covered and name not in gaps:
-            errors.append(f"{name}: no entry; add [\"{name}\"] to docs/bibliography/functions.toml or a line to docs/missing-citations.txt")
+            errors.append(f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml or a line to docs/missing-citations.txt')
     for name in sorted(funcs):
         entry = funcs[name]
         exists = name in src or (name.endswith("::*") and name[:-3] in types)
@@ -126,7 +126,7 @@ def check(root: Path) -> list[str]:
             file, _, heading = method.partition("#")
             found = headings(root, file) if method else None
             if found is None or heading not in found:
-                errors.append(f"{name}: method section missing; write docs/methods/<module>.md with the heading and set method = \"docs/methods/<module>.md#<heading>\"")
+                errors.append(f'{name}: method section missing; write docs/methods/<module>.md with the heading and set method = "docs/methods/<module>.md#<heading>"')
         for ref in entry.get("refs", []):
             if ref.get("work") not in works:
                 errors.append(f"{name}: ref names no work: {ref.get('work')}; add it to docs/bibliography/works.toml")
@@ -141,7 +141,7 @@ def check(root: Path) -> list[str]:
         if complete and name in gaps:
             errors.append(f"{name}: is complete; remove it from docs/missing-citations.txt")
         if not complete and name not in gaps and not name.endswith("::*"):
-            errors.append(f"{name}: is not complete; add \"{name}<TAB>reason\" to docs/missing-citations.txt")
+            errors.append(f'{name}: is not complete; add "{name}<TAB>reason" to docs/missing-citations.txt')
     for name in sorted(gaps):
         if name not in first:
             errors.append(f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)")
@@ -263,7 +263,8 @@ def generated(root: Path, works, funcs, src) -> dict[Path, str]:
 def sources_lines(text: str, funcs) -> str:
     parts = re.split(r"(?m)^(?=#{2,3} )", text)
     result = []
-    for part in parts:
+    for chunk in parts:
+        part = chunk
         m = re.match(r"### (\w+)\n", part)
         if m and m.group(1) in funcs:
             entry = funcs[m.group(1)]

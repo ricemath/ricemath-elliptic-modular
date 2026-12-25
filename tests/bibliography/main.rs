@@ -2,13 +2,20 @@
 
 use std::{fs, path::PathBuf, process::Command};
 
-const WORKS: &str = "[w1]\nkind = \"paper\"\nauthors = [\"A, B.\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n";
+const WORKS: &str =
+    "[w1]\nkind = \"paper\"\nauthors = [\"A, B.\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n";
 const FUNCS: &str = "[\"alpha\"]\nkind = \"algorithm\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{ work = \"w1\", locator = \"p. 1\", read = \"direct\", role = \"formula\" }]\n";
 
 fn sample(name: &str, funcs: &str, gaps: &str, first: &str, src: &str) -> PathBuf {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("bib-{name}"));
     let _ = fs::remove_dir_all(&root);
-    for dir in ["src", "docs/bibliography", "docs/methods", "docs/pages", "spec"] {
+    for dir in [
+        "src",
+        "docs/bibliography",
+        "docs/methods",
+        "docs/pages",
+        "spec",
+    ] {
         fs::create_dir_all(root.join(dir)).unwrap();
     }
     fs::write(root.join("src/lib.rs"), src).unwrap();
@@ -30,7 +37,10 @@ fn run(root: &PathBuf, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 fn failing(name: &str, funcs: &str, gaps: &str, first: &str, src: &str, expect: &str) {
@@ -55,26 +65,54 @@ fn a_good_sample_passes() {
 #[test]
 fn a_function_without_an_entry_fails_and_is_named() {
     // Given a new public function with no entry, when the check runs, then it names the function.
-    failing("noentry", FUNCS, "", "", "pub fn alpha() {}\npub fn beta() {}\n", "beta: no entry");
+    failing(
+        "noentry",
+        FUNCS,
+        "",
+        "",
+        "pub fn alpha() {}\npub fn beta() {}\n",
+        "beta: no entry",
+    );
 }
 
 #[test]
 fn a_gap_name_not_in_first_gaps_fails() {
     // Given an incomplete function in the gap list but not in first-gaps.txt, then the check fails.
     let funcs = FUNCS.replace("direct", "none").replace("p. 1", "missing");
-    failing("newgap", &funcs, "alpha\twhy\n", "", SRC, "alpha: gap name is not in");
+    failing(
+        "newgap",
+        &funcs,
+        "alpha\twhy\n",
+        "",
+        SRC,
+        "alpha: gap name is not in",
+    );
 }
 
 #[test]
 fn an_incomplete_function_must_be_in_the_gap_list() {
     // Given a ref with read none, when the gap list lacks the name, then the check fails.
     let funcs = FUNCS.replace("direct", "none").replace("p. 1", "missing");
-    failing("incomplete", &funcs, "", "alpha\n", SRC, "alpha: is not complete");
+    failing(
+        "incomplete",
+        &funcs,
+        "",
+        "alpha\n",
+        SRC,
+        "alpha: is not complete",
+    );
 }
 
 #[test]
 fn a_complete_function_in_the_gap_list_fails() {
-    failing("completegap", FUNCS, "alpha\twhy\n", "alpha\n", SRC, "alpha: is complete");
+    failing(
+        "completegap",
+        FUNCS,
+        "alpha\twhy\n",
+        "alpha\n",
+        SRC,
+        "alpha: is complete",
+    );
 }
 
 #[test]
@@ -86,7 +124,14 @@ fn a_name_not_in_src_fails() {
 #[test]
 fn a_ref_with_no_work_fails() {
     let funcs = FUNCS.replace("\"w1\"", "\"w9\"");
-    failing("nowork", &funcs, "alpha\tx\n", "alpha\n", SRC, "ref names no work: w9");
+    failing(
+        "nowork",
+        &funcs,
+        "alpha\tx\n",
+        "alpha\n",
+        SRC,
+        "ref names no work: w9",
+    );
 }
 
 #[test]

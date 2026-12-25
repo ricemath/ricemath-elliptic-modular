@@ -702,4 +702,8 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_ellipticmodular.xll target/xll/fixture_results.tsv tests/fixtures
 
+step "user text: no plan row, no task name in pages, citations or doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 printf '\nGATE GREEN\n'

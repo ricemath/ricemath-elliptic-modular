@@ -669,9 +669,7 @@ fn compute<T: Float, const N: usize, const K: usize>(
         UncertainError::BadCorrelation { reason } => {
             Fail::Kind(RM_ELLIPTIC_BAD_CORRELATION, "corr", "corr", reason)
         }
-        UncertainError::Unavailable(u) => {
-            Fail::Kind(RM_ELLIPTIC_UNAVAILABLE, "", "", u.reason)
-        }
+        UncertainError::Unavailable(u) => Fail::Kind(RM_ELLIPTIC_UNAVAILABLE, "", "", u.reason),
         _ => Fail::Kind(RM_ELLIPTIC_UNKNOWN_ERROR, "", "", "unknown uncertain error"),
     })?;
     let mut first_reason = "";
@@ -698,7 +696,10 @@ fn compute<T: Float, const N: usize, const K: usize>(
             }
         }
     });
-    if slots.iter().all(|x| x.note & 255 == RM_ELLIPTIC_NOTE_UNAVAILABLE) {
+    if slots
+        .iter()
+        .all(|x| x.note & 255 == RM_ELLIPTIC_NOTE_UNAVAILABLE)
+    {
         return Err(Fail::Kind(RM_ELLIPTIC_UNAVAILABLE, "", "", first_reason));
     }
     Ok(slots)
@@ -714,7 +715,10 @@ pub(crate) const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
 /// # Safety
 /// Non-null pointers are valid for `N` (`value`, `std_dev`), `N * N` (`corr`), `K`
 /// (`out_*`) or `K * N` (`out_grad`) elements.
-#[expect(clippy::too_many_arguments, reason = "The C form has this many arrays.")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "The C form has this many arrays."
+)]
 unsafe fn propagate_arrays<T: Float, const N: usize, const K: usize>(
     names: &[&'static str; N],
     value: *const T,
@@ -737,22 +741,29 @@ unsafe fn propagate_arrays<T: Float, const N: usize, const K: usize>(
     not_null(out_note, "out_note")?;
     // SAFETY (all reads and writes below): The caller guarantees the sizes in the doc; null
     // pointers of required arrays were checked above and `wrapping_add` stays in the array.
+    // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
     let v: [T; N] = core::array::from_fn(|i| unsafe { value.wrapping_add(i).read() });
+    // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
     let s: [T; N] = core::array::from_fn(|i| unsafe { std_dev.wrapping_add(i).read() });
     let matrix = if corr.is_null() {
         None
     } else {
         Some(core::array::from_fn(|i| {
+            // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
             core::array::from_fn(|j| unsafe { corr.wrapping_add(i * N + j).read() })
         }))
     };
     let slots = compute(names, Some("std_dev"), v, s, matrix.as_ref(), f)?;
     for (k, slot) in slots.iter().enumerate() {
+        // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
         unsafe { out_value.wrapping_add(k).write(slot.value) };
+        // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
         unsafe { out_std_dev.wrapping_add(k).write(slot.std_dev) };
+        // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
         unsafe { out_note.wrapping_add(k).write(slot.note) };
         if !out_grad.is_null() {
             for (j, g) in slot.grad.iter().enumerate() {
+                // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
                 unsafe { out_grad.wrapping_add(k * N + j).write(*g) };
             }
         }

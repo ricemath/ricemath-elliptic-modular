@@ -66,6 +66,7 @@ row results (use an array formula on Excel versions without dynamic arrays).
 | `ELLIPTIC.DEDEKIND_ETA` | `tau` (complex pair; dimensionless) | `rm_elliptic_dedekind_eta` |
 | `ELLIPTIC.EISENSTEIN_E4` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e4` |
 | `ELLIPTIC.EISENSTEIN_E6` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e6` |
+| `ELLIPTIC.EISENSTEIN_E2` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e2` |
 | `ELLIPTIC.MODULAR_DISCRIMINANT` | `tau` (complex pair; dimensionless) | `rm_elliptic_modular_discriminant` |
 | `ELLIPTIC.KLEIN_J` | `tau` (complex pair; dimensionless) | `rm_elliptic_klein_j` |
 | `ELLIPTIC.WEIERSTRASS_G2` | `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_g2` |

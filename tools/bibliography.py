@@ -47,7 +47,11 @@ def src_functions(root: Path) -> dict[str, tuple[Path, int]]:
 def load(root: Path):
     reg = root / "docs" / "bibliography"
     works = tomllib.loads((reg / "works.toml").read_text()) if (reg / "works.toml").exists() else {}
-    funcs = tomllib.loads((reg / "functions.toml").read_text()) if (reg / "functions.toml").exists() else {}
+    funcs = (
+        tomllib.loads((reg / "functions.toml").read_text())
+        if (reg / "functions.toml").exists()
+        else {}
+    )
     gaps = {}
     path = root / "docs" / "missing-citations.txt"
     for line in path.read_text().splitlines() if path.exists() else []:
@@ -109,7 +113,9 @@ def check(root: Path) -> list[str]:
     for name in sorted(src):
         covered = name in funcs or f"{name.split('::')[0]}::*" in funcs
         if not covered and name not in gaps:
-            errors.append(f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml or a line to docs/missing-citations.txt')
+            errors.append(
+                f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml or a line to docs/missing-citations.txt'
+            )
     for name in sorted(funcs):
         entry = funcs[name]
         exists = name in src or (name.endswith("::*") and name[:-3] in types)
@@ -126,29 +132,43 @@ def check(root: Path) -> list[str]:
             file, _, heading = method.partition("#")
             found = headings(root, file) if method else None
             if found is None or heading not in found:
-                errors.append(f'{name}: method section missing; write docs/methods/<module>.md with the heading and set method = "docs/methods/<module>.md#<heading>"')
+                errors.append(
+                    f'{name}: method section missing; write docs/methods/<module>.md with the heading and set method = "docs/methods/<module>.md#<heading>"'
+                )
         for ref in entry.get("refs", []):
             if ref.get("work") not in works:
-                errors.append(f"{name}: ref names no work: {ref.get('work')}; add it to docs/bibliography/works.toml")
+                errors.append(
+                    f"{name}: ref names no work: {ref.get('work')}; add it to docs/bibliography/works.toml"
+                )
             read = ref.get("read")
             if read not in READ or ref.get("role") not in ROLES:
-                errors.append(f"{name}: ref needs read in {sorted(READ)} and role in {sorted(ROLES)}")
+                errors.append(
+                    f"{name}: ref needs read in {sorted(READ)} and role in {sorted(ROLES)}"
+                )
             if read == "via" and ref.get("via") not in works:
-                errors.append(f"{name}: via is missing or names no work; write via = <key of the work that was read>")
+                errors.append(
+                    f"{name}: via is missing or names no work; write via = <key of the work that was read>"
+                )
             if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
                 errors.append(f"{name}: a {read} ref needs a locator (equation, page or section)")
         complete = is_complete(name, funcs)
         if complete and name in gaps:
             errors.append(f"{name}: is complete; remove it from docs/missing-citations.txt")
         if not complete and name not in gaps and not name.endswith("::*"):
-            errors.append(f'{name}: is not complete; add "{name}<TAB>reason" to docs/missing-citations.txt')
+            errors.append(
+                f'{name}: is not complete; add "{name}<TAB>reason" to docs/missing-citations.txt'
+            )
     for name in sorted(gaps):
         if name not in first:
-            errors.append(f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)")
+            errors.append(
+                f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)"
+            )
         if name not in src:
             errors.append(f"{name}: gap name not found in src/")
     for file, work, read in spec_citations(root):
-        regs = [r["read"] for f in funcs.values() for r in f.get("refs", []) if r.get("work") == work]
+        regs = [
+            r["read"] for f in funcs.values() for r in f.get("refs", []) if r.get("work") == work
+        ]
         if work not in works:
             errors.append(f"spec/{file}: work {work} is not in works.toml")
         elif read in RANK and regs and RANK[read] > max(RANK[x] for x in regs):
@@ -156,7 +176,9 @@ def check(root: Path) -> list[str]:
     for path, text in generated(root, works, funcs, src).items():
         old = path.read_text() if path.exists() else None
         if old != text:
-            errors.append(f"{path.relative_to(root)}: differs from `--write`; run python3 -I tools/bibliography.py --write")
+            errors.append(
+                f"{path.relative_to(root)}: differs from `--write`; run python3 -I tools/bibliography.py --write"
+            )
     return errors
 
 
@@ -175,9 +197,22 @@ def bib(works) -> str:
         w = works[key]
         lines.append(f"@{kinds.get(w['kind'], 'misc')}{{{key},")
         lines.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
-        for field in ("title", "year", "container", "volume", "issue", "pages", "publisher", "edition", "doi", "url"):
+        for field in (
+            "title",
+            "year",
+            "container",
+            "volume",
+            "issue",
+            "pages",
+            "publisher",
+            "edition",
+            "doi",
+            "url",
+        ):
             if field in w:
-                name = "journal" if field == "container" else "number" if field == "issue" else field
+                name = (
+                    "journal" if field == "container" else "number" if field == "issue" else field
+                )
                 lines.append(f"  {name} = {{{w[field]}}},")
         lines.append("}\n")
     return "\n".join(lines)
@@ -185,11 +220,23 @@ def bib(works) -> str:
 
 def page(works, funcs) -> str:
     use = users(funcs)
-    lines = ["# Bibliography", "", "Generated by `tools/bibliography.py --write`. Do not edit by hand.", ""]
+    lines = [
+        "# Bibliography",
+        "",
+        "Generated by `tools/bibliography.py --write`. Do not edit by hand.",
+        "",
+    ]
     for key in sorted(works):
         w = works[key]
         where = ", ".join(f"{w.get(k)}" for k in ("container", "volume", "pages") if w.get(k))
-        lines += [f"## {key}", "", f"{'; '.join(w.get('authors', []))} ({w.get('year', 'n.d.')}). {w.get('title')}. {where}".rstrip(". ") + "."]
+        lines += [
+            f"## {key}",
+            "",
+            f"{'; '.join(w.get('authors', []))} ({w.get('year', 'n.d.')}). {w.get('title')}. {where}".rstrip(
+                ". "
+            )
+            + ".",
+        ]
         if w.get("doi"):
             lines.append(f"DOI: {w['doi']}.")
         lines.append(f"Publication data checked: {w.get('checked', 'no')}.")
@@ -240,7 +287,10 @@ def rewrite_rs(text: str, edits: dict[int, list[str]]) -> str:
 
 
 def generated(root: Path, works, funcs, src) -> dict[Path, str]:
-    out = {root / "docs/bibliography/works.bib": bib(works), root / "docs/pages/bibliography.md": page(works, funcs)}
+    out = {
+        root / "docs/bibliography/works.bib": bib(works),
+        root / "docs/pages/bibliography.md": page(works, funcs),
+    }
     by_file: dict[Path, dict[int, list[str]]] = {}
     for name, entry in funcs.items():
         if name in src and entry.get("kind"):
@@ -272,7 +322,10 @@ def sources_lines(text: str, funcs) -> str:
             if entry["kind"] == "same-as":
                 note = f"same method as `{entry['of']}`"
             else:
-                note = "; ".join(f"`{r['work']}` ({WORDS[r['read']]})" for r in entry.get("refs", [])) or "definition in the method page"
+                note = (
+                    "; ".join(f"`{r['work']}` ({WORDS[r['read']]})" for r in entry.get("refs", []))
+                    or "definition in the method page"
+                )
             method = f" Method: `{entry['method']}`." if entry.get("method") else ""
             part = f"{body}\n\n**Sources:** {note}.{method}\n\n"
         result.append(part)

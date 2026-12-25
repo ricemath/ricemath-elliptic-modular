@@ -1,7 +1,6 @@
 --  Test code: replay of weierstrass_zeta rows (tests/data) and one invalid
 --  input for Zeta, Sigma and P_Prime.
 
-with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;

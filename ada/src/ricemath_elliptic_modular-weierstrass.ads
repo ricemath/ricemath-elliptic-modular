@@ -23,6 +23,11 @@ is
    --  Weierstrass sigma(z), normalized by sigma(z) ~ z. Lattice points
    --  give 0. Errors as Zeta, without the pole error.
    function Sigma (Z, Tau : Complex) return Result;
+
+   --  Derivative of the Weierstrass p function, dp/dz (src/modular.rs,
+   --  weierstrass_p_prime). Errors as Zeta; a pole (theta1 = 0 or a
+   --  lattice point) gives No_Value.
+   function P_Prime (Z, Tau : Complex) return Result;
 private
    function To_Eta (Z : Complex) return Et.Complex;
    function To_Th (Z : Et.Complex) return Complex;

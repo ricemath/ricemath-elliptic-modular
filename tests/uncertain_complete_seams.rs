@@ -37,8 +37,14 @@ fn mc(f: &dyn Fn(f64, f64) -> f64, v: [f64; 2], s: [f64; 2], rho: f64) -> f64 {
 }
 
 fn check(std_dev: f64, mc_std: f64) {
-    assert!(std_dev >= 0.99 * mc_std, "std_dev {std_dev} < 0.99 * MC {mc_std}");
-    assert!(std_dev <= 1.05 * mc_std, "std_dev {std_dev} far above MC {mc_std}");
+    assert!(
+        std_dev >= 0.99 * mc_std,
+        "std_dev {std_dev} < 0.99 * MC {mc_std}"
+    );
+    assert!(
+        std_dev <= 1.05 * mc_std,
+        "std_dev {std_dev} far above MC {mc_std}"
+    );
 }
 
 const RHOS: [f64; 3] = [0.0, 0.7, -0.5];
@@ -51,17 +57,28 @@ fn phi_seam_ellipf_and_ellipe_incomplete() {
             let (sp, sm) = (0.001, 0.01);
             // one uncertain input
             let u = ellipf_u(Measured::new(phi, sp).unwrap(), Measured::exact(0.5)).unwrap();
-            check(u.std_dev, mc(&|p, _| ellipf(p, 0.5).unwrap(), [phi, 0.5], [sp, 0.0], 0.0));
+            check(
+                u.std_dev,
+                mc(&|p, _| ellipf(p, 0.5).unwrap(), [phi, 0.5], [sp, 0.0], 0.0),
+            );
             let w = u.warning.unwrap();
             assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "phi"));
             for rho in RHOS {
                 // several and linked inputs
                 let r = [[1.0, rho], [rho, 1.0]];
                 let p = ellipf_propagate([phi, 0.5], [sp, sm], Some(&r)).unwrap();
-                check(p.output.std_dev, mc(&|a, b| ellipf(a, b).unwrap(), [phi, 0.5], [sp, sm], rho));
+                check(
+                    p.output.std_dev,
+                    mc(&|a, b| ellipf(a, b).unwrap(), [phi, 0.5], [sp, sm], rho),
+                );
                 assert_eq!(p.output.warning.unwrap().input, "phi");
                 let p = ellipe_incomplete_propagate([phi, 0.5], [sp, sm], Some(&r)).unwrap();
-                let want = mc(&|a, b| ellipe_incomplete(a, b).unwrap(), [phi, 0.5], [sp, sm], rho);
+                let want = mc(
+                    &|a, b| ellipe_incomplete(a, b).unwrap(),
+                    [phi, 0.5],
+                    [sp, sm],
+                    rho,
+                );
                 check(p.output.std_dev, want);
             }
         }
@@ -76,7 +93,12 @@ fn phi_seam_ellippi_incomplete() {
             let r = [[1.0, 0.0, 0.0], [0.0, 1.0, rho], [0.0, rho, 1.0]];
             let (sn, sp, sm) = (0.01, 0.001, 0.01);
             let p = ellippi_incomplete_propagate([0.3, phi, 0.4], [sn, sp, sm], Some(&r)).unwrap();
-            let want = mc(&|a, b| ellippi_incomplete(0.3, a, b).unwrap(), [phi, 0.4], [sp, sm], rho);
+            let want = mc(
+                &|a, b| ellippi_incomplete(0.3, a, b).unwrap(),
+                [phi, 0.4],
+                [sp, sm],
+                rho,
+            );
             // n is uncertain too but not linked: remove its part before the comparison.
             let g = p.gradient;
             let without_n = (p.output.std_dev.powi(2) - (g[0] * sn).powi(2)).sqrt();
@@ -90,10 +112,25 @@ fn phi_seam_ellippi_incomplete() {
 fn m_zero_seam_of_the_shortcut() {
     let (phi, m, sm) = (1.0, 1e-4, 1e-3);
     let u = ellipf_u(Measured::exact(phi), Measured::new(m, sm).unwrap()).unwrap();
-    check(u.std_dev, mc(&|_, b| ellipf(phi, b).unwrap(), [phi, m], [0.0, sm], 0.0));
+    check(
+        u.std_dev,
+        mc(&|_, b| ellipf(phi, b).unwrap(), [phi, m], [0.0, sm], 0.0),
+    );
     assert_eq!(u.warning.unwrap().input, "m");
-    let u = ellipe_incomplete_u(Measured::new(phi, 0.01).unwrap(), Measured::new(-1e-4, sm).unwrap()).unwrap();
-    check(u.std_dev, mc(&|a, b| ellipe_incomplete(a, b).unwrap(), [phi, -1e-4], [0.01, sm], 0.0));
+    let u = ellipe_incomplete_u(
+        Measured::new(phi, 0.01).unwrap(),
+        Measured::new(-1e-4, sm).unwrap(),
+    )
+    .unwrap();
+    check(
+        u.std_dev,
+        mc(
+            &|a, b| ellipe_incomplete(a, b).unwrap(),
+            [phi, -1e-4],
+            [0.01, sm],
+            0.0,
+        ),
+    );
     // At exactly m = 0 the std_dev still uses the slope of the formula, not the shortcut slope 0.
     let u = ellipf_u(Measured::exact(phi), Measured::new(0.0, sm).unwrap()).unwrap();
     assert!(u.std_dev > 0.1 * sm);
@@ -102,7 +139,15 @@ fn m_zero_seam_of_the_shortcut() {
 #[test]
 fn f32_forms_round_once() {
     let a = ellipf_propagate([1.6_f32, 0.5], [0.001, 0.01], None).unwrap();
-    let b = ellipf_propagate([1.6_f64 as f32 as f64, 0.5], [0.001_f32 as f64, 0.01_f32 as f64], None).unwrap();
+    let b = ellipf_propagate(
+        [1.6_f64 as f32 as f64, 0.5],
+        [0.001_f32 as f64, 0.01_f32 as f64],
+        None,
+    )
+    .unwrap();
     assert_eq!(a.output.std_dev, b.output.std_dev as f32);
-    assert_eq!(a.output.value.to_bits(), ellipf(1.6_f32, 0.5).unwrap().to_bits());
+    assert_eq!(
+        a.output.value.to_bits(),
+        ellipf(1.6_f32, 0.5).unwrap().to_bits()
+    );
 }

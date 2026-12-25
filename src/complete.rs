@@ -553,7 +553,6 @@ pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
     })
 }
 
-
 // ---------------------------------------------------------------------------
 // Uncertain forms (`_u` and `_propagate`). The value is the plain result; the
 // derivatives are exact (series, Carlson forms and closed forms), computed in f64.
@@ -585,7 +584,10 @@ fn complete_deriv(m: f64) -> (f64, f64) {
             de += term / (1.0 - 2.0 * nf);
             mp *= m;
         }
-        return (dk * core::f64::consts::FRAC_PI_2, de * core::f64::consts::FRAC_PI_2);
+        return (
+            dk * core::f64::consts::FRAC_PI_2,
+            de * core::f64::consts::FRAC_PI_2,
+        );
     }
     match (ellipk(m), ellipe(m)) {
         (Ok(k), Ok(e)) => (
@@ -606,7 +608,11 @@ fn reduce_phi(phi: f64) -> (f64, f64) {
 fn incomplete_grad(phi: f64, m: f64, second: bool) -> [f64; 2] {
     let (j, t) = reduce_phi(phi);
     let (s, c) = (libm::sin(t), libm::cos(t));
-    let y = if m > 0.0 { (1.0 - m) + m * c * c } else { 1.0 - m * s * s };
+    let y = if m > 0.0 {
+        (1.0 - m) + m * c * c
+    } else {
+        1.0 - m * s * s
+    };
     let delta = libm::sqrt(y);
     let nan = f64::NAN;
     let dm_local = if second {
@@ -656,8 +662,16 @@ fn romberg(f: &dyn Fn(f64) -> f64, a: f64, b: f64) -> f64 {
 /// (`complete`: to pi/2), from the closed form, or by quadrature of the exact
 /// derivative integrand where the closed form divides by a small number.
 fn pi_part(n: f64, t: f64, m: f64, complete: bool) -> (f64, f64) {
-    let (s, c) = if complete { (1.0, 0.0) } else { (libm::sin(t), libm::cos(t)) };
-    let y = if m > 0.0 { (1.0 - m) + m * c * c } else { 1.0 - m * s * s };
+    let (s, c) = if complete {
+        (1.0, 0.0)
+    } else {
+        (libm::sin(t), libm::cos(t))
+    };
+    let y = if m > 0.0 {
+        (1.0 - m) + m * c * c
+    } else {
+        1.0 - m * s * s
+    };
     let delta = libm::sqrt(y);
     let d = 1.0 - n * s * s;
     let vals = if complete {
@@ -666,7 +680,11 @@ fn pi_part(n: f64, t: f64, m: f64, complete: bool) -> (f64, f64) {
             _ => None,
         }
     } else {
-        match (ellipf(t, m), ellipe_incomplete(t, m), ellippi_incomplete(n, t, m)) {
+        match (
+            ellipf(t, m),
+            ellipe_incomplete(t, m),
+            ellippi_incomplete(n, t, m),
+        ) {
             (Ok(k), Ok(e), Ok(p)) => Some((k, e, p)),
             _ => None,
         }
@@ -677,7 +695,11 @@ fn pi_part(n: f64, t: f64, m: f64, complete: bool) -> (f64, f64) {
     let near_n = libm::fabs(n - m) <= 1e-2;
     let closed_n = libm::fabs(n) > 1e-2 && !near_n;
     let closed_m = !near_n && (complete || libm::fabs(1.0 - m) > 1e-3);
-    let upper = if complete { core::f64::consts::FRAC_PI_2 } else { t };
+    let upper = if complete {
+        core::f64::consts::FRAC_PI_2
+    } else {
+        t
+    };
     let dn = if closed_n {
         (e + (m - n) * f / n + (n * n - m) * p / n - n * s * c * delta / d)
             / (2.0 * (m - n) * (n - 1.0))
@@ -730,7 +752,8 @@ type SeamStep = Option<(&'static str, f64)>;
 /// Distance from `phi` to the nearest `pi/2 + k pi` and that point.
 fn phi_seam_point(phi: f64) -> (f64, f64) {
     let pi = core::f64::consts::PI;
-    let p0 = core::f64::consts::FRAC_PI_2 + libm::round((phi - core::f64::consts::FRAC_PI_2) / pi) * pi;
+    let p0 =
+        core::f64::consts::FRAC_PI_2 + libm::round((phi - core::f64::consts::FRAC_PI_2) / pi) * pi;
     (p0, libm::fabs(phi - p0))
 }
 
@@ -762,7 +785,13 @@ fn m_zero_step(phi: f64, m: f64, sd: f64, second: bool) -> SeamStep {
     if !(sd > 0.0 && libm::fabs(m) <= 2.0 * sd) {
         return None;
     }
-    let f = |x: f64| if second { ellipe_incomplete(phi, x) } else { ellipf(phi, x) };
+    let f = |x: f64| {
+        if second {
+            ellipe_incomplete(phi, x)
+        } else {
+            ellipf(phi, x)
+        }
+    };
     let s = match (f(0.0), f(1e-20)) {
         (Ok(a), Ok(b)) => {
             let raw = libm::fabs(a - b);
@@ -803,13 +832,24 @@ fn assemble<T: Float, const N: usize>(
     corr: Option<&[[T; N]; N]>,
     strict: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    let Parts { names, upper, vals, sds, plain, grad, steps } = p;
+    let Parts {
+        names,
+        upper,
+        vals,
+        sds,
+        plain,
+        grad,
+        steps,
+    } = p;
     let mut u = [0.0_f64; N];
     let mut warning: Option<Warning> = None;
     for i in 0..N {
         u[i] = sds[i].to_f64();
         if warning.is_none() && vals[i].to_f64() + 2.0 * u[i] > upper[i] {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: names[i] });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: names[i],
+            });
         }
         if (strict || u[i] > 0.0) && !grad[i].is_finite() {
             require_slope(names[i], 1.0_f64, grad[i]).map_err(UncertainError::Unavailable)?;
@@ -872,7 +912,11 @@ fn assemble<T: Float, const N: usize>(
         }));
     }
     Ok(Propagated {
-        output: Uncertain { value: plain, std_dev: std_t, warning },
+        output: Uncertain {
+            value: plain,
+            std_dev: std_t,
+            warning,
+        },
         gradient,
     })
 }
@@ -886,7 +930,19 @@ fn ellipk_core<T: Float>(
     check_sds(&["m"], &s)?;
     let plain = ellipk(v[0])?;
     let g = [complete_deriv(v[0].to_f64()).0];
-    assemble(Parts { names: ["m"], upper: [1.0], vals: v, sds: s, plain, grad: g, steps: [None, None] }, r, strict)
+    assemble(
+        Parts {
+            names: ["m"],
+            upper: [1.0],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: [None, None],
+        },
+        r,
+        strict,
+    )
 }
 
 fn ellipe_core<T: Float>(
@@ -898,7 +954,19 @@ fn ellipe_core<T: Float>(
     check_sds(&["m"], &s)?;
     let plain = ellipe(v[0])?;
     let g = [complete_deriv(v[0].to_f64()).1];
-    assemble(Parts { names: ["m"], upper: [1.0], vals: v, sds: s, plain, grad: g, steps: [None, None] }, r, strict)
+    assemble(
+        Parts {
+            names: ["m"],
+            upper: [1.0],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: [None, None],
+        },
+        r,
+        strict,
+    )
 }
 
 fn incomplete_core<T: Float>(
@@ -913,7 +981,11 @@ fn incomplete_core<T: Float>(
     let (phi, m) = (v[0].to_f64(), v[1].to_f64());
     let [dphi, dm] = incomplete_grad(phi, m, second);
     let value = |p: f64| {
-        let f = if second { ellipe_incomplete(p, m) } else { ellipf(p, m) };
+        let f = if second {
+            ellipe_incomplete(p, m)
+        } else {
+            ellipf(p, m)
+        };
         f.ok()
     };
     let slope = |p: f64| incomplete_grad(p, m, second)[0];
@@ -921,7 +993,19 @@ fn incomplete_core<T: Float>(
         phi_step(phi, s[0].to_f64(), &value, &slope),
         m_zero_step(phi, m, s[1].to_f64(), second),
     ];
-    assemble(Parts { names: ["phi", "m"], upper: [f64::INFINITY, 1.0], vals: v, sds: s, plain, grad: [dphi, dm], steps: steps }, r, strict)
+    assemble(
+        Parts {
+            names: ["phi", "m"],
+            upper: [f64::INFINITY, 1.0],
+            vals: v,
+            sds: s,
+            plain,
+            grad: [dphi, dm],
+            steps: steps,
+        },
+        r,
+        strict,
+    )
 }
 
 fn ellippi_core<T: Float>(
@@ -934,7 +1018,19 @@ fn ellippi_core<T: Float>(
     let plain = ellippi(v[0], v[1])?;
     let (n, m) = (v[0].to_f64(), v[1].to_f64());
     let (dn, dm) = pi_part(n, 0.0, m, true);
-    assemble(Parts { names: ["n", "m"], upper: [1.0, 1.0], vals: v, sds: s, plain, grad: [dn, dm], steps: [None, None] }, r, strict)
+    assemble(
+        Parts {
+            names: ["n", "m"],
+            upper: [1.0, 1.0],
+            vals: v,
+            sds: s,
+            plain,
+            grad: [dn, dm],
+            steps: [None, None],
+        },
+        r,
+        strict,
+    )
 }
 
 fn ellippi_incomplete_core<T: Float>(
@@ -950,7 +1046,19 @@ fn ellippi_incomplete_core<T: Float>(
     let value = |p: f64| ellippi_incomplete(n, p, m).ok();
     let slope = |p: f64| pi_incomplete_grad(n, p, m)[1];
     let steps = [phi_step(phi, s[1].to_f64(), &value, &slope), None];
-    assemble(Parts { names: ["n", "phi", "m"], upper: [1.0, f64::INFINITY, 1.0], vals: v, sds: s, plain, grad: g, steps: steps }, r, strict)
+    assemble(
+        Parts {
+            names: ["n", "phi", "m"],
+            upper: [1.0, f64::INFINITY, 1.0],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: steps,
+        },
+        r,
+        strict,
+    )
 }
 
 /// Computes the complete first-kind integral K(m) with its standard deviation. Use it when the inputs have an uncertainty.
@@ -1113,7 +1221,10 @@ pub fn ellipe_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
-pub fn ellipf_u<T: Float>(phi: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn ellipf_u<T: Float>(
+    phi: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = ([phi.value(), m.value()], [phi.std_dev(), m.std_dev()]);
     let (r, strict): (Option<&[[T; 2]; 2]>, bool) = (None, false);
     incomplete_core(v, s, r, strict, false).map(|p| p.output)
@@ -1179,7 +1290,10 @@ pub fn ellipf_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
-pub fn ellipe_incomplete_u<T: Float>(phi: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn ellipe_incomplete_u<T: Float>(
+    phi: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = ([phi.value(), m.value()], [phi.std_dev(), m.std_dev()]);
     let (r, strict): (Option<&[[T; 2]; 2]>, bool) = (None, false);
     incomplete_core(v, s, r, strict, true).map(|p| p.output)
@@ -1311,8 +1425,15 @@ pub fn ellippi_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
-pub fn ellippi_incomplete_u<T: Float>(n: Measured<T>, phi: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let (v, s) = ([n.value(), phi.value(), m.value()], [n.std_dev(), phi.std_dev(), m.std_dev()]);
+pub fn ellippi_incomplete_u<T: Float>(
+    n: Measured<T>,
+    phi: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = (
+        [n.value(), phi.value(), m.value()],
+        [n.std_dev(), phi.std_dev(), m.std_dev()],
+    );
     let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
     ellippi_incomplete_core(v, s, r, strict).map(|p| p.output)
 }

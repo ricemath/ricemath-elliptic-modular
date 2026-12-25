@@ -55,6 +55,9 @@ fn reference_values_bits_and_std_dev() {
         .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
     {
+        if line.starts_with("jacobi_") {
+            continue; // checked by tests/uncertain_jacobi.rs
+        }
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 9, "{line}");
         let a: Vec<f64> = c[1..5].iter().map_while(|s| num(s)).collect();

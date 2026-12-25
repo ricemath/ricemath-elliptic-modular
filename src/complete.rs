@@ -570,7 +570,7 @@ fn step_floor(v: f64) -> f64 {
 
 /// Series `(dK/dm, dE/dm)` for small `|m|`, and the closed forms elsewhere.
 /// `m = 1` gives `(+inf, -inf)`.
-fn complete_deriv(m: f64) -> (f64, f64) {
+pub(crate) fn complete_deriv(m: f64) -> (f64, f64) {
     if m >= 1.0 {
         return (f64::INFINITY, f64::NEG_INFINITY);
     }
@@ -605,7 +605,7 @@ fn reduce_phi(phi: f64) -> (f64, f64) {
 }
 
 /// Partial derivatives `[phi, m]` of F (`second = false`) or E (`second = true`).
-fn incomplete_grad(phi: f64, m: f64, second: bool) -> [f64; 2] {
+pub(crate) fn incomplete_grad(phi: f64, m: f64, second: bool) -> [f64; 2] {
     let (j, t) = reduce_phi(phi);
     let (s, c) = (libm::sin(t), libm::cos(t));
     let y = if m > 0.0 {

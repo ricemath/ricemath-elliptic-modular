@@ -87,6 +87,43 @@ def find_point(a, b, p):
     return None
 
 
+def sqrt_mod(n, p):
+    """Tonelli and Shanks; None when n is not a square."""
+    n %= p
+    if n == 0:
+        return 0
+    if pow(n, (p - 1) // 2, p) != 1:
+        return None
+    q, s = p - 1, 0
+    while q % 2 == 0:
+        q //= 2
+        s += 1
+    z = 2
+    while pow(z, (p - 1) // 2, p) != p - 1:
+        z += 1
+    m, c, t, r = s, pow(z, q, p), pow(n, q, p), pow(n, (q + 1) // 2, p)
+    while t != 1:
+        i, t2 = 0, t
+        while t2 != 1:
+            t2 = t2 * t2 % p
+            i += 1
+        b = pow(c, 1 << (m - i - 1), p)
+        m, c = i, b * b % p
+        t, r = t * c % p, r * b % p
+    return r
+
+
+def some_points(a, b, p, how_many):
+    """Affine points with the least x that has a square right side."""
+    pts, x = [], 2
+    while len(pts) < how_many:
+        y = sqrt_mod(x**3 + a * x + b, p)
+        if y is not None and y != 0:
+            pts += [x, y]
+        x += 1
+    return pts
+
+
 def big_prime(below):
     """The largest prime below the number."""
     n = below - 1
@@ -130,7 +167,7 @@ def main(date):
             rows.append(("count", a, b, p, count_points(a, b, p)))
     for p in (1000003, 10**12 + 39, big_prime(2**61), big_prime(2**62)):
         for a, b in curves.values():
-            rows.append(("big", a, b, p))
+            rows.append(("big", a, b, p, *some_points(a, b, p, 6)))
     for a, b, p in ((1, 1, 101), (3, 7, 1009), (-16, 16, 10007)):
         pt = find_point(a, b, p)
         for k in (1, 2, 3, 7, 50):
@@ -176,7 +213,7 @@ def main(date):
     head = [
         f"# generator: tools/oracle/gen_curve.py 1.0; python {platform.python_version()}; "
         f"mpmath {mp.__version__}; date {date}; precision 50 digits",
-        "# rows by first column: curve a b disc jnum jden | count a b p n | big a b p (large p, no count) |",
+        "# rows by first column: curve a b disc jnum jden | count a b p n | big a b p x y x y ... (large p: points, no count) |",
         "# mul a b p x y k rx ry | trace curve p a_p | coef11a1 n a_n | lseries s M value |",
         "# lvalue11a1 N w M value | angle a_p p theta | euler a_p p good s factor",
         "# 11a1 coefficients: eta product; counts: brute force; given at p=2, 3, 11 by the task text",

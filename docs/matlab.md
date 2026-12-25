@@ -931,7 +931,7 @@ To catch an error, use `try` and `catch`, and read `err.identifier`:
 
 ## Accuracy
 
-The library was compared with a slow, high-precision reference for each function, in `double` and in `single`. The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function.
+The library was compared with a slow, high-precision reference for each function, in `double` and in `single`. The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function that has reference rows.
 The report gives, for each function, the largest error as a multiple of the machine step of the number type times the size of the answer.
 For the functions on this page the largest multiple is 18140 (`jacobi_cn`, `f64`). The result of this binding has the same bits as the result of the Rust library.
 

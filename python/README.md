@@ -1657,7 +1657,7 @@ The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/ma
 - `em.__version__` gives the version of the compiled core.
 
 ## Accuracy
-The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists 21 functions in 64-bit and 21 in 32-bit. It has 1,657 64-bit rows (118 error cases) and 1,577 32-bit rows (148 error cases).
+The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function that has reference rows, in 64-bit and in 32-bit. A test checks that each documented function is in the report or has a stated reason why it is not.
 Each row compares a result with a high-precision reference value (mpmath at 60 digits), with `scipy.special` where it has the function, and with known identities.
 The report gives a `worst` number for each function. It is the measured error divided by the machine epsilon times the size of the value. It is not a guarantee of relative error.
 The largest `worst` number in 64-bit is 18140, for `jacobi_cn`. In 32-bit it is 44.1, for `jacobi_cn`.

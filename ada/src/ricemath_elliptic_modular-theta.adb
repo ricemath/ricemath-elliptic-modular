@@ -66,9 +66,7 @@ is
    begin
       if abs X.Re + abs X.Im <= 1.0 then
          for K in reverse 1 .. 6 loop
-            T :=
-              One
-              - Scale (Y, 1.0 / Real (2 * K * (2 * K + 1))) * T;
+            T := One - Scale (Y, 1.0 / Real (2 * K * (2 * K + 1))) * T;
          end loop;
          return X * T;
       end if;

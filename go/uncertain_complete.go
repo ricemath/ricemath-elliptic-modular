@@ -278,26 +278,34 @@ var inf1 = []float64{1}
 
 // EllipkPropagate takes values, standard deviations and an optional correlation matrix (nil is the identity).
 func EllipkPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore(namesM, inf1, v, s, r, true,
+	return ellipkCore(v, s, r, true)
+}
+
+func ellipkCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore(namesM, inf1, v, s, r, strict,
 		func() (T, error) { return Ellipk(v[0]) },
 		func(a []float64) []float64 { dk, _ := completeDeriv(a[0]); return []float64{dk} }, nil, false, false)
 }
 
 // EllipkU is Ellipk for a Measured input.
 func EllipkU[T Float](m Measured[T]) (Uncertain[T], error) {
-	return uOne(EllipkPropagate[T], m)
+	return uOne(ellipkCore[T], m)
 }
 
 // EllipePropagate is the Propagate form of EllipeU.
 func EllipePropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore(namesM, inf1, v, s, r, true,
+	return ellipeCore(v, s, r, true)
+}
+
+func ellipeCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore(namesM, inf1, v, s, r, strict,
 		func() (T, error) { return Ellipe(v[0]) },
 		func(a []float64) []float64 { _, de := completeDeriv(a[0]); return []float64{de} }, nil, false, false)
 }
 
 // EllipeU is Ellipe for a Measured input.
 func EllipeU[T Float](m Measured[T]) (Uncertain[T], error) {
-	return uOne(EllipePropagate[T], m)
+	return uOne(ellipeCore[T], m)
 }
 
 var (
@@ -336,27 +344,39 @@ func incompletePropagate[T Float](v, s []T, r [][]T, strict, second bool) (Propa
 
 // EllipfPropagate is the Propagate form of EllipfU.
 func EllipfPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return incompletePropagate(v, s, r, true, false)
+	return ellipfCore(v, s, r, true)
+}
+
+func ellipfCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return incompletePropagate(v, s, r, strict, false)
 }
 
 // EllipfU is Ellipf for Measured inputs, in the order phi, m.
 func EllipfU[T Float](phi, m Measured[T]) (Uncertain[T], error) {
-	return uOne(EllipfPropagate[T], phi, m)
+	return uOne(ellipfCore[T], phi, m)
 }
 
 // EllipeIncompletePropagate is the Propagate form of EllipeIncompleteU.
 func EllipeIncompletePropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return incompletePropagate(v, s, r, true, true)
+	return ellipeIncompleteCore(v, s, r, true)
+}
+
+func ellipeIncompleteCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return incompletePropagate(v, s, r, strict, true)
 }
 
 // EllipeIncompleteU is EllipeIncomplete for Measured inputs, in the order phi, m.
 func EllipeIncompleteU[T Float](phi, m Measured[T]) (Uncertain[T], error) {
-	return uOne(EllipeIncompletePropagate[T], phi, m)
+	return uOne(ellipeIncompleteCore[T], phi, m)
 }
 
 // EllippiPropagate is the Propagate form of EllippiU.
 func EllippiPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore([]string{"n", "m"}, []float64{1, 1}, v, s, r, true,
+	return ellippiCore(v, s, r, true)
+}
+
+func ellippiCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore([]string{"n", "m"}, []float64{1, 1}, v, s, r, strict,
 		func() (T, error) { return Ellippi(v[0], v[1]) },
 		func(a []float64) []float64 { dn, dm := piPart(a[0], 0, a[1], true); return []float64{dn, dm} },
 		nil, false, false)
@@ -364,24 +384,28 @@ func EllippiPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
 
 // EllippiU is Ellippi for Measured inputs, in the order n, m.
 func EllippiU[T Float](n, m Measured[T]) (Uncertain[T], error) {
-	return uOne(EllippiPropagate[T], n, m)
+	return uOne(ellippiCore[T], n, m)
 }
 
 // EllippiIncompletePropagate is the Propagate form of EllippiIncompleteU.
 func EllippiIncompletePropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
+	return ellippiIncompleteCore(v, s, r, true)
+}
+
+func ellippiIncompleteCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
 	grad := func(a []float64) []float64 { g := piIncompleteGrad(a[0], a[1], a[2]); return g[:] }
 	steps := func(a, u []float64) []seamStep {
 		value := func(p float64) (float64, bool) { x, err := EllippiIncomplete(a[0], p, a[2]); return x, err == nil }
 		slope := func(p float64) float64 { return piIncompleteGrad(a[0], p, a[2])[1] }
 		return phiStep(a[1], u[1], value, slope)
 	}
-	return completeCore([]string{"n", "phi", "m"}, []float64{1, math.Inf(1), 1}, v, s, r, true,
+	return completeCore([]string{"n", "phi", "m"}, []float64{1, math.Inf(1), 1}, v, s, r, strict,
 		func() (T, error) { return EllippiIncomplete(v[0], v[1], v[2]) }, grad, steps, false, false)
 }
 
 // EllippiIncompleteU is EllippiIncomplete for Measured inputs, in the order n, phi, m.
 func EllippiIncompleteU[T Float](n, phi, m Measured[T]) (Uncertain[T], error) {
-	return uOne(EllippiIncompletePropagate[T], n, phi, m)
+	return uOne(ellippiIncompleteCore[T], n, phi, m)
 }
 
 // --- Carlson functions ---
@@ -508,60 +532,80 @@ func rgGrad(x, y, z float64) []float64 {
 
 // CarlsonRfPropagate is the Propagate form of CarlsonRfU.
 func CarlsonRfPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore(namesXYZ, maxOf[T](3), v, s, r, true,
+	return carlsonRfCore(v, s, r, true)
+}
+
+func carlsonRfCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore(namesXYZ, maxOf[T](3), v, s, r, strict,
 		func() (T, error) { return CarlsonRf(v[0], v[1], v[2]) },
 		func(a []float64) []float64 { return rfGrad(a[0], a[1], a[2]) }, nil, true, false)
 }
 
 // CarlsonRfU is CarlsonRf for Measured inputs, in the order x, y, z.
 func CarlsonRfU[T Float](x, y, z Measured[T]) (Uncertain[T], error) {
-	return uOne(CarlsonRfPropagate[T], x, y, z)
+	return uOne(carlsonRfCore[T], x, y, z)
 }
 
 // CarlsonRdPropagate is the Propagate form of CarlsonRdU.
 func CarlsonRdPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore(namesXYZ, maxOf[T](3), v, s, r, true,
+	return carlsonRdCore(v, s, r, true)
+}
+
+func carlsonRdCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore(namesXYZ, maxOf[T](3), v, s, r, strict,
 		func() (T, error) { return CarlsonRd(v[0], v[1], v[2]) },
 		func(a []float64) []float64 { return rdGrad(a[0], a[1], a[2]) }, nil, true, false)
 }
 
 // CarlsonRdU is CarlsonRd for Measured inputs, in the order x, y, z.
 func CarlsonRdU[T Float](x, y, z Measured[T]) (Uncertain[T], error) {
-	return uOne(CarlsonRdPropagate[T], x, y, z)
+	return uOne(carlsonRdCore[T], x, y, z)
 }
 
 // CarlsonRcPropagate is the Propagate form of CarlsonRcU.
 func CarlsonRcPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore([]string{"x", "y"}, maxOf[T](2), v, s, r, true,
+	return carlsonRcCore(v, s, r, true)
+}
+
+func carlsonRcCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore([]string{"x", "y"}, maxOf[T](2), v, s, r, strict,
 		func() (T, error) { return CarlsonRc(v[0], v[1]) },
 		func(a []float64) []float64 { return rcGrad(a[0], a[1]) }, nil, true, true)
 }
 
 // CarlsonRcU is CarlsonRc for Measured inputs, in the order x, y.
 func CarlsonRcU[T Float](x, y Measured[T]) (Uncertain[T], error) {
-	return uOne(CarlsonRcPropagate[T], x, y)
+	return uOne(carlsonRcCore[T], x, y)
 }
 
 // CarlsonRjPropagate is the Propagate form of CarlsonRjU.
 func CarlsonRjPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore([]string{"x", "y", "z", "p"}, maxOf[T](4), v, s, r, true,
+	return carlsonRjCore(v, s, r, true)
+}
+
+func carlsonRjCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore([]string{"x", "y", "z", "p"}, maxOf[T](4), v, s, r, strict,
 		func() (T, error) { return CarlsonRj(v[0], v[1], v[2], v[3]) },
 		func(a []float64) []float64 { return rjGrad(a[0], a[1], a[2], a[3]) }, nil, true, false)
 }
 
 // CarlsonRjU is CarlsonRj for Measured inputs, in the order x, y, z, p.
 func CarlsonRjU[T Float](x, y, z, p Measured[T]) (Uncertain[T], error) {
-	return uOne(CarlsonRjPropagate[T], x, y, z, p)
+	return uOne(carlsonRjCore[T], x, y, z, p)
 }
 
 // CarlsonRgPropagate is the Propagate form of CarlsonRgU.
 func CarlsonRgPropagate[T Float](v, s []T, r [][]T) (Propagated[T], error) {
-	return completeCore(namesXYZ, maxOf[T](3), v, s, r, true,
+	return carlsonRgCore(v, s, r, true)
+}
+
+func carlsonRgCore[T Float](v, s []T, r [][]T, strict bool) (Propagated[T], error) {
+	return completeCore(namesXYZ, maxOf[T](3), v, s, r, strict,
 		func() (T, error) { return CarlsonRg(v[0], v[1], v[2]) },
 		func(a []float64) []float64 { return rgGrad(a[0], a[1], a[2]) }, nil, true, false)
 }
 
 // CarlsonRgU is CarlsonRg for Measured inputs, in the order x, y, z.
 func CarlsonRgU[T Float](x, y, z Measured[T]) (Uncertain[T], error) {
-	return uOne(CarlsonRgPropagate[T], x, y, z)
+	return uOne(carlsonRgCore[T], x, y, z)
 }

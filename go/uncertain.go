@@ -367,20 +367,6 @@ func toPropagated[T Float](plain T, a assembled) (Propagated[T], error) {
 	return Propagated[T]{Output: Uncertain[T]{Value: plain, StdDev: std, Warning: a.warning}, Gradient: grad}, nil
 }
 
-// one runs a single-output U function from its Measured inputs.
-func oneOutput[T Float](f func(v, s []T, r [][]T) (Propagated[T], error), in ...Measured[T]) (Uncertain[T], error) {
-	v := make([]T, len(in))
-	s := make([]T, len(in))
-	for i, m := range in {
-		v[i], s[i] = m.Value, m.StdDev
-	}
-	p, err := f(v, s, nil)
-	if err != nil {
-		return Uncertain[T]{}, err
-	}
-	return p.Output, nil
-}
-
 func splitMeasured[T Float](in ...Measured[T]) (v, s []T) {
 	v = make([]T, len(in))
 	s = make([]T, len(in))
@@ -392,6 +378,11 @@ func splitMeasured[T Float](in ...Measured[T]) (v, s []T) {
 
 // uOne runs the Propagate form with the non-strict rule of a U function:
 // an input with std_dev 0 does not need a finite slope.
-func uOne[T Float](f func(v, s []T, r [][]T) (Propagated[T], error), in ...Measured[T]) (Uncertain[T], error) {
-	return oneOutput(f, in...)
+func uOne[T Float](f func(v, s []T, r [][]T, strict bool) (Propagated[T], error), in ...Measured[T]) (Uncertain[T], error) {
+	v, s := splitMeasured(in...)
+	p, err := f(v, s, nil, false)
+	if err != nil {
+		return Uncertain[T]{}, err
+	}
+	return p.Output, nil
 }

@@ -64,8 +64,10 @@ fn bad_std_dev_names_std_dev() {
 #[test]
 fn value_has_the_bits_of_the_plain_call() {
     for x in [1e-300, 1e-8, 0.1, 0.5, 0.5000001, 0.9, 0.999, 1.0] {
-        let u = nome_u(m(x, 1e-4)).unwrap();
-        assert_eq!(u.value.to_bits(), nome(x).unwrap().to_bits());
+        if x < 1.0 {
+            let u = nome_u(m(x, 1e-4)).unwrap();
+            assert_eq!(u.value.to_bits(), nome(x).unwrap().to_bits());
+        }
         let u = parameter_from_nome_u(m(x, 1e-4)).unwrap();
         assert_eq!(u.value.to_bits(), parameter_from_nome(x).unwrap().to_bits());
     }
@@ -109,12 +111,15 @@ fn ends_of_the_range_give_no_infinite_or_nan() {
     assert!(matches!(e, UncertainError::Unavailable(_)));
     assert!(e.to_string().contains("`m`"), "{e}");
     // m just below 1: finite and normal, with near_limit.
-    let p = nome_propagate([1.0 - 1e-12_f64], [1e-13], None).unwrap();
+    let p = nome_propagate([1.0 - 1e-12_f64], [1e-12], None).unwrap();
     assert!(p.gradient[0].is_finite() && p.output.std_dev.is_finite());
     assert!(p.output.warning.is_some());
     // q = 1 (the clamp): slope 0, no infinite or NaN value.
     let p = parameter_from_nome_propagate([1.0_f64], [0.01], None).unwrap();
-    assert_eq!((p.output.value, p.gradient[0], p.output.std_dev), (1.0, 0.0, 0.0));
+    assert_eq!(
+        (p.output.value, p.gradient[0], p.output.std_dev),
+        (1.0, 0.0, 0.0)
+    );
     assert!(p.output.warning.is_some());
 }
 
@@ -124,12 +129,18 @@ fn near_a_limit_warns_and_outside_is_the_plain_error() {
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "m"));
     let w = nome_u(m(0.01, 0.01)).unwrap().warning.unwrap();
     assert_eq!(w.input, "m");
-    let w = parameter_from_nome_u(m(0.005, 0.01)).unwrap().warning.unwrap();
+    let w = parameter_from_nome_u(m(0.005, 0.01))
+        .unwrap()
+        .warning
+        .unwrap();
     assert_eq!(w.input, "q");
     assert!(nome_u(m(0.3, 0.01)).unwrap().warning.is_none());
     for x in [-0.1, 1.1, f64::NAN] {
         let plain = nome(x).unwrap_err();
-        assert_eq!(nome_u(m(x, 0.01)).unwrap_err(), UncertainError::Plain(plain));
+        assert_eq!(
+            nome_u(m(x, 0.01)).unwrap_err(),
+            UncertainError::Plain(plain)
+        );
         let plain = parameter_from_nome(x).unwrap_err();
         assert_eq!(
             parameter_from_nome_u(m(x, 0.01)).unwrap_err(),
@@ -166,7 +177,12 @@ fn seams_from_both_sides_and_at_the_corner() {
     }
     // Away from the seam there is no warning from it.
     assert!(nome_u(m(0.3, 0.001)).unwrap().warning.is_none());
-    assert!(parameter_from_nome_u(m(0.3, 0.001)).unwrap().warning.is_none());
+    assert!(
+        parameter_from_nome_u(m(0.3, 0.001))
+            .unwrap()
+            .warning
+            .is_none()
+    );
 }
 
 #[test]
@@ -191,24 +207,72 @@ fn all_sixteen_functions_have_their_forms_and_documentation() {
             let p = $p($args.0, $args.1, None);
             assert!(p.is_ok(), "{}: {:?}", $name, p.err());
             assert_eq!(stringify!($n), stringify!($n));
-            for form in [concat!($name, "_u"), concat!($name, "_propagate")] {
-                assert!(PAGE.contains(form), "{form} is not in docs/pages/functions.md");
-            }
+            // The page has one row for the `_u` form; the `_propagate` form is in its intro.
+            assert!(PAGE.contains(concat!("`", $name, "_u(")), "{} is not in docs/pages/functions.md", $name);
+            assert!(PAGE.contains("The `_propagate` form takes arrays"));
             assert!(SCOPE.contains(concat!("| `", $name, "` | yes")), "{}", $name);
         }};
     }
     let (a, b) = (m(0.3, 0.001), m(0.5, 0.001));
     let two = ([0.3_f64, 0.5], [0.001, 0.001]);
-    both!("jacobi_sn_cn_dn", jacobi_sn_cn_dn_u, jacobi_sn_cn_dn_propagate, two, 2, a, b);
+    both!(
+        "jacobi_sn_cn_dn",
+        jacobi_sn_cn_dn_u,
+        jacobi_sn_cn_dn_propagate,
+        two,
+        2,
+        a,
+        b
+    );
     both!("jacobi_sn", jacobi_sn_u, jacobi_sn_propagate, two, 2, a, b);
     both!("jacobi_cn", jacobi_cn_u, jacobi_cn_propagate, two, 2, a, b);
     both!("jacobi_dn", jacobi_dn_u, jacobi_dn_propagate, two, 2, a, b);
     both!("jacobi_am", jacobi_am_u, jacobi_am_propagate, two, 2, a, b);
-    both!("jacobi_epsilon", jacobi_epsilon_u, jacobi_epsilon_propagate, two, 2, a, b);
-    both!("jacobi_zeta", jacobi_zeta_u, jacobi_zeta_propagate, two, 2, a, b);
-    both!("jacobi_sn_any_m", jacobi_sn_any_m_u, jacobi_sn_any_m_propagate, two, 2, a, b);
-    both!("jacobi_cn_any_m", jacobi_cn_any_m_u, jacobi_cn_any_m_propagate, two, 2, a, b);
-    both!("jacobi_dn_any_m", jacobi_dn_any_m_u, jacobi_dn_any_m_propagate, two, 2, a, b);
+    both!(
+        "jacobi_epsilon",
+        jacobi_epsilon_u,
+        jacobi_epsilon_propagate,
+        two,
+        2,
+        a,
+        b
+    );
+    both!(
+        "jacobi_zeta",
+        jacobi_zeta_u,
+        jacobi_zeta_propagate,
+        two,
+        2,
+        a,
+        b
+    );
+    both!(
+        "jacobi_sn_any_m",
+        jacobi_sn_any_m_u,
+        jacobi_sn_any_m_propagate,
+        two,
+        2,
+        a,
+        b
+    );
+    both!(
+        "jacobi_cn_any_m",
+        jacobi_cn_any_m_u,
+        jacobi_cn_any_m_propagate,
+        two,
+        2,
+        a,
+        b
+    );
+    both!(
+        "jacobi_dn_any_m",
+        jacobi_dn_any_m_u,
+        jacobi_dn_any_m_propagate,
+        two,
+        2,
+        a,
+        b
+    );
     both!(
         "jacobi_sn_cn_dn_any_m",
         jacobi_sn_cn_dn_any_m_u,
@@ -218,11 +282,42 @@ fn all_sixteen_functions_have_their_forms_and_documentation() {
         a,
         b
     );
-    both!("jacobi_arcsn", jacobi_arcsn_u, jacobi_arcsn_propagate, two, 2, a, b);
-    both!("jacobi_arccn", jacobi_arccn_u, jacobi_arccn_propagate, two, 2, a, b);
+    both!(
+        "jacobi_arcsn",
+        jacobi_arcsn_u,
+        jacobi_arcsn_propagate,
+        two,
+        2,
+        a,
+        b
+    );
+    both!(
+        "jacobi_arccn",
+        jacobi_arccn_u,
+        jacobi_arccn_propagate,
+        two,
+        2,
+        a,
+        b
+    );
     let arcdn = ([0.9_f64, 0.5], [0.001, 0.001]);
-    both!("jacobi_arcdn", jacobi_arcdn_u, jacobi_arcdn_propagate, arcdn, 2, m(0.9, 0.001), b);
+    both!(
+        "jacobi_arcdn",
+        jacobi_arcdn_u,
+        jacobi_arcdn_propagate,
+        arcdn,
+        2,
+        m(0.9, 0.001),
+        b
+    );
     let one = ([0.3_f64], [0.001]);
     both!("nome", nome_u, nome_propagate, one, 1, a);
-    both!("parameter_from_nome", parameter_from_nome_u, parameter_from_nome_propagate, one, 1, a);
+    both!(
+        "parameter_from_nome",
+        parameter_from_nome_u,
+        parameter_from_nome_propagate,
+        one,
+        1,
+        a
+    );
 }

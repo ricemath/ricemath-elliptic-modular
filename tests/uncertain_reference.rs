@@ -46,11 +46,7 @@ fn run(name: &str, a: &[f64], sd: &[f64]) -> (f64, f64, f64) {
         "carlson_rj" => go!(carlson_rj(a[0], a[1], a[2], a[3]), carlson_rj_propagate, 4),
         "carlson_rg" => go!(carlson_rg(a[0], a[1], a[2]), carlson_rg_propagate, 3),
         "nome" => go!(nome(a[0]), nome_propagate, 1),
-        "parameter_from_nome" => go!(
-            parameter_from_nome(a[0]),
-            parameter_from_nome_propagate,
-            1
-        ),
+        "parameter_from_nome" => go!(parameter_from_nome(a[0]), parameter_from_nome_propagate, 1),
         other => panic!("unknown function {other}"),
     }
 }

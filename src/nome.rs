@@ -56,7 +56,7 @@ use crate::complete::{agm, ellipk};
 use crate::error::{Error, check_range, value};
 use crate::float::Float;
 use crate::uncertain::{
-    Measured, Propagated, Seam, Uncertain, UncertainError, Unavailable, as_f64, check_correlation,
+    Measured, Propagated, Seam, Unavailable, Uncertain, UncertainError, as_f64, check_correlation,
     near_limit, propagate_std_dev, require_slope, round_once, seam,
 };
 
@@ -300,7 +300,16 @@ fn nome_core<T: Float>(
     }
     let plain = nome(m)?;
     let (m64, u) = (as_f64(m), as_f64(sd));
-    finish("m", m, sd, plain, nome_slope(m64), nome_step(m64, u), r, strict)
+    finish(
+        "m",
+        m,
+        sd,
+        plain,
+        nome_slope(m64),
+        nome_step(m64, u),
+        r,
+        strict,
+    )
 }
 
 /// Converts the elliptic parameter into a nome, with the standard deviation of the nome. Use it when `m` has an uncertainty.
@@ -422,7 +431,16 @@ fn pfn_core<T: Float>(
     }
     let plain = parameter_from_nome(q)?;
     let (q64, u) = (as_f64(q), as_f64(sd));
-    finish("q", q, sd, plain, pfn_slope(q64), pfn_step(q64, u), r, strict)
+    finish(
+        "q",
+        q,
+        sd,
+        plain,
+        pfn_slope(q64),
+        pfn_step(q64, u),
+        r,
+        strict,
+    )
 }
 
 /// Converts a real nome into the elliptic parameter, with the standard deviation of the parameter. Use it when `q` has an uncertainty.

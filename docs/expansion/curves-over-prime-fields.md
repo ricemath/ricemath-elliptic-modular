@@ -1,6 +1,6 @@
 # Elliptic curves over prime fields (module `curve`)
 
-Status: implemented in Rust. Later tasks for other languages read this page for the signatures.
+Status: implemented in Rust, Go and Ada. Later tasks for other languages read this page for the signatures.
 The module is `ricemath_elliptic_modular::curve`. It is `no_std`, allocates nothing (the caller gives
 the work memory), and uses `libm` for `f64` functions. It is not constant time: do not use it for
 cryptography. No present function changed; every present result is bit for bit the same
@@ -94,4 +94,4 @@ The tests checked p = 1000003 and 1000000000039 and 2305843009213693951 in the s
 - The constant 1.54 in the bound for `s > 11/6` comes from a computer search of `d(n) / n^(1/3)`,
   not from a proof.
 - Primes `p = 2`, `p = 3` and primes of bad reduction of the short model: the caller gives `a_p`.
-- Other language folders (`capi/`, `go/`, ...): later tasks.
+- Languages: Go (`go/curve.go`) and Ada (`ada/src/ricemath_elliptic_modular-curve.ads`) have all the functions, tested against `tests/data/curve.tsv`. Not yet: WebAssembly, JavaScript and Excel (the wrapper passes `f64` and calls the C API, which has no curve functions), `capi/` and the other folders: later tasks.

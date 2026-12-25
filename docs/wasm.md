@@ -332,3 +332,8 @@ theta3: {"re":1.1880593789100358,"im":-0.01573971879464602}
 reduceTau: {"tau":{"re":0.4615384615384614,"im":2.3076923076923075},"a":2,"b":-1,"c":1,"d":0,"eta_root":23}
 ellipk error: status=257 code=invalid_input input=m reason=outside the domain of the function
 ```
+
+## Curves over a prime field
+
+The curve functions are not in this language yet. This module wraps the C API (`capi/`), which has no curve functions, and its calls pass numbers as `f64`, which cannot hold a prime or a count above 2^53 exactly. A later task adds the C functions first.
+

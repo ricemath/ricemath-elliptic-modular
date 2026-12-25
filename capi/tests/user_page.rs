@@ -1,6 +1,13 @@
 //! Check the C user page against the header and execute its displayed examples.
 use core::fmt::Write;
-use std::{fs, path::PathBuf, process::Command};
+use std::fs;
+#[cfg(all(unix, not(target_env = "musl")))]
+use std::{path::PathBuf, process::Command};
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const HEADER: &str = include_str!("../include/ricemath_elliptic.h");
@@ -100,6 +107,7 @@ fn examples(page: &str) -> Result<Vec<(&str, &str)>, Box<dyn core::error::Error>
         .collect()
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn library_archive() -> Result<PathBuf, Box<dyn core::error::Error>> {
     let executable = std::env::current_exe()?;
     let profile = executable
@@ -132,6 +140,7 @@ fn library_archive() -> Result<PathBuf, Box<dyn core::error::Error>> {
         .ok_or_else(|| "C static library was not built".into())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn every_c_example_prints_the_documented_output() {
     // Given each C block, when compiled and run through the binding, then its output equals the next text block.
@@ -171,6 +180,9 @@ fn every_c_example_prints_the_documented_output() {
     let binary = directory.join("examples");
     fs::write(&input, source).unwrap();
     let library = library_archive().unwrap();
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let compile = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root.join("capi/include"))

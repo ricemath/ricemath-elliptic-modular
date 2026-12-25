@@ -52,9 +52,13 @@
 //! This is `m = (theta2(0, q) / theta3(0, q))^4` with the factor `q^(1/4)` of `theta2` taken
 //! out, so no root of `q` is rounded.
 
-use crate::complete::agm;
+use crate::complete::{agm, ellipk};
 use crate::error::{Error, check_range, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Measured, Propagated, Seam, Uncertain, UncertainError, Unavailable, as_f64, check_correlation,
+    near_limit, propagate_std_dev, require_slope, round_once, seam,
+};
 
 /// Converts the elliptic parameter, a number that controls the shape of the functions, into a nome. Use the nome as the input that controls a theta series.
 ///
@@ -190,4 +194,284 @@ fn theta_null_sums<T: Float>(q: T) -> Result<(T, T), Error> {
     Err(Error::NoConvergence {
         reason: "the theta-null sums of the parameter",
     })
+}
+
+/// Rounding floor of a seam step: below this the step is rounding noise, not a step.
+fn step_floor(v: f64) -> f64 {
+    64.0 * f64::EPSILON * (1.0 + libm::fabs(v))
+}
+
+/// The shared end of the four uncertain forms: checks, warnings, slope, seam, rounding.
+///
+/// `g` is the exact derivative in `f64`; `step` is the step of the value across a seam that
+/// lies within 2 standard deviations of the nominal point (`None` when there is none).
+#[allow(clippy::too_many_arguments)]
+fn finish<T: Float>(
+    name: &'static str,
+    v: T,
+    s: T,
+    plain: T,
+    g: f64,
+    step: Option<f64>,
+    corr: Option<&[[T; 1]; 1]>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    if !(s >= T::ZERO && s.is_finite()) {
+        return Err(UncertainError::BadStdDev { input: name });
+    }
+    if let Some(r) = corr {
+        check_correlation(r)?;
+    }
+    let u = as_f64(s);
+    let mut warning = near_limit(name, v, s, T::ZERO, T::ONE)?;
+    if (strict || u > 0.0) && !g.is_finite() {
+        require_slope(name, 1.0_f64, g).map_err(UncertainError::Unavailable)?;
+    }
+    // The slope of an exact input is not used.
+    let g = if u == 0.0 && !g.is_finite() { 0.0 } else { g };
+    let base = propagate_std_dev(&[g], &[u], None)?;
+    let (mut std, mut scale) = (base, 1.0_f64);
+    if let Some(st) = step {
+        match seam(name, st, base) {
+            Seam::Corner {
+                std_dev,
+                scale: sc,
+                warning: w,
+            } => {
+                std = std_dev;
+                scale = sc;
+                warning = warning.or(Some(w));
+            }
+            Seam::Jump(j) => return Err(UncertainError::Unavailable(j)),
+        }
+    }
+    let grad = round_once::<T>(g * scale);
+    let std_t = round_once::<T>(std);
+    if !grad.is_finite() || !std_t.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the std_dev or the gradient is not finite in this type",
+        }));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value: plain,
+            std_dev: std_t,
+            warning,
+        },
+        gradient: [grad],
+    })
+}
+
+/// The step of `nome` across the seam `m = 1/2`, when it is within 2 standard deviations.
+fn nome_step(m: f64, u: f64) -> Option<f64> {
+    if !(u > 0.0 && libm::fabs(m - 0.5) <= 2.0 * u) {
+        return None;
+    }
+    let a = nome_series(0.5_f64);
+    let raw = nome_agm(0.5_f64).map_or(0.0, |b| libm::fabs(a - b));
+    Some(if raw <= step_floor(a) { 0.0 } else { raw })
+}
+
+/// The slope `dq/dm = pi^2 q / (4 m (1 - m) K(m)^2)` in `f64`; `1/16` at 0, infinite at 1.
+fn nome_slope(m: f64) -> f64 {
+    if m <= 0.0 {
+        return 1.0 / 16.0;
+    }
+    if m >= 1.0 {
+        return f64::INFINITY;
+    }
+    match (nome(m), ellipk(m)) {
+        (Ok(q), Ok(k)) => {
+            core::f64::consts::PI * core::f64::consts::PI * q / (4.0 * m * (1.0 - m) * k * k)
+        }
+        _ => f64::NAN,
+    }
+}
+
+fn nome_core<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let (m, sd) = (v[0], s[0]);
+    if !(sd >= T::ZERO && sd.is_finite()) {
+        return Err(UncertainError::BadStdDev { input: "m" });
+    }
+    let plain = nome(m)?;
+    let (m64, u) = (as_f64(m), as_f64(sd));
+    finish("m", m, sd, plain, nome_slope(m64), nome_step(m64, u), r, strict)
+}
+
+/// Converts the elliptic parameter into a nome, with the standard deviation of the nome. Use it when `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument, `m`. The value has the bits of the plain [`nome`] result; the
+/// standard deviation comes from the exact slope `pi^2 q / (4 m (1 - m) K(m)^2)`. Within 2
+/// standard deviations of a limit of `[0, 1]`, or of the seam `m = 1/2` (a corner), the result
+/// has the `near_limit` warning. At `m = 1` the slope is infinite: with a `std_dev` above 0 the
+/// call gives [`UncertainError::Unavailable`] with a reason that names `m`. A nominal value
+/// outside `[0, 1]` is the plain error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::nome::{nome, nome_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = nome_u(Measured::new(0.3_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, nome(0.3_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nome_propagate`] gives the gradient too; [`parameter_from_nome_u`]. Reading aid: [Wikipedia: Nome (mathematics)](https://en.wikipedia.org/wiki/Nome_(mathematics)).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`]; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn nome_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
+    nome_core([m.value()], [m.std_dev()], r, strict).map(|p| p.output)
+}
+
+/// Converts the elliptic parameter into a nome, with the standard deviation and the gradient, and an optional correlation matrix. Use it when you need the partial derivative.
+///
+/// # Usage
+///
+/// Pass the value and the standard deviation as arrays of one element, in the order of
+/// [`nome`]; pass `None` for the identity matrix. The gradient holds the partial derivative,
+/// also of an exact input; at `m = 1` it is infinite, so the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::nome::nome_propagate;
+/// let p = nome_propagate([0.3_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite() && p.gradient[0] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nome_u`] takes a [`Measured`] input. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn nome_propagate<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    nome_core(v, s, r, true)
+}
+
+/// The step of `parameter_from_nome` across the seam `q = 0.9`, when within 2 standard deviations.
+fn pfn_step(q: f64, u: f64) -> Option<f64> {
+    if !(u > 0.0 && libm::fabs(q - 0.9) <= 2.0 * u) {
+        return None;
+    }
+    let raw = theta_null_sums(0.9_f64).map_or(0.0, |(s2, s3)| {
+        let r = s2 / s3;
+        let r2 = r * r;
+        libm::fabs(1.0 - 16.0 * 0.9 * (r2 * r2))
+    });
+    Some(if raw <= step_floor(1.0) { 0.0 } else { raw })
+}
+
+/// The slope `dm/dq = 16 (1 - m) s2^4` in `f64`; 16 at 0, and 0 from `q = 0.9` (the clamp).
+fn pfn_slope(q: f64) -> f64 {
+    if q <= 0.0 {
+        return 16.0;
+    }
+    if q >= 0.9 {
+        return 0.0;
+    }
+    match (parameter_from_nome(q), theta_null_sums(q)) {
+        (Ok(m), Ok((s2, _))) => {
+            let s22 = s2 * s2;
+            16.0 * (1.0 - m) * (s22 * s22)
+        }
+        _ => f64::NAN,
+    }
+}
+
+fn pfn_core<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let (q, sd) = (v[0], s[0]);
+    if !(sd >= T::ZERO && sd.is_finite()) {
+        return Err(UncertainError::BadStdDev { input: "q" });
+    }
+    let plain = parameter_from_nome(q)?;
+    let (q64, u) = (as_f64(q), as_f64(sd));
+    finish("q", q, sd, plain, pfn_slope(q64), pfn_step(q64, u), r, strict)
+}
+
+/// Converts a real nome into the elliptic parameter, with the standard deviation of the parameter. Use it when `q` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument, `q`. The value has the bits of the plain [`parameter_from_nome`]
+/// result; the standard deviation comes from the exact slope `16 (1 - m) s2^4`, with
+/// `s2 = sum q^(n (n + 1))`. From `q = 0.9` the plain result is exactly 1 and the slope is 0.
+/// Within 2 standard deviations of a limit of `[0, 1]`, or of the seam `q = 0.9` (a corner),
+/// the result has the `near_limit` warning. A nominal value outside `[0, 1]` is the plain error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::nome::{parameter_from_nome, parameter_from_nome_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = parameter_from_nome_u(Measured::new(0.1_f64, 0.002).unwrap()).unwrap();
+/// assert_eq!(r.value, parameter_from_nome(0.1_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`parameter_from_nome_propagate`] gives the gradient too; [`nome_u`]. Reading aid: [Wikipedia: Nome (mathematics)](https://en.wikipedia.org/wiki/Nome_(mathematics)).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+pub fn parameter_from_nome_u<T: Float>(q: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
+    pfn_core([q.value()], [q.std_dev()], r, strict).map(|p| p.output)
+}
+
+/// Converts a real nome into the elliptic parameter, with the standard deviation and the gradient, and an optional correlation matrix. Use it when you need the partial derivative.
+///
+/// # Usage
+///
+/// Pass the value and the standard deviation as arrays of one element, in the order of
+/// [`parameter_from_nome`]; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative, also of an exact input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::nome::parameter_from_nome_propagate;
+/// let p = parameter_from_nome_propagate([0.1_f64], [0.002], None).unwrap();
+/// assert!(p.gradient[0].is_finite() && p.gradient[0] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`parameter_from_nome_u`] takes a [`Measured`] input. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+pub fn parameter_from_nome_propagate<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    pfn_core(v, s, r, true)
 }

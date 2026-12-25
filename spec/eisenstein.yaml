@@ -15,7 +15,7 @@ citations:
   - source: "The Eisenstein series and their modular transformation, as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "NIST Digital Library of Mathematical Functions, chapters 23 (the source that the plan row DISC-3 names)"
+  - source: "NIST Digital Library of Mathematical Functions, chapters 23"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause) 1.3.0: jtheta (route S: E4 = (theta2^8 + theta3^8 + theta4^8) / 2 and the theta form of E6)"

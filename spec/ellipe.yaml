@@ -15,7 +15,7 @@ citations:
   - source: "The AGM form of the complete elliptic integrals, as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "NIST Digital Library of Mathematical Functions, chapters 19 (the source that the plan row DISC-3 names)"
+  - source: "NIST Digital Library of Mathematical Functions, chapters 19"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause) 1.3.0: ellipe"

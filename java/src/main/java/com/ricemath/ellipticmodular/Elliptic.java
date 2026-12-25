@@ -1778,4 +1778,324 @@ public final class Elliptic {
             return Native.complexF32(o, 0);
         }
     }
+
+    /**
+     * The discriminant of y^2 = x^3 + a x + b, exact.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @return the discriminant
+     * @throws EllipticException when the library rejects the input
+     */
+    public static java.math.BigInteger curveDiscriminant(long a, long b) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(16, 8);
+            Native.call(a, "rm_elliptic_curve_discriminant", "ll", o, a, b);
+            return Native.i128(o, 0);
+        }
+    }
+
+    /**
+     * The j-invariant as a double.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @return the j-invariant
+     * @throws EllipticException when the library rejects the input
+     */
+    public static double curveJInvariant(long a, long b) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(8, 8);
+            Native.call(a, "rm_elliptic_curve_j_invariant", "ll", o, a, b);
+            return o.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * The j-invariant as a reduced fraction.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @return the j-invariant
+     * @throws EllipticException when the library rejects the input
+     */
+    public static Fraction curveJInvariantFraction(long a, long b) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(32, 8);
+            Native.call(a, "rm_elliptic_curve_j_invariant_fraction", "ll", o, a, b);
+            return new Fraction(Native.i128(o, 0), Native.i128(o, 16));
+        }
+    }
+
+    /**
+     * Tells whether the point is on the curve over F_p.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @param pt the point
+     * @return true when the point is on the curve
+     * @throws EllipticException when the library rejects the input
+     */
+    public static boolean curveIsOnCurve(long a, long b, long p, CurvePoint pt) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(4, 8);
+            Native.call(a, "rm_elliptic_curve_is_on_curve", "lllp", o, a, b, p, Native.write(a, pt));
+            return o.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * The negative of a point.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @param pt the point
+     * @return the negative point
+     * @throws EllipticException when the library rejects the input
+     */
+    public static CurvePoint curveNeg(long a, long b, long p, CurvePoint pt) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(24, 8);
+            Native.call(a, "rm_elliptic_curve_neg", "lllp", o, a, b, p, Native.write(a, pt));
+            return Native.point(o);
+        }
+    }
+
+    /**
+     * The sum of two points.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @param p1 the first point
+     * @param p2 the second point
+     * @return the sum
+     * @throws EllipticException when the library rejects the input
+     */
+    public static CurvePoint curveAdd(long a, long b, long p, CurvePoint p1, CurvePoint p2) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(24, 8);
+            Native.call(a, "rm_elliptic_curve_add", "lllpp", o, a, b, p, Native.write(a, p1), Native.write(a, p2));
+            return Native.point(o);
+        }
+    }
+
+    /**
+     * Twice a point.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @param pt the point
+     * @return twice the point
+     * @throws EllipticException when the library rejects the input
+     */
+    public static CurvePoint curveDouble(long a, long b, long p, CurvePoint pt) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(24, 8);
+            Native.call(a, "rm_elliptic_curve_double", "lllp", o, a, b, p, Native.write(a, pt));
+            return Native.point(o);
+        }
+    }
+
+    /**
+     * The point k P.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @param pt the point
+     * @param k the multiplier k, an unsigned 64-bit number
+     * @return k times the point
+     * @throws EllipticException when the library rejects the input
+     */
+    public static CurvePoint curveScalarMul(long a, long b, long p, CurvePoint pt, long k) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(24, 8);
+            Native.call(a, "rm_elliptic_curve_scalar_mul", "lllpl", o, a, b, p, Native.write(a, pt), k);
+            return Native.point(o);
+        }
+    }
+
+    /**
+     * The number of points over F_p by the Legendre sum.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @return the number of points, unsigned
+     * @throws EllipticException when the library rejects the input
+     */
+    public static long curvePointCountLegendre(long a, long b, long p) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(8, 8);
+            Native.call(a, "rm_elliptic_curve_point_count_legendre", "lll", o, a, b, p);
+            return o.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * The Frobenius trace p + 1 - count.
+     *
+     * @param p the prime p, an unsigned 64-bit number
+     * @param count the number of points, unsigned
+     * @return the trace
+     * @throws EllipticException when the library rejects the input
+     */
+    public static long frobeniusTrace(long p, long count) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(8, 8);
+            Native.call(a, "rm_elliptic_frobenius_trace", "ll", o, p, count);
+            return o.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * The Sato-Tate angle acos(a_p / (2 sqrt p)).
+     *
+     * @param aP the Frobenius trace
+     * @param p the prime p, an unsigned 64-bit number
+     * @return the angle in radians
+     * @throws EllipticException when the library rejects the input
+     */
+    public static double satoTateAngle(long aP, long p) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(8, 8);
+            Native.call(a, "rm_elliptic_sato_tate_angle", "ll", o, aP, p);
+            return o.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * The Euler factor at s.
+     *
+     * @param aP the Frobenius trace
+     * @param p the prime p, an unsigned 64-bit number
+     * @param good 1 for good reduction, 0 for bad
+     * @param s the point s
+     * @return the factor
+     * @throws EllipticException when the library rejects the input
+     */
+    public static double eulerFactor(long aP, long p, int good, double s) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment o = a.allocate(8, 8);
+            Native.call(a, "rm_elliptic_euler_factor", "llid", o, aP, p, good, s);
+            return o.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * The number of points over F_p.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @return the number of points, unsigned
+     * @throws EllipticException when the library rejects the input
+     */
+    public static long curvePointCount(long a, long b, long p) {
+        try (Arena a2 = Arena.ofConfined()) {
+            MemorySegment o = a2.allocate(8, 8);
+            MemorySegment work = a2.allocate(8L * Math.max(1, curvePointCountWorkLen(p)), 8);
+            Native.call(a2, "rm_elliptic_curve_point_count", "lllal", o, a, b, p, work, (long) curvePointCountWorkLen(p));
+            return o.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * The number of points over F_p by baby and giant steps.
+     *
+     * @param a the coefficient a
+     * @param b the coefficient b
+     * @param p the prime p, an unsigned 64-bit number
+     * @return the number of points, unsigned
+     * @throws EllipticException when the library rejects the input
+     */
+    public static long curvePointCountBsgs(long a, long b, long p) {
+        try (Arena a2 = Arena.ofConfined()) {
+            MemorySegment o = a2.allocate(8, 8);
+            MemorySegment work = a2.allocate(8L * Math.max(1, curvePointCountWorkLen(p)), 8);
+            Native.call(a2, "rm_elliptic_curve_point_count_bsgs", "lllal", o, a, b, p, work, (long) curvePointCountWorkLen(p));
+            return o.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * The number of work values that the point count needs for the prime p.
+     *
+     * @param p the prime p, an unsigned 64-bit number
+     * @return the number of work values
+     */
+    public static int curvePointCountWorkLen(long p) {
+        return (int) Native.callPlain("rm_elliptic_curve_point_count_work_len", true, p);
+    }
+
+    /**
+     * Tells whether n is prime.
+     *
+     * @param n the number n, an unsigned 64-bit number
+     * @return true when n is prime
+     */
+    public static boolean curveIsPrime(long n) {
+        return Native.callPlain("rm_elliptic_curve_is_prime", false, n) != 0;
+    }
+
+    /**
+     * L-series coefficients a(1) to a(n) from the traces ap.
+     *
+     * @param ap the traces at the primes 2, 3, 5 and so on
+     * @param bad for each trace, true when the prime is a bad prime
+     * @param n the number of coefficients
+     * @return the coefficients a(1) to a(n)
+     * @throws EllipticException when the library rejects the input
+     */
+    public static long[] lCoefficients(long[] ap, boolean[] bad, int n) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment apSeg = a.allocateFrom(ValueLayout.JAVA_LONG, ap);
+            MemorySegment badSeg = a.allocate(Math.max(1, bad.length), 1);
+            for (int i = 0; i < bad.length; i++) {
+                badSeg.set(ValueLayout.JAVA_BYTE, i, (byte) (bad[i] ? 1 : 0));
+            }
+            MemorySegment o = a.allocate(8L * Math.max(1, n), 8);
+            Native.callCoefficients(a, apSeg, badSeg, n, o);
+            return o.asSlice(0, 8L * n).toArray(ValueLayout.JAVA_LONG);
+        }
+    }
+
+    /**
+     * The sum of a_n n^-s with a bound of the rest.
+     *
+     * @param coeffs the coefficients a(1) to a(n)
+     * @param s the point s
+     * @return the value and the bound
+     * @throws EllipticException when the library rejects the input
+     */
+    public static LValue lSeries(long[] coeffs, double s) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment c = a.allocateFrom(ValueLayout.JAVA_LONG, coeffs);
+            MemorySegment o = a.allocate(16, 8);
+            Native.call(a, "rm_elliptic_l_series", "ald", o, c, (long) coeffs.length, s);
+            return new LValue(o.get(ValueLayout.JAVA_DOUBLE, 0), o.get(ValueLayout.JAVA_DOUBLE, 8));
+        }
+    }
+
+    /**
+     * The L-series value at 1 from the conductor and the root number.
+     *
+     * @param coeffs the coefficients a(1) to a(n)
+     * @param conductor the conductor, an unsigned 64-bit number
+     * @param rootNumber the root number, 1 or -1
+     * @return the value and the bound
+     * @throws EllipticException when the library rejects the input
+     */
+    public static LValue lValueAt1(long[] coeffs, long conductor, int rootNumber) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment c = a.allocateFrom(ValueLayout.JAVA_LONG, coeffs);
+            MemorySegment o = a.allocate(16, 8);
+            Native.call(a, "rm_elliptic_l_value_at_1", "alli", o, c, (long) coeffs.length, conductor, rootNumber);
+            return new LValue(o.get(ValueLayout.JAVA_DOUBLE, 0), o.get(ValueLayout.JAVA_DOUBLE, 8));
+        }
+    }
 }

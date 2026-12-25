@@ -30,6 +30,8 @@ final class Native {
             ValueLayout.JAVA_DOUBLE);
     private static final MemoryLayout COMPLEX_F32 = MemoryLayout.structLayout(ValueLayout.JAVA_FLOAT,
             ValueLayout.JAVA_FLOAT);
+    private static final MemoryLayout POINT = MemoryLayout.structLayout(ValueLayout.JAVA_INT,
+            MemoryLayout.paddingLayout(4), ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
     private static final int DETAIL_SIZE = 208;
     private static final Linker LINKER = Linker.nativeLinker();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
@@ -128,6 +130,9 @@ final class Native {
             case 'f' -> ValueLayout.JAVA_FLOAT;
             case 'c' -> COMPLEX;
             case 'g' -> COMPLEX_F32;
+            case 'l' -> ValueLayout.JAVA_LONG;
+            case 'i' -> ValueLayout.JAVA_INT;
+            case 'p' -> POINT;
             default -> ValueLayout.ADDRESS;
         };
     }
@@ -169,6 +174,23 @@ final class Native {
         int code;
         try {
             code = (Integer) handle(name, sig).invokeWithArguments(all);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+        if (code != 0) {
+            throw error(code, detail);
+        }
+    }
+
+    /** Calls rm_elliptic_l_coefficients, whose result buffer is followed by its length. */
+    static void callCoefficients(Arena arena, MemorySegment ap, MemorySegment bad, long n, MemorySegment out) {
+        MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+        MethodHandle h = HANDLES.computeIfAbsent("rm_elliptic_l_coefficients", name -> link(name, FunctionDescriptor.of(
+                ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG,
+                ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)));
+        int code;
+        try {
+            code = (int) h.invoke(ap, bad, n, out, n, detail);
         } catch (Throwable t) {
             throw rethrow(t);
         }
@@ -231,6 +253,35 @@ final class Native {
         } catch (Throwable t) {
             throw rethrow(t);
         }
+    }
+
+    /** Calls a C function that cannot fail and takes one unsigned 64-bit number; the result is an int or a long. */
+    static long callPlain(String name, boolean wide, long arg) {
+        MethodHandle h = HANDLES.computeIfAbsent(name, n -> link(n, FunctionDescriptor.of(
+                wide ? ValueLayout.JAVA_LONG : ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG)));
+        try {
+            return wide ? (long) h.invoke(arg) : (int) h.invoke(arg);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    static MemorySegment write(Arena a, CurvePoint pt) {
+        MemorySegment s = a.allocate(24, 8);
+        s.set(ValueLayout.JAVA_INT, 0, pt.infinity() ? 1 : 0);
+        s.set(ValueLayout.JAVA_LONG, 8, pt.x());
+        s.set(ValueLayout.JAVA_LONG, 16, pt.y());
+        return s;
+    }
+
+    static CurvePoint point(MemorySegment s) {
+        return new CurvePoint(s.get(ValueLayout.JAVA_INT, 0) != 0, s.get(ValueLayout.JAVA_LONG, 8),
+                s.get(ValueLayout.JAVA_LONG, 16));
+    }
+
+    static java.math.BigInteger i128(MemorySegment s, long off) {
+        java.math.BigInteger lo = new java.math.BigInteger(Long.toUnsignedString(s.get(ValueLayout.JAVA_LONG, off)));
+        return java.math.BigInteger.valueOf(s.get(ValueLayout.JAVA_LONG, off + 8)).shiftLeft(64).add(lo);
     }
 
     static String version() {

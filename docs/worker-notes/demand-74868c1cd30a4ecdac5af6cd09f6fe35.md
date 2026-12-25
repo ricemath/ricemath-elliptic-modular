@@ -3,3 +3,4 @@ Plan: read src/uncertain.rs + complete.rs pattern, add Jacobi _u/_propagate in s
 12:27:04 wrote reference script (jacobi rows); next: Rust core in jacobi.rs
 12:28:22 core+tests written, running tests
 12:28:51 tests green; committing; next doctests, clippy, docs/CHANGELOG/check_pages
+12:30:12 docs, spec, changelog done; running broader tests

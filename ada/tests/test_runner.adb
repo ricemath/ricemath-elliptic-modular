@@ -6,6 +6,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with Curve_Tests;
 with Extra_Tests;
 with Document_Tests;
 with Complete_Tests;
@@ -170,6 +171,7 @@ procedure Test_Runner is
       type Complete_Long_Access is access all Complete_Long.Test_Case;
       type Document_Access is access all Document_Tests.Test_Case;
       type Fixture_Access is access all Extra_Tests.Fixture_Case;
+      type Curve_Access is access all Curve_Tests.Test_Case;
       type Ops_Float_Access is access all Float_Ops_Float.Ops_Case;
       type Ops_Long_Access is access all Float_Ops_Long.Ops_Case;
       type Float_Test_Access is access all Float_Tests.Test_Case;
@@ -196,6 +198,7 @@ procedure Test_Runner is
          Result.Add_Test (Modular_Long_Access'(new Modular_Long.Test_Case));
          Result.Add_Test (Nome_Float_Access'(new Nome_Float.Test_Case));
          Result.Add_Test (Nome_Long_Access'(new Nome_Long.Test_Case));
+         Result.Add_Test (Curve_Access'(new Curve_Tests.Test_Case));
          return Result;
       end Suite;
 

@@ -1,0 +1,332 @@
+# Pinned plain API. Written by the command in tests/plain_api_unchanged.rs.
+c * Theta with |q| above rm_elliptic_theta_q_max() gives unsupported at q.
+c double rm_elliptic_theta_q_max(void);
+c int32_t rm_elliptic_automorphy_factor(const rm_elliptic_reduced *r, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_automorphy_factor_f32(const rm_elliptic_reduced_f32 *r, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rc(double x, double y, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rc_f32(float x, float y, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rd(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rd_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rf(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rf_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rg(double x, double y, double z, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rg_f32(float x, float y, float z, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rj(double x, double y, double z, double p, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_carlson_rj_f32(float x, float y, float z, float p, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_dedekind_eta(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_dedekind_eta_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_eisenstein_e2(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_eisenstein_e2_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_eisenstein_e4(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_eisenstein_e4_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_eisenstein_e6(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_eisenstein_e6_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipe(double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipe_f32(float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipe_incomplete(double phi, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipe_incomplete_f32(float phi, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipf(double phi, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipf_f32(float phi, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipk(double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellipk_f32(float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellippi(double n, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellippi_f32(float n, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellippi_incomplete(double n, double phi, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_ellippi_incomplete_f32(float n, float phi, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_error_kind(int32_t code);
+c int32_t rm_elliptic_jacobi_am(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_am_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_arccn(double x, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_arccn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_arcdn(double x, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_arcdn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_arcsn(double x, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_arcsn_f32(float x, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_cn(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_cn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_cn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_cn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_cn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_cn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_dn(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_dn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_dn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_dn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_dn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_epsilon(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_epsilon_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_any_m(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_any_m_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_cn_dn(double u, double m, rm_elliptic_sn_cn_dn *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_cn_dn_any_m(double u, double m, rm_elliptic_sn_cn_dn *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_cn_dn_any_m_f32(float u, float m, rm_elliptic_sn_cn_dn_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_cn_dn_complex(rm_elliptic_complex z, double m, rm_elliptic_sn_cn_dn_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_cn_dn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_sn_cn_dn_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_cn_dn_f32(float u, float m, rm_elliptic_sn_cn_dn_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_complex(rm_elliptic_complex z, double m, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_complex_f32(rm_elliptic_complex_f32 z, float m, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_sn_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_zeta(double u, double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_jacobi_zeta_f32(float u, float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_klein_j(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_klein_j_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_modular_discriminant(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_modular_discriminant_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_nome(double m, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_nome_f32(float m, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_parameter_from_nome(double q, double *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_parameter_from_nome_f32(float q, float *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_reduce_tau(rm_elliptic_complex tau, rm_elliptic_reduced *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_reduce_tau_f32(rm_elliptic_complex_f32 tau, rm_elliptic_reduced_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta1(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta1_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta1_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta1_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta2(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta2_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta2_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta2_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta3(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta3_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta3_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta3_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta4(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta4_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta4_prime(rm_elliptic_complex z, rm_elliptic_complex q, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta4_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 q, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta_tau(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_theta *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_theta_tau_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_theta_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_g2(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_g2_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_g3(rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_g3_f32(rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_p(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_p_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_p_prime(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_p_prime_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_sigma(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_sigma_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_zeta(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
+c int32_t rm_elliptic_weierstrass_zeta_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+c size_t rm_elliptic_reduce_max_steps(void);
+res f32 carlson_rc 3f000000,40400000 = 3f3a3cc0
+res f32 carlson_rc 3f800000,40000000 = 3f490fdc
+res f32 carlson_rc 40800000,3f333333 = 3f55e0ef
+res f32 carlson_rd 3f000000,3fc00000,40800000 = 3e8ab232
+res f32 carlson_rd 3f800000,40000000,40400000 = 3e94b736
+res f32 carlson_rd 40000000,40200000,3e99999a = 3fbf84e6
+res f32 carlson_rf 3f000000,3fc00000,40800000 = 3f46c06d
+res f32 carlson_rf 3f800000,40000000,40400000 = 3f3a1920
+res f32 carlson_rf 40000000,40200000,3e99999a = 3f5bd113
+res f32 carlson_rg 3f000000,3fc00000,40800000 = 3fafe5f0
+res f32 carlson_rg 3f800000,40000000,40400000 = 3fb36fba
+res f32 carlson_rg 40000000,40200000,3e99999a = 3f9e6288
+res f32 carlson_rj 3f000000,3fc00000,40800000,40000000 = 3edc7c5f
+res f32 carlson_rj 3f800000,40000000,40400000,40800000 = 3e759abb
+res f32 carlson_rj 40000000,40200000,3e99999a,3f800000 = 3f49e92d
+res f32 ellipe 3dcccccd = 3fc3efdd
+res f32 ellipe 3f000000 = 3face1e6
+res f32 ellipe 3f666666 = 3f8d6944
+res f32 ellipe_incomplete 3e99999a,3e4ccccd = 3e99256f
+res f32 ellipe_incomplete 3f800000,3f000000 = 3f6d657e
+res f32 ellipe_incomplete 3fb33333,3f666666 = 3f863534
+res f32 ellipf 3e99999a,3e4ccccd = 3e9a0e63
+res f32 ellipf 3f800000,3f000000 = 3f8aa6d9
+res f32 ellipf 3fb33333,3f666666 = 4003c829
+res f32 ellipk 3dcccccd = 3fce647a
+res f32 ellipk 3f000000 = 3fed5251
+res f32 ellipk 3f666666 = 4024ff77
+res f32 ellippi 3e99999a,3e4ccccd = 3fff2b0c
+res f32 ellippi 3f000000,3f19999a = 4037856e
+res f32 ellippi becccccd,3f4ccccd = 3fec63fb
+res f32 ellippi_incomplete 3e99999a,3f000000,3e4ccccd = 3f0442c3
+res f32 ellippi_incomplete 3f000000,3f800000,3f19999a = 3fa8b51a
+res f32 ellippi_incomplete becccccd,3fa66666,3f4ccccd = 3fb70b24
+res f32 jacobi_am 3e99999a,3e4ccccd = 3e9925d6
+res f32 jacobi_am 3f8ccccd,3f333333 = 3f7aa991
+res f32 jacobi_am 40200000,3f733333 = 3fbd106d
+res f32 jacobi_arccn 3e99999a,3e4ccccd = 3fa8fdde
+res f32 jacobi_arccn 3f19999a,3f000000 = 3f7e70b2
+res f32 jacobi_arccn 3f666666,3f333333 = 3eec88c6
+res f32 jacobi_arcdn 3f666666,3e99999a = 3f74e56c
+res f32 jacobi_arcdn 3f733333,3f000000 = 3eee459a
+res f32 jacobi_arcdn 3f7ae148,3f333333 = 3e779402
+res f32 jacobi_arcsn 3e99999a,3e4ccccd = 3e9c7afe
+res f32 jacobi_arcsn 3f19999a,3f000000 = 3f2a7502
+res f32 jacobi_arcsn 3f666666,3f333333 = 3fa6f6cd
+res f32 jacobi_cn 3e99999a,3e4ccccd = 3f74a203
+res f32 jacobi_cn 3f8ccccd,3f333333 = 3f0ec749
+res f32 jacobi_cn 40200000,3f733333 = 3dbfaeed
+res f32 jacobi_cn_any_m 3e99999a,3e4ccccd = 3f74a203
+res f32 jacobi_cn_any_m 3f4ccccd,3fcccccd = 3f468a6c
+res f32 jacobi_cn_any_m 3f8ccccd,bf333333 = 3eaee8e8
+res f32 jacobi_dn 3e99999a,3e4ccccd = 3f7dc46e
+res f32 jacobi_dn 3f8ccccd,3f333333 = 3f3833fe
+res f32 jacobi_dn 40200000,3f733333 = 3e774bb2
+res f32 jacobi_dn_any_m 3e99999a,3e4ccccd = 3f7dc46e
+res f32 jacobi_dn_any_m 3f4ccccd,3fcccccd = 3f1a1a7a
+res f32 jacobi_dn_any_m 3f8ccccd,bf333333 = 3fa2d50d
+res f32 jacobi_epsilon 3e99999a,3e4ccccd = 3e98b2ae
+res f32 jacobi_epsilon 3f8ccccd,3f333333 = 3f615267
+res f32 jacobi_epsilon 40200000,3f733333 = 3f84fc32
+res f32 jacobi_sn 3e99999a,3e4ccccd = 3e96dfd1
+res f32 jacobi_sn 3f8ccccd,3f333333 = 3f547c6c
+res f32 jacobi_sn 40200000,3f733333 = 3f7ee051
+res f32 jacobi_sn_any_m 3e99999a,3e4ccccd = 3e96dfd1
+res f32 jacobi_sn_any_m 3f4ccccd,3fcccccd = 3f219bff
+res f32 jacobi_sn_any_m 3f8ccccd,bf333333 = 3f709937
+res f32 jacobi_sn_cn_dn 3e99999a,3e4ccccd = 3e96dfd1,3f74a203,3f7dc46e
+res f32 jacobi_sn_cn_dn 3f8ccccd,3f333333 = 3f547c6c,3f0ec749,3f3833fe
+res f32 jacobi_sn_cn_dn 40200000,3f733333 = 3f7ee051,3dbfaeed,3e774bb2
+res f32 jacobi_sn_cn_dn_any_m 3e99999a,3e4ccccd = 3e96dfd1,3f74a203,3f7dc46e
+res f32 jacobi_sn_cn_dn_any_m 3f4ccccd,3fcccccd = 3f219bff,3f468a6c,3f1a1a7a
+res f32 jacobi_sn_cn_dn_any_m 3f8ccccd,bf333333 = 3f709937,3eaee8e8,3fa2d50d
+res f32 jacobi_zeta 3e99999a,3e4ccccd = 3cee2d90
+res f32 jacobi_zeta 3f8ccccd,3f333333 = 3e635f70
+res f32 jacobi_zeta 40200000,3f733333 = 3e026c20
+res f32 nome 3dcccccd = 3bd7c40f
+res f32 nome 3f000000 = 3d310116
+res f32 nome 3f666666 = 3e0f898c
+res f32 parameter_from_nome 3d4ccccd = 3f0d475f
+res f32 parameter_from_nome 3e4ccccd = 3f774213
+res f32 parameter_from_nome 3f000000 = 3f7fff50
+res f64 carlson_rc 3fe0000000000000,4008000000000000 = 3fe747982f7359fe
+res f64 carlson_rc 3ff0000000000000,4000000000000000 = 3fe921fb54442d18
+res f64 carlson_rc 4010000000000000,3fe6666666666666 = 3feabc1e063d4560
+res f64 carlson_rd 3fe0000000000000,3ff8000000000000,4010000000000000 = 3fd1564648ab6b1f
+res f64 carlson_rd 3ff0000000000000,4000000000000000,4008000000000000 = 3fd296e6b7f39d6f
+res f64 carlson_rd 4000000000000000,4004000000000000,3fd3333333333333 = 3ff7f09cc7d73ace
+res f64 carlson_rf 3fe0000000000000,3ff8000000000000,4010000000000000 = 3fe8d80daa73ca1e
+res f64 carlson_rf 3ff0000000000000,4000000000000000,4008000000000000 = 3fe743241f599220
+res f64 carlson_rf 4000000000000000,4004000000000000,3fd3333333333333 = 3feb7a226edf0b36
+res f64 carlson_rg 3fe0000000000000,3ff8000000000000,4010000000000000 = 3ff5fcbe1255a9fa
+res f64 carlson_rg 3ff0000000000000,4000000000000000,4008000000000000 = 3ff66df7398740de
+res f64 carlson_rg 4000000000000000,4004000000000000,3fd3333333333333 = 3ff3cc5110fb1082
+res f64 carlson_rj 3fe0000000000000,3ff8000000000000,4010000000000000,4000000000000000 = 3fdb8f8c081262e0
+res f64 carlson_rj 3ff0000000000000,4000000000000000,4008000000000000,4010000000000000 = 3fceb357b0375055
+res f64 carlson_rj 4000000000000000,4004000000000000,3fd3333333333333,3ff0000000000000 = 3fe93d25c885637d
+res f64 ellipe 3fb999999999999a = 3ff87dfbb849400b
+res f64 ellipe 3fe0000000000000 = 3ff59c3cc21a46c7
+res f64 ellipe 3feccccccccccccd = 3ff1ad2845269403
+res f64 ellipe_incomplete 3fd3333333333333,3fc999999999999a = 3fd324adde5c9477
+res f64 ellipe_incomplete 3ff0000000000000,3fe0000000000000 = 3fedacafb858a793
+res f64 ellipe_incomplete 3ff6666666666666,3feccccccccccccd = 3ff0c6a6ac5cef8d
+res f64 ellipf 3fd3333333333333,3fc999999999999a = 3fd341cc4ec6fd14
+res f64 ellipf 3ff0000000000000,3fe0000000000000 = 3ff154db1c5d941d
+res f64 ellipf 3ff6666666666666,3feccccccccccccd = 4000790546554cd4
+res f64 ellipk 3fb999999999999a = 3ff9cc8f4cb78b28
+res f64 ellipk 3fe0000000000000 = 3ffdaa4a35759e4a
+res f64 ellipk 3feccccccccccccd = 40049feec2073f57
+res f64 ellippi 3fd3333333333333,3fc999999999999a = 3fffe56178700610
+res f64 ellippi 3fe0000000000000,3fe3333333333333 = 4006f0adddbfb2be
+res f64 ellippi bfd999999999999a,3fe999999999999a = 3ffd8c7f3de55fb0
+res f64 ellippi_incomplete 3fd3333333333333,3fe0000000000000,3fc999999999999a = 3fe0885858c22ab0
+res f64 ellippi_incomplete 3fe0000000000000,3ff0000000000000,3fe3333333333333 = 3ff516a34bc4c2cf
+res f64 ellippi_incomplete bfd999999999999a,3ff4cccccccccccd,3fe999999999999a = 3ff6e1647b8185ce
+res f64 jacobi_am 3fd3333333333333,3fc999999999999a = 3fd324bac77356f2
+res f64 jacobi_am 3ff199999999999a,3fe6666666666666 = 3fef55320f0749e1
+res f64 jacobi_am 4004000000000000,3fee666666666666 = 3ff7a20dad30ab58
+res f64 jacobi_arccn 3fd3333333333333,3fc999999999999a = 3ff51fbbaf79ceef
+res f64 jacobi_arccn 3fe3333333333333,3fe0000000000000 = 3fefce16516760aa
+res f64 jacobi_arccn 3feccccccccccccd,3fe6666666666666 = 3fdd9118c312edca
+res f64 jacobi_arcdn 3feccccccccccccd,3fd3333333333333 = 3fee9cad4aae6d4b
+res f64 jacobi_arcdn 3fee666666666666,3fe0000000000000 = 3fddc8b2e8946864
+res f64 jacobi_arcdn 3fef5c28f5c28f5c,3fe6666666666666 = 3fcef28148e4f4d0
+res f64 jacobi_arcsn 3fd3333333333333,3fc999999999999a = 3fd38f5f976d8816
+res f64 jacobi_arcsn 3fe3333333333333,3fe0000000000000 = 3fe54ea01933bee9
+res f64 jacobi_arcsn 3feccccccccccccd,3fe6666666666666 = 3ff4ded996dda361
+res f64 jacobi_cn 3fd3333333333333,3fc999999999999a = 3fee944069b90411
+res f64 jacobi_cn 3ff199999999999a,3fe6666666666666 = 3fe1d8e93872f74b
+res f64 jacobi_cn 4004000000000000,3fee666666666666 = 3fb7f5dcbe5064f8
+res f64 jacobi_cn_any_m 3fd3333333333333,3fc999999999999a = 3fee944069b90411
+res f64 jacobi_cn_any_m 3fe999999999999a,3ff999999999999a = 3fe8d14d7f36fc29
+res f64 jacobi_cn_any_m 3ff199999999999a,bfe6666666666666 = 3fd5dd1dda21d929
+res f64 jacobi_dn 3fd3333333333333,3fc999999999999a = 3fefb88dcd485a05
+res f64 jacobi_dn 3ff199999999999a,3fe6666666666666 = 3fe7067fd624d9ed
+res f64 jacobi_dn 4004000000000000,3fee666666666666 = 3fcee975d88e4f6e
+res f64 jacobi_dn_any_m 3fd3333333333333,3fc999999999999a = 3fefb88dcd485a05
+res f64 jacobi_dn_any_m 3fe999999999999a,3ff999999999999a = 3fe3434f275ef9ee
+res f64 jacobi_dn_any_m 3ff199999999999a,bfe6666666666666 = 3ff45aa1a420a59c
+res f64 jacobi_epsilon 3fd3333333333333,3fc999999999999a = 3fd31655d940094e
+res f64 jacobi_epsilon 3ff199999999999a,3fe6666666666666 = 3fec2a4cf0e389e4
+res f64 jacobi_epsilon 4004000000000000,3fee666666666666 = 3ff09f85fe80acd6
+res f64 jacobi_sn 3fd3333333333333,3fc999999999999a = 3fd2dbfa2229f0c8
+res f64 jacobi_sn 3ff199999999999a,3fe6666666666666 = 3fea8f8d79dbf6dd
+res f64 jacobi_sn 4004000000000000,3fee666666666666 = 3fefdc0a2ecbb56f
+res f64 jacobi_sn_any_m 3fd3333333333333,3fc999999999999a = 3fd2dbfa2229f0c8
+res f64 jacobi_sn_any_m 3fe999999999999a,3ff999999999999a = 3fe4337fe859c6a1
+res f64 jacobi_sn_any_m 3ff199999999999a,bfe6666666666666 = 3fee1326cf7d748f
+res f64 jacobi_sn_cn_dn 3fd3333333333333,3fc999999999999a = 3fd2dbfa2229f0c8,3fee944069b90411,3fefb88dcd485a05
+res f64 jacobi_sn_cn_dn 3ff199999999999a,3fe6666666666666 = 3fea8f8d79dbf6dd,3fe1d8e93872f74b,3fe7067fd624d9ed
+res f64 jacobi_sn_cn_dn 4004000000000000,3fee666666666666 = 3fefdc0a2ecbb56f,3fb7f5dcbe5064f8,3fcee975d88e4f6e
+res f64 jacobi_sn_cn_dn_any_m 3fd3333333333333,3fc999999999999a = 3fd2dbfa2229f0c8,3fee944069b90411,3fefb88dcd485a05
+res f64 jacobi_sn_cn_dn_any_m 3fe999999999999a,3ff999999999999a = 3fe4337fe859c6a1,3fe8d14d7f36fc29,3fe3434f275ef9ee
+res f64 jacobi_sn_cn_dn_any_m 3ff199999999999a,bfe6666666666666 = 3fee1326cf7d748f,3fd5dd1dda21d929,3ff45aa1a420a59c
+res f64 jacobi_zeta 3fd3333333333333,3fc999999999999a = 3f9dc5b3d76be2e0
+res f64 jacobi_zeta 3ff199999999999a,3fe6666666666666 = 3fcc6bee87911120
+res f64 jacobi_zeta 4004000000000000,3fee666666666666 = 3fc04d822e72f580
+res f64 nome 3fb999999999999a = 3f7af881f145211c
+res f64 nome 3fe0000000000000 = 3fa620227b598ef9
+res f64 nome 3feccccccccccccd = 3fc1f1316a05f74b
+res f64 parameter_from_nome 3fa999999999999a = 3fe1a8ebffad3617
+res f64 parameter_from_nome 3fc999999999999a = 3feee842dc0857dd
+res f64 parameter_from_nome 3fe0000000000000 = 3fefffea06bd846b
+sig complete.rs pub fn carlson_rc<T: Float>(x: T, y: T) -> Result<T, Error>
+sig complete.rs pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error>
+sig complete.rs pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error>
+sig complete.rs pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error>
+sig complete.rs pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error>
+sig complete.rs pub fn ellipe<T: Float>(m: T) -> Result<T, Error>
+sig complete.rs pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error>
+sig complete.rs pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error>
+sig complete.rs pub fn ellipk<T: Float>(m: T) -> Result<T, Error>
+sig complete.rs pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error>
+sig complete.rs pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error>
+sig eta.rs pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig eta.rs pub fn eisenstein_e2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig jacobi.rs pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi.rs pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error>
+sig jacobi.rs pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error>
+sig jacobi.rs pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error>
+sig jacobi_complex.rs pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+sig jacobi_complex.rs pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+sig jacobi_complex.rs pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiValues<T>, Error>
+sig jacobi_complex.rs pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
+sig modular.rs pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn weierstrass_sigma<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular.rs pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig modular_group.rs pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error>
+sig nome.rs pub fn nome<T: Float>(m: T) -> Result<T, Error>
+sig nome.rs pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error>
+sig theta.rs pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>
+sig theta.rs pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>

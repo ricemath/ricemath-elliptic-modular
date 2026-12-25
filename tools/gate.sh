@@ -115,7 +115,7 @@ import tempfile
 
 ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list that tests read; a name ending in / is a folder.
 EXTRA = ("PLAN.md", "spec/", "docs/guide/", "tools/lint/check_fn_docs.py") + tuple(
     f"docs/{name}" for name in ("c-api.md", "excel-xll.md", "excel.md", "go.md", "matlab.md", "perl.md",

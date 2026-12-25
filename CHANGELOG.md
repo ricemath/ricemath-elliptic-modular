@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Uncertain numbers (preparation, no change to any function or result): `tests/plain_api_unchanged.rs` pins every public Rust signature, every C function and the result bits of the real scalar functions; `benches/plain_calls.rs` times the three most used calls (numbers in `docs/benchmarks.md`); `docs/uncertainty-scope.md` lists each function with its decision, limits and seams.
 - Java: the methods `errorKind` and `errorKindName` give the kind of a status code and its name. The language line of each README and the pages now link Java to `java/README.md`, and the Java part is gone from `docs/pages/under-construction.md`.
 - Python: `wheels.yml` builds a source package (no built C library; the C functions come from the pyo3 module file) and wheels for free-threaded Python 3.14t. Both are artifacts named `extra-...` and are not on PyPI yet.
 - C: the release has archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86_64. The normal archives stay baseline.

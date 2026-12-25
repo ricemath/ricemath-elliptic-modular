@@ -1,4 +1,5 @@
 //! The optional uncertainty header: layout, two headers together, note text, release shipping.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 use std::fs;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::{path::PathBuf, process::Command};

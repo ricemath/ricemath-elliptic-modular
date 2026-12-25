@@ -476,7 +476,6 @@ is
 
    function Match_Baby
      (C : Curve_Fp; Pt, R : Point; M, Base : U64; Found : out U64)
-     (C : Curve_Fp; Pt, R : Point; M, Base : U64; Found : out U64)
       return Boolean;
 
    function Match_Baby

@@ -132,7 +132,7 @@ final class Native {
             case 'g' -> COMPLEX_F32;
             case 'l' -> ValueLayout.JAVA_LONG;
             case 'i' -> ValueLayout.JAVA_INT;
-            case 'p' -> POINT;
+            case 'q' -> POINT;
             default -> ValueLayout.ADDRESS;
         };
     }

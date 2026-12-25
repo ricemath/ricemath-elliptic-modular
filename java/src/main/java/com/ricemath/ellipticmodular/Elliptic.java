@@ -1840,7 +1840,7 @@ public final class Elliptic {
     public static boolean curveIsOnCurve(long a, long b, long p, CurvePoint pt) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment o = ar.allocate(4, 8);
-            Native.call(ar, "rm_elliptic_curve_is_on_curve", "lllp", o, a, b, p, Native.write(ar, pt));
+            Native.call(ar, "rm_elliptic_curve_is_on_curve", "lllq", o, a, b, p, Native.write(ar, pt));
             return o.get(ValueLayout.JAVA_INT, 0) != 0;
         }
     }
@@ -1858,7 +1858,7 @@ public final class Elliptic {
     public static CurvePoint curveNeg(long a, long b, long p, CurvePoint pt) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment o = ar.allocate(24, 8);
-            Native.call(ar, "rm_elliptic_curve_neg", "lllp", o, a, b, p, Native.write(ar, pt));
+            Native.call(ar, "rm_elliptic_curve_neg", "lllq", o, a, b, p, Native.write(ar, pt));
             return Native.point(o);
         }
     }
@@ -1877,7 +1877,7 @@ public final class Elliptic {
     public static CurvePoint curveAdd(long a, long b, long p, CurvePoint p1, CurvePoint p2) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment o = ar.allocate(24, 8);
-            Native.call(ar, "rm_elliptic_curve_add", "lllpp", o, a, b, p, Native.write(ar, p1), Native.write(ar, p2));
+            Native.call(ar, "rm_elliptic_curve_add", "lllqq", o, a, b, p, Native.write(ar, p1), Native.write(ar, p2));
             return Native.point(o);
         }
     }
@@ -1895,7 +1895,7 @@ public final class Elliptic {
     public static CurvePoint curveDouble(long a, long b, long p, CurvePoint pt) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment o = ar.allocate(24, 8);
-            Native.call(ar, "rm_elliptic_curve_double", "lllp", o, a, b, p, Native.write(ar, pt));
+            Native.call(ar, "rm_elliptic_curve_double", "lllq", o, a, b, p, Native.write(ar, pt));
             return Native.point(o);
         }
     }
@@ -1914,7 +1914,7 @@ public final class Elliptic {
     public static CurvePoint curveScalarMul(long a, long b, long p, CurvePoint pt, long k) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment o = ar.allocate(24, 8);
-            Native.call(ar, "rm_elliptic_curve_scalar_mul", "lllpl", o, a, b, p, Native.write(ar, pt), k);
+            Native.call(ar, "rm_elliptic_curve_scalar_mul", "lllql", o, a, b, p, Native.write(ar, pt), k);
             return Native.point(o);
         }
     }

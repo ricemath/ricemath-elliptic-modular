@@ -123,7 +123,7 @@ F.update(
 
 
 def _any_sn(u: object, m: object) -> object:
-    """sn for any real m by the reciprocal-modulus and imaginary-modulus formulas of DLMF 22.7."""
+    """Jacobi sn for any real m (DLMF 22.7: reciprocal and imaginary modulus)."""
     if m > 1:
         return _sn(u * mp.sqrt(m), 1 / m) / mp.sqrt(m)
     if m < 0:
@@ -133,7 +133,7 @@ def _any_sn(u: object, m: object) -> object:
 
 
 def _any_cn(u: object, m: object) -> object:
-    """cn for any real m (DLMF 22.7)."""
+    """Jacobi cn for any real m (DLMF 22.7)."""
     if m > 1:
         return _dn(u * mp.sqrt(m), 1 / m)
     if m < 0:
@@ -143,7 +143,7 @@ def _any_cn(u: object, m: object) -> object:
 
 
 def _any_dn(u: object, m: object) -> object:
-    """dn for any real m (DLMF 22.7)."""
+    """Jacobi dn for any real m (DLMF 22.7)."""
     if m > 1:
         return _cn(u * mp.sqrt(m), 1 / m)
     if m < 0:
@@ -164,7 +164,16 @@ def _arcdn(x: object, m: object) -> object:
     return mp.ellipf(mp.asin(mp.sqrt((1 - x * x) / m)), m)
 
 
-ANY_M_POINTS = [[0.3, 2.5], [1.2, 1.5], [0.7, 4.0], [0.5, -0.5], [1.1, -2.0], [-0.8, -6.0], [0.9, 1.0001], [0.6, -0.0001]]
+ANY_M_POINTS = [
+    [0.3, 2.5],
+    [1.2, 1.5],
+    [0.7, 4.0],
+    [0.5, -0.5],
+    [1.1, -2.0],
+    [-0.8, -6.0],
+    [0.9, 1.0001],
+    [0.6, -0.0001],
+]
 F.update(
     {
         "jacobi_sn_any_m": (_any_sn, ANY_M_POINTS),

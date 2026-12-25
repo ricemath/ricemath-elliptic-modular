@@ -122,6 +122,61 @@ F.update(
 )
 
 
+def _any_sn(u: object, m: object) -> object:
+    """sn for any real m by the reciprocal-modulus and imaginary-modulus formulas of DLMF 22.7."""
+    if m > 1:
+        return _sn(u * mp.sqrt(m), 1 / m) / mp.sqrt(m)
+    if m < 0:
+        n = 1 - m
+        return _sn(u * mp.sqrt(n), -m / n) / (_dn(u * mp.sqrt(n), -m / n) * mp.sqrt(n))
+    return _sn(u, m)
+
+
+def _any_cn(u: object, m: object) -> object:
+    """cn for any real m (DLMF 22.7)."""
+    if m > 1:
+        return _dn(u * mp.sqrt(m), 1 / m)
+    if m < 0:
+        n = 1 - m
+        return _cn(u * mp.sqrt(n), -m / n) / _dn(u * mp.sqrt(n), -m / n)
+    return _cn(u, m)
+
+
+def _any_dn(u: object, m: object) -> object:
+    """dn for any real m (DLMF 22.7)."""
+    if m > 1:
+        return _cn(u * mp.sqrt(m), 1 / m)
+    if m < 0:
+        n = 1 - m
+        return 1 / _dn(u * mp.sqrt(n), -m / n)
+    return _dn(u, m)
+
+
+def _arcsn(x: object, m: object) -> object:
+    return mp.ellipf(mp.asin(x), m)
+
+
+def _arccn(x: object, m: object) -> object:
+    return mp.ellipf(mp.acos(x), m)
+
+
+def _arcdn(x: object, m: object) -> object:
+    return mp.ellipf(mp.asin(mp.sqrt((1 - x * x) / m)), m)
+
+
+ANY_M_POINTS = [[0.3, 2.5], [1.2, 1.5], [0.7, 4.0], [0.5, -0.5], [1.1, -2.0], [-0.8, -6.0], [0.9, 1.0001], [0.6, -0.0001]]
+F.update(
+    {
+        "jacobi_sn_any_m": (_any_sn, ANY_M_POINTS),
+        "jacobi_cn_any_m": (_any_cn, ANY_M_POINTS),
+        "jacobi_dn_any_m": (_any_dn, ANY_M_POINTS),
+        "jacobi_arcsn": (_arcsn, [[0.3, 0.5], [-0.7, 0.2], [0.9, 0.9], [0.1, 0.0]]),
+        "jacobi_arccn": (_arccn, [[0.3, 0.5], [-0.7, 0.2], [0.9, 0.9], [0.1, 0.0]]),
+        "jacobi_arcdn": (_arcdn, [[0.9, 0.5], [0.8, 0.9], [0.95, 0.3], [0.7, 0.6]]),
+    }
+)
+
+
 def fmt(v: object) -> str:
     """Write a value with 25 digits."""
     return str(mp.nstr(v, 25))

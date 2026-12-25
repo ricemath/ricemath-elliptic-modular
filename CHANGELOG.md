@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: when the Ada gnatcheck step fails, `tools/gate.sh` prints each finding (file, line, column and rule text) from `gnatcheck.out`, and removes an old `gnatcheck.out` before the step, so the gate no longer stops with no reason.
 - Ada: `Theta.Theta_Tau`, `Weierstrass.Zeta`, `Weierstrass.Sigma` and `Weierstrass.P_Prime` are documented in `docs/ada.md` and removed from its "Not in this language" list. `tests/ada_coverage.rs` checks that `ada/src` declares them.
 - Curves over prime fields: new module `curve` (`no_std`, no allocation) with `Curve`, `CurveFp`, `Point`, point counts (Legendre sum, and baby steps and giant steps with a fixed seed up to p < 2^62), `frobenius_trace`, `sato_tate_angle`, `euler_factor`, `l_coefficients`, `l_series` and `l_value_at_1`. New oracle `tools/oracle/gen_curve.py` and data `tests/data/curve.tsv`; see `docs/expansion/curves-over-prime-fields.md`. No present function changes.
 - Uncertain numbers: `_u` and `_propagate` forms of `nome` and `parameter_from_nome` (f64 and f32), with exact slopes (`pi^2 q / (4 m (1 - m) K(m)^2)` and `16 s2^4 (s4 / s3)^4`), a `near_limit` corner at `m = 1/2` and `q = 0.9`, and `m = 1` unavailable for `nome`. The row now has a `_u` and a `_propagate` form for each of its 16 functions, a Monte Carlo test of five functions (one with correlated inputs) and reference rows for `nome` and `parameter_from_nome`. No plain function changed.

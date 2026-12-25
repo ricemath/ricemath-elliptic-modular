@@ -1158,7 +1158,7 @@ The crate allocates no memory and forbids unsafe code.
 ## Accuracy
 
 We compared each function with values that we calculated at high precision (60 digits, and 400 digits for the nome). We also checked identities and transformations in Rust tests.
-The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists the result for each function: 1,657 `f64` rows (118 error cases) and 1,577 `f32` rows (148 error cases).
+The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists the result for each function that has reference rows, in `f64` and in `f32`. A test checks that each documented function is in the report or has a stated reason why it is not.
 The value `worst` in the report is the measured error divided by `eps * scale`. It is not a guarantee of relative error.
 For most functions, `worst` is below 30.
 The largest values are `jacobi_cn` (18140 for `f64`, 44.1 for `f32`) and `jacobi_dn` (16200 for `f64`, 31.2 for `f32`).

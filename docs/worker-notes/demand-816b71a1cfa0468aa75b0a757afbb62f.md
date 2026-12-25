@@ -1,0 +1,1 @@
+Plan: add uncertain header + rm_elliptic_note_text in capi/src/lib.rs, update gate symbol check to read both headers, ship header in c-release.yml, add C/C++ test in capi/tests + Rust test driving it.

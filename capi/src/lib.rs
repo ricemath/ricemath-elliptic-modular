@@ -513,6 +513,19 @@ pub extern "C" fn rm_elliptic_reduce_max_steps() -> usize {
     modular_group::REDUCE_MAX_STEPS
 }
 
+/// Return a static, null-terminated text for a note of an uncertain result. Never null.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_note_text(note: i32) -> *const c_char {
+    if note == 0 {
+        return c"nothing to report".as_ptr();
+    }
+    match note & 255 {
+        1 => c"near_limit: the result is valid".as_ptr(),
+        2 => c"unavailable: value and std_dev are NaN".as_ptr(),
+        _ => c"unknown note".as_ptr(),
+    }
+}
+
 /// Extract the kind from a full error code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_elliptic_error_kind(code: i32) -> i32 {

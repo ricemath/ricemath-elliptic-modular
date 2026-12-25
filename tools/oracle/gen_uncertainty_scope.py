@@ -12,18 +12,18 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from mpmath import mp, mpf
+from mpmath import mp, mpf, workdps
 
-mp.prec = 270  # about 80 digits
 ROOT = Path(__file__).resolve().parents[2]
-SIGMA = mpf("1e-3")  # typical std_dev of an output value
-H = mpf("1e-20")  # one-sided step of the slopes
-RULE = SIGMA / 100  # corner when |step| <= 1 % of std_dev
+with workdps(80):
+    SIGMA = mpf("1e-3")  # typical std_dev of an output value
+    H = mpf("1e-20")  # one-sided step of the slopes
+    RULE = SIGMA / 100  # corner when |step| <= 1 % of std_dev
+    HALF = mpf(1) / 2
+    E1 = mpf(1) - mpf("1e-40")  # m just below 1: the value limit
 Num = Any  # mpmath mpf values (the library has no type stubs)
 Fn = Callable[[Num], Num]
 Row = tuple[str, str, Num, Num, Num, str]
-HALF = mpf(1) / 2
-E1 = mpf(1) - mpf("1e-40")  # m just below 1: the value limit
 
 
 def slope_left(f: Fn, s: Num) -> Num:
@@ -326,4 +326,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with workdps(80):
+        main()

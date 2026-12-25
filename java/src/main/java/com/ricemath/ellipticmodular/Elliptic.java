@@ -1788,9 +1788,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static java.math.BigInteger curveDiscriminant(long a, long b) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(16, 8);
-            Native.call(a, "rm_elliptic_curve_discriminant", "ll", o, a, b);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(16, 8);
+            Native.call(ar, "rm_elliptic_curve_discriminant", "ll", o, a, b);
             return Native.i128(o, 0);
         }
     }
@@ -1804,9 +1804,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static double curveJInvariant(long a, long b) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(8, 8);
-            Native.call(a, "rm_elliptic_curve_j_invariant", "ll", o, a, b);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(8, 8);
+            Native.call(ar, "rm_elliptic_curve_j_invariant", "ll", o, a, b);
             return o.get(ValueLayout.JAVA_DOUBLE, 0);
         }
     }
@@ -1820,9 +1820,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static Fraction curveJInvariantFraction(long a, long b) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(32, 8);
-            Native.call(a, "rm_elliptic_curve_j_invariant_fraction", "ll", o, a, b);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(32, 8);
+            Native.call(ar, "rm_elliptic_curve_j_invariant_fraction", "ll", o, a, b);
             return new Fraction(Native.i128(o, 0), Native.i128(o, 16));
         }
     }
@@ -1838,9 +1838,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static boolean curveIsOnCurve(long a, long b, long p, CurvePoint pt) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(4, 8);
-            Native.call(a, "rm_elliptic_curve_is_on_curve", "lllp", o, a, b, p, Native.write(a, pt));
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(4, 8);
+            Native.call(ar, "rm_elliptic_curve_is_on_curve", "lllp", o, a, b, p, Native.write(ar, pt));
             return o.get(ValueLayout.JAVA_INT, 0) != 0;
         }
     }
@@ -1856,9 +1856,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static CurvePoint curveNeg(long a, long b, long p, CurvePoint pt) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(24, 8);
-            Native.call(a, "rm_elliptic_curve_neg", "lllp", o, a, b, p, Native.write(a, pt));
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(24, 8);
+            Native.call(ar, "rm_elliptic_curve_neg", "lllp", o, a, b, p, Native.write(ar, pt));
             return Native.point(o);
         }
     }
@@ -1875,9 +1875,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static CurvePoint curveAdd(long a, long b, long p, CurvePoint p1, CurvePoint p2) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(24, 8);
-            Native.call(a, "rm_elliptic_curve_add", "lllpp", o, a, b, p, Native.write(a, p1), Native.write(a, p2));
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(24, 8);
+            Native.call(ar, "rm_elliptic_curve_add", "lllpp", o, a, b, p, Native.write(ar, p1), Native.write(ar, p2));
             return Native.point(o);
         }
     }
@@ -1893,9 +1893,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static CurvePoint curveDouble(long a, long b, long p, CurvePoint pt) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(24, 8);
-            Native.call(a, "rm_elliptic_curve_double", "lllp", o, a, b, p, Native.write(a, pt));
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(24, 8);
+            Native.call(ar, "rm_elliptic_curve_double", "lllp", o, a, b, p, Native.write(ar, pt));
             return Native.point(o);
         }
     }
@@ -1912,9 +1912,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static CurvePoint curveScalarMul(long a, long b, long p, CurvePoint pt, long k) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(24, 8);
-            Native.call(a, "rm_elliptic_curve_scalar_mul", "lllpl", o, a, b, p, Native.write(a, pt), k);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(24, 8);
+            Native.call(ar, "rm_elliptic_curve_scalar_mul", "lllpl", o, a, b, p, Native.write(ar, pt), k);
             return Native.point(o);
         }
     }
@@ -1929,9 +1929,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static long curvePointCountLegendre(long a, long b, long p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(8, 8);
-            Native.call(a, "rm_elliptic_curve_point_count_legendre", "lll", o, a, b, p);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(8, 8);
+            Native.call(ar, "rm_elliptic_curve_point_count_legendre", "lll", o, a, b, p);
             return o.get(ValueLayout.JAVA_LONG, 0);
         }
     }
@@ -1945,9 +1945,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static long frobeniusTrace(long p, long count) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(8, 8);
-            Native.call(a, "rm_elliptic_frobenius_trace", "ll", o, p, count);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(8, 8);
+            Native.call(ar, "rm_elliptic_frobenius_trace", "ll", o, p, count);
             return o.get(ValueLayout.JAVA_LONG, 0);
         }
     }
@@ -1961,9 +1961,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static double satoTateAngle(long aP, long p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(8, 8);
-            Native.call(a, "rm_elliptic_sato_tate_angle", "ll", o, aP, p);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(8, 8);
+            Native.call(ar, "rm_elliptic_sato_tate_angle", "ll", o, aP, p);
             return o.get(ValueLayout.JAVA_DOUBLE, 0);
         }
     }
@@ -1979,9 +1979,9 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static double eulerFactor(long aP, long p, int good, double s) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment o = a.allocate(8, 8);
-            Native.call(a, "rm_elliptic_euler_factor", "llid", o, aP, p, good, s);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(8, 8);
+            Native.call(ar, "rm_elliptic_euler_factor", "llid", o, aP, p, good, s);
             return o.get(ValueLayout.JAVA_DOUBLE, 0);
         }
     }
@@ -1996,10 +1996,10 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static long curvePointCount(long a, long b, long p) {
-        try (Arena a2 = Arena.ofConfined()) {
-            MemorySegment o = a2.allocate(8, 8);
-            MemorySegment work = a2.allocate(8L * Math.max(1, curvePointCountWorkLen(p)), 8);
-            Native.call(a2, "rm_elliptic_curve_point_count", "lllal", o, a, b, p, work, (long) curvePointCountWorkLen(p));
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(8, 8);
+            MemorySegment work = ar.allocate(8L * Math.max(1, curvePointCountWorkLen(p)), 8);
+            Native.call(ar, "rm_elliptic_curve_point_count", "lllal", o, a, b, p, work, (long) curvePointCountWorkLen(p));
             return o.get(ValueLayout.JAVA_LONG, 0);
         }
     }
@@ -2014,10 +2014,10 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static long curvePointCountBsgs(long a, long b, long p) {
-        try (Arena a2 = Arena.ofConfined()) {
-            MemorySegment o = a2.allocate(8, 8);
-            MemorySegment work = a2.allocate(8L * Math.max(1, curvePointCountWorkLen(p)), 8);
-            Native.call(a2, "rm_elliptic_curve_point_count_bsgs", "lllal", o, a, b, p, work, (long) curvePointCountWorkLen(p));
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment o = ar.allocate(8, 8);
+            MemorySegment work = ar.allocate(8L * Math.max(1, curvePointCountWorkLen(p)), 8);
+            Native.call(ar, "rm_elliptic_curve_point_count_bsgs", "lllal", o, a, b, p, work, (long) curvePointCountWorkLen(p));
             return o.get(ValueLayout.JAVA_LONG, 0);
         }
     }
@@ -2052,14 +2052,14 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static long[] lCoefficients(long[] ap, boolean[] bad, int n) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment apSeg = a.allocateFrom(ValueLayout.JAVA_LONG, ap);
-            MemorySegment badSeg = a.allocate(Math.max(1, bad.length), 1);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment apSeg = ar.allocateFrom(ValueLayout.JAVA_LONG, ap);
+            MemorySegment badSeg = ar.allocate(Math.max(1, bad.length), 1);
             for (int i = 0; i < bad.length; i++) {
                 badSeg.set(ValueLayout.JAVA_BYTE, i, (byte) (bad[i] ? 1 : 0));
             }
-            MemorySegment o = a.allocate(8L * Math.max(1, n), 8);
-            Native.callCoefficients(a, apSeg, badSeg, n, o);
+            MemorySegment o = ar.allocate(8L * Math.max(1, n), 8);
+            Native.callCoefficients(ar, apSeg, badSeg, n, o);
             return o.asSlice(0, 8L * n).toArray(ValueLayout.JAVA_LONG);
         }
     }
@@ -2073,10 +2073,10 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static LValue lSeries(long[] coeffs, double s) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment c = a.allocateFrom(ValueLayout.JAVA_LONG, coeffs);
-            MemorySegment o = a.allocate(16, 8);
-            Native.call(a, "rm_elliptic_l_series", "ald", o, c, (long) coeffs.length, s);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment c = ar.allocateFrom(ValueLayout.JAVA_LONG, coeffs);
+            MemorySegment o = ar.allocate(16, 8);
+            Native.call(ar, "rm_elliptic_l_series", "ald", o, c, (long) coeffs.length, s);
             return new LValue(o.get(ValueLayout.JAVA_DOUBLE, 0), o.get(ValueLayout.JAVA_DOUBLE, 8));
         }
     }
@@ -2091,10 +2091,10 @@ public final class Elliptic {
      * @throws EllipticException when the library rejects the input
      */
     public static LValue lValueAt1(long[] coeffs, long conductor, int rootNumber) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment c = a.allocateFrom(ValueLayout.JAVA_LONG, coeffs);
-            MemorySegment o = a.allocate(16, 8);
-            Native.call(a, "rm_elliptic_l_value_at_1", "alli", o, c, (long) coeffs.length, conductor, rootNumber);
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment c = ar.allocateFrom(ValueLayout.JAVA_LONG, coeffs);
+            MemorySegment o = ar.allocate(16, 8);
+            Native.call(ar, "rm_elliptic_l_value_at_1", "alli", o, c, (long) coeffs.length, conductor, rootNumber);
             return new LValue(o.get(ValueLayout.JAVA_DOUBLE, 0), o.get(ValueLayout.JAVA_DOUBLE, 8));
         }
     }

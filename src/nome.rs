@@ -96,21 +96,31 @@ pub fn nome<T: Float>(m: T) -> Result<T, Error> {
         return Ok(m);
     }
     let q = if m <= T::HALF {
-        let kp = (T::ONE - m).sqrt();
-        let r = kp.sqrt();
-        let one_plus_r = T::ONE + r;
-        let lam = m / (T::TWO * (T::ONE + kp) * (one_plus_r * one_plus_r));
-        let l2 = lam * lam;
-        let l4 = l2 * l2;
-        lam * (T::ONE
-            + l4 * (T::TWO
-                + l4 * (T::from_f64(15.0) + l4 * (T::from_f64(150.0) + l4 * T::from_f64(1707.0)))))
+        nome_series(m)
     } else {
-        let g1 = agm(T::ONE, (T::ONE - m).sqrt())?;
-        let g2 = agm(T::ONE, m.sqrt())?;
-        (-T::PI * g1 / g2).exp()
+        nome_agm(m)?
     };
     value(q)
+}
+
+/// The series branch of [`nome`] (`m <= 1/2`), also used to measure the step at the seam.
+fn nome_series<T: Float>(m: T) -> T {
+    let kp = (T::ONE - m).sqrt();
+    let r = kp.sqrt();
+    let one_plus_r = T::ONE + r;
+    let lam = m / (T::TWO * (T::ONE + kp) * (one_plus_r * one_plus_r));
+    let l2 = lam * lam;
+    let l4 = l2 * l2;
+    lam * (T::ONE
+        + l4 * (T::TWO
+            + l4 * (T::from_f64(15.0) + l4 * (T::from_f64(150.0) + l4 * T::from_f64(1707.0)))))
+}
+
+/// The AGM branch of [`nome`] (`m > 1/2`), also used to measure the step at the seam.
+fn nome_agm<T: Float>(m: T) -> Result<T, Error> {
+    let g1 = agm(T::ONE, (T::ONE - m).sqrt())?;
+    let g2 = agm(T::ONE, m.sqrt())?;
+    Ok((-T::PI * g1 / g2).exp())
 }
 
 /// Converts a real nome back into the elliptic parameter that controls the shape of the functions. Use it before calling an integral or a Jacobi function when you know the nome.
@@ -156,6 +166,14 @@ pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error> {
     if q >= T::from_f64(0.9) {
         return Ok(T::ONE);
     }
+    let (s2, s3) = theta_null_sums(q)?;
+    let r = s2 / s3;
+    let r2 = r * r;
+    value(T::from_f64(16.0) * q * (r2 * r2))
+}
+
+/// The sums `(s2, s3)` of [`parameter_from_nome`] for `0 < q < 0.9`; also used for the slope.
+fn theta_null_sums<T: Float>(q: T) -> Result<(T, T), Error> {
     let q2 = q * q;
     let mut p = q;
     let (mut t2, mut t3, mut s2, mut s3) = (T::ONE, T::ONE, T::ONE, T::ONE);
@@ -165,9 +183,7 @@ pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error> {
         s2 = s2 + t2;
         s3 = s3 + T::TWO * t3;
         if t3 < T::EPSILON / T::from_f64(8.0) {
-            let r = s2 / s3;
-            let r2 = r * r;
-            return value(T::from_f64(16.0) * q * (r2 * r2));
+            return Ok((s2, s3));
         }
         p = p * q2;
     }

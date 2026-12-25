@@ -159,3 +159,7 @@ assert sn == result.sn
 
 The f64 results have the same bits as the results of the Rust core, signed zero included.
 `__version__` gives the version of the Rust core.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built C library; the C functions come from the module file, which keeps them through `python/pyo3/src/keep.rs` (made by `tools/gen_keep.py`). The free-threaded wheel is built with `--no-default-features --features free-threaded`, so it has no `abi3` and the module declares that it does not need the GIL. Both are built by `.github/workflows/wheels.yml` as artifacts named `extra-...`, and the `publish` job does not take them.

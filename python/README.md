@@ -21,6 +21,12 @@ pip install pyrmathellipticmodular
 - **Dependencies:** none.
 - **Import line:** `import pyrmathellipticmodular as em`
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 or later) | wheel (`abi3`) | on PyPI |
+| Any system with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel (no `abi3`) | built on release tags; not on PyPI yet |
+
 Read the [install guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python-notes.md).
 
 ## Quick start

@@ -187,6 +187,40 @@ PYO3_PYTHON=python3 cargo build $PYO3_ARGS --release
 mkdir -p target/pyo3
 cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
 
+step "pyo3 package: keep.rs lists every C function, free-threaded feature checks"
+python3 -I tools/gen_keep.py --check
+PYO3_PYTHON=python3 cargo check $PYO3_ARGS --no-default-features --features free-threaded
+
+step "source package: contents, install with no built C library, replay test"
+SDIST_DIR=$(mktemp -d)
+trap 'rm -rf "$SDIST_DIR"' EXIT
+(cd python && maturin sdist --out "$SDIST_DIR" >/dev/null)
+python3 -I - "$SDIST_DIR" <<'PYSDIST'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit("source package: expected one .tar.gz")
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+for banned in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    found = [name for name in names if name.endswith(banned)]
+    if found:
+        raise SystemExit(f"source package: built file in the archive: {found}")
+for prefix in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(name.startswith(prefix) and name.endswith(".rs") for name in names):
+        raise SystemExit(f"source package: no Rust sources under {prefix}")
+for required in ("Cargo.toml", "capi/Cargo.toml", "python/pyo3/Cargo.toml", "Cargo.lock",
+                 "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if required not in names:
+        raise SystemExit(f"source package: missing {required}")
+PYSDIST
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/python/fixture_results.tsv
+bash tools/python/sdist_install_check.sh "$SDIST_DIR" target/python/fixture_results.tsv
+
 # File guards allow checks for repository content that is not present yet.
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py

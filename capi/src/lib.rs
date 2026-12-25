@@ -42,11 +42,11 @@ pub const RM_ELLIPTIC_PANIC: i32 = 6;
 /// A core error variant unknown to this interface.
 pub const RM_ELLIPTIC_UNKNOWN_ERROR: i32 = 7;
 /// A std_dev is negative, infinite or NaN (uncertain calls).
-pub const RM_ELLIPTIC_BAD_STD_DEV: i32 = 8;
+pub(crate) const RM_ELLIPTIC_BAD_STD_DEV: i32 = 8;
 /// The correlation matrix is not valid (uncertain calls).
-pub const RM_ELLIPTIC_BAD_CORRELATION: i32 = 9;
+pub(crate) const RM_ELLIPTIC_BAD_CORRELATION: i32 = 9;
 /// No output has an uncertain value (uncertain calls).
-pub const RM_ELLIPTIC_UNAVAILABLE: i32 = 10;
+pub(crate) const RM_ELLIPTIC_UNAVAILABLE: i32 = 10;
 
 /// Three Jacobi elliptic function values in C field order.
 #[repr(C)]
@@ -713,9 +713,9 @@ fn compute<T: Float, const N: usize, const K: usize>(
 }
 
 /// Note kind 1: the result is valid, an input is near its limit.
-pub const RM_ELLIPTIC_NOTE_NEAR_LIMIT: i32 = 1;
+pub(crate) const RM_ELLIPTIC_NOTE_NEAR_LIMIT: i32 = 1;
 /// Note kind 2: value and std_dev are NaN.
-pub const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
+pub(crate) const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
 
 /// Read the arrays of a `_propagate` call, compute, and write all outputs on success.
 ///

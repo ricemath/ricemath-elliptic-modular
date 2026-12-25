@@ -30,6 +30,9 @@ typedef struct { rm_measured_out_f32 sn, cn, dn; } rm_elliptic_sn_cn_dn_measured
 #endif
 #define RM_ELLIPTIC_NOTE_NEAR_LIMIT 1
 #define RM_ELLIPTIC_NOTE_UNAVAILABLE 2
+#define RM_ELLIPTIC_BAD_STD_DEV 8
+#define RM_ELLIPTIC_BAD_CORRELATION 9
+#define RM_ELLIPTIC_UNAVAILABLE 10
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -282,6 +282,44 @@ reason: K(1) is infinite
 error: no value: K(1) is infinite
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same signature, the same result bits, no new argument and no new dependency.
+A caller who does not need an uncertainty does not see this section.
+
+A measured number is `Measured{Value, StdDev}`. Each real function has a twin with `U` at the end of its
+name (for example `EllipkU`, `JacobiSnU`, `CarlsonRfU`, `NomeU`). It takes one `Measured` for each input,
+in the order of the plain function, and returns an `Uncertain` with the same `Value` as the plain call
+(same bits), the `StdDev`, and a `Warning` field (nil when there is none). The plain call and the uncertain
+call side by side:
+
+```go
+plain, _ := ellipticmodular.Ellipk(0.5)
+r, err := ellipticmodular.EllipkU(ellipticmodular.Measured[float64]{Value: 0.5, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.10g\n", plain)
+fmt.Printf("uncertain: %.10g +/- %.4g\n", r.Value, r.StdDev)
+```
+
+```text
+plain: 1.854074677
+uncertain: 1.854074677 +/- 0.008472
+```
+
+- The `Propagate` form (for example `EllipkPropagate`) takes slices of values and standard deviations and an
+  optional correlation matrix (`nil` is the identity). It also returns the gradient.
+- `StdDev` 0 is an exact input. `StdDev` that is negative, infinite or NaN gives a `*BadStdDevError` that names the input.
+- When the nominal value plus or minus 2 standard deviations leaves the range of an input, the result is complete,
+  `err` is nil, `Warning` names the input and `String` shows `near_limit`.
+- An output that has no uncertain value (a jump at a seam, or an infinite slope) has NaN and the reason in `Err`
+  (`*UnavailableError`). A function with one output returns that error.
+- Functions that take a Complex number and `ReduceTau` have no `U` form: this library has real inputs only for
+  uncertainty. See [uncertainty-scope.md](uncertainty-scope.md).
+- `go/testdata/uncertain_reference.tsv` is a copy of `tests/data/uncertain_reference.tsv`; a test checks that
+  the copies are equal.
+
 ## cgo package
 
 The optional package `ellipticmodularcgo` imports as

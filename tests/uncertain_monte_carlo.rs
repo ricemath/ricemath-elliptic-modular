@@ -53,22 +53,52 @@ fn std_dev_agrees_with_monte_carlo() {
     let s = [0.03, 0.05, 0.04, 0.02];
     let v = [1.0, 2.0, 3.5, 0.8];
     let f = carlson_rf_u(m(v[0], s[0]), m(v[1], s[1]), m(v[2], s[2])).unwrap();
-    let r = mc(&|x| carlson_rf(x[0], x[1], x[2]).unwrap(), &v[..3], &s[..3], 0.0, 11);
+    let r = mc(
+        &|x| carlson_rf(x[0], x[1], x[2]).unwrap(),
+        &v[..3],
+        &s[..3],
+        0.0,
+        11,
+    );
     check("rf", f.std_dev, r);
     let f = carlson_rd_u(m(v[0], s[0]), m(v[1], s[1]), m(v[2], s[2])).unwrap();
-    let r = mc(&|x| carlson_rd(x[0], x[1], x[2]).unwrap(), &v[..3], &s[..3], 0.0, 12);
+    let r = mc(
+        &|x| carlson_rd(x[0], x[1], x[2]).unwrap(),
+        &v[..3],
+        &s[..3],
+        0.0,
+        12,
+    );
     check("rd", f.std_dev, r);
     let f = carlson_rc_u(m(v[0], s[0]), m(v[1], s[1])).unwrap();
-    let r = mc(&|x| carlson_rc(x[0], x[1]).unwrap(), &v[..2], &s[..2], 0.0, 13);
+    let r = mc(
+        &|x| carlson_rc(x[0], x[1]).unwrap(),
+        &v[..2],
+        &s[..2],
+        0.0,
+        13,
+    );
     check("rc", f.std_dev, r);
     let f = carlson_rj_u(m(v[0], s[0]), m(v[1], s[1]), m(v[2], s[2]), m(v[3], s[3])).unwrap();
-    let r = mc(&|x| carlson_rj(x[0], x[1], x[2], x[3]).unwrap(), &v, &s, 0.0, 14);
+    let r = mc(
+        &|x| carlson_rj(x[0], x[1], x[2], x[3]).unwrap(),
+        &v,
+        &s,
+        0.0,
+        14,
+    );
     check("rj", f.std_dev, r);
     // Correlated inputs (rho = 0.7 between x and y).
     let rho = 0.7;
     let corr = [[1.0, rho, 0.0], [rho, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let p = carlson_rg_propagate([v[0], v[1], v[2]], [s[0], s[1], s[2]], Some(&corr)).unwrap();
-    let r = mc(&|x| carlson_rg(x[0], x[1], x[2]).unwrap(), &v[..3], &s[..3], rho, 15);
+    let r = mc(
+        &|x| carlson_rg(x[0], x[1], x[2]).unwrap(),
+        &v[..3],
+        &s[..3],
+        rho,
+        15,
+    );
     check("rg correlated", p.output.std_dev, r);
     let q = carlson_rg_propagate([v[0], v[1], v[2]], [s[0], s[1], s[2]], None).unwrap();
     assert!((q.output.std_dev - p.output.std_dev).abs() > 1e-4);

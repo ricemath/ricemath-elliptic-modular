@@ -38,13 +38,24 @@ fn exact_inputs_have_plain_bits_and_zero_std_dev() {
     assert_eq!(rf.value.to_bits(), carlson_rf(x, y, z).unwrap().to_bits());
     assert_eq!(rd.value.to_bits(), carlson_rd(x, y, z).unwrap().to_bits());
     assert_eq!(rc.value.to_bits(), carlson_rc(x, y).unwrap().to_bits());
-    assert_eq!(rj.value.to_bits(), carlson_rj(x, y, z, p).unwrap().to_bits());
+    assert_eq!(
+        rj.value.to_bits(),
+        carlson_rj(x, y, z, p).unwrap().to_bits()
+    );
     assert_eq!(rg.value.to_bits(), carlson_rg(x, y, z).unwrap().to_bits());
     for s in [rf.std_dev, rd.std_dev, rc.std_dev, rj.std_dev, rg.std_dev] {
         assert_eq!(s, 0.0);
     }
-    let f = carlson_rf_u(Measured::exact(x as f32), Measured::exact(2.0_f32), Measured::exact(3.5_f32)).unwrap();
-    assert_eq!(f.value.to_bits(), carlson_rf(1.0_f32, 2.0, 3.5).unwrap().to_bits());
+    let f = carlson_rf_u(
+        Measured::exact(x as f32),
+        Measured::exact(2.0_f32),
+        Measured::exact(3.5_f32),
+    )
+    .unwrap();
+    assert_eq!(
+        f.value.to_bits(),
+        carlson_rf(1.0_f32, 2.0, 3.5).unwrap().to_bits()
+    );
     assert_eq!(f.std_dev, 0.0);
 }
 
@@ -64,7 +75,10 @@ fn plain_errors_stay() {
     ));
 }
 
-fn unavailable_names(r: Result<ricemath_elliptic_modular::uncertain::Uncertain<f64>, UncertainError>, name: &str) {
+fn unavailable_names(
+    r: Result<ricemath_elliptic_modular::uncertain::Uncertain<f64>, UncertainError>,
+    name: &str,
+) {
     match r {
         Err(UncertainError::Unavailable(u)) => {
             assert!(u.reason.contains(&format!("`{name}`")), "{}", u.reason);
@@ -80,7 +94,10 @@ fn no_slope_at_zero() {
     unavailable_names(carlson_rd_u(m(0.0, 0.1), m(1.0, 0.1), m(2.0, 0.1)), "x");
     unavailable_names(carlson_rd_u(m(1.0, 0.1), m(0.0, 0.1), m(2.0, 0.1)), "y");
     unavailable_names(carlson_rc_u(m(0.0, 0.1), m(2.0, 0.1)), "x");
-    unavailable_names(carlson_rj_u(m(0.0, 0.1), m(1.0, 0.1), m(2.0, 0.1), m(3.0, 0.1)), "x");
+    unavailable_names(
+        carlson_rj_u(m(0.0, 0.1), m(1.0, 0.1), m(2.0, 0.1), m(3.0, 0.1)),
+        "x",
+    );
     unavailable_names(carlson_rg_u(m(0.0, 0.1), m(1.0, 0.1), m(2.0, 0.1)), "x");
     // The zero input is exact: the other inputs still give a result, nothing is infinite.
     let r = carlson_rf_u(m(0.0, 0.0), m(1.0, 0.1), m(2.0, 0.1)).unwrap();
@@ -111,14 +128,34 @@ fn near_limit_names_the_input() {
         assert!(r.std_dev.is_finite());
         w.input
     };
-    assert_eq!(w(carlson_rf_u(m(0.15, 0.1), m(1.0, 0.0), m(2.0, 0.0)).unwrap()), "x");
-    assert_eq!(w(carlson_rf_u(m(1.0, 0.0), m(0.15, 0.1), m(2.0, 0.0)).unwrap()), "y");
-    assert_eq!(w(carlson_rd_u(m(1.0, 0.0), m(2.0, 0.0), m(0.15, 0.1)).unwrap()), "z");
+    assert_eq!(
+        w(carlson_rf_u(m(0.15, 0.1), m(1.0, 0.0), m(2.0, 0.0)).unwrap()),
+        "x"
+    );
+    assert_eq!(
+        w(carlson_rf_u(m(1.0, 0.0), m(0.15, 0.1), m(2.0, 0.0)).unwrap()),
+        "y"
+    );
+    assert_eq!(
+        w(carlson_rd_u(m(1.0, 0.0), m(2.0, 0.0), m(0.15, 0.1)).unwrap()),
+        "z"
+    );
     assert_eq!(w(carlson_rc_u(m(1.0, 0.0), m(0.15, 0.1)).unwrap()), "y");
     assert_eq!(w(carlson_rc_u(m(0.15, 0.1), m(1.0, 0.0)).unwrap()), "x");
-    assert_eq!(w(carlson_rj_u(m(1.0, 0.0), m(2.0, 0.0), m(3.0, 0.0), m(0.15, 0.1)).unwrap()), "p");
-    assert_eq!(w(carlson_rg_u(m(1.0, 0.0), m(2.0, 0.0), m(0.15, 0.1)).unwrap()), "z");
-    assert!(carlson_rf_u(m(1.0, 0.01), m(2.0, 0.01), m(3.0, 0.01)).unwrap().warning.is_none());
+    assert_eq!(
+        w(carlson_rj_u(m(1.0, 0.0), m(2.0, 0.0), m(3.0, 0.0), m(0.15, 0.1)).unwrap()),
+        "p"
+    );
+    assert_eq!(
+        w(carlson_rg_u(m(1.0, 0.0), m(2.0, 0.0), m(0.15, 0.1)).unwrap()),
+        "z"
+    );
+    assert!(
+        carlson_rf_u(m(1.0, 0.01), m(2.0, 0.01), m(3.0, 0.01))
+            .unwrap()
+            .warning
+            .is_none()
+    );
 }
 
 #[test]

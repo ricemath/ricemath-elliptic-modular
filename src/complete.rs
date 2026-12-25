@@ -1518,7 +1518,13 @@ fn term(v: f64, g: f64) -> f64 {
 /// and `[c, inf)` by `t = c / v^2`, so that the end points are smooth.
 fn quad_inf(g: &dyn Fn(f64) -> f64, c: f64) -> f64 {
     let near = |w: f64| g(c * w * w) * 2.0 * c * w;
-    let far = |v: f64| if v <= 0.0 { 0.0 } else { g(c / (v * v)) * 2.0 * c / (v * v * v) };
+    let far = |v: f64| {
+        if v <= 0.0 {
+            0.0
+        } else {
+            g(c / (v * v)) * 2.0 * c / (v * v * v)
+        }
+    };
     romberg(&near, 0.0, 1.0) + romberg(&far, 0.0, 1.0)
 }
 
@@ -1573,8 +1579,7 @@ fn rc_grad(x: f64, y: f64) -> [f64; 2] {
 fn rj_dx(x: f64, y: f64, z: f64, p: f64, rj: f64) -> f64 {
     if close_args(x, p) {
         let g = |t: f64| {
-            -0.75
-                / ((t + p) * (t + x) * libm::sqrt(t + x) * libm::sqrt(t + y) * libm::sqrt(t + z))
+            -0.75 / ((t + p) * (t + x) * libm::sqrt(t + x) * libm::sqrt(t + y) * libm::sqrt(t + z))
         };
         return quad_inf(&g, x.max(p));
     }
@@ -1723,7 +1728,10 @@ pub fn carlson_rf_u<T: Float>(
     y: Measured<T>,
     z: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let (v, s) = ([x.value(), y.value(), z.value()], [x.std_dev(), y.std_dev(), z.std_dev()]);
+    let (v, s) = (
+        [x.value(), y.value(), z.value()],
+        [x.std_dev(), y.std_dev(), z.std_dev()],
+    );
     let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
     carlson_rf_core(v, s, r, strict).map(|p| p.output)
 }
@@ -1821,7 +1829,10 @@ pub fn carlson_rd_u<T: Float>(
     y: Measured<T>,
     z: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let (v, s) = ([x.value(), y.value(), z.value()], [x.std_dev(), y.std_dev(), z.std_dev()]);
+    let (v, s) = (
+        [x.value(), y.value(), z.value()],
+        [x.std_dev(), y.std_dev(), z.std_dev()],
+    );
     let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
     carlson_rd_core(v, s, r, strict).map(|p| p.output)
 }
@@ -2017,7 +2028,10 @@ pub fn carlson_rj_u<T: Float>(
     z: Measured<T>,
     p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let (v, s) = ([x.value(), y.value(), z.value(), p.value()], [x.std_dev(), y.std_dev(), z.std_dev(), p.std_dev()]);
+    let (v, s) = (
+        [x.value(), y.value(), z.value(), p.value()],
+        [x.std_dev(), y.std_dev(), z.std_dev(), p.std_dev()],
+    );
     let (r, strict): (Option<&[[T; 4]; 4]>, bool) = (None, false);
     carlson_rj_core(v, s, r, strict).map(|p| p.output)
 }
@@ -2115,7 +2129,10 @@ pub fn carlson_rg_u<T: Float>(
     y: Measured<T>,
     z: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let (v, s) = ([x.value(), y.value(), z.value()], [x.std_dev(), y.std_dev(), z.std_dev()]);
+    let (v, s) = (
+        [x.value(), y.value(), z.value()],
+        [x.std_dev(), y.std_dev(), z.std_dev()],
+    );
     let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
     carlson_rg_core(v, s, r, strict).map(|p| p.output)
 }

@@ -40,11 +40,7 @@ fn run(name: &str, a: &[f64], sd: &[f64]) -> (f64, f64, f64) {
         "carlson_rf" => go!(carlson_rf(a[0], a[1], a[2]), carlson_rf_propagate, 3),
         "carlson_rd" => go!(carlson_rd(a[0], a[1], a[2]), carlson_rd_propagate, 3),
         "carlson_rc" => go!(carlson_rc(a[0], a[1]), carlson_rc_propagate, 2),
-        "carlson_rj" => go!(
-            carlson_rj(a[0], a[1], a[2], a[3]),
-            carlson_rj_propagate,
-            4
-        ),
+        "carlson_rj" => go!(carlson_rj(a[0], a[1], a[2], a[3]), carlson_rj_propagate, 4),
         "carlson_rg" => go!(carlson_rg(a[0], a[1], a[2]), carlson_rg_propagate, 3),
         other => panic!("unknown function {other}"),
     }
@@ -55,7 +51,10 @@ fn reference_values_bits_and_std_dev() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
     let mut names = std::collections::BTreeSet::new();
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 9, "{line}");
         let a: Vec<f64> = c[1..5].iter().map_while(|s| num(s)).collect();

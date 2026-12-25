@@ -12,5 +12,6 @@ Maps `tau` (`Im tau > 0`) to `tau' = (a tau + b) / (c tau + d)` with `a d - b c 
 Steps that the code does: check that both parts are finite and `Im tau > 0` (else `InvalidInput tau`); start with the
 identity matrix; repeat at most 1000 times: round `Re` of the current point to the nearest integer `n`, subtract `n`
 times the second row from the first (translation), update `r`, and stop with `Unsupported tau` when a matrix entry
-reaches `2^MANTISSA_DIGITS`; when `|t|^2` is below `1 - 8 EPSILON`, apply the inversion `tau -> -1 / tau`; else stop.
+reaches `2^MANTISSA_DIGITS`; when `|t|^2` is below `1 - 8 EPSILON`, apply the inversion `tau -> -1 / tau`; else stop (no stop after 1000 rounds: `NoConvergence`). At the end the matrix is
+signed so that `c > 0` (or `c = 0`, `d = 1`), and `r` is rebuilt from the phases that the inversions and translations added, modulo 24.
 Source: the generators `T` and `S` of `SL(2, Z)` and the eta transformation are standard facts; no source text was read yet.

@@ -684,11 +684,11 @@ pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error> {
 // ---------------------------------------------------------------------------
 
 use crate::complete::{complete_deriv, incomplete_grad};
+pub use crate::uncertain::Measured;
 use crate::uncertain::{
     Propagated, Unavailable, Uncertain, UncertainError, Warning, as_f64, check_correlation,
     near_limit, propagate_std_dev, round_once,
 };
-pub use crate::uncertain::Measured;
 
 /// Index of each function in the table of partial derivatives.
 const D_AM: usize = 0;
@@ -707,23 +707,22 @@ pub(crate) fn jacobi_partials(u: f64, m: f64) -> Result<[[f64; 2]; 6], Error> {
     let phi_m = -dn * fm;
     let dn_m = -sn * sn / (2.0 * dn) - m * sn * cn * phi_m / dn;
     let eps_m = em + dn * phi_m;
-    let (ratio, zeta_u, zeta_m) = if m >= 1.0 {
+    let (zeta_u, zeta_m) = if m >= 1.0 {
         // E/K -> 0 at m = 1 (the plain call returns epsilon); its slope in m is -infinity.
         let zm = if u == 0.0 {
             0.0
         } else {
             f64::INFINITY.copysign(u)
         };
-        (0.0, dn * dn, zm)
+        (dn * dn, zm)
     } else {
         let e = crate::complete::ellipe(m)?;
         let k = crate::complete::ellipk(m)?;
         let (dk, de) = complete_deriv(m);
         let ratio_m = (de * k - e * dk) / (k * k);
         let zm = if u == 0.0 { 0.0 } else { eps_m - u * ratio_m };
-        (e / k, dn * dn - e / k, zm)
+        (dn * dn - e / k, zm)
     };
-    let _ = ratio;
     let mut d = [[0.0_f64; 2]; 6];
     d[D_AM] = [dn, phi_m];
     d[D_SN] = [cn * dn, cn * phi_m];
@@ -774,11 +773,7 @@ fn prepare<T: Float>(
     check_range("m", mm, T::ZERO, T::ONE)?;
     check_finite("u", uu)?;
     let warning = near_limit("m", mm, s[1], T::ZERO, T::ONE)?;
-    Ok(Prepared {
-        u,
-        r: r64,
-        warning,
-    })
+    Ok(Prepared { u, r: r64, warning })
 }
 
 /// Builds the output of one function from its value and its derivatives.
@@ -820,7 +815,12 @@ fn one_output<T: Float>(
     let p = prepare(v, s, r)?;
     let value = plain(v[0], v[1])?;
     let d = jacobi_partials(as_f64(v[0]), as_f64(v[1]))?;
-    finish(value, d.get(which).copied().unwrap_or([f64::NAN; 2]), &p, strict)
+    finish(
+        value,
+        d.get(which).copied().unwrap_or([f64::NAN; 2]),
+        &p,
+        strict,
+    )
 }
 
 /// Core of the three-output forms: an unavailable output does not stop the others.
@@ -887,7 +887,11 @@ pub fn jacobi_sn_cn_dn_u<T: Float>(
     let v = [u.value(), m.value()];
     let s = [u.std_dev(), m.std_dev()];
     let [a, b, c] = three_outputs(v, s, None, false)?;
-    Ok((a.map(|p| p.output), b.map(|p| p.output), c.map(|p| p.output)))
+    Ok((
+        a.map(|p| p.output),
+        b.map(|p| p.output),
+        c.map(|p| p.output),
+    ))
 }
 
 /// Computes sn, cn and dn with their standard deviations and gradients, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
@@ -986,9 +990,45 @@ macro_rules! single_forms {
     };
 }
 
-single_forms!(jacobi_sn_u, jacobi_sn_propagate, jacobi_sn, D_SN, "the Jacobi sine sn(u | m)");
-single_forms!(jacobi_cn_u, jacobi_cn_propagate, jacobi_cn, D_CN, "the Jacobi cosine cn(u | m)");
-single_forms!(jacobi_dn_u, jacobi_dn_propagate, jacobi_dn, D_DN, "the Jacobi delta amplitude dn(u | m)");
-single_forms!(jacobi_am_u, jacobi_am_propagate, jacobi_am, D_AM, "the Jacobi amplitude am(u | m)");
-single_forms!(jacobi_epsilon_u, jacobi_epsilon_propagate, jacobi_epsilon, D_EPS, "the Jacobi epsilon function");
-single_forms!(jacobi_zeta_u, jacobi_zeta_propagate, jacobi_zeta, D_ZETA, "the Jacobi zeta function");
+single_forms!(
+    jacobi_sn_u,
+    jacobi_sn_propagate,
+    jacobi_sn,
+    D_SN,
+    "the Jacobi sine sn(u | m)"
+);
+single_forms!(
+    jacobi_cn_u,
+    jacobi_cn_propagate,
+    jacobi_cn,
+    D_CN,
+    "the Jacobi cosine cn(u | m)"
+);
+single_forms!(
+    jacobi_dn_u,
+    jacobi_dn_propagate,
+    jacobi_dn,
+    D_DN,
+    "the Jacobi delta amplitude dn(u | m)"
+);
+single_forms!(
+    jacobi_am_u,
+    jacobi_am_propagate,
+    jacobi_am,
+    D_AM,
+    "the Jacobi amplitude am(u | m)"
+);
+single_forms!(
+    jacobi_epsilon_u,
+    jacobi_epsilon_propagate,
+    jacobi_epsilon,
+    D_EPS,
+    "the Jacobi epsilon function"
+);
+single_forms!(
+    jacobi_zeta_u,
+    jacobi_zeta_propagate,
+    jacobi_zeta,
+    D_ZETA,
+    "the Jacobi zeta function"
+);

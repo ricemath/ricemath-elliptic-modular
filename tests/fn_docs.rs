@@ -2,8 +2,17 @@
 
 use std::{fs, process::Command};
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
+#[cfg(unix)]
 #[test]
 fn public_function_docs_gate() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let root = std::env::temp_dir().join(format!("fn-docs-{}", std::process::id()));
     fs::create_dir_all(root.join("src/nested"))?;
     let source = root.join("src/nested/sample.rs");

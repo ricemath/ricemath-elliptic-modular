@@ -136,7 +136,7 @@ fn bad_std_dev_names_std_dev() {
         assert!(e.to_string().contains("std_dev"), "{e}");
         for (name, prop, _) in funcs() {
             for s in [[bad, 0.0], [0.0, bad]] {
-                let e = prop([0.3, 0.5], s, None).unwrap_err();
+                let e = prop([0.9, 0.5], s, None).unwrap_err();
                 assert!(matches!(e, UncertainError::BadStdDev { .. }), "{name}");
                 assert!(e.to_string().contains("std_dev"), "{name}: {e}");
             }
@@ -155,11 +155,11 @@ fn correlation_matrix_checks_and_formula() {
     ];
     for (name, prop, _) in funcs() {
         for r in &bad {
-            let e = prop([0.3, 0.5], [0.01, 0.01], Some(r)).unwrap_err();
+            let e = prop([0.9, 0.5], [0.01, 0.01], Some(r)).unwrap_err();
             assert!(matches!(e, UncertainError::BadCorrelation { .. }), "{name}");
         }
         let r = [[1.0, 0.6], [0.6, 1.0]];
-        let p = prop([0.3, 0.5], [0.01, 0.02], Some(&r)).unwrap();
+        let p = prop([0.9, 0.5], [0.01, 0.02], Some(&r)).unwrap();
         let (g, u) = (p.gradient, [0.01, 0.02]);
         let var =
             (g[0] * u[0]).powi(2) + (g[1] * u[1]).powi(2) + 2.0 * 0.6 * g[0] * g[1] * u[0] * u[1];
@@ -215,7 +215,7 @@ fn near_limit_and_range_errors() {
         ("jacobi_arcsn", 0.999, 0.5),
         ("jacobi_arccn", -0.999, 0.5),
         ("jacobi_arcdn", 0.999, 0.5),
-        ("jacobi_arcdn", 0.75, 0.5),
+        ("jacobi_arcdn", 0.7075, 0.5),
         ("jacobi_arcsn", 0.3, 0.999),
         ("jacobi_arcsn", 0.3, 0.001),
     ] {
@@ -411,7 +411,8 @@ fn f32_forms_round_once() {
             (want.output.std_dev as f32).to_bits()
         );
     }
-    let (s, _, _) = jacobi_sn_cn_dn_any_m_u(u, m).unwrap();
+    let neg = Measured::new(-0.5_f32, 0.02).unwrap();
+    let (s, _, _) = jacobi_sn_cn_dn_any_m_u(u, neg).unwrap();
     assert_eq!(
         s.unwrap().value.to_bits(),
         jacobi_sn_cn_dn_any_m(0.3_f32, -0.5).unwrap().0.to_bits()

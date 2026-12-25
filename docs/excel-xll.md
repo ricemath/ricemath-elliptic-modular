@@ -66,6 +66,7 @@ row results (use an array formula on Excel versions without dynamic arrays).
 | `ELLIPTIC.DEDEKIND_ETA` | `tau` (complex pair; dimensionless) | `rm_elliptic_dedekind_eta` |
 | `ELLIPTIC.EISENSTEIN_E4` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e4` |
 | `ELLIPTIC.EISENSTEIN_E6` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e6` |
+| `ELLIPTIC.EISENSTEIN_E2` | `tau` (complex pair; dimensionless) | `rm_elliptic_eisenstein_e2` |
 | `ELLIPTIC.MODULAR_DISCRIMINANT` | `tau` (complex pair; dimensionless) | `rm_elliptic_modular_discriminant` |
 | `ELLIPTIC.KLEIN_J` | `tau` (complex pair; dimensionless) | `rm_elliptic_klein_j` |
 | `ELLIPTIC.WEIERSTRASS_G2` | `tau` (complex pair; dimensionless) | `rm_elliptic_weierstrass_g2` |
@@ -204,6 +205,10 @@ The isolated wine prefix is `target/xll/wine`; the DLL overrides disable
 mscoree and mshtml. To check an edited guide copy, append its path after the
 `tests/fixtures` argument. A changed example line must fail and name that line.
 The full gate's final line on success is `GATE GREEN`.
+
+## Functions not offered
+
+- `AUTOMORPHY_FACTOR` is not in this XLL. It needs a `Reduced` value from `REDUCE_TAU`, and an XLL cell cannot hold that struct. Use `REDUCE_TAU` for the matrix and compute `c * tau + d` in your own cells.
 
 ## Example
 

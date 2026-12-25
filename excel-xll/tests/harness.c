@@ -15,7 +15,7 @@
 #include "docs.h"
 
 static unsigned registrations, frees, failures;
-static int seen[52];
+static int seen[53];
 static const char *const names[] = {
 #define UDF(name, id, shape, help, units) #id,
 #include "udf_list.h"
@@ -176,7 +176,7 @@ int main(int argc, char **argv) {
     if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     open_address = symbol(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&open_address, sizeof(open_addin));
     check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
-    check(registrations == 52 && frees == 1, "registration count and module release");
+    check(registrations == 53 && frees == 1, "registration count and module release");
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(seen[i] == 1, "registered once"); }
     test_one(module, "xll_ellipk", rm_elliptic_ellipk);
     test_one(module, "xll_ellipe", rm_elliptic_ellipe);
@@ -192,6 +192,6 @@ int main(int argc, char **argv) {
     test_all(module);
     test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 52 registrations, fixture bit comparisons, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 53 registrations, fixture bit comparisons, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

@@ -519,6 +519,8 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 ### Reduced::automorphy_factor
 
+**Not in Excel or the XLL:** These add-ins do not offer this function. It needs a `Reduced` value from `reduce_tau`, which a cell cannot hold. The Excel page gives the substitute.
+
 **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
 
 **More detail:** The result is the complex number `c * tau + d` that goes with the matrix of a reduction. It is the factor by which modular functions change under the [modular group](https://en.wikipedia.org/wiki/Modular_group). The code rounds the real part once, so the result is as close to exact as the number type allows.

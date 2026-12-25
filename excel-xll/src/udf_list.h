@@ -21,6 +21,7 @@ UDF(theta4, THETA4, CPAIR, "theta4(z, q).", "z in radians for theta; periods 1 a
 UDF(dedekind_eta, DEDEKIND_ETA, CUNARY, "dedekind_eta(tau).", "Dimensionless.")
 UDF(eisenstein_e4, EISENSTEIN_E4, CUNARY, "eisenstein_e4(tau).", "Dimensionless.")
 UDF(eisenstein_e6, EISENSTEIN_E6, CUNARY, "eisenstein_e6(tau).", "Dimensionless.")
+UDF(eisenstein_e2, EISENSTEIN_E2, CUNARY, "eisenstein_e2(tau).", "Dimensionless.")
 UDF(modular_discriminant, MODULAR_DISCRIMINANT, CUNARY, "modular_discriminant(tau).", "Dimensionless.")
 UDF(klein_j, KLEIN_J, CUNARY, "klein_j(tau).", "Dimensionless.")
 UDF(weierstrass_g2, WEIERSTRASS_G2, CUNARY, "weierstrass_g2(tau).", "Dimensionless.")

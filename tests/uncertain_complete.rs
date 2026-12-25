@@ -8,7 +8,7 @@ const PHIS: [f64; 5] = [0.3, 1.0, 2.0, 4.0, -1.2];
 const NS: [f64; 4] = [-1.0, 0.2, 0.6, 0.0];
 
 fn d4(f: &dyn Fn(f64) -> f64, x: f64) -> f64 {
-    let h = 1e-3 * (1.0 + x.abs()) * 0.5;
+    let h = 1e-4 * (1.0 + x.abs());
     (8.0 * (f(x + h) - f(x - h)) - (f(x + 2.0 * h) - f(x - 2.0 * h))) / (12.0 * h)
 }
 
@@ -174,7 +174,7 @@ fn no_slope_is_unavailable_and_never_infinite() {
     let r = ellipe_u(Measured::new(0.999_f64, 0.001).unwrap()).unwrap();
     assert!(r.std_dev.is_finite() && r.warning.is_some());
     // Over a grid, std_dev and gradient are always finite.
-    for &m in &[-5.0, 0.0, 0.5, 0.999, 1.0] {
+    for &m in &[-5.0_f64, 0.0, 0.5, 0.999, 1.0] {
         if let Ok(p) = ellipe_propagate([m], [0.01], None) {
             assert!(p.output.std_dev.is_finite() && p.gradient[0].is_finite());
         }

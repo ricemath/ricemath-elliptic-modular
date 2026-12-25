@@ -209,7 +209,7 @@ def main(out: str) -> None:
     with mp.workdps(50):
         for name, (f, rows) in F.items():
             for r in rows:
-                args = [float(v) for v in r]
+                args = list(r)
                 grads = [partial(f, args, i) for i in range(len(r))]
                 pad = ["-"] * (4 - len(r))
                 cols = [

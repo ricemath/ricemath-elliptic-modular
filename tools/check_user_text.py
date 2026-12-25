@@ -64,7 +64,7 @@ def markdown_lines(path: Path) -> list[tuple[int, str]]:
     return [
         (n, t)
         for n, (t, is_fence, in_code) in enumerate(
-            zip(text_lines, fence, inside), 1
+            zip(text_lines, fence, inside, strict=True), 1
         )
         if not is_fence and not in_code
     ]

@@ -69,24 +69,16 @@ def markdown_lines(path: Path) -> list[tuple[int, str]]:
 
 def citation_lines(path: Path) -> list[tuple[int, str]]:
     """Return (line number, value) for each citation field of a spec file."""
-    lines = []
     text_lines = path.read_text(encoding="utf-8").splitlines()
-    for number, text in enumerate(text_lines, 1):
-        match = CITATION_LINE.match(text)
-        if match:
-            lines.append((number, match.group(2)))
-    return lines
+    matches = [(n, CITATION_LINE.match(t)) for n, t in enumerate(text_lines, 1)]
+    return [(n, m.group(2)) for n, m in matches if m]
 
 
 def doc_comment_lines(path: Path) -> list[tuple[int, str]]:
     """Return (line number, text) for each doc comment line of a Rust file."""
-    lines = []
     text_lines = path.read_text(encoding="utf-8").splitlines()
-    for number, text in enumerate(text_lines, 1):
-        stripped = text.lstrip()
-        if stripped.startswith(("///", "//!")):
-            lines.append((number, stripped))
-    return lines
+    stripped = [(n, t.lstrip()) for n, t in enumerate(text_lines, 1)]
+    return [(n, s) for n, s in stripped if s.startswith(("///", "//!"))]
 
 
 def scanned_files() -> list[Path]:

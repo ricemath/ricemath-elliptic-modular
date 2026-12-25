@@ -54,6 +54,25 @@ is
       end if;
    end Check_Input;
 
+   --  sin X for a complex X. For |X| <= 1 the Taylor series is summed, so
+   --  that the n = 1 series does not subtract two values near 1 (exp(iX) and
+   --  exp(-iX)), which loses the digits of a small argument in Float.
+   function Sin_Complex (X : Complex) return Complex is
+      One : constant Complex := (1.0, 0.0);
+      Y   : constant Complex := X * X;
+      T   : Complex := One;
+   begin
+      if abs X.Re + abs X.Im <= 1.0 then
+         for K in reverse 1 .. 6 loop
+            T :=
+              One
+              - Scale (Y, 1.0 / Real (2 * K * (2 * K + 1))) * T;
+         end loop;
+         return X * T;
+      end if;
+      return Scale ((Exp (Scale (X, 1.0)) - Exp (Scale (X, -1.0))), 0.0);
+   end Sin_Complex;
+
    function Theta
      (N          : Positive;
       Z, Q       : Complex;

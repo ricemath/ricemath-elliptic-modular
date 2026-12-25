@@ -1498,6 +1498,660 @@ pub fn ellippi_incomplete_propagate<T: Float>(
     ellippi_incomplete_core(v, s, r, strict)
 }
 
+// ---------------------------------------------------------------------------
+// Uncertain forms of the Carlson functions. The derivatives are the closed forms
+// that the integral representations give (partial fractions of the integrand), so
+// they are RD, RJ and RC values and never a derivative of the duplication loop.
+// ---------------------------------------------------------------------------
+
+/// RD in `f64`; an argument that makes it infinite (a zero distinguished argument) gives `+inf`.
+fn rd64(x: f64, y: f64, z: f64) -> f64 {
+    carlson_rd(x, y, z).unwrap_or(f64::INFINITY)
+}
+
+/// `v * g`, with 0 for an input that is 0 (its term is 0 in the Euler relation).
+fn term(v: f64, g: f64) -> f64 {
+    if v == 0.0 { 0.0 } else { v * g }
+}
+
+/// Integral over `[0, inf)` of a smooth `g` with a scale `c`: `[0, c]` by `t = c w^2`
+/// and `[c, inf)` by `t = c / v^2`, so that the end points are smooth.
+fn quad_inf(g: &dyn Fn(f64) -> f64, c: f64) -> f64 {
+    let near = |w: f64| g(c * w * w) * 2.0 * c * w;
+    let far = |v: f64| if v <= 0.0 { 0.0 } else { g(c / (v * v)) * 2.0 * c / (v * v * v) };
+    romberg(&near, 0.0, 1.0) + romberg(&far, 0.0, 1.0)
+}
+
+/// True when two arguments are so close that the divided difference loses digits.
+fn close_args(a: f64, b: f64) -> bool {
+    libm::fabs(a - b) <= 1e-3 * a.max(b)
+}
+
+/// `dRD(x,y,z)/dx`, where `x` is not the distinguished argument.
+fn rd_dx(x: f64, y: f64, z: f64) -> f64 {
+    if close_args(x, z) {
+        let g = |t: f64| {
+            -0.75 / ((t + x) * libm::sqrt(t + x) * libm::sqrt(t + y) * (t + z) * libm::sqrt(t + z))
+        };
+        return quad_inf(&g, x.max(z));
+    }
+    let rd = rd64(x, y, z);
+    (rd - rd64(y, z, x)) / (2.0 * (z - x))
+}
+
+fn rf_grad(x: f64, y: f64, z: f64) -> [f64; 3] {
+    [
+        -rd64(y, z, x) / 6.0,
+        -rd64(x, z, y) / 6.0,
+        -rd64(x, y, z) / 6.0,
+    ]
+}
+
+fn rd_grad(x: f64, y: f64, z: f64) -> [f64; 3] {
+    let rd = rd64(x, y, z);
+    let (gx, gy) = (rd_dx(x, y, z), rd_dx(y, x, z));
+    [gx, gy, (-1.5 * rd - term(x, gx) - term(y, gy)) / z]
+}
+
+fn rc_grad(x: f64, y: f64) -> [f64; 2] {
+    let rc = carlson_rc(x, y).unwrap_or(f64::NAN);
+    let e = (y - x) / x;
+    let gx = if y > 0.0 && x > 0.0 && libm::fabs(e) < 0.25 {
+        let (mut sum, mut p) = (0.0_f64, 1.0_f64);
+        for k in 0..40_u32 {
+            sum += p / (f64::from(k) + 1.5);
+            p *= -e;
+        }
+        -sum / (4.0 * x * libm::sqrt(x))
+    } else {
+        (rc - 1.0 / libm::sqrt(x)) / (2.0 * (y - x))
+    };
+    [gx, (-0.5 * rc - term(x, gx)) / y]
+}
+
+/// `dRJ/dx` for the argument `x` (the other two of the first three are `y`, `z`).
+fn rj_dx(x: f64, y: f64, z: f64, p: f64, rj: f64) -> f64 {
+    if close_args(x, p) {
+        let g = |t: f64| {
+            -0.75
+                / ((t + p) * (t + x) * libm::sqrt(t + x) * libm::sqrt(t + y) * libm::sqrt(t + z))
+        };
+        return quad_inf(&g, x.max(p));
+    }
+    (rj - rd64(y, z, x)) / (2.0 * (p - x))
+}
+
+fn rj_grad(x: f64, y: f64, z: f64, p: f64) -> [f64; 4] {
+    let rj = carlson_rj(x, y, z, p).unwrap_or(f64::NAN);
+    let (gx, gy, gz) = (
+        rj_dx(x, y, z, p, rj),
+        rj_dx(y, x, z, p, rj),
+        rj_dx(z, x, y, p, rj),
+    );
+    [
+        gx,
+        gy,
+        gz,
+        (-1.5 * rj - term(x, gx) - term(y, gy) - term(z, gz)) / p,
+    ]
+}
+
+fn rg_grad(x: f64, y: f64, z: f64) -> [f64; 3] {
+    let a = [x, y, z];
+    let big = if x >= y && x >= z {
+        0
+    } else if y >= z {
+        1
+    } else {
+        2
+    };
+    let (i1, i2) = match big {
+        0 => (1, 2),
+        1 => (0, 2),
+        _ => (0, 1),
+    };
+    let (xs, ys, zs) = (pick(&a, i1, 0.0), pick(&a, i2, 0.0), pick(&a, big, 0.0));
+    let mut g = [f64::INFINITY; 3];
+    if zs > 0.0 {
+        let rg = carlson_rg(xs, ys, zs).unwrap_or(f64::NAN);
+        let one = |u: f64, w: f64| {
+            if u == 0.0 {
+                return f64::INFINITY;
+            }
+            let rd = rd64(u, w, zs);
+            0.5 * (zs * (-rd64(w, zs, u) / 6.0)
+                - ((w - zs) * rd + (u - zs) * (w - zs) * rd_dx(u, w, zs)) / 3.0
+                + 0.5 * libm::sqrt(w / (u * zs)))
+        };
+        let (gx, gy) = (one(xs, ys), one(ys, xs));
+        store(&mut g, i1, gx);
+        store(&mut g, i2, gy);
+        store(&mut g, big, (0.5 * rg - term(xs, gx) - term(ys, gy)) / zs);
+    }
+    g
+}
+
+/// Adds the lower-range warning (`value - 2 std_dev` below 0; for `rc_y` the singular `y = 0`),
+/// then assembles.
+fn finish<T: Float, const N: usize>(
+    p: Parts<T, N>,
+    corr: Option<&[[T; N]; N]>,
+    strict: bool,
+    rc_y: bool,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let mut out = assemble(&p, corr, strict)?;
+    if out.output.warning.is_none() {
+        for i in 0..N {
+            let v = as_f64(pick(&p.vals, i, T::ZERO));
+            let u2 = 2.0 * as_f64(pick(&p.sds, i, T::ZERO));
+            let rc_y_here = rc_y && i == 1;
+            let near = if rc_y_here {
+                libm::fabs(v) < u2
+            } else {
+                v - u2 < 0.0
+            };
+            if near {
+                out.output.warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: pick(&p.names, i, ""),
+                });
+                break;
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn carlson_rf_core<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let names = ["x", "y", "z"];
+    check_sds(&names, &s)?;
+    let plain = carlson_rf(v[0], v[1], v[2])?;
+    let a: [f64; 3] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
+    let g = rf_grad(a[0], a[1], a[2]);
+    finish(
+        Parts {
+            names,
+            upper: [as_f64(T::MAX); 3],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: [None, None],
+        },
+        r,
+        strict,
+        false,
+    )
+}
+
+/// Computes Carlson RF with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`carlson_rf`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives
+/// (closed forms from the Carlson relations, never a derivative of the iteration). A nominal
+/// value outside the range is the same error as in the plain call. Within 2 standard
+/// deviations of a limit the result has the `near_limit` warning. Where the slope is
+/// infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{carlson_rf, carlson_rf_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = carlson_rf_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, carlson_rf(1.0_f64, 2.0_f64, 3.0_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rf_propagate`] gives the gradient too; [`carlson_rd`]. Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn carlson_rf_u<T: Float>(
+    x: Measured<T>,
+    y: Measured<T>,
+    z: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([x.value(), y.value(), z.value()], [x.std_dev(), y.std_dev(), z.std_dev()]);
+    let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
+    carlson_rf_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes Carlson RF, its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`carlson_rf`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::carlson_rf_propagate;
+/// let p = carlson_rf_propagate([1.0_f64, 2.0_f64, 3.0_f64], [0.01, 0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rf_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn carlson_rf_propagate<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let strict = true;
+    carlson_rf_core(v, s, r, strict)
+}
+
+fn carlson_rd_core<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let names = ["x", "y", "z"];
+    check_sds(&names, &s)?;
+    let plain = carlson_rd(v[0], v[1], v[2])?;
+    let a: [f64; 3] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
+    let g = rd_grad(a[0], a[1], a[2]);
+    finish(
+        Parts {
+            names,
+            upper: [as_f64(T::MAX); 3],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: [None, None],
+        },
+        r,
+        strict,
+        false,
+    )
+}
+
+/// Computes Carlson RD with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`carlson_rd`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives
+/// (closed forms from the Carlson relations, never a derivative of the iteration). A nominal
+/// value outside the range is the same error as in the plain call. Within 2 standard
+/// deviations of a limit the result has the `near_limit` warning. Where the slope is
+/// infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{carlson_rd, carlson_rd_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = carlson_rd_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, carlson_rd(1.0_f64, 2.0_f64, 3.0_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rd_propagate`] gives the gradient too; [`carlson_rf`]. Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn carlson_rd_u<T: Float>(
+    x: Measured<T>,
+    y: Measured<T>,
+    z: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([x.value(), y.value(), z.value()], [x.std_dev(), y.std_dev(), z.std_dev()]);
+    let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
+    carlson_rd_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes Carlson RD, its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`carlson_rd`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::carlson_rd_propagate;
+/// let p = carlson_rd_propagate([1.0_f64, 2.0_f64, 3.0_f64], [0.01, 0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rd_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn carlson_rd_propagate<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let strict = true;
+    carlson_rd_core(v, s, r, strict)
+}
+
+fn carlson_rc_core<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["x", "y"];
+    check_sds(&names, &s)?;
+    let plain = carlson_rc(v[0], v[1])?;
+    let a: [f64; 2] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
+    let g = rc_grad(a[0], a[1]);
+    finish(
+        Parts {
+            names,
+            upper: [as_f64(T::MAX); 2],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: [None, None],
+        },
+        r,
+        strict,
+        true,
+    )
+}
+
+/// Computes Carlson RC with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`carlson_rc`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives
+/// (closed forms from the Carlson relations, never a derivative of the iteration). A nominal
+/// value outside the range is the same error as in the plain call. Within 2 standard
+/// deviations of a limit the result has the `near_limit` warning. Where the slope is
+/// infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{carlson_rc, carlson_rc_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = carlson_rc_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, carlson_rc(1.0_f64, 2.0_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rc_propagate`] gives the gradient too; [`carlson_rf`]. Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn carlson_rc_u<T: Float>(
+    x: Measured<T>,
+    y: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([x.value(), y.value()], [x.std_dev(), y.std_dev()]);
+    let (r, strict): (Option<&[[T; 2]; 2]>, bool) = (None, false);
+    carlson_rc_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes Carlson RC, its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`carlson_rc`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::carlson_rc_propagate;
+/// let p = carlson_rc_propagate([1.0_f64, 2.0_f64], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rc_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn carlson_rc_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let strict = true;
+    carlson_rc_core(v, s, r, strict)
+}
+
+fn carlson_rj_core<T: Float>(
+    v: [T; 4],
+    s: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+    strict: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let names = ["x", "y", "z", "p"];
+    check_sds(&names, &s)?;
+    let plain = carlson_rj(v[0], v[1], v[2], v[3])?;
+    let a: [f64; 4] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
+    let g = rj_grad(a[0], a[1], a[2], a[3]);
+    finish(
+        Parts {
+            names,
+            upper: [as_f64(T::MAX); 4],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: [None, None],
+        },
+        r,
+        strict,
+        false,
+    )
+}
+
+/// Computes Carlson RJ with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`carlson_rj`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives
+/// (closed forms from the Carlson relations, never a derivative of the iteration). A nominal
+/// value outside the range is the same error as in the plain call. Within 2 standard
+/// deviations of a limit the result has the `near_limit` warning. Where the slope is
+/// infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{carlson_rj, carlson_rj_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = carlson_rj_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, carlson_rj(1.0_f64, 2.0_f64, 3.0_f64, 4.0_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rj_propagate`] gives the gradient too; [`carlson_rd`]. Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn carlson_rj_u<T: Float>(
+    x: Measured<T>,
+    y: Measured<T>,
+    z: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([x.value(), y.value(), z.value(), p.value()], [x.std_dev(), y.std_dev(), z.std_dev(), p.std_dev()]);
+    let (r, strict): (Option<&[[T; 4]; 4]>, bool) = (None, false);
+    carlson_rj_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes Carlson RJ, its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`carlson_rj`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::carlson_rj_propagate;
+/// let p = carlson_rj_propagate([1.0_f64, 2.0_f64, 3.0_f64, 4.0_f64], [0.01, 0.01, 0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rj_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn carlson_rj_propagate<T: Float>(
+    v: [T; 4],
+    s: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let strict = true;
+    carlson_rj_core(v, s, r, strict)
+}
+
+fn carlson_rg_core<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let names = ["x", "y", "z"];
+    check_sds(&names, &s)?;
+    let plain = carlson_rg(v[0], v[1], v[2])?;
+    let a: [f64; 3] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
+    let g = rg_grad(a[0], a[1], a[2]);
+    finish(
+        Parts {
+            names,
+            upper: [as_f64(T::MAX); 3],
+            vals: v,
+            sds: s,
+            plain,
+            grad: g,
+            steps: [None, None],
+        },
+        r,
+        strict,
+        false,
+    )
+}
+
+/// Computes Carlson RG with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`carlson_rg`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives
+/// (closed forms from the Carlson relations, never a derivative of the iteration). A nominal
+/// value outside the range is the same error as in the plain call. Within 2 standard
+/// deviations of a limit the result has the `near_limit` warning. Where the slope is
+/// infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{carlson_rg, carlson_rg_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = carlson_rg_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, carlson_rg(1.0_f64, 2.0_f64, 3.0_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rg_propagate`] gives the gradient too; [`carlson_rf`]. Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn carlson_rg_u<T: Float>(
+    x: Measured<T>,
+    y: Measured<T>,
+    z: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([x.value(), y.value(), z.value()], [x.std_dev(), y.std_dev(), z.std_dev()]);
+    let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
+    carlson_rg_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes Carlson RG, its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`carlson_rg`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::carlson_rg_propagate;
+/// let p = carlson_rg_propagate([1.0_f64, 2.0_f64, 3.0_f64], [0.01, 0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`carlson_rg_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn carlson_rg_propagate<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let strict = true;
+    carlson_rg_core(v, s, r, strict)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Error, agm, ellipe, ellipk};

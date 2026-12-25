@@ -20,30 +20,30 @@ import mpmath as mp
 mp.mp.dps = 50
 
 F = {
-    "ellipk": (lambda m: mp.ellipk(m), [[-2.0], [-0.5], [0.1], [0.5], [0.8], [0.95]]),
-    "ellipe": (lambda m: mp.ellipe(m), [[-2.0], [-0.5], [0.1], [0.5], [0.8], [0.95]]),
+    "ellipk": (mp.ellipk, [[-2.0], [-0.5], [0.1], [0.5], [0.8], [0.95]]),
+    "ellipe": (mp.ellipe, [[-2.0], [-0.5], [0.1], [0.5], [0.8], [0.95]]),
     "ellipf": (
-        lambda p, m: mp.ellipf(p, m),
+        mp.ellipf,
         [[0.3, -0.5], [1.0, 0.5], [1.4, 0.8], [0.7, 0.1]],
     ),
     "ellipe_incomplete": (
-        lambda p, m: mp.ellipe(p, m),
+        mp.ellipe,
         [[0.3, -0.5], [1.0, 0.5], [1.4, 0.8], [0.7, 0.1]],
     ),
     "ellippi": (
-        lambda n, m: mp.ellippi(n, m),
+        mp.ellippi,
         [[0.2, 0.5], [0.6, -0.5], [-1.0, 0.3], [0.3, 0.9]],
     ),
     "ellippi_incomplete": (
-        lambda n, p, m: mp.ellippi(n, p, m),
+        mp.ellippi,
         [[0.2, 0.7, 0.5], [0.6, 1.0, -0.5], [-1.0, 0.3, 0.3]],
     ),
     "carlson_rf": (
-        lambda x, y, z: mp.elliprf(x, y, z),
+        mp.elliprf,
         [[1.0, 2.0, 3.0], [0.5, 1.5, 4.0], [1.0, 1.0, 1.5], [0.01, 3.0, 7.0]],
     ),
     "carlson_rd": (
-        lambda x, y, z: mp.elliprd(x, y, z),
+        mp.elliprd,
         [
             [1.0, 2.0, 3.0],
             [0.5, 1.5, 4.0],
@@ -53,11 +53,11 @@ F = {
         ],
     ),
     "carlson_rc": (
-        lambda x, y: mp.elliprc(x, y),
+        mp.elliprc,
         [[1.0, 2.0], [2.0, 0.5], [0.25, 4.0], [1.0, 1.01], [3.0, 3.0]],
     ),
     "carlson_rj": (
-        lambda x, y, z, p: mp.elliprj(x, y, z, p),
+        mp.elliprj,
         [
             [1.0, 2.0, 3.0, 4.0],
             [0.5, 1.5, 4.0, 0.7],
@@ -66,7 +66,7 @@ F = {
         ],
     ),
     "carlson_rg": (
-        lambda x, y, z: mp.elliprg(x, y, z),
+        mp.elliprg,
         [
             [1.0, 2.0, 3.0],
             [0.5, 1.5, 4.0],

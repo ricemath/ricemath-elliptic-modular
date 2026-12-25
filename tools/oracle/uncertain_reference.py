@@ -14,7 +14,6 @@ to about 1e-13; the margin covers the quadrature used where two arguments are al
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 import mpmath as mp
 
@@ -77,28 +76,28 @@ F = {
 }
 
 
-def _sn(u: Any, m: Any) -> Any:
+def _sn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return mp.ellipfun("sn", u, m=m)
 
 
-def _cn(u: Any, m: Any) -> Any:
+def _cn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return mp.ellipfun("cn", u, m=m)
 
 
-def _dn(u: Any, m: Any) -> Any:
+def _dn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return mp.ellipfun("dn", u, m=m)
 
 
-def _am(u: Any, m: Any) -> Any:
+def _am(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     """Amplitude from sn and cn (the points below keep it inside one period)."""
     return mp.atan2(_sn(u, m), _cn(u, m))
 
 
-def _epsilon(u: Any, m: Any) -> Any:
+def _epsilon(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return mp.ellipe(_am(u, m), m)
 
 
-def _zeta(u: Any, m: Any) -> Any:
+def _zeta(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return _epsilon(u, m) - u * mp.ellipe(m) / mp.ellipk(m)
 
 
@@ -123,7 +122,7 @@ F.update(
 )
 
 
-def _any_sn(u: Any, m: Any) -> Any:
+def _any_sn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     """Jacobi sn for any real m (DLMF 22.7: reciprocal and imaginary modulus)."""
     if m > 1:
         return _sn(u * mp.sqrt(m), 1 / m) / mp.sqrt(m)
@@ -133,7 +132,7 @@ def _any_sn(u: Any, m: Any) -> Any:
     return _sn(u, m)
 
 
-def _any_cn(u: Any, m: Any) -> Any:
+def _any_cn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     """Jacobi cn for any real m (DLMF 22.7)."""
     if m > 1:
         return _dn(u * mp.sqrt(m), 1 / m)
@@ -143,7 +142,7 @@ def _any_cn(u: Any, m: Any) -> Any:
     return _cn(u, m)
 
 
-def _any_dn(u: Any, m: Any) -> Any:
+def _any_dn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     """Jacobi dn for any real m (DLMF 22.7)."""
     if m > 1:
         return _cn(u * mp.sqrt(m), 1 / m)
@@ -153,15 +152,15 @@ def _any_dn(u: Any, m: Any) -> Any:
     return _dn(u, m)
 
 
-def _arcsn(x: Any, m: Any) -> Any:
+def _arcsn(x: mp.mpf, m: mp.mpf) -> mp.mpf:
     return mp.ellipf(mp.asin(x), m)
 
 
-def _arccn(x: Any, m: Any) -> Any:
+def _arccn(x: mp.mpf, m: mp.mpf) -> mp.mpf:
     return mp.ellipf(mp.acos(x), m)
 
 
-def _arcdn(x: Any, m: Any) -> Any:
+def _arcdn(x: mp.mpf, m: mp.mpf) -> mp.mpf:
     return mp.ellipf(mp.asin(mp.sqrt((1 - x * x) / m)), m)
 
 

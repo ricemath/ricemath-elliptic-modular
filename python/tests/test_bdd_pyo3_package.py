@@ -100,7 +100,7 @@ def test_package_manifest_matches_the_rules() -> None:
     assert (ROOT / "python" / "pyo3" / crate["path"]).resolve() == ROOT
     pyo3 = package["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
+    assert sorted(pyo3["features"]) == ["extension-module"]
     assert "numpy" not in package["dependencies"]
     assert package["workspace"]["lints"] == root["workspace"]["lints"]
     assert package["lints"] == {"workspace": True}

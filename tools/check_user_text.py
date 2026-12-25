@@ -86,10 +86,8 @@ def doc_comment_lines(path: Path) -> list[tuple[int, str]]:
 
 def scanned_files() -> list[Path]:
     """Return the Markdown files that the check reads."""
-    files = set()
-    for name in ("README.md", "CHANGELOG.md",
-                 "python/README.md", "wasm/js/README.md"):
-        files.add(ROOT / name)
+    files = {ROOT / name for name in
+             ("README.md", "CHANGELOG.md", "python/README.md", "wasm/js/README.md")}
     files.update(ROOT.glob("*/README.md"))
     for path in ROOT.glob("docs/*.md"):
         if path.relative_to(ROOT).as_posix() not in WORK_NOTES:

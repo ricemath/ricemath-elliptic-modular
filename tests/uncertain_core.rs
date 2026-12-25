@@ -105,5 +105,5 @@ fn slope_and_rounding() {
     let e = require_slope("m", 0.1_f64, f64::NAN).unwrap_err();
     assert!(e.reason.contains("`m`"));
     assert!(require_slope("m", 0.0_f64, f64::INFINITY).is_ok());
-    assert_eq!(round_once::<f32>(1.0 / 3.0), (1.0_f64 / 3.0) as f32);
+    assert_eq!(round_once::<f32>(1.0 / 3.0), 1.0_f32 / 3.0);
 }

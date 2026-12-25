@@ -24,7 +24,7 @@ pub struct Measured<T> {
 }
 
 impl<T: Float> Measured<T> {
-    /// Makes a measured input from a value and a standard deviation.
+    /// Makes a measured input from a value and a standard deviation. Use it for an input that has an uncertainty.
     ///
     /// # Usage
     ///
@@ -41,7 +41,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured::exact`] makes an input with no uncertainty.
+    /// [`Measured::exact`] makes an input with no uncertainty. Reading aid: [Wikipedia: Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
     ///
     /// # Errors
     ///
@@ -55,7 +55,7 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// Makes an input with standard deviation 0.
+    /// Makes an input with standard deviation 0. Use it for an input that is exact.
     ///
     /// # Usage
     ///
@@ -70,7 +70,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured::new`] makes an input with an uncertainty.
+    /// [`Measured::new`] makes an input with an uncertainty. Reading aid: [Wikipedia: Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -79,7 +79,7 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// Reads the value.
+    /// Reads the value. Use it to get the nominal value.
     ///
     /// # Usage
     ///
@@ -94,13 +94,13 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured::std_dev`] reads the standard deviation.
+    /// [`Measured::std_dev`] reads the standard deviation. Reading aid: [Wikipedia: Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
-    /// Reads the standard deviation.
+    /// Reads the standard deviation. Use it to get the uncertainty of an input.
     ///
     /// # Usage
     ///
@@ -115,7 +115,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured::value`] reads the value.
+    /// [`Measured::value`] reads the value. Reading aid: [Wikipedia: Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -243,7 +243,7 @@ pub struct Propagated<T, const N: usize> {
 /// Tolerance of the correlation checks (symmetry, unit diagonal, pivots of the Cholesky test).
 const CORR_TOL: f64 = 1e-12;
 
-/// Checks a correlation matrix: symmetric, diagonal 1, positive semidefinite.
+/// Checks a correlation matrix: symmetric, diagonal 1, positive semidefinite. Use it before propagating with a matrix that the caller gives.
 ///
 /// # Usage
 ///
@@ -262,7 +262,7 @@ const CORR_TOL: f64 = 1e-12;
 ///
 /// # See also
 ///
-/// [`propagate_std_dev`] uses the matrix.
+/// [`propagate_std_dev`] uses the matrix. Reading aid: [Wikipedia: Correlation](https://en.wikipedia.org/wiki/Correlation).
 ///
 /// # Errors
 ///
@@ -326,7 +326,7 @@ fn put<const N: usize>(a: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
     }
 }
 
-/// Computes `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])`, the standard deviation of an output.
+/// Computes `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])`, the standard deviation of an output. Use it to get the standard deviation of an output from its gradient.
 ///
 /// # Usage
 ///
@@ -345,7 +345,7 @@ fn put<const N: usize>(a: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
 ///
 /// # See also
 ///
-/// [`check_correlation`] checks the matrix.
+/// [`check_correlation`] checks the matrix. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 ///
@@ -403,7 +403,7 @@ pub fn propagate_std_dev<T: Float, const N: usize>(
     }
 }
 
-/// Tests whether the nominal value plus or minus 2 standard deviations leaves `[lo, hi]`.
+/// Tests whether the nominal value plus or minus 2 standard deviations leaves `[lo, hi]`. Use it to find out whether an input is near the limit of its range.
 ///
 /// # Usage
 ///
@@ -421,7 +421,7 @@ pub fn propagate_std_dev<T: Float, const N: usize>(
 ///
 /// # See also
 ///
-/// [`Uncertain`] carries the warning.
+/// [`Uncertain`] carries the warning. Reading aid: [Wikipedia: Confidence interval](https://en.wikipedia.org/wiki/Confidence_interval).
 ///
 /// # Errors
 ///
@@ -461,7 +461,7 @@ pub enum Seam<T> {
     Jump(Unavailable),
 }
 
-/// Decides CORNER or JUMP at a seam.
+/// Decides CORNER or JUMP at a seam. Use it where the formula of a function changes.
 ///
 /// # Usage
 ///
@@ -480,7 +480,7 @@ pub enum Seam<T> {
 ///
 /// # See also
 ///
-/// [`near_limit`] gives the warning for a range.
+/// [`near_limit`] gives the warning for a range. Reading aid: [Wikipedia: Classification of discontinuities](https://en.wikipedia.org/wiki/Classification_of_discontinuities).
 #[must_use]
 pub fn seam<T: Float>(input: &'static str, s: T, u: T) -> Seam<T> {
     let s = s.abs();
@@ -501,7 +501,7 @@ pub fn seam<T: Float>(input: &'static str, s: T, u: T) -> Seam<T> {
     }
 }
 
-/// Checks that an input with a `std_dev` has a finite single derivative.
+/// Checks that an input with a `std_dev` has a finite single derivative. Use it before a slope of an input enters the sum.
 ///
 /// # Usage
 ///
@@ -519,7 +519,7 @@ pub fn seam<T: Float>(input: &'static str, s: T, u: T) -> Seam<T> {
 ///
 /// # See also
 ///
-/// [`seam`] decides a seam.
+/// [`seam`] decides a seam. Reading aid: [Wikipedia: Derivative](https://en.wikipedia.org/wiki/Derivative).
 ///
 /// # Errors
 ///
@@ -547,7 +547,7 @@ pub fn require_slope<T: Float>(
     }
 }
 
-/// Rounds a value computed in `f64` once to the type `T`.
+/// Rounds a value computed in `f64` once to the type `T`. Use it at the end of an `f32` form.
 ///
 /// # Usage
 ///
@@ -562,7 +562,7 @@ pub fn require_slope<T: Float>(
 ///
 /// # See also
 ///
-/// [`Float::from_f64`] is the conversion that it uses.
+/// [`Float::from_f64`] is the conversion that it uses. Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
 #[must_use]
 pub fn round_once<T: Float>(v: f64) -> T {
     T::from_f64(v)

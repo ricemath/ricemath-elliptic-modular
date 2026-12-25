@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Java: the methods `errorKind` and `errorKindName` give the kind of a status code and its name. The language line of each README and the pages now link Java to `java/README.md`, and the Java part is gone from `docs/pages/under-construction.md`.
 - C: the release has archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86_64. The normal archives stay baseline.
 - Provenance: DLMF is listed as a source of definitions. The 21 spec citations are not yet checked at the source and stay `read: none`; they are listed in `PROVENANCE.md`.
 - C# and .NET: the NuGet package `RiceMath.EllipticModular` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds and tests it, and publishes on a `v*` tag from the environment `nuget`. Nothing is published yet.

@@ -61,6 +61,9 @@ COMMENT = """/*
  */"""
 
 
+OPTIONAL_HEADER_EXPORTS = {"rm_elliptic_note_text"}
+
+
 def parsed(pattern: str, line: str) -> re.Match[str]:
     """Require a complete match, reporting the offending source line."""
     found = re.fullmatch(pattern, line, re.DOTALL)
@@ -133,6 +136,8 @@ def fixed_functions(source: str) -> list[str]:
         if name == "$name":
             if not re.search(r",\s*detail: \*mut RmEllipticErrorDetail\s*\)$", signature):
                 sys.exit(f"detail must be last: {found[0]}")
+        elif name in OPTIONAL_HEADER_EXPORTS:
+            continue  # declared by capi/include/ricemath_elliptic_uncertain.h
         else:
             lookup(FIXED, name, found[0])
             names.append(name)

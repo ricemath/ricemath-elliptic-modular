@@ -1,0 +1,4 @@
+- start: resolve CHANGELOG.md merge conflict only; gate.sh change is out of scope for this row's conflict fix
+- resolved CHANGELOG conflict: kept both lines (gnatcheck + curve), removed markers
+- verified gate.sh already has gnatcheck print + old-file delete; bash -n ok
+- last: committed notes; stopping. Gate not run (time limit); gnatcheck proof not re-run here

@@ -571,7 +571,7 @@ fn step_floor(v: f64) -> f64 {
 /// Series `(dK/dm, dE/dm)` for small `|m|`, and the closed forms elsewhere.
 /// `m = 1` gives `(+inf, -inf)`.
 fn complete_deriv(m: f64) -> (f64, f64) {
-    if m == 1.0 {
+    if m >= 1.0 {
         return (f64::INFINITY, f64::NEG_INFINITY);
     }
     if libm::fabs(m) < 0.25 {
@@ -629,13 +629,25 @@ fn incomplete_grad(phi: f64, m: f64, second: bool) -> [f64; 2] {
     [if second { delta } else { 1.0 / delta }, dm]
 }
 
+/// Reads `a[i]`; 0 outside the array (the callers stay inside).
+fn pick<T: Copy, const N: usize>(a: &[T; N], i: usize, d: T) -> T {
+    a.get(i).copied().unwrap_or(d)
+}
+
+/// Writes `a[i]`; nothing outside the array.
+fn store<const N: usize>(a: &mut [f64; N], i: usize, v: f64) {
+    if let Some(x) = a.get_mut(i) {
+        *x = v;
+    }
+}
+
 /// Integral of `f` on `[a, b]` by Romberg extrapolation (smooth integrands).
 fn romberg(f: &dyn Fn(f64) -> f64, a: f64, b: f64) -> f64 {
-    let mut r = [[0.0_f64; 14]; 14];
+    let mut prev = [0.0_f64; 14];
     let mut h = b - a;
-    r[0][0] = 0.5 * h * (f(a) + f(b));
-    let mut last = r[0][0];
-    for i in 1..14 {
+    store(&mut prev, 0, 0.5 * h * (f(a) + f(b)));
+    let mut last = pick(&prev, 0, 0.0);
+    for i in 1..14_usize {
         h *= 0.5;
         let mut sum = 0.0;
         let mut k = 1_u32;
@@ -643,17 +655,24 @@ fn romberg(f: &dyn Fn(f64) -> f64, a: f64, b: f64) -> f64 {
             sum += f(a + f64::from(k) * h);
             k += 2;
         }
-        r[i][0] = 0.5 * r[i - 1][0] + h * sum;
+        let mut cur = [0.0_f64; 14];
+        store(&mut cur, 0, 0.5 * pick(&prev, 0, 0.0) + h * sum);
         let mut p = 1.0_f64;
         for jx in 1..=i {
             p *= 4.0;
-            r[i][jx] = r[i][jx - 1] + (r[i][jx - 1] - r[i - 1][jx - 1]) / (p - 1.0);
+            let (c0, c1, p1) = (
+                pick(&cur, jx - 1, 0.0),
+                pick(&cur, jx - 1, 0.0),
+                pick(&prev, jx - 1, 0.0),
+            );
+            store(&mut cur, jx, c0 + (c1 - p1) / (p - 1.0));
         }
-        let cur = r[i][i];
-        if i > 3 && libm::fabs(cur - last) <= 1e-14 * libm::fabs(cur) {
-            return cur;
+        let now = pick(&cur, i, 0.0);
+        if i > 3 && libm::fabs(now - last) <= 1e-14 * libm::fabs(now) {
+            return now;
         }
-        last = cur;
+        last = now;
+        prev = cur;
     }
     last
 }
@@ -826,62 +845,70 @@ struct Parts<T, const N: usize> {
     steps: [SeamStep; 2],
 }
 
-/// The shared assembly: range warnings, slope checks, the sum, the seams, the rounding.
-fn assemble<T: Float, const N: usize>(
-    p: Parts<T, N>,
-    corr: Option<&[[T; N]; N]>,
+/// Range warning and slope checks of every input; gives the first `near_limit` warning.
+fn screen<T: Float, const N: usize>(
+    p: &Parts<T, N>,
     strict: bool,
-) -> Result<Propagated<T, N>, UncertainError> {
-    let Parts {
-        names,
-        upper,
-        vals,
-        sds,
-        plain,
-        grad,
-        steps,
-    } = p;
-    let mut u = [0.0_f64; N];
+) -> Result<Option<Warning>, UncertainError> {
     let mut warning: Option<Warning> = None;
     for i in 0..N {
-        u[i] = sds[i].to_f64();
-        if warning.is_none() && vals[i].to_f64() + 2.0 * u[i] > upper[i] {
+        let name = pick(&p.names, i, "");
+        let ui = pick(&p.sds, i, T::ZERO).to_f64();
+        let gi = pick(&p.grad, i, 0.0);
+        if warning.is_none()
+            && pick(&p.vals, i, T::ZERO).to_f64() + 2.0 * ui > pick(&p.upper, i, f64::INFINITY)
+        {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
         }
-        if (strict || u[i] > 0.0) && !grad[i].is_finite() {
-            require_slope(names[i], 1.0_f64, grad[i]).map_err(UncertainError::Unavailable)?;
+        if (strict || ui > 0.0) && !gi.is_finite() {
+            require_slope(name, 1.0_f64, gi).map_err(UncertainError::Unavailable)?;
             return Err(UncertainError::Unavailable(Unavailable {
                 reason: "an input has no finite single derivative",
             }));
         }
     }
-    let rf = match corr {
-        Some(r) => {
-            check_correlation(r)?;
-            let mut a = [[0.0_f64; N]; N];
-            for (ra, rr) in a.iter_mut().zip(r.iter()) {
-                for (x, v) in ra.iter_mut().zip(rr.iter()) {
-                    *x = v.to_f64();
-                }
-            }
-            Some(a)
-        }
-        None => None,
-    };
-    let mut g = grad;
-    for (gi, ui) in g.iter_mut().zip(u.iter()) {
-        if *ui == 0.0 && !gi.is_finite() {
-            *gi = 0.0;
+    Ok(warning)
+}
+
+/// The correlation matrix in `f64`, after the checks of [`check_correlation`].
+fn matrix_f64<T: Float, const N: usize>(
+    corr: Option<&[[T; N]; N]>,
+) -> Result<Option<[[f64; N]; N]>, UncertainError> {
+    let Some(r) = corr else { return Ok(None) };
+    check_correlation(r)?;
+    let mut a = [[0.0_f64; N]; N];
+    for (ra, rr) in a.iter_mut().zip(r.iter()) {
+        for (x, v) in ra.iter_mut().zip(rr.iter()) {
+            *x = v.to_f64();
         }
     }
+    Ok(Some(a))
+}
+
+/// The shared assembly: range warnings, slope checks, the sum, the seams, the rounding.
+fn assemble<T: Float, const N: usize>(
+    p: &Parts<T, N>,
+    corr: Option<&[[T; N]; N]>,
+    strict: bool,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let mut warning = screen(p, strict)?;
+    let rf = matrix_f64(corr)?;
+    let u: [f64; N] = core::array::from_fn(|i| pick(&p.sds, i, T::ZERO).to_f64());
+    // The slope of an exact input is not used.
+    let g: [f64; N] = core::array::from_fn(|i| {
+        let gi = pick(&p.grad, i, 0.0);
+        if pick(&u, i, 0.0) == 0.0 && !gi.is_finite() {
+            0.0
+        } else {
+            gi
+        }
+    });
     let base = propagate_std_dev(&g, &u, rf.as_ref())?;
-    let mut std = base;
-    let mut scale = 1.0_f64;
     let mut total = 0.0_f64;
-    for (name, s) in steps.iter().flatten() {
+    for (name, s) in p.steps.iter().flatten() {
         match seam(name, *s, base) {
             Seam::Corner { warning: w, .. } => {
                 total += libm::fabs(*s);
@@ -892,10 +919,11 @@ fn assemble<T: Float, const N: usize>(
             Seam::Jump(j) => return Err(UncertainError::Unavailable(j)),
         }
     }
-    if total > 0.0 && base > 0.0 {
-        std = base + total;
-        scale = std / base;
-    }
+    let (std, scale) = if total > 0.0 && base > 0.0 {
+        (base + total, (base + total) / base)
+    } else {
+        (base, 1.0)
+    };
     let mut gradient = [T::ZERO; N];
     for (out, gi) in gradient.iter_mut().zip(g.iter()) {
         *out = round_once::<T>(*gi * scale);
@@ -913,7 +941,7 @@ fn assemble<T: Float, const N: usize>(
     }
     Ok(Propagated {
         output: Uncertain {
-            value: plain,
+            value: p.plain,
             std_dev: std_t,
             warning,
         },
@@ -931,7 +959,7 @@ fn ellipk_core<T: Float>(
     let plain = ellipk(v[0])?;
     let g = [complete_deriv(v[0].to_f64()).0];
     assemble(
-        Parts {
+        &Parts {
             names: ["m"],
             upper: [1.0],
             vals: v,
@@ -955,7 +983,7 @@ fn ellipe_core<T: Float>(
     let plain = ellipe(v[0])?;
     let g = [complete_deriv(v[0].to_f64()).1];
     assemble(
-        Parts {
+        &Parts {
             names: ["m"],
             upper: [1.0],
             vals: v,
@@ -994,14 +1022,14 @@ fn incomplete_core<T: Float>(
         m_zero_step(phi, m, s[1].to_f64(), second),
     ];
     assemble(
-        Parts {
+        &Parts {
             names: ["phi", "m"],
             upper: [f64::INFINITY, 1.0],
             vals: v,
             sds: s,
             plain,
             grad: [dphi, dm],
-            steps: steps,
+            steps,
         },
         r,
         strict,
@@ -1019,7 +1047,7 @@ fn ellippi_core<T: Float>(
     let (n, m) = (v[0].to_f64(), v[1].to_f64());
     let (dn, dm) = pi_part(n, 0.0, m, true);
     assemble(
-        Parts {
+        &Parts {
             names: ["n", "m"],
             upper: [1.0, 1.0],
             vals: v,
@@ -1047,14 +1075,14 @@ fn ellippi_incomplete_core<T: Float>(
     let slope = |p: f64| pi_incomplete_grad(n, p, m)[1];
     let steps = [phi_step(phi, s[1].to_f64(), &value, &slope), None];
     assemble(
-        Parts {
+        &Parts {
             names: ["n", "phi", "m"],
             upper: [1.0, f64::INFINITY, 1.0],
             vals: v,
             sds: s,
             plain,
             grad: g,
-            steps: steps,
+            steps,
         },
         r,
         strict,
@@ -1500,7 +1528,7 @@ mod tests {
             steps: [Some(("phi", 0.5)), None],
         };
         assert!(matches!(
-            assemble(p, None, false),
+            assemble(&p, None, false),
             Err(UncertainError::Unavailable(_))
         ));
         let p = Parts {
@@ -1512,7 +1540,7 @@ mod tests {
             grad: [1.0],
             steps: [Some(("phi", 0.0005)), None],
         };
-        let r = assemble(p, None, false).unwrap();
+        let r = assemble(&p, None, false).unwrap();
         assert!((r.output.std_dev - 0.1005).abs() < 1e-15);
         assert!((r.gradient[0] - 1.005).abs() < 1e-12);
         assert!(r.output.warning.is_some());

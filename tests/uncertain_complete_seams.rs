@@ -1,5 +1,5 @@
-//! Seams of the six elliptic integrals: `phi = pi/2 + k pi` (ellipf, ellipe_incomplete,
-//! ellippi_incomplete) and the `m = 0` shortcut (ellipf, ellipe_incomplete).
+//! Seams of the six elliptic integrals: `phi = pi/2 + k pi` (`ellipf`, `ellipe_incomplete`,
+//! `ellippi_incomplete`) and the `m = 0` shortcut (`ellipf`, `ellipe_incomplete`).
 //! None of the six has a jump: every seam is a corner.
 
 use core::f64::consts::FRAC_PI_2;
@@ -12,7 +12,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
@@ -23,7 +23,7 @@ impl Rng {
 /// Standard deviation of `f` over a fixed-seed sample; `rho` links input 0 and input 1.
 fn mc(f: &dyn Fn(f64, f64) -> f64, v: [f64; 2], s: [f64; 2], rho: f64) -> f64 {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let n = 20_000;
+    let n = 20_000_u32;
     let (mut sum, mut sq) = (0.0, 0.0);
     for _ in 0..n {
         let (z0, z1) = (rng.normal(), rng.normal());
@@ -32,8 +32,8 @@ fn mc(f: &dyn Fn(f64, f64) -> f64, v: [f64; 2], s: [f64; 2], rho: f64) -> f64 {
         sum += y;
         sq += y * y;
     }
-    let mean = sum / n as f64;
-    ((sq / n as f64 - mean * mean).max(0.0)).sqrt()
+    let mean = sum / f64::from(n);
+    ((sq / f64::from(n) - mean * mean).max(0.0)).sqrt()
 }
 
 fn check(std_dev: f64, mc_std: f64) {
@@ -140,8 +140,8 @@ fn m_zero_seam_of_the_shortcut() {
 fn f32_forms_round_once() {
     let a = ellipf_propagate([1.6_f32, 0.5], [0.001, 0.01], None).unwrap();
     let b = ellipf_propagate(
-        [1.6_f64 as f32 as f64, 0.5],
-        [0.001_f32 as f64, 0.01_f32 as f64],
+        [f64::from(1.6_f32), 0.5],
+        [f64::from(0.001_f32), f64::from(0.01_f32)],
         None,
     )
     .unwrap();

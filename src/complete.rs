@@ -1624,9 +1624,9 @@ fn rg_grad(x: f64, y: f64, z: f64) -> [f64; 3] {
                 return f64::INFINITY;
             }
             let rd = rd64(u, w, zs);
-            0.5 * (zs * (-rd64(w, zs, u) / 6.0)
-                - ((w - zs) * rd + (u - zs) * (w - zs) * rd_dx(u, w, zs)) / 3.0
-                + 0.5 * libm::sqrt(w / (u * zs)))
+            let head = zs * (-rd64(w, zs, u) / 6.0)
+                - ((w - zs) * rd + (u - zs) * (w - zs) * rd_dx(u, w, zs)) / 3.0;
+            0.5 * head + 0.25 * libm::sqrt(w / (u * zs))
         };
         let (gx, gy) = (one(xs, ys), one(ys, xs));
         store(&mut g, i1, gx);
@@ -1639,12 +1639,12 @@ fn rg_grad(x: f64, y: f64, z: f64) -> [f64; 3] {
 /// Adds the lower-range warning (`value - 2 std_dev` below 0; for `rc_y` the singular `y = 0`),
 /// then assembles.
 fn finish<T: Float, const N: usize>(
-    p: Parts<T, N>,
+    p: &Parts<T, N>,
     corr: Option<&[[T; N]; N]>,
     strict: bool,
     rc_y: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    let mut out = assemble(&p, corr, strict)?;
+    let mut out = assemble(p, corr, strict)?;
     if out.output.warning.is_none() {
         for i in 0..N {
             let v = as_f64(pick(&p.vals, i, T::ZERO));
@@ -1679,7 +1679,7 @@ fn carlson_rf_core<T: Float>(
     let a: [f64; 3] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
     let g = rf_grad(a[0], a[1], a[2]);
     finish(
-        Parts {
+        &Parts {
             names,
             upper: [as_f64(T::MAX); 3],
             vals: v,
@@ -1780,7 +1780,7 @@ fn carlson_rd_core<T: Float>(
     let a: [f64; 3] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
     let g = rd_grad(a[0], a[1], a[2]);
     finish(
-        Parts {
+        &Parts {
             names,
             upper: [as_f64(T::MAX); 3],
             vals: v,
@@ -1881,7 +1881,7 @@ fn carlson_rc_core<T: Float>(
     let a: [f64; 2] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
     let g = rc_grad(a[0], a[1]);
     finish(
-        Parts {
+        &Parts {
             names,
             upper: [as_f64(T::MAX); 2],
             vals: v,
@@ -1978,7 +1978,7 @@ fn carlson_rj_core<T: Float>(
     let a: [f64; 4] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
     let g = rj_grad(a[0], a[1], a[2], a[3]);
     finish(
-        Parts {
+        &Parts {
             names,
             upper: [as_f64(T::MAX); 4],
             vals: v,
@@ -2080,7 +2080,7 @@ fn carlson_rg_core<T: Float>(
     let a: [f64; 3] = core::array::from_fn(|i| as_f64(pick(&v, i, T::ZERO)));
     let g = rg_grad(a[0], a[1], a[2]);
     finish(
-        Parts {
+        &Parts {
             names,
             upper: [as_f64(T::MAX); 3],
             vals: v,

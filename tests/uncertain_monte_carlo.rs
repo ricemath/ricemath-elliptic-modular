@@ -1,4 +1,4 @@
-//! Fixed-seed Monte Carlo through the plain functions: the `_u` std_dev must agree.
+//! Fixed-seed Monte Carlo through the plain functions: the `_u` `std_dev` must agree.
 //! No Carlson function has a seam (corner), so the "not less than 0.99 times" rule at a
 //! corner has no case here; every case is away from a seam and uses the tolerance below.
 
@@ -13,19 +13,20 @@ impl Rng {
         self.0 ^= self.0 >> 12;
         self.0 ^= self.0 << 25;
         self.0 ^= self.0 >> 27;
-        let v = self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11;
-        (v as f64 + 0.5) / (1u64 << 53) as f64
+        let hi = u32::try_from(self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 32).unwrap();
+        (f64::from(hi) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next(), self.next());
-        (-2.0 * a.ln()).sqrt() * (std::f64::consts::TAU * b).cos()
+        (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
     }
 }
 
 /// Standard deviation of `f` over `n` draws; `rho` links input 0 and input 1.
 fn mc(f: &dyn Fn(&[f64]) -> f64, v: &[f64], s: &[f64], rho: f64, seed: u64) -> f64 {
     let mut rng = Rng(seed);
-    let n = 40_000;
+    let n = 40_000_u32;
+    let nf = f64::from(n);
     let (mut sum, mut sq) = (0.0, 0.0);
     for _ in 0..n {
         let z0 = rng.normal();
@@ -38,8 +39,8 @@ fn mc(f: &dyn Fn(&[f64]) -> f64, v: &[f64], s: &[f64], rho: f64, seed: u64) -> f
         sum += y;
         sq += y * y;
     }
-    let mean = sum / n as f64;
-    ((sq / n as f64 - mean * mean) * n as f64 / (n as f64 - 1.0)).sqrt()
+    let mean = sum / nf;
+    ((sq / nf - mean * mean) * nf / (nf - 1.0)).sqrt()
 }
 
 fn check(name: &str, got: f64, mc: f64) {

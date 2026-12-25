@@ -1,5 +1,5 @@
 //! Checks `tests/data/uncertain_reference.tsv` (made by `tools/oracle/uncertain_reference.py`):
-//! the value of each propagate form has the bits of the plain call, and each std_dev agrees
+//! the value of each propagate form has the bits of the plain call, and each `std_dev` agrees
 //! with the one from the 50-digit reference gradient within 1e-9 (relative).
 
 use ricemath_elliptic_modular::complete::*;
@@ -10,7 +10,7 @@ fn num(s: &str) -> Option<f64> {
     s.parse().ok()
 }
 
-/// Calls the plain function and the propagate form of `name`; gives (plain, value, std_dev).
+/// Calls the plain function and the propagate form of `name`; gives (plain, value, `std_dev`).
 fn run(name: &str, a: &[f64], sd: &[f64]) -> (f64, f64, f64) {
     macro_rules! go {
         ($plain:expr, $prop:ident, $n:expr) => {{
@@ -60,7 +60,10 @@ fn reference_values_bits_and_std_dev() {
         let a: Vec<f64> = c[1..5].iter().map_while(|s| num(s)).collect();
         let g: Vec<f64> = c[5..9].iter().map_while(|s| num(s)).collect();
         assert_eq!(a.len(), g.len(), "{line}");
-        let sd: Vec<f64> = (0..a.len()).map(|i| 0.002 * (i as f64 + 1.0)).collect();
+        let sd: Vec<f64> = [0.002, 0.004, 0.006, 0.008]
+            .into_iter()
+            .take(a.len())
+            .collect();
         let want = a
             .iter()
             .zip(&g)

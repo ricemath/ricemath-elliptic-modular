@@ -47,7 +47,7 @@ fn exact_inputs_have_plain_bits_and_zero_std_dev() {
         assert_eq!(s, 0.0);
     }
     let f = carlson_rf_u(
-        Measured::exact(x as f32),
+        Measured::exact(1.0_f32),
         Measured::exact(2.0_f32),
         Measured::exact(3.5_f32),
     )

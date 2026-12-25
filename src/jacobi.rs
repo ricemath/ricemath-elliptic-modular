@@ -687,7 +687,7 @@ use crate::complete::{complete_deriv, incomplete_grad};
 pub use crate::uncertain::Measured;
 use crate::uncertain::{
     Propagated, Unavailable, Uncertain, UncertainError, Warning, as_f64, check_correlation,
-    near_limit, propagate_std_dev, round_once,
+    near_limit, propagate_std_dev, round_once, seam, Seam, WarningKind,
 };
 
 /// Index of each function in the table of partial derivatives.
@@ -792,7 +792,7 @@ fn finish<T: Float>(
     p: &Prepared,
     strict: bool,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    finish_named(value, g, p, strict, REASONS_UM)
+    finish_named(value, g, p, strict, REASONS_UM, None)
 }
 
 const REASONS_UM: [&str; 2] = [
@@ -804,13 +804,15 @@ const REASONS_XM: [&str; 2] = [
     "input `m` has no finite single derivative",
 ];
 
-/// As `finish`, with the reason text of each input.
+/// As `finish`, with the reason text of each input and the step of the value across a seam
+/// that lies within 2 standard deviations of the nominal point (`None` when no seam is near).
 fn finish_named<T: Float>(
     value: T,
     g: [f64; 2],
     p: &Prepared,
     strict: bool,
     reasons: [&'static str; 2],
+    step: Option<f64>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     for ((gi, ui), reason) in g.iter().zip(p.u.iter()).zip(reasons) {
         if !gi.is_finite() && (strict || *ui > 0.0) {
@@ -818,13 +820,24 @@ fn finish_named<T: Float>(
         }
     }
     let sd = propagate_std_dev::<f64, 2>(&g, &p.u, p.r.as_ref())?;
+    let (sd, scale, warning) = match step {
+        None => (sd, 1.0, p.warning),
+        Some(s) => match seam::<f64>("m", s, sd) {
+            Seam::Corner {
+                std_dev,
+                scale,
+                warning,
+            } => (std_dev, scale, Some(warning)),
+            Seam::Jump(a) => return Err(UncertainError::Unavailable(a)),
+        },
+    };
     Ok(Propagated {
         output: Uncertain {
             value,
             std_dev: round_once::<T>(sd),
-            warning: p.warning,
+            warning,
         },
-        gradient: [round_once::<T>(g[0]), round_once::<T>(g[1])],
+        gradient: [round_once::<T>(g[0] * scale), round_once::<T>(g[1] * scale)],
     })
 }
 

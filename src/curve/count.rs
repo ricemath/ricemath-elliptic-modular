@@ -21,9 +21,9 @@ fn plan(p: u64) -> (u64, u64) {
     (width, isqrt(width) / 2 + 1)
 }
 
-/// The length of the `work` slice that [`CurveFp::point_count_bsgs`] needs for the prime `p`
-/// (the number of baby steps; about `p^(1/4)`), and 0 for `p <= 4096`, where
-/// [`CurveFp::point_count`] sums Legendre symbols and needs no memory.
+/// The length of the `work` slice that [`CurveFp::point_count_bsgs`] needs for the prime `p`:
+/// the number of baby steps, about `1.4 p^(1/4)`. [`CurveFp::point_count`] sums Legendre
+/// symbols for `p <= 4096` and ignores `work` there.
 ///
 /// # Usage
 ///
@@ -33,8 +33,8 @@ fn plan(p: u64) -> (u64, u64) {
 ///
 /// ```
 /// use ricemath_elliptic_modular::curve::point_count_work_len;
-/// assert_eq!(point_count_work_len(101), 0);
-/// assert!(point_count_work_len(1_000_003) > 0);
+/// assert!(point_count_work_len(101) < point_count_work_len(1_000_003));
+/// assert!(point_count_work_len(1_000_003) < 100);
 /// ```
 ///
 /// # See also
@@ -42,11 +42,7 @@ fn plan(p: u64) -> (u64, u64) {
 /// [`CurveFp::point_count`].
 #[must_use]
 pub fn point_count_work_len(p: u64) -> usize {
-    if p <= LEGENDRE_MAX {
-        0
-    } else {
-        usize::try_from(plan(p).1).unwrap_or(usize::MAX)
-    }
+    usize::try_from(plan(p).1).unwrap_or(usize::MAX)
 }
 
 /// A splitmix64 step: the next value of the fixed pseudo random sequence.
@@ -160,9 +156,7 @@ impl CurveFp {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] when `work` is shorter than [`point_count_work_len`] (for
-    /// `p <= 4096` give `p + 1` length 0 is not enough here: use the length for
-    /// `p > 4096` computed by the same rule, at least `isqrt(4 sqrt p + 1) / 2 + 1`);
+    /// [`Error::InvalidInput`] when `work` is shorter than [`point_count_work_len`];
     /// [`Error::NoConvergence`] when 200 points leave more than one candidate.
     ///
     /// # Examples

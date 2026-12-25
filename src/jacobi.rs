@@ -740,12 +740,15 @@ struct Prepared {
     warning: Option<Warning>,
 }
 
+/// Standard deviations and optional matrix of a two-input call, in f64.
+type Std2 = ([f64; 2], Option<[[f64; 2]; 2]>);
+
 /// Checks the standard deviations and the matrix of a two-input call; `names` name the inputs.
 fn prep_common<T: Float>(
     s: [T; 2],
     r: Option<&[[T; 2]; 2]>,
     names: [&'static str; 2],
-) -> Result<([f64; 2], Option<[[f64; 2]; 2]>), UncertainError> {
+) -> Result<Std2, UncertainError> {
     let mut u = [0.0_f64; 2];
     for ((x, sd), name) in u.iter_mut().zip(s.iter()).zip(names) {
         let d = as_f64(*sd);

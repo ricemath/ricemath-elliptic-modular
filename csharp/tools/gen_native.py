@@ -104,15 +104,16 @@ for ret, name, ps, pend in funcs:
         outt = None
         spans = []
         prim = r"(const )?(u?int(8|32|64)_t|double|float) \*"
-        for p in ps:
-            if p.endswith("*out") and not re.match(prim + "out$", p):
+        for i, p in enumerate(ps):
+            is_buf = i + 1 < len(ps) and ps[i + 1].startswith("size_t ")
+            if p.endswith("*out") and not (is_buf and re.match(prim + "out$", p)):
                 outt = ty(p[:-4])
                 args.append(f"out {outt} result")
                 ca.append(f"out {outt} result")
             elif p.endswith("*detail"):
                 args.append("ref NativeDetail detail")
                 ca.append("ref detail")
-            elif re.match(prim + r"\w+$", p):
+            elif is_buf or (re.match(prim + r"\w+$", p) and not p.endswith("*out")):
                 mm = re.match(r"(const )?(\w+) \*(\w+)$", p)
                 kind = "ReadOnlySpan" if mm.group(1) else "Span"
                 sp = f"{kind}<{ty(mm.group(2))}> {mm.group(3)}"

@@ -7,52 +7,52 @@ internal static partial class Native
     internal const string Library = "ricemath_elliptic_modular_capi";
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipk")]
-    internal static partial int Ellipk(double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int Ellipk(double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipk_f32")]
-    internal static partial int EllipkF32(float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int EllipkF32(float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipe")]
-    internal static partial int Ellipe(double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int Ellipe(double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipe_f32")]
-    internal static partial int EllipeF32(float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int EllipeF32(float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_nome")]
-    internal static partial int Nome(double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int Nome(double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_nome_f32")]
-    internal static partial int NomeF32(float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int NomeF32(float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_parameter_from_nome")]
-    internal static partial int ParameterFromNome(double q, Span<double> out, ref NativeDetail detail);
+    internal static partial int ParameterFromNome(double q, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_parameter_from_nome_f32")]
-    internal static partial int ParameterFromNomeF32(float q, Span<float> out, ref NativeDetail detail);
+    internal static partial int ParameterFromNomeF32(float q, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_sn")]
-    internal static partial int JacobiSn(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiSn(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_sn_f32")]
-    internal static partial int JacobiSnF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiSnF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_cn")]
-    internal static partial int JacobiCn(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiCn(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_cn_f32")]
-    internal static partial int JacobiCnF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiCnF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_dn")]
-    internal static partial int JacobiDn(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiDn(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_dn_f32")]
-    internal static partial int JacobiDnF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiDnF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_am")]
-    internal static partial int JacobiAm(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiAm(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_am_f32")]
-    internal static partial int JacobiAmF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiAmF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_sn_cn_dn")]
     internal static partial int JacobiSnCnDn(double u, double m, out SnCnDn result, ref NativeDetail detail);
@@ -181,58 +181,58 @@ internal static partial class Native
     internal static partial int AutomorphyFactorF32(in ReducedF32 r, ComplexF32 tau, out ComplexF32 result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rf")]
-    internal static partial int CarlsonRf(double x, double y, double z, Span<double> out, ref NativeDetail detail);
+    internal static partial int CarlsonRf(double x, double y, double z, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rf_f32")]
-    internal static partial int CarlsonRfF32(float x, float y, float z, Span<float> out, ref NativeDetail detail);
+    internal static partial int CarlsonRfF32(float x, float y, float z, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rd")]
-    internal static partial int CarlsonRd(double x, double y, double z, Span<double> out, ref NativeDetail detail);
+    internal static partial int CarlsonRd(double x, double y, double z, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rd_f32")]
-    internal static partial int CarlsonRdF32(float x, float y, float z, Span<float> out, ref NativeDetail detail);
+    internal static partial int CarlsonRdF32(float x, float y, float z, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rc")]
-    internal static partial int CarlsonRc(double x, double y, Span<double> out, ref NativeDetail detail);
+    internal static partial int CarlsonRc(double x, double y, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rc_f32")]
-    internal static partial int CarlsonRcF32(float x, float y, Span<float> out, ref NativeDetail detail);
+    internal static partial int CarlsonRcF32(float x, float y, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipf")]
-    internal static partial int Ellipf(double phi, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int Ellipf(double phi, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipf_f32")]
-    internal static partial int EllipfF32(float phi, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int EllipfF32(float phi, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipe_incomplete")]
-    internal static partial int EllipeIncomplete(double phi, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int EllipeIncomplete(double phi, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellipe_incomplete_f32")]
-    internal static partial int EllipeIncompleteF32(float phi, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int EllipeIncompleteF32(float phi, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rj")]
-    internal static partial int CarlsonRj(double x, double y, double z, double p, Span<double> out, ref NativeDetail detail);
+    internal static partial int CarlsonRj(double x, double y, double z, double p, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rj_f32")]
-    internal static partial int CarlsonRjF32(float x, float y, float z, float p, Span<float> out, ref NativeDetail detail);
+    internal static partial int CarlsonRjF32(float x, float y, float z, float p, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rg")]
-    internal static partial int CarlsonRg(double x, double y, double z, Span<double> out, ref NativeDetail detail);
+    internal static partial int CarlsonRg(double x, double y, double z, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_carlson_rg_f32")]
-    internal static partial int CarlsonRgF32(float x, float y, float z, Span<float> out, ref NativeDetail detail);
+    internal static partial int CarlsonRgF32(float x, float y, float z, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellippi")]
-    internal static partial int Ellippi(double n, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int Ellippi(double n, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellippi_f32")]
-    internal static partial int EllippiF32(float n, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int EllippiF32(float n, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellippi_incomplete")]
-    internal static partial int EllippiIncomplete(double n, double phi, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int EllippiIncomplete(double n, double phi, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_ellippi_incomplete_f32")]
-    internal static partial int EllippiIncompleteF32(float n, float phi, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int EllippiIncompleteF32(float n, float phi, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_sn_cn_dn_any_m")]
     internal static partial int JacobiSnCnDnAnyM(double u, double m, out SnCnDn result, ref NativeDetail detail);
@@ -241,52 +241,52 @@ internal static partial class Native
     internal static partial int JacobiSnCnDnAnyMF32(float u, float m, out SnCnDnF32 result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_sn_any_m")]
-    internal static partial int JacobiSnAnyM(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiSnAnyM(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_sn_any_m_f32")]
-    internal static partial int JacobiSnAnyMF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiSnAnyMF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_cn_any_m")]
-    internal static partial int JacobiCnAnyM(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiCnAnyM(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_cn_any_m_f32")]
-    internal static partial int JacobiCnAnyMF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiCnAnyMF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_dn_any_m")]
-    internal static partial int JacobiDnAnyM(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiDnAnyM(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_dn_any_m_f32")]
-    internal static partial int JacobiDnAnyMF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiDnAnyMF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_arcsn")]
-    internal static partial int JacobiArcsn(double x, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiArcsn(double x, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_arcsn_f32")]
-    internal static partial int JacobiArcsnF32(float x, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiArcsnF32(float x, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_arccn")]
-    internal static partial int JacobiArccn(double x, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiArccn(double x, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_arccn_f32")]
-    internal static partial int JacobiArccnF32(float x, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiArccnF32(float x, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_arcdn")]
-    internal static partial int JacobiArcdn(double x, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiArcdn(double x, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_arcdn_f32")]
-    internal static partial int JacobiArcdnF32(float x, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiArcdnF32(float x, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_epsilon")]
-    internal static partial int JacobiEpsilon(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiEpsilon(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_epsilon_f32")]
-    internal static partial int JacobiEpsilonF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiEpsilonF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_zeta")]
-    internal static partial int JacobiZeta(double u, double m, Span<double> out, ref NativeDetail detail);
+    internal static partial int JacobiZeta(double u, double m, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_jacobi_zeta_f32")]
-    internal static partial int JacobiZetaF32(float u, float m, Span<float> out, ref NativeDetail detail);
+    internal static partial int JacobiZetaF32(float u, float m, out float result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_theta1_prime")]
     internal static partial int Theta1Prime(Complex z, Complex q, out Complex result, ref NativeDetail detail);
@@ -334,13 +334,13 @@ internal static partial class Native
     internal static partial int CurveDiscriminant(long a, long b, out I128 result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_j_invariant")]
-    internal static partial int CurveJInvariant(long a, long b, Span<double> out, ref NativeDetail detail);
+    internal static partial int CurveJInvariant(long a, long b, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_j_invariant_fraction")]
     internal static partial int CurveJInvariantFraction(long a, long b, out Fraction result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_is_on_curve")]
-    internal static partial int CurveIsOnCurve(long a, long b, ulong p, Point pt, Span<int> out, ref NativeDetail detail);
+    internal static partial int CurveIsOnCurve(long a, long b, ulong p, Point pt, out int result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_neg")]
     internal static partial int CurveNeg(long a, long b, ulong p, Point pt, out Point result, ref NativeDetail detail);
@@ -355,22 +355,22 @@ internal static partial class Native
     internal static partial int CurveScalarMul(long a, long b, ulong p, Point pt, ulong k, out Point result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count")]
-    internal static partial int CurvePointCount(long a, long b, ulong p, Span<ulong> work, nuint work_len, Span<ulong> out, ref NativeDetail detail);
+    internal static partial int CurvePointCount(long a, long b, ulong p, Span<ulong> work, nuint work_len, out ulong result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_legendre")]
-    internal static partial int CurvePointCountLegendre(long a, long b, ulong p, Span<ulong> out, ref NativeDetail detail);
+    internal static partial int CurvePointCountLegendre(long a, long b, ulong p, out ulong result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_bsgs")]
-    internal static partial int CurvePointCountBsgs(long a, long b, ulong p, Span<ulong> work, nuint work_len, Span<ulong> out, ref NativeDetail detail);
+    internal static partial int CurvePointCountBsgs(long a, long b, ulong p, Span<ulong> work, nuint work_len, out ulong result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_frobenius_trace")]
-    internal static partial int FrobeniusTrace(ulong p, ulong count, Span<long> out, ref NativeDetail detail);
+    internal static partial int FrobeniusTrace(ulong p, ulong count, out long result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_sato_tate_angle")]
-    internal static partial int SatoTateAngle(long a_p, ulong p, Span<double> out, ref NativeDetail detail);
+    internal static partial int SatoTateAngle(long a_p, ulong p, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_euler_factor")]
-    internal static partial int EulerFactor(long a_p, ulong p, int good, double s, Span<double> out, ref NativeDetail detail);
+    internal static partial int EulerFactor(long a_p, ulong p, int good, double s, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_work_len")]
     internal static partial nuint CurvePointCountWorkLen(ulong p);

@@ -1335,10 +1335,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Gives the discriminant of the curve y^2 = x^3 + a x + b as an exact whole number. A curve is smooth when this number is not 0.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_j_invariant](#curve_j_invariant).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1350,10 +1346,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### curve_j_invariant
 
 **In plain words:** Gives the j-invariant of the curve y^2 = x^3 + a x + b as a double. Two curves over the complex numbers are the same shape when their j-invariants are equal.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_discriminant](#curve_discriminant).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1367,10 +1359,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Gives the j-invariant of the curve as a reduced fraction of two exact whole numbers. The denominator is above 0.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_j_invariant](#curve_j_invariant).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1382,10 +1370,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### curve_is_on_curve
 
 **In plain words:** Tells if a point is on the curve y^2 = x^3 + a x + b over the field with p elements. The answer is 1 for yes and 0 for no.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_j_invariant_fraction](#curve_j_invariant_fraction).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1399,10 +1383,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Gives the negative of a point of the curve over the field with p elements. The negative has the same x and the opposite y.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_is_on_curve](#curve_is_on_curve).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1414,10 +1394,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### curve_add
 
 **In plain words:** Adds two points of the curve over the field with p elements by the chord and tangent rule. The point at infinity is the zero.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_neg](#curve_neg).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1431,10 +1407,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Gives twice a point of the curve over the field with p elements.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_add](#curve_add).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1446,10 +1418,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### curve_scalar_mul
 
 **In plain words:** Gives the point k times P on the curve over the field with p elements. For k = 0 the answer is the point at infinity.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_double](#curve_double).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1463,10 +1431,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Counts the points of the curve over the field with p elements, with the point at infinity. It picks the Legendre sum for small p and baby steps and giant steps for large p.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_scalar_mul](#curve_scalar_mul).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1478,10 +1442,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### curve_point_count_legendre
 
 **In plain words:** Counts the points of the curve over the field with p elements by the sum of Legendre symbols. It is slow for large p.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count](#curve_point_count).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1495,10 +1455,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Counts the points of the curve over the field with p elements by baby steps and giant steps. It can give no_convergence for a very small p.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count_legendre](#curve_point_count_legendre).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1510,10 +1466,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### curve_point_count_work_len
 
 **In plain words:** Gives the number of 64-bit values of work memory that the point count needs for the prime p. You give that memory to the count.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count_bsgs](#curve_point_count_bsgs).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1527,10 +1479,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Tells if a whole number is prime. The answer is 1 for yes and 0 for no.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count_work_len](#curve_point_count_work_len).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1542,10 +1490,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### frobenius_trace
 
 **In plain words:** Gives the Frobenius trace a_p = p + 1 - count from the number of points. The trace must not be larger than 2 sqrt(p) in size.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_is_prime](#curve_is_prime).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1559,10 +1503,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)), in radians. Over many primes these angles follow the Sato-Tate law.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [frobenius_trace](#frobenius_trace).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1574,10 +1514,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### euler_factor
 
 **In plain words:** Gives the local factor of the L-series at the prime p and the real number s. Give good = 1 for a prime of good reduction and 0 for a bad prime.
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [sato_tate_angle](#sato_tate_angle).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1591,10 +1527,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Builds the coefficients a(1) to a(n) of the L-series from the traces at the primes. Index i stands for the number i + 1.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [euler_factor](#euler_factor).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1607,10 +1539,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **In plain words:** Adds up a(n) n^(-s) for the given coefficients and gives a bound of the part that is left out. The bound is infinite when none is known.
 
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [l_coefficients](#l_coefficients).
-
 **Inputs:** See the C page. Whole numbers are exact.
 
 **Result:** See the C page.
@@ -1622,10 +1550,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 ### l_value_at_1
 
 **In plain words:** Gives the value of the L-series at s = 1 from the coefficients, the conductor and the root number (1 or -1).
-
-**More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
-
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [l_series](#l_series).
 
 **Inputs:** See the C page. Whole numbers are exact.
 

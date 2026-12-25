@@ -379,7 +379,7 @@ internal static partial class Native
     internal static partial int CurveIsPrime(ulong n);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_l_coefficients")]
-    internal static partial int LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, nuint n, Span<long> out, nuint out_len, ref NativeDetail detail);
+    internal static partial int LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, nuint n, Span<long> output, nuint out_len, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_l_series")]
     internal static partial int LSeries(ReadOnlySpan<long> coeffs, nuint n, double s, out LValue result, ref NativeDetail detail);

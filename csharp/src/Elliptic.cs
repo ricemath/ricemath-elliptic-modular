@@ -1724,7 +1724,7 @@ public static class Elliptic
 
     /// <summary>L-series coefficients a(1) to a(n) from the traces ap; bad[i] is 0 or 1.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static None LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, Span<long> out)
+    public static void LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, Span<long> output)
     {
         if (bad.Length < ap.Length)
         {
@@ -1732,13 +1732,11 @@ public static class Elliptic
         }
 
         NativeDetail detail = default;
-        int code = Native.LCoefficients(ap, bad, (nuint)ap.Length, out, (nuint)out.Length, ref detail);
+        int code = Native.LCoefficients(ap, bad, (nuint)ap.Length, output, (nuint)output.Length, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
         }
-
-        return result;
     }
 
     /// <summary>The sum of a_n n^-s with a bound of the rest.</summary>

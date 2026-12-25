@@ -116,11 +116,12 @@ for ret, name, ps, pend in funcs:
             elif is_buf or (re.match(prim + r"\w+$", p) and not p.endswith("*out")):
                 mm = re.match(r"(const )?(\w+) \*(\w+)$", p)
                 kind = "ReadOnlySpan" if mm.group(1) else "Span"
-                sp = f"{kind}<{ty(mm.group(2))}> {mm.group(3)}"
-                spans.append((mm.group(3), bool(mm.group(1))))
+                nm = "output" if mm.group(3) == "out" else mm.group(3)
+                sp = f"{kind}<{ty(mm.group(2))}> {nm}"
+                spans.append((nm, bool(mm.group(1))))
                 args.append(sp)
                 pa.append(sp)
-                ca.append(mm.group(3))
+                ca.append(nm)
             elif p.startswith("size_t "):
                 nm = p.split(" ")[1]
                 args.append(f"nuint {nm}")
@@ -136,7 +137,7 @@ for ret, name, ps, pend in funcs:
                                 "",
                             ]
                 else:
-                    src = nm[: -len("_len")]
+                    src = "output" if nm == "out_len" else nm[: -len("_len")]
                 ca.append(f"(nuint){src}.Length")
             elif p.startswith("const"):
                 mm = re.match(r"const (\w+) \*(\w+)", p)
@@ -158,7 +159,7 @@ for ret, name, ps, pend in funcs:
                 '    /// <exception cref="EllipticException">The library rejected the input.'
                 "</exception>"
             ),
-            f'    public static {outt} {pub_name}({", ".join(pa)})',
+            f'    public static {outt or "void"} {pub_name}({", ".join(pa)})',
             "    {",
             *checks,
             "        NativeDetail detail = default;",
@@ -167,8 +168,7 @@ for ret, name, ps, pend in funcs:
             "        {",
             "            throw EllipticException.FromNative(code, in detail);",
             "        }",
-            "",
-            "        return result;",
+            *(["", "        return result;"] if outt else []),
             "    }",
             "",
         ]

@@ -41,7 +41,7 @@ pub const RM_ELLIPTIC_NULL_POINTER: i32 = 5;
 pub const RM_ELLIPTIC_PANIC: i32 = 6;
 /// A core error variant unknown to this interface.
 pub const RM_ELLIPTIC_UNKNOWN_ERROR: i32 = 7;
-/// A std_dev is negative, infinite or NaN (uncertain calls).
+/// A `std_dev` is negative, infinite or NaN (uncertain calls).
 pub(crate) const RM_ELLIPTIC_BAD_STD_DEV: i32 = 8;
 /// The correlation matrix is not valid (uncertain calls).
 pub(crate) const RM_ELLIPTIC_BAD_CORRELATION: i32 = 9;
@@ -625,23 +625,15 @@ fn note_of(kind: i32, names: &[&str], name: &str) -> i32 {
 }
 
 fn unavailable_input<'a>(reason: &str, names: &[&'a str]) -> Option<&'a str> {
-    names.iter().copied().find(|n| {
-        let mut key = [0u8; 40];
-        let text = ["`", n, "`"];
-        let mut len = 0;
-        for part in text {
-            for b in part.bytes() {
-                if let Some(slot) = key.get_mut(len) {
-                    *slot = b;
-                    len += 1;
-                }
-            }
-        }
-        core::str::from_utf8(&key[..len]).is_ok_and(|k| reason.contains(k))
-    })
+    // The reason quotes the input name between backticks.
+    reason
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .find_map(|quoted| names.iter().copied().find(|n| *n == quoted))
 }
 
-/// Validate and propagate. `std_name` is the parameter that names a bad std_dev (the input
+/// Validate and propagate. `std_name` is the parameter that names a bad `std_dev` (the input
 /// itself when `None`). Nothing is written here, so an error leaves every output alone.
 fn compute<T: Float, const N: usize, const K: usize>(
     names: &[&'static str; N],
@@ -714,7 +706,7 @@ fn compute<T: Float, const N: usize, const K: usize>(
 
 /// Note kind 1: the result is valid, an input is near its limit.
 pub(crate) const RM_ELLIPTIC_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind 2: value and std_dev are NaN.
+/// Note kind 2: value and `std_dev` are NaN.
 pub(crate) const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
 
 /// Read the arrays of a `_propagate` call, compute, and write all outputs on success.
@@ -722,7 +714,7 @@ pub(crate) const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
 /// # Safety
 /// Non-null pointers are valid for `N` (`value`, `std_dev`), `N * N` (`corr`), `K`
 /// (`out_*`) or `K * N` (`out_grad`) elements.
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "The C form has this many arrays.")]
 unsafe fn propagate_arrays<T: Float, const N: usize, const K: usize>(
     names: &[&'static str; N],
     value: *const T,
@@ -743,30 +735,25 @@ unsafe fn propagate_arrays<T: Float, const N: usize, const K: usize>(
     not_null(out_value, "out_value")?;
     not_null(out_std_dev, "out_std_dev")?;
     not_null(out_note, "out_note")?;
-    // SAFETY: The caller guarantees `N` readable elements; null was checked.
-    let v: [T; N] = core::array::from_fn(|i| unsafe { value.add(i).read() });
-    // SAFETY: As above for `std_dev`.
-    let s: [T; N] = core::array::from_fn(|i| unsafe { std_dev.add(i).read() });
+    // SAFETY (all reads and writes below): The caller guarantees the sizes in the doc; null
+    // pointers of required arrays were checked above and `wrapping_add` stays in the array.
+    let v: [T; N] = core::array::from_fn(|i| unsafe { value.wrapping_add(i).read() });
+    let s: [T; N] = core::array::from_fn(|i| unsafe { std_dev.wrapping_add(i).read() });
     let matrix = if corr.is_null() {
         None
     } else {
-        // SAFETY: The caller guarantees `N * N` readable elements when `corr` is not null.
         Some(core::array::from_fn(|i| {
-            core::array::from_fn(|j| unsafe { corr.add(i * N + j).read() })
+            core::array::from_fn(|j| unsafe { corr.wrapping_add(i * N + j).read() })
         }))
     };
     let slots = compute(names, Some("std_dev"), v, s, matrix.as_ref(), f)?;
     for (k, slot) in slots.iter().enumerate() {
-        // SAFETY: The caller guarantees `K` writable outputs; null was checked.
-        unsafe {
-            out_value.add(k).write(slot.value);
-            out_std_dev.add(k).write(slot.std_dev);
-            out_note.add(k).write(slot.note);
-        }
+        unsafe { out_value.wrapping_add(k).write(slot.value) };
+        unsafe { out_std_dev.wrapping_add(k).write(slot.std_dev) };
+        unsafe { out_note.wrapping_add(k).write(slot.note) };
         if !out_grad.is_null() {
             for (j, g) in slot.grad.iter().enumerate() {
-                // SAFETY: The caller guarantees `K * N` writable elements when not null.
-                unsafe { out_grad.add(k * N + j).write(*g) };
+                unsafe { out_grad.wrapping_add(k * N + j).write(*g) };
             }
         }
     }
@@ -833,8 +820,8 @@ macro_rules! uncertain {
                                       out: *mut RmMeasuredOut<$t>,
                                       detail: *mut RmEllipticErrorDetail) -> i32 {
             finish(guard(&[$(stringify!($arg),)+ "out"], || {
-                not_null(out, "out")?;
                 const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                not_null(out, "out")?;
                 let [slot] = compute::<$t, { NAMES.len() }, 1>(&NAMES, None,
                     [$($arg.value),+], [$($arg.std_dev),+], None,
                     |v, s, r| as_one($path(v, s, r)))?;
@@ -861,8 +848,8 @@ macro_rules! uncertain {
                                       out: *mut RmEllipticSnCnDnMeasured<$t>,
                                       detail: *mut RmEllipticErrorDetail) -> i32 {
             finish(guard(&[$(stringify!($arg),)+ "out"], || {
-                not_null(out, "out")?;
                 const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                not_null(out, "out")?;
                 let [a, b, c] = compute::<$t, { NAMES.len() }, 3>(&NAMES, None,
                     [$($arg.value),+], [$($arg.std_dev),+], None, $path)?;
                 let field = |x: Slot<$t, { NAMES.len() }>| RmMeasuredOut {

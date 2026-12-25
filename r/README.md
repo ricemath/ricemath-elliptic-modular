@@ -842,6 +842,290 @@ If you give a text, or more than one number, R gives a plain error.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
+## Curves over prime fields
+
+### curve_discriminant
+
+`curve_discriminant(a, b)`
+
+**In plain words:** Gives the discriminant of the curve y^2 = x^3 + a x + b. A curve is smooth when this number is not 0.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+
+**Result:** A real number: the exact whole number as a double (exact up to 2^53).
+
+**It fails when:** It does not fail for whole numbers within the limits.
+
+### curve_j_invariant
+
+`curve_j_invariant(a, b)`
+
+**In plain words:** Gives the j-invariant of the curve y^2 = x^3 + a x + b as a real number. Two curves over the complex numbers have the same shape when their j-invariants are equal.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+
+**Result:** A real number, no unit.
+
+**It fails when:** The curve is singular (the discriminant is 0).
+
+### curve_j_invariant_fraction
+
+`curve_j_invariant_fraction(a, b)`
+
+**In plain words:** Gives the j-invariant of the curve as a reduced fraction of two whole numbers.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+
+**Result:** A list with `num` and `den`, each a real number that holds a whole number. `den` is above 0.
+
+**It fails when:** The curve is singular (the discriminant is 0).
+
+### curve_is_on_curve
+
+`curve_is_on_curve(a, b, p, pt)`
+
+**In plain words:** Tells if a point is on the curve y^2 = x^3 + a x + b over the field with p elements.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+- `pt`, a point: a list with `x` and `y` (whole numbers below `p`), or `list(infinity = TRUE)` for the point at infinity.
+
+**Result:** `TRUE` when the point is on the curve, else `FALSE`.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime.
+
+### curve_neg
+
+`curve_neg(a, b, p, pt)`
+
+**In plain words:** Gives the negative of a point of the curve over the field with p elements. It has the same x and the opposite y.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+- `pt`, a point: a list with `x` and `y` (whole numbers below `p`), or `list(infinity = TRUE)` for the point at infinity.
+
+**Result:** A point: a list with `infinity` (0 or 1), `x` and `y`.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime. The point is not on the curve.
+
+### curve_add
+
+`curve_add(a, b, p, p1, p2)`
+
+**In plain words:** Adds two points of the curve over the field with p elements by the chord and tangent rule. The point at infinity is the zero.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+- `p1`, a point: a list with `x` and `y` (whole numbers below `p`), or `list(infinity = TRUE)` for the point at infinity.
+- `p2`, a point: a list with `x` and `y` (whole numbers below `p`), or `list(infinity = TRUE)` for the point at infinity.
+
+**Result:** A point: a list with `infinity` (0 or 1), `x` and `y`.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime. A point is not on the curve.
+
+### curve_double
+
+`curve_double(a, b, p, pt)`
+
+**In plain words:** Gives twice a point of the curve over the field with p elements.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+- `pt`, a point: a list with `x` and `y` (whole numbers below `p`), or `list(infinity = TRUE)` for the point at infinity.
+
+**Result:** A point: a list with `infinity` (0 or 1), `x` and `y`.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime. The point is not on the curve.
+
+### curve_scalar_mul
+
+`curve_scalar_mul(a, b, p, pt, k)`
+
+**In plain words:** Gives the point k times P on the curve over the field with p elements. For k = 0 the answer is the point at infinity.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+- `pt`, a point: a list with `x` and `y` (whole numbers below `p`), or `list(infinity = TRUE)` for the point at infinity.
+- `k`, the factor: a whole number from 0 to 2^53.
+
+**Result:** A point: a list with `infinity` (0 or 1), `x` and `y`.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime. The point is not on the curve.
+
+### curve_point_count
+
+`curve_point_count(a, b, p)`
+
+**In plain words:** Counts the points of the curve over the field with p elements, with the point at infinity. It picks the Legendre sum for small p and baby steps and giant steps for large p.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+
+**Result:** A real number that holds the whole number of points.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime. The curve is singular.
+
+### curve_point_count_legendre
+
+`curve_point_count_legendre(a, b, p)`
+
+**In plain words:** Counts the points of the curve over the field with p elements by the sum of Legendre symbols. It is slow for large p.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+
+**Result:** A real number that holds the whole number of points.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime. The curve is singular.
+
+### curve_point_count_bsgs
+
+`curve_point_count_bsgs(a, b, p)`
+
+**In plain words:** Counts the points of the curve over the field with p elements by baby steps and giant steps. It can give no_convergence for a very small p.
+
+**Inputs:**
+- `a` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `b` of y^2 = x^3 + a x + b: a whole number, no unit.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+
+**Result:** A real number that holds the whole number of points.
+
+**It fails when:** An input is outside its limits, for example `p` is not prime. The curve is singular.
+
+### frobenius_trace
+
+`frobenius_trace(p, count)`
+
+**In plain words:** Gives the Frobenius trace a_p = p + 1 - count from the number of points. The trace must not be larger than 2 sqrt(p) in size.
+
+**Inputs:**
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+- `count`, the number of points: a whole number from 0 to 2^53.
+
+**Result:** A real number that holds a whole number.
+
+**It fails when:** The trace is larger than 2 sqrt(p) in size, or `p` is not prime.
+
+### sato_tate_angle
+
+`sato_tate_angle(a_p, p)`
+
+**In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)). Over many primes these angles follow the Sato-Tate law.
+
+**Inputs:**
+- `a_p`, the Frobenius trace: a whole number.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+
+**Result:** A real number in radians, from 0 to pi.
+
+**It fails when:** The trace is larger than 2 sqrt(p) in size, or `p` is not prime.
+
+### euler_factor
+
+`euler_factor(a_p, p, good, s)`
+
+**In plain words:** Gives the local factor of the L-series at the prime p and the real number s.
+
+**Inputs:**
+- `a_p`, the Frobenius trace: a whole number.
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+- `good`: 1 for a prime of good reduction, 0 for a bad prime.
+- `s`, a finite real number.
+
+**Result:** A real number, no unit.
+
+**It fails when:** An input is outside its limits, for example `good` is not 0 or 1.
+
+### curve_point_count_work_len
+
+`curve_point_count_work_len(p)`
+
+**In plain words:** Gives the number of 64-bit values of work memory that the point count needs for the prime p. The R functions allocate this memory for you.
+
+**Inputs:**
+- `p`, the prime that sizes the field: a whole number from 0 to 2^53. A prime is needed.
+
+**Result:** A real number that holds a whole number.
+
+**It fails when:** It does not fail.
+
+### curve_is_prime
+
+`curve_is_prime(n)`
+
+**In plain words:** Tells if a whole number is prime.
+
+**Inputs:**
+- `n`, a whole number from 0 to 2^53.
+
+**Result:** `TRUE` for a prime, else `FALSE`.
+
+**It fails when:** It does not fail.
+
+### l_coefficients
+
+`l_coefficients(ap, bad)`
+
+**In plain words:** Builds the coefficients a(1) to a(n) of the L-series from the traces at the primes. Index i stands for the number i.
+
+**Inputs:**
+- `ap`, the traces at the indices 1 to n: a vector of whole numbers.
+- `bad`, a vector as long as `ap`: 1 for a bad prime, else 0.
+
+**Result:** A vector of n real numbers that hold whole numbers.
+
+**It fails when:** A flag of `bad` is not 0 or 1.
+
+### l_series
+
+`l_series(coeffs, s)`
+
+**In plain words:** Adds up a(n) n^(-s) for the given coefficients and gives a bound of the part that is left out. The bound is infinite when none is known.
+
+**Inputs:**
+- `coeffs`, the coefficients a(1) to a(n): a vector of whole numbers.
+- `s`, a finite real number.
+
+**Result:** A list with `value` and `tail_bound`, two real numbers.
+
+**It fails when:** `s` is not finite or `coeffs` is empty.
+
+### l_value_at_1
+
+`l_value_at_1(coeffs, conductor, root_number)`
+
+**In plain words:** Gives the value of the L-series at s = 1 from the coefficients, the conductor and the root number (1 or -1).
+
+**Inputs:**
+- `coeffs`, the coefficients a(1) to a(n): a vector of whole numbers.
+- `conductor`, the conductor of the curve: a whole number above 0.
+- `root_number`: 1 or -1.
+
+**Result:** A list with `value` and `tail_bound`, two real numbers.
+
+**It fails when:** The root number is not 1 or -1, or the conductor is 0.
+
 ## Release notes
 
 - Unreleased: first version of the R package.

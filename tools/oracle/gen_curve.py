@@ -38,9 +38,7 @@ def is_prime(n):
     return True
 
 
-def primes_upto(n):
-    """The primes up to n."""
-    return [q for q in range(2, n + 1) if is_prime(q)]
+PRIMES = [q for q in range(2, 2000) if is_prime(q)]
 
 
 def count_points(a, b, p):
@@ -74,15 +72,6 @@ def mul(a, p, P, k):
     for _ in range(k):
         R = add(a, p, R, P)
     return R
-
-
-def find_point(a, b, p):
-    """The first affine point with the least x."""
-    for x in range(p):
-        for y in range(p):
-            if (y * y - (x**3 + a * x + b)) % p == 0:
-                return (x, y)
-    return None
 
 
 def sqrt_mod(n, p):
@@ -122,14 +111,6 @@ def some_points(a, b, p, how_many):
     return pts
 
 
-def big_prime(below):
-    """The largest prime below the number."""
-    n = below - 1
-    while not is_prime(n):
-        n -= 1
-    return n
-
-
 def eta_coefficients(count):
     """a_n of 11a1 from q prod (1 - q^n)^2 (1 - q^(11 n))^2, as a power series."""
     series = [0] * (count + 1)
@@ -148,35 +129,30 @@ CURVES = {"37a1": (-16, 16), "11a1": (-13392, -1080432)}
 SMALL = ((-16, 16), (-13392, -1080432), (0, 1), (1, 1), (3, 7), (-1, 0), (2, -3))
 
 
-def disc_part(a, b):
-    """4 a^3 + 27 b^2."""
-    return 4 * a**3 + 27 * b * b
-
-
 def curve_rows():
     """Curve rows and the point counts of small and medium primes."""
-    rows = []
+    rows: list[tuple] = []
     for a, b in SMALL:
-        s = disc_part(a, b)
+        s = 4 * a**3 + 27 * b * b
         j = Fraction(6912 * a**3, s)
         rows.append(("curve", a, b, -16 * s, j.numerator, j.denominator))
-    primes = primes_upto(1999)
+    primes = PRIMES
     for a, b in (*SMALL, (5, 5)):
         rows += [("count", a, b, p, count_points(a, b, p))
-                 for p in primes if p >= 5 and disc_part(a, b) % p]
+                 for p in primes if p >= 5 and (4 * a**3 + 27 * b * b) % p]
     for p in (4099, 10007, 65537, 1000003):
         rows += [("count", a, b, p, count_points(a, b, p)) for a, b in CURVES.values()]
-    for p in (1000003, 10**12 + 39, big_prime(2**61), big_prime(2**62)):
+    for p in (1000003, 10**12 + 39, next(n for n in range(2**61 - 1, 0, -1) if is_prime(n)), next(n for n in range(2**62 - 1, 0, -1) if is_prime(n))):
         rows += [("big", a, b, p, *some_points(a, b, p, 6)) for a, b in CURVES.values()]
     return rows
 
 
 def mul_rows():
     """Scalar multiples of one point per curve."""
-    rows = []
+    rows: list[tuple] = []
     for a, b, p in ((1, 1, 101), (3, 7, 1009), (-16, 16, 10007)):
-        pt = find_point(a, b, p)
-        assert pt is not None
+        pt = next((x, y) for x in range(p) for y in range(p)
+                  if (y * y - (x**3 + a * x + b)) % p == 0)
         for k in (1, 2, 3, 7, 50):
             r = mul(a, p, pt, k)
             rows.append(("mul", a, b, p, pt[0], pt[1], k, *(r or ("inf", "inf"))))
@@ -187,8 +163,8 @@ def trace_rows():
     """Traces of both curves at the good primes up to 40, checked against the task text."""
     traces = {}
     for name, (a, b) in CURVES.items():
-        for p in primes_upto(40):
-            if p >= 5 and disc_part(a, b) % p:
+        for p in [q for q in PRIMES if q <= 40]:
+            if p >= 5 and (4 * a**3 + 27 * b * b) % p:
                 traces[(name, p)] = p + 1 - count_points(a, b, p)
     expected = {("37a1", 5): -2, ("37a1", 7): -1, ("37a1", 11): -5, ("37a1", 13): -2,
                 ("37a1", 17): 0, ("37a1", 19): 0, ("37a1", 23): 2, ("11a1", 5): 1,
@@ -200,13 +176,13 @@ def trace_rows():
 
 
 def series_rows(traces):
-    """Coefficients of 11a1, partial sums, and L(1)."""
+    """Coefficients of 11a1, partial sums, L(1), angles and Euler factors."""
     given = {2: -2, 3: -1, 11: 1}  # 11a1 at p = 2, 3 and the bad prime 11: from the task text
     coeffs = eta_coefficients(120)[1:]  # coeffs[i] is a_(i+1)
-    rows = [("coef11a1", n, a_n) for n, a_n in enumerate(coeffs, 1)]
+    rows: list[tuple] = [("coef11a1", n, a_n) for n, a_n in enumerate(coeffs, 1)]
     for p, t in given.items():
         assert coeffs[p - 1] == t
-    for p in primes_upto(120):
+    for p in [q for q in PRIMES if q <= 120]:
         if p not in given:
             assert coeffs[p - 1] == traces.get(("11a1", p), coeffs[p - 1]), p
     for s in (2, 3, 5):
@@ -216,14 +192,8 @@ def series_rows(traces):
     v = 2 * sum(mp.mpf(coeffs[n - 1]) / n * mp.exp(-c * n) for n in range(1, 121))
     assert abs(v - mp.mpf("0.2538418608559107")) < mp.mpf("1e-15"), v
     rows.append(("lvalue11a1", 11, 1, 120, mp.nstr(v, 20)))
-    return rows
-
-
-def analytic_rows():
-    """Angles and Euler factors."""
-    rows = []
-    for a_p, p in ((-2, 5), (0, 17), (4, 13), (-5, 11), (7, 23), (1, 1000003)):
-        rows.append(("angle", a_p, p, mp.nstr(mp.acos(mp.mpf(a_p) / (2 * mp.sqrt(p))), 20)))
+    rows += [("angle", a_p, p, mp.nstr(mp.acos(mp.mpf(a_p) / (2 * mp.sqrt(p))), 20))
+             for a_p, p in ((-2, 5), (0, 17), (4, 13), (-5, 11), (7, 23), (1, 1000003))]
     for a_p, p, good, s in ((-2, 5, 1, 2), (4, 13, 1, 1), (1, 11, 0, 3), (-1, 7, 1, 0.75),
                             (0, 17, 1, 2.5), (-1, 11, 0, 1)):
         ps = mp.mpf(p) ** (-mp.mpf(s))
@@ -236,7 +206,7 @@ def main(date):
     """Write the data file."""
     with mp.workdps(50):
         traces, trows = trace_rows()
-        rows = [*curve_rows(), *mul_rows(), *trows, *series_rows(traces), *analytic_rows()]
+        rows = [*curve_rows(), *mul_rows(), *trows, *series_rows(traces)]
     head = [
         (f"# generator: tools/oracle/gen_curve.py 1.0; python {platform.python_version()}; "
          f"mpmath {mp.__version__}; date {date}; precision 50 digits"),

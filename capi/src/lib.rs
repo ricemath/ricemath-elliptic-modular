@@ -8,6 +8,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
+use ricemath_elliptic_modular::uncertain::{Propagated, Unavailable, UncertainError};
 use ricemath_elliptic_modular::{
     Complex, Error, Float, Reduced, complete, eta, jacobi, jacobi_complex, modular, modular_group,
     nome, theta,
@@ -40,6 +41,12 @@ pub const RM_ELLIPTIC_NULL_POINTER: i32 = 5;
 pub const RM_ELLIPTIC_PANIC: i32 = 6;
 /// A core error variant unknown to this interface.
 pub const RM_ELLIPTIC_UNKNOWN_ERROR: i32 = 7;
+/// A std_dev is negative, infinite or NaN (uncertain calls).
+pub const RM_ELLIPTIC_BAD_STD_DEV: i32 = 8;
+/// The correlation matrix is not valid (uncertain calls).
+pub const RM_ELLIPTIC_BAD_CORRELATION: i32 = 9;
+/// No output has an uncertain value (uncertain calls).
+pub const RM_ELLIPTIC_UNAVAILABLE: i32 = 10;
 
 /// Three Jacobi elliptic function values in C field order.
 #[repr(C)]
@@ -304,6 +311,8 @@ fn finish(result: Result<(), Fault>, detail: *mut RmEllipticErrorDetail) -> i32 
 enum Fail {
     Null(&'static str),
     Core(Error),
+    /// A new error kind: the kind, the parameter that gives the position, the core name, the reason.
+    Kind(i32, &'static str, &'static str, &'static str),
 }
 
 impl From<Error> for Fail {
@@ -348,6 +357,11 @@ fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> Result<(), Fa
             reason: "the pointer is null",
         }),
         Ok(Err(Fail::Core(e))) => Err(fault_of(&e, params)),
+        Ok(Err(Fail::Kind(kind, name, field, reason))) => Err(Fault {
+            code: at(kind, name, params),
+            field,
+            reason,
+        }),
         Err(_) => Err(Fault {
             code: RM_ELLIPTIC_PANIC,
             field: "",
@@ -554,6 +568,349 @@ pub extern "C" fn rm_elliptic_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_elliptic_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
 }
+
+// ---- Uncertain calls: `_propagate`, `_u` and `_f32_u` ----
+
+/// A real input with a standard deviation (layout of `rm_measured` and `rm_measured_f32`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasured<T> {
+    /// The nominal value.
+    pub value: T,
+    /// The standard deviation; 0 is an exact input.
+    pub std_dev: T,
+}
+
+/// A real output with a standard deviation and a note (layout of `rm_measured_out`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasuredOut<T> {
+    /// The value.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+    /// 0, or kind + 256 * (input position + 1).
+    pub note: i32,
+}
+
+/// Three measured outputs in C field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEllipticSnCnDnMeasured<T> {
+    /// Jacobi sine.
+    pub sn: RmMeasuredOut<T>,
+    /// Jacobi cosine.
+    pub cn: RmMeasuredOut<T>,
+    /// Jacobi delta amplitude.
+    pub dn: RmMeasuredOut<T>,
+}
+
+/// One output of an uncertain call before it is written.
+#[derive(Clone, Copy)]
+struct Slot<T, const N: usize> {
+    value: T,
+    std_dev: T,
+    note: i32,
+    grad: [T; N],
+}
+
+fn note_of(kind: i32, names: &[&str], name: &str) -> i32 {
+    names
+        .iter()
+        .position(|n| *n == name)
+        .and_then(|p| i32::try_from(p + 1).ok())
+        .and_then(|p| p.checked_mul(256))
+        .and_then(|p| p.checked_add(kind))
+        .unwrap_or(kind)
+}
+
+fn unavailable_input<'a>(reason: &str, names: &[&'a str]) -> Option<&'a str> {
+    names.iter().copied().find(|n| {
+        let mut key = [0u8; 40];
+        let text = ["`", n, "`"];
+        let mut len = 0;
+        for part in text {
+            for b in part.bytes() {
+                if let Some(slot) = key.get_mut(len) {
+                    *slot = b;
+                    len += 1;
+                }
+            }
+        }
+        core::str::from_utf8(&key[..len]).is_ok_and(|k| reason.contains(k))
+    })
+}
+
+/// Validate and propagate. `std_name` is the parameter that names a bad std_dev (the input
+/// itself when `None`). Nothing is written here, so an error leaves every output alone.
+fn compute<T: Float, const N: usize, const K: usize>(
+    names: &[&'static str; N],
+    std_name: Option<&'static str>,
+    v: [T; N],
+    s: [T; N],
+    r: Option<&[[T; N]; N]>,
+    f: impl FnOnce(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<[Result<Propagated<T, N>, Unavailable>; K], UncertainError>,
+) -> Result<[Slot<T, N>; K], Fail> {
+    for (i, x) in s.iter().enumerate() {
+        if !(x.is_finite() && *x >= T::ZERO) {
+            let name = std_name.unwrap_or_else(|| names.get(i).copied().unwrap_or(""));
+            return Err(Fail::Kind(
+                RM_ELLIPTIC_BAD_STD_DEV,
+                name,
+                "std_dev",
+                "std_dev is negative, infinite or NaN",
+            ));
+        }
+    }
+    let outputs = f(v, s, r).map_err(|e| match e {
+        UncertainError::Plain(e) => Fail::Core(e),
+        UncertainError::BadStdDev { .. } => Fail::Kind(
+            RM_ELLIPTIC_BAD_STD_DEV,
+            std_name.unwrap_or(""),
+            "std_dev",
+            "std_dev is negative, infinite or NaN",
+        ),
+        UncertainError::BadCorrelation { reason } => {
+            Fail::Kind(RM_ELLIPTIC_BAD_CORRELATION, "corr", "corr", reason)
+        }
+        UncertainError::Unavailable(u) => {
+            Fail::Kind(RM_ELLIPTIC_UNAVAILABLE, "", "", u.reason)
+        }
+        _ => Fail::Kind(RM_ELLIPTIC_UNKNOWN_ERROR, "", "", "unknown uncertain error"),
+    })?;
+    let mut first_reason = "";
+    let slots = outputs.map(|o| match o {
+        Ok(p) => Slot {
+            value: p.output.value,
+            std_dev: p.output.std_dev,
+            note: p
+                .output
+                .warning
+                .map_or(0, |w| note_of(RM_ELLIPTIC_NOTE_NEAR_LIMIT, names, w.input)),
+            grad: p.gradient,
+        },
+        Err(u) => {
+            if first_reason.is_empty() {
+                first_reason = u.reason;
+            }
+            let name = unavailable_input(u.reason, names).unwrap_or("");
+            Slot {
+                value: T::NAN,
+                std_dev: T::NAN,
+                note: note_of(RM_ELLIPTIC_NOTE_UNAVAILABLE, names, name),
+                grad: [T::NAN; N],
+            }
+        }
+    });
+    if slots.iter().all(|x| x.note & 255 == RM_ELLIPTIC_NOTE_UNAVAILABLE) {
+        return Err(Fail::Kind(RM_ELLIPTIC_UNAVAILABLE, "", "", first_reason));
+    }
+    Ok(slots)
+}
+
+/// Note kind 1: the result is valid, an input is near its limit.
+pub const RM_ELLIPTIC_NOTE_NEAR_LIMIT: i32 = 1;
+/// Note kind 2: value and std_dev are NaN.
+pub const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
+
+/// Read the arrays of a `_propagate` call, compute, and write all outputs on success.
+///
+/// # Safety
+/// Non-null pointers are valid for `N` (`value`, `std_dev`), `N * N` (`corr`), `K`
+/// (`out_*`) or `K * N` (`out_grad`) elements.
+#[allow(clippy::too_many_arguments)]
+unsafe fn propagate_arrays<T: Float, const N: usize, const K: usize>(
+    names: &[&'static str; N],
+    value: *const T,
+    std_dev: *const T,
+    corr: *const T,
+    out_value: *mut T,
+    out_std_dev: *mut T,
+    out_note: *mut i32,
+    out_grad: *mut T,
+    f: impl FnOnce(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<[Result<Propagated<T, N>, Unavailable>; K], UncertainError>,
+) -> Result<(), Fail> {
+    not_null(value, "value")?;
+    not_null(std_dev, "std_dev")?;
+    not_null(out_value, "out_value")?;
+    not_null(out_std_dev, "out_std_dev")?;
+    not_null(out_note, "out_note")?;
+    // SAFETY: The caller guarantees `N` readable elements; null was checked.
+    let v: [T; N] = core::array::from_fn(|i| unsafe { value.add(i).read() });
+    // SAFETY: As above for `std_dev`.
+    let s: [T; N] = core::array::from_fn(|i| unsafe { std_dev.add(i).read() });
+    let matrix = if corr.is_null() {
+        None
+    } else {
+        // SAFETY: The caller guarantees `N * N` readable elements when `corr` is not null.
+        Some(core::array::from_fn(|i| {
+            core::array::from_fn(|j| unsafe { corr.add(i * N + j).read() })
+        }))
+    };
+    let slots = compute(names, Some("std_dev"), v, s, matrix.as_ref(), f)?;
+    for (k, slot) in slots.iter().enumerate() {
+        // SAFETY: The caller guarantees `K` writable outputs; null was checked.
+        unsafe {
+            out_value.add(k).write(slot.value);
+            out_std_dev.add(k).write(slot.std_dev);
+            out_note.add(k).write(slot.note);
+        }
+        if !out_grad.is_null() {
+            for (j, g) in slot.grad.iter().enumerate() {
+                // SAFETY: The caller guarantees `K * N` writable elements when not null.
+                unsafe { out_grad.add(k * N + j).write(*g) };
+            }
+        }
+    }
+    Ok(())
+}
+
+fn as_one<T: Float, const N: usize>(
+    r: Result<Propagated<T, N>, UncertainError>,
+) -> Result<[Result<Propagated<T, N>, Unavailable>; 1], UncertainError> {
+    r.map(|x| [Ok(x)])
+}
+
+fn as_same<X>(r: X) -> X {
+    r
+}
+
+macro_rules! uncertain {
+    ($doc:literal, $prop:ident, $u:ident, $f32u:ident, $path:path,
+     ($($arg:ident),+) -> one) => {
+        uncertain!(@prop $doc, $prop, $path, ($($arg),+), 1, f64, as_one);
+        uncertain!(@one $doc, $u, $path, ($($arg),+), f64);
+        uncertain!(@one $doc, $f32u, $path, ($($arg),+), f32);
+    };
+    ($doc:literal, $prop:ident, $u:ident, $f32u:ident, $path:path,
+     ($($arg:ident),+) -> triple) => {
+        uncertain!(@prop $doc, $prop, $path, ($($arg),+), 3, f64, as_same);
+        uncertain!(@triple $doc, $u, $path, ($($arg),+), f64);
+        uncertain!(@triple $doc, $f32u, $path, ($($arg),+), f32);
+    };
+    (@prop $doc:literal, $name:ident, $path:path, ($($arg:ident),+), $k:literal, $t:ty,
+     $adapt:expr) => {
+        #[doc = $doc]
+        /// Lower-level form: arrays in, arrays out; `corr` is null for independent inputs and
+        /// `out_grad` may be null. Nothing is written on an error.
+        ///
+        /// # Safety
+        /// Non-null pointers are aligned and valid for the sizes in the header. `detail` is null
+        /// or valid for one struct. Outputs do not overlap inputs.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(value: *const $t, std_dev: *const $t, corr: *const $t,
+                                      out_value: *mut $t, out_std_dev: *mut $t,
+                                      out_note: *mut i32, out_grad: *mut $t,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&["value", "std_dev", "corr", "out_value", "out_std_dev",
+                           "out_note", "out_grad"], || {
+                const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                // SAFETY: The caller guarantees the sizes; null pointers are checked inside.
+                unsafe {
+                    propagate_arrays::<$t, { NAMES.len() }, $k>(&NAMES, value, std_dev, corr,
+                        out_value, out_std_dev, out_note, out_grad,
+                        |v, s, r| $adapt($path(v, s, r)))
+                }
+            }), detail)
+        }
+    };
+    (@one $doc:literal, $name:ident, $path:path, ($($arg:ident),+), $t:ty) => {
+        #[doc = $doc]
+        /// Writes `out` only on success (code 0). A warning or note is in `out->note`.
+        ///
+        /// # Safety
+        /// A non-null `out` is aligned and writable. `detail` is null or valid for one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: RmMeasured<$t>),+,
+                                      out: *mut RmMeasuredOut<$t>,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg),)+ "out"], || {
+                not_null(out, "out")?;
+                const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                let [slot] = compute::<$t, { NAMES.len() }, 1>(&NAMES, None,
+                    [$($arg.value),+], [$($arg.std_dev),+], None,
+                    |v, s, r| as_one($path(v, s, r)))?;
+                // SAFETY: The caller guarantees a writable aligned output; null was checked.
+                unsafe {
+                    out.write(RmMeasuredOut {
+                        value: slot.value,
+                        std_dev: slot.std_dev,
+                        note: slot.note,
+                    });
+                }
+                Ok(())
+            }), detail)
+        }
+    };
+    (@triple $doc:literal, $name:ident, $path:path, ($($arg:ident),+), $t:ty) => {
+        #[doc = $doc]
+        /// Writes `out` only on success (code 0). Each field has its own note.
+        ///
+        /// # Safety
+        /// A non-null `out` is aligned and writable. `detail` is null or valid for one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: RmMeasured<$t>),+,
+                                      out: *mut RmEllipticSnCnDnMeasured<$t>,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg),)+ "out"], || {
+                not_null(out, "out")?;
+                const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                let [a, b, c] = compute::<$t, { NAMES.len() }, 3>(&NAMES, None,
+                    [$($arg.value),+], [$($arg.std_dev),+], None, $path)?;
+                let field = |x: Slot<$t, { NAMES.len() }>| RmMeasuredOut {
+                    value: x.value,
+                    std_dev: x.std_dev,
+                    note: x.note,
+                };
+                // SAFETY: The caller guarantees a writable aligned output; null was checked.
+                unsafe {
+                    out.write(RmEllipticSnCnDnMeasured {
+                        sn: field(a),
+                        cn: field(b),
+                        dn: field(c),
+                    });
+                }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+
+uncertain!("`K(m)` with a standard deviation.", rm_elliptic_ellipk_propagate, rm_elliptic_ellipk_u, rm_elliptic_ellipk_f32_u, complete::ellipk_propagate, (m) -> one);
+uncertain!("`E(m)` with a standard deviation.", rm_elliptic_ellipe_propagate, rm_elliptic_ellipe_u, rm_elliptic_ellipe_f32_u, complete::ellipe_propagate, (m) -> one);
+uncertain!("The elliptic nome with a standard deviation.", rm_elliptic_nome_propagate, rm_elliptic_nome_u, rm_elliptic_nome_f32_u, nome::nome_propagate, (m) -> one);
+uncertain!("The parameter of a nome with a standard deviation.", rm_elliptic_parameter_from_nome_propagate, rm_elliptic_parameter_from_nome_u, rm_elliptic_parameter_from_nome_f32_u, nome::parameter_from_nome_propagate, (q) -> one);
+uncertain!("Jacobi `sn(u | m)` with a standard deviation.", rm_elliptic_jacobi_sn_propagate, rm_elliptic_jacobi_sn_u, rm_elliptic_jacobi_sn_f32_u, jacobi::jacobi_sn_propagate, (u, m) -> one);
+uncertain!("Jacobi `cn(u | m)` with a standard deviation.", rm_elliptic_jacobi_cn_propagate, rm_elliptic_jacobi_cn_u, rm_elliptic_jacobi_cn_f32_u, jacobi::jacobi_cn_propagate, (u, m) -> one);
+uncertain!("Jacobi `dn(u | m)` with a standard deviation.", rm_elliptic_jacobi_dn_propagate, rm_elliptic_jacobi_dn_u, rm_elliptic_jacobi_dn_f32_u, jacobi::jacobi_dn_propagate, (u, m) -> one);
+uncertain!("Jacobi `am(u | m)` with a standard deviation.", rm_elliptic_jacobi_am_propagate, rm_elliptic_jacobi_am_u, rm_elliptic_jacobi_am_f32_u, jacobi::jacobi_am_propagate, (u, m) -> one);
+uncertain!("Jacobi `(sn, cn, dn)(u | m)` with standard deviations.", rm_elliptic_jacobi_sn_cn_dn_propagate, rm_elliptic_jacobi_sn_cn_dn_u, rm_elliptic_jacobi_sn_cn_dn_f32_u, jacobi::jacobi_sn_cn_dn_propagate, (u, m) -> triple);
+uncertain!("Carlson `RF(x, y, z)` with a standard deviation.", rm_elliptic_carlson_rf_propagate, rm_elliptic_carlson_rf_u, rm_elliptic_carlson_rf_f32_u, complete::carlson_rf_propagate, (x, y, z) -> one);
+uncertain!("Carlson `RD(x, y, z)` with a standard deviation.", rm_elliptic_carlson_rd_propagate, rm_elliptic_carlson_rd_u, rm_elliptic_carlson_rd_f32_u, complete::carlson_rd_propagate, (x, y, z) -> one);
+uncertain!("Carlson `RC(x, y)` with a standard deviation.", rm_elliptic_carlson_rc_propagate, rm_elliptic_carlson_rc_u, rm_elliptic_carlson_rc_f32_u, complete::carlson_rc_propagate, (x, y) -> one);
+uncertain!("`F(phi | m)` with a standard deviation.", rm_elliptic_ellipf_propagate, rm_elliptic_ellipf_u, rm_elliptic_ellipf_f32_u, complete::ellipf_propagate, (phi, m) -> one);
+uncertain!("`E(phi | m)` with a standard deviation.", rm_elliptic_ellipe_incomplete_propagate, rm_elliptic_ellipe_incomplete_u, rm_elliptic_ellipe_incomplete_f32_u, complete::ellipe_incomplete_propagate, (phi, m) -> one);
+uncertain!("Carlson `RJ(x, y, z, p)` with a standard deviation.", rm_elliptic_carlson_rj_propagate, rm_elliptic_carlson_rj_u, rm_elliptic_carlson_rj_f32_u, complete::carlson_rj_propagate, (x, y, z, p) -> one);
+uncertain!("Carlson `RG(x, y, z)` with a standard deviation.", rm_elliptic_carlson_rg_propagate, rm_elliptic_carlson_rg_u, rm_elliptic_carlson_rg_f32_u, complete::carlson_rg_propagate, (x, y, z) -> one);
+uncertain!("`Pi(n | m)` with a standard deviation.", rm_elliptic_ellippi_propagate, rm_elliptic_ellippi_u, rm_elliptic_ellippi_f32_u, complete::ellippi_propagate, (n, m) -> one);
+uncertain!("`Pi(n; phi | m)` with a standard deviation.", rm_elliptic_ellippi_incomplete_propagate, rm_elliptic_ellippi_incomplete_u, rm_elliptic_ellippi_incomplete_f32_u, complete::ellippi_incomplete_propagate, (n, phi, m) -> one);
+uncertain!("Jacobi `(sn, cn, dn)` for every finite m, with standard deviations.", rm_elliptic_jacobi_sn_cn_dn_any_m_propagate, rm_elliptic_jacobi_sn_cn_dn_any_m_u, rm_elliptic_jacobi_sn_cn_dn_any_m_f32_u, jacobi::jacobi_sn_cn_dn_any_m_propagate, (u, m) -> triple);
+uncertain!("Jacobi `sn` for every finite m, with a standard deviation.", rm_elliptic_jacobi_sn_any_m_propagate, rm_elliptic_jacobi_sn_any_m_u, rm_elliptic_jacobi_sn_any_m_f32_u, jacobi::jacobi_sn_any_m_propagate, (u, m) -> one);
+uncertain!("Jacobi `cn` for every finite m, with a standard deviation.", rm_elliptic_jacobi_cn_any_m_propagate, rm_elliptic_jacobi_cn_any_m_u, rm_elliptic_jacobi_cn_any_m_f32_u, jacobi::jacobi_cn_any_m_propagate, (u, m) -> one);
+uncertain!("Jacobi `dn` for every finite m, with a standard deviation.", rm_elliptic_jacobi_dn_any_m_propagate, rm_elliptic_jacobi_dn_any_m_u, rm_elliptic_jacobi_dn_any_m_f32_u, jacobi::jacobi_dn_any_m_propagate, (u, m) -> one);
+uncertain!("Inverse Jacobi sn with a standard deviation.", rm_elliptic_jacobi_arcsn_propagate, rm_elliptic_jacobi_arcsn_u, rm_elliptic_jacobi_arcsn_f32_u, jacobi::jacobi_arcsn_propagate, (x, m) -> one);
+uncertain!("Inverse Jacobi cn with a standard deviation.", rm_elliptic_jacobi_arccn_propagate, rm_elliptic_jacobi_arccn_u, rm_elliptic_jacobi_arccn_f32_u, jacobi::jacobi_arccn_propagate, (x, m) -> one);
+uncertain!("Inverse Jacobi dn with a standard deviation.", rm_elliptic_jacobi_arcdn_propagate, rm_elliptic_jacobi_arcdn_u, rm_elliptic_jacobi_arcdn_f32_u, jacobi::jacobi_arcdn_propagate, (x, m) -> one);
+uncertain!("Jacobi epsilon with a standard deviation.", rm_elliptic_jacobi_epsilon_propagate, rm_elliptic_jacobi_epsilon_u, rm_elliptic_jacobi_epsilon_f32_u, jacobi::jacobi_epsilon_propagate, (u, m) -> one);
+uncertain!("Jacobi zeta with a standard deviation.", rm_elliptic_jacobi_zeta_propagate, rm_elliptic_jacobi_zeta_u, rm_elliptic_jacobi_zeta_f32_u, jacobi::jacobi_zeta_propagate, (u, m) -> one);
 
 #[cfg(test)]
 mod tests {

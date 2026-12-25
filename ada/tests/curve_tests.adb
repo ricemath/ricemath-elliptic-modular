@@ -9,7 +9,6 @@ package body Curve_Tests is
    use AUnit.Assertions;
    use Ricemath_Elliptic_Modular;
    use Ricemath_Elliptic_Modular.Curve;
-   use type Ricemath_Elliptic_Modular.Error_Kind;
 
    function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -224,6 +223,7 @@ package body Curve_Tests is
       Short    : U64_Array (1 .. 1) := [others => 0];
       Four     : I64_Array (1 .. 4) := [others => 0];
       Fp       : Curve_Fp_Result;
+      Bad_Primes : constant U64_Array := [3, 2 ** 62, 15, 37];
       St       : Status;
    begin
       Each_Invariant ("curve");
@@ -245,7 +245,7 @@ package body Curve_Tests is
       Assert (not New_Curve (0, 0).Success, "singular curve");
       Assert
         (New_Curve (I64'Last, 1).Err.Kind = No_Value, "overflow of a product");
-      for P of [U64 (3), 2 ** 62, 15, 37] loop
+      for P of Bad_Primes loop
          Fp := New_Curve_Fp (-16, 16, P);
          Assert (not Fp.Success, "bad p" & U64'Image (P));
       end loop;

@@ -180,7 +180,7 @@ def fixed_functions(source: str) -> list[str]:
                              source, re.DOTALL):
         name, signature = found.groups()
         if name == "$name":
-            if not re.search(r",\s*detail: \*mut RmEllipticErrorDetail\s*\)$", signature):
+            if not re.search(r",\s*detail: \*mut RmEllipticErrorDetail,?\s*\)$", signature):
                 sys.exit(f"detail must be last: {found[0]}")
         else:
             lookup(FIXED, name, found[0])

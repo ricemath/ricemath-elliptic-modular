@@ -546,8 +546,8 @@ pub struct RmEllipticLValue {
 
 fn i128_of(v: i128) -> RmEllipticI128 {
     RmEllipticI128 {
-        lo: v as u64,
-        hi: (v >> 64) as i64,
+        lo: u64::try_from(v & i128::from(u64::MAX)).unwrap_or(0),
+        hi: i64::try_from(v >> 64).unwrap_or(0),
     }
 }
 fn point_in(p: RmEllipticPoint) -> Point {

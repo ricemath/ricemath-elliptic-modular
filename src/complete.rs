@@ -560,7 +560,7 @@ pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
 
 use crate::uncertain::{
     Measured, Propagated, Seam, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
-    check_correlation, propagate_std_dev, require_slope, round_once, seam,
+    as_f64, check_correlation, propagate_std_dev, require_slope, round_once, seam,
 };
 
 /// Rounding floor of a seam step: below this the step is rounding noise, not a step.
@@ -853,10 +853,10 @@ fn screen<T: Float, const N: usize>(
     let mut warning: Option<Warning> = None;
     for i in 0..N {
         let name = pick(&p.names, i, "");
-        let ui = pick(&p.sds, i, T::ZERO).to_f64();
+        let ui = as_f64(pick(&p.sds, i, T::ZERO));
         let gi = pick(&p.grad, i, 0.0);
         if warning.is_none()
-            && pick(&p.vals, i, T::ZERO).to_f64() + 2.0 * ui > pick(&p.upper, i, f64::INFINITY)
+            && as_f64(pick(&p.vals, i, T::ZERO)) + 2.0 * ui > pick(&p.upper, i, f64::INFINITY)
         {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
@@ -882,7 +882,7 @@ fn matrix_f64<T: Float, const N: usize>(
     let mut a = [[0.0_f64; N]; N];
     for (ra, rr) in a.iter_mut().zip(r.iter()) {
         for (x, v) in ra.iter_mut().zip(rr.iter()) {
-            *x = v.to_f64();
+            *x = as_f64(*v);
         }
     }
     Ok(Some(a))
@@ -896,7 +896,7 @@ fn assemble<T: Float, const N: usize>(
 ) -> Result<Propagated<T, N>, UncertainError> {
     let mut warning = screen(p, strict)?;
     let rf = matrix_f64(corr)?;
-    let u: [f64; N] = core::array::from_fn(|i| pick(&p.sds, i, T::ZERO).to_f64());
+    let u: [f64; N] = core::array::from_fn(|i| as_f64(pick(&p.sds, i, T::ZERO)));
     // The slope of an exact input is not used.
     let g: [f64; N] = core::array::from_fn(|i| {
         let gi = pick(&p.grad, i, 0.0);
@@ -957,7 +957,7 @@ fn ellipk_core<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     check_sds(&["m"], &s)?;
     let plain = ellipk(v[0])?;
-    let g = [complete_deriv(v[0].to_f64()).0];
+    let g = [complete_deriv(as_f64(v[0])).0];
     assemble(
         &Parts {
             names: ["m"],
@@ -981,7 +981,7 @@ fn ellipe_core<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     check_sds(&["m"], &s)?;
     let plain = ellipe(v[0])?;
-    let g = [complete_deriv(v[0].to_f64()).1];
+    let g = [complete_deriv(as_f64(v[0])).1];
     assemble(
         &Parts {
             names: ["m"],
@@ -1006,7 +1006,7 @@ fn incomplete_core<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     check_sds(&["phi", "m"], &s)?;
     let plain = incomplete(v[0], v[1], second)?;
-    let (phi, m) = (v[0].to_f64(), v[1].to_f64());
+    let (phi, m) = (as_f64(v[0]), as_f64(v[1]));
     let [dphi, dm] = incomplete_grad(phi, m, second);
     let value = |p: f64| {
         let f = if second {
@@ -1018,8 +1018,8 @@ fn incomplete_core<T: Float>(
     };
     let slope = |p: f64| incomplete_grad(p, m, second)[0];
     let steps = [
-        phi_step(phi, s[0].to_f64(), &value, &slope),
-        m_zero_step(phi, m, s[1].to_f64(), second),
+        phi_step(phi, as_f64(s[0]), &value, &slope),
+        m_zero_step(phi, m, as_f64(s[1]), second),
     ];
     assemble(
         &Parts {
@@ -1044,7 +1044,7 @@ fn ellippi_core<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     check_sds(&["n", "m"], &s)?;
     let plain = ellippi(v[0], v[1])?;
-    let (n, m) = (v[0].to_f64(), v[1].to_f64());
+    let (n, m) = (as_f64(v[0]), as_f64(v[1]));
     let (dn, dm) = pi_part(n, 0.0, m, true);
     assemble(
         &Parts {
@@ -1069,11 +1069,11 @@ fn ellippi_incomplete_core<T: Float>(
 ) -> Result<Propagated<T, 3>, UncertainError> {
     check_sds(&["n", "phi", "m"], &s)?;
     let plain = ellippi_incomplete(v[0], v[1], v[2])?;
-    let (n, phi, m) = (v[0].to_f64(), v[1].to_f64(), v[2].to_f64());
+    let (n, phi, m) = (as_f64(v[0]), as_f64(v[1]), as_f64(v[2]));
     let g = pi_incomplete_grad(n, phi, m);
     let value = |p: f64| ellippi_incomplete(n, p, m).ok();
     let slope = |p: f64| pi_incomplete_grad(n, p, m)[1];
-    let steps = [phi_step(phi, s[1].to_f64(), &value, &slope), None];
+    let steps = [phi_step(phi, as_f64(s[1]), &value, &slope), None];
     assemble(
         &Parts {
             names: ["n", "phi", "m"],

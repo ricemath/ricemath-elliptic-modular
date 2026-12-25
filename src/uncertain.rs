@@ -209,7 +209,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -270,30 +270,29 @@ const CORR_TOL: f64 = 1e-12;
 pub fn check_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     let mut a = [[0.0_f64; N]; N];
-    for i in 0..N {
-        for j in 0..N {
-            let v = r[i][j].to_f64();
-            if !v.is_finite() {
+    for (row_a, row_r) in a.iter_mut().zip(r.iter()) {
+        for (x, v) in row_a.iter_mut().zip(row_r.iter()) {
+            *x = v.to_f64();
+            if !x.is_finite() {
                 return bad("has a value that is infinite or NaN");
             }
-            a[i][j] = v;
         }
     }
     for i in 0..N {
-        if libm::fabs(a[i][i] - 1.0) > CORR_TOL {
+        if libm::fabs(at(&a, i, i) - 1.0) > CORR_TOL {
             return bad("has a diagonal value other than 1");
         }
         for j in 0..i {
-            if libm::fabs(a[i][j] - a[j][i]) > CORR_TOL {
+            if libm::fabs(at(&a, i, j) - at(&a, j, i)) > CORR_TOL {
                 return bad("is not symmetric");
             }
         }
     }
     // Cholesky-style test: l[i][j] for j <= i, in place in the lower triangle of `a`.
     for j in 0..N {
-        let mut d = a[j][j];
+        let mut d = at(&a, j, j);
         for k in 0..j {
-            d -= a[j][k] * a[j][k];
+            d -= at(&a, j, k) * at(&a, j, k);
         }
         if d < -CORR_TOL {
             return bad("is not positive semidefinite");
@@ -301,22 +300,30 @@ pub fn check_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<()
         let zero = d <= CORR_TOL;
         let p = if zero { 0.0 } else { libm::sqrt(d) };
         for i in (j + 1)..N {
-            let mut s = a[i][j];
+            let mut s = at(&a, i, j);
             for k in 0..j {
-                s -= a[i][k] * a[j][k];
+                s -= at(&a, i, k) * at(&a, j, k);
             }
-            if zero {
-                if libm::fabs(s) > CORR_TOL {
-                    return bad("is not positive semidefinite");
-                }
-                a[i][j] = 0.0;
-            } else {
-                a[i][j] = s / p;
+            if zero && libm::fabs(s) > CORR_TOL {
+                return bad("is not positive semidefinite");
             }
+            put(&mut a, i, j, if zero { 0.0 } else { s / p });
         }
-        a[j][j] = p;
+        put(&mut a, j, j, p);
     }
     Ok(())
+}
+
+/// Reads `a[i][j]`; 0 outside the matrix (the callers stay inside).
+fn at<const N: usize>(a: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    a.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)
+}
+
+/// Writes `a[i][j]`; nothing outside the matrix.
+fn put<const N: usize>(a: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(x) = a.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *x = v;
+    }
 }
 
 /// Computes `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])`, the standard deviation of an output.
@@ -351,31 +358,34 @@ pub fn propagate_std_dev<T: Float, const N: usize>(
     r: Option<&[[T; N]; N]>,
 ) -> Result<T, UncertainError> {
     let mut w = [0.0_f64; N];
-    for i in 0..N {
-        let ui = u[i].to_f64();
+    for ((wi, gi), ui) in w.iter_mut().zip(g.iter()).zip(u.iter()) {
+        let ui = ui.to_f64();
         if !(ui >= 0.0 && ui.is_finite()) {
             return Err(UncertainError::BadStdDev { input: "" });
         }
         if ui > 0.0 {
-            let gi = g[i].to_f64();
+            let gi = gi.to_f64();
             if !gi.is_finite() {
                 return Err(UncertainError::Unavailable(Unavailable {
                     reason: "the gradient of an input with a std_dev is not finite",
                 }));
             }
-            w[i] = gi * ui;
+            *wi = gi * ui;
         }
     }
     let mut sum = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
+    for (i, wi) in w.iter().enumerate() {
+        for (j, wj) in w.iter().enumerate() {
             let c = match r {
-                Some(m) => m[i][j].to_f64(),
+                Some(m) => m
+                    .get(i)
+                    .and_then(|row| row.get(j))
+                    .map_or(0.0, |v| v.to_f64()),
                 None if i == j => 1.0,
                 None => 0.0,
             };
             if c != 0.0 {
-                sum += w[i] * w[j] * c;
+                sum += wi * wj * c;
             }
         }
     }
@@ -455,9 +465,9 @@ pub enum Seam<T> {
 ///
 /// # Usage
 ///
-/// `s` is the step of the output value across the seam; `u` is the std_dev that the full
+/// `s` is the step of the output value across the seam; `u` is the `std_dev` that the full
 /// gradient of one side gives (use that side only, never mix slopes). With `s <= 0.01 u`
-/// the result is a corner: std_dev `u + s`, gradient scale `(u + s) / u`, `near_limit`
+/// the result is a corner: `std_dev` `u + s`, gradient scale `(u + s) / u`, `near_limit`
 /// warning that names `input`. Else it is a jump.
 ///
 /// # Examples
@@ -491,7 +501,7 @@ pub fn seam<T: Float>(input: &'static str, s: T, u: T) -> Seam<T> {
     }
 }
 
-/// Checks that an input with a std_dev has a finite single derivative.
+/// Checks that an input with a `std_dev` has a finite single derivative.
 ///
 /// # Usage
 ///

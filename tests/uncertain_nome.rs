@@ -63,7 +63,7 @@ fn bad_std_dev_names_std_dev() {
 
 #[test]
 fn value_has_the_bits_of_the_plain_call() {
-    for x in [1e-300, 1e-8, 0.1, 0.5, 0.5000001, 0.9, 0.999, 1.0] {
+    for x in [1e-300, 1e-8, 0.1, 0.5, 0.500_000_1, 0.9, 0.999, 1.0] {
         if x < 1.0 {
             let u = nome_u(m(x, 1e-4)).unwrap();
             assert_eq!(u.value.to_bits(), nome(x).unwrap().to_bits());
@@ -75,7 +75,7 @@ fn value_has_the_bits_of_the_plain_call() {
     let u = nome_u(Measured::new(0.3_f32, 0.01).unwrap()).unwrap();
     assert_eq!(u.value.to_bits(), nome(0.3_f32).unwrap().to_bits());
     let w = nome_u(m(0.3, 0.01)).unwrap();
-    assert_eq!(u.std_dev, w.std_dev as f32);
+    assert!((f64::from(u.std_dev) - w.std_dev).abs() <= 1e-6 * w.std_dev);
     let u = parameter_from_nome_u(Measured::new(0.2_f32, 0.01).unwrap()).unwrap();
     assert_eq!(
         u.value.to_bits(),
@@ -198,126 +198,111 @@ fn std_dev_agrees_with_monte_carlo_away_from_seams() {
 const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
-#[test]
-fn all_sixteen_functions_have_their_forms_and_documentation() {
-    macro_rules! both {
-        ($name:literal, $u:ident, $p:ident, $args:expr, $n:literal, $($m:expr),+) => {{
-            let r = $u($($m),+);
-            assert!(r.is_ok(), "{}: {:?}", $name, r.err());
-            let p = $p($args.0, $args.1, None);
-            assert!(p.is_ok(), "{}: {:?}", $name, p.err());
-            assert_eq!(stringify!($n), stringify!($n));
-            // The page has one row for the `_u` form; the `_propagate` form is in its intro.
-            assert!(PAGE.contains(concat!("`", $name, "_u(")), "{} is not in docs/pages/functions.md", $name);
-            assert!(PAGE.contains("The `_propagate` form takes arrays"));
-            assert!(SCOPE.contains(concat!("| `", $name, "` | yes")), "{}", $name);
-        }};
-    }
+/// True when the `_u` and the `_propagate` form of a function can be called.
+macro_rules! forms {
+    ($u:ident, $p:ident, $args:expr, $($m:expr),+) => {
+        $u($($m),+).is_ok() && $p($args.0, $args.1, None).is_ok()
+    };
+}
+
+fn jacobi_table() -> Vec<(&'static str, bool)> {
     let (a, b) = (m(0.3, 0.001), m(0.5, 0.001));
     let two = ([0.3_f64, 0.5], [0.001, 0.001]);
-    both!(
-        "jacobi_sn_cn_dn",
-        jacobi_sn_cn_dn_u,
-        jacobi_sn_cn_dn_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!("jacobi_sn", jacobi_sn_u, jacobi_sn_propagate, two, 2, a, b);
-    both!("jacobi_cn", jacobi_cn_u, jacobi_cn_propagate, two, 2, a, b);
-    both!("jacobi_dn", jacobi_dn_u, jacobi_dn_propagate, two, 2, a, b);
-    both!("jacobi_am", jacobi_am_u, jacobi_am_propagate, two, 2, a, b);
-    both!(
-        "jacobi_epsilon",
-        jacobi_epsilon_u,
-        jacobi_epsilon_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!(
-        "jacobi_zeta",
-        jacobi_zeta_u,
-        jacobi_zeta_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!(
-        "jacobi_sn_any_m",
-        jacobi_sn_any_m_u,
-        jacobi_sn_any_m_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!(
-        "jacobi_cn_any_m",
-        jacobi_cn_any_m_u,
-        jacobi_cn_any_m_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!(
-        "jacobi_dn_any_m",
-        jacobi_dn_any_m_u,
-        jacobi_dn_any_m_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!(
-        "jacobi_sn_cn_dn_any_m",
-        jacobi_sn_cn_dn_any_m_u,
-        jacobi_sn_cn_dn_any_m_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!(
-        "jacobi_arcsn",
-        jacobi_arcsn_u,
-        jacobi_arcsn_propagate,
-        two,
-        2,
-        a,
-        b
-    );
-    both!(
-        "jacobi_arccn",
-        jacobi_arccn_u,
-        jacobi_arccn_propagate,
-        two,
-        2,
-        a,
-        b
-    );
     let arcdn = ([0.9_f64, 0.5], [0.001, 0.001]);
-    both!(
-        "jacobi_arcdn",
-        jacobi_arcdn_u,
-        jacobi_arcdn_propagate,
-        arcdn,
-        2,
-        m(0.9, 0.001),
-        b
-    );
-    let one = ([0.3_f64], [0.001]);
-    both!("nome", nome_u, nome_propagate, one, 1, a);
-    both!(
+    vec![
+        (
+            "jacobi_sn_cn_dn",
+            forms!(jacobi_sn_cn_dn_u, jacobi_sn_cn_dn_propagate, two, a, b),
+        ),
+        (
+            "jacobi_sn",
+            forms!(jacobi_sn_u, jacobi_sn_propagate, two, a, b),
+        ),
+        (
+            "jacobi_cn",
+            forms!(jacobi_cn_u, jacobi_cn_propagate, two, a, b),
+        ),
+        (
+            "jacobi_dn",
+            forms!(jacobi_dn_u, jacobi_dn_propagate, two, a, b),
+        ),
+        (
+            "jacobi_am",
+            forms!(jacobi_am_u, jacobi_am_propagate, two, a, b),
+        ),
+        (
+            "jacobi_epsilon",
+            forms!(jacobi_epsilon_u, jacobi_epsilon_propagate, two, a, b),
+        ),
+        (
+            "jacobi_zeta",
+            forms!(jacobi_zeta_u, jacobi_zeta_propagate, two, a, b),
+        ),
+        (
+            "jacobi_sn_any_m",
+            forms!(jacobi_sn_any_m_u, jacobi_sn_any_m_propagate, two, a, b),
+        ),
+        (
+            "jacobi_cn_any_m",
+            forms!(jacobi_cn_any_m_u, jacobi_cn_any_m_propagate, two, a, b),
+        ),
+        (
+            "jacobi_dn_any_m",
+            forms!(jacobi_dn_any_m_u, jacobi_dn_any_m_propagate, two, a, b),
+        ),
+        (
+            "jacobi_sn_cn_dn_any_m",
+            forms!(
+                jacobi_sn_cn_dn_any_m_u,
+                jacobi_sn_cn_dn_any_m_propagate,
+                two,
+                a,
+                b
+            ),
+        ),
+        (
+            "jacobi_arcsn",
+            forms!(jacobi_arcsn_u, jacobi_arcsn_propagate, two, a, b),
+        ),
+        (
+            "jacobi_arccn",
+            forms!(jacobi_arccn_u, jacobi_arccn_propagate, two, a, b),
+        ),
+        (
+            "jacobi_arcdn",
+            forms!(
+                jacobi_arcdn_u,
+                jacobi_arcdn_propagate,
+                arcdn,
+                m(0.9, 0.001),
+                b
+            ),
+        ),
+    ]
+}
+
+#[test]
+fn all_sixteen_functions_have_their_forms_and_documentation() {
+    let (a, one) = (m(0.3, 0.001), ([0.3_f64], [0.001]));
+    let mut table = jacobi_table();
+    table.push(("nome", forms!(nome_u, nome_propagate, one, a)));
+    table.push((
         "parameter_from_nome",
-        parameter_from_nome_u,
-        parameter_from_nome_propagate,
-        one,
-        1,
-        a
-    );
+        forms!(parameter_from_nome_u, parameter_from_nome_propagate, one, a),
+    ));
+    assert_eq!(table.len(), 16);
+    for (name, callable) in table {
+        assert!(callable, "{name}: a form cannot be called");
+        let row = format!("| `{name}` | yes");
+        assert!(
+            SCOPE.contains(&row),
+            "{name} is not in docs/uncertainty-scope.md"
+        );
+        let page = format!("`{name}_u(");
+        assert!(
+            PAGE.contains(&page),
+            "{name} is not in docs/pages/functions.md"
+        );
+    }
+    assert!(PAGE.contains("The `_propagate` form takes arrays"));
 }

@@ -18,20 +18,40 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "automorphy_factor",
         "needs a Reduced value from reduce_tau (a struct with a, b, c, d and eta_root), which a cell cannot hold",
     ),
-    ("theta_q_max", "returns a library limit, not an elliptic value"),
-    ("reduce_max_steps", "returns a library limit, not an elliptic value"),
-    ("error_kind", "maps an error code to its kind, takes no elliptic input"),
-    ("error_kind_name", "maps an error code to its name, takes no elliptic input"),
-    ("version", "returns the library version string, takes no elliptic input"),
+    (
+        "theta_q_max",
+        "returns a library limit, not an elliptic value",
+    ),
+    (
+        "reduce_max_steps",
+        "returns a library limit, not an elliptic value",
+    ),
+    (
+        "error_kind",
+        "maps an error code to its kind, takes no elliptic input",
+    ),
+    (
+        "error_kind_name",
+        "maps an error code to its name, takes no elliptic input",
+    ),
+    (
+        "version",
+        "returns the library version string, takes no elliptic input",
+    ),
 ];
 
 /// Names of the double-precision functions in the C header, without the `rm_elliptic_` prefix.
 fn header_names(header: &str) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for line in header.lines() {
-        let Some(start) = line.find("rm_elliptic_") else { continue };
+        let Some(start) = line.find("rm_elliptic_") else {
+            continue;
+        };
         let rest = &line[start + "rm_elliptic_".len()..];
-        let name: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+        let name: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
         let after = &rest[name.len()..];
         if after.starts_with('(') && !name.ends_with("_f32") && !name.is_empty() {
             names.insert(name);
@@ -45,7 +65,11 @@ fn excel_names(source: &str) -> BTreeSet<String> {
     source
         .lines()
         .filter_map(|line| line.strip_prefix("export function "))
-        .map(|rest| rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect())
+        .map(|rest| {
+            rest.chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect()
+        })
         .collect()
 }
 
@@ -54,7 +78,11 @@ fn xll_names(source: &str) -> BTreeSet<String> {
     source
         .lines()
         .filter_map(|line| line.strip_prefix("UDF("))
-        .map(|rest| rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect())
+        .map(|rest| {
+            rest.chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect()
+        })
         .collect()
 }
 
@@ -88,7 +116,11 @@ fn excel_folder_offers_every_header_function() {
     let folder = excel_names(&read(EXCEL_SOURCE));
     let missing = missing(&header, &folder);
     assert!(missing.is_empty(), "excel/ does not offer: {missing:?}");
-    assert!(stale_exceptions(&folder).is_empty(), "excel/ offers an exception: {:?}", stale_exceptions(&folder));
+    assert!(
+        stale_exceptions(&folder).is_empty(),
+        "excel/ offers an exception: {:?}",
+        stale_exceptions(&folder)
+    );
 }
 
 #[test]
@@ -97,14 +129,21 @@ fn xll_folder_offers_every_header_function() {
     let folder = xll_names(&read(XLL_LIST));
     let missing = missing(&header, &folder);
     assert!(missing.is_empty(), "excel-xll/ does not offer: {missing:?}");
-    assert!(stale_exceptions(&folder).is_empty(), "excel-xll/ offers an exception: {:?}", stale_exceptions(&folder));
+    assert!(
+        stale_exceptions(&folder).is_empty(),
+        "excel-xll/ offers an exception: {:?}",
+        stale_exceptions(&folder)
+    );
 }
 
 #[test]
 fn copy_without_a_function_fails_and_names_it() {
     let header = header_names(&read(HEADER));
     let mut folder = excel_names(&read(EXCEL_SOURCE));
-    assert!(folder.remove("eisenstein_e2"), "the test needs eisenstein_e2 in the folder");
+    assert!(
+        folder.remove("eisenstein_e2"),
+        "the test needs eisenstein_e2 in the folder"
+    );
     let missing = missing(&header, &folder);
     assert_eq!(missing, vec!["eisenstein_e2".to_string()]);
 }

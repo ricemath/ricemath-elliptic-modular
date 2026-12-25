@@ -80,8 +80,16 @@ CURVE = {
                          f"{P}, uint64_t *work, size_t work_len", "uint64_t"),
 }
 OTHER = {
-    "frobenius_trace": ("The Frobenius trace p + 1 - count.", "uint64_t p, uint64_t count", "int64_t"),
-    "sato_tate_angle": ("The Sato-Tate angle acos(a_p / (2 sqrt p)).", "int64_t a_p, uint64_t p", "double"),
+    "frobenius_trace": (
+        "The Frobenius trace p + 1 - count.",
+        "uint64_t p, uint64_t count",
+        "int64_t",
+    ),
+    "sato_tate_angle": (
+        "The Sato-Tate angle acos(a_p / (2 sqrt p)).",
+        "int64_t a_p, uint64_t p",
+        "double",
+    ),
     "euler_factor": ("The Euler factor at s; good is 0 or 1.",
                      "int64_t a_p, uint64_t p, int32_t good, double s", "double"),
 }

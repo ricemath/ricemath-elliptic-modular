@@ -187,12 +187,12 @@ F.update(
 
 
 def _nome(m: float) -> float:
-    """The nome from its definition q = exp(-pi K(1 - m) / K(m)) (spec/nome.yaml)."""
+    """Return the nome from its definition q = exp(-pi K(1 - m) / K(m)) (spec/nome.yaml)."""
     return mp.exp(-mp.pi * mp.ellipk(1 - m) / mp.ellipk(m))
 
 
 def _param(q: float) -> float:
-    """The parameter from the theta nulls, m = (theta2 / theta3)^4 (spec/parameter_from_nome.yaml)."""
+    """Return the parameter m = (theta2 / theta3)^4 (spec/parameter_from_nome.yaml)."""
     return (mp.jtheta(2, 0, q) / mp.jtheta(3, 0, q)) ** 4
 
 

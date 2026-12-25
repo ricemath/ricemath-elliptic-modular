@@ -11,7 +11,6 @@ with Ricemath_Elliptic_Modular.Weierstrass;
 package body Weierstrass_Tests is
 
    package W is new Ricemath_Elliptic_Modular.Weierstrass (Real);
-   use type W.Complex;
    use Ricemath_Elliptic_Modular;
 
    procedure Run_Test (T : in out Test_Case) is

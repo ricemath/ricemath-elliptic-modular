@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: new optional header `capi/include/ricemath_elliptic_uncertain.h` with the guarded types `rm_measured`, `rm_measured_out` and their `f32` forms (frozen layout), the note kinds `near_limit` and `unavailable`, and `rm_elliptic_note_text`. The release archive ships it. The plain header does not change.
 - Go: functions with the ending `U` (for example `EllipkU`, `JacobiSnU`, `CarlsonRgU`, `NomeU`) take `Measured` inputs and return `Uncertain` results, with a `Propagate` form that takes slices and a correlation matrix. It is a native port of `src/uncertain.rs` for the 27 real functions in scope; errors are `*BadStdDevError`, `*BadCorrelationError` and `*UnavailableError`. `go/testdata/uncertain_reference.tsv` is a replayed copy of the reference table. No plain function changes.
 - Gate: when the Ada gnatcheck step fails, `tools/gate.sh` prints each finding (file, line, column and rule text) from `gnatcheck.out`, and removes an old `gnatcheck.out` before the step, so the gate no longer stops with no reason.
 - Ada: `Theta.Theta_Tau`, `Weierstrass.Zeta`, `Weierstrass.Sigma` and `Weierstrass.P_Prime` are documented in `docs/ada.md` and removed from its "Not in this language" list. `tests/ada_coverage.rs` checks that `ada/src` declares them.

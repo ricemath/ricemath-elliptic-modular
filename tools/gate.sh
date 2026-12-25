@@ -277,7 +277,7 @@ cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-sed -n 's/^[a-z0-9_ *]*\(rm_elliptic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_elliptic.h | sort > target/capi/header.names
+sed -n 's/^[a-z0-9_ *]*\(rm_elliptic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_elliptic.h capi/include/ricemath_elliptic_uncertain.h | sort > target/capi/header.names
 nm -g --defined-only target/release/libricemath_elliptic_modular_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_elliptic_/ {print $3}' | sort > target/capi/symbols.names
 test -s target/capi/header.names
 diff -u target/capi/header.names target/capi/symbols.names
@@ -285,6 +285,8 @@ diff -u target/capi/header.names target/capi/symbols.names
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_elliptic.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 printf '#include "ricemath_elliptic.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+printf '#include "ricemath_elliptic_uncertain.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+printf '#include "ricemath_elliptic_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
 
 step "C library: no_std static library (thumbv7em-none-eabihf)"
 cargo rustc --offline --locked $J --release -p ricemath-elliptic-modular-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings

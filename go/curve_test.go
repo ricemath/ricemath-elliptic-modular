@@ -2,6 +2,7 @@ package ellipticmodular
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -234,4 +235,13 @@ func TestCurveInvalidInputs(t *testing.T) {
 	if _, err := LValueAt1([]int64{1}, 11, 2); !errors.Is(err, ErrInvalidInput) {
 		t.Error("LValueAt1")
 	}
+}
+
+// ExampleFrobeniusTrace counts the points of y^2 = x^3 - 16x + 16 over F_5 and gives a_5.
+func ExampleFrobeniusTrace() {
+	c, _ := NewCurveFp(-16, 16, 5)
+	n, _ := c.PointCount(nil)
+	a, _ := FrobeniusTrace(5, n)
+	fmt.Println(n, a)
+	// Output: 8 -2
 }

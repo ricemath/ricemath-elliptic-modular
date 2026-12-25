@@ -686,8 +686,8 @@ pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error> {
 use crate::complete::{complete_deriv, incomplete_grad};
 pub use crate::uncertain::Measured;
 use crate::uncertain::{
-    Propagated, Unavailable, Uncertain, UncertainError, Warning, as_f64, check_correlation,
-    near_limit, propagate_std_dev, round_once, seam, Seam, WarningKind,
+    Propagated, Seam, Unavailable, Uncertain, UncertainError, Warning, WarningKind, as_f64,
+    check_correlation, near_limit, propagate_std_dev, round_once, seam,
 };
 
 /// Index of each function in the table of partial derivatives.
@@ -1382,7 +1382,11 @@ fn any_m_partials(u: f64, m: f64) -> Result<[[f64; 2]; 3], Error> {
         let (s, _, _) = sncndn64(w, mu)?;
         let tot = |g: [f64; 2]| [g[0] * r, g[0] * u / (2.0 * r) - g[1] / (m * m)];
         let ts = tot(d[D_SN]);
-        Ok([[ts[0] / r, ts[1] / r - s / (2.0 * r * m)], tot(d[D_DN]), tot(d[D_CN])])
+        Ok([
+            [ts[0] / r, ts[1] / r - s / (2.0 * r * m)],
+            tot(d[D_DN]),
+            tot(d[D_CN]),
+        ])
     } else if m < 0.0 {
         let n = 1.0 - m;
         let r = libm::sqrt(n);
@@ -1543,14 +1547,21 @@ fn arc_core<T: Float>(
     } else {
         (-1.0, 1.0)
     };
-    let mlo = if which == 2 { (1.0 - x * x).max(0.0) } else { 0.0 };
-    let warning = near64("x", x, u[0], xlo, xhi).or_else(|| near64("m", m, u[1], mlo, 1.0));
-    let p = Prepared {
-        u,
-        r: r64,
-        warning,
+    let mlo = if which == 2 {
+        (1.0 - x * x).max(0.0)
+    } else {
+        0.0
     };
-    finish_named(value, arc_partials(which, x, m), &p, strict, REASONS_XM, None)
+    let warning = near64("x", x, u[0], xlo, xhi).or_else(|| near64("m", m, u[1], mlo, 1.0));
+    let p = Prepared { u, r: r64, warning };
+    finish_named(
+        value,
+        arc_partials(which, x, m),
+        &p,
+        strict,
+        REASONS_XM,
+        None,
+    )
 }
 
 /// Computes the Jacobi sn for any real parameter with its standard deviation. Use it when `u` or `m` has an uncertainty.
@@ -1769,7 +1780,11 @@ pub fn jacobi_sn_cn_dn_any_m_u<T: Float>(
     let v = [u.value(), m.value()];
     let s = [u.std_dev(), m.std_dev()];
     let [a, b, c] = any_m_outputs(v, s, None, false)?;
-    Ok((a.map(|p| p.output), b.map(|p| p.output), c.map(|p| p.output)))
+    Ok((
+        a.map(|p| p.output),
+        b.map(|p| p.output),
+        c.map(|p| p.output),
+    ))
 }
 
 /// Computes sn, cn and dn for any real parameter with their standard deviations and gradients, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.

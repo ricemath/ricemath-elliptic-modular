@@ -388,7 +388,9 @@ if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
   gc_out="$ADA_OBJ/gnatcheck.out"
   rm -f "$gc_out"
   gc_rc=0
-  (cd "$ADA_OBJ" && gnatcheck -q -P "$PWD/../../ada/ricemath_elliptic_modular.gpr" -rules -from="$PWD/../../ada/gnatcheck.rules") || gc_rc=$?
+  gc_gpr="$PWD/ada/ricemath_elliptic_modular.gpr"
+  gc_rules="$PWD/ada/gnatcheck.rules"
+  (cd "$ADA_OBJ" && gnatcheck -q -P "$gc_gpr" -rules -from="$gc_rules") || gc_rc=$?
   if [ "$gc_rc" -ne 0 ]; then
     # Print each finding (file:line:column and the rule text) from gnatcheck.out.
     gc_hits=""

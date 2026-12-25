@@ -13,6 +13,8 @@ const EXCEL_SOURCE: &str = "excel/src/functions.ts";
 const XLL_LIST: &str = "excel-xll/src/udf_list.h";
 
 /// Functions that a folder does not offer, with the reason. Each reason is on the function page.
+const CURVE_NOTE: &str = "curve function, not yet offered in the Excel folders (a later task)";
+
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
         "automorphy_factor",
@@ -34,82 +36,25 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "error_kind_name",
         "maps an error code to its name, takes no elliptic input",
     ),
-    (
-        "curve_add",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_discriminant",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_double",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_is_on_curve",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_is_prime",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_j_invariant",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_j_invariant_fraction",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_neg",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_point_count",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_point_count_bsgs",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_point_count_legendre",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_point_count_work_len",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "curve_scalar_mul",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "euler_factor",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "frobenius_trace",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "l_coefficients",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "l_series",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "l_value_at_1",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
-    (
-        "sato_tate_angle",
-        "curve function, not yet offered in the Excel folders (a later task)",
-    ),
+    ("curve_add", CURVE_NOTE),
+    ("curve_discriminant", CURVE_NOTE),
+    ("curve_double", CURVE_NOTE),
+    ("curve_is_on_curve", CURVE_NOTE),
+    ("curve_is_prime", CURVE_NOTE),
+    ("curve_j_invariant", CURVE_NOTE),
+    ("curve_j_invariant_fraction", CURVE_NOTE),
+    ("curve_neg", CURVE_NOTE),
+    ("curve_point_count", CURVE_NOTE),
+    ("curve_point_count_bsgs", CURVE_NOTE),
+    ("curve_point_count_legendre", CURVE_NOTE),
+    ("curve_point_count_work_len", CURVE_NOTE),
+    ("curve_scalar_mul", CURVE_NOTE),
+    ("euler_factor", CURVE_NOTE),
+    ("frobenius_trace", CURVE_NOTE),
+    ("l_coefficients", CURVE_NOTE),
+    ("l_series", CURVE_NOTE),
+    ("l_value_at_1", CURVE_NOTE),
+    ("sato_tate_angle", CURVE_NOTE),
     (
         "version",
         "returns the library version string, takes no elliptic input",

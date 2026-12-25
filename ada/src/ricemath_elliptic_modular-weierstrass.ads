@@ -23,4 +23,8 @@ is
    --  Weierstrass sigma(z), normalized by sigma(z) ~ z. Lattice points
    --  give 0. Errors as Zeta, without the pole error.
    function Sigma (Z, Tau : Complex) return Result;
+private
+   function To_Eta (Z : Complex) return Et.Complex;
+   function To_Th (Z : Et.Complex) return Complex;
+   function Zeta_Sigma (Z, Tau : Complex; Sig : Boolean) return Result;
 end Ricemath_Elliptic_Modular.Weierstrass;

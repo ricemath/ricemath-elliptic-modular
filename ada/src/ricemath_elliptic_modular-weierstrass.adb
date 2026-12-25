@@ -32,7 +32,8 @@ is
          Y  : constant Real := Z.Im - N * Tau.Im;
          R  : constant Et.Group.Reduced := Reduced.Value;
          Tr : constant Complex := To_Th (R.Tau);
-         S  : constant Complex := To_Th (Et.Group.Automorphy_Factor (R, To_Eta (Tau)));
+         S  : constant Complex :=
+           To_Th (Et.Group.Automorphy_Factor (R, To_Eta (Tau)));
          W  : constant Th.Cx.Complex_Result := Th.Cx.Value_C (Z / S);
          Q  : constant Complex := Th.Cx.Exp ((-Pi * Tr.Im, Pi * Tr.Re));
          E2 : constant Et.Result := Et.Eisenstein_E2 (R.Tau);

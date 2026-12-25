@@ -76,6 +76,52 @@ F = {
 }
 
 
+def _sn(u: object, m: object) -> object:
+    return mp.ellipfun("sn", u, m=m)
+
+
+def _cn(u: object, m: object) -> object:
+    return mp.ellipfun("cn", u, m=m)
+
+
+def _dn(u: object, m: object) -> object:
+    return mp.ellipfun("dn", u, m=m)
+
+
+def _am(u: object, m: object) -> object:
+    """Amplitude from sn and cn (the points below keep it inside one period)."""
+    return mp.atan2(_sn(u, m), _cn(u, m))
+
+
+def _epsilon(u: object, m: object) -> object:
+    return mp.ellipe(_am(u, m), m)
+
+
+def _zeta(u: object, m: object) -> object:
+    return _epsilon(u, m) - u * mp.ellipe(m) / mp.ellipk(m)
+
+
+JACOBI_POINTS = [
+    [0.3, 0.5],
+    [1.2, 0.2],
+    [2.0, 0.8],
+    [0.7, 0.05],
+    [-0.9, 0.6],
+    [2.5, 0.5],
+    [1.0, 0.95],
+]
+F.update(
+    {
+        "jacobi_sn": (_sn, JACOBI_POINTS),
+        "jacobi_cn": (_cn, JACOBI_POINTS),
+        "jacobi_dn": (_dn, JACOBI_POINTS),
+        "jacobi_am": (_am, JACOBI_POINTS),
+        "jacobi_epsilon": (_epsilon, JACOBI_POINTS),
+        "jacobi_zeta": (_zeta, JACOBI_POINTS),
+    }
+)
+
+
 def fmt(v: object) -> str:
     """Write a value with 25 digits."""
     return str(mp.nstr(v, 25))

@@ -8,6 +8,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
+use ricemath_elliptic_modular::curve::{self, Curve, CurveFp, Point};
 use ricemath_elliptic_modular::{
     Complex, Error, Float, Reduced, complete, eta, jacobi, jacobi_complex, modular, modular_group,
     nome, theta,
@@ -500,6 +501,269 @@ direct! { "The z derivative of theta4, with nome modulus at most 0.6.", rm_ellip
 direct! { "Four theta values with continuous tau phase and modular transformation.", rm_elliptic_theta_tau, rm_elliptic_theta_tau_f32, theta::theta_tau, (z: complex, tau: complex) -> theta_quad }
 direct! { "Weierstrass zeta for periods 1 and tau.", rm_elliptic_weierstrass_zeta, rm_elliptic_weierstrass_zeta_f32, modular::weierstrass_zeta, (z: complex, tau: complex) -> complex }
 direct! { "Weierstrass sigma for periods 1 and tau.", rm_elliptic_weierstrass_sigma, rm_elliptic_weierstrass_sigma_f32, modular::weierstrass_sigma, (z: complex, tau: complex) -> complex }
+
+/// A 128-bit signed whole number as two parts: the value is `hi * 2^64 + lo`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmEllipticI128 {
+    /// The low 64 bits.
+    pub lo: u64,
+    /// The high 64 bits, signed.
+    pub hi: i64,
+}
+
+/// A fraction of two 128-bit whole numbers; the denominator is positive.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmEllipticFraction {
+    /// The numerator.
+    pub num: RmEllipticI128,
+    /// The denominator.
+    pub den: RmEllipticI128,
+}
+
+/// A point of a curve over a prime field. `infinity` is 0 or 1; `x` and `y` are 0 at infinity.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmEllipticPoint {
+    /// 1 for the point at infinity, else 0.
+    pub infinity: i32,
+    /// The x coordinate.
+    pub x: u64,
+    /// The y coordinate.
+    pub y: u64,
+}
+
+/// A sum of an L-series and the bound of its rest (infinite when no bound is known).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEllipticLValue {
+    /// The value of the sum.
+    pub value: f64,
+    /// A bound of the rest of the series.
+    pub tail_bound: f64,
+}
+
+fn i128_of(v: i128) -> RmEllipticI128 {
+    RmEllipticI128 {
+        lo: v as u64,
+        hi: (v >> 64) as i64,
+    }
+}
+fn point_in(p: RmEllipticPoint) -> Point {
+    if p.infinity != 0 {
+        Point::Infinity
+    } else {
+        Point::Affine { x: p.x, y: p.y }
+    }
+}
+fn point_out(p: Point) -> RmEllipticPoint {
+    match p {
+        Point::Infinity => RmEllipticPoint {
+            infinity: 1,
+            x: 0,
+            y: 0,
+        },
+        Point::Affine { x, y } => RmEllipticPoint {
+            infinity: 0,
+            x,
+            y,
+        },
+    }
+}
+fn put<T>(out: *mut T, value: T) {
+    // SAFETY: The caller guarantees a writable aligned output; the callers check null first.
+    unsafe { out.write(value) };
+}
+/// Read `n` values; a null pointer is allowed only when `n` is 0.
+fn input<'a, T>(p: *const T, n: usize, name: &'static str) -> Result<&'a [T], Fail> {
+    if n == 0 {
+        return Ok(&[]);
+    }
+    not_null(p, name)?;
+    // SAFETY: The caller guarantees `n` readable aligned values; null was checked.
+    Ok(unsafe { core::slice::from_raw_parts(p, n) })
+}
+
+macro_rules! curve_export {
+    ($doc:literal, $name:ident, [$($par:literal),+],
+     ($($arg:ident: $ty:ty),*) -> $out:ty, |$($v:ident),*| $body:expr) => {
+        #[doc = $doc]
+        /// Writes `out` only on success (code 0).
+        ///
+        /// # Safety
+        /// A non-null `out` must be aligned and writable. `detail` is null, or aligned and
+        /// writable for one struct, with no overlap of another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $out,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&[$($par,)+ "out"], || {
+                not_null(out, "out")?;
+                let ($($v,)*) = ($($arg,)*);
+                let value: $out = $body?;
+                put(out, value);
+                Ok(())
+            }), detail)
+        }
+    };
+}
+
+curve_export! { "The discriminant `-16 (4 A^3 + 27 B^2)` of `y^2 = x^3 + A x + B`, exact.",
+    rm_elliptic_curve_discriminant, ["a", "b"], (a: i64, b: i64) -> RmEllipticI128,
+    |a, b| Curve::new(a, b).map(|c| i128_of(c.discriminant())) }
+curve_export! { "The j-invariant of `y^2 = x^3 + A x + B` as a double.",
+    rm_elliptic_curve_j_invariant, ["a", "b"], (a: i64, b: i64) -> f64,
+    |a, b| Curve::new(a, b).and_then(|c| c.j_invariant()) }
+curve_export! { "The j-invariant of `y^2 = x^3 + A x + B` as a reduced fraction.",
+    rm_elliptic_curve_j_invariant_fraction, ["a", "b"], (a: i64, b: i64) -> RmEllipticFraction,
+    |a, b| Curve::new(a, b).and_then(|c| c.j_invariant_fraction())
+        .map(|(n, d)| RmEllipticFraction { num: i128_of(n), den: i128_of(d) }) }
+curve_export! { "1 when the point is on the curve over `F_p`, else 0.",
+    rm_elliptic_curve_is_on_curve, ["a", "b", "p", "pt"],
+    (a: i64, b: i64, p: u64, pt: RmEllipticPoint) -> i32,
+    |a, b, p, pt| CurveFp::new(a, b, p).map(|c| i32::from(c.is_on_curve(point_in(pt)))) }
+curve_export! { "The negative of a point of the curve over `F_p`.",
+    rm_elliptic_curve_neg, ["a", "b", "p", "pt"],
+    (a: i64, b: i64, p: u64, pt: RmEllipticPoint) -> RmEllipticPoint,
+    |a, b, p, pt| CurveFp::new(a, b, p).map(|c| point_out(c.neg(point_in(pt)))) }
+curve_export! { "The sum of two points of the curve over `F_p`.",
+    rm_elliptic_curve_add, ["a", "b", "p", "p1", "p2"],
+    (a: i64, b: i64, p: u64, p1: RmEllipticPoint, p2: RmEllipticPoint) -> RmEllipticPoint,
+    |a, b, p, p1, p2| CurveFp::new(a, b, p)
+        .map(|c| point_out(c.add(point_in(p1), point_in(p2)))) }
+curve_export! { "Twice a point of the curve over `F_p`.",
+    rm_elliptic_curve_double, ["a", "b", "p", "pt"],
+    (a: i64, b: i64, p: u64, pt: RmEllipticPoint) -> RmEllipticPoint,
+    |a, b, p, pt| CurveFp::new(a, b, p).map(|c| point_out(c.double(point_in(pt)))) }
+curve_export! { "The point `k P` of the curve over `F_p`.",
+    rm_elliptic_curve_scalar_mul, ["a", "b", "p", "pt", "k"],
+    (a: i64, b: i64, p: u64, pt: RmEllipticPoint, k: u64) -> RmEllipticPoint,
+    |a, b, p, pt, k| CurveFp::new(a, b, p).map(|c| point_out(c.scalar_mul(point_in(pt), k))) }
+curve_export! { "The number of points of the curve over `F_p` by the Legendre sum (use for small p).",
+    rm_elliptic_curve_point_count_legendre, ["a", "b", "p"], (a: i64, b: i64, p: u64) -> u64,
+    |a, b, p| CurveFp::new(a, b, p).map(|c| c.point_count_legendre()) }
+curve_export! { "The Frobenius trace `p + 1 - count`; the Hasse bound is checked.",
+    rm_elliptic_frobenius_trace, ["p", "count"], (p: u64, count: u64) -> i64,
+    |p, count| curve::frobenius_trace(p, count) }
+curve_export! { "The Sato-Tate angle `acos(a_p / (2 sqrt p))`.",
+    rm_elliptic_sato_tate_angle, ["a_p", "p"], (a_p: i64, p: u64) -> f64,
+    |a_p, p| curve::sato_tate_angle(a_p, p) }
+curve_export! { "The Euler factor of the L-series at `s`; `good` is 0 or 1.",
+    rm_elliptic_euler_factor, ["a_p", "p", "good", "s"],
+    (a_p: i64, p: u64, good: i32, s: f64) -> f64,
+    |a_p, p, good, s| curve::euler_factor(a_p, p, good != 0, s) }
+
+macro_rules! count_export {
+    ($doc:literal, $name:ident, $method:ident) => {
+        #[doc = $doc]
+        /// Writes `out` only on success. `work` is `work_len` values of memory of the caller;
+        /// `rm_elliptic_curve_point_count_work_len(p)` values are enough.
+        ///
+        /// # Safety
+        /// A non-null `work` is aligned and writable for `work_len` values; `out` is aligned
+        /// and writable; `detail` is null or a writable struct. No argument overlaps another.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(a: i64, b: i64, p: u64, work: *mut u64, work_len: usize,
+                                      out: *mut u64, detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&["a", "b", "p", "work", "work_len", "out"], || {
+                not_null(out, "out")?;
+                let c = CurveFp::new(a, b, p)?;
+                let w: &mut [u64] = if work_len == 0 {
+                    &mut []
+                } else {
+                    not_null(work, "work")?;
+                    // SAFETY: The caller guarantees `work_len` writable aligned values; null was checked.
+                    unsafe { core::slice::from_raw_parts_mut(work, work_len) }
+                };
+                let n = c.$method(w)?;
+                put(out, n);
+                Ok(())
+            }), detail)
+        }
+    };
+}
+count_export! { "The number of points of the curve over `F_p` (method chosen by the size of p).",
+    rm_elliptic_curve_point_count, point_count }
+count_export! { "The number of points of the curve over `F_p` by baby steps and giant steps.",
+    rm_elliptic_curve_point_count_bsgs, point_count_bsgs }
+
+/// The number of `u64` values of work memory that the point count needs for the prime `p`.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_curve_point_count_work_len(p: u64) -> usize {
+    curve::point_count_work_len(p)
+}
+
+/// 1 when `n` is prime, else 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_curve_is_prime(n: u64) -> i32 {
+    i32::from(curve::is_prime(n))
+}
+
+/// Coefficients `a(1) ..= a(n)` of the L-series from the traces `ap` at the indices `1 ..= n`.
+/// `bad[i]` is 1 for a bad prime, else 0. `out` has `out_len` values. Writes `out` only on success.
+///
+/// # Safety
+/// `ap` and `bad` are readable for `n` values; `out` is writable for `out_len` values; `detail`
+/// is null or a writable struct. A null pointer is allowed only for a length of 0.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_elliptic_l_coefficients(ap: *const i64, bad: *const u8, n: usize,
+    out: *mut i64, out_len: usize, detail: *mut RmEllipticErrorDetail) -> i32 {
+    finish(guard(&["ap", "bad", "n", "out", "out_len"], || {
+        let ap = input(ap, n, "ap")?;
+        let bytes = input(bad, n, "bad")?;
+        if bytes.iter().any(|b| *b > 1) {
+            return Err(Fail::Core(Error::InvalidInput {
+                name: "bad",
+                reason: "each flag is 0 or 1",
+            }));
+        }
+        // SAFETY: Each byte is 0 or 1, so the bytes are valid `bool` values of the same layout.
+        let bad: &[bool] = unsafe { core::slice::from_raw_parts(bytes.as_ptr().cast(), n) };
+        let dst: &mut [i64] = if out_len == 0 {
+            &mut []
+        } else {
+            not_null(out, "out")?;
+            // SAFETY: The caller guarantees `out_len` writable aligned values; null was checked.
+            unsafe { core::slice::from_raw_parts_mut(out, out_len) }
+        };
+        curve::l_coefficients(ap, bad, dst)?;
+        Ok(())
+    }), detail)
+}
+
+/// The sum of `a_n n^-s` over the `n` coefficients, with a bound of the rest.
+/// Writes `out` only on success.
+///
+/// # Safety
+/// `coeffs` is readable for `n` values; `out` is writable; `detail` is null or writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_elliptic_l_series(coeffs: *const i64, n: usize, s: f64,
+    out: *mut RmEllipticLValue, detail: *mut RmEllipticErrorDetail) -> i32 {
+    finish(guard(&["coeffs", "n", "s", "out"], || {
+        not_null(out, "out")?;
+        let c = input(coeffs, n, "coeffs")?;
+        let v = curve::l_series(c, s)?;
+        put(out, RmEllipticLValue { value: v.value, tail_bound: v.tail_bound });
+        Ok(())
+    }), detail)
+}
+
+/// The value of the L-series at 1 from the conductor and the root number (+1 or -1).
+/// Writes `out` only on success.
+///
+/// # Safety
+/// `coeffs` is readable for `n` values; `out` is writable; `detail` is null or writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_elliptic_l_value_at_1(coeffs: *const i64, n: usize, conductor: u64,
+    root_number: i32, out: *mut RmEllipticLValue, detail: *mut RmEllipticErrorDetail) -> i32 {
+    finish(guard(&["coeffs", "n", "conductor", "root_number", "out"], || {
+        not_null(out, "out")?;
+        let c = input(coeffs, n, "coeffs")?;
+        let v = curve::l_value_at_1(c, conductor, root_number)?;
+        put(out, RmEllipticLValue { value: v.value, tail_bound: v.tail_bound });
+        Ok(())
+    }), detail)
+}
 
 /// The largest supported modulus of the theta nome `q = exp(i pi tau)`.
 #[unsafe(no_mangle)]

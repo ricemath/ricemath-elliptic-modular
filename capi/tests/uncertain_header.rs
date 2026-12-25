@@ -1,5 +1,10 @@
 //! The optional uncertainty header: layout, two headers together, note text, release shipping.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, reason = "test file: a failure must stop the test")]
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    reason = "test file: a failure must stop the test"
+)]
 use std::fs;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::{path::PathBuf, process::Command};

@@ -194,7 +194,7 @@ fn no_slope_at_the_ends_of_x() {
         let (a, b) = mk(x, 0.01, m, 0.0);
         match call_u(name, a, b) {
             Err(UncertainError::Unavailable(u)) => {
-                assert!(u.reason.contains("`x`"), "{}", u.reason)
+                assert!(u.reason.contains("`x`"), "{}", u.reason);
             }
             other => panic!("{name} {x}: {other:?}"),
         }
@@ -260,23 +260,28 @@ fn near_limit_and_range_errors() {
     );
 }
 
+fn r32(v: f64) -> f32 {
+    <f32 as ricemath_elliptic_modular::Float>::from_f64(v)
+}
+
 struct Rng(u64);
 impl Rng {
     fn next(&mut self) -> f64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn gauss(&mut self) -> f64 {
         let (a, b) = (self.next(), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
 fn monte_carlo(plain: Plain, v: [f64; 2], s: [f64; 2], rho: f64) -> f64 {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let n = 40_000;
+    let n = 40_000_u32;
+    let nf = f64::from(n);
     let (mut sum, mut sq) = (0.0, 0.0);
     for _ in 0..n {
         let (z1, z2) = (rng.gauss(), rng.gauss());
@@ -286,8 +291,8 @@ fn monte_carlo(plain: Plain, v: [f64; 2], s: [f64; 2], rho: f64) -> f64 {
         sum += y;
         sq += y * y;
     }
-    let mean = sum / n as f64;
-    ((sq / n as f64 - mean * mean) * n as f64 / (n as f64 - 1.0)).sqrt()
+    let mean = sum / nf;
+    ((sq / nf - mean * mean) * nf / (nf - 1.0)).sqrt()
 }
 
 #[test]
@@ -327,7 +332,7 @@ fn seams_of_any_m_against_monte_carlo() {
     }
     // the three outputs of the triple are all available at a seam
     let all = jacobi_sn_cn_dn_any_m_propagate([0.7_f64, 1.0], [0.001, 0.001], None).unwrap();
-    assert!(all.iter().all(|o| o.is_ok()));
+    assert!(all.iter().all(Result::is_ok));
     // the value is continuous across the seam, from both sides
     for m0 in [0.0_f64, 1.0] {
         for dm in [-1e-9, 1e-9] {
@@ -371,12 +376,12 @@ fn f32_forms_round_once() {
         jacobi_sn_any_m(0.3_f32, -0.5).unwrap().to_bits()
     );
     let p = jacobi_sn_any_m_propagate(
-        [0.3_f64 as f32 as f64, -0.5],
-        [0.01_f32 as f64, 0.02_f32 as f64],
+        [f64::from(0.3_f32), -0.5],
+        [f64::from(0.01_f32), f64::from(0.02_f32)],
         None,
     )
     .unwrap();
-    assert_eq!(r.std_dev.to_bits(), (p.output.std_dev as f32).to_bits());
+    assert_eq!(r.std_dev.to_bits(), r32(p.output.std_dev).to_bits());
     let (x, m) = (
         Measured::new(0.8_f32, 0.01).unwrap(),
         Measured::new(0.5_f32, 0.01).unwrap(),
@@ -401,15 +406,12 @@ fn f32_forms_round_once() {
         assert_eq!(got.value.to_bits(), plain.to_bits());
         let f = funcs().into_iter().find(|f| f.0 == name).unwrap().1;
         let want = f(
-            [0.8_f32 as f64, 0.5],
-            [0.01_f32 as f64, 0.01_f32 as f64],
+            [f64::from(0.8_f32), 0.5],
+            [f64::from(0.01_f32), f64::from(0.01_f32)],
             None,
         )
         .unwrap();
-        assert_eq!(
-            got.std_dev.to_bits(),
-            (want.output.std_dev as f32).to_bits()
-        );
+        assert_eq!(got.std_dev.to_bits(), r32(want.output.std_dev).to_bits());
     }
     let neg = Measured::new(-0.5_f32, 0.02).unwrap();
     let (s, _, _) = jacobi_sn_cn_dn_any_m_u(u, neg).unwrap();

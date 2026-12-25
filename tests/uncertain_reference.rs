@@ -3,6 +3,9 @@
 //! with the one from the 50-digit reference gradient within 1e-9 (relative).
 
 use ricemath_elliptic_modular::complete::*;
+use ricemath_elliptic_modular::nome::{
+    nome, nome_propagate, parameter_from_nome, parameter_from_nome_propagate,
+};
 
 const TOL: f64 = 1e-9;
 
@@ -42,6 +45,8 @@ fn run(name: &str, a: &[f64], sd: &[f64]) -> (f64, f64, f64) {
         "carlson_rc" => go!(carlson_rc(a[0], a[1]), carlson_rc_propagate, 2),
         "carlson_rj" => go!(carlson_rj(a[0], a[1], a[2], a[3]), carlson_rj_propagate, 4),
         "carlson_rg" => go!(carlson_rg(a[0], a[1], a[2]), carlson_rg_propagate, 3),
+        "nome" => go!(nome(a[0]), nome_propagate, 1),
+        "parameter_from_nome" => go!(parameter_from_nome(a[0]), parameter_from_nome_propagate, 1),
         other => panic!("unknown function {other}"),
     }
 }
@@ -88,5 +93,5 @@ fn reference_values_bits_and_std_dev() {
         rows += 1;
     }
     assert!(rows >= 40);
-    assert_eq!(names.len(), 11);
+    assert_eq!(names.len(), 13);
 }

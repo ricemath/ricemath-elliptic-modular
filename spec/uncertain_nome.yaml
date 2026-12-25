@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uncertain_nome
+module: nome
+status: implemented
+row: ELLIPTIC-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS-3
+functions: [nome_u, nome_propagate, parameter_from_nome_u, parameter_from_nome_propagate]
+signatures: |
+  pub fn nome_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn nome_propagate<T: Float>(v: [T; 1], s: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn parameter_from_nome_u<T: Float>(q: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn parameter_from_nome_propagate<T: Float>(v: [T; 1], s: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+summary: "the _u and _propagate forms of nome and parameter_from_nome: value, standard deviation, gradient, warnings"
+fixture: values.tsv nome
+formula: "variance = g^2 u^2; dq/dm = pi^2 q / (2 m (1 - m) K(m)^2); dm/dq = the inverse of that slope"
+range_note: "nome: m in [0, 1], slope infinite at m = 1 (unavailable when std_dev > 0); parameter_from_nome: q in [0, 1]; a nominal value within 2 std_dev of a limit gives near_limit"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 22 (derivatives of the Jacobi functions)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the value has the bits of the plain call; gradients agree with the 50-digit numerical derivative of the mpmath functions (tests/data/uncertain_reference.tsv) within 1e-9"
+    test: tests/uncertain_nome.rs
+  - route: P
+    what: "std_dev against a fixed-seed Monte Carlo run through the plain function, with one, two and linked inputs, at the seams m = 0 and m = 1"
+    test: tests/uncertain_nome.rs
+types: [f32, f64]

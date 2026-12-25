@@ -567,6 +567,8 @@ Each function below has a plain call, shown first in its own section, and an unc
 | `jacobi_arcsn(x, m)` | `jacobi_arcsn_u(Measured x, Measured m)` | x or m within 2 std_dev of the end of its range (x in [-1, 1], m in [0, 1]) | x at an end of its range with std_dev above 0 (the slope is infinite) |
 | `jacobi_arccn(x, m)` | `jacobi_arccn_u(Measured x, Measured m)` | x or m within 2 std_dev of the end of its range (x in [-1, 1], m in [0, 1]) | x at an end of its range with std_dev above 0 (the slope is infinite) |
 | `jacobi_arcdn(x, m)` | `jacobi_arcdn_u(Measured x, Measured m)` | x or m within 2 std_dev of the end of its range (x in [sqrt(1 - m), 1], m in [0, 1]) | x at an end of its range with std_dev above 0 (the slope is infinite) |
+| `nome(m)` | `nome_u(Measured m)` | m within 2 std_dev of 0 or 1; corner at m = 1/2 (series and AGM meet, step below 1e-24) | m = 1 with std_dev above 0 (the slope is infinite) |
+| `parameter_from_nome(q)` | `parameter_from_nome_u(Measured q)` | q within 2 std_dev of 0 or 1; corner at q = 0.9 (the result is exactly 1 from there, step below 1e-39) | none |
 
 Side by side for `carlson_rf`:
 

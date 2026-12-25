@@ -570,6 +570,202 @@ assert_eq!(u.value, plain);
 
 The Carlson functions have no seam where the value jumps. Where a slope is infinite (an argument 0) the output is unavailable only if that input has a standard deviation above 0; `_propagate` gives it as unavailable also for an exact input.
 
+## Curves over a prime field
+
+This part computes with the curves y^2 = x^3 + A x + B. It gives the exact discriminant and j-invariant, adds points on the curve modulo a prime, counts the points, and turns the counts into the numbers a_p, the angles and the L-series sums. Teachers and people who plot Sato-Tate histograms use it. It lives in the module `curve` and uses whole numbers, not the real-number types of the other parts.
+
+### Curve::new
+
+**In plain words:** Makes the curve y^2 = x^3 + A x + B over the rational numbers and gives its exact discriminant and j-invariant. You need it to find the primes where the curve is bad. A curve with a zero discriminant is an error.
+
+**More detail:** The discriminant is -16 (4 A^3 + 27 B^2), computed exactly in 128-bit whole numbers. The j-invariant is 1728 * 4 A^3 / (4 A^3 + 27 B^2) as a reduced fraction, and also as a `f64`. A product that is too large gives an error and not a wrong number.
+
+**How it fits:** Use [`CurveFp::new`](#curvefpnew) for the same curve modulo a prime. Use [`l_coefficients`](#l_coefficients) when you have the traces.
+
+**Inputs:**
+- `a`, `b` (no unit): whole numbers of type `i64`. The discriminant must not be 0.
+
+**Result:** A `Curve` with `discriminant()`, `j_invariant_fraction()` and `j_invariant()`.
+
+**It fails when:** the discriminant is 0, or a product does not fit in 128 bits (about `|a|` above 2^40 or `|b|` above 2^58).
+
+**Method:** Checked whole-number arithmetic, then a greatest common divisor for the fraction.
+
+Example: `Curve::new(-16, 16)` has discriminant 151552 and j = 110592/37.
+
+### CurveFp::new
+
+**In plain words:** Makes the same curve modulo a prime p, so that you can add points. You need it before you count points or test the order of a point. The prime must be at least 5 and below 2^62.
+
+**More detail:** The test of p is exact (Miller and Rabin with fixed bases). The methods `is_on_curve`, `neg`, `add`, `double` and `scalar_mul` are the group law, with products in 128 bits. A prime where the curve is singular is an error: give a_p there yourself.
+
+**How it fits:** Call [`CurveFp::point_count`](#curvefppoint_count) for the number of points. Call [`Curve::new`](#curvenew) for the exact side.
+
+**Inputs:**
+- `a`, `b` (no unit): whole numbers, reduced modulo p.
+- `p` (no unit): a prime with 5 <= p < 2^62.
+
+**Result:** A `CurveFp`. A point is `Point::Infinity` or `Point::Affine { x, y }`.
+
+**It fails when:** p is out of range or not prime, or 4 a^3 + 27 b^2 is 0 modulo p.
+
+**Method:** Chord and tangent formulas with the inverse by Fermat's little theorem.
+
+Example: `CurveFp::new(1, 1, 7)` accepts the point (0, 1).
+
+### CurveFp::point_count
+
+**In plain words:** Counts the points of the curve modulo p, with the point at infinity. You need it to get the trace a_p. For p up to 4096 it adds Legendre symbols; above that it uses baby steps and giant steps.
+
+**More detail:** The count is p + 1 + the sum over x of the Legendre symbol of x^3 + A x + B. For large p the code looks for the order of random points (from a fixed seed) in the interval p + 1 - 2 sqrt p to p + 1 + 2 sqrt p. When more than one value is left it tests more points and the quadratic twist. The same call always gives the same count.
+
+**How it fits:** Pass the count to [`frobenius_trace`](#frobenius_trace). Use `point_count_work_len(p)` for the length of the memory that you give.
+
+**Inputs:**
+- `work` (`u64` values): memory of at least `point_count_work_len(p)` values, about 1.4 p^(1/4). It is not used for p up to 4096.
+
+**Result:** The number of points, a whole number.
+
+**It fails when:** `work` is too short, or 200 points do not decide the count.
+
+**Method:** Legendre sum, or baby steps and giant steps; the largest prime tested is in `docs/expansion/curves-over-prime-fields.md`.
+
+Example: `CurveFp::new(-16, 16, 5)` has 8 points.
+
+### CurveFp::add
+
+**In plain words:** Adds two points of the curve modulo p. You need it to follow the group of points. The point at infinity is the zero.
+
+**More detail:** The points must lie on the curve; the code does not check this. `double`, `neg` and `scalar_mul` use the same formulas. A multiple k times a point is the point at infinity when k is a multiple of the order of the point.
+
+**How it fits:** Use [`CurveFp::new`](#curvefpnew) to make the curve first. Use [`CurveFp::point_count`](#curvefppoint_count) for the size of the group.
+
+**Inputs:**
+- `p1`, `p2` (points): points on the curve.
+
+**Result:** A point on the curve.
+
+**It fails when:** it does not fail; a point that is not on the curve gives a meaningless point.
+
+**Method:** The chord and tangent rule.
+
+### frobenius_trace
+
+**In plain words:** Gives the trace a_p = p + 1 - count. You need it as the input of the angle, the Euler factor and the L-series. The trace is always between -2 sqrt p and 2 sqrt p.
+
+**More detail:** This is Hasse's bound, and the function checks it. A count outside the bound is an error, since it means a wrong count. The trace is a whole number.
+
+**How it fits:** Take the count from [`CurveFp::point_count`](#curvefppoint_count). Pass the trace to [`sato_tate_angle`](#sato_tate_angle).
+
+**Inputs:**
+- `p` (no unit): a prime, 2 <= p < 2^62.
+- `count` (no unit): the number of points with infinity.
+
+**Result:** The trace as an `i64`.
+
+**It fails when:** p is out of range or the trace is outside the Hasse bound.
+
+**Method:** One subtraction in 128-bit numbers and a bound check.
+
+### sato_tate_angle
+
+**In plain words:** Gives the angle theta with cos(theta) = a_p / (2 sqrt p), in radians. You need it for a Sato-Tate histogram. The angle is between 0 and pi.
+
+**More detail:** For many primes the angles of a curve without complex multiplication follow the density 2/pi sin^2(theta). The function checks the Hasse bound before it takes the arc cosine.
+
+**How it fits:** Take the trace from [`frobenius_trace`](#frobenius_trace). Use [`euler_factor`](#euler_factor) for the local factor of the same prime.
+
+**Inputs:**
+- `a_p` (no unit): the trace.
+- `p` (no unit): the prime.
+
+**Result:** A real number in radians, from 0 to pi.
+
+**It fails when:** p is below 2, or a_p is outside the Hasse bound.
+
+**Method:** Arc cosine through `libm`.
+
+### euler_factor
+
+**In plain words:** Gives the local factor 1 / (1 - a_p p^-s + p^(1-2s)) of the L-series at one prime. You need it to build an Euler product. At a bad prime the last term is left out.
+
+**More detail:** The number s is real. The factor is the inverse of a quadratic in p^-s, so it is large where the quadratic is near zero. A zero denominator is an error.
+
+**How it fits:** Multiply the factors for many primes and compare with [`l_series`](#l_series). Take a_p from [`frobenius_trace`](#frobenius_trace).
+
+**Inputs:**
+- `a_p`, `p` (no unit): the trace and the prime.
+- `good` (flag): false at a bad prime.
+- `s` (no unit): a finite real number.
+
+**Result:** A real number.
+
+**It fails when:** p is below 2, s is not finite, a_p breaks the Hasse bound at a good prime, or the denominator is 0.
+
+**Method:** Exponentials and logarithms through `libm`.
+
+### l_coefficients
+
+**In plain words:** Builds the coefficients a_1 to a_M of the L-series from the traces that you give. You need them for a sum of the series. At a bad prime the second part of the rule is left out.
+
+**More detail:** The rules are a(p^(k+1)) = a_p a(p^k) - p a(p^(k-1)) and a(m n) = a(m) a(n) for coprime m and n. The traces at p = 2, p = 3 and at primes that are bad for the short model only cannot come from the short model, so you give them.
+
+**How it fits:** Pass the result to [`l_series`](#l_series) or [`l_value_at_1`](#l_value_at_1).
+
+**Inputs:**
+- `ap` (whole numbers): index i holds the trace at the prime i + 1.
+- `bad` (flags): index i is true at a bad prime.
+- `out` (whole numbers): the result slice; its length is M.
+
+**Result:** `out` holds a_1 to a_M.
+
+**It fails when:** `ap` or `bad` is shorter than `out`, a trace breaks its bound, or a value does not fit in `i64`.
+
+**Method:** The smallest prime factor of each n, and the two rules above.
+
+### l_series
+
+**In plain words:** Sums the first M terms of the L-series at a real number s above 3/2. You need it to check an Euler product. It also gives a bound of the terms that are left out.
+
+**More detail:** The bound uses the divisor bound d(n) <= 1.54 n^(1/3), which was found by a computer search and not proved. It is finite only for s above 11/6; for s between 3/2 and 11/6 the bound is infinite.
+
+**How it fits:** Take the coefficients from [`l_coefficients`](#l_coefficients). For s = 1 use [`l_value_at_1`](#l_value_at_1).
+
+**Inputs:**
+- `coeffs` (whole numbers): a_1 to a_M.
+- `s` (no unit): a real number above 3/2.
+
+**Result:** `LValue { value, tail_bound }`.
+
+**It fails when:** `coeffs` is empty or s is not above 3/2.
+
+**Method:** A direct sum with `libm`.
+
+### l_value_at_1
+
+**In plain words:** Gives L(E, 1) from the coefficients, the conductor N and the root number w. You need it to test the Birch and Swinnerton-Dyer values. If w is -1 the value is 0.
+
+**More detail:** The sum is (1 + w) times the sum of a_n / n exp(-2 pi n / sqrt N). The terms fall like an exponential, so a few dozen terms are enough for small N. The bound of the rest uses |a_n / n| <= 2.
+
+**How it fits:** Take the coefficients from [`l_coefficients`](#l_coefficients). For other s use [`l_series`](#l_series).
+
+**Inputs:**
+- `coeffs` (whole numbers): a_1 to a_M.
+- `conductor` (no unit): N, from 1 to 2^53.
+- `root_number` (no unit): 1 or -1.
+
+**Result:** `LValue { value, tail_bound }`.
+
+**It fails when:** `coeffs` is empty, N is out of range, or w is not 1 or -1.
+
+**Method:** A direct sum with `libm`.
+
+Example: for the curve 11a1 with N = 11 and w = 1 the value is 0.2538418608559107.
+
+#### When not to use this
+
+Do not use this code for cryptography: it is not constant time. It does not work with number fields, ranks or proofs; use PARI/GP or SageMath for those. It does not count points for primes above 2^62.
+
 ## Additional functions
 
 ### carlson_rf

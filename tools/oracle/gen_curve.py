@@ -138,11 +138,16 @@ def curve_rows():
         rows.append(("curve", a, b, -16 * s, j.numerator, j.denominator))
     primes = PRIMES
     for a, b in (*SMALL, (5, 5)):
-        rows += [("count", a, b, p, count_points(a, b, p))
-                 for p in primes if p >= 5 and (4 * a**3 + 27 * b * b) % p]
+        rows += [
+            ("count", a, b, p, count_points(a, b, p))
+            for p in primes
+            if p >= 5 and (4 * a**3 + 27 * b * b) % p
+        ]
     for p in (4099, 10007, 65537, 1000003):
         rows += [("count", a, b, p, count_points(a, b, p)) for a, b in CURVES.values()]
-    for p in (1000003, 10**12 + 39, next(n for n in range(2**61 - 1, 0, -1) if is_prime(n)), next(n for n in range(2**62 - 1, 0, -1) if is_prime(n))):
+    big = [1000003, 10**12 + 39]
+    big += [next(n for n in range(top - 1, 0, -1) if is_prime(n)) for top in (2**61, 2**62)]
+    for p in big:
         rows += [("big", a, b, p, *some_points(a, b, p, 6)) for a, b in CURVES.values()]
     return rows
 
@@ -151,8 +156,9 @@ def mul_rows():
     """Scalar multiples of one point per curve."""
     rows: list[tuple] = []
     for a, b, p in ((1, 1, 101), (3, 7, 1009), (-16, 16, 10007)):
-        pt = next((x, y) for x in range(p) for y in range(p)
-                  if (y * y - (x**3 + a * x + b)) % p == 0)
+        pt = next(
+            (x, y) for x in range(p) for y in range(p) if (y * y - (x**3 + a * x + b)) % p == 0
+        )
         for k in (1, 2, 3, 7, 50):
             r = mul(a, p, pt, k)
             rows.append(("mul", a, b, p, pt[0], pt[1], k, *(r or ("inf", "inf"))))
@@ -166,10 +172,21 @@ def trace_rows():
         for p in [q for q in PRIMES if q <= 40]:
             if p >= 5 and (4 * a**3 + 27 * b * b) % p:
                 traces[(name, p)] = p + 1 - count_points(a, b, p)
-    expected = {("37a1", 5): -2, ("37a1", 7): -1, ("37a1", 11): -5, ("37a1", 13): -2,
-                ("37a1", 17): 0, ("37a1", 19): 0, ("37a1", 23): 2, ("11a1", 5): 1,
-                ("11a1", 7): -2, ("11a1", 13): 4, ("11a1", 17): -2, ("11a1", 19): 0,
-                ("11a1", 23): -1}
+    expected = {
+        ("37a1", 5): -2,
+        ("37a1", 7): -1,
+        ("37a1", 11): -5,
+        ("37a1", 13): -2,
+        ("37a1", 17): 0,
+        ("37a1", 19): 0,
+        ("37a1", 23): 2,
+        ("11a1", 5): 1,
+        ("11a1", 7): -2,
+        ("11a1", 13): 4,
+        ("11a1", 17): -2,
+        ("11a1", 19): 0,
+        ("11a1", 23): -1,
+    }
     for key, t in expected.items():
         assert traces[key] == t, (key, traces[key], t)
     return traces, [("trace", name, p, t) for (name, p), t in sorted(traces.items())]
@@ -192,10 +209,18 @@ def series_rows(traces):
     v = 2 * sum(mp.mpf(coeffs[n - 1]) / n * mp.exp(-c * n) for n in range(1, 121))
     assert abs(v - mp.mpf("0.2538418608559107")) < mp.mpf("1e-15"), v
     rows.append(("lvalue11a1", 11, 1, 120, mp.nstr(v, 20)))
-    rows += [("angle", a_p, p, mp.nstr(mp.acos(mp.mpf(a_p) / (2 * mp.sqrt(p))), 20))
-             for a_p, p in ((-2, 5), (0, 17), (4, 13), (-5, 11), (7, 23), (1, 1000003))]
-    for a_p, p, good, s in ((-2, 5, 1, 2), (4, 13, 1, 1), (1, 11, 0, 3), (-1, 7, 1, 0.75),
-                            (0, 17, 1, 2.5), (-1, 11, 0, 1)):
+    rows += [
+        ("angle", a_p, p, mp.nstr(mp.acos(mp.mpf(a_p) / (2 * mp.sqrt(p))), 20))
+        for a_p, p in ((-2, 5), (0, 17), (4, 13), (-5, 11), (7, 23), (1, 1000003))
+    ]
+    for a_p, p, good, s in (
+        (-2, 5, 1, 2),
+        (4, 13, 1, 1),
+        (1, 11, 0, 3),
+        (-1, 7, 1, 0.75),
+        (0, 17, 1, 2.5),
+        (-1, 11, 0, 1),
+    ):
         ps = mp.mpf(p) ** (-mp.mpf(s))
         den = 1 - a_p * ps + (mp.mpf(p) ** (1 - 2 * mp.mpf(s)) if good else 0)
         rows.append(("euler", a_p, p, good, s, mp.nstr(1 / den, 20)))
@@ -208,8 +233,10 @@ def main(date):
         traces, trows = trace_rows()
         rows = [*curve_rows(), *mul_rows(), *trows, *series_rows(traces)]
     head = [
-        (f"# generator: tools/oracle/gen_curve.py 1.0; python {platform.python_version()}; "
-         f"mpmath {mp.__version__}; date {date}; precision 50 digits"),
+        (
+            f"# generator: tools/oracle/gen_curve.py 1.0; python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; date {date}; precision 50 digits"
+        ),
         "# rows by first column: curve a b disc jnum jden | count a b p n |",
         "# big a b p x y x y ... (large p: points, no count) |",
         "# mul a b p x y k rx ry | trace curve p a_p | coef11a1 n a_n | lseries s M value |",

@@ -79,7 +79,6 @@ static void replay(const char *path) {
     if (line[0] == '#' || line[0] == '\n') continue;
     line[strcspn(line, "\n")] = 0;
     for (c[k] = strtok(line, "\t"); c[k] && k < 8; ) { k++; c[k] = strtok(NULL, "\t"); }
-    if (k < 9 && !c[k]) k = k; /* fewer fields */
     if (!c[8]) { CHECK(0, "row has 9 fields"); continue; }
     if (!strncmp(c[0], "jacobi_", 7)) continue;
     for (t = 0; t < TABLE_N; t++) if (!strcmp(table[t].name, c[0])) e = &table[t];

@@ -56,4 +56,7 @@ else:
         | {e.__name__: e for e in _errors.ERRORS}
         | _functions.EXPORTED
     )
+from . import _curve
+
+_exports = _exports | {name: getattr(_curve, name) for name in _curve.__all__}
 globals().update(_exports, __all__=list(_exports))

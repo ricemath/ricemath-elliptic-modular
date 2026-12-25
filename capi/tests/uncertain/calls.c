@@ -13,8 +13,19 @@ static int failures = 0;
 #define CHECK(cond, what) \
   do { if (!(cond)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, what); failures++; } } while (0)
 
-typedef int32_t (*plain_fn)();
-typedef int32_t (*u_fn)();
+typedef void (*any_fn)(void);
+typedef any_fn plain_fn;
+typedef any_fn u_fn;
+typedef int32_t (*p1_fn)(double, double *, rm_elliptic_error_detail *);
+typedef int32_t (*p2_fn)(double, double, double *, rm_elliptic_error_detail *);
+typedef int32_t (*p3_fn)(double, double, double, double *, rm_elliptic_error_detail *);
+typedef int32_t (*p4_fn)(double, double, double, double, double *, rm_elliptic_error_detail *);
+typedef int32_t (*u1_fn)(rm_measured, rm_measured_out *, rm_elliptic_error_detail *);
+typedef int32_t (*u2_fn)(rm_measured, rm_measured, rm_measured_out *, rm_elliptic_error_detail *);
+typedef int32_t (*u3_fn)(rm_measured, rm_measured, rm_measured, rm_measured_out *,
+                         rm_elliptic_error_detail *);
+typedef int32_t (*u4_fn)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *,
+                         rm_elliptic_error_detail *);
 typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *, double *,
                            int32_t *, double *, rm_elliptic_error_detail *);
 
@@ -37,19 +48,19 @@ static int32_t call_u(const entry *e, const double *v, const double *s, rm_measu
   int i;
   for (i = 0; i < e->n; i++) { a[i].value = v[i]; a[i].std_dev = s[i]; }
   switch (e->n) {
-    case 1: return e->u(a[0], o, NULL);
-    case 2: return e->u(a[0], a[1], o, NULL);
-    case 3: return e->u(a[0], a[1], a[2], o, NULL);
-    default: return e->u(a[0], a[1], a[2], a[3], o, NULL);
+    case 1: return ((u1_fn)e->u)(a[0], o, NULL);
+    case 2: return ((u2_fn)e->u)(a[0], a[1], o, NULL);
+    case 3: return ((u3_fn)e->u)(a[0], a[1], a[2], o, NULL);
+    default: return ((u4_fn)e->u)(a[0], a[1], a[2], a[3], o, NULL);
   }
 }
 
 static int32_t call_plain(const entry *e, const double *v, double *out) {
   switch (e->n) {
-    case 1: return e->plain(v[0], out, NULL);
-    case 2: return e->plain(v[0], v[1], out, NULL);
-    case 3: return e->plain(v[0], v[1], v[2], out, NULL);
-    default: return e->plain(v[0], v[1], v[2], v[3], out, NULL);
+    case 1: return ((p1_fn)e->plain)(v[0], out, NULL);
+    case 2: return ((p2_fn)e->plain)(v[0], v[1], out, NULL);
+    case 3: return ((p3_fn)e->plain)(v[0], v[1], v[2], out, NULL);
+    default: return ((p4_fn)e->plain)(v[0], v[1], v[2], v[3], out, NULL);
   }
 }
 
@@ -68,7 +79,7 @@ static void replay(const char *path) {
   int rows = 0;
   if (!f) { printf("FAIL cannot open %s\n", path); failures++; return; }
   while (fgets(line, sizeof line, f)) {
-    char *c[9];
+    char *c[9] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
     int k = 0, i, n = 0;
     size_t t;
     const entry *e = NULL;

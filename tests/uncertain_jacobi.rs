@@ -189,13 +189,13 @@ impl Lcg {
     fn next(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next(), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
@@ -292,7 +292,7 @@ fn f32_forms_round_once() {
     .unwrap();
     assert_eq!(
         p.output.std_dev.to_bits(),
-        (q.output.std_dev as f32).to_bits()
+        <f32 as ricemath_elliptic_modular::Float>::from_f64(q.output.std_dev).to_bits()
     );
     let r = jacobi_zeta_u(Measured::new(a, sa).unwrap(), Measured::new(b, sb).unwrap()).unwrap();
     assert_eq!(r.value.to_bits(), jacobi_zeta(a, b).unwrap().to_bits());

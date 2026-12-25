@@ -1688,10 +1688,10 @@ public static class Elliptic
 
     /// <summary>The Sato-Tate angle acos(a_p / (2 sqrt p)).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double SatoTateAngle(long a_p, ulong p)
+    public static double SatoTateAngle(long aP, ulong p)
     {
         NativeDetail detail = default;
-        int code = Native.SatoTateAngle(a_p, p, out double result, ref detail);
+        int code = Native.SatoTateAngle(aP, p, out double result, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1702,10 +1702,10 @@ public static class Elliptic
 
     /// <summary>The Euler factor at s; good is 0 or 1.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double EulerFactor(long a_p, ulong p, int good, double s)
+    public static double EulerFactor(long aP, ulong p, int good, double s)
     {
         NativeDetail detail = default;
-        int code = Native.EulerFactor(a_p, p, good, s, out double result, ref detail);
+        int code = Native.EulerFactor(aP, p, good, s, out double result, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1755,10 +1755,10 @@ public static class Elliptic
 
     /// <summary>The L-series value at 1 from the conductor and the root number.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static LValue LValueAt1(ReadOnlySpan<long> coeffs, ulong conductor, int root_number)
+    public static LValue LValueAt1(ReadOnlySpan<long> coeffs, ulong conductor, int rootNumber)
     {
         NativeDetail detail = default;
-        int code = Native.LValueAt1(coeffs, (nuint)coeffs.Length, conductor, root_number, out LValue result, ref detail);
+        int code = Native.LValueAt1(coeffs, (nuint)coeffs.Length, conductor, rootNumber, out LValue result, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);

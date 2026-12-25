@@ -22,6 +22,12 @@ PRIM = {
 }
 
 
+def camel(s: str) -> str:
+    """Return the camelCase form of a snake_case name."""
+    h, *t = s.split("_")
+    return h + "".join(x[:1].upper() + x[1:] for x in t)
+
+
 def ty(c: str) -> str:
     """Return the C# type name of a C type name."""
     c = c.strip()
@@ -55,6 +61,7 @@ for ln in HEADER:
     if m:
         ret, name, args = m.groups()
         ps = [] if args == "void" else [a.strip() for a in args.split(",")]
+        ps = [re.sub(r"(\w+)$", lambda m: m.group(1) if m.group(1) in ("detail", "out") else camel(m.group(1)), a) for a in ps]
         funcs.append((ret.strip(), name, ps, pending))
 
 out = ["namespace RiceMath.EllipticModular;", ""]
@@ -137,7 +144,7 @@ for ret, name, ps, pend in funcs:
                                 "",
                             ]
                 else:
-                    src = "output" if nm == "out_len" else nm[: -len("_len")]
+                    src = "output" if nm == "outLen" else nm[: -len("Len")]
                 ca.append(f"(nuint){src}.Length")
             elif p.startswith("const"):
                 mm = re.match(r"const (\w+) \*(\w+)", p)

@@ -356,22 +356,22 @@ internal static partial class Native
     internal static partial int CurveScalarMul(long a, long b, ulong p, Point pt, ulong k, out Point result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count")]
-    internal static partial int CurvePointCount(long a, long b, ulong p, Span<ulong> work, nuint work_len, out ulong result, ref NativeDetail detail);
+    internal static partial int CurvePointCount(long a, long b, ulong p, Span<ulong> work, nuint workLen, out ulong result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_legendre")]
     internal static partial int CurvePointCountLegendre(long a, long b, ulong p, out ulong result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_bsgs")]
-    internal static partial int CurvePointCountBsgs(long a, long b, ulong p, Span<ulong> work, nuint work_len, out ulong result, ref NativeDetail detail);
+    internal static partial int CurvePointCountBsgs(long a, long b, ulong p, Span<ulong> work, nuint workLen, out ulong result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_frobenius_trace")]
     internal static partial int FrobeniusTrace(ulong p, ulong count, out long result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_sato_tate_angle")]
-    internal static partial int SatoTateAngle(long a_p, ulong p, out double result, ref NativeDetail detail);
+    internal static partial int SatoTateAngle(long aP, ulong p, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_euler_factor")]
-    internal static partial int EulerFactor(long a_p, ulong p, int good, double s, out double result, ref NativeDetail detail);
+    internal static partial int EulerFactor(long aP, ulong p, int good, double s, out double result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_work_len")]
     internal static partial nuint CurvePointCountWorkLen(ulong p);
@@ -380,13 +380,13 @@ internal static partial class Native
     internal static partial int CurveIsPrime(ulong n);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_l_coefficients")]
-    internal static partial int LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, nuint n, Span<long> output, nuint out_len, ref NativeDetail detail);
+    internal static partial int LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, nuint n, Span<long> output, nuint outLen, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_l_series")]
     internal static partial int LSeries(ReadOnlySpan<long> coeffs, nuint n, double s, out LValue result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_l_value_at_1")]
-    internal static partial int LValueAt1(ReadOnlySpan<long> coeffs, nuint n, ulong conductor, int root_number, out LValue result, ref NativeDetail detail);
+    internal static partial int LValueAt1(ReadOnlySpan<long> coeffs, nuint n, ulong conductor, int rootNumber, out LValue result, ref NativeDetail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_elliptic_theta_q_max")]
     internal static partial double ThetaQMax();

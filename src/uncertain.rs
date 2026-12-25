@@ -567,3 +567,11 @@ pub fn require_slope<T: Float>(
 pub fn round_once<T: Float>(v: f64) -> T {
     T::from_f64(v)
 }
+
+/// Converts a value to `f64` for the calculation of the uncertain forms. Use it at the start of a `_u` or `_propagate` form.
+///
+/// The uncertain forms of `f32` calculate in `f64` (see [`round_once`]); this is the one
+/// conversion that they use on the way in.
+pub(crate) fn as_f64<T: Float>(v: T) -> f64 {
+    v.to_f64()
+}

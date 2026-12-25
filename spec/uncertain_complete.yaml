@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uncertain_complete
+module: complete
+status: implemented
+row: ELLIPTIC-UNCERTAIN-02-RUST-U-FUNCTIONS-2
+functions: [ellipk_u, ellipk_propagate, ellipe_u, ellipe_propagate, ellipf_u, ellipf_propagate, ellipe_incomplete_u, ellipe_incomplete_propagate, ellippi_u, ellippi_propagate, ellippi_incomplete_u, ellippi_incomplete_propagate]
+signatures: |
+  pub fn ellipk_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn ellipk_propagate<T: Float>(v: [T; 1], s: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn ellipe_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn ellipe_propagate<T: Float>(v: [T; 1], s: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn ellipf_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn ellipf_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn ellipe_incomplete_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn ellipe_incomplete_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn ellippi_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn ellippi_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn ellippi_incomplete_u<T: Float>(n: Measured<T>, phi: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn ellippi_incomplete_propagate<T: Float>(v: [T; 3], s: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
+summary: "the _u and _propagate forms of the six elliptic integrals: value, standard deviation, gradient, warnings"
+fixture: values.tsv ellipk
+formula: "variance = sum g_i g_j u_i u_j r_ij with exact partial derivatives: dK/dm = (E - (1-m)K)/(2m(1-m)), dE/dm = (E-K)/(2m), dF/dm = sin^3 RD(cos^2,1,y)/6, dE(phi)/dm = -sin^3 RD(cos^2,y,1)/6, y = 1 - m sin^2; dF/dphi = 1/sqrt(y); the third kind from the integral definition"
+range_note: "the ranges of the plain functions; near_limit when the nominal value +/- 2 std_dev leaves m <= 1 or n <= 1; Unavailable where an input with std_dev > 0 has no finite slope (E at m = 1); corners at phi = pi/2 + k pi and m = 0"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 19 (derivatives of the elliptic integrals)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the value has the bits of the plain call (whose route O is in the plain spec); gradients agree with a fourth-order central difference of the plain call within 1e-9"
+    test: tests/uncertain_complete.rs
+  - route: P
+    what: "all inputs exact gives std_dev 0; _u equals _propagate with the identity matrix; corner std_dev against a fixed-seed Monte Carlo run through the plain function"
+    test: tests/uncertain_complete_seams.rs
+types: [f32, f64]

@@ -5,6 +5,7 @@
 //! layer raises for the same C status, with the same message.
 
 mod functions;
+mod keep;
 
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;

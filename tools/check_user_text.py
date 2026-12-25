@@ -21,6 +21,7 @@ Usage:
 
 import re
 import sys
+from itertools import accumulate
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,15 +57,17 @@ def problems_in_line(text: str) -> list[str]:
 
 def markdown_lines(path: Path) -> list[tuple[int, str]]:
     """Return (line number, text) for lines outside fenced code blocks."""
-    lines = []
-    in_code = False
     text_lines = path.read_text(encoding="utf-8").splitlines()
-    for number, text in enumerate(text_lines, 1):
-        if text.lstrip().startswith("```"):
-            in_code = not in_code
-        elif not in_code:
-            lines.append((number, text))
-    return lines
+    fence = [t.lstrip().startswith("```") for t in text_lines]
+    # A line is inside a code block when an odd number of fences came before it.
+    inside = [c % 2 == 1 for c in accumulate(int(f) for f in fence)]
+    return [
+        (n, t)
+        for n, (t, is_fence, in_code) in enumerate(
+            zip(text_lines, fence, inside), 1
+        )
+        if not is_fence and not in_code
+    ]
 
 
 def citation_lines(path: Path) -> list[tuple[int, str]]:
@@ -98,20 +101,24 @@ def scanned_files() -> list[Path]:
 
 def check_repo() -> list[tuple[Path, int, str, str]]:
     """Return (path, line, message, text) for each problem in the repository."""
-    failures = []
-    for path in scanned_files():
-        for number, text in markdown_lines(path):
-            for message in problems_in_line(text):
-                failures.append((path, number, message, text))
-    for path in sorted((ROOT / "spec").glob("*.yaml")):
-        for number, value in citation_lines(path):
-            for message in problems_in_line(value):
-                failures.append((path, number, message, value))
-    for path in sorted((ROOT / "src").rglob("*.rs")):
-        for number, text in doc_comment_lines(path):
-            for message in problems_in_line(text):
-                failures.append((path, number, message, text))
-    return failures
+    groups = [
+        (p, markdown_lines(p))
+        for p in scanned_files()
+    ]
+    groups += [
+        (p, citation_lines(p))
+        for p in sorted((ROOT / "spec").glob("*.yaml"))
+    ]
+    groups += [
+        (p, doc_comment_lines(p))
+        for p in sorted((ROOT / "src").rglob("*.rs"))
+    ]
+    return [
+        (path, number, message, text)
+        for path, lines in groups
+        for number, text in lines
+        for message in problems_in_line(text)
+    ]
 
 
 def self_test() -> int:

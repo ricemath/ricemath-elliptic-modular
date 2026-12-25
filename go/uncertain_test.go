@@ -3,6 +3,7 @@ package ellipticmodular
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"strconv"
@@ -272,4 +273,20 @@ func parseRef(c []string, n int, sd []float64) (a []float64, want float64) {
 		want += (g * sd[i]) * (g * sd[i])
 	}
 	return a, math.Sqrt(want)
+}
+
+func ExampleEllipkU() {
+	plain, _ := Ellipk(0.5)
+	r, err := EllipkU(Measured[float64]{Value: 0.5, StdDev: 0.01})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("plain: %.10g\n", plain)
+	fmt.Printf("uncertain: %.10g +/- %.4g\n", r.Value, r.StdDev)
+	near, _ := EllipkU(Measured[float64]{Value: 0.99, StdDev: 0.01})
+	fmt.Println(near.Warning)
+	// Output:
+	// plain: 1.854074677
+	// uncertain: 1.854074677 +/- 0.008472
+	// near_limit: m
 }

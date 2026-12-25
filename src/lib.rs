@@ -48,6 +48,7 @@ mod error;
 mod float;
 
 pub mod complete;
+pub mod curve;
 pub mod eta;
 pub mod jacobi;
 pub mod jacobi_complex;

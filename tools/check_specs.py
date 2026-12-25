@@ -22,6 +22,7 @@ MODULES = [
     "theta",
     "modular",
     "eta",
+    "curve",
 ]
 KEYS = [
     "name",
@@ -47,11 +48,15 @@ def implemented_functions(errors: list[str]) -> dict[str, str]:
     fns = {}
     for mod in MODULES:
         path = ROOT / "src" / f"{mod}.rs"
-        if not path.is_file() or f"pub mod {mod};" not in lib:
+        files = [path]
+        if not path.is_file() and (ROOT / "src" / mod).is_dir():
+            files = sorted((ROOT / "src" / mod).glob("*.rs"))
+        if not all(f.is_file() for f in files) or f"pub mod {mod};" not in lib:
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
-        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
-            fns[name] = mod
+        for f in files:
+            for name in re.findall(r"^pub fn (\w+)", f.read_text(encoding="utf-8"), re.MULTILINE):
+                fns[name] = mod
     return fns
 
 
@@ -61,7 +66,7 @@ def check_fixture(fixture: str, where: pathlib.Path, errors: list[str]) -> None:
     if len(parts) != 2:
         errors.append(f"{where}: fixture must be '<file> <key>'")
         return
-    path = ROOT / "tests" / "fixtures" / parts[0]
+    path = ROOT / "tests" / ("" if parts[0].startswith("data/") else "fixtures") / parts[0]
     if not path.is_file():
         errors.append(f"{where}: fixture file {parts[0]} missing")
         return
@@ -127,7 +132,7 @@ def check_functions(
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
 
 

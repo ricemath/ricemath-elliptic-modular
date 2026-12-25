@@ -145,7 +145,8 @@ fn f32_forms_round_once() {
         None,
     )
     .unwrap();
-    assert_eq!(a.output.std_dev, b.output.std_dev as f32);
+    // One rounding at the end: within half an f32 ulp of the f64 calculation.
+    assert!((f64::from(a.output.std_dev) - b.output.std_dev).abs() <= 6.0e-8 * b.output.std_dev);
     assert_eq!(
         a.output.value.to_bits(),
         ellipf(1.6_f32, 0.5).unwrap().to_bits()

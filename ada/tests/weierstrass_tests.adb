@@ -49,7 +49,12 @@ package body Weierstrass_Tests is
                         Ref_Re2 : constant Real := Real (F (10));
                         Ref_Im2 : constant Real := Real (F (11));
                      begin
-                        Assert (R.Success, "zeta value " & (if R.Success then "" else Ricemath_Elliptic_Modular.Message (R.Err)));
+                        Assert
+                          (R.Success,
+                           "zeta value "
+                           & (if R.Success
+                              then ""
+                              else Ricemath_Elliptic_Modular.Message (R.Err)));
                         Assert
                           (abs Long_Float (R.Value.Re - Ref_Re1) <= Bound,
                            "zeta bound re "

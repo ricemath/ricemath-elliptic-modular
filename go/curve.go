@@ -680,7 +680,7 @@ func LSeries(coeffs []int64, s float64) (LValue, error) {
 	total, k := 0.0, 0.0
 	for _, a := range coeffs {
 		k++
-		total += float64(a) * math.Exp(-s*math.Log(k))
+		total += float64(float64(a) * math.Exp(-s*math.Log(k)))
 	}
 	tail := math.Inf(1)
 	if s > 11.0/6.0 {
@@ -705,7 +705,7 @@ func LValueAt1(coeffs []int64, conductor uint64, rootNumber int32) (LValue, erro
 	total, n := 0.0, 0.0
 	for _, a := range coeffs {
 		n++
-		total += float64(a) / n * math.Exp(-c*n)
+		total += float64(float64(a) / n * math.Exp(-c*n))
 	}
 	w := float64(rootNumber)
 	tail := 2 * math.Exp(-c*(n+1)) / (1 - math.Exp(-c))

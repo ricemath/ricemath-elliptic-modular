@@ -14,6 +14,7 @@ to about 1e-13; the margin covers the quadrature used where two arguments are al
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
@@ -122,7 +123,7 @@ F.update(
 )
 
 
-def _any_sn(u: object, m: object) -> object:
+def _any_sn(u: Any, m: Any) -> Any:
     """Jacobi sn for any real m (DLMF 22.7: reciprocal and imaginary modulus)."""
     if m > 1:
         return _sn(u * mp.sqrt(m), 1 / m) / mp.sqrt(m)
@@ -132,7 +133,7 @@ def _any_sn(u: object, m: object) -> object:
     return _sn(u, m)
 
 
-def _any_cn(u: object, m: object) -> object:
+def _any_cn(u: Any, m: Any) -> Any:
     """Jacobi cn for any real m (DLMF 22.7)."""
     if m > 1:
         return _dn(u * mp.sqrt(m), 1 / m)
@@ -142,7 +143,7 @@ def _any_cn(u: object, m: object) -> object:
     return _cn(u, m)
 
 
-def _any_dn(u: object, m: object) -> object:
+def _any_dn(u: Any, m: Any) -> Any:
     """Jacobi dn for any real m (DLMF 22.7)."""
     if m > 1:
         return _cn(u * mp.sqrt(m), 1 / m)
@@ -152,15 +153,15 @@ def _any_dn(u: object, m: object) -> object:
     return _dn(u, m)
 
 
-def _arcsn(x: object, m: object) -> object:
+def _arcsn(x: Any, m: Any) -> Any:
     return mp.ellipf(mp.asin(x), m)
 
 
-def _arccn(x: object, m: object) -> object:
+def _arccn(x: Any, m: Any) -> Any:
     return mp.ellipf(mp.acos(x), m)
 
 
-def _arcdn(x: object, m: object) -> object:
+def _arcdn(x: Any, m: Any) -> Any:
     return mp.ellipf(mp.asin(mp.sqrt((1 - x * x) / m)), m)
 
 

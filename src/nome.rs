@@ -381,7 +381,8 @@ fn pfn_step(q: f64, u: f64) -> Option<f64> {
     Some(if raw <= step_floor(1.0) { 0.0 } else { raw })
 }
 
-/// The slope `dm/dq = 16 (1 - m) s2^4` in `f64`; 16 at 0, and 0 from `q = 0.9` (the clamp).
+/// The slope `dm/dq = 16 s2^4 (s4 / s3)^4` in `f64` (`1 - m = (s4 / s3)^4` keeps the accuracy
+/// where `1 - m` is below the rounding of `m`); 16 at 0, and 0 from `q = 0.9` (the clamp).
 fn pfn_slope(q: f64) -> f64 {
     if q <= 0.0 {
         return 16.0;
@@ -389,13 +390,24 @@ fn pfn_slope(q: f64) -> f64 {
     if q >= 0.9 {
         return 0.0;
     }
-    match (parameter_from_nome(q), theta_null_sums(q)) {
-        (Ok(m), Ok((s2, _))) => {
-            let s22 = s2 * s2;
-            16.0 * (1.0 - m) * (s22 * s22)
+    let Ok((s2, s3)) = theta_null_sums(q) else {
+        return f64::NAN;
+    };
+    // s4 = 1 + 2 sum (-1)^n q^(n^2)
+    let (mut s4, mut t, mut p, q2) = (1.0_f64, 1.0_f64, q, q * q);
+    let mut sign = -1.0_f64;
+    for _ in 0..60 {
+        t *= p;
+        s4 += 2.0 * sign * t;
+        sign = -sign;
+        if t < f64::EPSILON * 1e-6 {
+            break;
         }
-        _ => f64::NAN,
+        p *= q2;
     }
+    let (s22, rr) = (s2 * s2, s4 / s3);
+    let rr2 = rr * rr;
+    16.0 * (s22 * s22) * (rr2 * rr2)
 }
 
 fn pfn_core<T: Float>(
@@ -418,8 +430,8 @@ fn pfn_core<T: Float>(
 /// # Usage
 ///
 /// One [`Measured`] argument, `q`. The value has the bits of the plain [`parameter_from_nome`]
-/// result; the standard deviation comes from the exact slope `16 (1 - m) s2^4`, with
-/// `s2 = sum q^(n (n + 1))`. From `q = 0.9` the plain result is exactly 1 and the slope is 0.
+/// result; the standard deviation comes from the exact slope `16 s2^4 (s4 / s3)^4`, with
+/// the theta sums `s2`, `s3` and `s4`. From `q = 0.9` the plain result is exactly 1 and the slope is 0.
 /// Within 2 standard deviations of a limit of `[0, 1]`, or of the seam `q = 0.9` (a corner),
 /// the result has the `near_limit` warning. A nominal value outside `[0, 1]` is the plain error.
 ///

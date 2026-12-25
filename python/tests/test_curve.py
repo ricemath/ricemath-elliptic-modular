@@ -4,7 +4,6 @@ import math
 from pathlib import Path
 
 import pytest
-
 from pyrmathellipticmodular import _curve as m
 
 ROWS = [

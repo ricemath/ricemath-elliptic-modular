@@ -389,3 +389,9 @@ func splitMeasured[T Float](in ...Measured[T]) (v, s []T) {
 	}
 	return v, s
 }
+
+// uOne runs the Propagate form with the non-strict rule of a U function:
+// an input with std_dev 0 does not need a finite slope.
+func uOne[T Float](f func(v, s []T, r [][]T) (Propagated[T], error), in ...Measured[T]) (Uncertain[T], error) {
+	return oneOutput(f, in...)
+}

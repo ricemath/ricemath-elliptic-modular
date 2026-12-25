@@ -16,7 +16,7 @@ LINKS = (
     ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
     ("COBOL", "cobol/README.md"),
-    ("Java (under construction)", UC + "java"),
+    ("Java", "java/README.md"),
     ("Ada (under construction)", UC + "ada"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", "fortran/README.md"),

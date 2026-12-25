@@ -188,6 +188,23 @@ final class Native {
                 set, counts, values);
     }
 
+    /** Gives the kind of a status code, read by the C library. */
+    static ErrorKind errorKind(int code) {
+        return ErrorKind.ofNumber((Integer) call1("rm_elliptic_error_kind", code));
+    }
+
+    /** Gives the name of the kind of a status code, read by the C library. */
+    static String errorKindName(int code) {
+        MethodHandle h = HANDLES.computeIfAbsent("rm_elliptic_error_kind_name",
+                n -> link(n, FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT)));
+        try {
+            MemorySegment text = (MemorySegment) h.invoke(code);
+            return text.reinterpret(64).getString(0);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
     private static Object call1(String name, int arg) {
         MethodHandle h = HANDLES.computeIfAbsent(name,
                 n -> link(n, FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)));

@@ -60,6 +60,20 @@ public final class ErrorTest {
         check(e.kind() == ErrorKind.UNSUPPORTED && e.field().equals("q"), "theta3 error " + e.getMessage());
         e = expectError(() -> Elliptic.ellipk(2.0f));
         check(e.kind() == ErrorKind.INVALID_INPUT, "kind of the single precision call is " + e.kind());
+        // Each status code gives its kind and the name of the kind; an unknown code gives unknown_error.
+        String[] names = {"ok", "invalid_input", "unsupported", "no_value", "no_convergence", "null_pointer",
+            "panic", "unknown_error"};
+        ErrorKind[] kinds = {ErrorKind.UNKNOWN_ERROR, ErrorKind.INVALID_INPUT, ErrorKind.UNSUPPORTED,
+            ErrorKind.NO_VALUE, ErrorKind.NO_CONVERGENCE, ErrorKind.NULL_POINTER, ErrorKind.PANIC,
+            ErrorKind.UNKNOWN_ERROR};
+        for (int k = 1; k < 8; k++) {
+            check(Elliptic.errorKind(k) == kinds[k], "errorKind(" + k + ")");
+            check(Elliptic.errorKind(256 * 3 + k) == kinds[k], "errorKind with a position, " + k);
+            check(Elliptic.errorKindName(k).equals(names[k]), "errorKindName(" + k + ") is " + Elliptic.errorKindName(k));
+            check(Elliptic.errorKindName(256 * 3 + k).equals(names[k]), "errorKindName with a position, " + k);
+        }
+        check(Elliptic.errorKind(8) == ErrorKind.UNKNOWN_ERROR, "errorKind of an unknown code");
+        check(Elliptic.errorKindName(8).equals("unknown"), "errorKindName of an unknown code is " + Elliptic.errorKindName(8));
         // The process is alive and a good call still works after the errors.
         check(Math.abs(Elliptic.ellipk(0.0) - Math.PI / 2) < 1e-15, "ellipk(0)");
         check(!Elliptic.version().isEmpty(), "version");

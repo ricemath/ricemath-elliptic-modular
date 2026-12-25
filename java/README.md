@@ -64,7 +64,7 @@ Complex numbers are the types `Complex` and `ComplexF32`. Their parts are in rad
 
 ## Errors
 
-A call that the library rejects throws `EllipticException`. Its `kind()` gives an `ErrorKind`. The C library has the functions `error_kind` and `error_kind_name`. They have no public Java method: the binding reads the kind of a status code itself and gives it as the enum `ErrorKind`, so no text lookup is needed. `CoverageTest` checks this list.
+A call that the library rejects throws `EllipticException`. Its `kind()` gives an `ErrorKind`. The methods `errorKind` and `errorKindName` give the kind of a status code as an `ErrorKind` and as its name, as the C library has `error_kind` and `error_kind_name`.
 
 ## Units and inputs
 
@@ -81,6 +81,10 @@ The largest modulus of the nome q that the theta functions accept (a plain numbe
 The step limit of `reduceTau`, as a count.
 ### version
 The version text of the C library.
+### errorKind
+The kind of a status code, as an `ErrorKind` (the low byte of the code).
+### errorKindName
+The name of the kind of a status code, for example `no_value`; an unknown code gives `unknown`.
 ### ellipk
 The complete elliptic integral K(m).
 ### ellipe

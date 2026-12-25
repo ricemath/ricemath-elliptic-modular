@@ -49,7 +49,14 @@ package body Weierstrass_Tests is
                         Dy := Long_Float (R.Value.Im) - F (7);
                         --  Each component has its own bound, as in
                         --  tests/weierstrass_zeta.rs.
-                        Ada.Text_IO.Put_Line (Line & " DX=" & Long_Float'Image (Dx) & " B=" & Long_Float'Image (Bound) & " RE=" & Real'Image (R.Value.Re));
+                        Ada.Text_IO.Put_Line
+                          (Line
+                           & " DX="
+                           & Long_Float'Image (Dx)
+                           & " B="
+                           & Long_Float'Image (Bound)
+                           & " RE="
+                           & Real'Image (R.Value.Re));
                         Assert (abs Dx <= Bound, "zeta bound re");
                         Assert (abs Dy <= Bound, "zeta bound im");
                      end;

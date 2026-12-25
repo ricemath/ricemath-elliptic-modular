@@ -76,28 +76,28 @@ F = {
 }
 
 
-def _sn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _sn(u: float, m: float) -> float:
     return mp.ellipfun("sn", u, m=m)
 
 
-def _cn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _cn(u: float, m: float) -> float:
     return mp.ellipfun("cn", u, m=m)
 
 
-def _dn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _dn(u: float, m: float) -> float:
     return mp.ellipfun("dn", u, m=m)
 
 
-def _am(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _am(u: float, m: float) -> float:
     """Amplitude from sn and cn (the points below keep it inside one period)."""
     return mp.atan2(_sn(u, m), _cn(u, m))
 
 
-def _epsilon(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _epsilon(u: float, m: float) -> float:
     return mp.ellipe(_am(u, m), m)
 
 
-def _zeta(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _zeta(u: float, m: float) -> float:
     return _epsilon(u, m) - u * mp.ellipe(m) / mp.ellipk(m)
 
 
@@ -122,7 +122,7 @@ F.update(
 )
 
 
-def _any_sn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _any_sn(u: float, m: float) -> float:
     """Jacobi sn for any real m (DLMF 22.7: reciprocal and imaginary modulus)."""
     if m > 1:
         return _sn(u * mp.sqrt(m), 1 / m) / mp.sqrt(m)
@@ -132,7 +132,7 @@ def _any_sn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return _sn(u, m)
 
 
-def _any_cn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _any_cn(u: float, m: float) -> float:
     """Jacobi cn for any real m (DLMF 22.7)."""
     if m > 1:
         return _dn(u * mp.sqrt(m), 1 / m)
@@ -142,7 +142,7 @@ def _any_cn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return _cn(u, m)
 
 
-def _any_dn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _any_dn(u: float, m: float) -> float:
     """Jacobi dn for any real m (DLMF 22.7)."""
     if m > 1:
         return _cn(u * mp.sqrt(m), 1 / m)
@@ -152,15 +152,15 @@ def _any_dn(u: mp.mpf, m: mp.mpf) -> mp.mpf:
     return _dn(u, m)
 
 
-def _arcsn(x: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _arcsn(x: float, m: float) -> float:
     return mp.ellipf(mp.asin(x), m)
 
 
-def _arccn(x: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _arccn(x: float, m: float) -> float:
     return mp.ellipf(mp.acos(x), m)
 
 
-def _arcdn(x: mp.mpf, m: mp.mpf) -> mp.mpf:
+def _arcdn(x: float, m: float) -> float:
     return mp.ellipf(mp.asin(mp.sqrt((1 - x * x) / m)), m)
 
 
@@ -191,15 +191,15 @@ def fmt(v: object) -> str:
     return str(mp.nstr(v, 25))
 
 
-def partial(f: Callable[..., object], args: list[object], i: int) -> object:
+def partial(f: Callable[..., object], args: list[float], i: int) -> object:
     """Partial derivative of `f` at `args` in the input `i`, at 50 digits."""
 
-    def one(t: object) -> object:
+    def one(t: float) -> object:
         a = args.copy()
         a[i] = t
         return f(*a)
 
-    return mp.diff(one, args[i], h=mp.mpf(10) ** -20)
+    return mp.diff(one, args[i], h=float(10) ** -20)
 
 
 def main(out: str) -> None:
@@ -209,7 +209,7 @@ def main(out: str) -> None:
     with mp.workdps(50):
         for name, (f, rows) in F.items():
             for r in rows:
-                args = [mp.mpf(v) for v in r]
+                args = [float(v) for v in r]
                 grads = [partial(f, args, i) for i in range(len(r))]
                 pad = ["-"] * (4 - len(r))
                 cols = [

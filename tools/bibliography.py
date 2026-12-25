@@ -14,7 +14,6 @@ import tomllib
 from pathlib import Path
 
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
-WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READ = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
@@ -64,8 +63,7 @@ def load(root: Path):
 
 
 def slug(heading: str) -> str:
-    text = re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", ""))
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", "")).replace(" ", "-")
 
 
 def headings(root: Path, file: str) -> set[str] | None:
@@ -94,7 +92,7 @@ def spec_citations(root: Path):
     """Yield (file, work, read) for each spec citation that carries a `work:` key."""
     for path in sorted((root / "spec").glob("*.yaml")):
         work = read = None
-        for line in [*path.read_text().splitlines(), "  - end"]:
+        for line in (*path.read_text().splitlines(), "  - end"):
             if line.startswith("  - "):
                 if work:
                     yield path.name, work, read
@@ -105,21 +103,53 @@ def spec_citations(root: Path):
             read = m.group(1).strip("\"'") if m else read
 
 
-def check(root: Path) -> list[str]:
-    works, funcs, gaps, first = load(root)
-    src = src_functions(root)
-    errors: list[str] = []
-    types = {n.split("::")[0] for n in src if "::" in n}
+def missing_entries(src, funcs, gaps) -> list[str]:
+    errors = []
     for name in sorted(src):
         covered = name in funcs or f"{name.split('::')[0]}::*" in funcs
         if not covered and name not in gaps:
             errors.append(
                 f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml or a line to docs/missing-citations.txt'
             )
+    return errors
+
+
+def method_errors(root: Path, name, entry) -> list[str]:
+    method = entry.get("method", "")
+    file, _, heading = method.partition("#")
+    found = headings(root, file) if method else None
+    if found is None or heading not in found:
+        return [
+            f'{name}: method section missing; write docs/methods/<module>.md with the heading and set method = "docs/methods/<module>.md#<heading>"'
+        ]
+    return []
+
+
+def ref_errors(name, entry, works) -> list[str]:
+    errors = []
+    for ref in entry.get("refs", []):
+        if ref.get("work") not in works:
+            errors.append(
+                f"{name}: ref names no work: {ref.get('work')}; add it to docs/bibliography/works.toml"
+            )
+        read = ref.get("read")
+        if read not in READ or ref.get("role") not in ROLES:
+            errors.append(f"{name}: ref needs read in {sorted(READ)} and role in {sorted(ROLES)}")
+        if read == "via" and ref.get("via") not in works:
+            errors.append(
+                f"{name}: via is missing or names no work; write via = <key of the work that was read>"
+            )
+        if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+            errors.append(f"{name}: a {read} ref needs a locator (equation, page or section)")
+    return errors
+
+
+def entry_errors(root: Path, src, works, funcs, gaps) -> list[str]:
+    errors = []
+    types = {n.split("::")[0] for n in src if "::" in n}
     for name in sorted(funcs):
         entry = funcs[name]
-        exists = name in src or (name.endswith("::*") and name[:-3] in types)
-        if not exists:
+        if not (name in src or (name.endswith("::*") and name[:-3] in types)):
             errors.append(f"{name}: not found in src/; remove the entry or fix the name")
             continue
         if entry.get("kind") not in KINDS:
@@ -128,29 +158,8 @@ def check(root: Path) -> list[str]:
             if entry.get("of") not in funcs:
                 errors.append(f"{name}: same-as needs `of` = the name of an entry")
         else:
-            method = entry.get("method", "")
-            file, _, heading = method.partition("#")
-            found = headings(root, file) if method else None
-            if found is None or heading not in found:
-                errors.append(
-                    f'{name}: method section missing; write docs/methods/<module>.md with the heading and set method = "docs/methods/<module>.md#<heading>"'
-                )
-        for ref in entry.get("refs", []):
-            if ref.get("work") not in works:
-                errors.append(
-                    f"{name}: ref names no work: {ref.get('work')}; add it to docs/bibliography/works.toml"
-                )
-            read = ref.get("read")
-            if read not in READ or ref.get("role") not in ROLES:
-                errors.append(
-                    f"{name}: ref needs read in {sorted(READ)} and role in {sorted(ROLES)}"
-                )
-            if read == "via" and ref.get("via") not in works:
-                errors.append(
-                    f"{name}: via is missing or names no work; write via = <key of the work that was read>"
-                )
-            if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-                errors.append(f"{name}: a {read} ref needs a locator (equation, page or section)")
+            errors += method_errors(root, name, entry)
+        errors += ref_errors(name, entry, works)
         complete = is_complete(name, funcs)
         if complete and name in gaps:
             errors.append(f"{name}: is complete; remove it from docs/missing-citations.txt")
@@ -158,6 +167,11 @@ def check(root: Path) -> list[str]:
             errors.append(
                 f'{name}: is not complete; add "{name}<TAB>reason" to docs/missing-citations.txt'
             )
+    return errors
+
+
+def gap_errors(src, gaps, first) -> list[str]:
+    errors = []
     for name in sorted(gaps):
         if name not in first:
             errors.append(
@@ -165,6 +179,11 @@ def check(root: Path) -> list[str]:
             )
         if name not in src:
             errors.append(f"{name}: gap name not found in src/")
+    return errors
+
+
+def spec_errors(root: Path, works, funcs) -> list[str]:
+    errors = []
     for file, work, read in spec_citations(root):
         regs = [
             r["read"] for f in funcs.values() for r in f.get("refs", []) if r.get("work") == work
@@ -173,6 +192,16 @@ def check(root: Path) -> list[str]:
             errors.append(f"spec/{file}: work {work} is not in works.toml")
         elif read in RANK and regs and RANK[read] > max(RANK[x] for x in regs):
             errors.append(f"spec/{file}: read {read} says more than the register for {work}")
+    return errors
+
+
+def check(root: Path) -> list[str]:
+    works, funcs, gaps, first = load(root)
+    src = src_functions(root)
+    errors = missing_entries(src, funcs, gaps)
+    errors += entry_errors(root, src, works, funcs, gaps)
+    errors += gap_errors(src, gaps, first)
+    errors += spec_errors(root, works, funcs)
     for path, text in generated(root, works, funcs, src).items():
         old = path.read_text() if path.exists() else None
         if old != text:
@@ -195,8 +224,12 @@ def bib(works) -> str:
     lines = []
     for key in sorted(works):
         w = works[key]
-        lines.append(f"@{kinds.get(w['kind'], 'misc')}{{{key},")
-        lines.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
+        lines.extend(
+            (
+                f"@{kinds.get(w['kind'], 'misc')}{{{key},",
+                "  author = {" + " and ".join(w.get("authors", [])) + "},",
+            )
+        )
         for field in (
             "title",
             "year",
@@ -228,7 +261,7 @@ def page(works, funcs) -> str:
     ]
     for key in sorted(works):
         w = works[key]
-        where = ", ".join(f"{w.get(k)}" for k in ("container", "volume", "pages") if w.get(k))
+        where = ", ".join(str(w.get(k)) for k in ("container", "volume", "pages") if w.get(k))
         lines += [
             f"## {key}",
             "",
@@ -239,8 +272,7 @@ def page(works, funcs) -> str:
         ]
         if w.get("doi"):
             lines.append(f"DOI: {w['doi']}.")
-        lines.append(f"Publication data checked: {w.get('checked', 'no')}.")
-        lines.append("")
+        lines.extend((f"Publication data checked: {w.get('checked', 'no')}.", ""))
         for name, read in use.get(key, []):
             lines.append(f"- `{name}`: {WORDS[read]}")
         if not use.get(key):
@@ -275,7 +307,7 @@ def rewrite_rs(text: str, edits: dict[int, list[str]]) -> str:
             start -= 1
         if start == end:
             continue
-        indent = re.match(r"\s*", lines[end]).group(0)
+        indent = lines[end][: len(lines[end]) - len(lines[end].lstrip())]
         for i in range(start, end):
             if lines[i].strip() == "/// # References":
                 start2 = i - 1 if lines[i - 1].strip() == "///" else i

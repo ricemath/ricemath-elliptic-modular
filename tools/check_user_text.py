@@ -1,18 +1,19 @@
-#!/usr/bin/env python3
 """Check that user-facing text has no internal work words.
 
 Standard library only. Fails, with file and line, on:
   - "plan row" and "plan rows";
-  - a task name: "ELLIPTIC-" followed by at least three more words in capitals joined by "-";
+  - a task name: "ELLIPTIC-" followed by at least three more words in
+    capitals joined by "-";
   - "Row " or "task " before a word in capitals that starts with "ELLIPTIC-".
 
-Scanned: README.md, CHANGELOG.md, */README.md, python/README.md, wasm/js/README.md,
-docs/*.md, docs/pages/, docs/guide/, docs/validation/ (Markdown, code blocks skipped),
-the citation fields of spec/*.yaml (source, via, read, locator, note; the key row: is not
-scanned), and the doc comments (/// and //!) of src/.
+Scanned: README.md, CHANGELOG.md, */README.md, python/README.md,
+wasm/js/README.md, docs/*.md, docs/pages/, docs/guide/, docs/validation/
+(Markdown, code blocks skipped), the citation fields of spec/*.yaml (source,
+via, read, locator, note; the key row: is not scanned), and the doc comments
+(/// and //!) of src/.
 
-Not scanned: cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/, docs/sources/
-(COBOL names such as RM-...-OK are real names there).
+Not scanned: cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/,
+docs/sources/ (COBOL names such as RM-...-OK are real names there).
 
 Usage:
   python3 -I tools/check_user_text.py [--self-test]
@@ -24,8 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Work notes in docs/ that no page links to. They are not scanned by the check (they are not
-# in the scanned folders), and this list records why each one stays as it is.
+# Work notes in docs/ that no page links to. They are outside the scanned
+# folders, and this list records why each one stays as it is.
 WORK_NOTES = {
     "docs/sverif/report.md": "validation work report of one run; no page links to it",
     "docs/sverif/expansion.md": "expansion planning table; no page links to it",
@@ -36,108 +37,124 @@ TASK_NAME = re.compile(r"\bELLIPTIC-[A-Z0-9]+(?:-[A-Z0-9]+){2,}\b")
 ROW_BEFORE_NAME = re.compile(r"\b(?:Row|task) ELLIPTIC-")
 
 CITATION_KEYS = ("source", "via", "read", "locator", "note")
-CITATION_LINE = re.compile(r"^\s*(?:-\s+)?(" + "|".join(CITATION_KEYS) + r"):\s*(.*)$")
+CITATION_LINE = re.compile(
+    r"^\s*(?:-\s+)?(" + "|".join(CITATION_KEYS) + r"):\s*(.*)$"
+)
 
 
-def problems_in_line(text):
-    """Return a list of (kind, message) for one line of text."""
+def problems_in_line(text: str) -> list[str]:
+    """Return a message for each internal-word problem in one line of text."""
     found = []
     if PLAN_ROW.search(text):
-        found.append(("plan row", "the words 'plan row' are internal"))
+        found.append("the words 'plan row' are internal")
     if TASK_NAME.search(text):
-        found.append(("task name", "a task name is internal"))
+        found.append("a task name is internal")
     if ROW_BEFORE_NAME.search(text):
-        found.append(("row or task name", "'Row' or 'task' before a task name is internal"))
+        found.append("'Row' or 'task' before a task name is internal")
     return found
 
 
-def markdown_lines(path):
-    """Yield (line_number, text) for lines outside fenced code blocks."""
+def markdown_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, text) for lines outside fenced code blocks."""
+    lines = []
     in_code = False
-    for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    text_lines = path.read_text(encoding="utf-8").splitlines()
+    for number, text in enumerate(text_lines, 1):
         if text.lstrip().startswith("```"):
             in_code = not in_code
-            continue
-        if not in_code:
-            yield number, text
+        elif not in_code:
+            lines.append((number, text))
+    return lines
 
 
-def citation_lines(path):
-    for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        m = CITATION_LINE.match(text)
-        if m:
-            yield number, m.group(2)
+def citation_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, value) for each citation field of a spec file."""
+    lines = []
+    text_lines = path.read_text(encoding="utf-8").splitlines()
+    for number, text in enumerate(text_lines, 1):
+        match = CITATION_LINE.match(text)
+        if match:
+            lines.append((number, match.group(2)))
+    return lines
 
 
-def doc_comment_lines(path):
-    for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+def doc_comment_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, text) for each doc comment line of a Rust file."""
+    lines = []
+    text_lines = path.read_text(encoding="utf-8").splitlines()
+    for number, text in enumerate(text_lines, 1):
         stripped = text.lstrip()
-        if stripped.startswith("///") or stripped.startswith("//!"):
-            yield number, stripped
+        if stripped.startswith(("///", "//!")):
+            lines.append((number, stripped))
+    return lines
 
 
-def scanned_files():
+def scanned_files() -> list[Path]:
+    """Return the Markdown files that the check reads."""
     files = set()
-    for name in ("README.md", "CHANGELOG.md", "python/README.md", "wasm/js/README.md"):
+    for name in ("README.md", "CHANGELOG.md",
+                 "python/README.md", "wasm/js/README.md"):
         files.add(ROOT / name)
     files.update(ROOT.glob("*/README.md"))
-    files.update(p for p in ROOT.glob("docs/*.md") if p.relative_to(ROOT).as_posix() not in WORK_NOTES)
+    for path in ROOT.glob("docs/*.md"):
+        if path.relative_to(ROOT).as_posix() not in WORK_NOTES:
+            files.add(path)
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
         files.update((ROOT / folder).rglob("*.md"))
     return sorted(p for p in files if p.is_file())
 
 
-def check_repo():
+def check_repo() -> list[tuple[Path, int, str, str]]:
+    """Return (path, line, message, text) for each problem in the repository."""
     failures = []
     for path in scanned_files():
         for number, text in markdown_lines(path):
-            for _kind, message in problems_in_line(text):
+            for message in problems_in_line(text):
                 failures.append((path, number, message, text))
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         for number, value in citation_lines(path):
-            for _kind, message in problems_in_line(value):
+            for message in problems_in_line(value):
                 failures.append((path, number, message, value))
     for path in sorted((ROOT / "src").rglob("*.rs")):
         for number, text in doc_comment_lines(path):
-            for _kind, message in problems_in_line(text):
+            for message in problems_in_line(text):
                 failures.append((path, number, message, text))
     return failures
 
 
-def self_test():
-    cases = [
-        ("the source that the plan row DISC-3 names", False),
-        ("see the plan rows of the work", False),
-        ("ELLIPTIC-SVERIF-FIX-R3-1 is merged", False),
-        ("Row ELLIPTIC-THETA-OF-TAU-MODULAR-TRANSFORM-0-2 is done", False),
-        ("the task ELLIPTIC-PAGES-SAY-WHAT-A-USER-CAN-DO-TODAY", False),
-        ("the COBOL routine RM-ABS-OK is real", True),
-        ("NIST Digital Library of Mathematical Functions, chapters 22", True),
+def self_test() -> int:
+    """Check that the rules fail on internal words and pass on a COBOL name."""
+    must_fail = [
+        "the source that the plan row DISC-3 names",
+        "see the plan rows of the work",
+        "ELLIPTIC-SVERIF-FIX-R3-1 is merged",
+        "Row ELLIPTIC-THETA-OF-TAU-MODULAR-TRANSFORM-0-2 is done",
+        "the task ELLIPTIC-PAGES-SAY-WHAT-A-USER-CAN-DO-TODAY",
     ]
-    # Each case gives True when the line should pass.
-    failed = []
-    for text, should_pass in cases:
-        passed = not problems_in_line(text)
-        if passed != should_pass:
-            failed.append(text)
-    expected_fail = [t for t, ok in cases if not ok]
-    if not problems_in_line(expected_fail[0]) or not problems_in_line(expected_fail[1]):
-        failed.append("plan row checks")
+    must_pass = [
+        "the COBOL routine RM-ABS-OK is real",
+        "NIST Digital Library of Mathematical Functions, chapters 22",
+    ]
+    failed = [t for t in must_fail if not problems_in_line(t)]
+    failed += [t for t in must_pass if problems_in_line(t)]
     if failed:
         print("self-test FAILED for: " + "; ".join(failed))
         return 1
-    print("self-test ok: fails on 'plan row' and task names, passes on a COBOL name")
+    print("self-test ok: fails on 'plan row' and task names, "
+          "passes on a COBOL name")
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test when asked, then check the repository."""
     if "--self-test" in argv:
         status = self_test()
         if status:
             return status
     failures = check_repo()
     for path, number, message, text in failures:
-        print(f"{path.relative_to(ROOT).as_posix()}:{number}: {message}: {text.strip()}")
+        rel = path.relative_to(ROOT).as_posix()
+        print(f"{rel}:{number}: {message}: {text.strip()}")
     if failures:
         print(f"user text check FAILED: {len(failures)} line(s)")
         return 1

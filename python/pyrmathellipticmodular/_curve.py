@@ -55,20 +55,16 @@ _SIGNATURES = {
     "l_series": [_P(_i64), ct.c_size_t, _f64, _P(_LValue)],
     "l_value_at_1": [_P(_i64), ct.c_size_t, _u64, ct.c_int32, _P(_LValue)],
 }
-def _bind(fn: object, res: object, args: list) -> None:
+def _bind(name: str, res: type, args: list) -> None:
+    fn = LIB["rm_elliptic_" + name]
     fn.restype = res
     fn.argtypes = args
 
 
 for _name, _args in _SIGNATURES.items():
-    _fn = getattr(LIB, "rm_elliptic_" + _name)
-    _bind(_fn, ct.c_int32, [*_args, _D])
-for _name, _res in (
-    ("curve_point_count_work_len", ct.c_size_t),
-    ("curve_is_prime", ct.c_int32),
-):
-    _fn = getattr(LIB, "rm_elliptic_" + _name)
-    _bind(_fn, _res, [_u64])
+    _bind(_name, ct.c_int32, [*_args, _D])
+_bind("curve_point_count_work_len", ct.c_size_t, [_u64])
+_bind("curve_is_prime", ct.c_int32, [_u64])
 
 
 def _call(name: str, *args: object) -> None:

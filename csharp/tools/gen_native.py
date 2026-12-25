@@ -66,7 +66,7 @@ for n, fs in structs:
 Path("csharp/src/Types.cs").write_text("\n".join(out), encoding="utf-8")
 
 nat = [
-    "using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
+    "using System;", "using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
     "internal static partial class Native", "{",
     '    internal const string Library = "ricemath_elliptic_modular_capi";', "",
 ]

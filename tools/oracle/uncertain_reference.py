@@ -81,10 +81,10 @@ def fmt(v: object) -> str:
     return str(mp.nstr(v, 25))
 
 
-def partial(f: Callable[..., mp.mpf], args: list[mp.mpf], i: int) -> mp.mpf:
+def partial(f: Callable[..., object], args: list[object], i: int) -> object:
     """Partial derivative of `f` at `args` in the input `i`, at 50 digits."""
 
-    def one(t: mp.mpf) -> mp.mpf:
+    def one(t: object) -> object:
         a = args.copy()
         a[i] = t
         return f(*a)

@@ -812,7 +812,7 @@ fn assemble<T: Float, const N: usize>(
             warning = Some(Warning { kind: WarningKind::NearLimit, input: names[i] });
         }
         if (strict || u[i] > 0.0) && !grad[i].is_finite() {
-            require_slope(names[i], 1.0_f64, grad[i])?;
+            require_slope(names[i], 1.0_f64, grad[i]).map_err(UncertainError::Unavailable)?;
             return Err(UncertainError::Unavailable(Unavailable {
                 reason: "an input has no finite single derivative",
             }));

@@ -481,7 +481,7 @@ incomplete and Carlson integrals, real and complex Jacobi functions, inverses,
 nomes, theta functions and derivatives, reduction, eta, E2, E4, E6, Delta, j,
 and the lattice invariants g2 and g3.
 
-Not in this language: weierstrass_p (the Ada interface has no Weierstrass p function yet; Zeta, Sigma and P_Prime are in the Weierstrass package).
+Not in this language: weierstrass_p. Zeta, Sigma and P_Prime are in the Weierstrass package.
 
 ## Licence
 Choose the MIT licence or the Apache Licence 2.0. The links below give both texts.

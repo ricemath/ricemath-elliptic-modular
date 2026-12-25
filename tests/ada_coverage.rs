@@ -13,22 +13,22 @@ const ADA_FUNCTIONS: &[(&str, &str, &str)] = &[
     (
         "theta_tau",
         "ricemath_elliptic_modular-theta.ads",
-        "function Theta_Tau",
+        "function Theta_Tau (",
     ),
     (
         "weierstrass_p_prime",
         "ricemath_elliptic_modular-weierstrass.ads",
-        "function P_Prime",
+        "function P_Prime (",
     ),
     (
         "weierstrass_zeta",
         "ricemath_elliptic_modular-weierstrass.ads",
-        "function Zeta",
+        "function Zeta (",
     ),
     (
         "weierstrass_sigma",
         "ricemath_elliptic_modular-weierstrass.ads",
-        "function Sigma",
+        "function Sigma (",
     ),
 ];
 
@@ -76,7 +76,7 @@ fn copy_without_a_function_fails_and_names_it() {
     // Simulate a copy of the folder without the Zeta function.
     let copy: Vec<(&str, String)> = ada
         .into_iter()
-        .map(|(f, t)| (f, t.replace("function Zeta", "function Zeta_Removed")))
+        .map(|(f, t)| (f, t.replace("function Zeta (", "function Gone (")))
         .collect();
     let missing = missing(&header, &copy);
     assert_eq!(missing, vec!["weierstrass_zeta".to_string()]);

@@ -1,0 +1,45 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: curve
+module: curve
+status: implemented
+row: ELLIPTIC-CURVES-OVER-PRIME-FIELDS-RS
+functions: [is_prime, point_count_work_len, frobenius_trace, sato_tate_angle, euler_factor, l_coefficients, l_series, l_value_at_1]
+signatures: |
+  pub fn is_prime(n: u64) -> bool
+  pub fn point_count_work_len(p: u64) -> usize
+  pub fn frobenius_trace(p: u64, count: u64) -> Result<i64, Error>
+  pub fn sato_tate_angle(a_p: i64, p: u64) -> Result<f64, Error>
+  pub fn euler_factor(a_p: i64, p: u64, good: bool, s: f64) -> Result<f64, Error>
+  pub fn l_coefficients(ap: &[i64], bad: &[bool], out: &mut [i64]) -> Result<(), Error>
+  pub fn l_series(coeffs: &[i64], s: f64) -> Result<LValue, Error>
+  pub fn l_value_at_1(coeffs: &[i64], conductor: u64, root_number: i32) -> Result<LValue, Error>
+  methods: Curve::{new, discriminant, coefficients, j_invariant_fraction, j_invariant};
+  methods: CurveFp::{new, modulus, is_on_curve, neg, add, double, scalar_mul, point_count, point_count_legendre, point_count_bsgs}
+summary: "elliptic curves y^2 = x^3 + A x + B: exact invariants, group law and point counts over a prime field, Frobenius traces, Sato-Tate angles, Euler factors and L-series sums"
+fixture: data/curve.tsv all
+formula: "count = p + 1 + sum of Legendre symbols of x^3 + A x + B (derived: each x gives 1 + (rhs/p) points); a_p = p + 1 - count; theta = arccos(a_p / (2 sqrt p)); a_(p^(k+1)) = a_p a_(p^k) - p a_(p^(k-1)); L(E,1) = (1 + w) sum a_n/n exp(-2 pi n / sqrt N) (as given in the task text; derived: none)"
+range_note: "5 <= p < 2^62 for the field; counts: Legendre sum for p <= 4096, baby steps and giant steps above (measured up to the largest prime below 2^62, checked by the group law, not by a second count); l_series needs s > 3/2, its bound needs s > 11/6"
+citations:
+  - source: "J. H. Silverman, The Arithmetic of Elliptic Curves, 2nd ed. 2009"
+    locator: "missing"
+    read: via
+    via: "task ELLIPTIC-CURVES-OVER-PRIME-FIELDS-RS text (the formulas are given there; the book was not opened)"
+  - source: "H. Cohen, A Course in Computational Algebraic Number Theory, 1993"
+    locator: "missing"
+    read: via
+    via: "task ELLIPTIC-CURVES-OVER-PRIME-FIELDS-RS text (baby steps and giant steps as named there; the book was not opened)"
+  - source: "R. Schoof, Math. Comp. 44, 1985"
+    locator: "missing"
+    read: none
+    note: "named for larger primes; not built"
+  - source: "mpmath (BSD-3-Clause) 1.3.0: acos, exp, nstr"
+    locator: "reference values of the oracle only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "brute-force counts for p < 2000 and at 4099, 10007, 65537, 1000003; mpmath angles, Euler factors and sums at 50 digits; the eta product for the coefficients of 11a1"
+    test: tests/curve.rs
+  - route: P
+    what: "group law: k P rows, P + (-P) = O, 2P = P + P; N P = O for independent points at p near 2^62; Hasse bound; the two counts of a curve and its twist add to 2 p + 2"
+    test: tests/curve.rs
+types: [f64]

@@ -16,7 +16,7 @@ package body Theta_Tau_Tests is
 
    --  Relative tolerance of 1000 machine epsilons.
    function Close (A, B : Th.Complex) return Boolean is
-      Tol : constant Long_Float := 1.0e3 * Long_Float (Real'Model_Epsilon);
+      Tol   : constant Long_Float := 1.0e3 * Long_Float (Real'Model_Epsilon);
       Scale : constant Long_Float :=
         1.0 + abs (Long_Float (B.Re)) + abs (Long_Float (B.Im));
    begin
@@ -39,9 +39,10 @@ package body Theta_Tau_Tests is
             V : constant Th.Result := Th.Theta (N, Z, Q);
          begin
             Assert (V.Success, "theta direct succeeds");
-            Assert (Close (R.Values (N), V.Value),
-                    "theta_tau equals theta at exp(i pi tau), n="
-                    & Integer'Image (N));
+            Assert
+              (Close (R.Values (N), V.Value),
+               "theta_tau equals theta at exp(i pi tau), n="
+               & Integer'Image (N));
          end;
       end loop;
 
@@ -49,28 +50,30 @@ package body Theta_Tau_Tests is
          Tau_Red : constant Th.Complex := (Real (0.2), Real (0.1));
          Z0      : constant Th.Complex := (0.0, 0.0);
          RR      : constant Th.Tau_Result := Th.Theta_Tau (Z0, Tau_Red);
-         function P4 (X : Th.Complex) return Th.Complex is
-           ((X.Re * X.Re - X.Im * X.Im) * (X.Re * X.Re - X.Im * X.Im)
-              - (2.0 * X.Re * X.Im) * (2.0 * X.Re * X.Im),
-            2.0 * (X.Re * X.Re - X.Im * X.Im) * (2.0 * X.Re * X.Im));
-         T3 : Th.Complex;
-         T2 : Th.Complex;
-         T4 : Th.Complex;
+         function P4 (X : Th.Complex) return Th.Complex
+         is ((X.Re * X.Re - X.Im * X.Im)
+             * (X.Re * X.Re - X.Im * X.Im)
+             - (2.0 * X.Re * X.Im) * (2.0 * X.Re * X.Im),
+             2.0 * (X.Re * X.Re - X.Im * X.Im) * (2.0 * X.Re * X.Im));
+         T3      : Th.Complex;
+         T2      : Th.Complex;
+         T4      : Th.Complex;
       begin
          Assert (RR.Success, "theta_tau reduced path succeeds");
          T2 := RR.Values (2);
          T3 := RR.Values (3);
          T4 := RR.Values (4);
-         Assert (Close (P4 (T3), Th.Cx."+" (P4 (T2), P4 (T4))),
-                 "theta3^4 = theta2^4 + theta4^4 at a reduced tau");
+         Assert
+           (Close (P4 (T3), Th.Cx."+" (P4 (T2), P4 (T4))),
+            "theta3^4 = theta2^4 + theta4^4 at a reduced tau");
       end;
 
       declare
-         Bad : constant Th.Tau_Result :=
-           Th.Theta_Tau (Z, (Real (0.5), 0.0));
+         Bad : constant Th.Tau_Result := Th.Theta_Tau (Z, (Real (0.5), 0.0));
       begin
-         Assert (not Bad.Success and then Bad.Err.Kind = Invalid_Input,
-                 "theta_tau invalid tau (Im <= 0)");
+         Assert
+           (not Bad.Success and then Bad.Err.Kind = Invalid_Input,
+            "theta_tau invalid tau (Im <= 0)");
       end;
    end Run_Test;
 

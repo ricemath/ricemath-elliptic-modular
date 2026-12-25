@@ -21,7 +21,9 @@ package body Weierstrass_Tests is
       Eps    : constant Long_Float := Long_Float (Real'Model_Epsilon);
    begin
       Ada.Text_IO.Open
-        (File, Ada.Text_IO.In_File, "tests/data/weierstrass_zeta" & Suffix & ".tsv");
+        (File,
+         Ada.Text_IO.In_File,
+         "tests/data/weierstrass_zeta" & Suffix & ".tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
@@ -29,25 +31,27 @@ package body Weierstrass_Tests is
             if Line'Length > 0 and then Line (Line'First) /= '#' then
                declare
                   Row : constant String_Vectors.Vector := Split (Line);
-                  function F (I : Natural) return Long_Float is (Num (Row (I)));
+                  function F (I : Natural) return Long_Float
+                  is (Num (Row (I)));
                begin
                   if Row (5) = "ok" then
                      Count := Count + 1;
                      declare
-                        R : constant W.Result :=
-                          W.Zeta ((Real (F (1)), Real (F (2))),
-                                  (Real (F (3)), Real (F (4))));
-                        Dx : Long_Float;
-                        Dy : Long_Float;
-                        Bound : constant Long_Float :=
-                          F (9) * Eps * F (8);
+                        R     : constant W.Result :=
+                          W.Zeta
+                            ((Real (F (1)), Real (F (2))),
+                             (Real (F (3)), Real (F (4))));
+                        Dx    : Long_Float;
+                        Dy    : Long_Float;
+                        Bound : constant Long_Float := F (9) * Eps * F (8);
                      begin
                         Assert (R.Success, "zeta value");
                         Dx := Long_Float (R.Value.Re) - F (6);
                         Dy := Long_Float (R.Value.Im) - F (7);
                         Assert
                           (Ada.Numerics.Long_Elementary_Functions.Sqrt
-                             (Dx * Dx + Dy * Dy) <= Bound,
+                             (Dx * Dx + Dy * Dy)
+                           <= Bound,
                            "zeta bound");
                      end;
                   end if;
@@ -64,12 +68,15 @@ package body Weierstrass_Tests is
          S_Bad : constant W.Result := W.Sigma ((0.5, 0.0), (0.0, 0.0));
          P_Bad : constant W.Result := W.P_Prime ((0.5, 0.0), (0.0, 0.0));
       begin
-         Assert (not Z_Bad.Success and then Z_Bad.Err.Kind = Invalid_Input,
-                 "zeta invalid tau");
-         Assert (not S_Bad.Success and then S_Bad.Err.Kind = Invalid_Input,
-                 "sigma invalid tau");
-         Assert (not P_Bad.Success and then P_Bad.Err.Kind = Invalid_Input,
-                 "p_prime invalid tau");
+         Assert
+           (not Z_Bad.Success and then Z_Bad.Err.Kind = Invalid_Input,
+            "zeta invalid tau");
+         Assert
+           (not S_Bad.Success and then S_Bad.Err.Kind = Invalid_Input,
+            "sigma invalid tau");
+         Assert
+           (not P_Bad.Success and then P_Bad.Err.Kind = Invalid_Input,
+            "p_prime invalid tau");
       end;
    end Run_Test;
 

@@ -167,7 +167,8 @@ procedure Test_Runner is
       type Theta_Tau_Float_Access is access all Theta_Tau_Float.Test_Case;
       type Theta_Tau_Long_Access is access all Theta_Tau_Long.Test_Case;
       package Weierstrass_Float is new Weierstrass_Tests (Float, "Float");
-      package Weierstrass_Long is new Weierstrass_Tests (Long_Float, "Long_Float");
+      package Weierstrass_Long is new
+        Weierstrass_Tests (Long_Float, "Long_Float");
       type Weierstrass_Float_Access is access all Weierstrass_Float.Test_Case;
       type Weierstrass_Long_Access is access all Weierstrass_Long.Test_Case;
       type Nome_Float_Access is access all Nome_Float.Test_Case;

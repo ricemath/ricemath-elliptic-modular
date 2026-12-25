@@ -13,7 +13,7 @@ from pathlib import Path
 import mpmath
 from mpmath import mp, mpf
 
-mp.dps = 50
+mp.dps = 80
 ROOT = Path(__file__).resolve().parents[2]
 SIGMA = mpf("1e-3")  # typical std_dev of an output value
 H = mpf("1e-20")  # one-sided step of the slopes
@@ -90,7 +90,7 @@ add("ellipe_incomplete", "phi = pi/2 + k pi (m = 1/2): reduction j changes", lam
 add("ellipf", "m = 0 (phi = 1): shortcut returns phi, m-slope 0", lambda m: mp.ellipf(1, m), lambda m: mpf(1), mpf(0) + H)
 add("ellipe_incomplete", "m = 0 (phi = 1): shortcut returns phi, m-slope 0", lambda m: mp.ellipe(1, m), lambda m: mpf(1), mpf(0) + H)
 # RC: Cauchy principal value for y < 0 against the series for y > 0.
-add("carlson_rc", "y = 0 (x = 1): principal value below, series above (distance 1e-10)", lambda y: mp.elliprc(1, y), lambda y: mp.elliprc(1, y), mpf("1e-10"))
+add("carlson_rc", "y = 0 (x = 1): principal value below, series above (distance 1e-10)", lambda y: mp.elliprc(1, y - 2 * mpf("1e-10")), lambda y: mp.elliprc(1, y), mpf("1e-10"))
 
 # Seams with the same exact identity on both sides (any_m: Jacobi imaginary and reciprocal modulus).
 ANY = []
@@ -193,7 +193,7 @@ def main():
         "- **Not in scope:** a function that takes a Complex number (this library: real inputs only), exact and integer functions, functions that take arrays or callbacks, batch and SIMD functions, and helpers. This library has no exact, array, callback, batch or SIMD function and no public helper: the only reason in the table is Complex.",
         "- **Seam:** a place where the formula, a table row, a clamp or a regime changes.",
         f"- **Result of a seam:** *corner* when the step of the value is at most 1 % of the `std_dev` that the caller can expect, else *jump*. For a typical `std_dev` of {fmt(SIGMA)} of the output the limit is {fmt(RULE)}.",
-        "- The step and both slopes are mpmath values at 50 digits (one-sided differences with a step of 1e-20 of the variable). Slopes are with respect to the variable named in the seam.",
+        "- The step and both slopes are mpmath values (working precision 80 digits, so at least 50 are right; one-sided differences with a step of 1e-20 of the variable). Slopes are with respect to the variable named in the seam.",
         "",
         "## Functions",
         "",
@@ -216,9 +216,6 @@ def main():
     lines += ["", "## Edges of the domain and functions without an inner seam", "",
               "An edge is an end of the input limits: the call fails there or the value is not finite, so no `std_dev` crosses it. ",
               "", "| Function | Inner seam | Edge |", "| --- | --- | --- |"]
-    for name, line in functions():
-        if name in LIMITS and name not in [r for r in ()]:
-            pass
     for name in sorted(seen & set(LIMITS)):
         inner = "yes (table above)" if name in covered else "none"
         lines.append(f"| `{name}` | {inner} | {POLES.get(name, 'see the input limits')} |")

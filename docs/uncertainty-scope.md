@@ -12,7 +12,7 @@ functions of this library take one, where the formula changes (a seam) and what 
 - **Not in scope:** a function that takes a Complex number (this library: real inputs only), exact and integer functions, functions that take arrays or callbacks, batch and SIMD functions, and helpers. This library has no exact, array, callback, batch or SIMD function and no public helper: the only reason in the table is Complex.
 - **Seam:** a place where the formula, a table row, a clamp or a regime changes.
 - **Result of a seam:** *corner* when the step of the value is at most 1 % of the `std_dev` that the caller can expect, else *jump*. For a typical `std_dev` of 0.001 of the output the limit is 1.0e-5.
-- The step and both slopes are mpmath values at 50 digits (one-sided differences with a step of 1e-20 of the variable). Slopes are with respect to the variable named in the seam.
+- The step and both slopes are mpmath values (working precision 80 digits, so at least 50 are right; one-sided differences with a step of 1e-20 of the variable). Slopes are with respect to the variable named in the seam.
 
 ## Functions
 
@@ -81,7 +81,7 @@ functions of this library take one, where the formula changes (a seam) and what 
 | Function | Seam | Step | Slope left | Slope right | Result |
 | --- | --- | --- | --- | --- | --- |
 | `nome` | m = 1/2: series in lambda below, AGM above | 4.66022e-25 | 0.124071 | 0.124071 | corner |
-| `parameter_from_nome` | q = 0.9: theta series below, exact 1 from 0.9 | 3.32474e-40 | 0 | 0 | corner |
+| `parameter_from_nome` | q = 0.9: theta series below, exact 1 from 0.9 | 3.32474e-40 | 3.28442e-37 | 0 | corner |
 | `jacobi_sn` | m = 1 at u = 0.5: tanh(u) at m = 1 | -1.72233e-42 | -0.0172233 | 0 | corner |
 | `jacobi_cn` | m = 1 at u = 0.5: sech(u) at m = 1 | 8.97499e-43 | 0.00897499 | 0 | corner |
 | `jacobi_dn` | m = 1 at u = 0.5: sech(u) at m = 1 | -1.11429e-41 | -0.111429 | 0 | corner |
@@ -94,7 +94,7 @@ functions of this library take one, where the formula changes (a seam) and what 
 | `ellipe_incomplete` | phi = pi/2 + k pi (m = 1/2): reduction j changes | 0 | 0.707107 | 0.707107 | corner |
 | `ellipf` | m = 0 (phi = 1): shortcut returns phi, m-slope 0 | -1.36338e-21 | 0.136338 | 0 | corner |
 | `ellipe_incomplete` | m = 0 (phi = 1): shortcut returns phi, m-slope 0 | 1.36338e-21 | -0.136338 | 0 | corner |
-| `carlson_rc` | y = 0 (x = 1): principal value below, series above (distance 1e-10) | 0 | -5.0e+9 | -5.0e+9 | corner |
+| `carlson_rc` | y = 0 (x = 1): principal value below, series above (distance 1e-10) | 1.17061e-9 | 5.0e+9 | -5.0e+9 | corner |
 | `jacobi_sn_any_m` | m = 0.0 (u = 0.7): transformation changes | 0 | -0.0396332 | -0.0396332 | corner |
 | `jacobi_sn_any_m` | m = 1.0 (u = 0.7): transformation changes | 0 | -0.0400125 | -0.0400125 | corner |
 | `jacobi_cn_any_m` | m = 0.0 (u = 0.7): transformation changes | 0 | 0.0333826 | 0.0333826 | corner |

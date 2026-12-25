@@ -59,8 +59,8 @@ _SIGNATURES = {
 
 def _bind(name: str, res: type, args: list) -> None:
     fn = getattr(LIB, "rm_elliptic_" + name)
-    fn.restype = res
-    fn.argtypes = args
+    for attr, value in ("restype", res), ("argtypes", args):
+        setattr(fn, attr, value)
 
 
 for _name, _args in _SIGNATURES.items():

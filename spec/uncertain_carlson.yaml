@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uncertain_carlson
+module: complete
+status: implemented
+row: ELLIPTIC-UNCERTAIN-02-RUST-U-FUNCTIONS-3
+functions: [carlson_rf_u, carlson_rf_propagate, carlson_rd_u, carlson_rd_propagate, carlson_rc_u, carlson_rc_propagate, carlson_rj_u, carlson_rj_propagate, carlson_rg_u, carlson_rg_propagate]
+signatures: |
+  pub fn carlson_rf_u<T: Float>(x: Measured<T>, y: Measured<T>, z: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn carlson_rf_propagate<T: Float>(v: [T; 3], s: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
+  pub fn carlson_rd_u<T: Float>(x: Measured<T>, y: Measured<T>, z: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn carlson_rd_propagate<T: Float>(v: [T; 3], s: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
+  pub fn carlson_rc_u<T: Float>(x: Measured<T>, y: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn carlson_rc_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn carlson_rj_u<T: Float>(x: Measured<T>, y: Measured<T>, z: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn carlson_rj_propagate<T: Float>(v: [T; 4], s: [T; 4], r: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>
+  pub fn carlson_rg_u<T: Float>(x: Measured<T>, y: Measured<T>, z: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn carlson_rg_propagate<T: Float>(v: [T; 3], s: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
+summary: "the _u and _propagate forms of the five Carlson functions: value, standard deviation, gradient, warnings"
+fixture: values.tsv carlson
+formula: "variance = sum g_i g_j u_i u_j r_ij; dRF/dx = -RD(y,z,x)/6; dRD/dx = (RD(x,y,z) - RD(y,z,x))/(2(z-x)); dRJ/dx = (RJ - RD(y,z,x))/(2(p-x)); dRC/dx = (RC - 1/sqrt(x))/(2(y-x)); dRG/dx from RG = (z RF - (x-z)(y-z) RD/3 + sqrt(xy/z))/2; the last partial derivative of each from Euler homogeneity; two nearly equal arguments use quadrature (or a series for RC) of the derivative integral"
+range_note: "the ranges of the plain functions; near_limit when the nominal value - 2 std_dev of an argument is below 0 (RC: y within 2 std_dev of 0); Unavailable where an input with std_dev > 0 has an infinite slope (an argument 0); no seam"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 19 (Carlson integrals)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the value has the bits of the plain call; std_dev agrees with the 50-digit mpmath gradient of tests/data/uncertain_reference.tsv within 1e-9"
+    test: tests/uncertain_reference.rs
+  - route: P
+    what: "all inputs exact gives std_dev 0; no slope is unavailable; near_limit names the input; fixed-seed Monte Carlo through the plain function"
+    test: tests/uncertain_carlson.rs
+types: [f32, f64]

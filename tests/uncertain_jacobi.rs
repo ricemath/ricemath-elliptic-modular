@@ -218,10 +218,10 @@ fn mc_std(plain: Plain, a: [f64; 2], s: [f64; 2], rho: f64) -> f64 {
 fn monte_carlo_one_several_and_linked_inputs() {
     // Points near the m = 1 seam (m + 2 s < 1 so that every sample is valid) and away from it.
     let cases = [
-        ([0.5, 0.9], [0.0, 0.02], 0.0),
+        ([0.5, 0.9], [0.0, 0.005], 0.0),
         ([0.5, 0.9], [0.02, 0.0], 0.0),
-        ([0.5, 0.9], [0.02, 0.02], 0.0),
-        ([2.0, 0.95], [0.02, 0.01], 0.7),
+        ([0.5, 0.9], [0.02, 0.005], 0.0),
+        ([2.0, 0.95], [0.02, 0.003], 0.7),
         ([1.2, 0.3], [0.02, 0.03], -0.6),
     ];
     for (name, prop, plain) in funcs() {

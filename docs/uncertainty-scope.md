@@ -102,6 +102,14 @@ functions of this library take one, where the formula changes (a seam) and what 
 | `jacobi_dn_any_m` | m = 0.0 (u = 0.7): transformation changes | 0 | -0.207508 | -0.207508 | corner |
 | `jacobi_dn_any_m` | m = 1.0 (u = 0.7): transformation changes | 0 | -0.198879 | -0.198879 | corner |
 
+Notes:
+
+- The step is the difference of the two branches at the seam; where a branch is a closed form at the exact edge (`m = 1`, `m = 0`, `q = 0.9`), the seam is evaluated at 1e-40 or 1e-20 from the edge.
+- A closed form at `m = 1` or `m = 0` does not depend on `m`: its slope in `m` is 0, while the slope of the exact function on the other side is not. Only a call at that exact `m` sees it, and only a method that takes the slope from the branch is wrong there.
+- `carlson_rc` at `y = 0`: the value is continuous (it tends to pi/2 for `x = 1`), but both slopes grow like `1/sqrt(|y|)` with opposite signs (a cusp). The slopes in the table are at a distance of 1e-10.
+- `parameter_from_nome` at `q = 0.9`: the exact function is `1 - 3.3e-40` there, so the clamp is far below any `std_dev` a caller can expect.
+
+
 ## Edges of the domain and functions without an inner seam
 
 An edge is an end of the input limits: the call fails there or the value is not finite, so no `std_dev` crosses it. 

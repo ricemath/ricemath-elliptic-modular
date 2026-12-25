@@ -12,6 +12,8 @@ with Complete_Tests;
 with Jacobi_Tests;
 with Modular_Tests;
 with Nome_Theta_Tests;
+with Weierstrass_Tests;
+with Theta_Tau_Tests;
 with Ricemath_Elliptic_Modular;
 
 procedure Test_Runner is
@@ -160,6 +162,15 @@ procedure Test_Runner is
       package Modular_Long is new Modular_Tests (Long_Float, "Long_Float");
       package Nome_Float is new Nome_Theta_Tests (Float, "Float");
       package Nome_Long is new Nome_Theta_Tests (Long_Float, "Long_Float");
+      package Theta_Tau_Float is new Theta_Tau_Tests (Float, "Float");
+      package Theta_Tau_Long is new Theta_Tau_Tests (Long_Float, "Long_Float");
+      type Theta_Tau_Float_Access is access all Theta_Tau_Float.Test_Case;
+      type Theta_Tau_Long_Access is access all Theta_Tau_Long.Test_Case;
+      package Weierstrass_Float is new Weierstrass_Tests (Float, "Float");
+      package Weierstrass_Long is new
+        Weierstrass_Tests (Long_Float, "Long_Float");
+      type Weierstrass_Float_Access is access all Weierstrass_Float.Test_Case;
+      type Weierstrass_Long_Access is access all Weierstrass_Long.Test_Case;
       type Nome_Float_Access is access all Nome_Float.Test_Case;
       type Nome_Long_Access is access all Nome_Long.Test_Case;
       type Modular_Float_Access is access all Modular_Float.Test_Case;
@@ -196,6 +207,14 @@ procedure Test_Runner is
          Result.Add_Test (Modular_Long_Access'(new Modular_Long.Test_Case));
          Result.Add_Test (Nome_Float_Access'(new Nome_Float.Test_Case));
          Result.Add_Test (Nome_Long_Access'(new Nome_Long.Test_Case));
+         Result.Add_Test
+           (Weierstrass_Float_Access'(new Weierstrass_Float.Test_Case));
+         Result.Add_Test
+           (Weierstrass_Long_Access'(new Weierstrass_Long.Test_Case));
+         Result.Add_Test
+           (Theta_Tau_Float_Access'(new Theta_Tau_Float.Test_Case));
+         Result.Add_Test
+           (Theta_Tau_Long_Access'(new Theta_Tau_Long.Test_Case));
          return Result;
       end Suite;
 

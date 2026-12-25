@@ -21,64 +21,115 @@ func f2(f func(a, b float64) (float64, error)) func(a []float64) (float64, error
 	return func(a []float64) (float64, error) { return f(a[0], a[1]) }
 }
 
+//nolint:funlen // one table row for each function
 func uCases() map[string]uCase {
 	return map[string]uCase{
-		"ellipk": {1, func(a []float64) (float64, error) { return Ellipk(a[0]) }, EllipkPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipkU(m[0]) }},
-		"ellipe": {1, func(a []float64) (float64, error) { return Ellipe(a[0]) }, EllipePropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipeU(m[0]) }},
-		"ellipf": {2, f2(Ellipf[float64]), EllipfPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipfU(m[0], m[1]) }},
-		"ellipe_incomplete": {2, f2(EllipeIncomplete[float64]), EllipeIncompletePropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipeIncompleteU(m[0], m[1]) }},
-		"ellippi": {2, f2(Ellippi[float64]), EllippiPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return EllippiU(m[0], m[1]) }},
-		"ellippi_incomplete": {3, func(a []float64) (float64, error) { return EllippiIncomplete(a[0], a[1], a[2]) },
+		"ellipk": {
+			1, func(a []float64) (float64, error) { return Ellipk(a[0]) }, EllipkPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipkU(m[0]) },
+		},
+		"ellipe": {
+			1, func(a []float64) (float64, error) { return Ellipe(a[0]) }, EllipePropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipeU(m[0]) },
+		},
+		"ellipf": {
+			2, f2(Ellipf[float64]), EllipfPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipfU(m[0], m[1]) },
+		},
+		"ellipe_incomplete": {
+			2, f2(EllipeIncomplete[float64]), EllipeIncompletePropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return EllipeIncompleteU(m[0], m[1]) },
+		},
+		"ellippi": {
+			2, f2(Ellippi[float64]), EllippiPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return EllippiU(m[0], m[1]) },
+		},
+		"ellippi_incomplete": {
+			3, func(a []float64) (float64, error) { return EllippiIncomplete(a[0], a[1], a[2]) },
 			EllippiIncompletePropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return EllippiIncompleteU(m[0], m[1], m[2]) }},
-		"carlson_rf": {3, func(a []float64) (float64, error) { return CarlsonRf(a[0], a[1], a[2]) },
+			func(m []Measured[float64]) (Uncertain[float64], error) { return EllippiIncompleteU(m[0], m[1], m[2]) },
+		},
+		"carlson_rf": {
+			3, func(a []float64) (float64, error) { return CarlsonRf(a[0], a[1], a[2]) },
 			CarlsonRfPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRfU(m[0], m[1], m[2]) }},
-		"carlson_rd": {3, func(a []float64) (float64, error) { return CarlsonRd(a[0], a[1], a[2]) },
+			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRfU(m[0], m[1], m[2]) },
+		},
+		"carlson_rd": {
+			3, func(a []float64) (float64, error) { return CarlsonRd(a[0], a[1], a[2]) },
 			CarlsonRdPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRdU(m[0], m[1], m[2]) }},
-		"carlson_rc": {2, f2(CarlsonRc[float64]), CarlsonRcPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRcU(m[0], m[1]) }},
-		"carlson_rj": {4, func(a []float64) (float64, error) { return CarlsonRj(a[0], a[1], a[2], a[3]) },
+			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRdU(m[0], m[1], m[2]) },
+		},
+		"carlson_rc": {
+			2, f2(CarlsonRc[float64]), CarlsonRcPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRcU(m[0], m[1]) },
+		},
+		"carlson_rj": {
+			4, func(a []float64) (float64, error) { return CarlsonRj(a[0], a[1], a[2], a[3]) },
 			CarlsonRjPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRjU(m[0], m[1], m[2], m[3]) }},
-		"carlson_rg": {3, func(a []float64) (float64, error) { return CarlsonRg(a[0], a[1], a[2]) },
+			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRjU(m[0], m[1], m[2], m[3]) },
+		},
+		"carlson_rg": {
+			3, func(a []float64) (float64, error) { return CarlsonRg(a[0], a[1], a[2]) },
 			CarlsonRgPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRgU(m[0], m[1], m[2]) }},
-		"nome": {1, func(a []float64) (float64, error) { return Nome(a[0]) }, NomePropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return NomeU(m[0]) }},
-		"parameter_from_nome": {1, func(a []float64) (float64, error) { return ParameterFromNome(a[0]) },
+			func(m []Measured[float64]) (Uncertain[float64], error) { return CarlsonRgU(m[0], m[1], m[2]) },
+		},
+		"nome": {
+			1, func(a []float64) (float64, error) { return Nome(a[0]) }, NomePropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return NomeU(m[0]) },
+		},
+		"parameter_from_nome": {
+			1, func(a []float64) (float64, error) { return ParameterFromNome(a[0]) },
 			ParameterFromNomePropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return ParameterFromNomeU(m[0]) }},
-		"jacobi_sn": {2, f2(JacobiSn[float64]), JacobiSnPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiSnU(m[0], m[1]) }},
-		"jacobi_cn": {2, f2(JacobiCn[float64]), JacobiCnPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiCnU(m[0], m[1]) }},
-		"jacobi_dn": {2, f2(JacobiDn[float64]), JacobiDnPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiDnU(m[0], m[1]) }},
-		"jacobi_am": {2, f2(JacobiAm[float64]), JacobiAmPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiAmU(m[0], m[1]) }},
-		"jacobi_epsilon": {2, f2(JacobiEpsilon[float64]), JacobiEpsilonPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiEpsilonU(m[0], m[1]) }},
-		"jacobi_zeta": {2, f2(JacobiZeta[float64]), JacobiZetaPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiZetaU(m[0], m[1]) }},
-		"jacobi_sn_any_m": {2, f2(JacobiSnAnyM[float64]), JacobiSnAnyMPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiSnAnyMU(m[0], m[1]) }},
-		"jacobi_cn_any_m": {2, f2(JacobiCnAnyM[float64]), JacobiCnAnyMPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiCnAnyMU(m[0], m[1]) }},
-		"jacobi_dn_any_m": {2, f2(JacobiDnAnyM[float64]), JacobiDnAnyMPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiDnAnyMU(m[0], m[1]) }},
-		"jacobi_arcsn": {2, f2(JacobiArcsn[float64]), JacobiArcsnPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiArcsnU(m[0], m[1]) }},
-		"jacobi_arccn": {2, f2(JacobiArccn[float64]), JacobiArccnPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiArccnU(m[0], m[1]) }},
-		"jacobi_arcdn": {2, f2(JacobiArcdn[float64]), JacobiArcdnPropagate[float64],
-			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiArcdnU(m[0], m[1]) }},
+			func(m []Measured[float64]) (Uncertain[float64], error) { return ParameterFromNomeU(m[0]) },
+		},
+		"jacobi_sn": {
+			2, f2(JacobiSn[float64]), JacobiSnPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiSnU(m[0], m[1]) },
+		},
+		"jacobi_cn": {
+			2, f2(JacobiCn[float64]), JacobiCnPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiCnU(m[0], m[1]) },
+		},
+		"jacobi_dn": {
+			2, f2(JacobiDn[float64]), JacobiDnPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiDnU(m[0], m[1]) },
+		},
+		"jacobi_am": {
+			2, f2(JacobiAm[float64]), JacobiAmPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiAmU(m[0], m[1]) },
+		},
+		"jacobi_epsilon": {
+			2, f2(JacobiEpsilon[float64]), JacobiEpsilonPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiEpsilonU(m[0], m[1]) },
+		},
+		"jacobi_zeta": {
+			2, f2(JacobiZeta[float64]), JacobiZetaPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiZetaU(m[0], m[1]) },
+		},
+		"jacobi_sn_any_m": {
+			2, f2(JacobiSnAnyM[float64]), JacobiSnAnyMPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiSnAnyMU(m[0], m[1]) },
+		},
+		"jacobi_cn_any_m": {
+			2, f2(JacobiCnAnyM[float64]), JacobiCnAnyMPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiCnAnyMU(m[0], m[1]) },
+		},
+		"jacobi_dn_any_m": {
+			2, f2(JacobiDnAnyM[float64]), JacobiDnAnyMPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiDnAnyMU(m[0], m[1]) },
+		},
+		"jacobi_arcsn": {
+			2, f2(JacobiArcsn[float64]), JacobiArcsnPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiArcsnU(m[0], m[1]) },
+		},
+		"jacobi_arccn": {
+			2, f2(JacobiArccn[float64]), JacobiArccnPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiArccnU(m[0], m[1]) },
+		},
+		"jacobi_arcdn": {
+			2, f2(JacobiArcdn[float64]), JacobiArcdnPropagate[float64],
+			func(m []Measured[float64]) (Uncertain[float64], error) { return JacobiArcdnU(m[0], m[1]) },
+		},
 	}
 }
 
@@ -100,14 +151,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		if !ok {
 			t.Fatalf("unknown function %s", c[0])
 		}
-		a := make([]float64, cs.n)
-		want := 0.0
-		for i := 0; i < cs.n; i++ {
-			a[i], _ = strconv.ParseFloat(c[1+i], 64)
-			g, _ := strconv.ParseFloat(c[5+i], 64)
-			want += (g * sdAll[i]) * (g * sdAll[i])
-		}
-		want = math.Sqrt(want)
+		a, want := parseRef(c, cs.n, sdAll)
 		plain, err := cs.plain(a)
 		if err != nil {
 			t.Fatalf("%s: %v", line, err)
@@ -180,6 +224,11 @@ func TestUncertainRules(t *testing.T) {
 	if _, err = JacobiSnU(Exact(0.5), Measured[float64]{1.5, 0.1}); !errors.As(err, &in) {
 		t.Errorf("range error: %v", err)
 	}
+	testUncertainCorrelation(t)
+}
+
+func testUncertainCorrelation(t *testing.T) {
+	t.Helper()
 	// correlation matrix: identity equals nil; full correlation adds the terms
 	v, s := []float64{0.7, 0.3}, []float64{0.01, 0.02}
 	a, _ := JacobiSnPropagate(v, s, nil)
@@ -195,6 +244,9 @@ func TestUncertainRules(t *testing.T) {
 	if _, err = JacobiSnPropagate(v, s, [][]float64{{1, 2}, {2, 1}}); !errors.Is(err, ErrBadCorrelation) {
 		t.Errorf("bad matrix: %v", err)
 	}
+}
+
+func TestUncertainTripleAndFloat32(t *testing.T) {
 	// triple form
 	sn, cn, dn, err := JacobiSnCnDnU(Measured[float64]{0.7, 0.01}, Measured[float64]{0.3, 0.02})
 	if err != nil || sn.Err != nil || cn.Err != nil || dn.Err != nil || !(sn.StdDev > 0) {
@@ -210,4 +262,14 @@ func TestUncertainRules(t *testing.T) {
 	if !math.IsNaN(un.Value) || !errors.Is(un.Err, ErrUnavailable) || !strings.Contains(un.String(), "unavailable: x") {
 		t.Errorf("unavailable output: %v", un)
 	}
+}
+
+func parseRef(c []string, n int, sd []float64) (a []float64, want float64) {
+	a = make([]float64, n)
+	for i := 0; i < n; i++ {
+		a[i], _ = strconv.ParseFloat(c[1+i], 64)
+		g, _ := strconv.ParseFloat(c[5+i], 64)
+		want += (g * sd[i]) * (g * sd[i])
+	}
+	return a, math.Sqrt(want)
 }

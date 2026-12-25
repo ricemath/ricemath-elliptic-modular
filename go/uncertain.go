@@ -179,16 +179,20 @@ func checkCorrelation(r [][]float64, n int) error {
 // propagateStdDev computes sqrt(sum g[i] g[j] u[i] u[j] r[i][j]); r nil is the identity.
 func propagateStdDev(g, u []float64, r [][]float64) (float64, error) {
 	n := len(g)
+	if len(u) != n || (r != nil && len(r) != n) {
+		return 0, &InvalidInputError{Name: "inputs", Reason: "the lengths do not agree"}
+	}
 	w := make([]float64, n)
-	for i := range w {
-		if !(u[i] >= 0 && !math.IsInf(u[i], 0)) {
+	for i, gi := range g {
+		ui := u[i] //nolint:gosec // the lengths are checked above
+		if !(ui >= 0 && !math.IsInf(ui, 0)) {
 			return 0, &BadStdDevError{}
 		}
-		if u[i] > 0 {
-			if math.IsNaN(g[i]) || math.IsInf(g[i], 0) {
+		if ui > 0 {
+			if math.IsNaN(gi) || math.IsInf(gi, 0) {
 				return 0, unavail("the gradient of an input with a std_dev is not finite")
 			}
-			w[i] = g[i] * u[i]
+			w[i] = gi * ui
 		}
 	}
 	sum := 0.0

@@ -118,7 +118,8 @@ func pfnSlope(q float64) float64 {
 
 // oneInput finishes a function of one input with a slope and an optional seam step.
 func oneInput[T Float](name string, v, s []T, r [][]T, strict bool, plain func() (T, error),
-	slope func(float64) float64, step func(a, u float64) []seamStep) (Propagated[T], error) {
+	slope func(float64) float64, step func(a, u float64) []seamStep,
+) (Propagated[T], error) {
 	if err := checkLens(1, v, s); err != nil {
 		return Propagated[T]{}, err
 	}

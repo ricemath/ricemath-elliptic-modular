@@ -81,7 +81,8 @@ func rd64(x, y, z float64) float64 {
 	return v
 }
 
-func romberg(f func(float64) float64, a, b float64) float64 {
+func romberg(f func(float64) float64, b float64) float64 {
+	const a = 0.0
 	var prev [14]float64
 	h := b - a
 	prev[0] = 0.5 * h * (f(a) + f(b))
@@ -150,7 +151,7 @@ func piPart(n, t, m float64, complete bool) (dn, dm float64) {
 			sn := math.Sin(th)
 			dd := 1 - n*sn*sn
 			return sn * sn / (dd * dd * math.Sqrt(1-m*sn*sn))
-		}, 0, upper)
+		}, upper)
 	}
 	if closedM {
 		dm = (e/(m-1) + p - m*s*c/((m-1)*delta)) / (2 * (n - m))
@@ -160,7 +161,7 @@ func piPart(n, t, m float64, complete bool) (dn, dm float64) {
 			dd := 1 - n*sn*sn
 			de := 1 - m*sn*sn
 			return 0.5 * sn * sn / (dd * de * math.Sqrt(de))
-		}, 0, upper)
+		}, upper)
 	}
 	return dn, dm
 }
@@ -226,7 +227,8 @@ func mZeroStep(phi, m, sd float64, second bool) []seamStep {
 // completeCore runs one complete-family output. grad and steps work in float64.
 func completeCore[T Float](names []string, upper []float64, v, s []T, r [][]T, strict bool,
 	plain func() (T, error), grad func(a []float64) []float64, steps func(a, u []float64) []seamStep,
-	carlson, rcY bool) (Propagated[T], error) {
+	carlson, rcY bool,
+) (Propagated[T], error) {
 	if err := checkLens(len(names), v, s); err != nil {
 		return Propagated[T]{}, err
 	}
@@ -425,7 +427,7 @@ func quadInf(g func(float64) float64, c float64) float64 {
 		}
 		return g(c/(v*v)) * 2 * c / (v * v * v)
 	}
-	return romberg(near, 0, 1) + romberg(far, 0, 1)
+	return romberg(near, 1) + romberg(far, 1)
 }
 
 func closeArgs(a, b float64) bool { return math.Abs(a-b) <= 1e-3*math.Max(a, b) }

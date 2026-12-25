@@ -1,6 +1,9 @@
 package ellipticmodular
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // Uncertain forms of the Jacobi functions (inputs u or x, then m).
 
@@ -80,7 +83,8 @@ var (
 )
 
 func jacFinish[T Float](value T, g [2]float64, u []float64, r [][]float64, warning *Warning, strict bool,
-	reasons [2]string, step *float64) (Propagated[T], error) {
+	reasons [2]string, step *float64,
+) (Propagated[T], error) {
 	for i := range g {
 		if !finite64(g[i]) && (strict || u[i] > 0) {
 			return Propagated[T]{}, unavail(reasons[i])
@@ -142,7 +146,8 @@ func splitUnavailable[T Float](p Propagated[T], err error) (Propagated[T], error
 	if err == nil {
 		return p, nil
 	}
-	if _, ok := err.(*UnavailableError); ok {
+	var ue *UnavailableError
+	if errors.As(err, &ue) {
 		return Propagated[T]{Output: unavailableOutput[T](err)}, nil
 	}
 	return Propagated[T]{}, err

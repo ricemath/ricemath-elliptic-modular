@@ -123,6 +123,8 @@ Notes:
 - `carlson_rc` at `y = 0`: the value is continuous (it tends to pi/2 for `x = 1`), but both
   slopes grow like `1/sqrt(|y|)` with opposite signs (a cusp). The slopes in the table are at
   a distance of 1e-10.
+  The code of `carlson_rc_u` has no step there: `y = 0` is the plain error, and `|y| < 2 std_dev` gives the
+  `near_limit` warning for `y`. The slope of each side is finite for `y != 0`, so no side is mixed.
 - `parameter_from_nome` at `q = 0.9`: the exact function is `1 - 3.3e-40` there, so the clamp
   is far below any `std_dev` a caller can expect.
 

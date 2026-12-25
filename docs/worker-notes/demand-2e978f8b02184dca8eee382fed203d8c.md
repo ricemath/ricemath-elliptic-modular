@@ -1,0 +1,4 @@
+- Plan: resolve CHANGELOG.md conflict, add Ada theta_tau/weierstrass_p_prime/weierstrass_sigma/weierstrass_zeta with tests, update Ada page and functions.md.
+- Read AGENTS.md, ada/ layout, and the conflict first.
+- Resolved CHANGELOG conflict (kept both lines). Ada functions already exist in ada/src; running ada_coverage test.
+- Focused tests ada_coverage (3) and folder_coverage (4) pass. Ada page documents the four functions. Done; stopping.

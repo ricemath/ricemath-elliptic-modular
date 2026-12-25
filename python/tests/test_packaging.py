@@ -23,7 +23,11 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     maturin = project["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmathellipticmodular._native_pyo3"
-    assert any(feature.startswith("pyo3/abi3") for feature in maturin["features"])
+    assert not any(feature.startswith("pyo3/abi3") for feature in maturin["features"])
+    cargo = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
+    assert cargo["features"]["default"] == ["abi3"]
+    assert cargo["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert cargo["features"]["free-threaded"] == []
     assert project["project"]["requires-python"] == ">=3.11"
     assert "setuptools" not in project.get("tool", {})
 

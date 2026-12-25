@@ -143,12 +143,12 @@ if (process.argv[2] === '--check-wheels') {
   });
 
   // Given the wheel matrix, when built on Linux or a native runner, then both routes replay this library's fixtures.
-  test('wheel template preserves the library fixture replay on both routes', () => {
+  test('wheel template preserves the library fixture replay on both routes and the free-threaded job', () => {
     const source = readFileSync('.github/workflows/wheels.yml', 'utf8');
     assert.doesNotMatch(source, /--features catalog|catalog_results|wheel_replay\.py|pyrmathroots/);
     assert.match(source, /LIB_REPLAY_EXAMPLE: fixture_results/);
-    assert.equal(source.match(/python\/tests\/test_replay\.py/g)?.length, 2);
-    assert.equal(source.match(/RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel/g)?.length, 2);
+    assert.equal(source.match(/python\/tests\/test_replay\.py/g)?.length, 3);
+    assert.equal(source.match(/RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel/g)?.length, 3);
     checkWheels('.github/workflows/wheels.yml');
   });
 

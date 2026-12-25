@@ -1,6 +1,7 @@
 """C layouts, ordered prototypes and shared-library discovery."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -90,12 +91,22 @@ PROTOTYPES = [
 ]
 
 
-def load() -> ct.CDLL:
-    """Load the explicit path, else the wheel's ``_lib`` copy, else the repository build.
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
 
-    An explicit ``RICEMATH_ELLIPTIC_MODULAR_LIB`` replaces both defaults. Without it,
-    the library in ``_lib/`` beside this module (installed wheel) comes first, then
-    ``target/release/`` beneath the repository root.
+
+def load() -> ct.CDLL:
+    """Load the explicit path, else ``_lib``, else the repository build, else the pyo3 module file.
+
+    An explicit ``RICEMATH_ELLIPTIC_MODULAR_LIB`` replaces the defaults. Without it, the library
+    in ``_lib/`` beside this module (installed wheel) comes first, then ``target/release/``
+    beneath the repository root. The last step is the file of the pyo3 module, which keeps the
+    C functions (a source package has no ``_lib/``); it is found without an import.
     """
     filename = {
         "darwin": "libricemath_elliptic_modular_capi.dylib",
@@ -103,17 +114,22 @@ def load() -> ct.CDLL:
     }.get(sys.platform, "libricemath_elliptic_modular_capi.so")
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
+    module = _module_file()
     configured = os.environ.get("RICEMATH_ELLIPTIC_MODULAR_LIB")
     if configured:
         candidates = [Path(configured).resolve()]
     else:
-        candidates = [path for path in (bundled, fallback) if path.is_file()] or [fallback]
+        found = [
+            path for path in (bundled, fallback, module) if path is not None and path.is_file()
+        ]
+        candidates = found or [fallback]
     try:
         library = ct.CDLL(str(candidates[0]))
     except OSError as error:
         message = (
             f"Cannot load RICEMATH_ELLIPTIC_MODULAR_LIB={configured!r}; "
-            f"installed wheel library: {bundled}; repository default: {fallback}"
+            f"installed wheel library: {bundled}; repository default: {fallback}; "
+            f"pyo3 module file: {module}"
         )
         raise LibraryNotFoundError(message) from error
     for name, result, args in PROTOTYPES:

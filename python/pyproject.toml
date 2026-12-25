@@ -9,7 +9,6 @@ description = "Special math functions for Python: elliptic integrals, Jacobi fun
 keywords = ["elliptic integral", "jacobi elliptic functions", "theta functions", "modular forms", "weierstrass", "special functions", "mathematics", "scientific computing"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -43,11 +42,11 @@ Wheels = "https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/p
 Changelog = "https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md"
 
 [tool.maturin]
-# The wheel holds the compiled pyo3 module pyrmathellipticmodular._native_pyo3 (abi3, CPython 3.11+)
+# The wheel holds the compiled pyo3 module pyrmathellipticmodular._native_pyo3 (abi3 by default, CPython 3.11+; the free-threaded feature builds without abi3)
 # and the Python files of the package, the ctypes layer included.
 manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
 module-name = "pyrmathellipticmodular._native_pyo3"
 python-source = "."
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+features = ["pyo3/extension-module"]
 exclude = ["pyrmathellipticmodular/_lib/**"]

@@ -13,11 +13,12 @@ to about 1e-13; the margin covers the quadrature used where two arguments are al
 
 import sys
 from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 import mpmath as mp
 
-mp.mp.dps = 50
+mp.mp.prec = 167  # 50 decimal digits
 
 F = {
     "ellipk": (mp.ellipk, [[-2.0], [-0.5], [0.1], [0.5], [0.8], [0.95]]),
@@ -78,16 +79,16 @@ F = {
 }
 
 
-def fmt(v: mp.mpf) -> str:
+def fmt(v: Any) -> str:
     """Write a value with 25 digits."""
-    return mp.nstr(v, 25)
+    return str(mp.nstr(v, 25))
 
 
-def partial(f: Callable[..., mp.mpf], args: list[mp.mpf], i: int) -> mp.mpf:
+def partial(f: Callable[..., Any], args: list[Any], i: int) -> Any:
     """Partial derivative of `f` at `args` in the input `i`, at 50 digits."""
 
-    def one(t: mp.mpf) -> mp.mpf:
-        a = list(args)
+    def one(t: Any) -> Any:
+        a = args.copy()
         a[i] = t
         return f(*a)
 

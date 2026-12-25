@@ -129,7 +129,14 @@ is
             Weight : Real;
          begin
             if N = 1 then
-               V := Scale (Exp (E), 2.0) * Sin_Complex (Scale (W, 2.0 * H));
+               --  For a large imaginary part, exp(E) is applied to the
+               --  combined exponents, as in src/theta.rs, so that the
+               --  sine does not overflow before exp(E) scales it back.
+               if 2.0 * H * abs W.Im > 1.0 then
+                  V := (A - B) * (0.0, -1.0);
+               else
+                  V := Scale (Exp (E), 2.0) * Sin_Complex (Scale (W, 2.0 * H));
+               end if;
                D := Scale (A + B, 2.0 * H);
             else
                V := A + B;

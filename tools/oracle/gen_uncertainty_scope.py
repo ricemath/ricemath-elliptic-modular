@@ -14,7 +14,7 @@ from typing import Any
 
 from mpmath import mp, mpf
 
-setattr(mp, "dps", 80)  # noqa: B010
+mp.prec = 270  # about 80 digits
 ROOT = Path(__file__).resolve().parents[2]
 SIGMA = mpf("1e-3")  # typical std_dev of an output value
 H = mpf("1e-20")  # one-sided step of the slopes

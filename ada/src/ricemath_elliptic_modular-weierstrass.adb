@@ -1,18 +1,18 @@
 with Ada.Numerics;
 
-package body Ricemath_Elliptic_Modular.Weierstrass with
-  SPARK_Mode => Off
+package body Ricemath_Elliptic_Modular.Weierstrass
+  with SPARK_Mode => Off
 is
    use Th.Cx;
 
    C64_Pi : constant Long_Float := Ada.Numerics.Pi;
    Pi     : constant Real := Real (C64_Pi);
 
-   function To_Eta (Z : Complex) return Et.Complex is
-     (Z.Re, Z.Im);
+   function To_Eta (Z : Complex) return Et.Complex
+   is (Z.Re, Z.Im);
 
-   function To_Th (Z : Et.Complex) return Complex is
-     (Z.Re, Z.Im);
+   function To_Th (Z : Et.Complex) return Complex
+   is (Z.Re, Z.Im);
 
    function Zeta_Sigma (Z, Tau : Complex; Sig : Boolean) return Result is
       Reduced : constant Et.Group.Reduce_Result :=
@@ -42,8 +42,9 @@ is
             if Sig then
                return (True, (0.0, 0.0));
             end if;
-            return (False, No_Value_Error
-              ("a pole of the Weierstrass zeta function"));
+            return
+              (False,
+               No_Value_Error ("a pole of the Weierstrass zeta function"));
          end if;
 
          if not W.Success then
@@ -88,18 +89,19 @@ is
                if not D.Success then
                   return D;
                end if;
-               return Th.Cx.Value_C
-                 ((E * W.Value + Th.Cx.Scale (D.Value / A.Value, Pi)) / S);
+               return
+                 Th.Cx.Value_C
+                   ((E * W.Value + Th.Cx.Scale (D.Value / A.Value, Pi)) / S);
             end;
          end;
       end;
    end Zeta_Sigma;
 
-   function Zeta (Z, Tau : Complex) return Result is
-     (Zeta_Sigma (Z, Tau, False));
+   function Zeta (Z, Tau : Complex) return Result
+   is (Zeta_Sigma (Z, Tau, False));
 
-   function Sigma (Z, Tau : Complex) return Result is
-     (Zeta_Sigma (Z, Tau, True));
+   function Sigma (Z, Tau : Complex) return Result
+   is (Zeta_Sigma (Z, Tau, True));
 
    function P_Prime (Z, Tau : Complex) return Result is
       Reduced : constant Et.Group.Reduce_Result :=
@@ -142,8 +144,9 @@ is
             if (A.Value.Re = 0.0 and then A.Value.Im = 0.0)
               or else (Y = 0.0 and then X = Real'Rounding (X))
             then
-               return (False, No_Value_Error
-                 ("a pole of the Weierstrass function"));
+               return
+                 (False,
+                  No_Value_Error ("a pole of the Weierstrass function"));
             end if;
 
             declare
@@ -172,12 +175,16 @@ is
                   Product : constant Complex :=
                     T2.Value * T3.Value * T4z.Value;
                   Num     : constant Complex :=
-                    Product * Product * T2v.Value * T3v.Value * D.Value
+                    Product
+                    * Product
+                    * T2v.Value
+                    * T3v.Value
+                    * D.Value
                     / (A.Value * A.Value * A.Value);
                begin
-                  return Th.Cx.Value_C
-                    (Th.Cx.Scale (Num, -2.0 * Pi * Pi * Pi)
-                     / (S * S * S));
+                  return
+                    Th.Cx.Value_C
+                      (Th.Cx.Scale (Num, -2.0 * Pi * Pi * Pi) / (S * S * S));
                end;
             end;
          end;

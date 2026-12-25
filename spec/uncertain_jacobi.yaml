@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uncertain_jacobi
+module: jacobi
+status: implemented
+row: ELLIPTIC-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS-1
+functions: [jacobi_sn_cn_dn_u, jacobi_sn_cn_dn_propagate, jacobi_sn_u, jacobi_sn_propagate, jacobi_cn_u, jacobi_cn_propagate, jacobi_dn_u, jacobi_dn_propagate, jacobi_am_u, jacobi_am_propagate, jacobi_epsilon_u, jacobi_epsilon_propagate, jacobi_zeta_u, jacobi_zeta_propagate]
+signatures: |
+  pub fn jacobi_sn_cn_dn_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<JacobiFields<T>, UncertainError>
+  pub fn jacobi_sn_cn_dn_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<[Result<Propagated<T, 2>, Unavailable>; 3], UncertainError>
+  pub fn jacobi_sn_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_sn_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_cn_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_cn_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_dn_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_dn_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_am_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_am_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_epsilon_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_epsilon_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_zeta_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_zeta_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+summary: "the _u and _propagate forms of the Jacobi functions sn, cn, dn, am, epsilon and zeta: value, standard deviation, gradient, warnings"
+fixture: values.tsv jacobi_sn
+formula: "variance = sum g_i g_j u_i u_j r_ij; with phi = am(u|m): d phi/du = dn, d phi/dm = -dn dF/dm(phi|m) (implicit derivative of F(phi|m) = u); sn, cn, dn by the chain rule; d epsilon/du = dn^2; d zeta/du = dn^2 - E/K"
+range_note: "u finite, 0 <= m <= 1; near_limit when m +/- 2 std_dev leaves [0, 1]; jacobi_zeta at m = 1 has an infinite slope in m (unavailable when m has a std_dev); the closed forms at m = 1 continue the general branch, so there is no jump"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 22 (derivatives of the Jacobi functions)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the value has the bits of the plain call; gradients agree with the 50-digit numerical derivative of the mpmath functions (tests/data/uncertain_reference.tsv) within 1e-9"
+    test: tests/uncertain_jacobi.rs
+  - route: P
+    what: "all inputs exact gives std_dev 0; _u equals _propagate; std_dev against a fixed-seed Monte Carlo run through the plain function, with one, two and linked inputs"
+    test: tests/uncertain_jacobi.rs
+types: [f32, f64]

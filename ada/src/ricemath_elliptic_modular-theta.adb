@@ -190,7 +190,10 @@ is
                declare
                   T : constant Result :=
                     Theta
-                      (Orders (K), Zc, I * Scale (Tc, Pi), Has_Log => True,
+                      (Orders (K),
+                       Zc,
+                       I * Scale (Tc, Pi),
+                       Has_Log    => True,
                        Log_Factor => Factors (K));
                begin
                   if not T.Success then
@@ -205,8 +208,7 @@ is
          --  Poisson summation: (-i tau)^(-1/2) exp(-i z^2/(pi tau)). Half
          --  shifts exchange theta2 and theta4.
          Common :=
-           -Scale (Ln ((-I) * Tc), 0.5)
-           - I * (Zc / Tc) * Scale (Zc, 1.0 / Pi);
+           -Scale (Ln ((-I) * Tc), 0.5) - I * (Zc / Tc) * Scale (Zc, 1.0 / Pi);
          for K in 1 .. 4 loop
             Factors (K) := Factors (K) + Common;
             if Orders (K) = 1 then

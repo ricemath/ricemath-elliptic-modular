@@ -35,6 +35,82 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "maps an error code to its name, takes no elliptic input",
     ),
     (
+        "curve_add",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_discriminant",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_double",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_is_on_curve",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_is_prime",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_j_invariant",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_j_invariant_fraction",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_neg",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_point_count",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_point_count_bsgs",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_point_count_legendre",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_point_count_work_len",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "curve_scalar_mul",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "euler_factor",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "frobenius_trace",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "l_coefficients",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "l_series",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "l_value_at_1",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
+        "sato_tate_angle",
+        "curve function, not yet offered in the Excel folders (a later task)",
+    ),
+    (
         "version",
         "returns the library version string, takes no elliptic input",
     ),

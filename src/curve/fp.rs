@@ -34,6 +34,7 @@ fn reduce(v: i64, p: u64) -> u64 {
 
 impl CurveFp {
     /// Makes the curve with `A = a mod p`, `B = b mod p` over `F_p`.
+    /// Use it for a prime of good reduction. The test of `p` is exact (Miller and Rabin
     ///
     /// # Usage
     ///
@@ -57,6 +58,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::point_count`], [`crate::curve::Curve::new`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     pub fn new(a: i64, b: i64, p: u64) -> Result<Self, Error> {
         if !(5..1_u64 << 62).contains(&p) {
             return Err(Error::InvalidInput {
@@ -83,6 +85,7 @@ impl CurveFp {
     }
 
     /// The prime `p`.
+    /// Use it to read back the field.
     ///
     /// # Usage
     ///
@@ -98,6 +101,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::new`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn modulus(&self) -> u64 {
         self.p
@@ -111,6 +115,7 @@ impl CurveFp {
     }
 
     /// Tells whether `pt` is on the curve (infinity is; coordinates must be below `p`).
+    /// Use it to check a point before you add it.
     ///
     /// # Usage
     ///
@@ -129,6 +134,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::add`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn is_on_curve(&self, pt: Point) -> bool {
         match pt {
@@ -140,6 +146,7 @@ impl CurveFp {
     }
 
     /// The negative `-pt`.
+    /// Use it with [`CurveFp::add`] for a difference.
     ///
     /// # Usage
     ///
@@ -156,6 +163,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::add`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn neg(&self, pt: Point) -> Point {
         match pt {
@@ -169,6 +177,7 @@ impl CurveFp {
 
     /// The sum `p1 + p2` (chord and tangent). Both points must be on the curve; this is
     /// not checked.
+    /// Use it for the group law.
     ///
     /// # Usage
     ///
@@ -187,6 +196,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::double`], [`CurveFp::scalar_mul`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn add(&self, p1: Point, p2: Point) -> Point {
         let p = self.p;
@@ -209,6 +219,7 @@ impl CurveFp {
     }
 
     /// The double `2 pt`. The point must be on the curve; this is not checked.
+    /// Use it for the tangent step of the group law.
     ///
     /// # Usage
     ///
@@ -226,6 +237,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::add`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn double(&self, pt: Point) -> Point {
         let p = self.p;
@@ -246,6 +258,7 @@ impl CurveFp {
     }
 
     /// The multiple `k pt` by double and add. The point must be on the curve.
+    /// Use it to test the order of a point. `k = 0` gives infinity.
     ///
     /// # Usage
     ///
@@ -264,6 +277,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::add`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn scalar_mul(&self, pt: Point, k: u64) -> Point {
         let mut acc = Point::Infinity;

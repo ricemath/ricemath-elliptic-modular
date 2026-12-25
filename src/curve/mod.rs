@@ -28,6 +28,7 @@ use crate::error::Error;
 use arith::{gcd, i128_to_f64};
 
 /// Tells whether `n` is prime (Miller and Rabin with 12 fixed bases; exact for every `u64`).
+/// Use it to choose the primes for [`CurveFp::new`].
 ///
 /// # Usage
 ///
@@ -43,7 +44,7 @@ use arith::{gcd, i128_to_f64};
 ///
 /// # See also
 ///
-/// [`CurveFp::new`].
+/// [`CurveFp::new`]; [primality test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test).
 #[must_use]
 pub fn is_prime(n: u64) -> bool {
     arith::is_prime(n)
@@ -59,6 +60,7 @@ pub struct Curve {
 
 impl Curve {
     /// Makes the curve `y^2 = x^3 + a x + b`; `4 a^3 + 27 b^2` must not be 0.
+    /// Use it to get the exact discriminant and the `j`-invariant. The products are checked
     ///
     /// # Usage
     ///
@@ -82,6 +84,7 @@ impl Curve {
     /// # See also
     ///
     /// [`Curve::discriminant`], [`CurveFp::new`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     pub fn new(a: i64, b: i64) -> Result<Self, Error> {
         let overflow = Error::NoValue {
             reason: "4 a^3 + 27 b^2 does not fit in i128",
@@ -107,6 +110,7 @@ impl Curve {
     }
 
     /// The discriminant `-16 (4 A^3 + 27 B^2)`, exact.
+    /// Use it to find the primes of bad reduction of the short model.
     ///
     /// # Usage
     ///
@@ -122,12 +126,14 @@ impl Curve {
     /// # See also
     ///
     /// [`Curve::j_invariant_fraction`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn discriminant(&self) -> i128 {
         self.sum * -16
     }
 
     /// The coefficients `(A, B)`.
+    /// Use it to read back what [`Curve::new`] got.
     ///
     /// # Usage
     ///
@@ -143,6 +149,7 @@ impl Curve {
     /// # See also
     ///
     /// [`Curve::new`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn coefficients(&self) -> (i64, i64) {
         (self.a, self.b)
@@ -150,6 +157,7 @@ impl Curve {
 
     /// The `j`-invariant `1728 * 4 A^3 / (4 A^3 + 27 B^2)` as a reduced fraction
     /// `(numerator, denominator)` with a positive denominator.
+    /// Use it when you need the exact value. A curve with `A = 0` has `j = 0`.
     ///
     /// # Usage
     ///
@@ -169,6 +177,7 @@ impl Curve {
     /// # See also
     ///
     /// [`Curve::j_invariant`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     pub fn j_invariant_fraction(&self) -> Result<(i128, i128), Error> {
         let a3 = i128::from(self.a) * i128::from(self.a) * i128::from(self.a);
         let num = a3.checked_mul(6912).ok_or(Error::NoValue {
@@ -186,6 +195,7 @@ impl Curve {
     }
 
     /// The `j`-invariant as `f64`.
+    /// Use it for plots and for comparison. The fraction is exact; the quotient has a
     ///
     /// # Usage
     ///
@@ -207,6 +217,7 @@ impl Curve {
     /// # See also
     ///
     /// [`Curve::j_invariant_fraction`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     pub fn j_invariant(&self) -> Result<f64, Error> {
         let (n, d) = self.j_invariant_fraction()?;
         Ok(i128_to_f64(n) / i128_to_f64(d))

@@ -25,7 +25,7 @@ fn check_hasse(a_p: i64, p: u64) -> Result<(), Error> {
     Ok(())
 }
 
-/// The Frobenius trace `a_p = p + 1 - count`.
+/// The Frobenius trace `a_p = p + 1 - count`. Use it after a point count.
 ///
 /// # Usage
 ///
@@ -45,7 +45,7 @@ fn check_hasse(a_p: i64, p: u64) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// [`sato_tate_angle`].
+/// [`sato_tate_angle`]; [Hasse's theorem](https://en.wikipedia.org/wiki/Hasse%27s_theorem_on_elliptic_curves).
 pub fn frobenius_trace(p: u64, count: u64) -> Result<i64, Error> {
     if !(2..1_u64 << 62).contains(&p) {
         return Err(bad_input("p", "must satisfy 2 <= p < 2^62"));
@@ -57,6 +57,7 @@ pub fn frobenius_trace(p: u64, count: u64) -> Result<i64, Error> {
 }
 
 /// The Sato and Tate angle `theta = arccos(a_p / (2 sqrt p))` in radians, in `[0, pi]`.
+/// Use it for a Sato and Tate histogram.
 ///
 /// # Usage
 ///
@@ -76,7 +77,7 @@ pub fn frobenius_trace(p: u64, count: u64) -> Result<i64, Error> {
 ///
 /// # See also
 ///
-/// [`frobenius_trace`].
+/// [`frobenius_trace`]; [Sato-Tate conjecture](https://en.wikipedia.org/wiki/Sato%E2%80%93Tate_conjecture).
 pub fn sato_tate_angle(a_p: i64, p: u64) -> Result<f64, Error> {
     if p < 2 {
         return Err(bad_input("p", "must be at least 2"));
@@ -87,7 +88,7 @@ pub fn sato_tate_angle(a_p: i64, p: u64) -> Result<f64, Error> {
 }
 
 /// The Euler factor `1 / (1 - a_p p^-s + p^(1 - 2 s))` at a good prime; at a bad prime
-/// (`good = false`) the last term is left out.
+/// (`good = false`) the last term is left out. Use it for an Euler product.
 ///
 /// # Usage
 ///
@@ -109,7 +110,7 @@ pub fn sato_tate_angle(a_p: i64, p: u64) -> Result<f64, Error> {
 ///
 /// # See also
 ///
-/// [`l_series`].
+/// [`l_series`]; [Euler product](https://en.wikipedia.org/wiki/Euler_product).
 pub fn euler_factor(a_p: i64, p: u64, good: bool, s: f64) -> Result<f64, Error> {
     if p < 2 {
         return Err(bad_input("p", "must be at least 2"));
@@ -150,7 +151,8 @@ fn least_factor(n: usize) -> usize {
 }
 
 /// The coefficients `a_1 ..= a_M` of the L-series from the `a_p` of the caller. Index `i`
-/// of each slice is the integer `n = i + 1`: `out[0] = a_1 = 1`.
+/// of each slice is the integer `n = i + 1`: `out[0] = a_1 = 1`. Use it once you have `a_p`
+/// for each prime up to `M`.
 ///
 /// `ap[p - 1]` is `a_p` for each prime `p <= M`; `bad[p - 1]` is true at a bad prime.
 /// Entries at other indices are not read. The rules: `a_(p^(k+1)) = a_p a_(p^k) - p a_(p^(k-1))`
@@ -182,7 +184,7 @@ fn least_factor(n: usize) -> usize {
 ///
 /// # See also
 ///
-/// [`l_series`], [`l_value_at_1`].
+/// [`l_series`], [`l_value_at_1`]; [Hasse-Weil L-function](https://en.wikipedia.org/wiki/Hasse%E2%80%93Weil_zeta_function).
 pub fn l_coefficients(ap: &[i64], bad: &[bool], out: &mut [i64]) -> Result<(), Error> {
     let len = out.len();
     if ap.len() < len || bad.len() < len {
@@ -243,6 +245,7 @@ pub fn l_coefficients(ap: &[i64], bad: &[bool], out: &mut [i64]) -> Result<(), E
 }
 
 /// The partial sum `sum a_n n^-s` for `n <= M`, with a bound of the rest, for real `s > 3/2`.
+/// Use it to check an Euler product or estimate `L(E, s)`.
 ///
 /// The bound uses `|a_n| <= d(n) sqrt n` and `d(n) <= 1.54 n^(1/3)` (the constant is a
 /// maximum of `d(n) / n^(1/3)` found by a computer search; read: none, not proved here),
@@ -268,7 +271,7 @@ pub fn l_coefficients(ap: &[i64], bad: &[bool], out: &mut [i64]) -> Result<(), E
 ///
 /// # See also
 ///
-/// [`l_coefficients`], [`l_value_at_1`].
+/// [`l_coefficients`], [`l_value_at_1`]; [Dirichlet series](https://en.wikipedia.org/wiki/Dirichlet_series).
 pub fn l_series(coeffs: &[i64], s: f64) -> Result<LValue, Error> {
     if coeffs.is_empty() {
         return Err(bad_input("coeffs", "must not be empty"));
@@ -294,7 +297,8 @@ pub fn l_series(coeffs: &[i64], s: f64) -> Result<LValue, Error> {
 }
 
 /// `L(E, 1) = (1 + w) sum a_n / n exp(-2 pi n / sqrt N)` for the conductor `N` and the root
-/// number `w` (`1` or `-1`), with a bound of the rest (`|a_n / n| <= 2`).
+/// number `w` (`1` or `-1`), with a bound of the rest (`|a_n / n| <= 2`). Use it to get
+/// `L(E, 1)` from the coefficients.
 ///
 /// # Usage
 ///
@@ -316,7 +320,7 @@ pub fn l_series(coeffs: &[i64], s: f64) -> Result<LValue, Error> {
 ///
 /// # See also
 ///
-/// [`l_coefficients`].
+/// [`l_coefficients`]; [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
 pub fn l_value_at_1(coeffs: &[i64], conductor: u64, root_number: i32) -> Result<LValue, Error> {
     if coeffs.is_empty() {
         return Err(bad_input("coeffs", "must not be empty"));

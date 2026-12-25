@@ -23,7 +23,8 @@ fn plan(p: u64) -> (u64, u64) {
 
 /// The length of the `work` slice that [`CurveFp::point_count_bsgs`] needs for the prime `p`:
 /// the number of baby steps, about `1.4 p^(1/4)`. [`CurveFp::point_count`] sums Legendre
-/// symbols for `p <= 4096` and ignores `work` there.
+/// symbols for `p <= 4096` and ignores `work` there. Use it to size the slice for
+/// [`CurveFp::point_count`].
 ///
 /// # Usage
 ///
@@ -39,7 +40,7 @@ fn plan(p: u64) -> (u64, u64) {
 ///
 /// # See also
 ///
-/// [`CurveFp::point_count`].
+/// [`CurveFp::point_count`]; [baby-step giant-step](https://en.wikipedia.org/wiki/Baby-step_giant-step).
 #[must_use]
 pub fn point_count_work_len(p: u64) -> usize {
     usize::try_from(plan(p).1).unwrap_or(usize::MAX)
@@ -84,6 +85,7 @@ impl CurveFp {
 
     /// The number of points with infinity, as `p + 1` plus the sum of the Legendre symbols
     /// of `x^3 + A x + B` over `x` in `0..p`. It takes about `p log p` steps.
+    /// Use it for small `p` (a few thousand at most) and to check the other method.
     ///
     /// # Usage
     ///
@@ -100,6 +102,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::point_count`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     #[must_use]
     pub fn point_count_legendre(&self) -> u64 {
         let mut total = i64::try_from(self.p).unwrap_or(0) + 1;
@@ -111,6 +114,7 @@ impl CurveFp {
 
     /// The number of points with infinity: [`CurveFp::point_count_legendre`] for
     /// `p <= 4096`, else [`CurveFp::point_count_bsgs`].
+    /// Use it to get `a_p = p + 1 - count`. Give a `work` slice of at least
     ///
     /// # Usage
     ///
@@ -135,6 +139,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`crate::curve::frobenius_trace`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     pub fn point_count(&self, work: &mut [u64]) -> Result<u64, Error> {
         if self.p <= LEGENDRE_MAX {
             Ok(self.point_count_legendre())
@@ -147,6 +152,7 @@ impl CurveFp {
     /// interval, with random points from a fixed seed. When more than one candidate is left,
     /// more points of the curve and of its quadratic twist cut the list (the two counts add
     /// to `2 p + 2`). The result is the same for every call.
+    /// Use it for `p` above a few thousand; it needs about `p^(1/4)` values of `work` and
     ///
     /// # Usage
     ///
@@ -171,6 +177,7 @@ impl CurveFp {
     /// # See also
     ///
     /// [`CurveFp::point_count`].
+    /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     pub fn point_count_bsgs(&self, work: &mut [u64]) -> Result<u64, Error> {
         let p = self.p;
         let (width, m) = plan(p);

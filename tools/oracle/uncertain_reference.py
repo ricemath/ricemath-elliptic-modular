@@ -77,28 +77,28 @@ F = {
 }
 
 
-def _sn(u: object, m: object) -> object:
+def _sn(u: Any, m: Any) -> Any:
     return mp.ellipfun("sn", u, m=m)
 
 
-def _cn(u: object, m: object) -> object:
+def _cn(u: Any, m: Any) -> Any:
     return mp.ellipfun("cn", u, m=m)
 
 
-def _dn(u: object, m: object) -> object:
+def _dn(u: Any, m: Any) -> Any:
     return mp.ellipfun("dn", u, m=m)
 
 
-def _am(u: object, m: object) -> object:
+def _am(u: Any, m: Any) -> Any:
     """Amplitude from sn and cn (the points below keep it inside one period)."""
     return mp.atan2(_sn(u, m), _cn(u, m))
 
 
-def _epsilon(u: object, m: object) -> object:
+def _epsilon(u: Any, m: Any) -> Any:
     return mp.ellipe(_am(u, m), m)
 
 
-def _zeta(u: object, m: object) -> object:
+def _zeta(u: Any, m: Any) -> Any:
     return _epsilon(u, m) - u * mp.ellipe(m) / mp.ellipk(m)
 
 

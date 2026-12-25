@@ -184,7 +184,7 @@ func propagateStdDev(g, u []float64, r [][]float64) (float64, error) {
 	}
 	w := make([]float64, n)
 	for i, gi := range g {
-		ui := u[i] //nolint:gosec // the lengths are checked above
+		ui := u[i]
 		if !(ui >= 0 && !math.IsInf(ui, 0)) {
 			return 0, &BadStdDevError{}
 		}

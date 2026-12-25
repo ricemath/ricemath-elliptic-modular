@@ -8,15 +8,6 @@ from time import monotonic
 from test_replay import read_results
 from test_threads import outcome
 
-PROBE = (
-    "import sys\n"
-    "check = getattr(sys, '_is_gil_enabled', None)\n"
-    "before = None if check is None else check()\n"
-    "import pyrmathellipticmodular\n"
-    "after = None if check is None else check()\n"
-    "print(before, after)\n"
-)
-
 
 def test_four_threads_equal_one_thread() -> None:
     """Given four workers, when replaying every row, then each result equals the serial one."""
@@ -33,8 +24,23 @@ def test_four_threads_equal_one_thread() -> None:
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when the package loads, then it is still off."""
-    result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", PROBE], capture_output=True, text=True, check=True, timeout=60
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys\n"
+                "check = getattr(sys, '_is_gil_enabled', None)\n"
+                "before = None if check is None else check()\n"
+                "import pyrmathellipticmodular\n"
+                "after = None if check is None else check()\n"
+                "print(before, after)\n"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
     )
     before, after = result.stdout.split()
     if before == "False":

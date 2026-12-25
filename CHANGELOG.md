@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Uncertain numbers: `_u` and `_propagate` forms of `ellipk`, `ellipe`, `ellipf`, `ellipe_incomplete`, `ellippi` and `ellippi_incomplete` in `complete` (f64 and f32), with exact partial derivatives, `near_limit` warnings, `Unavailable` where a slope is infinite, and corner handling at `phi = pi/2 + k pi` and `m = 0`. The plain functions do not change. `docs/uncertainty-scope.md` now lists the `phi` seam of `ellippi_incomplete`.
 - Excel XLL: `ELLIPTIC.EISENSTEIN_E2` is a function of the add-in (over `rm_elliptic_eisenstein_e2`). `automorphy_factor` is not in the XLL or the Office.js add-in: it needs a `Reduced` value from `reduce_tau`, which a cell cannot hold. `tests/folder_coverage.rs` checks each folder against the C header.
 - Uncertain numbers: new `no_std` module `uncertain` with `Measured`, `Uncertain`, `Warning`, `UncertainError`, `Propagated`, and the helpers `propagate_std_dev`, `check_correlation`, `near_limit`, `seam`, `require_slope` and `round_once`. No plain function changes.
 - Uncertain numbers (preparation, no change to any function or result): `tests/plain_api_unchanged.rs` pins every public Rust signature, every C function and the result bits of the real scalar functions; `benches/plain_calls.rs` times the three most used calls (numbers in `docs/benchmarks.md`); `docs/uncertainty-scope.md` lists each function with its decision, limits and seams.

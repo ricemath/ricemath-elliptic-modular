@@ -13,7 +13,13 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-elliptic-modular = { path = "../.." }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+ricemath-elliptic-modular-capi = { path = "../../capi" }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 # The package is its own workspace (the root excludes it). The lint tables are copies of the root
 # [workspace.lints] tables, so that the package uses `[lints] workspace = true` as every package.

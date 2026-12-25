@@ -9,7 +9,7 @@ Feature: pyo3 Cargo package python/pyo3
   Scenario: package manifest matches the rules
     Given python/pyo3/Cargo.toml
     When it is parsed
-    Then it has crate-type cdylib, a path dependency on the crate, pyo3 pinned to one exact version with features abi3-py311 and extension-module, and the same lint tables as the root
+    Then it has crate-type cdylib, a path dependency on the crate, pyo3 pinned to one exact version with feature extension-module (abi3-py311 comes from the default feature abi3), and the same lint tables as the root
 
   Scenario: native module imports
     Given the package built by the gate

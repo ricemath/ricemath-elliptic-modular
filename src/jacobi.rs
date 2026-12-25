@@ -924,111 +924,392 @@ pub fn jacobi_sn_cn_dn_propagate<T: Float>(
     three_outputs(v, s, r, true)
 }
 
-macro_rules! single_forms {
-    ($u:ident, $prop:ident, $plain:ident, $idx:ident, $what:literal) => {
-        #[doc = concat!("Computes ", $what, " with its standard deviation. Use it when `u` or `m` has an uncertainty.")]
-        ///
-        /// # Usage
-        ///
-        /// One [`Measured`] argument for each real input, in the order of the plain function. The value has the
-        /// bits of the plain result; the standard deviation comes from the exact partial derivatives. A nominal
-        /// `m` outside `[0, 1]` is the plain error; within 2 standard deviations of 0 or 1 the result has the
-        /// `near_limit` warning that names `m`.
-        ///
-        /// # Examples
-        ///
-        /// ```
-        #[doc = concat!("use ricemath_elliptic_modular::jacobi::{", stringify!($plain), ", ", stringify!($u), ", Measured};")]
-        #[doc = concat!("let r = ", stringify!($u), "(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();")]
-        #[doc = concat!("assert_eq!(r.value, ", stringify!($plain), "(0.3_f64, 0.5).unwrap());")]
-        /// assert!(r.std_dev > 0.0);
-        /// ```
-        ///
-        /// # See also
-        ///
-        #[doc = concat!("[`", stringify!($prop), "`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).")]
-        ///
-        /// # Errors
-        ///
-        /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
-        pub fn $u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-            let v = [u.value(), m.value()];
-            let s = [u.std_dev(), m.std_dev()];
-            one_output(v, s, None, false, $idx, $plain).map(|p| p.output)
-        }
-
-        #[doc = concat!("Computes ", $what, ", its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.")]
-        ///
-        /// # Usage
-        ///
-        /// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient
-        /// holds the partial derivative of every input, also of an exact one; where one is infinite the call gives
-        /// [`UncertainError::Unavailable`].
-        ///
-        /// # Examples
-        ///
-        /// ```
-        #[doc = concat!("use ricemath_elliptic_modular::jacobi::", stringify!($prop), ";")]
-        #[doc = concat!("let p = ", stringify!($prop), "([0.3_f64, 0.5], [0.01, 0.01], None).unwrap();")]
-        /// assert!(p.gradient.iter().all(|g| g.is_finite()));
-        /// ```
-        ///
-        /// # See also
-        ///
-        #[doc = concat!("[`", stringify!($u), "`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).")]
-        ///
-        /// # Errors
-        ///
-        /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
-        pub fn $prop<T: Float>(
-            v: [T; 2],
-            s: [T; 2],
-            r: Option<&[[T; 2]; 2]>,
-        ) -> Result<Propagated<T, 2>, UncertainError> {
-            one_output(v, s, r, true, $idx, $plain)
-        }
-    };
+/// Computes the Jacobi sine sn(u | m) with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_sn`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives. A nominal
+/// `m` outside `[0, 1]` is the plain error; within 2 standard deviations of 0 or 1 the result has the
+/// `near_limit` warning that names `m`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_sn, jacobi_sn_u, Measured};
+/// let r = jacobi_sn_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_sn(0.3_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+pub fn jacobi_sn_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    one_output(v, s, None, false, D_SN, jacobi_sn).map(|p| p.output)
 }
 
-single_forms!(
-    jacobi_sn_u,
-    jacobi_sn_propagate,
-    jacobi_sn,
-    D_SN,
-    "the Jacobi sine sn(u | m)"
-);
-single_forms!(
-    jacobi_cn_u,
-    jacobi_cn_propagate,
-    jacobi_cn,
-    D_CN,
-    "the Jacobi cosine cn(u | m)"
-);
-single_forms!(
-    jacobi_dn_u,
-    jacobi_dn_propagate,
-    jacobi_dn,
-    D_DN,
-    "the Jacobi delta amplitude dn(u | m)"
-);
-single_forms!(
-    jacobi_am_u,
-    jacobi_am_propagate,
-    jacobi_am,
-    D_AM,
-    "the Jacobi amplitude am(u | m)"
-);
-single_forms!(
-    jacobi_epsilon_u,
-    jacobi_epsilon_propagate,
-    jacobi_epsilon,
-    D_EPS,
-    "the Jacobi epsilon function"
-);
-single_forms!(
-    jacobi_zeta_u,
-    jacobi_zeta_propagate,
-    jacobi_zeta,
-    D_ZETA,
-    "the Jacobi zeta function"
-);
+/// Computes the Jacobi sine sn(u | m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient
+/// holds the partial derivative of every input, also of an exact one; where one is infinite the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_sn_propagate;
+/// let p = jacobi_sn_propagate([0.3_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn jacobi_sn_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    one_output(v, s, r, true, D_SN, jacobi_sn)
+}
+
+/// Computes the Jacobi cosine cn(u | m) with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_cn`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives. A nominal
+/// `m` outside `[0, 1]` is the plain error; within 2 standard deviations of 0 or 1 the result has the
+/// `near_limit` warning that names `m`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_cn, jacobi_cn_u, Measured};
+/// let r = jacobi_cn_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_cn(0.3_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_cn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+pub fn jacobi_cn_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    one_output(v, s, None, false, D_CN, jacobi_cn).map(|p| p.output)
+}
+
+/// Computes the Jacobi cosine cn(u | m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient
+/// holds the partial derivative of every input, also of an exact one; where one is infinite the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_cn_propagate;
+/// let p = jacobi_cn_propagate([0.3_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_cn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn jacobi_cn_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    one_output(v, s, r, true, D_CN, jacobi_cn)
+}
+
+/// Computes the Jacobi delta amplitude dn(u | m) with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_dn`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives. A nominal
+/// `m` outside `[0, 1]` is the plain error; within 2 standard deviations of 0 or 1 the result has the
+/// `near_limit` warning that names `m`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_dn, jacobi_dn_u, Measured};
+/// let r = jacobi_dn_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_dn(0.3_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_dn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+pub fn jacobi_dn_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    one_output(v, s, None, false, D_DN, jacobi_dn).map(|p| p.output)
+}
+
+/// Computes the Jacobi delta amplitude dn(u | m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient
+/// holds the partial derivative of every input, also of an exact one; where one is infinite the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_dn_propagate;
+/// let p = jacobi_dn_propagate([0.3_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_dn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn jacobi_dn_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    one_output(v, s, r, true, D_DN, jacobi_dn)
+}
+
+/// Computes the Jacobi amplitude am(u | m) with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_am`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives. A nominal
+/// `m` outside `[0, 1]` is the plain error; within 2 standard deviations of 0 or 1 the result has the
+/// `near_limit` warning that names `m`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_am, jacobi_am_u, Measured};
+/// let r = jacobi_am_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_am(0.3_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_am_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+pub fn jacobi_am_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    one_output(v, s, None, false, D_AM, jacobi_am).map(|p| p.output)
+}
+
+/// Computes the Jacobi amplitude am(u | m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient
+/// holds the partial derivative of every input, also of an exact one; where one is infinite the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_am_propagate;
+/// let p = jacobi_am_propagate([0.3_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_am_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn jacobi_am_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    one_output(v, s, r, true, D_AM, jacobi_am)
+}
+
+/// Computes the Jacobi epsilon function with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_epsilon`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives. A nominal
+/// `m` outside `[0, 1]` is the plain error; within 2 standard deviations of 0 or 1 the result has the
+/// `near_limit` warning that names `m`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_epsilon, jacobi_epsilon_u, Measured};
+/// let r = jacobi_epsilon_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_epsilon(0.3_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_epsilon_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+pub fn jacobi_epsilon_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    one_output(v, s, None, false, D_EPS, jacobi_epsilon).map(|p| p.output)
+}
+
+/// Computes the Jacobi epsilon function, its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient
+/// holds the partial derivative of every input, also of an exact one; where one is infinite the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_epsilon_propagate;
+/// let p = jacobi_epsilon_propagate([0.3_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_epsilon_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn jacobi_epsilon_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    one_output(v, s, r, true, D_EPS, jacobi_epsilon)
+}
+
+/// Computes the Jacobi zeta function with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_zeta`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives. A nominal
+/// `m` outside `[0, 1]` is the plain error; within 2 standard deviations of 0 or 1 the result has the
+/// `near_limit` warning that names `m`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_zeta, jacobi_zeta_u, Measured};
+/// let r = jacobi_zeta_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_zeta(0.3_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_zeta_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+pub fn jacobi_zeta_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    one_output(v, s, None, false, D_ZETA, jacobi_zeta).map(|p| p.output)
+}
+
+/// Computes the Jacobi zeta function, its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient
+/// holds the partial derivative of every input, also of an exact one; where one is infinite the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_zeta_propagate;
+/// let p = jacobi_zeta_propagate([0.3_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_zeta_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn jacobi_zeta_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    one_output(v, s, r, true, D_ZETA, jacobi_zeta)
+}

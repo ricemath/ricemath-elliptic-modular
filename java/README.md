@@ -1,7 +1,7 @@
 
 # ellipticmodular, for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [COBOL](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/cobol/README.md) | [Java](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [COBOL](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/cobol/README.md) | [Java](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
 The Java package `com.ricemath.ellipticmodular` calls the C library of this repository through the Foreign Function and Memory API.
@@ -9,7 +9,23 @@ You give the library a number. It gives back the value, or an `EllipticException
 
 ## Install
 
-Java 25 or later is needed. The jar holds the C library for each platform, so no C library has to be installed.
+Java 25 or later is needed. The package is not on Maven Central yet. Until then, build it from the source. In a copy of this repository, run:
+
+```sh
+cargo build --release -p ricemath-elliptic-modular-capi
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/ellipticmodular/*.java
+jar --create --file target/java/ricemath-elliptic-modular.jar -C target/java/classes .
+```
+
+Put the jar on the class path of your program. Start the JVM with the system property `ricemath.elliptic-modular.lib` set to the C library that `cargo build` made in `target/release/`:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-elliptic-modular.jar:. \
+  -Dricemath.elliptic-modular.lib=<path of the copy>/target/release/libricemath_elliptic_modular_capi.so Example
+```
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -27,19 +43,9 @@ Gradle:
 implementation 'com.ricemath:ricemath-elliptic-modular:0.1.2'
 ```
 
-Platforms in the jar: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64 and Windows x86_64. On another platform the loader throws an error that names the platform and the property `ricemath.elliptic-modular.lib`. Set that property to a C library that you built to use it there.
+The jar will hold the C library for each platform: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64 and Windows x86_64. On another platform the loader throws an error that names the platform and the property `ricemath.elliptic-modular.lib`. Set that property to a C library that you built to use it there.
 
 The loader copies the library from `native/<os>-<arch>/` in the jar to a private temporary folder of the process, loads it, and removes it when the process ends.
-
-The workflow `.github/workflows/maven.yml` builds the jar on real runners and publishes it to Maven Central on a `v*` tag.
-
-To build the package from a checkout of this repository instead:
-
-```sh
-cargo build --release -p ricemath-elliptic-modular-capi
-mkdir -p target/java/classes
-javac -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/ellipticmodular/*.java
-```
 
 The package finds the C library in this order: the system property `ricemath.elliptic-modular.lib`, the environment variable `RICEMATH_ELLIPTIC_MODULAR_LIB`, then the platform library path. Start the JVM with `--enable-native-access=ALL-UNNAMED`.
 

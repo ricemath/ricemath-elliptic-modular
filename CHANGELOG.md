@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python (ctypes layer): the curve functions (`curve_*`, `frobenius_trace`, `sato_tate_angle`, `euler_factor`, `l_coefficients`, `l_series`, `l_value_at_1`), test `python/tests/test_curve.py`
 - C library: exports for the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`), `double` only; `tools/gen_capi.py` writes them to the header. Other languages follow in later tasks.
 - Curves over prime fields: new module `curve` (`no_std`, no allocation) with `Curve`, `CurveFp`, `Point`, point counts (Legendre sum, and baby steps and giant steps with a fixed seed up to p < 2^62), `frobenius_trace`, `sato_tate_angle`, `euler_factor`, `l_coefficients`, `l_series` and `l_value_at_1`. New oracle `tools/oracle/gen_curve.py` and data `tests/data/curve.tsv`; see `docs/expansion/curves-over-prime-fields.md`. No present function changes.
 - Uncertain numbers: `_u` and `_propagate` forms of `jacobi_sn_cn_dn`, `jacobi_sn`, `jacobi_cn`, `jacobi_dn`, `jacobi_am`, `jacobi_epsilon` and `jacobi_zeta` (f64 and f32), with exact partial derivatives (implicit derivative of the amplitude, Carlson forms for the parameter), `near_limit` warnings for `m`, and `Unavailable` for `jacobi_zeta` at `m = 1`. The reference table `tests/data/uncertain_reference.tsv` has 42 new rows. The plain functions do not change.

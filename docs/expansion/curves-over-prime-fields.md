@@ -94,7 +94,7 @@ The tests checked p = 1000003 and 1000000000039 and 2305843009213693951 in the s
 - The constant 1.54 in the bound for `s > 11/6` comes from a computer search of `d(n) / n^(1/3)`,
   not from a proof.
 - Primes `p = 2`, `p = 3` and primes of bad reduction of the short model: the caller gives `a_p`.
-- Languages with these functions now: Rust and C (`capi/`, `double` only, test `capi/tests/curve_exports.rs`). C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: a later task. `go/`: not part of the C binding task.
+- Languages with these functions now: Rust, C (`capi/`, `double` only, test `capi/tests/curve_exports.rs`) and Python (ctypes layer, `python/tests/test_curve.py`; the pyo3 module has no curve functions yet). C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: a later task. `go/`: not part of the C binding task.
 
 ## The C exports (header `capi/include/ricemath_elliptic.h`)
 

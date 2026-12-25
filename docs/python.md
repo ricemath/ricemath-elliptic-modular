@@ -228,6 +228,30 @@ The optional attributes `expected`, `found`, `index`, `expected_value`, and
 absent field name or reason is an empty string. No shared last-error record is
 used.
 
+## Curves over a prime field
+
+These functions work on `y^2 = x^3 + a x + b` with whole-number `a` and `b`. They have no `float` form. A point is `None` (the point at infinity) or a pair `(x, y)` of whole numbers. They need the C library (ctypes layer); the pyo3 module has no curve functions yet, but the package gives these names in both cases.
+
+```python
+import pyrmathellipticmodular as m
+
+m.curve_point_count(-16, 16, 101)         # 99, the number of points over F_101
+m.frobenius_trace(101, 99)                # 3, which is 101 + 1 - 99
+m.curve_scalar_mul(1, 1, 101, (0, 1), 2)  # (76, 62)
+m.sato_tate_angle(-2, 5)                  # 2.0344439357957027
+```
+
+| Function | What it gives |
+|---|---|
+| `curve_discriminant(a, b)`, `curve_j_invariant(a, b)`, `curve_j_invariant_fraction(a, b)` | exact discriminant, j-invariant as float, as reduced `(num, den)` |
+| `curve_is_on_curve(a, b, p, pt)`, `curve_neg`, `curve_double`, `curve_add(a, b, p, p1, p2)`, `curve_scalar_mul(a, b, p, pt, k)` | point arithmetic over `F_p` |
+| `curve_point_count`, `curve_point_count_legendre`, `curve_point_count_bsgs` `(a, b, p)` | number of points; the work memory is made for you |
+| `curve_point_count_work_len(p)`, `curve_is_prime(n)` | work length, primality |
+| `frobenius_trace(p, count)`, `sato_tate_angle(a_p, p)`, `euler_factor(a_p, p, good, s)` | trace, angle, Euler factor |
+| `l_coefficients(ap, bad)`, `l_series(coeffs, s)`, `l_value_at_1(coeffs, conductor, root_number)` | coefficients; `(value, tail_bound)` |
+
+An invalid input (for example `p` not prime) raises `InvalidInputError`. The test is `python/tests/test_curve.py`; it reads `tests/data/curve.tsv` in place.
+
 ## Threads
 
 The C library has no stored state. Each Python call creates its own output and

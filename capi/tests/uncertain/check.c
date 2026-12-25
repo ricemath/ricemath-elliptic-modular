@@ -5,9 +5,8 @@
 #include <string.h>
 #include "ricemath_elliptic_uncertain.h"
 #include "other_library.h"
-#include "ricemath_elliptic_uncertain.h"
 
-#define STATIC_CHECK(name, cond) typedef char name[(cond) ? 1 : -1]
+#define STATIC_CHECK(name, cond) typedef char(name)[(cond) ? 1 : -1]
 STATIC_CHECK(m_size, sizeof(rm_measured) == 16);
 STATIC_CHECK(m_v, offsetof(rm_measured, value) == 0);
 STATIC_CHECK(m_s, offsetof(rm_measured, std_dev) == 8);
@@ -29,8 +28,14 @@ int main(void) {
   const char *c = rm_elliptic_note_text(RM_ELLIPTIC_NOTE_UNAVAILABLE);
   const char *d = rm_elliptic_note_text(-12345);
   const char *e = rm_elliptic_note_text(99);
-  if (!a || !b || !c || !d || !e) return 1;
-  if (!strcmp(a, b) || !strcmp(a, c) || !strcmp(b, c)) return 2;
-  if (!*d || !*e) return 3;
+  if (!a || !b || !c || !d || !e) {
+    return 1;
+  }
+  if (!strcmp(a, b) || !strcmp(a, c) || !strcmp(b, c)) {
+    return 2;
+  }
+  if (!*d || !*e) {
+    return 3;
+  }
   return 0;
 }

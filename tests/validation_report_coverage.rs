@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 /// Documented functions that are not in `docs/validation-report.json`, each with the reason.
 /// A function in this list must not be in the report, and must have a section in the pages.
-const NOT_IN_REPORT: [(&str, &str); 11] = [
+const NOT_IN_REPORT: [(&str, &str); 24] = [
     (
         "Curve::new",
         "integer curve method; checked against tests/data/curve.tsv by tests/curve.rs, a format the report does not read",
@@ -45,6 +45,58 @@ const NOT_IN_REPORT: [(&str, &str); 11] = [
     (
         "l_value_at_1",
         "checked against tests/data/curve.tsv by tests/curve.rs, a format the report does not read",
+    ),
+    (
+        "curve_add",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_discriminant",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_double",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_is_on_curve",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_is_prime",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_j_invariant",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_j_invariant_fraction",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_neg",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_point_count",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_point_count_bsgs",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_point_count_legendre",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_point_count_work_len",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
+    ),
+    (
+        "curve_scalar_mul",
+        "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read",
     ),
     (
         "Reduced::automorphy_factor",

@@ -205,14 +205,12 @@ fn step_floor(v: f64) -> f64 {
 ///
 /// `g` is the exact derivative in `f64`; `step` is the step of the value across a seam that
 /// lies within 2 standard deviations of the nominal point (`None` when there is none).
-#[allow(clippy::too_many_arguments)]
 fn finish<T: Float>(
     name: &'static str,
     v: T,
     s: T,
     plain: T,
-    g: f64,
-    step: Option<f64>,
+    (g, step): (f64, Option<f64>),
     corr: Option<&[[T; 1]; 1]>,
     strict: bool,
 ) -> Result<Propagated<T, 1>, UncertainError> {
@@ -305,8 +303,7 @@ fn nome_core<T: Float>(
         m,
         sd,
         plain,
-        nome_slope(m64),
-        nome_step(m64, u),
+        (nome_slope(m64), nome_step(m64, u)),
         r,
         strict,
     )
@@ -436,8 +433,7 @@ fn pfn_core<T: Float>(
         q,
         sd,
         plain,
-        pfn_slope(q64),
-        pfn_step(q64, u),
+        (pfn_slope(q64), pfn_step(q64, u)),
         r,
         strict,
     )

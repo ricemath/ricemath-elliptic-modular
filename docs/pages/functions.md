@@ -560,6 +560,13 @@ Each function below has a plain call, shown first in its own section, and an unc
 | `jacobi_am(u, m)` | `jacobi_am_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
 | `jacobi_epsilon(u, m)` | `jacobi_epsilon_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
 | `jacobi_zeta(u, m)` | `jacobi_zeta_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | m = 1 with std_dev above 0 (u = 0 is exact) |
+| `jacobi_sn_cn_dn_any_m(u, m)` | `jacobi_sn_cn_dn_any_m_u(Measured u, Measured m)` (sn, cn, dn each a result) | m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump) | none |
+| `jacobi_sn_any_m(u, m)` | `jacobi_sn_any_m_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump) | none |
+| `jacobi_cn_any_m(u, m)` | `jacobi_cn_any_m_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump) | none |
+| `jacobi_dn_any_m(u, m)` | `jacobi_dn_any_m_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump) | none |
+| `jacobi_arcsn(x, m)` | `jacobi_arcsn_u(Measured x, Measured m)` | x or m within 2 std_dev of the end of its range (x in [-1, 1], m in [0, 1]) | x at an end of its range with std_dev above 0 (the slope is infinite) |
+| `jacobi_arccn(x, m)` | `jacobi_arccn_u(Measured x, Measured m)` | x or m within 2 std_dev of the end of its range (x in [-1, 1], m in [0, 1]) | x at an end of its range with std_dev above 0 (the slope is infinite) |
+| `jacobi_arcdn(x, m)` | `jacobi_arcdn_u(Measured x, Measured m)` | x or m within 2 std_dev of the end of its range (x in [sqrt(1 - m), 1], m in [0, 1]) | x at an end of its range with std_dev above 0 (the slope is infinite) |
 
 Side by side for `carlson_rf`:
 

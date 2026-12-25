@@ -1328,7 +1328,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_j_invariant](#curve_j_invariant).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1344,7 +1344,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_discriminant](#curve_discriminant).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1360,7 +1360,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_j_invariant](#curve_j_invariant).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1376,7 +1376,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_j_invariant_fraction](#curve_j_invariant_fraction).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1392,7 +1392,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_is_on_curve](#curve_is_on_curve).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1408,7 +1408,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_neg](#curve_neg).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1424,7 +1424,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_add](#curve_add).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1440,7 +1440,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_double](#curve_double).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1456,7 +1456,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_scalar_mul](#curve_scalar_mul).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1472,7 +1472,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count](#curve_point_count).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1488,7 +1488,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count_legendre](#curve_point_count_legendre).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1504,7 +1504,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count_bsgs](#curve_point_count_bsgs).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1520,7 +1520,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_point_count_work_len](#curve_point_count_work_len).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1536,7 +1536,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [curve_is_prime](#curve_is_prime).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1552,7 +1552,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [frobenius_trace](#frobenius_trace).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1568,7 +1568,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [sato_tate_angle](#sato_tate_angle).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1584,7 +1584,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [euler_factor](#euler_factor).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1600,7 +1600,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [l_coefficients](#l_coefficients).
 
 **Inputs:** See the C page. Whole numbers are exact.
 
@@ -1616,7 +1616,7 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **More detail:** The function is the Rust function of the same name in the module `curve`. See `docs/expansion/curves-over-prime-fields.md` for the method and the measured accuracy.
 
-**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks.
+**How it fits:** It is one of the curve functions. The C library has it now; the other languages follow in later tasks. See also [l_series](#l_series).
 
 **Inputs:** See the C page. Whole numbers are exact.
 

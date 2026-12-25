@@ -208,7 +208,8 @@ def main(date):
         rows.append(("angle", a_p, p, mp.nstr(mp.acos(mp.mpf(a_p) / (2 * mp.sqrt(p))), 20)))
     for a_p, p, good, s in ((-2, 5, 1, 2), (4, 13, 1, 1), (1, 11, 0, 3), (-1, 7, 1, 0.75),
                             (0, 17, 1, 2.5), (-1, 11, 0, 1)):
-        den = 1 - a_p * mp.mpf(p) ** (-mp.mpf(s)) + (mp.mpf(p) ** (1 - 2 * mp.mpf(s)) if good else 0)
+        ps = mp.mpf(p) ** (-mp.mpf(s))
+        den = 1 - a_p * ps + (mp.mpf(p) ** (1 - 2 * mp.mpf(s)) if good else 0)
         rows.append(("euler", a_p, p, good, s, mp.nstr(1 / den, 20)))
     head = [
         (f"# generator: tools/oracle/gen_curve.py 1.0; python {platform.python_version()}; "
@@ -217,10 +218,11 @@ def main(date):
         "# big a b p x y x y ... (large p: points, no count) |",
         "# mul a b p x y k rx ry | trace curve p a_p | coef11a1 n a_n | lseries s M value |",
         "# lvalue11a1 N w M value | angle a_p p theta | euler a_p p good s factor",
-        "# 11a1 coefficients: eta product; counts: brute force; given at p=2, 3, 11 by the task text",
+        "# 11a1 coefficients: eta product; counts: brute force; a_2, a_3, a_11 are inputs",
     ]
     out = Path(__file__).resolve().parents[2] / "tests" / "data" / "curve.tsv"
-    out.write_text("\n".join(head + ["\t".join(map(str, r)) for r in rows]) + "\n", encoding="utf-8")
+    body = ["\t".join(map(str, r)) for r in rows]
+    out.write_text("\n".join([*head, *body]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

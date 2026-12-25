@@ -8,6 +8,12 @@ static inline void put_float(const mxArray *a, mwSize i, float v) { ((float *)mx
 static inline int64_t read_int64_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return integer(a, i, nd, dims); }
 static inline mxArray *make_int64_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxINT64_CLASS, mxREAL); }
 static inline void put_int64_t(const mxArray *a, mwSize i, int64_t v) { ((int64_t *)mxGetData(a))[i] = v; }
+static inline int32_t read_int32_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (int32_t)integer(a, i, nd, dims); }
+static inline mxArray *make_int32_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxINT32_CLASS, mxREAL); }
+static inline void put_int32_t(const mxArray *a, mwSize i, int32_t v) { ((int32_t *)mxGetData(a))[i] = v; }
+static inline uint64_t read_uint64_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (uint64_t)integer(a, i, nd, dims); }
+static inline mxArray *make_uint64_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxUINT64_CLASS, mxREAL); }
+static inline void put_uint64_t(const mxArray *a, mwSize i, uint64_t v) { ((uint64_t *)mxGetData(a))[i] = v; }
 static inline uint8_t read_uint8_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return byte(a, i, nd, dims); }
 static inline mxArray *make_uint8_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxUINT8_CLASS, mxREAL); }
 static inline void put_uint8_t(const mxArray *a, mwSize i, uint8_t v) { ((uint8_t *)mxGetData(a))[i] = v; }
@@ -1718,19 +1724,7 @@ static mxArray *call_weierstrass_sigma(const mxArray *const *args, int narrow, m
     return result; }
 static mxArray *call_curve_discriminant(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (narrow) {
-        result = make_rm_elliptic_i128_f32(nd, dims);
-        mwSize count = 1;
-        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
-        for (mwSize i = 0; i < count; ++i) {
-            int64_t a0 = read_int64_t(args[0], i, nd, dims);
-            int64_t a1 = read_int64_t(args[1], i, nd, dims);
-            rm_elliptic_i128_f32 value;
-            rm_elliptic_error_detail detail;
-            check(rm_elliptic_curve_discriminant_f32(a0, a1, &value, &detail), &detail);
-            put_rm_elliptic_i128_f32(result, i, value);
-        }    }
-    else {
+    if (1) {
         result = make_rm_elliptic_i128(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1745,19 +1739,7 @@ static mxArray *call_curve_discriminant(const mxArray *const *args, int narrow, 
     return result; }
 static mxArray *call_curve_j_invariant(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (narrow) {
-        result = make_float(nd, dims);
-        mwSize count = 1;
-        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
-        for (mwSize i = 0; i < count; ++i) {
-            int64_t a0 = read_int64_t(args[0], i, nd, dims);
-            int64_t a1 = read_int64_t(args[1], i, nd, dims);
-            float value;
-            rm_elliptic_error_detail detail;
-            check(rm_elliptic_curve_j_invariant_f32(a0, a1, &value, &detail), &detail);
-            put_float(result, i, value);
-        }    }
-    else {
+    if (1) {
         result = make_double(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1772,19 +1754,7 @@ static mxArray *call_curve_j_invariant(const mxArray *const *args, int narrow, m
     return result; }
 static mxArray *call_curve_j_invariant_fraction(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (narrow) {
-        result = make_rm_elliptic_fraction_f32(nd, dims);
-        mwSize count = 1;
-        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
-        for (mwSize i = 0; i < count; ++i) {
-            int64_t a0 = read_int64_t(args[0], i, nd, dims);
-            int64_t a1 = read_int64_t(args[1], i, nd, dims);
-            rm_elliptic_fraction_f32 value;
-            rm_elliptic_error_detail detail;
-            check(rm_elliptic_curve_j_invariant_fraction_f32(a0, a1, &value, &detail), &detail);
-            put_rm_elliptic_fraction_f32(result, i, value);
-        }    }
-    else {
+    if (1) {
         result = make_rm_elliptic_fraction(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1795,6 +1765,156 @@ static mxArray *call_curve_j_invariant_fraction(const mxArray *const *args, int 
             rm_elliptic_error_detail detail;
             check(rm_elliptic_curve_j_invariant_fraction(a0, a1, &value, &detail), &detail);
             put_rm_elliptic_fraction(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_curve_is_on_curve(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_int32_t(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            int64_t a1 = read_int64_t(args[1], i, nd, dims);
+            uint64_t a2 = read_uint64_t(args[2], i, nd, dims);
+            rm_elliptic_point a3 = read_rm_elliptic_point(args[3], i, nd, dims);
+            int32_t value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_curve_is_on_curve(a0, a1, a2, a3, &value, &detail), &detail);
+            put_int32_t(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_curve_neg(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_rm_elliptic_point(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            int64_t a1 = read_int64_t(args[1], i, nd, dims);
+            uint64_t a2 = read_uint64_t(args[2], i, nd, dims);
+            rm_elliptic_point a3 = read_rm_elliptic_point(args[3], i, nd, dims);
+            rm_elliptic_point value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_curve_neg(a0, a1, a2, a3, &value, &detail), &detail);
+            put_rm_elliptic_point(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_curve_add(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_rm_elliptic_point(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            int64_t a1 = read_int64_t(args[1], i, nd, dims);
+            uint64_t a2 = read_uint64_t(args[2], i, nd, dims);
+            rm_elliptic_point a3 = read_rm_elliptic_point(args[3], i, nd, dims);
+            rm_elliptic_point a4 = read_rm_elliptic_point(args[4], i, nd, dims);
+            rm_elliptic_point value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_curve_add(a0, a1, a2, a3, a4, &value, &detail), &detail);
+            put_rm_elliptic_point(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_curve_double(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_rm_elliptic_point(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            int64_t a1 = read_int64_t(args[1], i, nd, dims);
+            uint64_t a2 = read_uint64_t(args[2], i, nd, dims);
+            rm_elliptic_point a3 = read_rm_elliptic_point(args[3], i, nd, dims);
+            rm_elliptic_point value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_curve_double(a0, a1, a2, a3, &value, &detail), &detail);
+            put_rm_elliptic_point(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_curve_scalar_mul(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_rm_elliptic_point(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            int64_t a1 = read_int64_t(args[1], i, nd, dims);
+            uint64_t a2 = read_uint64_t(args[2], i, nd, dims);
+            rm_elliptic_point a3 = read_rm_elliptic_point(args[3], i, nd, dims);
+            uint64_t a4 = read_uint64_t(args[4], i, nd, dims);
+            rm_elliptic_point value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_curve_scalar_mul(a0, a1, a2, a3, a4, &value, &detail), &detail);
+            put_rm_elliptic_point(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_curve_point_count_legendre(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_uint64_t(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            int64_t a1 = read_int64_t(args[1], i, nd, dims);
+            uint64_t a2 = read_uint64_t(args[2], i, nd, dims);
+            uint64_t value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_curve_point_count_legendre(a0, a1, a2, &value, &detail), &detail);
+            put_uint64_t(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_frobenius_trace(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_int64_t(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            uint64_t a0 = read_uint64_t(args[0], i, nd, dims);
+            uint64_t a1 = read_uint64_t(args[1], i, nd, dims);
+            int64_t value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_frobenius_trace(a0, a1, &value, &detail), &detail);
+            put_int64_t(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_sato_tate_angle(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_double(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            uint64_t a1 = read_uint64_t(args[1], i, nd, dims);
+            double value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_sato_tate_angle(a0, a1, &value, &detail), &detail);
+            put_double(result, i, value);
+        }    }
+    return result; }
+static mxArray *call_euler_factor(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
+    mxArray *result;
+    if (1) {
+        result = make_double(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            uint64_t a1 = read_uint64_t(args[1], i, nd, dims);
+            int32_t a2 = read_int32_t(args[2], i, nd, dims);
+            double a3 = read_double(args[3], i, nd, dims);
+            double value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_euler_factor(a0, a1, a2, a3, &value, &detail), &detail);
+            put_double(result, i, value);
         }    }
     return result; }
 static const Entry entries[] = {
@@ -1855,4 +1975,13 @@ static const Entry entries[] = {
     {"curve_discriminant", 2, call_curve_discriminant},
     {"curve_j_invariant", 2, call_curve_j_invariant},
     {"curve_j_invariant_fraction", 2, call_curve_j_invariant_fraction},
+    {"curve_is_on_curve", 4, call_curve_is_on_curve},
+    {"curve_neg", 4, call_curve_neg},
+    {"curve_add", 5, call_curve_add},
+    {"curve_double", 4, call_curve_double},
+    {"curve_scalar_mul", 5, call_curve_scalar_mul},
+    {"curve_point_count_legendre", 3, call_curve_point_count_legendre},
+    {"frobenius_trace", 2, call_frobenius_trace},
+    {"sato_tate_angle", 2, call_sato_tate_angle},
+    {"euler_factor", 4, call_euler_factor},
 };

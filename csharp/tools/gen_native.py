@@ -149,6 +149,7 @@ for ret, name, ps, pend in funcs:
                 ca.append(f"(nuint){src}.Length")
             elif p.startswith("const"):
                 mm = re.match(r"const (\w+) \*(\w+)", p)
+                assert mm is not None, p
                 args.append(f"in {ty(mm.group(1))} {mm.group(2)}")
                 pa.append(f"{ty(mm.group(1))} {mm.group(2)}")
                 ca.append("in " + mm.group(2))

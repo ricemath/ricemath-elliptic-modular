@@ -71,7 +71,7 @@ nat = [
     '    internal const string Library = "ricemath_elliptic_modular_capi";', "",
 ]
 pub = [
-    "using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
+    "using System;", "using System.Runtime.InteropServices;", "", "namespace RiceMath.EllipticModular;", "",
     (
         "/// <summary>The functions of the library. Each call is thread safe and keeps no state."
         "</summary>"
@@ -83,17 +83,60 @@ for ret, name, ps, pend in funcs:
     short = name[len("rm_elliptic_"):]
     P = pas(short)
     entry = f'    [LibraryImport(Library, EntryPoint = "{name}")]'
-    if ret == "int32_t" and short != "error_kind":
-        args, pa, ca = [], [], []
+    has_detail = any(q.endswith("*detail") for q in ps)
+    if ret == "int32_t" and short not in ("error_kind",) and not has_detail:
+        args, ca = [], []
+        for q in ps:
+            t, n = q.rsplit(" ", 1)
+            args.append(f"{ty(t)} {n}")
+            ca.append(n)
+        nat += [entry, f'    internal static partial int {P}({", ".join(args)});', ""]
+        if pend:
+            last_desc = pend
+        pub += [
+            f"    /// <summary>{doc(last_desc)}</summary>",
+            "    /// <returns>True when the C function returns a value other than 0.</returns>",
+            f'    public static bool {P}({", ".join(args)}) => Native.{P}({", ".join(ca)}) != 0;',
+            "",
+        ]
+    elif ret == "int32_t" and short != "error_kind":
+        args, pa, ca, checks = [], [], [], []
         outt = None
+        spans = []
+        prim = r"(const )?(u?int(8|32|64)_t|double|float) \*"
         for p in ps:
-            if p.endswith("*out"):
+            if p.endswith("*out") and not re.match(prim + "out$", p):
                 outt = ty(p[:-4])
                 args.append(f"out {outt} result")
                 ca.append(f"out {outt} result")
             elif p.endswith("*detail"):
                 args.append("ref NativeDetail detail")
                 ca.append("ref detail")
+            elif re.match(prim + r"\w+$", p):
+                mm = re.match(r"(const )?(\w+) \*(\w+)$", p)
+                kind = "ReadOnlySpan" if mm.group(1) else "Span"
+                sp = f"{kind}<{ty(mm.group(2))}> {mm.group(3)}"
+                spans.append((mm.group(3), bool(mm.group(1))))
+                args.append(sp)
+                pa.append(sp)
+                ca.append(mm.group(3))
+            elif p.startswith("size_t "):
+                nm = p.split(" ")[1]
+                args.append(f"nuint {nm}")
+                if nm == "n":
+                    src = spans[0][0]
+                    for other, _ in spans[1:]:
+                        if not other.startswith("out"):
+                            checks += [
+                                f"        if ({other}.Length < {src}.Length)",
+                                "        {",
+                                f'            throw new ArgumentException("{other} is shorter than {src}.");',
+                                "        }",
+                                "",
+                            ]
+                else:
+                    src = nm[: -len("_len")]
+                ca.append(f"(nuint){src}.Length")
             elif p.startswith("const"):
                 mm = re.match(r"const (\w+) \*(\w+)", p)
                 args.append(f"in {ty(mm.group(1))} {mm.group(2)}")
@@ -116,6 +159,7 @@ for ret, name, ps, pend in funcs:
             ),
             f'    public static {outt} {pub_name}({", ".join(pa)})',
             "    {",
+            *checks,
             "        NativeDetail detail = default;",
             f'        int code = Native.{P}({", ".join(ca)});',
             "        if (code != 0)",
@@ -144,14 +188,16 @@ for ret, name, ps, pend in funcs:
         ]
     else:
         rt = ty(ret)
-        nat += [entry, f"    internal static partial {rt} {P}();", ""]
+        sig = ", ".join(f"{ty(q.rsplit(' ', 1)[0])} {q.rsplit(' ', 1)[1]}" for q in ps)
+        callargs = ", ".join(q.rsplit(" ", 1)[1] for q in ps)
+        nat += [entry, f"    internal static partial {rt} {P}({sig});", ""]
         pt = "ulong" if rt == "nuint" else rt
         cast = "(ulong)" if rt == "nuint" else ""
         const_name = short.replace("_", " ")
         pub += [
             f"    /// <summary>The constant {const_name} of the C library.</summary>",
             "    /// <returns>The value.</returns>",
-            f"    public static {pt} {P}() => {cast}Native.{P}();",
+            f"    public static {pt} {P}({sig}) => {cast}Native.{P}({callargs});",
             "",
         ]
 nat.append("}")

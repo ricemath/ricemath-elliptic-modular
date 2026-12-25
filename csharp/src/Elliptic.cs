@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.EllipticModular;
@@ -7,10 +8,10 @@ public static class Elliptic
 {
     /// <summary>The complete elliptic integral of the first kind <c>K(m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double Ellipk(double m)
+    public static None Ellipk(double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.Ellipk(m, out double result, ref detail);
+        int code = Native.Ellipk(m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -21,10 +22,10 @@ public static class Elliptic
 
     /// <summary>The complete elliptic integral of the first kind <c>K(m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float Ellipk(float m)
+    public static None Ellipk(float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllipkF32(m, out float result, ref detail);
+        int code = Native.EllipkF32(m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -35,10 +36,10 @@ public static class Elliptic
 
     /// <summary>The complete elliptic integral of the second kind <c>E(m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double Ellipe(double m)
+    public static None Ellipe(double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.Ellipe(m, out double result, ref detail);
+        int code = Native.Ellipe(m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -49,10 +50,10 @@ public static class Elliptic
 
     /// <summary>The complete elliptic integral of the second kind <c>E(m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float Ellipe(float m)
+    public static None Ellipe(float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllipeF32(m, out float result, ref detail);
+        int code = Native.EllipeF32(m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -63,10 +64,10 @@ public static class Elliptic
 
     /// <summary>The elliptic nome <c>q(m) = exp(-pi K(1 - m) / K(m))</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double Nome(double m)
+    public static None Nome(double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.Nome(m, out double result, ref detail);
+        int code = Native.Nome(m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -77,10 +78,10 @@ public static class Elliptic
 
     /// <summary>The elliptic nome <c>q(m) = exp(-pi K(1 - m) / K(m))</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float Nome(float m)
+    public static None Nome(float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.NomeF32(m, out float result, ref detail);
+        int code = Native.NomeF32(m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -91,10 +92,10 @@ public static class Elliptic
 
     /// <summary>The parameter <c>m(q) = (theta2(0, q) / theta3(0, q))^4</c> of an elliptic nome.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double ParameterFromNome(double q)
+    public static None ParameterFromNome(double q, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.ParameterFromNome(q, out double result, ref detail);
+        int code = Native.ParameterFromNome(q, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -105,10 +106,10 @@ public static class Elliptic
 
     /// <summary>The parameter <c>m(q) = (theta2(0, q) / theta3(0, q))^4</c> of an elliptic nome.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float ParameterFromNome(float q)
+    public static None ParameterFromNome(float q, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.ParameterFromNomeF32(q, out float result, ref detail);
+        int code = Native.ParameterFromNomeF32(q, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -119,10 +120,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi elliptic function <c>sn(u | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiSn(double u, double m)
+    public static None JacobiSn(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiSn(u, m, out double result, ref detail);
+        int code = Native.JacobiSn(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -133,10 +134,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi elliptic function <c>sn(u | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiSn(float u, float m)
+    public static None JacobiSn(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiSnF32(u, m, out float result, ref detail);
+        int code = Native.JacobiSnF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -147,10 +148,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi elliptic function <c>cn(u | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiCn(double u, double m)
+    public static None JacobiCn(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiCn(u, m, out double result, ref detail);
+        int code = Native.JacobiCn(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -161,10 +162,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi elliptic function <c>cn(u | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiCn(float u, float m)
+    public static None JacobiCn(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiCnF32(u, m, out float result, ref detail);
+        int code = Native.JacobiCnF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -175,10 +176,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi elliptic function <c>dn(u | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiDn(double u, double m)
+    public static None JacobiDn(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiDn(u, m, out double result, ref detail);
+        int code = Native.JacobiDn(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -189,10 +190,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi elliptic function <c>dn(u | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiDn(float u, float m)
+    public static None JacobiDn(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiDnF32(u, m, out float result, ref detail);
+        int code = Native.JacobiDnF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -203,10 +204,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi amplitude <c>am(u | m)</c>, continuous in <c>u</c> (<c>am(u + 2 K(m)) = am(u) + pi</c>).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiAm(double u, double m)
+    public static None JacobiAm(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiAm(u, m, out double result, ref detail);
+        int code = Native.JacobiAm(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -217,10 +218,10 @@ public static class Elliptic
 
     /// <summary>The Jacobi amplitude <c>am(u | m)</c>, continuous in <c>u</c> (<c>am(u + 2 K(m)) = am(u) + pi</c>).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiAm(float u, float m)
+    public static None JacobiAm(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiAmF32(u, m, out float result, ref detail);
+        int code = Native.JacobiAmF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -819,10 +820,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric first-kind integral <c>RF(x, y, z)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double CarlsonRf(double x, double y, double z)
+    public static None CarlsonRf(double x, double y, double z, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRf(x, y, z, out double result, ref detail);
+        int code = Native.CarlsonRf(x, y, z, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -833,10 +834,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric first-kind integral <c>RF(x, y, z)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float CarlsonRf(float x, float y, float z)
+    public static None CarlsonRf(float x, float y, float z, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRfF32(x, y, z, out float result, ref detail);
+        int code = Native.CarlsonRfF32(x, y, z, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -847,10 +848,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric second-kind integral <c>RD(x, y, z)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double CarlsonRd(double x, double y, double z)
+    public static None CarlsonRd(double x, double y, double z, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRd(x, y, z, out double result, ref detail);
+        int code = Native.CarlsonRd(x, y, z, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -861,10 +862,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric second-kind integral <c>RD(x, y, z)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float CarlsonRd(float x, float y, float z)
+    public static None CarlsonRd(float x, float y, float z, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRdF32(x, y, z, out float result, ref detail);
+        int code = Native.CarlsonRdF32(x, y, z, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -875,10 +876,10 @@ public static class Elliptic
 
     /// <summary>Carlson degenerate integral <c>RC(x, y)</c>, with the principal value for negative y.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double CarlsonRc(double x, double y)
+    public static None CarlsonRc(double x, double y, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRc(x, y, out double result, ref detail);
+        int code = Native.CarlsonRc(x, y, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -889,10 +890,10 @@ public static class Elliptic
 
     /// <summary>Carlson degenerate integral <c>RC(x, y)</c>, with the principal value for negative y.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float CarlsonRc(float x, float y)
+    public static None CarlsonRc(float x, float y, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRcF32(x, y, out float result, ref detail);
+        int code = Native.CarlsonRcF32(x, y, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -903,10 +904,10 @@ public static class Elliptic
 
     /// <summary>The incomplete elliptic integral of the first kind <c>F(phi | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double Ellipf(double phi, double m)
+    public static None Ellipf(double phi, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.Ellipf(phi, m, out double result, ref detail);
+        int code = Native.Ellipf(phi, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -917,10 +918,10 @@ public static class Elliptic
 
     /// <summary>The incomplete elliptic integral of the first kind <c>F(phi | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float Ellipf(float phi, float m)
+    public static None Ellipf(float phi, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllipfF32(phi, m, out float result, ref detail);
+        int code = Native.EllipfF32(phi, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -931,10 +932,10 @@ public static class Elliptic
 
     /// <summary>The incomplete elliptic integral of the second kind <c>E(phi | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double EllipeIncomplete(double phi, double m)
+    public static None EllipeIncomplete(double phi, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllipeIncomplete(phi, m, out double result, ref detail);
+        int code = Native.EllipeIncomplete(phi, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -945,10 +946,10 @@ public static class Elliptic
 
     /// <summary>The incomplete elliptic integral of the second kind <c>E(phi | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float EllipeIncomplete(float phi, float m)
+    public static None EllipeIncomplete(float phi, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllipeIncompleteF32(phi, m, out float result, ref detail);
+        int code = Native.EllipeIncompleteF32(phi, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -959,10 +960,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric third-kind integral <c>RJ(x, y, z, p)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double CarlsonRj(double x, double y, double z, double p)
+    public static None CarlsonRj(double x, double y, double z, double p, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRj(x, y, z, p, out double result, ref detail);
+        int code = Native.CarlsonRj(x, y, z, p, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -973,10 +974,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric third-kind integral <c>RJ(x, y, z, p)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float CarlsonRj(float x, float y, float z, float p)
+    public static None CarlsonRj(float x, float y, float z, float p, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRjF32(x, y, z, p, out float result, ref detail);
+        int code = Native.CarlsonRjF32(x, y, z, p, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -987,10 +988,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric integral <c>RG(x, y, z)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double CarlsonRg(double x, double y, double z)
+    public static None CarlsonRg(double x, double y, double z, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRg(x, y, z, out double result, ref detail);
+        int code = Native.CarlsonRg(x, y, z, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1001,10 +1002,10 @@ public static class Elliptic
 
     /// <summary>Carlson symmetric integral <c>RG(x, y, z)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float CarlsonRg(float x, float y, float z)
+    public static None CarlsonRg(float x, float y, float z, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.CarlsonRgF32(x, y, z, out float result, ref detail);
+        int code = Native.CarlsonRgF32(x, y, z, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1015,10 +1016,10 @@ public static class Elliptic
 
     /// <summary>The complete elliptic integral of the third kind <c>Pi(n | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double Ellippi(double n, double m)
+    public static None Ellippi(double n, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.Ellippi(n, m, out double result, ref detail);
+        int code = Native.Ellippi(n, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1029,10 +1030,10 @@ public static class Elliptic
 
     /// <summary>The complete elliptic integral of the third kind <c>Pi(n | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float Ellippi(float n, float m)
+    public static None Ellippi(float n, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllippiF32(n, m, out float result, ref detail);
+        int code = Native.EllippiF32(n, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1043,10 +1044,10 @@ public static class Elliptic
 
     /// <summary>The incomplete elliptic integral of the third kind <c>Pi(n; phi | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double EllippiIncomplete(double n, double phi, double m)
+    public static None EllippiIncomplete(double n, double phi, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllippiIncomplete(n, phi, m, out double result, ref detail);
+        int code = Native.EllippiIncomplete(n, phi, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1057,10 +1058,10 @@ public static class Elliptic
 
     /// <summary>The incomplete elliptic integral of the third kind <c>Pi(n; phi | m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float EllippiIncomplete(float n, float phi, float m)
+    public static None EllippiIncomplete(float n, float phi, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.EllippiIncompleteF32(n, phi, m, out float result, ref detail);
+        int code = Native.EllippiIncompleteF32(n, phi, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1099,10 +1100,10 @@ public static class Elliptic
 
     /// <summary>Jacobi sn for every finite parameter m.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiSnAnyM(double u, double m)
+    public static None JacobiSnAnyM(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiSnAnyM(u, m, out double result, ref detail);
+        int code = Native.JacobiSnAnyM(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1113,10 +1114,10 @@ public static class Elliptic
 
     /// <summary>Jacobi sn for every finite parameter m.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiSnAnyM(float u, float m)
+    public static None JacobiSnAnyM(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiSnAnyMF32(u, m, out float result, ref detail);
+        int code = Native.JacobiSnAnyMF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1127,10 +1128,10 @@ public static class Elliptic
 
     /// <summary>Jacobi cn for every finite parameter m.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiCnAnyM(double u, double m)
+    public static None JacobiCnAnyM(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiCnAnyM(u, m, out double result, ref detail);
+        int code = Native.JacobiCnAnyM(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1141,10 +1142,10 @@ public static class Elliptic
 
     /// <summary>Jacobi cn for every finite parameter m.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiCnAnyM(float u, float m)
+    public static None JacobiCnAnyM(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiCnAnyMF32(u, m, out float result, ref detail);
+        int code = Native.JacobiCnAnyMF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1155,10 +1156,10 @@ public static class Elliptic
 
     /// <summary>Jacobi dn for every finite parameter m.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiDnAnyM(double u, double m)
+    public static None JacobiDnAnyM(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiDnAnyM(u, m, out double result, ref detail);
+        int code = Native.JacobiDnAnyM(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1169,10 +1170,10 @@ public static class Elliptic
 
     /// <summary>Jacobi dn for every finite parameter m.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiDnAnyM(float u, float m)
+    public static None JacobiDnAnyM(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiDnAnyMF32(u, m, out float result, ref detail);
+        int code = Native.JacobiDnAnyMF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1183,10 +1184,10 @@ public static class Elliptic
 
     /// <summary>Principal inverse Jacobi sn, in [-K, K].</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiArcsn(double x, double m)
+    public static None JacobiArcsn(double x, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiArcsn(x, m, out double result, ref detail);
+        int code = Native.JacobiArcsn(x, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1197,10 +1198,10 @@ public static class Elliptic
 
     /// <summary>Principal inverse Jacobi sn, in [-K, K].</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiArcsn(float x, float m)
+    public static None JacobiArcsn(float x, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiArcsnF32(x, m, out float result, ref detail);
+        int code = Native.JacobiArcsnF32(x, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1211,10 +1212,10 @@ public static class Elliptic
 
     /// <summary>Principal inverse Jacobi cn, in [0, 2K].</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiArccn(double x, double m)
+    public static None JacobiArccn(double x, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiArccn(x, m, out double result, ref detail);
+        int code = Native.JacobiArccn(x, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1225,10 +1226,10 @@ public static class Elliptic
 
     /// <summary>Principal inverse Jacobi cn, in [0, 2K].</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiArccn(float x, float m)
+    public static None JacobiArccn(float x, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiArccnF32(x, m, out float result, ref detail);
+        int code = Native.JacobiArccnF32(x, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1239,10 +1240,10 @@ public static class Elliptic
 
     /// <summary>Principal inverse Jacobi dn, in [0, K].</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiArcdn(double x, double m)
+    public static None JacobiArcdn(double x, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiArcdn(x, m, out double result, ref detail);
+        int code = Native.JacobiArcdn(x, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1253,10 +1254,10 @@ public static class Elliptic
 
     /// <summary>Principal inverse Jacobi dn, in [0, K].</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiArcdn(float x, float m)
+    public static None JacobiArcdn(float x, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiArcdnF32(x, m, out float result, ref detail);
+        int code = Native.JacobiArcdnF32(x, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1267,10 +1268,10 @@ public static class Elliptic
 
     /// <summary>Jacobi epsilon E(am(u | m) | m).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiEpsilon(double u, double m)
+    public static None JacobiEpsilon(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiEpsilon(u, m, out double result, ref detail);
+        int code = Native.JacobiEpsilon(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1281,10 +1282,10 @@ public static class Elliptic
 
     /// <summary>Jacobi epsilon E(am(u | m) | m).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiEpsilon(float u, float m)
+    public static None JacobiEpsilon(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiEpsilonF32(u, m, out float result, ref detail);
+        int code = Native.JacobiEpsilonF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1295,10 +1296,10 @@ public static class Elliptic
 
     /// <summary>Jacobi zeta: epsilon minus u E(m)/K(m).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double JacobiZeta(double u, double m)
+    public static None JacobiZeta(double u, double m, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiZeta(u, m, out double result, ref detail);
+        int code = Native.JacobiZeta(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1309,10 +1310,10 @@ public static class Elliptic
 
     /// <summary>Jacobi zeta: epsilon minus u E(m)/K(m).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static float JacobiZeta(float u, float m)
+    public static None JacobiZeta(float u, float m, Span<float> out)
     {
         NativeDetail detail = default;
-        int code = Native.JacobiZetaF32(u, m, out float result, ref detail);
+        int code = Native.JacobiZetaF32(u, m, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1533,10 +1534,10 @@ public static class Elliptic
 
     /// <summary>The j-invariant as a double.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double CurveJInvariant(long a, long b)
+    public static None CurveJInvariant(long a, long b, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.CurveJInvariant(a, b, out double result, ref detail);
+        int code = Native.CurveJInvariant(a, b, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1561,10 +1562,10 @@ public static class Elliptic
 
     /// <summary>1 when the point is on the curve over F_p.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static int CurveIsOnCurve(long a, long b, ulong p, Point pt)
+    public static None CurveIsOnCurve(long a, long b, ulong p, Point pt, Span<int> out)
     {
         NativeDetail detail = default;
-        int code = Native.CurveIsOnCurve(a, b, p, pt, out int result, ref detail);
+        int code = Native.CurveIsOnCurve(a, b, p, pt, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1631,10 +1632,10 @@ public static class Elliptic
 
     /// <summary>The number of points over F_p; work has work_len values.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static ulong CurvePointCount(long a, long b, ulong p, ulong *work, nuint work_len)
+    public static None CurvePointCount(long a, long b, ulong p, Span<ulong> work, Span<ulong> out)
     {
         NativeDetail detail = default;
-        int code = Native.CurvePointCount(a, b, p, *work, work_len, out ulong result, ref detail);
+        int code = Native.CurvePointCount(a, b, p, work, (nuint)work.Length, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1645,10 +1646,10 @@ public static class Elliptic
 
     /// <summary>The number of points over F_p by the Legendre sum.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static ulong CurvePointCountLegendre(long a, long b, ulong p)
+    public static None CurvePointCountLegendre(long a, long b, ulong p, Span<ulong> out)
     {
         NativeDetail detail = default;
-        int code = Native.CurvePointCountLegendre(a, b, p, out ulong result, ref detail);
+        int code = Native.CurvePointCountLegendre(a, b, p, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1659,10 +1660,10 @@ public static class Elliptic
 
     /// <summary>The number of points over F_p by baby and giant steps.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static ulong CurvePointCountBsgs(long a, long b, ulong p, ulong *work, nuint work_len)
+    public static None CurvePointCountBsgs(long a, long b, ulong p, Span<ulong> work, Span<ulong> out)
     {
         NativeDetail detail = default;
-        int code = Native.CurvePointCountBsgs(a, b, p, *work, work_len, out ulong result, ref detail);
+        int code = Native.CurvePointCountBsgs(a, b, p, work, (nuint)work.Length, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1673,10 +1674,10 @@ public static class Elliptic
 
     /// <summary>The Frobenius trace p + 1 - count.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static long FrobeniusTrace(ulong p, ulong count)
+    public static None FrobeniusTrace(ulong p, ulong count, Span<long> out)
     {
         NativeDetail detail = default;
-        int code = Native.FrobeniusTrace(p, count, out long result, ref detail);
+        int code = Native.FrobeniusTrace(p, count, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1687,10 +1688,10 @@ public static class Elliptic
 
     /// <summary>The Sato-Tate angle acos(a_p / (2 sqrt p)).</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double SatoTateAngle(long a_p, ulong p)
+    public static None SatoTateAngle(long a_p, ulong p, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.SatoTateAngle(a_p, p, out double result, ref detail);
+        int code = Native.SatoTateAngle(a_p, p, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1701,10 +1702,10 @@ public static class Elliptic
 
     /// <summary>The Euler factor at s; good is 0 or 1.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static double EulerFactor(long a_p, ulong p, int good, double s)
+    public static None EulerFactor(long a_p, ulong p, int good, double s, Span<double> out)
     {
         NativeDetail detail = default;
-        int code = Native.EulerFactor(a_p, p, good, s, out double result, ref detail);
+        int code = Native.EulerFactor(a_p, p, good, s, out, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1715,28 +1716,23 @@ public static class Elliptic
 
     /// <summary>The constant curve point count work len of the C library.</summary>
     /// <returns>The value.</returns>
-    public static ulong CurvePointCountWorkLen() => (ulong)Native.CurvePointCountWorkLen();
+    public static ulong CurvePointCountWorkLen(ulong p) => (ulong)Native.CurvePointCountWorkLen(p);
 
     /// <summary>1 when n is prime, else 0.</summary>
-    /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static None CurveIsPrime(ulong n)
-    {
-        NativeDetail detail = default;
-        int code = Native.CurveIsPrime(n);
-        if (code != 0)
-        {
-            throw EllipticException.FromNative(code, in detail);
-        }
-
-        return result;
-    }
+    /// <returns>True when the C function returns a value other than 0.</returns>
+    public static bool CurveIsPrime(ulong n) => Native.CurveIsPrime(n) != 0;
 
     /// <summary>L-series coefficients a(1) to a(n) from the traces ap; bad[i] is 0 or 1.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static long LCoefficients(long ap, byte bad, nuint n, nuint out_len)
+    public static None LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, Span<long> out)
     {
+        if (bad.Length < ap.Length)
+        {
+            throw new ArgumentException("bad is shorter than ap.");
+        }
+
         NativeDetail detail = default;
-        int code = Native.LCoefficients(in ap, in bad, n, out long result, out_len, ref detail);
+        int code = Native.LCoefficients(ap, bad, (nuint)ap.Length, out, (nuint)out.Length, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1747,10 +1743,10 @@ public static class Elliptic
 
     /// <summary>The sum of a_n n^-s with a bound of the rest.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static LValue LSeries(long coeffs, nuint n, double s)
+    public static LValue LSeries(ReadOnlySpan<long> coeffs, double s)
     {
         NativeDetail detail = default;
-        int code = Native.LSeries(in coeffs, n, s, out LValue result, ref detail);
+        int code = Native.LSeries(coeffs, (nuint)coeffs.Length, s, out LValue result, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);
@@ -1761,10 +1757,10 @@ public static class Elliptic
 
     /// <summary>The L-series value at 1 from the conductor and the root number.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>
-    public static LValue LValueAt1(long coeffs, nuint n, ulong conductor, int root_number)
+    public static LValue LValueAt1(ReadOnlySpan<long> coeffs, ulong conductor, int root_number)
     {
         NativeDetail detail = default;
-        int code = Native.LValueAt1(in coeffs, n, conductor, root_number, out LValue result, ref detail);
+        int code = Native.LValueAt1(coeffs, (nuint)coeffs.Length, conductor, root_number, out LValue result, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);

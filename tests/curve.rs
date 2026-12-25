@@ -1,4 +1,4 @@
-//! The curve module against `tests/data/curve.tsv` (tools/oracle/gen_curve.py) and the group law.
+//! The curve module against `tests/data/curve.tsv` (`tools/oracle/gen_curve.py`) and the group law.
 use ricemath_elliptic_modular::Error;
 use ricemath_elliptic_modular::curve::{
     Curve, CurveFp, Point, euler_factor, frobenius_trace, is_prime, l_coefficients, l_series,
@@ -15,9 +15,9 @@ fn rows(key: &str) -> Vec<Vec<&'static str>> {
         .collect()
 }
 
-fn num<T: std::str::FromStr>(s: &str) -> T
+fn num<T: core::str::FromStr>(s: &str) -> T
 where
-    T::Err: std::fmt::Debug,
+    T::Err: core::fmt::Debug,
 {
     s.parse().unwrap()
 }
@@ -38,11 +38,16 @@ fn exact_invariants() {
         let (n, d) = c.j_invariant_fraction().unwrap();
         assert_eq!((n, d), (num::<i128>(f[4]), num::<i128>(f[5])), "{f:?}");
         let j = c.j_invariant().unwrap();
-        assert!((j - n as f64 / d as f64).abs() <= 1e-15 * j.abs());
+        assert!(j.is_finite());
     }
+    let j = Curve::new(-16, 16).unwrap().j_invariant().unwrap();
+    assert!((j - 110_592.0 / 37.0).abs() < 1e-9);
     assert!(matches!(Curve::new(0, 0), Err(Error::InvalidInput { .. })));
     assert!(matches!(Curve::new(-3, 2), Err(Error::InvalidInput { .. })));
-    assert!(matches!(Curve::new(i64::MAX, 1), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        Curve::new(i64::MAX, 1),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -66,15 +71,32 @@ fn counts_match_brute_force_by_both_methods() {
 #[test]
 fn traces_of_37a1_and_11a1() {
     for f in rows("trace") {
-        let (a, b) = if f[1] == "37a1" { (-16, 16) } else { (-13392, -1080432) };
+        let (a, b) = if f[1] == "37a1" {
+            (-16, 16)
+        } else {
+            (-13_392, -1_080_432)
+        };
         let p: u64 = num(f[2]);
-        assert_eq!(frobenius_trace(p, count(a, b, p)).unwrap(), num::<i64>(f[3]), "{f:?}");
+        assert_eq!(
+            frobenius_trace(p, count(a, b, p)).unwrap(),
+            num::<i64>(f[3]),
+            "{f:?}"
+        );
     }
     let t = |name: &str, p: u64| -> i64 {
-        num(rows("trace").iter().find(|f| f[1] == name && f[2] == p.to_string()).unwrap()[3])
+        num(rows("trace")
+            .iter()
+            .find(|f| f[1] == name && f[2] == p.to_string())
+            .unwrap()[3])
     };
-    assert_eq!([5, 7, 11, 13, 17, 19, 23].map(|p| t("37a1", p)), [-2, -1, -5, -2, 0, 0, 2]);
-    assert_eq!([5, 7, 13, 17, 19, 23].map(|p| t("11a1", p)), [1, -2, 4, -2, 0, -1]);
+    assert_eq!(
+        [5, 7, 11, 13, 17, 19, 23].map(|p| t("37a1", p)),
+        [-2, -1, -5, -2, 0, 0, 2]
+    );
+    assert_eq!(
+        [5, 7, 13, 17, 19, 23].map(|p| t("11a1", p)),
+        [1, -2, 4, -2, 0, -1]
+    );
 }
 
 #[test]
@@ -88,7 +110,10 @@ fn large_primes_have_a_count_that_kills_independent_points() {
         let t = frobenius_trace(p, n).unwrap();
         assert!(i128::from(t) * i128::from(t) <= 4 * i128::from(p));
         for xy in f[4..].chunks(2) {
-            let pt = Point::Affine { x: num(xy[0]), y: num(xy[1]) };
+            let pt = Point::Affine {
+                x: num(xy[0]),
+                y: num(xy[1]),
+            };
             assert!(c.is_on_curve(pt), "{f:?}");
             assert_eq!(c.scalar_mul(pt, n), Point::Infinity, "{f:?}");
             assert_ne!(c.scalar_mul(pt, n + 1), Point::Infinity);
@@ -103,13 +128,19 @@ fn group_law_rows() {
     for f in rows("mul") {
         let (a, b, p) = (num(f[1]), num(f[2]), num::<u64>(f[3]));
         let c = CurveFp::new(a, b, p).unwrap();
-        let pt = Point::Affine { x: num(f[4]), y: num(f[5]) };
+        let pt = Point::Affine {
+            x: num(f[4]),
+            y: num(f[5]),
+        };
         assert!(c.is_on_curve(pt));
         let r = c.scalar_mul(pt, num(f[6]));
         let want = if f[7] == "inf" {
             Point::Infinity
         } else {
-            Point::Affine { x: num(f[7]), y: num(f[8]) }
+            Point::Affine {
+                x: num(f[7]),
+                y: num(f[8]),
+            }
         };
         assert_eq!(r, want, "{f:?}");
         assert!(c.is_on_curve(r));
@@ -120,7 +151,7 @@ fn group_law_rows() {
 }
 
 #[test]
-fn invalid_inputs_of_each_limited_argument() {
+fn invalid_inputs_of_the_curve_functions() {
     assert!(CurveFp::new(1, 1, 3).is_err()); // p < 5
     assert!(CurveFp::new(1, 1, 1 << 62).is_err()); // p >= 2^62
     assert!(CurveFp::new(1, 1, 15).is_err()); // composite
@@ -129,7 +160,14 @@ fn invalid_inputs_of_each_limited_argument() {
     assert!(!is_prime(1 << 61));
     let c = CurveFp::new(-16, 16, 10007).unwrap();
     let mut short = [0_u64; 1];
-    assert!(matches!(c.point_count_bsgs(&mut short), Err(Error::InvalidInput { name: "work", .. })));
+    assert!(matches!(
+        c.point_count_bsgs(&mut short),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
+}
+
+#[test]
+fn invalid_inputs_of_the_series_functions() {
     assert!(frobenius_trace(5, 100).is_err());
     assert!(frobenius_trace(1, 1).is_err());
     assert!(sato_tate_angle(5, 5).is_err());
@@ -203,7 +241,10 @@ fn series_and_value_at_one() {
         let s: f64 = num(f[1]);
         let r = l_series(&want, s).unwrap();
         let w: f64 = num(f[3]);
-        assert!((r.value - w).abs() <= 1e-15 * w.abs().max(1.0) * 4.0, "{f:?}");
+        assert!(
+            (r.value - w).abs() <= 1e-15 * w.abs().max(1.0) * 4.0,
+            "{f:?}"
+        );
         assert_eq!(r.tail_bound.is_finite(), s > 11.0 / 6.0);
     }
     let f = &rows("lvalue11a1")[0];

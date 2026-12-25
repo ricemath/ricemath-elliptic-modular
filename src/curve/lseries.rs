@@ -122,7 +122,11 @@ pub fn euler_factor(a_p: i64, p: u64, good: bool, s: f64) -> Result<f64, Error> 
     }
     let lp = libm::log(u64_to_f64(p));
     let t = i64_to_f64(a_p) * libm::exp(-s * lp);
-    let q = if good { libm::exp((1.0 - 2.0 * s) * lp) } else { 0.0 };
+    let q = if good {
+        libm::exp((1.0 - 2.0 * s) * lp)
+    } else {
+        0.0
+    };
     let den = 1.0 - t + q;
     let v = 1.0 / den;
     if den == 0.0 || !v.is_finite() {

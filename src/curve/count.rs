@@ -290,4 +290,3 @@ impl CurveFp {
         None
     }
 }
-

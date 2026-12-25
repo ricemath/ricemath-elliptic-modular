@@ -119,7 +119,9 @@ def load() -> ct.CDLL:
     if configured:
         candidates = [Path(configured).resolve()]
     else:
-        found = [path for path in (bundled, fallback, module) if path is not None and path.is_file()]
+        found = [
+            path for path in (bundled, fallback, module) if path is not None and path.is_file()
+        ]
         candidates = found or [fallback]
     try:
         library = ct.CDLL(str(candidates[0]))

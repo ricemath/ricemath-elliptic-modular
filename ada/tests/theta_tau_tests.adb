@@ -29,8 +29,8 @@ package body Theta_Tau_Tests is
       pragma Unreferenced (T);
       Z   : constant Th.Complex := (Real (0.3), Real (0.2));
       Tau : constant Th.Complex := (Real (0.1), Real (0.9));
-      Q   : constant Th.Complex :=
-        Th.Cx.Exp ((-(Pi * Tau.Im), Pi * Tau.Re));
+      Arg : constant Th.Complex := (-(Pi * Tau.Im), Pi * Tau.Re);
+      Q   : constant Th.Complex := Th.Cx.Exp (Arg);
       R   : constant Th.Tau_Result := Th.Theta_Tau (Z, Tau);
    begin
       Assert (R.Success, "theta_tau direct path succeeds");

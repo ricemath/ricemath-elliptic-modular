@@ -27,7 +27,27 @@ pub use lseries::{
 use crate::error::Error;
 use arith::{gcd, i128_to_f64};
 
-pub use arith::is_prime;
+/// Tells whether `n` is prime (Miller and Rabin with 12 fixed bases; exact for every `u64`).
+///
+/// # Usage
+///
+/// Use it to choose the primes for [`CurveFp::new`]. It is not constant time.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::curve::is_prime;
+/// assert!(is_prime(2_305_843_009_213_693_951));
+/// assert!(!is_prime(3_215_031_751));
+/// ```
+///
+/// # See also
+///
+/// [`CurveFp::new`].
+#[must_use]
+pub fn is_prime(n: u64) -> bool {
+    arith::is_prime(n)
+}
 
 /// An elliptic curve `y^2 = x^3 + A x + B` over the rational numbers with integer `A`, `B`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

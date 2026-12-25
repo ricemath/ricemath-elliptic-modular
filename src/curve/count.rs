@@ -114,8 +114,8 @@ impl CurveFp {
     ///
     /// # Usage
     ///
-    /// Use it to get `a_p = p + 1 - count`. For `p > 4096` give a `work` slice of at least
-    /// [`point_count_work_len`] values; for smaller `p` the slice may be empty. The largest
+    /// Use it to get `a_p = p + 1 - count`. Give a `work` slice of at least
+    /// [`point_count_work_len`] values (for `p <= 4096` it is not used). The largest
     /// `p` measured in the tests is in `docs/expansion/curves-over-prime-fields.md`.
     ///
     /// # Errors

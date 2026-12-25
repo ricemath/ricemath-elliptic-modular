@@ -165,7 +165,7 @@ pub(super) fn i128_to_f64(v: i128) -> f64 {
     let u = v.unsigned_abs();
     let hi = u64::try_from(u >> 64).unwrap_or(u64::MAX);
     let lo = u64::try_from(u & u128::from(u64::MAX)).unwrap_or(0);
-    let m = u64_to_f64(hi) * 18_446_744_073_709_551_616.0 + u64_to_f64(lo);
+    let m = u64_to_f64(hi) * 4_294_967_296.0 * 4_294_967_296.0 + u64_to_f64(lo);
     if v < 0 { -m } else { m }
 }
 

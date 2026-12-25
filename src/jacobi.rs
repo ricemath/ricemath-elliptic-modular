@@ -740,13 +740,12 @@ struct Prepared {
     warning: Option<Warning>,
 }
 
-/// Checks the standard deviations, the matrix and the range of `m`, in the order of the plain call.
-fn prepare<T: Float>(
-    v: [T; 2],
+/// Checks the standard deviations and the matrix of a two-input call; `names` name the inputs.
+fn prep_common<T: Float>(
     s: [T; 2],
     r: Option<&[[T; 2]; 2]>,
-) -> Result<Prepared, UncertainError> {
-    let names = ["u", "m"];
+    names: [&'static str; 2],
+) -> Result<([f64; 2], Option<[[f64; 2]; 2]>), UncertainError> {
     let mut u = [0.0_f64; 2];
     for ((x, sd), name) in u.iter_mut().zip(s.iter()).zip(names) {
         let d = as_f64(*sd);
@@ -767,6 +766,16 @@ fn prepare<T: Float>(
     if let Some(a) = &r64 {
         check_correlation(a)?;
     }
+    Ok((u, r64))
+}
+
+/// Checks the standard deviations, the matrix and the range of `m`, in the order of the plain call.
+fn prepare<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Prepared, UncertainError> {
+    let (u, r64) = prep_common(s, r, ["u", "m"])?;
     // The plain checks come first (m before u); the warning needs m in range.
     let [uu, mm] = v;
     check_finite("m", mm)?;
@@ -783,10 +792,26 @@ fn finish<T: Float>(
     p: &Prepared,
     strict: bool,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let reasons = [
-        "input `u` has no finite single derivative",
-        "input `m` has no finite single derivative",
-    ];
+    finish_named(value, g, p, strict, REASONS_UM)
+}
+
+const REASONS_UM: [&str; 2] = [
+    "input `u` has no finite single derivative",
+    "input `m` has no finite single derivative",
+];
+const REASONS_XM: [&str; 2] = [
+    "input `x` has no finite single derivative",
+    "input `m` has no finite single derivative",
+];
+
+/// As `finish`, with the reason text of each input.
+fn finish_named<T: Float>(
+    value: T,
+    g: [f64; 2],
+    p: &Prepared,
+    strict: bool,
+    reasons: [&'static str; 2],
+) -> Result<Propagated<T, 2>, UncertainError> {
     for ((gi, ui), reason) in g.iter().zip(p.u.iter()).zip(reasons) {
         if !gi.is_finite() && (strict || *ui > 0.0) {
             return Err(UncertainError::Unavailable(Unavailable { reason }));

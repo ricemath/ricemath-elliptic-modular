@@ -122,6 +122,7 @@ for ret, name, ps, pend in funcs:
                 ca.append("ref detail")
             elif is_buf or (re.match(prim + r"\w+$", p) and not p.endswith("*out")):
                 mm = re.match(r"(const )?(\w+) \*(\w+)$", p)
+                assert mm is not None, p
                 kind = "ReadOnlySpan" if mm.group(1) else "Span"
                 nm = "output" if mm.group(3) == "out" else mm.group(3)
                 sp = f"{kind}<{ty(mm.group(2))}> {nm}"

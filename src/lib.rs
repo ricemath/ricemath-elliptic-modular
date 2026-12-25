@@ -55,6 +55,7 @@ pub mod modular;
 pub mod modular_group;
 pub mod nome;
 pub mod theta;
+pub mod uncertain;
 
 pub use complex::Complex;
 pub use error::Error;

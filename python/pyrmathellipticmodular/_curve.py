@@ -57,11 +57,15 @@ _SIGNATURES = {
 }
 for _name, _args in _SIGNATURES.items():
     _fn = getattr(LIB, "rm_elliptic_" + _name)
-    _fn.restype, _fn.argtypes = ct.c_int32, [*_args, _D]
-LIB.rm_elliptic_curve_point_count_work_len.restype = ct.c_size_t
-LIB.rm_elliptic_curve_point_count_work_len.argtypes = [_u64]
-LIB.rm_elliptic_curve_is_prime.restype = ct.c_int32
-LIB.rm_elliptic_curve_is_prime.argtypes = [_u64]
+    _fn.restype = ct.c_int32
+    _fn.argtypes = [*_args, _D]
+for _name, _res in (
+    ("curve_point_count_work_len", ct.c_size_t),
+    ("curve_is_prime", ct.c_int32),
+):
+    _fn = getattr(LIB, "rm_elliptic_" + _name)
+    _fn.restype = _res
+    _fn.argtypes = [_u64]
 
 
 def _call(name: str, *args: object) -> None:
@@ -109,7 +113,9 @@ def curve_is_on_curve(a: int, b: int, p: int, point: tuple[int, int] | None) -> 
     return bool(out.value)
 
 
-def _unary(name: str, a: int, b: int, p: int, point: tuple[int, int] | None) -> object:
+def _unary(
+    name: str, a: int, b: int, p: int, point: tuple[int, int] | None
+) -> tuple[int, int] | None:
     out = _Point()
     _call(name, a, b, p, _pt(point), ct.byref(out))
     return _from(out)
@@ -199,7 +205,7 @@ def sato_tate_angle(a_p: int, p: int) -> float:
 def euler_factor(a_p: int, p: int, good: bool, s: float) -> float:
     """The Euler factor at ``s``."""
     out = ct.c_double()
-    _call("euler_factor", a_p, p, int(bool(good)), s, ct.byref(out))
+    _call("euler_factor", a_p, p, int(good), s, ct.byref(out))
     return out.value
 
 
@@ -212,7 +218,7 @@ def l_coefficients(ap: list[int], bad: list[bool]) -> list[int]:
     _call(
         "l_coefficients",
         (ct.c_int64 * n)(*ap),
-        (ct.c_uint8 * n)(*[int(bool(x)) for x in bad]),
+        (ct.c_uint8 * n)(*[int(x) for x in bad]),
         n,
         out,
         n,

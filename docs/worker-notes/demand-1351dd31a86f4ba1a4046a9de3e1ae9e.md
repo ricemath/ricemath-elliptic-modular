@@ -1,0 +1,1 @@
+- fixed lint findings in _curve.py and test_curve.py; tests pass (5)

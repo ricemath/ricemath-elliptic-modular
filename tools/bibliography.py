@@ -189,7 +189,7 @@ def page(works, funcs) -> str:
     for key in sorted(works):
         w = works[key]
         where = ", ".join(f"{w.get(k)}" for k in ("container", "volume", "pages") if w.get(k))
-        lines += [f"## {key}", "", f"{'; '.join(w.get('authors', []))} ({w.get('year')}). {w.get('title')}. {where}".rstrip(". ") + "."]
+        lines += [f"## {key}", "", f"{'; '.join(w.get('authors', []))} ({w.get('year', 'n.d.')}). {w.get('title')}. {where}".rstrip(". ") + "."]
         if w.get("doi"):
             lines.append(f"DOI: {w['doi']}.")
         lines.append(f"Publication data checked: {w.get('checked', 'no')}.")

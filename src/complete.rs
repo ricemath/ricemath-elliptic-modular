@@ -1367,6 +1367,37 @@ mod tests {
     }
 
     #[test]
+    fn a_large_seam_step_makes_the_output_unavailable() {
+        use super::{Parts, UncertainError, assemble};
+        let p = Parts {
+            names: ["phi"],
+            upper: [f64::INFINITY],
+            vals: [1.0_f64],
+            sds: [0.1],
+            plain: 1.0,
+            grad: [1.0],
+            steps: [Some(("phi", 0.5)), None],
+        };
+        assert!(matches!(
+            assemble(p, None, false),
+            Err(UncertainError::Unavailable(_))
+        ));
+        let p = Parts {
+            names: ["phi"],
+            upper: [f64::INFINITY],
+            vals: [1.0_f64],
+            sds: [0.1],
+            plain: 1.0,
+            grad: [1.0],
+            steps: [Some(("phi", 0.0005)), None],
+        };
+        let r = assemble(p, None, false).unwrap();
+        assert!((r.output.std_dev - 0.1005).abs() < 1e-15);
+        assert!((r.gradient[0] - 1.005).abs() < 1e-12);
+        assert!(r.output.warning.is_some());
+    }
+
+    #[test]
     fn input_rules() {
         assert!(matches!(
             ellipk(1.5_f64),

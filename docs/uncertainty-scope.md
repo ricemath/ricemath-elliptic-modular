@@ -103,6 +103,7 @@ does to the `std_dev`. A caller who passes no uncertainty sees no change
 | `ellipe_incomplete` | phi = pi/2 + k pi (m = 1/2): reduction j changes | 0 | 0.707107 | 0.707107 | corner |
 | `ellipf` | m = 0 (phi = 1): shortcut returns phi, m-slope 0 | -1.36338e-21 | 0.136338 | 0 | corner |
 | `ellipe_incomplete` | m = 0 (phi = 1): shortcut returns phi, m-slope 0 | 1.36338e-21 | -0.136338 | 0 | corner |
+| `ellippi_incomplete` | phi = pi/2 + k pi (n = 0.3, m = 1/2): reduction j changes | 0 | 2.02031 | 2.02031 | corner |
 | `carlson_rc` | y = 0 (x = 1): principal value below, series above (distance 1e-10) | 1.17061e-9 | 5.0e+9 | -5.0e+9 | corner |
 | `jacobi_sn_any_m` | m = 0.0 (u = 0.7): transformation changes | 0 | -0.0396332 | -0.0396332 | corner |
 | `jacobi_sn_any_m` | m = 1.0 (u = 0.7): transformation changes | 0 | -0.0400125 | -0.0400125 | corner |
@@ -142,7 +143,7 @@ finite, so no `std_dev` crosses it.
 | `ellipf` | yes (table above) | m -> 1 with phi >= pi/2: pole (edge of the domain) |
 | `ellipk` | none | m -> 1: logarithmic pole (edge of the domain) |
 | `ellippi` | none | n -> 1 and m -> 1: poles (edges of the domain) |
-| `ellippi_incomplete` | none | n -> 1 and, with phi >= pi/2, m -> 1: poles (edges of the domain) |
+| `ellippi_incomplete` | yes (table above) | n -> 1 and, with phi >= pi/2, m -> 1: poles (edges of the domain) |
 | `jacobi_am` | yes (table above) | see the input limits |
 | `jacobi_arccn` | none | x = +-1: square-root slope (edge of the domain) |
 | `jacobi_arcdn` | none | x = sqrt(1-m) and x = 1: square-root slope (edges of the domain) |

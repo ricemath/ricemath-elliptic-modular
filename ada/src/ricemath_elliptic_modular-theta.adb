@@ -57,6 +57,8 @@ is
    --  sin X for a complex X. For |X| <= 1 the Taylor series is summed, so
    --  that the n = 1 series does not subtract two values near 1 (exp(iX) and
    --  exp(-iX)), which loses the digits of a small argument in Float.
+   function Sin_Complex (X : Complex) return Complex;
+
    function Sin_Complex (X : Complex) return Complex is
       One : constant Complex := (1.0, 0.0);
       Y   : constant Complex := X * X;
@@ -70,7 +72,12 @@ is
          end loop;
          return X * T;
       end if;
-      return Scale ((Exp (Scale (X, 1.0)) - Exp (Scale (X, -1.0))), 0.0);
+      declare
+         IX : constant Complex := (0.0, 1.0) * X;
+      begin
+         --  (exp(iX) - exp(-iX)) / (2i)
+         return Scale ((Exp (IX) - Exp ((0.0, -1.0) * X)) * (0.0, -1.0), 0.5);
+      end;
    end Sin_Complex;
 
    function Theta
@@ -124,7 +131,7 @@ is
             Weight : Real;
          begin
             if N = 1 then
-               V := (A - B) * (0.0, -1.0);
+               V := Scale (Exp (E), 2.0) * Sin_Complex (Scale (W, 2.0 * H));
                D := Scale (A + B, 2.0 * H);
             else
                V := A + B;

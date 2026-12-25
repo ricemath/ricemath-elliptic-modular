@@ -1724,7 +1724,7 @@ static mxArray *call_weierstrass_sigma(const mxArray *const *args, int narrow, m
     return result; }
 static mxArray *call_curve_discriminant(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_rm_elliptic_i128(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1739,7 +1739,7 @@ static mxArray *call_curve_discriminant(const mxArray *const *args, int narrow, 
     return result; }
 static mxArray *call_curve_j_invariant(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_double(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1754,7 +1754,7 @@ static mxArray *call_curve_j_invariant(const mxArray *const *args, int narrow, m
     return result; }
 static mxArray *call_curve_j_invariant_fraction(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_rm_elliptic_fraction(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1769,7 +1769,7 @@ static mxArray *call_curve_j_invariant_fraction(const mxArray *const *args, int 
     return result; }
 static mxArray *call_curve_is_on_curve(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_int32_t(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1786,7 +1786,7 @@ static mxArray *call_curve_is_on_curve(const mxArray *const *args, int narrow, m
     return result; }
 static mxArray *call_curve_neg(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_rm_elliptic_point(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1803,7 +1803,7 @@ static mxArray *call_curve_neg(const mxArray *const *args, int narrow, mwSize nd
     return result; }
 static mxArray *call_curve_add(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_rm_elliptic_point(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1821,7 +1821,7 @@ static mxArray *call_curve_add(const mxArray *const *args, int narrow, mwSize nd
     return result; }
 static mxArray *call_curve_double(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_rm_elliptic_point(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1838,7 +1838,7 @@ static mxArray *call_curve_double(const mxArray *const *args, int narrow, mwSize
     return result; }
 static mxArray *call_curve_scalar_mul(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_rm_elliptic_point(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1856,7 +1856,7 @@ static mxArray *call_curve_scalar_mul(const mxArray *const *args, int narrow, mw
     return result; }
 static mxArray *call_curve_point_count_legendre(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_uint64_t(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1872,7 +1872,7 @@ static mxArray *call_curve_point_count_legendre(const mxArray *const *args, int 
     return result; }
 static mxArray *call_frobenius_trace(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_int64_t(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1887,7 +1887,7 @@ static mxArray *call_frobenius_trace(const mxArray *const *args, int narrow, mwS
     return result; }
 static mxArray *call_sato_tate_angle(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_double(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1902,7 +1902,7 @@ static mxArray *call_sato_tate_angle(const mxArray *const *args, int narrow, mwS
     return result; }
 static mxArray *call_euler_factor(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    if (1) {
+    (void)narrow; {
         result = make_double(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }

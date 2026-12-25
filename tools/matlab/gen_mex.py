@@ -71,7 +71,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                  "mwSize nd, const mwSize *dims) {"), "    mxArray *result;"]
         has_f32 = f"rm_elliptic_{name}_f32(" in source
         branches = ((("float", "_f32", "if (narrow)"), ("double", "", "else")) if has_f32
-                    else (("double", "", "if (1)"),))
+                    else (("double", "", "(void)narrow;"),))
         for real, suffix, condition in branches:
             typed = {**{t: t for t in types}, "double": real,
                      **{t: t + suffix if t + suffix in structs else t for t in structs}}

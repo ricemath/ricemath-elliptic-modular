@@ -1396,7 +1396,7 @@ fn audit_f32_policy() {
     assert!(!repo_text("src/lib.rs").contains("weierstrass"));
 }
 
-/// D6.4: every citation is `read: none` and its locator is `missing` or says that no source was read.
+/// D6.4: every citation is `read: none` (or `read: via` a task text) and its locator is `missing` or says that no source was read.
 #[test]
 fn audit_citations() {
     let (mut reads, mut locators) = (0, 0);
@@ -1404,7 +1404,8 @@ fn audit_citations() {
         for line in text.lines() {
             let t = line.trim_start().trim_start_matches("- ");
             if let Some(v) = t.strip_prefix("read:") {
-                assert_eq!(v.trim(), "none", "{file}: {line}");
+                // `read: via` is allowed: the work description of a task gave the formulas (a `via:` line says so).
+                assert!(matches!(v.trim(), "none" | "via"), "{file}: {line}");
                 reads += 1;
             }
             if let Some(v) = t.strip_prefix("locator:") {

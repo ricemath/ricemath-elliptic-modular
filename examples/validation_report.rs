@@ -103,7 +103,7 @@ const fn complex_group(value: usize) -> Group {
 }
 
 /// The layout of a data file in `tests/data/`.
-struct Layout<'a> {
+struct Layout {
     /// The first field of the rows of the function.
     key: &'static str,
     /// The columns of the inputs.
@@ -112,16 +112,7 @@ struct Layout<'a> {
     status: usize,
     ok: &'static str,
     /// One group for each result of the closure.
-    groups: &'a [Group],
-}
-
-/// The file of the type of `T` (`f64` or `f32`).
-fn pick<T: Float>(f64_text: &'static str, f32_text: &'static str) -> &'static str {
-    if T::MANTISSA_DIGITS == 53 {
-        f64_text
-    } else {
-        f32_text
-    }
+    groups: Vec<Group>,
 }
 
 /// Replays the rows of `layout.key` in `text` through `f` (one result for each group). A row
@@ -129,7 +120,7 @@ fn pick<T: Float>(f64_text: &'static str, f32_text: &'static str) -> &'static st
 /// for every result. A wrong row stops the report with the row text.
 fn replay_data<T: Float, F: Fn(&[T]) -> Vec<Result<(f64, f64), Error>>>(
     text: &str,
-    layout: &Layout<'_>,
+    layout: &Layout,
     f: F,
 ) -> common::Report {
     let eps = T::EPSILON.to_f64();
@@ -224,7 +215,11 @@ fn triple_real<T: Float>() -> common::Report {
             jacobi_sn_cn_dn(u, m).map(|t| [t.0, t.1, t.2][i])
         })
     };
-    merge(part("jacobi_sn", 0), part("jacobi_cn", 1), part("jacobi_dn", 2))
+    merge(
+        part("jacobi_sn", 0),
+        part("jacobi_cn", 1),
+        part("jacobi_dn", 2),
+    )
 }
 
 /// `jacobi_sn_cn_dn_complex` against the rows of `jacobi_sn_complex`, `jacobi_cn_complex` and
@@ -315,36 +310,100 @@ fn entries_from_data_files(o: &mut String) {
         inputs: &[1, 2, 3],
         status: 4,
         ok: "ok",
-        groups: &[real_group(5)],
+        groups: vec![real_group(5)],
     };
-    data!(o, "carlson_rf", "incomplete", inc("carlson_rf"), |x| vec![re(carlson_rf(x[0], x[1], x[2]))]);
-    data!(o, "carlson_rd", "incomplete", inc("carlson_rd"), |x| vec![re(carlson_rd(x[0], x[1], x[2]))]);
-    data!(o, "carlson_rc", "incomplete", inc("carlson_rc"), |x| vec![re(carlson_rc(x[0], x[1]))]);
-    data!(o, "ellipf", "incomplete", inc("ellipf"), |x| vec![re(ellipf(x[0], x[1]))]);
-    data!(o, "ellipe_incomplete", "incomplete", inc("ellipe_incomplete"), |x| vec![re(ellipe_incomplete(x[0], x[1]))]);
+    data!(o, "carlson_rf", "incomplete", inc("carlson_rf"), |x| vec![
+        re(carlson_rf(x[0], x[1], x[2]))
+    ]);
+    data!(o, "carlson_rd", "incomplete", inc("carlson_rd"), |x| vec![
+        re(carlson_rd(x[0], x[1], x[2]))
+    ]);
+    data!(o, "carlson_rc", "incomplete", inc("carlson_rc"), |x| vec![
+        re(carlson_rc(x[0], x[1]))
+    ]);
+    data!(o, "ellipf", "incomplete", inc("ellipf"), |x| vec![re(
+        ellipf(x[0], x[1])
+    )]);
+    data!(
+        o,
+        "ellipe_incomplete",
+        "incomplete",
+        inc("ellipe_incomplete"),
+        |x| vec![re(ellipe_incomplete(x[0], x[1]))]
+    );
     let third = |key| Layout {
         key,
         inputs: &[1, 2, 3, 4],
         status: 5,
         ok: "ok",
-        groups: &[real_group(6)],
+        groups: vec![real_group(6)],
     };
-    data!(o, "carlson_rj", "third_kind", third("carlson_rj"), |x| vec![re(carlson_rj(x[0], x[1], x[2], x[3]))]);
-    data!(o, "carlson_rg", "third_kind", third("carlson_rg"), |x| vec![re(carlson_rg(x[0], x[1], x[2]))]);
-    data!(o, "ellippi", "third_kind", third("ellippi"), |x| vec![re(ellippi(x[0], x[1]))]);
-    data!(o, "ellippi_incomplete", "third_kind", third("ellippi_incomplete"), |x| vec![re(ellippi_incomplete(x[0], x[1], x[2]))]);
+    data!(
+        o,
+        "carlson_rj",
+        "third_kind",
+        third("carlson_rj"),
+        |x| vec![re(carlson_rj(x[0], x[1], x[2], x[3]))]
+    );
+    data!(
+        o,
+        "carlson_rg",
+        "third_kind",
+        third("carlson_rg"),
+        |x| vec![re(carlson_rg(x[0], x[1], x[2]))]
+    );
+    data!(o, "ellippi", "third_kind", third("ellippi"), |x| vec![re(
+        ellippi(x[0], x[1])
+    )]);
+    data!(
+        o,
+        "ellippi_incomplete",
+        "third_kind",
+        third("ellippi_incomplete"),
+        |x| vec![re(ellippi_incomplete(x[0], x[1], x[2]))]
+    );
     let inv = |key| Layout {
         key,
         inputs: &[1, 2],
         status: 3,
         ok: "ok",
-        groups: &[real_group(4)],
+        groups: vec![real_group(4)],
     };
-    data!(o, "jacobi_arcsn", "jacobi_inverse", inv("jacobi_arcsn"), |x| vec![re(jacobi_arcsn(x[0], x[1]))]);
-    data!(o, "jacobi_arccn", "jacobi_inverse", inv("jacobi_arccn"), |x| vec![re(jacobi_arccn(x[0], x[1]))]);
-    data!(o, "jacobi_arcdn", "jacobi_inverse", inv("jacobi_arcdn"), |x| vec![re(jacobi_arcdn(x[0], x[1]))]);
-    data!(o, "jacobi_epsilon", "jacobi_inverse", inv("jacobi_epsilon"), |x| vec![re(jacobi_epsilon(x[0], x[1]))]);
-    data!(o, "jacobi_zeta", "jacobi_inverse", inv("jacobi_zeta"), |x| vec![re(jacobi_zeta(x[0], x[1]))]);
+    data!(
+        o,
+        "jacobi_arcsn",
+        "jacobi_inverse",
+        inv("jacobi_arcsn"),
+        |x| vec![re(jacobi_arcsn(x[0], x[1]))]
+    );
+    data!(
+        o,
+        "jacobi_arccn",
+        "jacobi_inverse",
+        inv("jacobi_arccn"),
+        |x| vec![re(jacobi_arccn(x[0], x[1]))]
+    );
+    data!(
+        o,
+        "jacobi_arcdn",
+        "jacobi_inverse",
+        inv("jacobi_arcdn"),
+        |x| vec![re(jacobi_arcdn(x[0], x[1]))]
+    );
+    data!(
+        o,
+        "jacobi_epsilon",
+        "jacobi_inverse",
+        inv("jacobi_epsilon"),
+        |x| vec![re(jacobi_epsilon(x[0], x[1]))]
+    );
+    data!(
+        o,
+        "jacobi_zeta",
+        "jacobi_inverse",
+        inv("jacobi_zeta"),
+        |x| vec![re(jacobi_zeta(x[0], x[1]))]
+    );
     let any = |groups| Layout {
         key: "jacobi_sn_any_m",
         inputs: &[1, 2],
@@ -352,16 +411,38 @@ fn entries_from_data_files(o: &mut String) {
         ok: "-",
         groups,
     };
-    data!(o, "jacobi_sn_any_m", "jacobi_any_m", any(&[real_group(3)]), |x| vec![re(jacobi_sn_any_m(x[0], x[1]))]);
-    data!(o, "jacobi_cn_any_m", "jacobi_any_m", any(&[real_group(6)]), |x| vec![re(jacobi_cn_any_m(x[0], x[1]))]);
-    data!(o, "jacobi_dn_any_m", "jacobi_any_m", any(&[real_group(9)]), |x| vec![re(jacobi_dn_any_m(x[0], x[1]))]);
+    data!(
+        o,
+        "jacobi_sn_any_m",
+        "jacobi_any_m",
+        any(vec![real_group(3)]),
+        |x| vec![re(jacobi_sn_any_m(x[0], x[1]))]
+    );
+    data!(
+        o,
+        "jacobi_cn_any_m",
+        "jacobi_any_m",
+        any(vec![real_group(6)]),
+        |x| vec![re(jacobi_cn_any_m(x[0], x[1]))]
+    );
+    data!(
+        o,
+        "jacobi_dn_any_m",
+        "jacobi_any_m",
+        any(vec![real_group(9)]),
+        |x| vec![re(jacobi_dn_any_m(x[0], x[1]))]
+    );
     data!(
         o,
         "jacobi_sn_cn_dn_any_m",
         "jacobi_any_m",
-        any(&[real_group(3), real_group(6), real_group(9)]),
+        any(vec![real_group(3), real_group(6), real_group(9)]),
         |x| match jacobi_sn_cn_dn_any_m(x[0], x[1]) {
-            Ok(t) => vec![Ok((t.0.to_f64(), 0.0)), Ok((t.1.to_f64(), 0.0)), Ok((t.2.to_f64(), 0.0))],
+            Ok(t) => vec![
+                Ok((t.0.to_f64(), 0.0)),
+                Ok((t.1.to_f64(), 0.0)),
+                Ok((t.2.to_f64(), 0.0))
+            ],
             Err(e) => vec![Err(e); 3],
         }
     );
@@ -370,9 +451,11 @@ fn entries_from_data_files(o: &mut String) {
         inputs: &[1, 2],
         status: 10,
         ok: "-",
-        groups: &[complex_group(5)],
+        groups: vec![complex_group(5)],
     };
-    data!(o, "eisenstein_e2", "e2", e2, |x| vec![cx(eisenstein_e2(Complex::new(x[0], x[1])))]);
+    data!(o, "eisenstein_e2", "e2", e2, |x| vec![cx(eisenstein_e2(
+        Complex::new(x[0], x[1])
+    ))]);
     let wp = |key, groups| Layout {
         key,
         inputs: &[1, 2, 3, 4],
@@ -380,10 +463,40 @@ fn entries_from_data_files(o: &mut String) {
         ok: "ok",
         groups,
     };
-    data!(o, "weierstrass_g2", "weierstrass", wp("weierstrass_g2", &[complex_group(6)]), |x| vec![cx(weierstrass_g2(Complex::new(x[2], x[3])))]);
-    data!(o, "weierstrass_g3", "weierstrass", wp("weierstrass_g2", &[complex_group(10)]), |x| vec![cx(weierstrass_g3(Complex::new(x[2], x[3])))]);
-    data!(o, "weierstrass_p", "weierstrass", wp("weierstrass_p", &[complex_group(6)]), |x| vec![cx(weierstrass_p(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
-    data!(o, "weierstrass_p_prime", "weierstrass", wp("weierstrass_p", &[complex_group(10)]), |x| vec![cx(weierstrass_p_prime(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
+    data!(
+        o,
+        "weierstrass_g2",
+        "weierstrass",
+        wp("weierstrass_g2", vec![complex_group(6)]),
+        |x| vec![cx(weierstrass_g2(Complex::new(x[2], x[3])))]
+    );
+    data!(
+        o,
+        "weierstrass_g3",
+        "weierstrass",
+        wp("weierstrass_g2", vec![complex_group(10)]),
+        |x| vec![cx(weierstrass_g3(Complex::new(x[2], x[3])))]
+    );
+    data!(
+        o,
+        "weierstrass_p",
+        "weierstrass",
+        wp("weierstrass_p", vec![complex_group(6)]),
+        |x| vec![cx(weierstrass_p(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
+    data!(
+        o,
+        "weierstrass_p_prime",
+        "weierstrass",
+        wp("weierstrass_p", vec![complex_group(10)]),
+        |x| vec![cx(weierstrass_p_prime(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
     let wz = |groups| Layout {
         key: "weierstrass_zeta",
         inputs: &[1, 2, 3, 4],
@@ -391,8 +504,26 @@ fn entries_from_data_files(o: &mut String) {
         ok: "ok",
         groups,
     };
-    data!(o, "weierstrass_zeta", "weierstrass_zeta", wz(&[complex_group(6)]), |x| vec![cx(weierstrass_zeta(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
-    data!(o, "weierstrass_sigma", "weierstrass_zeta", wz(&[complex_group(12)]), |x| vec![cx(weierstrass_sigma(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
+    data!(
+        o,
+        "weierstrass_zeta",
+        "weierstrass_zeta",
+        wz(vec![complex_group(6)]),
+        |x| vec![cx(weierstrass_zeta(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
+    data!(
+        o,
+        "weierstrass_sigma",
+        "weierstrass_zeta",
+        wz(vec![complex_group(12)]),
+        |x| vec![cx(weierstrass_sigma(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
     let tp = |groups| Layout {
         key: "theta1_prime",
         inputs: &[1, 2, 3, 4],
@@ -400,10 +531,46 @@ fn entries_from_data_files(o: &mut String) {
         ok: "ok",
         groups,
     };
-    data!(o, "theta1_prime", "theta_prime", tp(&[complex_group(6)]), |x| vec![cx(theta1_prime(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
-    data!(o, "theta2_prime", "theta_prime", tp(&[complex_group(10)]), |x| vec![cx(theta2_prime(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
-    data!(o, "theta3_prime", "theta_prime", tp(&[complex_group(14)]), |x| vec![cx(theta3_prime(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
-    data!(o, "theta4_prime", "theta_prime", tp(&[complex_group(18)]), |x| vec![cx(theta4_prime(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])))]);
+    data!(
+        o,
+        "theta1_prime",
+        "theta_prime",
+        tp(vec![complex_group(6)]),
+        |x| vec![cx(theta1_prime(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
+    data!(
+        o,
+        "theta2_prime",
+        "theta_prime",
+        tp(vec![complex_group(10)]),
+        |x| vec![cx(theta2_prime(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
+    data!(
+        o,
+        "theta3_prime",
+        "theta_prime",
+        tp(vec![complex_group(14)]),
+        |x| vec![cx(theta3_prime(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
+    data!(
+        o,
+        "theta4_prime",
+        "theta_prime",
+        tp(vec![complex_group(18)]),
+        |x| vec![cx(theta4_prime(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3])
+        ))]
+    );
     let tt_groups = [
         complex_group(6),
         complex_group(10),
@@ -415,9 +582,12 @@ fn entries_from_data_files(o: &mut String) {
         inputs: &[1, 2, 3, 4],
         status: 5,
         ok: "ok",
-        groups: &tt_groups,
+        groups: tt_groups.to_vec(),
     };
-    data!(o, "theta_tau", "theta_tau", tt, |x| match theta_tau(Complex::new(x[0], x[1]), Complex::new(x[2], x[3])) {
+    data!(o, "theta_tau", "theta_tau", tt, |x| match theta_tau(
+        Complex::new(x[0], x[1]),
+        Complex::new(x[2], x[3])
+    ) {
         Ok(a) => a.map(|v| Ok((v.re.to_f64(), v.im.to_f64()))).to_vec(),
         Err(e) => vec![Err(e); 4],
     });

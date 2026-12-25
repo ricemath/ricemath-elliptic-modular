@@ -48,11 +48,10 @@ package body Weierstrass_Tests is
                         Assert (R.Success, "zeta value");
                         Dx := Long_Float (R.Value.Re) - F (6);
                         Dy := Long_Float (R.Value.Im) - F (7);
-                        Assert
-                          (Ada.Numerics.Long_Elementary_Functions.Sqrt
-                             (Dx * Dx + Dy * Dy)
-                           <= Bound,
-                           "zeta bound");
+                        --  Each component has its own bound, as in
+                        --  tests/weierstrass_zeta.rs.
+                        Assert (abs Dx <= Bound, "zeta bound re");
+                        Assert (abs Dy <= Bound, "zeta bound im");
                      end;
                   end if;
                end;

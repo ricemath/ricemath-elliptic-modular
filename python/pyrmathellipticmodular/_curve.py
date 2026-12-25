@@ -34,7 +34,8 @@ class _LValue(ct.Structure):
 
 
 _i64, _u64, _f64 = ct.c_int64, ct.c_uint64, ct.c_double
-_P, _D = ct.POINTER, _P(ErrorDetail)
+_P = ct.POINTER
+_D = _P(ErrorDetail)
 _SIGNATURES = {
     "curve_discriminant": [_i64, _i64, _P(_I128)],
     "curve_j_invariant": [_i64, _i64, _P(_f64)],

@@ -8,7 +8,7 @@
 
 use std::fs;
 
-/// (C name without the prefix `rm_elliptic_`, Ada file under `ada/src/`, Ada identifier)
+/// Entries are (C name without the prefix `rm_elliptic_`, Ada file under `ada/src/`, Ada identifier).
 const ADA_FUNCTIONS: &[(&str, &str, &str)] = &[
     (
         "theta_tau",
@@ -37,25 +37,33 @@ fn read(path: &str) -> String {
     fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {full}: {e}"))
 }
 
-/// Returns the names of the ADA_FUNCTIONS that the header declares and the Ada
+/// Returns the C names of the entries that the header declares and the Ada
 /// source (given as `(file name, text)` pairs) does not declare.
-fn missing(header: &str, ada: &[(&str, String)]) -> Vec<String> {
-    ADA_FUNCTIONS
-        .iter()
-        .filter(|(c_name, _, _)| header.contains(&format!("rm_elliptic_{c_name}(")))
-        .filter(|(_, file, ident)| {
-            !ada.iter()
-                .any(|(name, text)| *name == *file && text.contains(ident))
-        })
-        .map(|(c_name, _, _)| (*c_name).to_string())
-        .collect()
+fn missing(header: &str, ada: &[(String, String)]) -> Vec<String> {
+    let mut out = Vec::new();
+    for &(c_name, file, ident) in ADA_FUNCTIONS {
+        let declared_in_header = header.contains(&format!("rm_elliptic_{c_name}("));
+        if !declared_in_header {
+            continue;
+        }
+        let declared_in_ada = ada
+            .iter()
+            .any(|(name, text)| name == file && text.contains(ident));
+        if !declared_in_ada {
+            out.push(c_name.to_string());
+        }
+    }
+    out
 }
 
-fn ada_sources(text_for: impl Fn(&str) -> String) -> Vec<(&'static str, String)> {
-    let mut files: Vec<&'static str> = ADA_FUNCTIONS.iter().map(|(_, file, _)| *file).collect();
-    files.sort();
+fn ada_sources(text_for: impl Fn(&str) -> String) -> Vec<(String, String)> {
+    let mut files: Vec<&str> = ADA_FUNCTIONS.iter().map(|&(_, file, _)| file).collect();
+    files.sort_unstable();
     files.dedup();
-    files.into_iter().map(|f| (f, text_for(f))).collect()
+    files
+        .into_iter()
+        .map(|f| (f.to_string(), text_for(f)))
+        .collect()
 }
 
 #[test]
@@ -74,7 +82,7 @@ fn copy_without_a_function_fails_and_names_it() {
     let header = read("capi/include/ricemath_elliptic.h");
     let ada = ada_sources(|f| read(&format!("ada/src/{f}")));
     // Simulate a copy of the folder without the Zeta function.
-    let copy: Vec<(&str, String)> = ada
+    let copy: Vec<(String, String)> = ada
         .into_iter()
         .map(|(f, t)| (f, t.replace("function Zeta (", "function Gone (")))
         .collect();
@@ -85,7 +93,7 @@ fn copy_without_a_function_fails_and_names_it() {
 #[test]
 fn every_named_function_is_in_the_header() {
     let header = read("capi/include/ricemath_elliptic.h");
-    for (c_name, _, _) in ADA_FUNCTIONS {
+    for &(c_name, _, _) in ADA_FUNCTIONS {
         assert!(
             header.contains(&format!("rm_elliptic_{c_name}(")),
             "header lacks {c_name}"

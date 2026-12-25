@@ -9,7 +9,9 @@ import pyrmathellipticmodular as m
 
 ROWS = [
     line.split("\t")
-    for line in (Path(__file__).resolve().parents[2] / "tests/data/curve.tsv").read_text().splitlines()
+    for line in (Path(__file__).resolve().parents[2] / "tests/data/curve.tsv")
+    .read_text()
+    .splitlines()
     if line and not line.startswith("#")
 ]
 
@@ -22,9 +24,9 @@ def test_discriminant_and_j_invariant() -> None:
     for a, b, disc, num, den in rows("curve"):
         assert m.curve_discriminant(int(a), int(b)) == int(disc)
         assert m.curve_j_invariant_fraction(int(a), int(b)) == (int(num), int(den))
-        assert abs(m.curve_j_invariant(int(a), int(b)) - int(num) / int(den)) <= 1e-9 * max(
-            1.0, abs(int(num) / int(den))
-        )
+        assert abs(
+            m.curve_j_invariant(int(a), int(b)) - int(num) / int(den)
+        ) <= 1e-9 * max(1.0, abs(int(num) / int(den)))
 
 
 def test_point_counts_and_traces() -> None:

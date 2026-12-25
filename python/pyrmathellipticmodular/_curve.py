@@ -115,12 +115,16 @@ def _unary(name: str, a: int, b: int, p: int, point: tuple[int, int] | None) -> 
     return _from(out)
 
 
-def curve_neg(a: int, b: int, p: int, point: tuple[int, int] | None) -> tuple[int, int] | None:
+def curve_neg(
+    a: int, b: int, p: int, point: tuple[int, int] | None
+) -> tuple[int, int] | None:
     """The negative of a point."""
     return _unary("curve_neg", a, b, p, point)
 
 
-def curve_double(a: int, b: int, p: int, point: tuple[int, int] | None) -> tuple[int, int] | None:
+def curve_double(
+    a: int, b: int, p: int, point: tuple[int, int] | None
+) -> tuple[int, int] | None:
     """Twice a point."""
     return _unary("curve_double", a, b, p, point)
 
@@ -224,9 +228,18 @@ def l_series(coeffs: list[int], s: float) -> tuple[float, float]:
     return out.value, out.tail_bound
 
 
-def l_value_at_1(coeffs: list[int], conductor: int, root_number: int) -> tuple[float, float]:
+def l_value_at_1(
+    coeffs: list[int], conductor: int, root_number: int
+) -> tuple[float, float]:
     """The value at 1: ``(value, tail_bound)``."""
     out = _LValue()
     n = len(coeffs)
-    _call("l_value_at_1", (ct.c_int64 * n)(*coeffs), n, conductor, root_number, ct.byref(out))
+    _call(
+        "l_value_at_1",
+        (ct.c_int64 * n)(*coeffs),
+        n,
+        conductor,
+        root_number,
+        ct.byref(out),
+    )
     return out.value, out.tail_bound

@@ -553,6 +553,802 @@ pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
     })
 }
 
+
+// ---------------------------------------------------------------------------
+// Uncertain forms (`_u` and `_propagate`). The value is the plain result; the
+// derivatives are exact (series, Carlson forms and closed forms), computed in f64.
+// ---------------------------------------------------------------------------
+
+use crate::uncertain::{
+    Measured, Propagated, Seam, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, propagate_std_dev, require_slope, round_once, seam,
+};
+
+/// Rounding floor of a seam step: below this the step is rounding noise, not a step.
+fn step_floor(v: f64) -> f64 {
+    64.0 * f64::EPSILON * (1.0 + libm::fabs(v))
+}
+
+/// Series `(dK/dm, dE/dm)` for small `|m|`, and the closed forms elsewhere.
+/// `m = 1` gives `(+inf, -inf)`.
+fn complete_deriv(m: f64) -> (f64, f64) {
+    if m == 1.0 {
+        return (f64::INFINITY, f64::NEG_INFINITY);
+    }
+    if libm::fabs(m) < 0.25 {
+        let (mut c, mut mp, mut dk, mut de) = (1.0_f64, 1.0_f64, 0.0_f64, 0.0_f64);
+        for n in 1..60_u32 {
+            let nf = f64::from(n);
+            c *= (2.0 * nf - 1.0) / (2.0 * nf);
+            let term = nf * c * c * mp;
+            dk += term;
+            de += term / (1.0 - 2.0 * nf);
+            mp *= m;
+        }
+        return (dk * core::f64::consts::FRAC_PI_2, de * core::f64::consts::FRAC_PI_2);
+    }
+    match (ellipk(m), ellipe(m)) {
+        (Ok(k), Ok(e)) => (
+            (e - (1.0 - m) * k) / (2.0 * m * (1.0 - m)),
+            (e - k) / (2.0 * m),
+        ),
+        _ => (f64::NAN, f64::NAN),
+    }
+}
+
+/// Splits `phi` into `j` periods and the rest `t`, as the plain code does.
+fn reduce_phi(phi: f64) -> (f64, f64) {
+    let j = libm::round(phi / core::f64::consts::PI);
+    (j, phi - j * core::f64::consts::PI)
+}
+
+/// Partial derivatives `[phi, m]` of F (`second = false`) or E (`second = true`).
+fn incomplete_grad(phi: f64, m: f64, second: bool) -> [f64; 2] {
+    let (j, t) = reduce_phi(phi);
+    let (s, c) = (libm::sin(t), libm::cos(t));
+    let y = if m > 0.0 { (1.0 - m) + m * c * c } else { 1.0 - m * s * s };
+    let delta = libm::sqrt(y);
+    let nan = f64::NAN;
+    let dm_local = if second {
+        -s * s * s / 6.0 * carlson_rd(c * c, y, 1.0_f64).unwrap_or(nan)
+    } else {
+        s * s * s / 6.0 * carlson_rd(c * c, 1.0, y).unwrap_or(nan)
+    };
+    let (dk, de) = complete_deriv(m);
+    let dm = if j == 0.0 {
+        dm_local
+    } else {
+        dm_local + 2.0 * j * if second { de } else { dk }
+    };
+    [if second { delta } else { 1.0 / delta }, dm]
+}
+
+/// Integral of `f` on `[a, b]` by Romberg extrapolation (smooth integrands).
+fn romberg(f: &dyn Fn(f64) -> f64, a: f64, b: f64) -> f64 {
+    let mut r = [[0.0_f64; 14]; 14];
+    let mut h = b - a;
+    r[0][0] = 0.5 * h * (f(a) + f(b));
+    let mut last = r[0][0];
+    for i in 1..14 {
+        h *= 0.5;
+        let mut sum = 0.0;
+        let mut k = 1_u32;
+        while k < (1_u32 << i) {
+            sum += f(a + f64::from(k) * h);
+            k += 2;
+        }
+        r[i][0] = 0.5 * r[i - 1][0] + h * sum;
+        let mut p = 1.0_f64;
+        for jx in 1..=i {
+            p *= 4.0;
+            r[i][jx] = r[i][jx - 1] + (r[i][jx - 1] - r[i - 1][jx - 1]) / (p - 1.0);
+        }
+        let cur = r[i][i];
+        if i > 3 && libm::fabs(cur - last) <= 1e-14 * libm::fabs(cur) {
+            return cur;
+        }
+        last = cur;
+    }
+    last
+}
+
+/// Partial derivatives `(dPi/dn, dPi/dm)` of the integral from 0 to `t`
+/// (`complete`: to pi/2), from the closed form, or by quadrature of the exact
+/// derivative integrand where the closed form divides by a small number.
+fn pi_part(n: f64, t: f64, m: f64, complete: bool) -> (f64, f64) {
+    let (s, c) = if complete { (1.0, 0.0) } else { (libm::sin(t), libm::cos(t)) };
+    let y = if m > 0.0 { (1.0 - m) + m * c * c } else { 1.0 - m * s * s };
+    let delta = libm::sqrt(y);
+    let d = 1.0 - n * s * s;
+    let vals = if complete {
+        match (ellipk(m), ellipe(m), ellippi(n, m)) {
+            (Ok(k), Ok(e), Ok(p)) => Some((k, e, p)),
+            _ => None,
+        }
+    } else {
+        match (ellipf(t, m), ellipe_incomplete(t, m), ellippi_incomplete(n, t, m)) {
+            (Ok(k), Ok(e), Ok(p)) => Some((k, e, p)),
+            _ => None,
+        }
+    };
+    let Some((f, e, p)) = vals else {
+        return (f64::NAN, f64::NAN);
+    };
+    let near_n = libm::fabs(n - m) <= 1e-2;
+    let closed_n = libm::fabs(n) > 1e-2 && !near_n;
+    let closed_m = !near_n && (complete || libm::fabs(1.0 - m) > 1e-3);
+    let upper = if complete { core::f64::consts::FRAC_PI_2 } else { t };
+    let dn = if closed_n {
+        (e + (m - n) * f / n + (n * n - m) * p / n - n * s * c * delta / d)
+            / (2.0 * (m - n) * (n - 1.0))
+    } else {
+        romberg(
+            &|th: f64| {
+                let sn = libm::sin(th);
+                let dd = 1.0 - n * sn * sn;
+                sn * sn / (dd * dd * libm::sqrt(1.0 - m * sn * sn))
+            },
+            0.0,
+            upper,
+        )
+    };
+    let dm = if closed_m {
+        (e / (m - 1.0) + p - m * s * c / ((m - 1.0) * delta)) / (2.0 * (n - m))
+    } else {
+        romberg(
+            &|th: f64| {
+                let sn = libm::sin(th);
+                let dd = 1.0 - n * sn * sn;
+                let de = 1.0 - m * sn * sn;
+                0.5 * sn * sn / (dd * de * libm::sqrt(de))
+            },
+            0.0,
+            upper,
+        )
+    };
+    (dn, dm)
+}
+
+/// Partial derivatives `[n, phi, m]` of the incomplete third-kind integral.
+fn pi_incomplete_grad(n: f64, phi: f64, m: f64) -> [f64; 3] {
+    let (j, t) = reduce_phi(phi);
+    let s = libm::sin(t);
+    let d = 1.0 - n * s * s;
+    let delta = libm::sqrt(1.0 - m * s * s);
+    let (mut dn, mut dm) = pi_part(n, t, m, false);
+    if j != 0.0 {
+        let (cn, cm) = pi_part(n, 0.0, m, true);
+        dn += 2.0 * j * cn;
+        dm += 2.0 * j * cm;
+    }
+    [dn, 1.0 / (d * delta), dm]
+}
+
+/// A seam step to report: the input that decides the branch and the step of the value.
+type SeamStep = Option<(&'static str, f64)>;
+
+/// Distance from `phi` to the nearest `pi/2 + k pi` and that point.
+fn phi_seam_point(phi: f64) -> (f64, f64) {
+    let pi = core::f64::consts::PI;
+    let p0 = core::f64::consts::FRAC_PI_2 + libm::round((phi - core::f64::consts::FRAC_PI_2) / pi) * pi;
+    (p0, libm::fabs(phi - p0))
+}
+
+/// Step of the value across `phi = pi/2 + k pi`: the two sides of the formula
+/// (value and slope) are compared at 1e-5 from the seam.
+fn phi_step(
+    phi: f64,
+    sd: f64,
+    value: &dyn Fn(f64) -> Option<f64>,
+    slope: &dyn Fn(f64) -> f64,
+) -> SeamStep {
+    let (p0, dist) = phi_seam_point(phi);
+    if !(sd > 0.0 && dist <= 2.0 * sd) {
+        return None;
+    }
+    let h = 1e-5;
+    let s = match (value(p0 - h), value(p0 + h)) {
+        (Some(a), Some(b)) => {
+            let raw = libm::fabs(b - a - h * (slope(p0 - h) + slope(p0 + h)));
+            if raw <= step_floor(a) { 0.0 } else { raw }
+        }
+        _ => 0.0,
+    };
+    Some(("phi", s))
+}
+
+/// Step of the value across `m = 0` for the two functions with a shortcut there.
+fn m_zero_step(phi: f64, m: f64, sd: f64, second: bool) -> SeamStep {
+    if !(sd > 0.0 && libm::fabs(m) <= 2.0 * sd) {
+        return None;
+    }
+    let f = |x: f64| if second { ellipe_incomplete(phi, x) } else { ellipf(phi, x) };
+    let s = match (f(0.0), f(1e-20)) {
+        (Ok(a), Ok(b)) => {
+            let raw = libm::fabs(a - b);
+            if raw <= step_floor(a) { 0.0 } else { raw }
+        }
+        _ => 0.0,
+    };
+    Some(("m", s))
+}
+
+/// Checks the standard deviations; the error names the input.
+fn check_sds<T: Float, const N: usize>(
+    names: &[&'static str; N],
+    sds: &[T; N],
+) -> Result<(), UncertainError> {
+    for (name, sd) in names.iter().zip(sds.iter()) {
+        if !(*sd >= T::ZERO && sd.is_finite()) {
+            return Err(UncertainError::BadStdDev { input: name });
+        }
+    }
+    Ok(())
+}
+
+/// The inputs of [`assemble`].
+struct Parts<T, const N: usize> {
+    names: [&'static str; N],
+    upper: [f64; N],
+    vals: [T; N],
+    sds: [T; N],
+    plain: T,
+    grad: [f64; N],
+    steps: [SeamStep; 2],
+}
+
+/// The shared assembly: range warnings, slope checks, the sum, the seams, the rounding.
+fn assemble<T: Float, const N: usize>(
+    p: Parts<T, N>,
+    corr: Option<&[[T; N]; N]>,
+    strict: bool,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let Parts { names, upper, vals, sds, plain, grad, steps } = p;
+    let mut u = [0.0_f64; N];
+    let mut warning: Option<Warning> = None;
+    for i in 0..N {
+        u[i] = sds[i].to_f64();
+        if warning.is_none() && vals[i].to_f64() + 2.0 * u[i] > upper[i] {
+            warning = Some(Warning { kind: WarningKind::NearLimit, input: names[i] });
+        }
+        if (strict || u[i] > 0.0) && !grad[i].is_finite() {
+            require_slope(names[i], 1.0_f64, grad[i])?;
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "an input has no finite single derivative",
+            }));
+        }
+    }
+    let rf = match corr {
+        Some(r) => {
+            check_correlation(r)?;
+            let mut a = [[0.0_f64; N]; N];
+            for (ra, rr) in a.iter_mut().zip(r.iter()) {
+                for (x, v) in ra.iter_mut().zip(rr.iter()) {
+                    *x = v.to_f64();
+                }
+            }
+            Some(a)
+        }
+        None => None,
+    };
+    let mut g = grad;
+    for (gi, ui) in g.iter_mut().zip(u.iter()) {
+        if *ui == 0.0 && !gi.is_finite() {
+            *gi = 0.0;
+        }
+    }
+    let base = propagate_std_dev(&g, &u, rf.as_ref())?;
+    let mut std = base;
+    let mut scale = 1.0_f64;
+    let mut total = 0.0_f64;
+    for (name, s) in steps.iter().flatten() {
+        match seam(name, *s, base) {
+            Seam::Corner { warning: w, .. } => {
+                total += libm::fabs(*s);
+                if warning.is_none() {
+                    warning = Some(w);
+                }
+            }
+            Seam::Jump(j) => return Err(UncertainError::Unavailable(j)),
+        }
+    }
+    if total > 0.0 && base > 0.0 {
+        std = base + total;
+        scale = std / base;
+    }
+    let mut gradient = [T::ZERO; N];
+    for (out, gi) in gradient.iter_mut().zip(g.iter()) {
+        *out = round_once::<T>(*gi * scale);
+        if !out.is_finite() && gi.is_finite() {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "the gradient is not finite in this type",
+            }));
+        }
+    }
+    let std_t = round_once::<T>(std);
+    if !std_t.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the std_dev is not finite",
+        }));
+    }
+    Ok(Propagated {
+        output: Uncertain { value: plain, std_dev: std_t, warning },
+        gradient,
+    })
+}
+
+fn ellipk_core<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    check_sds(&["m"], &s)?;
+    let plain = ellipk(v[0])?;
+    let g = [complete_deriv(v[0].to_f64()).0];
+    assemble(Parts { names: ["m"], upper: [1.0], vals: v, sds: s, plain, grad: g, steps: [None, None] }, r, strict)
+}
+
+fn ellipe_core<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    check_sds(&["m"], &s)?;
+    let plain = ellipe(v[0])?;
+    let g = [complete_deriv(v[0].to_f64()).1];
+    assemble(Parts { names: ["m"], upper: [1.0], vals: v, sds: s, plain, grad: g, steps: [None, None] }, r, strict)
+}
+
+fn incomplete_core<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+    strict: bool,
+    second: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    check_sds(&["phi", "m"], &s)?;
+    let plain = incomplete(v[0], v[1], second)?;
+    let (phi, m) = (v[0].to_f64(), v[1].to_f64());
+    let [dphi, dm] = incomplete_grad(phi, m, second);
+    let value = |p: f64| {
+        let f = if second { ellipe_incomplete(p, m) } else { ellipf(p, m) };
+        f.ok()
+    };
+    let slope = |p: f64| incomplete_grad(p, m, second)[0];
+    let steps = [
+        phi_step(phi, s[0].to_f64(), &value, &slope),
+        m_zero_step(phi, m, s[1].to_f64(), second),
+    ];
+    assemble(Parts { names: ["phi", "m"], upper: [f64::INFINITY, 1.0], vals: v, sds: s, plain, grad: [dphi, dm], steps: steps }, r, strict)
+}
+
+fn ellippi_core<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    check_sds(&["n", "m"], &s)?;
+    let plain = ellippi(v[0], v[1])?;
+    let (n, m) = (v[0].to_f64(), v[1].to_f64());
+    let (dn, dm) = pi_part(n, 0.0, m, true);
+    assemble(Parts { names: ["n", "m"], upper: [1.0, 1.0], vals: v, sds: s, plain, grad: [dn, dm], steps: [None, None] }, r, strict)
+}
+
+fn ellippi_incomplete_core<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    check_sds(&["n", "phi", "m"], &s)?;
+    let plain = ellippi_incomplete(v[0], v[1], v[2])?;
+    let (n, phi, m) = (v[0].to_f64(), v[1].to_f64(), v[2].to_f64());
+    let g = pi_incomplete_grad(n, phi, m);
+    let value = |p: f64| ellippi_incomplete(n, p, m).ok();
+    let slope = |p: f64| pi_incomplete_grad(n, p, m)[1];
+    let steps = [phi_step(phi, s[1].to_f64(), &value, &slope), None];
+    assemble(Parts { names: ["n", "phi", "m"], upper: [1.0, f64::INFINITY, 1.0], vals: v, sds: s, plain, grad: g, steps: steps }, r, strict)
+}
+
+/// Computes the complete first-kind integral K(m) with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`ellipk`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives.
+/// A nominal value outside the range is the same error as in the plain call. Within 2
+/// standard deviations of a limit the result has the `near_limit` warning. Where the slope
+/// is infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{ellipk, ellipk_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = ellipk_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, ellipk(0.5_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ellipk_propagate`] gives the gradient too; [`ellipe_u`]. Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn ellipk_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([m.value()], [m.std_dev()]);
+    let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
+    ellipk_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes the complete first-kind integral K(m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`ellipk`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::ellipk_propagate;
+/// let p = ellipk_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`ellipk_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn ellipk_propagate<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let strict = true;
+    ellipk_core(v, s, r, strict)
+}
+
+/// Computes the complete second-kind integral E(m) with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`ellipe`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives.
+/// A nominal value outside the range is the same error as in the plain call. Within 2
+/// standard deviations of a limit the result has the `near_limit` warning. Where the slope
+/// is infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{ellipe, ellipe_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = ellipe_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, ellipe(0.5_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ellipe_propagate`] gives the gradient too; [`ellipk_u`]. Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn ellipe_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([m.value()], [m.std_dev()]);
+    let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
+    ellipe_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes the complete second-kind integral E(m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`ellipe`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::ellipe_propagate;
+/// let p = ellipe_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`ellipe_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn ellipe_propagate<T: Float>(
+    v: [T; 1],
+    s: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let strict = true;
+    ellipe_core(v, s, r, strict)
+}
+
+/// Computes the incomplete first-kind integral F(phi|m) with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`ellipf`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives.
+/// A nominal value outside the range is the same error as in the plain call. Within 2
+/// standard deviations of a limit the result has the `near_limit` warning. Where the slope
+/// is infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{ellipf, ellipf_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = ellipf_u(Measured::new(0.7_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, ellipf(0.7_f64, 0.5_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ellipf_propagate`] gives the gradient too; [`ellipe_incomplete_u`]. Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn ellipf_u<T: Float>(phi: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([phi.value(), m.value()], [phi.std_dev(), m.std_dev()]);
+    let (r, strict): (Option<&[[T; 2]; 2]>, bool) = (None, false);
+    incomplete_core(v, s, r, strict, false).map(|p| p.output)
+}
+
+/// Computes the incomplete first-kind integral F(phi|m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`ellipf`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::ellipf_propagate;
+/// let p = ellipf_propagate([0.7_f64, 0.5_f64], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`ellipf_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn ellipf_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let strict = true;
+    incomplete_core(v, s, r, strict, false)
+}
+
+/// Computes the incomplete second-kind integral E(phi|m) with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`ellipe_incomplete`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives.
+/// A nominal value outside the range is the same error as in the plain call. Within 2
+/// standard deviations of a limit the result has the `near_limit` warning. Where the slope
+/// is infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{ellipe_incomplete, ellipe_incomplete_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = ellipe_incomplete_u(Measured::new(0.7_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, ellipe_incomplete(0.7_f64, 0.5_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ellipe_incomplete_propagate`] gives the gradient too; [`ellipf_u`]. Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn ellipe_incomplete_u<T: Float>(phi: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([phi.value(), m.value()], [phi.std_dev(), m.std_dev()]);
+    let (r, strict): (Option<&[[T; 2]; 2]>, bool) = (None, false);
+    incomplete_core(v, s, r, strict, true).map(|p| p.output)
+}
+
+/// Computes the incomplete second-kind integral E(phi|m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`ellipe_incomplete`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::ellipe_incomplete_propagate;
+/// let p = ellipe_incomplete_propagate([0.7_f64, 0.5_f64], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`ellipe_incomplete_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn ellipe_incomplete_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let strict = true;
+    incomplete_core(v, s, r, strict, true)
+}
+
+/// Computes the complete third-kind integral Pi(n|m) with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`ellippi`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives.
+/// A nominal value outside the range is the same error as in the plain call. Within 2
+/// standard deviations of a limit the result has the `near_limit` warning. Where the slope
+/// is infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{ellippi, ellippi_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = ellippi_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, ellippi(0.3_f64, 0.5_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ellippi_propagate`] gives the gradient too; [`ellippi_incomplete_u`]. Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn ellippi_u<T: Float>(n: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([n.value(), m.value()], [n.std_dev(), m.std_dev()]);
+    let (r, strict): (Option<&[[T; 2]; 2]>, bool) = (None, false);
+    ellippi_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes the complete third-kind integral Pi(n|m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`ellippi`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::ellippi_propagate;
+/// let p = ellippi_propagate([0.3_f64, 0.5_f64], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`ellippi_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn ellippi_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let strict = true;
+    ellippi_core(v, s, r, strict)
+}
+
+/// Computes the incomplete third-kind integral Pi(n;phi|m) with its standard deviation. Use it when the inputs have an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`ellippi_incomplete`]. The value has the
+/// bits of the plain result; the standard deviation comes from the exact partial derivatives.
+/// A nominal value outside the range is the same error as in the plain call. Within 2
+/// standard deviations of a limit the result has the `near_limit` warning. Where the slope
+/// is infinite and an input has a standard deviation, the call gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::{ellippi_incomplete, ellippi_incomplete_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = ellippi_incomplete_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(0.7_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, ellippi_incomplete(0.3_f64, 0.7_f64, 0.5_f64).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ellippi_incomplete_propagate`] gives the gradient too; [`ellippi_u`]. Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+pub fn ellippi_incomplete_u<T: Float>(n: Measured<T>, phi: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = ([n.value(), phi.value(), m.value()], [n.std_dev(), phi.std_dev(), m.std_dev()]);
+    let (r, strict): (Option<&[[T; 3]; 3]>, bool) = (None, false);
+    ellippi_incomplete_core(v, s, r, strict).map(|p| p.output)
+}
+
+/// Computes the incomplete third-kind integral Pi(n;phi|m), its standard deviation and its gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass the values and the standard deviations as arrays, in the order of [`ellippi_incomplete`]; pass
+/// `None` for the identity matrix. The gradient holds the partial derivative of every input,
+/// also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::complete::ellippi_incomplete_propagate;
+/// let p = ellippi_incomplete_propagate([0.3_f64, 0.7_f64, 0.5_f64], [0.01, 0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`ellippi_incomplete_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+pub fn ellippi_incomplete_propagate<T: Float>(
+    v: [T; 3],
+    s: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let strict = true;
+    ellippi_incomplete_core(v, s, r, strict)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Error, agm, ellipe, ellipk};

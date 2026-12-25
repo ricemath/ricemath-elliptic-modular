@@ -206,6 +206,10 @@ mscoree and mshtml. To check an edited guide copy, append its path after the
 `tests/fixtures` argument. A changed example line must fail and name that line.
 The full gate's final line on success is `GATE GREEN`.
 
+## Functions not offered
+
+- `AUTOMORPHY_FACTOR` is not in this XLL. It needs a `Reduced` value from `REDUCE_TAU`, and an XLL cell cannot hold that struct. Use `REDUCE_TAU` for the matrix and compute `c * tau + d` in your own cells.
+
 ## Example
 
 The harness calls three exported UDFs from the complete-integral, Jacobi and

@@ -1524,6 +1524,10 @@ The table is the index. Each name links to its section. Every number input must 
 
 **Method:** It evaluates this function of the library: weierstrass sigma normalized by sigma(z) ~ z.
 
+## Functions not offered
+
+- `AUTOMORPHY_FACTOR` is not in this add-in. It needs a `Reduced` value from `REDUCE_TAU` (the matrix entries and `eta_root`), and a cell cannot hold that value. Use `REDUCE_TAU` to get the matrix, and compute `c * tau + d` in your own cells.
+
 ## Errors
 
 A formula that fails shows an Excel error in its cell.

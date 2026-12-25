@@ -686,8 +686,8 @@ pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error> {
 use crate::complete::{complete_deriv, incomplete_grad};
 pub use crate::uncertain::Measured;
 use crate::uncertain::{
-    Propagated, Unavailable, Uncertain, UncertainError, Warning, as_f64, check_correlation,
-    near_limit, propagate_std_dev, round_once,
+    Propagated, Seam, Unavailable, Uncertain, UncertainError, Warning, WarningKind, as_f64,
+    check_correlation, near_limit, propagate_std_dev, round_once, seam,
 };
 
 /// Index of each function in the table of partial derivatives.
@@ -740,13 +740,15 @@ struct Prepared {
     warning: Option<Warning>,
 }
 
-/// Checks the standard deviations, the matrix and the range of `m`, in the order of the plain call.
-fn prepare<T: Float>(
-    v: [T; 2],
+/// Standard deviations and optional matrix of a two-input call, in f64.
+type Std2 = ([f64; 2], Option<[[f64; 2]; 2]>);
+
+/// Checks the standard deviations and the matrix of a two-input call; `names` name the inputs.
+fn prep_common<T: Float>(
     s: [T; 2],
     r: Option<&[[T; 2]; 2]>,
-) -> Result<Prepared, UncertainError> {
-    let names = ["u", "m"];
+    names: [&'static str; 2],
+) -> Result<Std2, UncertainError> {
     let mut u = [0.0_f64; 2];
     for ((x, sd), name) in u.iter_mut().zip(s.iter()).zip(names) {
         let d = as_f64(*sd);
@@ -767,6 +769,16 @@ fn prepare<T: Float>(
     if let Some(a) = &r64 {
         check_correlation(a)?;
     }
+    Ok((u, r64))
+}
+
+/// Checks the standard deviations, the matrix and the range of `m`, in the order of the plain call.
+fn prepare<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Prepared, UncertainError> {
+    let (u, r64) = prep_common(s, r, ["u", "m"])?;
     // The plain checks come first (m before u); the warning needs m in range.
     let [uu, mm] = v;
     check_finite("m", mm)?;
@@ -783,23 +795,52 @@ fn finish<T: Float>(
     p: &Prepared,
     strict: bool,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let reasons = [
-        "input `u` has no finite single derivative",
-        "input `m` has no finite single derivative",
-    ];
+    finish_named(value, g, p, strict, REASONS_UM, None)
+}
+
+const REASONS_UM: [&str; 2] = [
+    "input `u` has no finite single derivative",
+    "input `m` has no finite single derivative",
+];
+const REASONS_XM: [&str; 2] = [
+    "input `x` has no finite single derivative",
+    "input `m` has no finite single derivative",
+];
+
+/// As `finish`, with the reason text of each input and the step of the value across a seam
+/// that lies within 2 standard deviations of the nominal point (`None` when no seam is near).
+fn finish_named<T: Float>(
+    value: T,
+    g: [f64; 2],
+    p: &Prepared,
+    strict: bool,
+    reasons: [&'static str; 2],
+    step: Option<f64>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     for ((gi, ui), reason) in g.iter().zip(p.u.iter()).zip(reasons) {
         if !gi.is_finite() && (strict || *ui > 0.0) {
             return Err(UncertainError::Unavailable(Unavailable { reason }));
         }
     }
     let sd = propagate_std_dev::<f64, 2>(&g, &p.u, p.r.as_ref())?;
+    let (sd, scale, warning) = match step {
+        None => (sd, 1.0, p.warning),
+        Some(s) => match seam::<f64>("m", s, sd) {
+            Seam::Corner {
+                std_dev,
+                scale,
+                warning,
+            } => (std_dev, scale, Some(warning)),
+            Seam::Jump(a) => return Err(UncertainError::Unavailable(a)),
+        },
+    };
     Ok(Propagated {
         output: Uncertain {
             value,
             std_dev: round_once::<T>(sd),
-            warning: p.warning,
+            warning,
         },
-        gradient: [round_once::<T>(g[0]), round_once::<T>(g[1])],
+        gradient: [round_once::<T>(g[0] * scale), round_once::<T>(g[1] * scale)],
     })
 }
 
@@ -1312,4 +1353,658 @@ pub fn jacobi_zeta_propagate<T: Float>(
     r: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     one_output(v, s, r, true, D_ZETA, jacobi_zeta)
+}
+
+// ---------------------------------------------------------------------------
+// Uncertain forms of the `_any_m` functions and of the inverse functions.
+//
+// `_any_m`: for m > 1 the plain code uses sn(u|m) = sn(u sqrt(m) | 1/m) / sqrt(m) (cn and dn swap);
+// for m < 0 it uses the imaginary-modulus transformation. The derivatives are the chain rule of
+// those formulas over `jacobi_partials` (no second copy of the derivative code). Seams at m = 0 and
+// m = 1: the function is analytic in m there, so the step is calculated at run time and is 0; a nominal
+// m within 2 standard deviations of a seam gives the corner result with the near_limit warning.
+//
+// Inverse functions: F(phi | m) with phi = asin x, acos x, or asin sqrt((1 - x^2) / m); the
+// derivative in x is closed form, the derivative in m is dF/dm at fixed phi plus dF/dphi * dphi/dm.
+// The slope in x is infinite at the ends of the range of x (square-root edge). Such an input with a
+// standard deviation gives an unavailable output; a nominal x inside the range near the edge gives the
+// normal result with the near_limit warning.
+// ---------------------------------------------------------------------------
+
+/// Values `(sn, cn, dn)` in f64.
+fn sncndn64(u: f64, m: f64) -> Result<(f64, f64, f64), Error> {
+    sn_cn_dn_am::<f64>(u, m).map(|(s, c, d, _)| (s, c, d))
+}
+
+/// Partial derivatives `[d/du, d/dm]` of `[sn, cn, dn]` for any finite `m`.
+fn any_m_partials(u: f64, m: f64) -> Result<[[f64; 2]; 3], Error> {
+    if m > 1.0 {
+        let r = libm::sqrt(m);
+        let (w, mu) = (u * r, 1.0 / m);
+        let d = jacobi_partials(w, mu)?;
+        let (s, _, _) = sncndn64(w, mu)?;
+        let tot = |g: [f64; 2]| [g[0] * r, g[0] * u / (2.0 * r) - g[1] / (m * m)];
+        let ts = tot(d[D_SN]);
+        Ok([
+            [ts[0] / r, ts[1] / r - s / (2.0 * r * m)],
+            tot(d[D_DN]),
+            tot(d[D_CN]),
+        ])
+    } else if m < 0.0 {
+        let n = 1.0 - m;
+        let r = libm::sqrt(n);
+        let (w, mu) = (u * r, -m / n);
+        let d = jacobi_partials(w, mu)?;
+        let (s, c, dd) = sncndn64(w, mu)?;
+        let tot = |g: [f64; 2]| [g[0] * r, -g[0] * u / (2.0 * r) - g[1] / (n * n)];
+        let (ts, tc, td) = (tot(d[D_SN]), tot(d[D_CN]), tot(d[D_DN]));
+        let sn = [
+            ts[0] / (dd * r) - s * td[0] / (dd * dd * r),
+            ts[1] / (dd * r) - s * td[1] / (dd * dd * r) + s / (dd * 2.0 * r * n),
+        ];
+        let cn = [(tc[0] - c * td[0] / dd) / dd, (tc[1] - c * td[1] / dd) / dd];
+        let dn = [-td[0] / (dd * dd), -td[1] / (dd * dd)];
+        Ok([sn, cn, dn])
+    } else {
+        let d = jacobi_partials(u, m)?;
+        Ok([d[D_SN], d[D_CN], d[D_DN]])
+    }
+}
+
+/// Step `|branch A - branch B|` of `[sn, cn, dn]` at the seam `m0` (0 or 1): the general formula
+/// of the middle branch against the transformation of the outer branch, both in f64.
+fn any_m_step(u: f64, m0: f64) -> Result<[f64; 3], Error> {
+    let (s0, c0, d0) = sncndn64(u, m0)?;
+    let (s1, c1, d1) = if m0 >= 1.0 {
+        let (s, c, d) = sncndn64(u, 1.0 / m0)?;
+        (s / libm::sqrt(m0), d, c)
+    } else {
+        let n = 1.0 - m0;
+        let r = libm::sqrt(n);
+        let (s, c, d) = sncndn64(u * r, -m0 / n)?;
+        (s / (d * r), c / d, 1.0 / d)
+    };
+    Ok([
+        libm::fabs(s0 - s1),
+        libm::fabs(c0 - c1),
+        libm::fabs(d0 - d1),
+    ])
+}
+
+/// Core of the `_any_m` forms: the three outputs; an unavailable output does not stop the others.
+fn any_m_outputs<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<[Result<Propagated<T, 2>, Unavailable>; 3], UncertainError> {
+    let (u, r64) = prep_common(s, r, ["u", "m"])?;
+    let (sn, cn, dn) = jacobi_sn_cn_dn_any_m(v[0], v[1])?;
+    let (uu, mm) = (as_f64(v[0]), as_f64(v[1]));
+    let g = any_m_partials(uu, mm)?;
+    let mut step: Option<[f64; 3]> = None;
+    if u[1] > 0.0 {
+        for m0 in [0.0_f64, 1.0] {
+            if libm::fabs(mm - m0) <= 2.0 * u[1] {
+                let st = any_m_step(uu, m0)?;
+                step = Some(match step {
+                    None => st,
+                    Some(o) => [o[0].max(st[0]), o[1].max(st[1]), o[2].max(st[2])],
+                });
+            }
+        }
+    }
+    let p = Prepared {
+        u,
+        r: r64,
+        warning: None,
+    };
+    let mut out = [
+        Err(Unavailable { reason: "" }),
+        Err(Unavailable { reason: "" }),
+        Err(Unavailable { reason: "" }),
+    ];
+    for (i, (slot, value)) in out.iter_mut().zip([sn, cn, dn]).enumerate() {
+        let gi = g.get(i).copied().unwrap_or([f64::NAN; 2]);
+        let st = step.map(|x| x.get(i).copied().unwrap_or(0.0));
+        *slot = match finish_named(value, gi, &p, strict, REASONS_UM, st) {
+            Ok(x) => Ok(x),
+            Err(UncertainError::Unavailable(a)) => Err(a),
+            Err(e) => return Err(e),
+        };
+    }
+    Ok(out)
+}
+
+/// Core of the one-output `_any_m` forms.
+fn any_m_one<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+    strict: bool,
+    which: usize,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let all = any_m_outputs(v, s, r, strict)?;
+    match all.into_iter().nth(which) {
+        Some(Ok(p)) => Ok(p),
+        Some(Err(a)) => Err(UncertainError::Unavailable(a)),
+        None => Err(UncertainError::Unavailable(Unavailable { reason: "" })),
+    }
+}
+
+/// Warning when `nominal +/- 2 std_dev` leaves `[lo, hi]` (f64, no error).
+fn near64(input: &'static str, nominal: f64, sd: f64, lo: f64, hi: f64) -> Option<Warning> {
+    if nominal - 2.0 * sd < lo || nominal + 2.0 * sd > hi {
+        Some(Warning {
+            kind: WarningKind::NearLimit,
+            input,
+        })
+    } else {
+        None
+    }
+}
+
+/// `dF/dm` of `F(phi | m)` at fixed `phi`.
+fn f_m(phi: f64, m: f64) -> f64 {
+    incomplete_grad(phi, m, false)[1]
+}
+
+/// Partial derivatives `[d/dx, d/dm]` of arcsn (0), arccn (1) and arcdn (2) in f64.
+fn arc_partials(which: usize, x: f64, m: f64) -> [f64; 2] {
+    let c = (1.0 - x) * (1.0 + x);
+    match which {
+        0 => [
+            1.0 / libm::sqrt(c * (1.0 - m * x * x)),
+            f_m(libm::asin(x), m),
+        ],
+        1 => [
+            -1.0 / libm::sqrt(c * (1.0 - m * c)),
+            f_m(libm::atan2(libm::sqrt(c), x), m),
+        ],
+        _ => {
+            // phi = asin(s), s^2 = (1 - x^2) / m; 1 - m s^2 = x^2, so dF/dphi = 1 / x.
+            let k = libm::sqrt(1.0 - m);
+            let lo = (x - k) * (x + k);
+            let s = libm::sqrt(c / m).min(1.0);
+            let cos_phi = libm::sqrt(lo / m);
+            let gm = f_m(libm::asin(s), m) - (s / cos_phi) / (2.0 * m * x);
+            [-1.0 / libm::sqrt(c * lo), gm]
+        }
+    }
+}
+
+/// Core of the inverse forms; `which` is 0 for arcsn, 1 for arccn, 2 for arcdn.
+fn arc_core<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+    strict: bool,
+    which: usize,
+    plain: fn(T, T) -> Result<T, Error>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let (u, r64) = prep_common(s, r, ["x", "m"])?;
+    let value = plain(v[0], v[1])?;
+    let (x, m) = (as_f64(v[0]), as_f64(v[1]));
+    let (xlo, xhi) = if which == 2 {
+        (libm::sqrt(1.0 - m), 1.0)
+    } else {
+        (-1.0, 1.0)
+    };
+    let mlo = if which == 2 {
+        (1.0 - x * x).max(0.0)
+    } else {
+        0.0
+    };
+    let warning = near64("x", x, u[0], xlo, xhi).or_else(|| near64("m", m, u[1], mlo, 1.0));
+    let p = Prepared { u, r: r64, warning };
+    finish_named(
+        value,
+        arc_partials(which, x, m),
+        &p,
+        strict,
+        REASONS_XM,
+        None,
+    )
+}
+
+/// Computes the Jacobi sn for any real parameter with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_sn_any_m`]. The value has the bits of the plain result;
+/// the standard deviation comes from the exact partial derivatives. For a nominal `m` within 2 standard deviations of 0 or 1 (the seams of the formula, where the step is 0) the result is a corner and carries the `near_limit` warning that names `m`.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_sn_any_m, jacobi_sn_any_m_u, Measured};
+/// let r = jacobi_sn_any_m_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(-0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_sn_any_m(0.3_f64, -0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_sn_any_m_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    any_m_one(v, s, None, false, 0).map(|p| p.output)
+}
+
+/// Computes the Jacobi sn for any real parameter with its standard deviation and gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative of every input, also of an exact one. For a nominal `m` within 2 standard deviations of 0 or 1 (the seams of the formula, where the step is 0) the result is a corner and carries the `near_limit` warning that names `m`.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_sn_any_m_propagate;
+/// let p = jacobi_sn_any_m_propagate([0.3_f64, 2.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_sn_any_m_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    any_m_one(v, s, r, true, 0)
+}
+
+/// Computes the Jacobi cn for any real parameter with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_cn_any_m`]. The value has the bits of the plain result;
+/// the standard deviation comes from the exact partial derivatives. For a nominal `m` within 2 standard deviations of 0 or 1 (the seams of the formula, where the step is 0) the result is a corner and carries the `near_limit` warning that names `m`.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_cn_any_m, jacobi_cn_any_m_u, Measured};
+/// let r = jacobi_cn_any_m_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(-0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_cn_any_m(0.3_f64, -0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_cn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_cn_any_m_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    any_m_one(v, s, None, false, 1).map(|p| p.output)
+}
+
+/// Computes the Jacobi cn for any real parameter with its standard deviation and gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative of every input, also of an exact one. For a nominal `m` within 2 standard deviations of 0 or 1 (the seams of the formula, where the step is 0) the result is a corner and carries the `near_limit` warning that names `m`.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_cn_any_m_propagate;
+/// let p = jacobi_cn_any_m_propagate([0.3_f64, 2.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_cn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_cn_any_m_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    any_m_one(v, s, r, true, 1)
+}
+
+/// Computes the Jacobi dn for any real parameter with its standard deviation. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_dn_any_m`]. The value has the bits of the plain result;
+/// the standard deviation comes from the exact partial derivatives. For a nominal `m` within 2 standard deviations of 0 or 1 (the seams of the formula, where the step is 0) the result is a corner and carries the `near_limit` warning that names `m`.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_dn_any_m, jacobi_dn_any_m_u, Measured};
+/// let r = jacobi_dn_any_m_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(-0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_dn_any_m(0.3_f64, -0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_dn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_dn_any_m_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    any_m_one(v, s, None, false, 2).map(|p| p.output)
+}
+
+/// Computes the Jacobi dn for any real parameter with its standard deviation and gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative of every input, also of an exact one. For a nominal `m` within 2 standard deviations of 0 or 1 (the seams of the formula, where the step is 0) the result is a corner and carries the `near_limit` warning that names `m`.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_dn_any_m_propagate;
+/// let p = jacobi_dn_any_m_propagate([0.3_f64, 2.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_dn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_dn_any_m_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    any_m_one(v, s, r, true, 2)
+}
+
+/// Computes the Jacobi functions sn, cn and dn for any real parameter with their standard deviations. Use it when `u` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_sn_cn_dn_any_m`]; each output is a `Result` of an
+/// uncertain number. Each value has the bits of the plain result. A nominal `m` within 2 standard deviations of 0 or 1 gives
+/// the corner result with the `near_limit` warning that names `m`.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_sn_cn_dn_any_m, jacobi_sn_cn_dn_any_m_u, Measured};
+/// let (sn, _cn, _dn) = jacobi_sn_cn_dn_any_m_u(Measured::new(0.3_f64, 0.01).unwrap(), Measured::new(2.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(sn.unwrap().value, jacobi_sn_cn_dn_any_m(0.3_f64, 2.5).unwrap().0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_sn_cn_dn_any_m_u<T: Float>(
+    u: Measured<T>,
+    m: Measured<T>,
+) -> Result<JacobiFields<T>, UncertainError> {
+    let v = [u.value(), m.value()];
+    let s = [u.std_dev(), m.std_dev()];
+    let [a, b, c] = any_m_outputs(v, s, None, false)?;
+    Ok((
+        a.map(|p| p.output),
+        b.map(|p| p.output),
+        c.map(|p| p.output),
+    ))
+}
+
+/// Computes sn, cn and dn for any real parameter with their standard deviations and gradients, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[u, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_sn_cn_dn_any_m_propagate;
+/// let [sn, _, _] = jacobi_sn_cn_dn_any_m_propagate([0.3_f64, -1.5], [0.01, 0.01], None).unwrap();
+/// assert!(sn.unwrap().gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_sn_cn_dn_any_m_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<[Result<Propagated<T, 2>, Unavailable>; 3], UncertainError> {
+    any_m_outputs(v, s, r, true)
+}
+
+/// Computes the inverse Jacobi function arcsn with its standard deviation. Use it when `x` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_arcsn`]. The value has the bits of the plain result.
+/// A nominal `x` in `[-1, 1]` or `m` outside its range is the plain error. Within 2 standard deviations of the end of a range the result carries the `near_limit` warning that names the input. At an end of the range of `x` the slope is infinite: with a standard deviation on `x` the call gives [`UncertainError::Unavailable`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is infinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_arcsn, jacobi_arcsn_u, Measured};
+/// let r = jacobi_arcsn_u(Measured::new(0.8_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_arcsn(0.8_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_arcsn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_arcsn_u<T: Float>(
+    x: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x.value(), m.value()];
+    let s = [x.std_dev(), m.std_dev()];
+    arc_core(v, s, None, false, 0, jacobi_arcsn).map(|p| p.output)
+}
+
+/// Computes the inverse Jacobi function arcsn with its standard deviation and gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[x, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative of every input, also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+/// A nominal `x` in `[-1, 1]` or `m` outside its range is the plain error. Within 2 standard deviations of the end of a range the result carries the `near_limit` warning that names the input. At an end of the range of `x` the slope is infinite: with a standard deviation on `x` the call gives [`UncertainError::Unavailable`].
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_arcsn_propagate;
+/// let p = jacobi_arcsn_propagate([0.8_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_arcsn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_arcsn_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    arc_core(v, s, r, true, 0, jacobi_arcsn)
+}
+
+/// Computes the inverse Jacobi function arccn with its standard deviation. Use it when `x` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_arccn`]. The value has the bits of the plain result.
+/// A nominal `x` in `[-1, 1]` or `m` outside its range is the plain error. Within 2 standard deviations of the end of a range the result carries the `near_limit` warning that names the input. At an end of the range of `x` the slope is infinite: with a standard deviation on `x` the call gives [`UncertainError::Unavailable`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is infinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_arccn, jacobi_arccn_u, Measured};
+/// let r = jacobi_arccn_u(Measured::new(0.8_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_arccn(0.8_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_arccn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_arccn_u<T: Float>(
+    x: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x.value(), m.value()];
+    let s = [x.std_dev(), m.std_dev()];
+    arc_core(v, s, None, false, 1, jacobi_arccn).map(|p| p.output)
+}
+
+/// Computes the inverse Jacobi function arccn with its standard deviation and gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[x, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative of every input, also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+/// A nominal `x` in `[-1, 1]` or `m` outside its range is the plain error. Within 2 standard deviations of the end of a range the result carries the `near_limit` warning that names the input. At an end of the range of `x` the slope is infinite: with a standard deviation on `x` the call gives [`UncertainError::Unavailable`].
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_arccn_propagate;
+/// let p = jacobi_arccn_propagate([0.8_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_arccn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_arccn_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    arc_core(v, s, r, true, 1, jacobi_arccn)
+}
+
+/// Computes the inverse Jacobi function arcdn with its standard deviation. Use it when `x` or `m` has an uncertainty.
+///
+/// # Usage
+///
+/// One [`Measured`] argument for each real input, in the order of [`jacobi_arcdn`]. The value has the bits of the plain result.
+/// A nominal `x` in `[sqrt(1 - m), 1]` or `m` outside its range is the plain error. Within 2 standard deviations of the end of a range the result carries the `near_limit` warning that names the input. At an end of the range of `x` the slope is infinite: with a standard deviation on `x` the call gives [`UncertainError::Unavailable`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is infinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::{jacobi_arcdn, jacobi_arcdn_u, Measured};
+/// let r = jacobi_arcdn_u(Measured::new(0.8_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, jacobi_arcdn(0.8_f64, 0.5).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_arcdn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_arcdn_u<T: Float>(
+    x: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x.value(), m.value()];
+    let s = [x.std_dev(), m.std_dev()];
+    arc_core(v, s, None, false, 2, jacobi_arcdn).map(|p| p.output)
+}
+
+/// Computes the inverse Jacobi function arcdn with its standard deviation and gradient, with an optional correlation matrix. Use it when inputs are linked or when you need the partial derivatives.
+///
+/// # Usage
+///
+/// Pass `[x, m]` and their standard deviations as arrays; pass `None` for the identity matrix. The gradient holds the
+/// partial derivative of every input, also of an exact one; where one is infinite the call gives [`UncertainError::Unavailable`].
+/// A nominal `x` in `[sqrt(1 - m), 1]` or `m` outside its range is the plain error. Within 2 standard deviations of the end of a range the result carries the `near_limit` warning that names the input. At an end of the range of `x` the slope is infinite: with a standard deviation on `x` the call gives [`UncertainError::Unavailable`].
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi::jacobi_arcdn_propagate;
+/// let p = jacobi_arcdn_propagate([0.8_f64, 0.5], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_arcdn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn jacobi_arcdn_propagate<T: Float>(
+    v: [T; 2],
+    s: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    arc_core(v, s, r, true, 2, jacobi_arcdn)
 }

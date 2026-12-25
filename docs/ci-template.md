@@ -15,6 +15,7 @@ Each workflow has an `env` block at the top. This library uses these values.
 | `LIB_CAPI_PACKAGE` | `ricemath-elliptic-modular-capi` | all three |
 | `LIB_CAPI_FILE` | `ricemath_elliptic_modular_capi` | all three |
 | `LIB_HEADER` | `ricemath_elliptic.h` | `release-ci.yml`, `c-release.yml` |
+| `LIB_HEADER_UNCERTAIN` | `ricemath_elliptic_uncertain.h` | `c-release.yml` |
 | `LIB_WASM_PACKAGE` | `ricemath-elliptic-modular-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathellipticmodular` | `release-ci.yml`, `wheels.yml` |
 | `LIB_REPLAY_EXAMPLE` | `fixture_results` | `wheels.yml` |

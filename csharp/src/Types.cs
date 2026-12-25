@@ -29,3 +29,15 @@ public readonly record struct Reduced(Complex Tau, long A, long B, long C, long 
 
 /// <summary>The C struct of the same name.</summary>
 public readonly record struct ReducedF32(ComplexF32 Tau, long A, long B, long C, long D, byte EtaRoot);
+
+/// <summary>The C struct of the same name.</summary>
+public readonly record struct I128(ulong Lo, long Hi);
+
+/// <summary>The C struct of the same name.</summary>
+public readonly record struct Fraction(I128 Num, I128 Den);
+
+/// <summary>The C struct of the same name.</summary>
+public readonly record struct Point(int Infinity, ulong X, ulong Y);
+
+/// <summary>The C struct of the same name.</summary>
+public readonly record struct LValue(double Value, double TailBound);

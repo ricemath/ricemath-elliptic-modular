@@ -330,6 +330,63 @@ internal static partial class Native
     [LibraryImport(Library, EntryPoint = "rm_elliptic_weierstrass_sigma_f32")]
     internal static partial int WeierstrassSigmaF32(ComplexF32 z, ComplexF32 tau, out ComplexF32 result, ref NativeDetail detail);
 
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_discriminant")]
+    internal static partial int CurveDiscriminant(long a, long b, out I128 result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_j_invariant")]
+    internal static partial int CurveJInvariant(long a, long b, out double result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_j_invariant_fraction")]
+    internal static partial int CurveJInvariantFraction(long a, long b, out Fraction result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_is_on_curve")]
+    internal static partial int CurveIsOnCurve(long a, long b, ulong p, Point pt, out int result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_neg")]
+    internal static partial int CurveNeg(long a, long b, ulong p, Point pt, out Point result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_add")]
+    internal static partial int CurveAdd(long a, long b, ulong p, Point p1, Point p2, out Point result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_double")]
+    internal static partial int CurveDouble(long a, long b, ulong p, Point pt, out Point result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_scalar_mul")]
+    internal static partial int CurveScalarMul(long a, long b, ulong p, Point pt, ulong k, out Point result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count")]
+    internal static partial int CurvePointCount(long a, long b, ulong p, ulong *work, nuint work_len, out ulong result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_legendre")]
+    internal static partial int CurvePointCountLegendre(long a, long b, ulong p, out ulong result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_bsgs")]
+    internal static partial int CurvePointCountBsgs(long a, long b, ulong p, ulong *work, nuint work_len, out ulong result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_frobenius_trace")]
+    internal static partial int FrobeniusTrace(ulong p, ulong count, out long result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_sato_tate_angle")]
+    internal static partial int SatoTateAngle(long a_p, ulong p, out double result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_euler_factor")]
+    internal static partial int EulerFactor(long a_p, ulong p, int good, double s, out double result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_point_count_work_len")]
+    internal static partial nuint CurvePointCountWorkLen();
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_curve_is_prime")]
+    internal static partial int CurveIsPrime(ulong n);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_l_coefficients")]
+    internal static partial int LCoefficients(in long ap, in byte bad, nuint n, out long result, nuint out_len, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_l_series")]
+    internal static partial int LSeries(in long coeffs, nuint n, double s, out LValue result, ref NativeDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_elliptic_l_value_at_1")]
+    internal static partial int LValueAt1(in long coeffs, nuint n, ulong conductor, int root_number, out LValue result, ref NativeDetail detail);
+
     [LibraryImport(Library, EntryPoint = "rm_elliptic_theta_q_max")]
     internal static partial double ThetaQMax();
 

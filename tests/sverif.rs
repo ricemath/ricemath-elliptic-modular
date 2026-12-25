@@ -1379,7 +1379,8 @@ fn audit_f32_policy() {
     ];
     let mut lifts = 0;
     for (file, text) in library_sources() {
-        if file == "float.rs" {
+        // uncertain.rs: the f32 uncertain forms calculate in f64 and round once (design of the module).
+        if file == "float.rs" || file == "uncertain.rs" {
             continue;
         }
         for line in text.lines().filter(|l| l.contains(".to_f64()")) {

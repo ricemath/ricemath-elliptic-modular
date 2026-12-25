@@ -2,6 +2,9 @@
 
 use std::{fs, path::Path};
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn sources(dir: &Path, found: &mut Vec<std::path::PathBuf>) {
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
@@ -135,6 +138,9 @@ fn function_sections_have_detail_and_resolved_connections() {
 #[test]
 #[ignore = "requires access to English Wikipedia; the repository gate is offline"]
 fn wikipedia_destinations_are_existing_english_articles() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given reading links, when fetched, then each resolves to an English article with a title.
     let script = r#"
 import concurrent.futures

@@ -9,6 +9,8 @@ cd "$(dirname "$0")/.."
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export CARGO_NET_OFFLINE=true
+# A missing program is an error in the gate, not a skipped test (see tests/tool_present/mod.rs).
+export RICEMATH_REPO_TESTS=1
 # The default cache is under $HOME, which a sandboxed gate run cannot always write.
 export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cache}"
 J="-j 2"
@@ -309,7 +311,6 @@ LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

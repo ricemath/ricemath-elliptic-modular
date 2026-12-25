@@ -52,7 +52,7 @@ package body Weierstrass_Tests is
                         Assert (R.Success, "zeta value");
                         Assert
                           (abs Long_Float (R.Value.Re - Ref_Re1) <= Bound,
-                           "zeta bound re");
+                           "zeta bound re " & Line);
                         Assert
                           (abs Long_Float (R.Value.Im - Ref_Im1) <= Bound,
                            "zeta bound im");

@@ -536,6 +536,40 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **Method:** It computes `c * tau + d` with one rounding in the real part.
 
+## Uncertain forms (Rust)
+
+Each function below has a plain call, shown first in its own section, and an uncertain call. The uncertain call takes one `Measured` argument (value and standard deviation) for each real input and gives the same value with a standard deviation. The `_propagate` form takes arrays and an optional correlation matrix and gives the gradient too.
+
+| Plain call | Uncertain call | Warning `near_limit` | Output unavailable |
+|---|---|---|---|
+| `ellipk(m)` | `ellipk_u(Measured m)` | m + 2 std_dev above 1 | m = 1 with std_dev above 0 |
+| `ellipe(m)` | `ellipe_u(Measured m)` | m + 2 std_dev above 1 | m = 1 with std_dev above 0 |
+| `ellipf(phi, m)` | `ellipf_u(Measured phi, Measured m)` | m near 1; corner at phi = pi/2 + k pi | jump at phi, or m = 1 |
+| `ellipe_incomplete(phi, m)` | `ellipe_incomplete_u(Measured phi, Measured m)` | m near 1; corner at phi = pi/2 + k pi | jump at phi, or m = 1 |
+| `ellippi(n, m)` | `ellippi_u(Measured n, Measured m)` | n or m near 1 | n = 1 or m = 1 with std_dev above 0 |
+| `ellippi_incomplete(n, phi, m)` | `ellippi_incomplete_u(Measured n, Measured phi, Measured m)` | n or m near 1; corner at phi | jump at phi, or n = 1, m = 1 |
+| `carlson_rf(x, y, z)` | `carlson_rf_u(Measured x, y, z)` | an argument minus 2 std_dev below 0 | an argument = 0 with std_dev above 0 |
+| `carlson_rd(x, y, z)` | `carlson_rd_u(Measured x, y, z)` | same | x, y or z = 0 with std_dev above 0 |
+| `carlson_rc(x, y)` | `carlson_rc_u(Measured x, y)` | x near 0, or y within 2 std_dev of 0 | x = 0 with std_dev above 0 |
+| `carlson_rj(x, y, z, p)` | `carlson_rj_u(Measured x, y, z, p)` | an argument minus 2 std_dev below 0 | x, y or z = 0 with std_dev above 0 |
+| `carlson_rg(x, y, z)` | `carlson_rg_u(Measured x, y, z)` | an argument minus 2 std_dev below 0 | an argument = 0 with std_dev above 0 |
+
+Side by side for `carlson_rf`:
+
+```rust
+use ricemath_elliptic_modular::complete::{carlson_rf, carlson_rf_u};
+use ricemath_elliptic_modular::uncertain::Measured;
+let plain = carlson_rf(1.0_f64, 2.0, 3.0).unwrap();
+let u = carlson_rf_u(
+    Measured::new(1.0_f64, 0.01).unwrap(),
+    Measured::new(2.0_f64, 0.01).unwrap(),
+    Measured::new(3.0_f64, 0.01).unwrap(),
+).unwrap();
+assert_eq!(u.value, plain);
+```
+
+The Carlson functions have no seam where the value jumps. Where a slope is infinite (an argument 0) the output is unavailable only if that input has a standard deviation above 0; `_propagate` gives it as unavailable also for an exact input.
+
 ## Additional functions
 
 ### carlson_rf

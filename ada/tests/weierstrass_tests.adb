@@ -36,29 +36,32 @@ package body Weierstrass_Tests is
                   if Row (5) = "ok" then
                      Count := Count + 1;
                      declare
-                        R     : constant W.Result :=
+                        R       : constant W.Result :=
                           W.Zeta
                             ((Real (F (1)), Real (F (2))),
                              (Real (F (3)), Real (F (4))));
-                        Dx    : Long_Float;
-                        Dy    : Long_Float;
-                        Bound : constant Long_Float := F (9) * Eps * F (8);
+                        Bound   : constant Long_Float := F (9) * Eps * F (8);
+                        --  As tests/weierstrass_zeta.rs: each reference
+                        --  value is rounded to Real, then the difference
+                        --  is taken in Real, for columns 6 and 10.
+                        Ref_Re1 : constant Real := Real (F (6));
+                        Ref_Im1 : constant Real := Real (F (7));
+                        Ref_Re2 : constant Real := Real (F (10));
+                        Ref_Im2 : constant Real := Real (F (11));
                      begin
                         Assert (R.Success, "zeta value");
-                        Dx := Long_Float (R.Value.Re) - F (6);
-                        Dy := Long_Float (R.Value.Im) - F (7);
-                        --  Each component has its own bound, as in
-                        --  tests/weierstrass_zeta.rs.
-                        Ada.Text_IO.Put_Line
-                          (Line
-                           & " DX="
-                           & Long_Float'Image (Dx)
-                           & " B="
-                           & Long_Float'Image (Bound)
-                           & " RE="
-                           & Real'Image (R.Value.Re));
-                        Assert (abs Dx <= Bound, "zeta bound re");
-                        Assert (abs Dy <= Bound, "zeta bound im");
+                        Assert
+                          (abs Long_Float (R.Value.Re - Ref_Re1) <= Bound,
+                           "zeta bound re");
+                        Assert
+                          (abs Long_Float (R.Value.Im - Ref_Im1) <= Bound,
+                           "zeta bound im");
+                        Assert
+                          (abs Long_Float (R.Value.Re - Ref_Re2) <= Bound,
+                           "zeta bound re, column 10");
+                        Assert
+                          (abs Long_Float (R.Value.Im - Ref_Im2) <= Bound,
+                           "zeta bound im, column 10");
                      end;
                   end if;
                end;

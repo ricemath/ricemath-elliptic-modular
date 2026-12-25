@@ -1,1 +1,0 @@
-- bloat trim: compacted capi/tests/curve_exports.rs, folder_coverage.rs, validation_report_coverage.rs (-230 lines); pyright asserts in csharp/tools/gen_native.py; tests pass.

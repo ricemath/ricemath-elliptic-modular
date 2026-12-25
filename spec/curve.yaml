@@ -23,11 +23,11 @@ citations:
   - source: "J. H. Silverman, The Arithmetic of Elliptic Curves, 2nd ed. 2009"
     locator: "missing"
     read: via
-    via: "task ELLIPTIC-CURVES-OVER-PRIME-FIELDS-RS text (the formulas are given there; the book was not opened)"
+    via: "the work description of this change (the formulas are given there; the book was not opened)"
   - source: "H. Cohen, A Course in Computational Algebraic Number Theory, 1993"
     locator: "missing"
     read: via
-    via: "task ELLIPTIC-CURVES-OVER-PRIME-FIELDS-RS text (baby steps and giant steps as named there; the book was not opened)"
+    via: "the work description of this change (baby steps and giant steps as named there; the book was not opened)"
   - source: "R. Schoof, Math. Comp. 44, 1985"
     locator: "missing"
     read: none

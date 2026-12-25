@@ -143,7 +143,7 @@ def eta_coefficients(count):
             for _ in range(2):
                 for i in range(count, k - 1, -1):
                     series[i] -= series[i - k]
-    return [0] + series[:count]  # index n holds the coefficient of q^n: shift by one
+    return [0, *series[:count]]  # index n holds the coefficient of q^n
 
 
 def main(date):
@@ -172,7 +172,7 @@ def main(date):
         pt = find_point(a, b, p)
         for k in (1, 2, 3, 7, 50):
             r = mul(a, p, pt, k)
-            rows.append(("mul", a, b, p, pt[0], pt[1], k, *(r if r else ("inf", "inf"))))
+            rows.append(("mul", a, b, p, pt[0], pt[1], k, *(r or ("inf", "inf"))))
     traces = {}
     for name, (a, b) in curves.items():
         for p in primes_upto(40):
@@ -211,9 +211,10 @@ def main(date):
         den = 1 - a_p * mp.mpf(p) ** (-mp.mpf(s)) + (mp.mpf(p) ** (1 - 2 * mp.mpf(s)) if good else 0)
         rows.append(("euler", a_p, p, good, s, mp.nstr(1 / den, 20)))
     head = [
-        f"# generator: tools/oracle/gen_curve.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; date {date}; precision 50 digits",
-        "# rows by first column: curve a b disc jnum jden | count a b p n | big a b p x y x y ... (large p: points, no count) |",
+        (f"# generator: tools/oracle/gen_curve.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; date {date}; precision 50 digits"),
+        "# rows by first column: curve a b disc jnum jden | count a b p n |",
+        "# big a b p x y x y ... (large p: points, no count) |",
         "# mul a b p x y k rx ry | trace curve p a_p | coef11a1 n a_n | lseries s M value |",
         "# lvalue11a1 N w M value | angle a_p p theta | euler a_p p good s factor",
         "# 11a1 coefficients: eta product; counts: brute force; given at p=2, 3, 11 by the task text",

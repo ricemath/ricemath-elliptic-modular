@@ -553,6 +553,13 @@ Each function below has a plain call, shown first in its own section, and an unc
 | `carlson_rc(x, y)` | `carlson_rc_u(Measured x, y)` | x near 0, or y within 2 std_dev of 0 | x = 0 with std_dev above 0 |
 | `carlson_rj(x, y, z, p)` | `carlson_rj_u(Measured x, y, z, p)` | an argument minus 2 std_dev below 0 | x, y or z = 0 with std_dev above 0 |
 | `carlson_rg(x, y, z)` | `carlson_rg_u(Measured x, y, z)` | an argument minus 2 std_dev below 0 | an argument = 0 with std_dev above 0 |
+| `jacobi_sn_cn_dn(u, m)` | `jacobi_sn_cn_dn_u(Measured u, Measured m)` (sn, cn, dn each a result) | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
+| `jacobi_sn(u, m)` | `jacobi_sn_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
+| `jacobi_cn(u, m)` | `jacobi_cn_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
+| `jacobi_dn(u, m)` | `jacobi_dn_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
+| `jacobi_am(u, m)` | `jacobi_am_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
+| `jacobi_epsilon(u, m)` | `jacobi_epsilon_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | none |
+| `jacobi_zeta(u, m)` | `jacobi_zeta_u(Measured u, Measured m)` | m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump) | m = 1 with std_dev above 0 (u = 0 is exact) |
 
 Side by side for `carlson_rf`:
 

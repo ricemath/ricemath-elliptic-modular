@@ -7,18 +7,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Checks that each function of the C header has a Java method or a named reason in java/README.md. */
 public final class CoverageTest {
-    /** Functions with no public Java method, and the reason. The README names each one. */
-    private static final Map<String, String> EXCEPTIONS = Map.of(
-            "error_kind", "the kind of a status code is read inside the binding and given as ErrorKind",
-            "error_kind_name", "the binding gives the kind as the enum ErrorKind, so no text lookup is needed");
-
     private CoverageTest() {
     }
 
@@ -53,12 +47,6 @@ public final class CoverageTest {
             boolean f32 = name.endsWith("_f32");
             String base = f32 ? name.substring(0, name.length() - 4) : name;
             String java = camel(base);
-            if (EXCEPTIONS.containsKey(name)) {
-                if (!readme.contains("`" + name + "`")) {
-                    failures.add("java/README.md does not name the function " + name + " that has no Java method");
-                }
-                continue;
-            }
             boolean found = false;
             for (Method method : Elliptic.class.getMethods()) {
                 if (!method.getName().equals(java) || !Modifier.isStatic(method.getModifiers())) {

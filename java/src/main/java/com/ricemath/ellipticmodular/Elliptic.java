@@ -35,6 +35,28 @@ public final class Elliptic {
     }
 
     /**
+     * Gives the kind of a status code of the C library. The kind is the low byte of the code.
+     * A code that the binding does not know gives {@link ErrorKind#UNKNOWN_ERROR}.
+     *
+     * @param code the status code
+     * @return the kind of the code
+     */
+    public static ErrorKind errorKind(int code) {
+        return Native.errorKind(code);
+    }
+
+    /**
+     * Gives the name of the kind of a status code of the C library, for example {@code no_value}.
+     * A code with a kind that the library does not know gives {@code unknown}.
+     *
+     * @param code the status code
+     * @return the name of the kind
+     */
+    public static String errorKindName(int code) {
+        return Native.errorKindName(code);
+    }
+
+    /**
      * Gives the version text of the C library.
      *
      * @return the version

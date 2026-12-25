@@ -1206,4 +1206,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-<!-- bibliography-line --> 
+<!-- bibliography-line --> Sources: 15 of 159 public functions have a complete source entry; see [the bibliography](docs/pages/bibliography.md).

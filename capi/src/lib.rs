@@ -715,25 +715,19 @@ pub(crate) const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
 /// # Safety
 /// Non-null pointers are valid for `N` (`value`, `std_dev`), `N * N` (`corr`), `K`
 /// (`out_*`) or `K * N` (`out_grad`) elements.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "The C form has this many arrays."
-)]
 unsafe fn propagate_arrays<T: Float, const N: usize, const K: usize>(
     names: &[&'static str; N],
     value: *const T,
     std_dev: *const T,
     corr: *const T,
-    out_value: *mut T,
-    out_std_dev: *mut T,
-    out_note: *mut i32,
-    out_grad: *mut T,
+    outs: (*mut T, *mut T, *mut i32, *mut T),
     f: impl FnOnce(
         [T; N],
         [T; N],
         Option<&[[T; N]; N]>,
     ) -> Result<[Result<Propagated<T, N>, Unavailable>; K], UncertainError>,
 ) -> Result<(), Fail> {
+    let (out_value, out_std_dev, out_note, out_grad) = outs;
     not_null(value, "value")?;
     not_null(std_dev, "std_dev")?;
     not_null(out_value, "out_value")?;
@@ -814,7 +808,7 @@ macro_rules! uncertain {
                 // SAFETY: The caller guarantees the sizes; null pointers are checked inside.
                 unsafe {
                     propagate_arrays::<$t, { NAMES.len() }, $k>(&NAMES, value, std_dev, corr,
-                        out_value, out_std_dev, out_note, out_grad,
+                        (out_value, out_std_dev, out_note, out_grad),
                         |v, s, r| $adapt($path(v, s, r)))
                 }
             }), detail)

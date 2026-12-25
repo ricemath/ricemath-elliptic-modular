@@ -2450,7 +2450,7 @@ int main(void)
     {
         int64_t c_[6] = {1, -2, 0, 2, -1, 3};
         rm_elliptic_l_value out;
-        int32_t code = rm_elliptic_l_series(c_, 6, (double)NaN, &out, NULL);
+        int32_t code = rm_elliptic_l_series(c_, 6, (double)NAN, &out, NULL);
         printf("l_series:bad %d", (int)code);
         if (code == 0) {
             show_double(out.value); show_double(out.tail_bound);

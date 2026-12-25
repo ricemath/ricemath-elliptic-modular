@@ -62,6 +62,7 @@ COMMENT = """/*
 
 
 OPTIONAL_HEADER_EXPORTS = {"rm_elliptic_note_text"}
+OPTIONAL_HEADER_STRUCTS = {"RmMeasured", "RmMeasuredOut", "RmEllipticSnCnDnMeasured"}
 
 
 def parsed(pattern: str, line: str) -> re.Match[str]:
@@ -87,6 +88,8 @@ def structures(source: str) -> list[str]:
         body = parsed(r"\s*(?:#\[[^\n]+\]\s*)*pub struct (\w+)(<T>)? \{(.*)\n}",
                       block[1] + "\n}")
         name, generic, fields = body.groups()
+        if name in OPTIONAL_HEADER_STRUCTS:
+            continue  # declared by capi/include/ricemath_elliptic_uncertain.h
         cname = lookup(STRUCTS, name, body[0])
         members = [line.strip() for line in fields.splitlines()
                    if line.strip() and not line.strip().startswith("///")]

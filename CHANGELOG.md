@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: `_u`, `_f32_u` and `_propagate` exports for the 27 in-scope functions (declared in `ricemath_elliptic_uncertain.h`). `_u` takes `rm_measured` inputs and writes an `rm_measured_out` (or `rm_elliptic_sn_cn_dn_measured`); `_propagate` takes arrays, an optional `corr` matrix and an optional `out_grad`. New error kinds: `bad_std_dev` (8), `bad_correlation` (9), `unavailable` (10). Existing kinds, plain functions and the plain header do not change. Tests: `capi/tests/uncertain_calls.rs`.
 - C library: new optional header `capi/include/ricemath_elliptic_uncertain.h` with the guarded types `rm_measured`, `rm_measured_out` and their `f32` forms (frozen layout), the note kinds `near_limit` and `unavailable`, and `rm_elliptic_note_text`. The release archive ships it. The plain header does not change.
 - Go: functions with the ending `U` (for example `EllipkU`, `JacobiSnU`, `CarlsonRgU`, `NomeU`) take `Measured` inputs and return `Uncertain` results, with a `Propagate` form that takes slices and a correlation matrix. It is a native port of `src/uncertain.rs` for the 27 real functions in scope; errors are `*BadStdDevError`, `*BadCorrelationError` and `*UnavailableError`. `go/testdata/uncertain_reference.tsv` is a replayed copy of the reference table. No plain function changes.
 - Gate: when the Ada gnatcheck step fails, `tools/gate.sh` prints each finding (file, line, column and rule text) from `gnatcheck.out`, and removes an old `gnatcheck.out` before the step, so the gate no longer stops with no reason.

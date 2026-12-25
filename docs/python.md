@@ -209,6 +209,25 @@ through modular transformation. Weierstrass periods are 1 and `tau`.
 | `weierstrass_zeta_f32` | `rm_elliptic_weierstrass_zeta_f32` | (z, tau) → complex |
 | `weierstrass_sigma` | `rm_elliptic_weierstrass_sigma` | (z, tau) → complex |
 | `weierstrass_sigma_f32` | `rm_elliptic_weierstrass_sigma_f32` | (z, tau) → complex |
+| `curve_discriminant` | `rm_elliptic_curve_discriminant` | (a, b) → int |
+| `curve_j_invariant` | `rm_elliptic_curve_j_invariant` | (a, b) → float |
+| `curve_j_invariant_fraction` | `rm_elliptic_curve_j_invariant_fraction` | (a, b) → tuple[int, int] |
+| `curve_is_on_curve` | `rm_elliptic_curve_is_on_curve` | (a, b, p, point, int] | None) → bool |
+| `curve_neg` | `rm_elliptic_curve_neg` | (a, b, p, point, int] | None) → tuple[int, int] | None |
+| `curve_double` | `rm_elliptic_curve_double` | (a, b, p, point, int] | None) → tuple[int, int] | None |
+| `curve_add` | `rm_elliptic_curve_add` | (a, b, p, p1, int] | None, p2, int] | None) → tuple[int, int] | None |
+| `curve_scalar_mul` | `rm_elliptic_curve_scalar_mul` | (a, b, p, point, int] | None, k) → tuple[int, int] | None |
+| `curve_point_count_work_len` | `rm_elliptic_curve_point_count_work_len` | (p) → int |
+| `curve_is_prime` | `rm_elliptic_curve_is_prime` | (n) → bool |
+| `curve_point_count` | `rm_elliptic_curve_point_count` | (a, b, p) → int |
+| `curve_point_count_legendre` | `rm_elliptic_curve_point_count_legendre` | (a, b, p) → int |
+| `curve_point_count_bsgs` | `rm_elliptic_curve_point_count_bsgs` | (a, b, p) → int |
+| `frobenius_trace` | `rm_elliptic_frobenius_trace` | (p, count) → int |
+| `sato_tate_angle` | `rm_elliptic_sato_tate_angle` | (a_p, p) → float |
+| `euler_factor` | `rm_elliptic_euler_factor` | (a_p, p, good, s) → float |
+| `l_coefficients` | `rm_elliptic_l_coefficients` | (ap, bad) → list[int] |
+| `l_series` | `rm_elliptic_l_series` | (coeffs, s) → tuple[float, float] |
+| `l_value_at_1` | `rm_elliptic_l_value_at_1` | (coeffs, conductor, root_number) → tuple[float, float] |
 
 `__version__` reports `rm_elliptic_version()` as a string. It is metadata outside
 `__all__`. C helpers for the theta limit, reduction limit, and automorphy factor

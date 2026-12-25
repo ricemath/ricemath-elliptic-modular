@@ -58,7 +58,8 @@ def test_each_public_function_has_a_complete_section() -> None:
         section = text.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
         for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
             assert f"**{label}:**" in section, (name, label)
-        assert f"`{name}_f32`" in section, name
+        if f"{name}_f32" in pyrmathellipticmodular.__all__:
+            assert f"`{name}_f32`" in section, name
         assert f"[`{name}`](#{name})" in text, name
 
 

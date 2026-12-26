@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Excel: the add-in (`excel/`) and the XLL (`excel-xll/`) have a `_U` function beside each of the 27 in-scope functions (for example `ELLIPTIC.ELLIPK_U(m, m_sd)`): the inputs, then one standard deviation for each, and a result row of value, std_dev and note (one row for each output). Existing formulas do not change. Tests: `excel/tests/uncertain.test.ts`, the XLL harness (`excel-xll/tests/harness.c`); pages `docs/excel.md` and `docs/excel-xll.md`.
 - JavaScript, Perl and MATLAB: the real functions accept a record `{value, stdDev}` (JavaScript), `{ value => ..., std_dev => ... }` (Perl) or a struct with `value` and `std_dev` (MATLAB) for any argument, and return the value, `std_dev`, gradient, warnings and unavailable outputs. Plain calls do not change. The WebAssembly module has the new export `rm_elliptic_wasm_propagate`; the Perl gradient comes from numeric differences and has no seam detection.
 - Python (ctypes layer): the curve functions (`curve_*`, `frobenius_trace`, `sato_tate_angle`, `euler_factor`, `l_coefficients`, `l_series`, `l_value_at_1`), test `python/tests/test_curve.py`
 - C library: exports for the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`), `double` only; `tools/gen_capi.py` writes them to the header. Other languages follow in later tasks.

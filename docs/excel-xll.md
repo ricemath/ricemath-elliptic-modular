@@ -206,6 +206,26 @@ mscoree and mshtml. To check an edited guide copy, append its path after the
 `tests/fixtures` argument. A changed example line must fail and name that line.
 The full gate's final line on success is `GATE GREEN`.
 
+## Uncertain numbers
+
+Existing formulas do not change. This section is for a person who measures the inputs and wants a standard deviation (`std_dev`) for the result.
+
+A plain formula and the `_U` formula side by side (the standard deviation of `m` is 0.01):
+
+```text
+=ELLIPTIC.ELLIPK(0.5)           | 1.8540746773
+=ELLIPTIC.ELLIPK_U(0.5,0.01)    | 1.8540746773  0.00847213085  (empty note)
+```
+
+- The same name cannot work, because a cell holds one number. The uncertain function has the suffix `_U`.
+- The arguments are the inputs in the order of the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- The result is a row of three cells: value, `std_dev`, note. `JACOBI_SN_CN_DN_U` and `JACOBI_SN_CN_DN_ANY_M_U` give one row for each output. The value has the same bits as the plain result.
+- The note cell is empty, or holds the `near_limit` warning as text. An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell.
+- A refused call (a negative, infinite or not-a-number standard deviation, or an input outside its range) shows `#NUM!`. The XLL shows no hover text.
+- Inputs count as independent. The functions that take a complex number and `REDUCE_TAU` have no `_U` form (see `docs/uncertainty-scope.md`).
+
+Functions with a `_U` form: `ELLIPTIC.ELLIPK_U`, `ELLIPTIC.ELLIPE_U`, `ELLIPTIC.CARLSON_RF_U`, `ELLIPTIC.CARLSON_RD_U`, `ELLIPTIC.CARLSON_RC_U`, `ELLIPTIC.ELLIPF_U`, `ELLIPTIC.ELLIPE_INCOMPLETE_U`, `ELLIPTIC.CARLSON_RJ_U`, `ELLIPTIC.CARLSON_RG_U`, `ELLIPTIC.ELLIPPI_U`, `ELLIPTIC.ELLIPPI_INCOMPLETE_U`, `ELLIPTIC.JACOBI_SN_CN_DN_U`, `ELLIPTIC.JACOBI_SN_U`, `ELLIPTIC.JACOBI_CN_U`, `ELLIPTIC.JACOBI_DN_U`, `ELLIPTIC.JACOBI_SN_CN_DN_ANY_M_U`, `ELLIPTIC.JACOBI_SN_ANY_M_U`, `ELLIPTIC.JACOBI_CN_ANY_M_U`, `ELLIPTIC.JACOBI_DN_ANY_M_U`, `ELLIPTIC.JACOBI_AM_U`, `ELLIPTIC.JACOBI_ARCSN_U`, `ELLIPTIC.JACOBI_ARCCN_U`, `ELLIPTIC.JACOBI_ARCDN_U`, `ELLIPTIC.JACOBI_EPSILON_U`, `ELLIPTIC.JACOBI_ZETA_U`, `ELLIPTIC.NOME_U`, `ELLIPTIC.PARAMETER_FROM_NOME_U`.
+
 ## Functions not offered
 
 - `AUTOMORPHY_FACTOR` is not in this XLL. It needs a `Reduced` value from `REDUCE_TAU`, and an XLL cell cannot hold that struct. Use `REDUCE_TAU` for the matrix and compute `c * tau + d` in your own cells.

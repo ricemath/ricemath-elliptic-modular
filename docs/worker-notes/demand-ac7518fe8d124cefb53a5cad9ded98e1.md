@@ -3,3 +3,4 @@ Found: perl pure-Perl (no C binding); fortran/cobol/xll bind C. Checking generat
 fortran binding written in src; next test curve.f90 + fpm.toml + gate.sh + README
 fortran test written; building
 Fortran binding + test/curve.f90 pass (9793 cases). Next: fortran README, then xll, cobol, perl, coverage test
+Remaining time short: doing Fortran README + Rust coverage test, then stop PARTIAL (perl, cobol, xll not done)

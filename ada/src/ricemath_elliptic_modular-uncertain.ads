@@ -3,8 +3,8 @@
 --  function. The work is done by the C functions with the ending _propagate:
 --  link the C library with the program. A plain call does not change.
 
-package Ricemath_Elliptic_Modular.Uncertain with
-  SPARK_Mode => Off  --  The calls go to the C library.
+package Ricemath_Elliptic_Modular.Uncertain
+  with SPARK_Mode => Off  --  The calls go to the C library.
 is
    type Measured is record
       Value   : Long_Float;
@@ -44,95 +44,101 @@ is
    end record;
 
    function Ellipk
-     (M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (M : Measured; Corr : Matrix := No_Correlation) return Output;
    function Ellipe
-     (M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (M : Measured; Corr : Matrix := No_Correlation) return Output;
    function Ellipf
-     (Phi : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (Phi : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Ellipe_Incomplete
-     (Phi : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (Phi : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Ellippi
-     (N : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (N : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Ellippi_Incomplete
-     (N : Measured; Phi : Measured; M : Measured;
+     (N    : Measured;
+      Phi  : Measured;
+      M    : Measured;
       Corr : Matrix := No_Correlation) return Output;
    function Carlson_RF
-     (X : Measured; Y : Measured; Z : Measured;
+     (X    : Measured;
+      Y    : Measured;
+      Z    : Measured;
       Corr : Matrix := No_Correlation) return Output;
    function Carlson_RD
-     (X : Measured; Y : Measured; Z : Measured;
+     (X    : Measured;
+      Y    : Measured;
+      Z    : Measured;
       Corr : Matrix := No_Correlation) return Output;
    function Carlson_RC
-     (X : Measured; Y : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (X : Measured; Y : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Carlson_RJ
-     (X : Measured; Y : Measured; Z : Measured; P : Measured;
+     (X    : Measured;
+      Y    : Measured;
+      Z    : Measured;
+      P    : Measured;
       Corr : Matrix := No_Correlation) return Output;
    function Carlson_RG
-     (X : Measured; Y : Measured; Z : Measured;
+     (X    : Measured;
+      Y    : Measured;
+      Z    : Measured;
       Corr : Matrix := No_Correlation) return Output;
-   function Nome
-     (M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+   function Nome (M : Measured; Corr : Matrix := No_Correlation) return Output;
    function Parameter_From_Nome
-     (Q : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (Q : Measured; Corr : Matrix := No_Correlation) return Output;
    function Jacobi_Sn
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Cn
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Dn
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Am
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Epsilon
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Zeta
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Sn_Any_M
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Cn_Any_M
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Dn_Any_M
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Arcsn
-     (X : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (X : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Arccn
-     (X : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (X : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Arcdn
-     (X : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Output;
+     (X : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Output;
    function Jacobi_Sn_Cn_Dn
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Triple_Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Triple_Output;
    function Jacobi_Sn_Cn_Dn_Any_M
-     (U : Measured; M : Measured;
-      Corr : Matrix := No_Correlation) return Triple_Output;
+     (U : Measured; M : Measured; Corr : Matrix := No_Correlation)
+      return Triple_Output;
 
 private
 
    type Output is record
-      Code : Integer := 0;
+      Code      : Integer := 0;
       Kind_Note : Integer := 0;
-      Val : Long_Float := 0.0;
-      SD : Long_Float := 0.0;
-      Grad : Gradient_Array := [others => 0.0];
+      Val       : Long_Float := 0.0;
+      SD        : Long_Float := 0.0;
+      Grad      : Gradient_Array := [others => 0.0];
    end record;
 
 end Ricemath_Elliptic_Modular.Uncertain;

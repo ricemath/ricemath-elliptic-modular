@@ -16,7 +16,8 @@ procedure Uncertain_Check is
    --  Both Ellipk (plain) and Ellipk (Measured) are visible below: a plain
    --  literal call needs no qualified expression.
 
-   SD   : constant array (1 .. 4) of Long_Float := [0.002, 0.004, 0.006, 0.008];
+   SD   : constant array (1 .. 4) of Long_Float :=
+     [0.002, 0.004, 0.006, 0.008];
    Rows : Natural := 0;
 
    procedure Fail (Msg : String) is
@@ -40,7 +41,8 @@ procedure Uncertain_Check is
       return Line (First .. Last);
    end Field;
 
-   function Same (A, B : Long_Float) return Boolean is (A = B);
+   function Same (A, B : Long_Float) return Boolean
+   is (A = B);
 
    File : Ada.Text_IO.File_Type;
 begin
@@ -79,8 +81,8 @@ begin
             end loop;
             Want := Sqrt (Want);
             declare
-               function M (I : Positive) return Measured is
-                 ((Value => A (I), Std_Dev => SD (I)));
+               function M (I : Positive) return Measured
+               is ((Value => A (I), Std_Dev => SD (I)));
             begin
                if False then
                   null;
@@ -155,8 +157,7 @@ begin
 
    --  A near_limit call gives status 0 and a note; the note has an image.
    declare
-      O : constant Output :=
-        Ellipf ((0.3, 0.0), (0.9995, 0.001));
+      O : constant Output := Ellipf ((0.3, 0.0), (0.9995, 0.001));
    begin
       if Status (O) /= 0 or else Note (O) mod 256 /= Note_Near_Limit then
          Fail ("near_limit");

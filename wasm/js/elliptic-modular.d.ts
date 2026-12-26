@@ -14,6 +14,13 @@ export type Complex = Readonly<{re: number; im: number}>;
 export type SnCnDn = Readonly<{sn: number; cn: number; dn: number}>;
 export type SnCnDnComplex = Readonly<{sn: Complex; cn: Complex; dn: Complex}>;
 export type Reduced = Readonly<{tau: Complex; a: number; b: number; c: number; d: number; eta_root: number}>;
+/** A 64-bit whole number is a BigInt, or a number that is a safe integer. */
+export type WholeNumber = bigint | number;
+export type CurvePoint = Readonly<{infinity: boolean; x: bigint; y: bigint}>;
+/** A point input: `{infinity: true}` or `{x, y}`. */
+export type CurvePointInput = Readonly<{infinity?: boolean; x?: WholeNumber; y?: WholeNumber}>;
+export type Fraction = Readonly<{num: bigint; den: bigint}>;
+export type LValue = Readonly<{value: number; tailBound: number}>;
 export type ThetaValues = readonly [Complex, Complex, Complex, Complex];
 export const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; UNSUPPORTED: 2; NO_VALUE: 3; NO_CONVERGENCE: 4;
@@ -110,6 +117,25 @@ export interface Functions {
   thetaTau(zRe: number, zIm: number, tauRe: number, tauIm: number): ThetaValues;
   weierstrassZeta(zRe: number, zIm: number, tauRe: number, tauIm: number): Complex;
   weierstrassSigma(zRe: number, zIm: number, tauRe: number, tauIm: number): Complex;
+  curveDiscriminant(a: WholeNumber, b: WholeNumber): bigint;
+  curveJInvariant(a: WholeNumber, b: WholeNumber): number;
+  curveJInvariantFraction(a: WholeNumber, b: WholeNumber): Fraction;
+  curveIsOnCurve(a: WholeNumber, b: WholeNumber, p: WholeNumber, pt: CurvePointInput): boolean;
+  curveNeg(a: WholeNumber, b: WholeNumber, p: WholeNumber, pt: CurvePointInput): CurvePoint;
+  curveAdd(a: WholeNumber, b: WholeNumber, p: WholeNumber, p1: CurvePointInput, p2: CurvePointInput): CurvePoint;
+  curveDouble(a: WholeNumber, b: WholeNumber, p: WholeNumber, pt: CurvePointInput): CurvePoint;
+  curveScalarMul(a: WholeNumber, b: WholeNumber, p: WholeNumber, pt: CurvePointInput, k: WholeNumber): CurvePoint;
+  curvePointCount(a: WholeNumber, b: WholeNumber, p: WholeNumber): bigint;
+  curvePointCountLegendre(a: WholeNumber, b: WholeNumber, p: WholeNumber): bigint;
+  curvePointCountBsgs(a: WholeNumber, b: WholeNumber, p: WholeNumber): bigint;
+  curvePointCountWorkLen(p: WholeNumber): number;
+  curveIsPrime(n: WholeNumber): boolean;
+  frobeniusTrace(p: WholeNumber, count: WholeNumber): bigint;
+  satoTateAngle(aP: WholeNumber, p: WholeNumber): number;
+  eulerFactor(aP: WholeNumber, p: WholeNumber, good: boolean, s: number): number;
+  lCoefficients(ap: readonly WholeNumber[], bad: readonly boolean[]): readonly bigint[];
+  lSeries(coeffs: readonly WholeNumber[], s: number): LValue;
+  lValueAt1(coeffs: readonly WholeNumber[], conductor: WholeNumber, rootNumber: number): LValue;
 }
 export type LoadedModule = Readonly<{
   version: string;

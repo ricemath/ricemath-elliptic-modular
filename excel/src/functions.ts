@@ -1,4 +1,4 @@
-import { call, engine } from "./engine.ts";
+import { call, engine, refuse } from "./engine.ts";
 
 /**
  * Complete elliptic integral of the first kind K(m).
@@ -585,4 +585,374 @@ export function weierstrass_sigma(
 ): number[][] {
   const v = call(() => engine().f64.weierstrassSigma(zRe, zIm, tauRe, tauIm));
   return [[v.re, v.im]];
+}
+
+// Curve functions: a whole number with more than 15 digits is text, and a result of that size is text.
+const I64: readonly [bigint, bigint] = [-(2n ** 63n), 2n ** 63n - 1n];
+const U64: readonly [bigint, bigint] = [0n, 2n ** 64n - 1n];
+
+function whole(v: unknown, name: string, range: readonly [bigint, bigint]): bigint {
+  let n: bigint | undefined;
+  if (typeof v === "number" && Number.isSafeInteger(v)) {
+    n = BigInt(v);
+  } else if (typeof v === "string" && /^[+-]?\d+$/.test(v.trim())) {
+    n = BigInt(v.trim());
+  }
+  if (n === undefined) {
+    return refuse("#VALUE!", `input ${name}: a whole number, as text of digits`);
+  }
+  if (n < range[0] || n > range[1]) {
+    return refuse("#NUM!", `input ${name}: the whole number is out of range`);
+  }
+  return n;
+}
+
+function cellsOf(v: unknown): unknown[] {
+  const cells: unknown[] = Array.isArray(v) ? (v as unknown[]).flat() : [v];
+  return cells
+    .flatMap((c) => (typeof c === "string" ? c.trim().split(/[\s;]+/) : [c]))
+    .filter((c) => c !== "" && c !== null && c !== undefined);
+}
+
+function wholeList(v: unknown, name: string): bigint[] {
+  return cellsOf(v).map((c) => whole(c, name, I64));
+}
+
+function flag(v: unknown, name: string): boolean {
+  if (v === true || v === 1 || v === "1") return true;
+  if (v === false || v === 0 || v === "0") return false;
+  return refuse("#VALUE!", `input ${name}: TRUE or FALSE`);
+}
+
+function point(v: unknown, name: string): { infinity?: boolean; x?: bigint; y?: bigint } {
+  const parts = (typeof v === "string" ? v.trim() : "").split(/\s+/);
+  if (parts.length === 1 && parts[0]?.toLowerCase() === "inf") return { infinity: true };
+  if (parts.length === 2) {
+    return { x: whole(parts[0], name, U64), y: whole(parts[1], name, U64) };
+  }
+  return refuse("#VALUE!", `input ${name}: text "x y", or "inf"`);
+}
+
+function text(p: { infinity: boolean; x: bigint; y: bigint }): string {
+  return p.infinity ? "inf" : `${p.x.toString()} ${p.y.toString()}`;
+}
+
+function bound(v: number): number {
+  return Number.isFinite(v) ? v : refuse("#N/A", "no bound of the rest is known for this s");
+}
+
+/**
+ * Exact discriminant -16 (4 A^3 + 27 B^2) of the curve y^2 = x^3 + A x + B.
+ * @customfunction CURVE_DISCRIMINANT
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @returns The discriminant as text of digits.
+ */
+export function curve_discriminant(a: string, b: string): string {
+  return call(() =>
+    engine()
+      .f64.curveDiscriminant(whole(a, "a", I64), whole(b, "b", I64))
+      .toString(),
+  );
+}
+
+/**
+ * The j-invariant of the curve y^2 = x^3 + A x + B as a floating-point number.
+ * @customfunction CURVE_J_INVARIANT
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @returns The j-invariant, dimensionless.
+ */
+export function curve_j_invariant(a: string, b: string): number {
+  return call(() => engine().f64.curveJInvariant(whole(a, "a", I64), whole(b, "b", I64)));
+}
+
+/**
+ * The j-invariant of the curve y^2 = x^3 + A x + B as a reduced fraction.
+ * @customfunction CURVE_J_INVARIANT_FRACTION
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @returns One row of text: numerator, denominator (the denominator is above zero).
+ */
+export function curve_j_invariant_fraction(a: string, b: string): string[][] {
+  const v = call(() =>
+    engine().f64.curveJInvariantFraction(whole(a, "a", I64), whole(b, "b", I64)),
+  );
+  return [[v.num.toString(), v.den.toString()]];
+}
+
+/**
+ * Tests if a point is on the curve y^2 = x^3 + A x + B over the prime field F_p.
+ * @customfunction CURVE_IS_ON_CURVE
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @param pt Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity.
+ * @returns TRUE when the point is on the curve, else FALSE.
+ */
+export function curve_is_on_curve(a: string, b: string, p: string, pt: string): boolean {
+  const q = point(pt, "pt");
+  return call(() =>
+    engine().f64.curveIsOnCurve(whole(a, "a", I64), whole(b, "b", I64), whole(p, "p", U64), q),
+  );
+}
+
+/**
+ * The negative of a point of the curve over F_p.
+ * @customfunction CURVE_NEG
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @param pt Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity.
+ * @returns The point as text: "x y", or "inf".
+ */
+export function curve_neg(a: string, b: string, p: string, pt: string): string {
+  const q = point(pt, "pt");
+  return text(
+    call(() =>
+      engine().f64.curveNeg(whole(a, "a", I64), whole(b, "b", I64), whole(p, "p", U64), q),
+    ),
+  );
+}
+
+/**
+ * The sum of two points of the curve over F_p.
+ * @customfunction CURVE_ADD
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @param p1 First point as text: "x y", or "inf" for the point at infinity.
+ * @param p2 Second point as text: "x y", or "inf" for the point at infinity.
+ * @returns The point as text: "x y", or "inf".
+ */
+export function curve_add(a: string, b: string, p: string, p1: string, p2: string): string {
+  const q = point(p1, "p1");
+  const r = point(p2, "p2");
+  return text(
+    call(() =>
+      engine().f64.curveAdd(whole(a, "a", I64), whole(b, "b", I64), whole(p, "p", U64), q, r),
+    ),
+  );
+}
+
+/**
+ * Twice a point of the curve over F_p.
+ * @customfunction CURVE_DOUBLE
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @param pt Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity.
+ * @returns The point as text: "x y", or "inf".
+ */
+export function curve_double(a: string, b: string, p: string, pt: string): string {
+  const q = point(pt, "pt");
+  return text(
+    call(() =>
+      engine().f64.curveDouble(whole(a, "a", I64), whole(b, "b", I64), whole(p, "p", U64), q),
+    ),
+  );
+}
+
+/**
+ * The point k P of the curve over F_p, for a point P and a whole number k.
+ * @customfunction CURVE_SCALAR_MUL
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @param pt Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity.
+ * @param k Whole number multiplier, 0 <= k < 2^64; text if it has more than 15 digits.
+ * @returns The point as text: "x y", or "inf".
+ */
+export function curve_scalar_mul(a: string, b: string, p: string, pt: string, k: string): string {
+  const q = point(pt, "pt");
+  return text(
+    call(() =>
+      engine().f64.curveScalarMul(
+        whole(a, "a", I64),
+        whole(b, "b", I64),
+        whole(p, "p", U64),
+        q,
+        whole(k, "k", U64),
+      ),
+    ),
+  );
+}
+
+/**
+ * The number of points of the curve over F_p; the method follows the size of p.
+ * @customfunction CURVE_POINT_COUNT
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @returns The number of points as text of digits.
+ */
+export function curve_point_count(a: string, b: string, p: string): string {
+  return call(() =>
+    engine()
+      .f64.curvePointCount(whole(a, "a", I64), whole(b, "b", I64), whole(p, "p", U64))
+      .toString(),
+  );
+}
+
+/**
+ * The number of points of the curve over F_p by the Legendre sum (use it for small p).
+ * @customfunction CURVE_POINT_COUNT_LEGENDRE
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @returns The number of points as text of digits.
+ */
+export function curve_point_count_legendre(a: string, b: string, p: string): string {
+  return call(() =>
+    engine()
+      .f64.curvePointCountLegendre(whole(a, "a", I64), whole(b, "b", I64), whole(p, "p", U64))
+      .toString(),
+  );
+}
+
+/**
+ * The number of points of the curve over F_p by baby steps and giant steps.
+ * @customfunction CURVE_POINT_COUNT_BSGS
+ * @param a Whole number, coefficient A; text if it has more than 15 digits.
+ * @param b Whole number, coefficient B; text if it has more than 15 digits.
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @returns The number of points as text of digits.
+ */
+export function curve_point_count_bsgs(a: string, b: string, p: string): string {
+  return call(() =>
+    engine()
+      .f64.curvePointCountBsgs(whole(a, "a", I64), whole(b, "b", I64), whole(p, "p", U64))
+      .toString(),
+  );
+}
+
+/**
+ * The number of 64-bit work values that the point count of the prime p uses; the add-in makes this memory.
+ * @customfunction CURVE_POINT_COUNT_WORK_LEN
+ * @param p Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.
+ * @returns The number of work values.
+ */
+export function curve_point_count_work_len(p: string): number {
+  return call(() => engine().f64.curvePointCountWorkLen(whole(p, "p", U64)));
+}
+
+/**
+ * Tests if a whole number below 2^64 is prime.
+ * @customfunction CURVE_IS_PRIME
+ * @param n Whole number, 0 <= n < 2^64; text if it has more than 15 digits.
+ * @returns TRUE when n is prime, else FALSE.
+ */
+export function curve_is_prime(n: string): boolean {
+  return call(() => engine().f64.curveIsPrime(whole(n, "n", U64)));
+}
+
+/**
+ * The Frobenius trace a_p = p + 1 - count; the Hasse bound is checked.
+ * @customfunction FROBENIUS_TRACE
+ * @param p Prime p; text if it has more than 15 digits.
+ * @param count Number of points of the curve over F_p; text if it has more than 15 digits.
+ * @returns The trace as text of digits.
+ */
+export function frobenius_trace(p: string, count: string): string {
+  return call(() =>
+    engine()
+      .f64.frobeniusTrace(whole(p, "p", U64), whole(count, "count", U64))
+      .toString(),
+  );
+}
+
+/**
+ * The Sato-Tate angle acos(a_p / (2 sqrt p)).
+ * @customfunction SATO_TATE_ANGLE
+ * @param aP Frobenius trace a_p, a whole number with |a_p| <= 2 sqrt p.
+ * @param p Prime p; text if it has more than 15 digits.
+ * @returns The angle in radians, from 0 to pi.
+ */
+export function sato_tate_angle(aP: string, p: string): number {
+  return call(() => engine().f64.satoTateAngle(whole(aP, "aP", I64), whole(p, "p", U64)));
+}
+
+/**
+ * The Euler factor of the L-series at the prime p and the real number s.
+ * @customfunction EULER_FACTOR
+ * @param aP Frobenius trace a_p, a whole number with |a_p| <= 2 sqrt p.
+ * @param p Prime p; text if it has more than 15 digits.
+ * @param good TRUE for a prime of good reduction, FALSE for a bad prime (1 and 0 are read as TRUE and FALSE).
+ * @param s Finite real number s, dimensionless.
+ * @returns The Euler factor, dimensionless.
+ */
+export function euler_factor(aP: string, p: string, good: boolean, s: number): number {
+  const g = flag(good, "good");
+  return call(() => engine().f64.eulerFactor(whole(aP, "aP", I64), whole(p, "p", U64), g, s));
+}
+
+/**
+ * The coefficients a(1) to a(n) of the L-series from the traces. Index i of each list is the number n = i + 1.
+ * @customfunction L_COEFFICIENTS
+ * @param ap Range or text list of whole numbers: the trace a_p at the prime n, and any value at other n.
+ * @param bad Range or text list of 0 or 1 with the same length: 1 where n is a bad prime.
+ * @returns One column of text: the coefficients a(1) to a(n).
+ */
+export function l_coefficients(ap: string[][], bad: number[][]): string[][] {
+  const traces = wholeList(ap, "ap");
+  const flags = cellsOf(bad).map((c) => flag(c, "bad"));
+  const v = call(() => engine().f64.lCoefficients(traces, flags));
+  return v.map((c) => [c.toString()]);
+}
+
+/**
+ * The partial sum of a(n) n^(-s) of the L-series.
+ * @customfunction L_SERIES
+ * @param coeffs Range or text list of the whole-number coefficients a(1) to a(n).
+ * @param s Finite real number s, dimensionless; a bound of the rest is known for s above 11/6.
+ * @returns The value of the sum, dimensionless.
+ */
+export function l_series(coeffs: string[][], s: number): number {
+  const c = wholeList(coeffs, "coeffs");
+  return call(() => engine().f64.lSeries(c, s)).value;
+}
+
+/**
+ * A bound of the rest of the L-series sum for the same inputs.
+ * @customfunction L_SERIES_TAIL_BOUND
+ * @param coeffs Range or text list of the whole-number coefficients a(1) to a(n).
+ * @param s Finite real number s, dimensionless; a bound is known only for s above 11/6.
+ * @returns The bound of the absolute error, dimensionless; #N/A when no bound is known.
+ */
+export function l_series_tail_bound(coeffs: string[][], s: number): number {
+  const c = wholeList(coeffs, "coeffs");
+  return bound(call(() => engine().f64.lSeries(c, s)).tailBound);
+}
+
+/**
+ * The value L(E, 1) of the L-series at 1 from the coefficients, the conductor and the root number.
+ * @customfunction L_VALUE_AT_1
+ * @param coeffs Range or text list of the whole-number coefficients a(1) to a(n).
+ * @param conductor Conductor N of the curve, a whole number above 0; text if it has more than 15 digits.
+ * @param rootNumber Root number w of the curve: 1 or -1.
+ * @returns The value, dimensionless.
+ */
+export function l_value_at_1(coeffs: string[][], conductor: string, rootNumber: number): number {
+  const c = wholeList(coeffs, "coeffs");
+  return call(() => engine().f64.lValueAt1(c, whole(conductor, "conductor", U64), rootNumber))
+    .value;
+}
+
+/**
+ * A bound of the rest of the sum for L(E, 1) with the same inputs.
+ * @customfunction L_VALUE_AT_1_TAIL_BOUND
+ * @param coeffs Range or text list of the whole-number coefficients a(1) to a(n).
+ * @param conductor Conductor N of the curve, a whole number above 0; text if it has more than 15 digits.
+ * @param rootNumber Root number w of the curve: 1 or -1.
+ * @returns The bound of the absolute error, dimensionless; #N/A when no bound is known.
+ */
+export function l_value_at_1_tail_bound(
+  coeffs: string[][],
+  conductor: string,
+  rootNumber: number,
+): number {
+  const c = wholeList(coeffs, "coeffs");
+  return bound(
+    call(() => engine().f64.lValueAt1(c, whole(conductor, "conductor", U64), rootNumber)).tailBound,
+  );
 }

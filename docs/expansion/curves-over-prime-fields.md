@@ -94,7 +94,7 @@ The tests checked p = 1000003 and 1000000000039 and 2305843009213693951 in the s
 - The constant 1.54 in the bound for `s > 11/6` comes from a computer search of `d(n) / n^(1/3)`,
   not from a proof.
 - Primes `p = 2`, `p = 3` and primes of bad reduction of the short model: the caller gives `a_p`.
-- Languages with these functions now: Rust, C (`capi/`, `double` only, test `capi/tests/curve_exports.rs`), Python (ctypes layer, `python/tests/test_curve.py`; the pyo3 module has no curve functions yet), C#, Java, R (`r/tests/testthat/`), Go (`go/curve.go`) and Ada (`ada/src/ricemath_elliptic_modular-curve.ads`), all tested against `tests/data/curve.tsv`. Not yet: WebAssembly, JavaScript, Excel, Perl, MATLAB and Octave, Fortran, COBOL and the Excel XLL (later tasks).
+- Languages with these functions now: Rust, C (`capi/`, `double` only, test `capi/tests/curve_exports.rs`), Python (ctypes layer, `python/tests/test_curve.py`; the pyo3 module has no curve functions yet), C#, Java, R (`r/tests/testthat/`), Go (`go/curve.go`), Ada (`ada/src/ricemath_elliptic_modular-curve.ads`), WebAssembly and JavaScript (`wasm/src/lib.rs`, numbers 54 to 72; test `wasm/tests/curve.mjs`) and Excel (`excel/src/functions.ts`; test `excel/tests/curve.test.ts`), all tested against `tests/data/curve.tsv`. Not yet: Perl, MATLAB and Octave, Fortran, COBOL and the Excel XLL (later tasks).
 
 ## The C exports (header `capi/include/ricemath_elliptic.h`)
 
@@ -125,4 +125,4 @@ A point is `rm_elliptic_point`: `infinity` is 1 for the point at infinity, else 
 
 The caller gives the work memory of the point count: `work` has `work_len` values, and `rm_elliptic_curve_point_count_work_len(p)` values are enough. An invalid input (for example `p` not prime) gives code 1 with the position of the argument; a null `out` gives code 5. The bound of the rest is infinite when no bound is known. `rm_elliptic_curve_point_count_bsgs` can give `no_convergence` (code 4) for a very small `p`.
 
-The sections of `docs/c-api.md` for these functions (one per function, with an example that the gate runs) are not written yet. Other languages: the C library, Go and Ada have these functions now. WebAssembly, JavaScript, Excel, Perl, MATLAB and Octave, Fortran, COBOL and the Excel XLL do not have them yet; each language page will say so until a later task adds them.
+The sections of `docs/c-api.md` for these functions (one per function, with an example that the gate runs) are not written yet. Other languages: the C library, Go, Ada, WebAssembly, JavaScript and Excel have these functions now. Perl, MATLAB and Octave, Fortran, COBOL and the Excel XLL do not have them yet; each language page will say so until a later task adds them.

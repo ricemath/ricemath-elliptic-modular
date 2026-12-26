@@ -66,3 +66,8 @@ export function stdDevOf(cell: unknown): number {
   if (cell === undefined || cell === null || cell === "") return 0;
   return Number.NaN;
 }
+
+/** Throws the Excel error `code` for an input that the add-in refuses before the module runs. */
+export function refuse(code: ExcelErrorCode, message: string): never {
+  throw factory(code, message);
+}

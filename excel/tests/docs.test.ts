@@ -151,19 +151,27 @@ await test("Given each function section, when its example is replayed, then the 
     );
     assert.ok(match, `Missing example for ${id}`);
     assert.equal(match[1], id);
-    const args = (match[2] ?? "").split(",").map(Number);
-    const fn = functions[id.toLowerCase()] as (...a: number[]) => number | number[][];
+    // An argument is a number, TRUE or FALSE, or text in double quotes (a text may hold spaces, not commas).
+    const args = (match[2] ?? "").split(",").map((raw): number | string | boolean => {
+      const t = raw.trim();
+      if (t === "TRUE" || t === "FALSE") return t === "TRUE";
+      return t.startsWith('"') ? t.slice(1, -1) : Number(t);
+    });
+    const fn = functions[id.toLowerCase()] as (
+      ...a: (number | string | boolean)[]
+    ) => number | string | boolean | (number | string)[][];
+    const cell = (v: number | string | boolean): string =>
+      typeof v === "number"
+        ? v.toPrecision(12)
+        : typeof v === "boolean"
+          ? String(v).toUpperCase()
+          : v;
     let cells: string;
     try {
       const result = fn(...args);
-      cells =
-        typeof result === "number"
-          ? result.toPrecision(12)
-          : result
-              .map((row: number[]): string =>
-                row.map((v: number): string => v.toPrecision(12)).join("  "),
-              )
-              .join("; ");
+      cells = Array.isArray(result)
+        ? result.map((row): string => row.map(cell).join("  ")).join("; ")
+        : cell(result);
     } catch (error) {
       assert.ok(error instanceof Error);
       cells = `${error.name} (${error.message})`;

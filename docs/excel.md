@@ -113,6 +113,27 @@ The table is the index. Each name links to its section. Every number input must 
 | [`ELLIPTIC.WEIERSTRASS_P_PRIME`](#ellipticweierstrass_p_prime) | `zRe`, `zIm`, `tauRe`, `tauIm` | Derivative of Weierstrass p with respect to z. |
 | [`ELLIPTIC.WEIERSTRASS_ZETA`](#ellipticweierstrass_zeta) | `zRe`, `zIm`, `tauRe`, `tauIm` | Weierstrass zeta of the lattice Z + Z tau. |
 | [`ELLIPTIC.WEIERSTRASS_SIGMA`](#ellipticweierstrass_sigma) | `zRe`, `zIm`, `tauRe`, `tauIm` | Weierstrass sigma normalized by sigma(z) ~ z. |
+| [`ELLIPTIC.CURVE_DISCRIMINANT`](#ellipticcurve_discriminant) | `a`, `b` | Exact discriminant -16 (4 A^3 + 27 B^2) of the curve y^2 = x^3 + A x + B. |
+| [`ELLIPTIC.CURVE_J_INVARIANT`](#ellipticcurve_j_invariant) | `a`, `b` | The j-invariant of the curve y^2 = x^3 + A x + B as a floating-point number. |
+| [`ELLIPTIC.CURVE_J_INVARIANT_FRACTION`](#ellipticcurve_j_invariant_fraction) | `a`, `b` | The j-invariant of the curve y^2 = x^3 + A x + B as a reduced fraction. |
+| [`ELLIPTIC.CURVE_IS_ON_CURVE`](#ellipticcurve_is_on_curve) | `a`, `b`, `p`, `pt` | Tests if a point is on the curve y^2 = x^3 + A x + B over the prime field F_p. |
+| [`ELLIPTIC.CURVE_NEG`](#ellipticcurve_neg) | `a`, `b`, `p`, `pt` | The negative of a point of the curve over F_p. |
+| [`ELLIPTIC.CURVE_ADD`](#ellipticcurve_add) | `a`, `b`, `p`, `p1`, `p2` | The sum of two points of the curve over F_p. |
+| [`ELLIPTIC.CURVE_DOUBLE`](#ellipticcurve_double) | `a`, `b`, `p`, `pt` | Twice a point of the curve over F_p. |
+| [`ELLIPTIC.CURVE_SCALAR_MUL`](#ellipticcurve_scalar_mul) | `a`, `b`, `p`, `pt`, `k` | The point k P of the curve over F_p, for a point P and a whole number k. |
+| [`ELLIPTIC.CURVE_POINT_COUNT`](#ellipticcurve_point_count) | `a`, `b`, `p` | The number of points of the curve over F_p; the method follows the size of p. |
+| [`ELLIPTIC.CURVE_POINT_COUNT_LEGENDRE`](#ellipticcurve_point_count_legendre) | `a`, `b`, `p` | The number of points of the curve over F_p by the Legendre sum (use it for small p). |
+| [`ELLIPTIC.CURVE_POINT_COUNT_BSGS`](#ellipticcurve_point_count_bsgs) | `a`, `b`, `p` | The number of points of the curve over F_p by baby steps and giant steps. |
+| [`ELLIPTIC.CURVE_POINT_COUNT_WORK_LEN`](#ellipticcurve_point_count_work_len) | `p` | The number of 64-bit work values that the point count of the prime p uses; the add-in makes this memory. |
+| [`ELLIPTIC.CURVE_IS_PRIME`](#ellipticcurve_is_prime) | `n` | Tests if a whole number below 2^64 is prime. |
+| [`ELLIPTIC.FROBENIUS_TRACE`](#ellipticfrobenius_trace) | `p`, `count` | The Frobenius trace a_p = p + 1 - count; the Hasse bound is checked. |
+| [`ELLIPTIC.SATO_TATE_ANGLE`](#ellipticsato_tate_angle) | `aP`, `p` | The Sato-Tate angle acos(a_p / (2 sqrt p)). |
+| [`ELLIPTIC.EULER_FACTOR`](#ellipticeuler_factor) | `aP`, `p`, `good`, `s` | The Euler factor of the L-series at the prime p and the real number s. |
+| [`ELLIPTIC.L_COEFFICIENTS`](#ellipticl_coefficients) | `ap`, `bad` | The coefficients a(1) to a(n) of the L-series from the traces. Index i of each list is the number n = i + 1. |
+| [`ELLIPTIC.L_SERIES`](#ellipticl_series) | `coeffs`, `s` | The partial sum of a(n) n^(-s) of the L-series. |
+| [`ELLIPTIC.L_SERIES_TAIL_BOUND`](#ellipticl_series_tail_bound) | `coeffs`, `s` | A bound of the rest of the L-series sum for the same inputs. |
+| [`ELLIPTIC.L_VALUE_AT_1`](#ellipticl_value_at_1) | `coeffs`, `conductor`, `rootNumber` | The value L(E, 1) of the L-series at 1 from the coefficients, the conductor and the root number. |
+| [`ELLIPTIC.L_VALUE_AT_1_TAIL_BOUND`](#ellipticl_value_at_1_tail_bound) | `coeffs`, `conductor`, `rootNumber` | A bound of the rest of the sum for L(E, 1) with the same inputs. |
 
 ### `ELLIPTIC.ELLIPK`
 
@@ -1524,6 +1545,569 @@ The table is the index. Each name links to its section. Every number input must 
 
 **Method:** It evaluates this function of the library: weierstrass sigma normalized by sigma(z) ~ z.
 
+### `ELLIPTIC.CURVE_DISCRIMINANT`
+
+**In plain words:** Gives the exact discriminant of the curve y^2 = x^3 + A x + B. You need it to see if the curve is smooth: the value is not zero.
+
+**Call:** `=ELLIPTIC.CURVE_DISCRIMINANT(a, b)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+
+**Result:** text. Exact discriminant -16 (4 A^3 + 27 B^2) of the curve y^2 = x^3 + A x + B. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when A and B give a zero discriminant or a value outside the 64-bit range, and `#VALUE!` when an input is not a whole number (text of digits, or a number below 2^53).
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_DISCRIMINANT("-16","16")
+151552
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_J_INVARIANT`
+
+**In plain words:** Gives the j-invariant of the curve as a floating-point number. Two curves over the complex numbers are the same shape when their j-invariants are equal.
+
+**Call:** `=ELLIPTIC.CURVE_J_INVARIANT(a, b)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+
+**Result:** a number. The j-invariant of the curve y^2 = x^3 + A x + B as a floating-point number.
+
+**Errors:** The cell shows `#NUM!` when A and B give a zero discriminant or a value outside the 64-bit range, and `#VALUE!` when an input is not a whole number (text of digits, or a number below 2^53).
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_J_INVARIANT("-16","16")
+2988.97297297
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_J_INVARIANT_FRACTION`
+
+**In plain words:** Gives the j-invariant as a reduced fraction, so that no digit is lost.
+
+**Call:** `=ELLIPTIC.CURVE_J_INVARIANT_FRACTION(a, b)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+
+**Result:** a block of text cells: see the example. The j-invariant of the curve y^2 = x^3 + A x + B as a reduced fraction. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when A and B give a zero discriminant or a value outside the 64-bit range, and `#VALUE!` when an input is not a whole number (text of digits, or a number below 2^53).
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_J_INVARIANT_FRACTION("-16","16")
+110592  37
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_IS_ON_CURVE`
+
+**In plain words:** Tests if a point is on the curve modulo the prime p. You need it before you add points.
+
+**Call:** `=ELLIPTIC.CURVE_IS_ON_CURVE(a, b, p, pt)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+| `pt` | string | none | Point as text: "x y" for the coordinates x and y | Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity. |
+
+**Result:** TRUE or FALSE. Tests if a point is on the curve y^2 = x^3 + A x + B over the prime field F_p.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_IS_ON_CURVE("1","1","7","0 1")
+TRUE
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_NEG`
+
+**In plain words:** Gives the negative of a point of the curve modulo p.
+
+**Call:** `=ELLIPTIC.CURVE_NEG(a, b, p, pt)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+| `pt` | string | none | Point as text: "x y" for the coordinates x and y | Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity. |
+
+**Result:** text. The negative of a point of the curve over F_p. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_NEG("1","1","7","0 1")
+0 6
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_ADD`
+
+**In plain words:** Adds two points of the curve modulo p. The point at infinity is the zero.
+
+**Call:** `=ELLIPTIC.CURVE_ADD(a, b, p, p1, p2)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+| `p1` | string | none | First point as text: "x y" | First point as text: "x y", or "inf" for the point at infinity. |
+| `p2` | string | none | Second point as text: "x y" | Second point as text: "x y", or "inf" for the point at infinity. |
+
+**Result:** text. The sum of two points of the curve over F_p. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_ADD("1","1","101","0 1","0 1")
+76 62
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_DOUBLE`
+
+**In plain words:** Gives twice a point of the curve modulo p.
+
+**Call:** `=ELLIPTIC.CURVE_DOUBLE(a, b, p, pt)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+| `pt` | string | none | Point as text: "x y" for the coordinates x and y | Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity. |
+
+**Result:** text. Twice a point of the curve over F_p. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_DOUBLE("1","1","101","0 1")
+76 62
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_SCALAR_MUL`
+
+**In plain words:** Gives the point k P: a point added k times to itself, modulo p.
+
+**Call:** `=ELLIPTIC.CURVE_SCALAR_MUL(a, b, p, pt, k)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+| `pt` | string | none | Point as text: "x y" for the coordinates x and y | Point as text: "x y" for the coordinates x and y, or "inf" for the point at infinity. |
+| `k` | string | none | Whole number multiplier | Whole number multiplier, 0 <= k < 2^64; text if it has more than 15 digits. |
+
+**Result:** text. The point k P of the curve over F_p, for a point P and a whole number k. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_SCALAR_MUL("1","1","101","0 1","2")
+76 62
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_POINT_COUNT`
+
+**In plain words:** Counts the points of the curve modulo the prime p, with the point at infinity. It uses the Legendre sum for p up to 4096 and baby steps and giant steps above that.
+
+**Call:** `=ELLIPTIC.CURVE_POINT_COUNT(a, b, p)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+
+**Result:** text. The number of points of the curve over F_p; the method follows the size of p. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_POINT_COUNT("-16","16","5")
+8
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_POINT_COUNT_LEGENDRE`
+
+**In plain words:** Counts the points of the curve modulo p by the Legendre sum. Use it for small p.
+
+**Call:** `=ELLIPTIC.CURVE_POINT_COUNT_LEGENDRE(a, b, p)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+
+**Result:** text. The number of points of the curve over F_p by the Legendre sum (use it for small p). A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_POINT_COUNT_LEGENDRE("-16","16","101")
+99
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_POINT_COUNT_BSGS`
+
+**In plain words:** Counts the points of the curve modulo p by baby steps and giant steps. It can fail with `#VALUE!` for a very small p.
+
+**Call:** `=ELLIPTIC.CURVE_POINT_COUNT_BSGS(a, b, p)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | string | none | Whole number | Whole number, coefficient A; text if it has more than 15 digits. |
+| `b` | string | none | Whole number | Whole number, coefficient B; text if it has more than 15 digits. |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+
+**Result:** text. The number of points of the curve over F_p by baby steps and giant steps. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime with 5 <= p < 2^62, when A and B give a zero discriminant, or for a number out of range. It shows `#VALUE!` when a number is not a whole number or a point is not text "x y" or "inf".
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_POINT_COUNT_BSGS("-16","16","101")
+99
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_POINT_COUNT_WORK_LEN`
+
+**In plain words:** Gives the number of work values that the point count needs for p. The add-in makes this memory; you do not give it.
+
+**Call:** `=ELLIPTIC.CURVE_POINT_COUNT_WORK_LEN(p)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | string | none | Prime modulus | Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits. |
+
+**Result:** a number. The number of 64-bit work values that the point count of the prime p uses; the add-in makes this memory.
+
+**Errors:** The cell shows `#NUM!` when the whole number is out of range, and `#VALUE!` when it is not a whole number.
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_POINT_COUNT_WORK_LEN("101")
+4.00000000000
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.CURVE_IS_PRIME`
+
+**In plain words:** Tests if a whole number below 2^64 is prime. The test is exact.
+
+**Call:** `=ELLIPTIC.CURVE_IS_PRIME(n)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | string | none | Whole number | Whole number, 0 <= n < 2^64; text if it has more than 15 digits. |
+
+**Result:** TRUE or FALSE. Tests if a whole number below 2^64 is prime.
+
+**Errors:** The cell shows `#NUM!` when the whole number is out of range, and `#VALUE!` when it is not a whole number.
+
+**Example:**
+
+```text
+=ELLIPTIC.CURVE_IS_PRIME("4611686018427387847")
+TRUE
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.FROBENIUS_TRACE`
+
+**In plain words:** Gives a_p = p + 1 - count, the Frobenius trace, and checks the Hasse bound |a_p| <= 2 sqrt p.
+
+**Call:** `=ELLIPTIC.FROBENIUS_TRACE(p, count)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | string | none | Prime p | Prime p; text if it has more than 15 digits. |
+| `count` | string | none | Number of points of the curve over F_p | Number of points of the curve over F_p; text if it has more than 15 digits. |
+
+**Result:** text. The Frobenius trace a_p = p + 1 - count; the Hasse bound is checked. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime or the count breaks the Hasse bound.
+
+**Example:**
+
+```text
+=ELLIPTIC.FROBENIUS_TRACE("5","8")
+-2
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.SATO_TATE_ANGLE`
+
+**In plain words:** Gives the Sato-Tate angle acos(a_p / (2 sqrt p)) of a trace.
+
+**Call:** `=ELLIPTIC.SATO_TATE_ANGLE(aP, p)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aP` | string | none | Frobenius trace a_p | Frobenius trace a_p, a whole number with |a_p| <= 2 sqrt p. |
+| `p` | string | none | Prime p | Prime p; text if it has more than 15 digits. |
+
+**Result:** a number. The Sato-Tate angle acos(a_p / (2 sqrt p)).
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime or |a_p| is above 2 sqrt p. It shows `#VALUE!` when an input is not valid.
+
+**Example:**
+
+```text
+=ELLIPTIC.SATO_TATE_ANGLE("-2","5")
+2.03444393580
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.EULER_FACTOR`
+
+**In plain words:** Gives the Euler factor of the L-series at the prime p and the number s.
+
+**Call:** `=ELLIPTIC.EULER_FACTOR(aP, p, good, s)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aP` | string | none | Frobenius trace a_p | Frobenius trace a_p, a whole number with |a_p| <= 2 sqrt p. |
+| `p` | string | none | Prime p | Prime p; text if it has more than 15 digits. |
+| `good` | boolean | none | TRUE for a prime of good reduction | TRUE for a prime of good reduction, FALSE for a bad prime (1 and 0 are read as TRUE and FALSE). |
+| `s` | number | dimensionless | Finite real number s | Finite real number s, dimensionless. |
+
+**Result:** a number. The Euler factor of the L-series at the prime p and the real number s.
+
+**Errors:** The cell shows `#NUM!` when `p` is not a prime or |a_p| is above 2 sqrt p. It shows `#VALUE!` when an input is not valid.
+
+**Example:**
+
+```text
+=ELLIPTIC.EULER_FACTOR("-2","5",TRUE,2)
+0.919117647059
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.L_COEFFICIENTS`
+
+**In plain words:** Gives the coefficients a(1) to a(n) of the L-series from the traces a_p. Row i of the lists is the number n = i + 1.
+
+**Call:** `=ELLIPTIC.L_COEFFICIENTS(ap, bad)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `ap` | string (range or text list) | none | Range or text list of whole numbers: the trace a_p at the prime n | Range or text list of whole numbers: the trace a_p at the prime n, and any value at other n. |
+| `bad` | number (range or text list) | none | Range or text list of 0 or 1 with the same length: 1 where n is a bad prime | Range or text list of 0 or 1 with the same length: 1 where n is a bad prime. |
+
+**Result:** a block of text cells: see the example. The coefficients a(1) to a(n) of the L-series from the traces. Index i of each list is the number n = i + 1. A result with more than 15 digits is text.
+
+**Errors:** The cell shows `#NUM!` when a coefficient, `s`, the conductor or the root number is invalid (the root number is 1 or -1), and `#VALUE!` when a list holds a value that is not a whole number.
+
+**Example:**
+
+```text
+=ELLIPTIC.L_COEFFICIENTS("0 -2 -1 0 1","0 0 0 0 0")
+1; -2; -1; 2; 1
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.L_SERIES`
+
+**In plain words:** Adds the terms a(n) n^(-s) of the L-series for the given coefficients.
+
+**Call:** `=ELLIPTIC.L_SERIES(coeffs, s)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coeffs` | string (range or text list) | none | Range or text list of the whole-number coefficients a(1) to a(n) | Range or text list of the whole-number coefficients a(1) to a(n). |
+| `s` | number | dimensionless | Finite real number s | Finite real number s, dimensionless; a bound of the rest is known for s above 11/6. |
+
+**Result:** a number. The partial sum of a(n) n^(-s) of the L-series.
+
+**Errors:** The cell shows `#NUM!` when a coefficient, `s`, the conductor or the root number is invalid (the root number is 1 or -1), and `#VALUE!` when a list holds a value that is not a whole number.
+
+**Example:**
+
+```text
+=ELLIPTIC.L_SERIES("1 -2 -1 2 1",3)
+0.752212962963
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.L_SERIES_TAIL_BOUND`
+
+**In plain words:** Gives a bound of the terms that the sum of `ELLIPTIC.L_SERIES` leaves out.
+
+**Call:** `=ELLIPTIC.L_SERIES_TAIL_BOUND(coeffs, s)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coeffs` | string (range or text list) | none | Range or text list of the whole-number coefficients a(1) to a(n) | Range or text list of the whole-number coefficients a(1) to a(n). |
+| `s` | number | dimensionless | Finite real number s | Finite real number s, dimensionless; a bound is known only for s above 11/6. |
+
+**Result:** a number. A bound of the rest of the L-series sum for the same inputs.
+
+**Errors:** The cell shows `#N/A` when no bound is known (for the sum, s is not above 11/6). It shows `#NUM!` for an invalid input.
+
+**Example:**
+
+```text
+=ELLIPTIC.L_SERIES_TAIL_BOUND("1 -2 -1 2 1",3)
+0.201887265712
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.L_VALUE_AT_1`
+
+**In plain words:** Gives L(E, 1) from the coefficients, the conductor N and the root number w: (1 + w) times the sum of a(n) / n exp(-2 pi n / sqrt N).
+
+**Call:** `=ELLIPTIC.L_VALUE_AT_1(coeffs, conductor, rootNumber)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coeffs` | string (range or text list) | none | Range or text list of the whole-number coefficients a(1) to a(n) | Range or text list of the whole-number coefficients a(1) to a(n). |
+| `conductor` | string | none | Conductor N of the curve | Conductor N of the curve, a whole number above 0; text if it has more than 15 digits. |
+| `rootNumber` | number | none | Root number w of the curve: 1 or -1 | Root number w of the curve: 1 or -1. |
+
+**Result:** a number. The value L(E, 1) of the L-series at 1 from the coefficients, the conductor and the root number.
+
+**Errors:** The cell shows `#NUM!` when a coefficient, `s`, the conductor or the root number is invalid (the root number is 1 or -1), and `#VALUE!` when a list holds a value that is not a whole number.
+
+**Example:**
+
+```text
+=ELLIPTIC.L_VALUE_AT_1("1 -2 -1 2 1","11",1)
+0.253835159037
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
+### `ELLIPTIC.L_VALUE_AT_1_TAIL_BOUND`
+
+**In plain words:** Gives a bound of the terms that the sum of `ELLIPTIC.L_VALUE_AT_1` leaves out.
+
+**Call:** `=ELLIPTIC.L_VALUE_AT_1_TAIL_BOUND(coeffs, conductor, rootNumber)`
+
+**Inputs:** one cell for each argument, in this order. A whole number with more than 15 digits is text of digits: a cell number keeps only 15 digits.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coeffs` | string (range or text list) | none | Range or text list of the whole-number coefficients a(1) to a(n) | Range or text list of the whole-number coefficients a(1) to a(n). |
+| `conductor` | string | none | Conductor N of the curve | Conductor N of the curve, a whole number above 0; text if it has more than 15 digits. |
+| `rootNumber` | number | none | Root number w of the curve: 1 or -1 | Root number w of the curve: 1 or -1. |
+
+**Result:** a number. A bound of the rest of the sum for L(E, 1) with the same inputs.
+
+**Errors:** The cell shows `#N/A` when no bound is known (for the sum, s is not above 11/6). It shows `#NUM!` for an invalid input.
+
+**Example:**
+
+```text
+=ELLIPTIC.L_VALUE_AT_1_TAIL_BOUND("1 -2 -1 2 1","11",1)
+0.0000544937256837
+```
+
+**Method:** It calls the function of the C library through the WebAssembly module. The add-in makes the work memory.
+
 ## Functions not offered
 
 - `AUTOMORPHY_FACTOR` is not in this add-in. It needs a `Reduced` value from `REDUCE_TAU` (the matrix entries and `eta_root`), and a cell cannot hold that value. Use `REDUCE_TAU` to get the matrix, and compute `c * tau + d` in your own cells.
@@ -1765,5 +2349,12 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Curves over a prime field
 
-The curve functions are not in this language yet; they come with a later version.
+The curve functions `ELLIPTIC.CURVE_*`, `ELLIPTIC.FROBENIUS_TRACE`, `ELLIPTIC.SATO_TATE_ANGLE`, `ELLIPTIC.EULER_FACTOR`, `ELLIPTIC.L_COEFFICIENTS`, `ELLIPTIC.L_SERIES` and `ELLIPTIC.L_VALUE_AT_1` are in this add-in. Each is a section of the list above. They work on the curve y^2 = x^3 + A x + B with whole-number A and B, modulo a prime p with 5 <= p < 2^62.
+
+- A 64-bit whole number keeps every digit only as text. Write it as text of digits; a cell number is read only up to 15 digits. Counts, traces and point coordinates come back as text.
+- A point is text: `"x y"` for the coordinates, or `"inf"` for the point at infinity.
+- A list of traces or coefficients is a range, or one text with numbers split by a space.
+- A function returns a sum and a bound of its rest in two functions: `ELLIPTIC.L_SERIES` and `ELLIPTIC.L_SERIES_TAIL_BOUND`, `ELLIPTIC.L_VALUE_AT_1` and `ELLIPTIC.L_VALUE_AT_1_TAIL_BOUND`. A cell cannot hold an infinite bound, so the bound function shows `#N/A` when none is known.
+- A function that takes the work memory in C does not take it here: the module makes it.
+- These functions are not constant time: do not use them for cryptography.
 

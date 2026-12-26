@@ -636,7 +636,7 @@ The Carlson functions have no seam where the value jumps. Where a slope is infin
 
 This part computes with the curves y^2 = x^3 + A x + B. It gives the exact discriminant and j-invariant, adds points on the curve modulo a prime, counts the points, and turns the counts into the numbers a_p, the angles and the L-series sums. Teachers and people who plot Sato-Tate histograms use it. It lives in the module `curve` and uses whole numbers, not the real-number types of the other parts.
 
-**Languages:** The functions of this part are in Rust, Go (package `ellipticmodular`, see `docs/go.md`) and Ada (`Ricemath_Elliptic_Modular.Curve`, see `docs/ada.md`). They are not in WebAssembly, JavaScript and Excel yet; those pages give the reason. The page of each language has the call and an example.
+**Languages:** The functions of this part are in Rust, Go (package `ellipticmodular`, see `docs/go.md`), Ada (`Ricemath_Elliptic_Modular.Curve`, see `docs/ada.md`), WebAssembly and JavaScript (the members `curveDiscriminant`, `curvePointCount`, `frobeniusTrace`, `lSeries` and others, with `BigInt` for 64-bit whole numbers; see `docs/wasm.md` and `wasm/js/README.md`) and Excel (`ELLIPTIC.CURVE_DISCRIMINANT`, `ELLIPTIC.CURVE_POINT_COUNT`, `ELLIPTIC.FROBENIUS_TRACE`, `ELLIPTIC.L_SERIES` and others, with text for numbers of more than 15 digits; see `docs/excel.md`). The Excel function `ELLIPTIC.L_SERIES` gives the sum and `ELLIPTIC.L_SERIES_TAIL_BOUND` gives the bound of its rest, because one cell cannot hold an infinite bound. The page of each language has the call and an example.
 
 ### Curve::new
 

@@ -85,6 +85,75 @@ Each term with a suitable article links to English Wikipedia. Read the article o
 - **Alternatives.** Use `jacobi_sn_cn_dn` when you need all three values. Use [`jacobi_sn`](#jacobi_sn), [`jacobi_cn`](#jacobi_cn) or [`jacobi_dn`](#jacobi_dn) when you need one. Use the `_any_m` forms when `m` is outside 0 to 1. Use the `_complex` forms for complex input.
 - **Additional paths.** Use [`ellipe_incomplete`](#ellipe_incomplete) for an arc ending at a supplied angle. Use [`carlson_rf`](#carlson_rf) or [`carlson_rd`](#carlson_rd) for symmetric integral inputs. Use [`weierstrass_p`](#weierstrass_p) with `z` and `tau` for a lattice function.
 
+## Uncertain form of each function
+
+A number with an uncertainty is a value and a standard deviation (`std_dev`). The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows how to use it. The plain call never changes. Each line below gives the uncertain form, where it gives the warning `near_limit` or a corner, and where an output is unavailable (a jump).
+
+Rules for all functions in scope:
+
+- `near_limit`: the value of an input plus or minus 2 `std_dev` leaves its range. You get the full result and a warning that names the input. It is not a failure.
+- A corner is a place where the formula changes and the output steps by at most 0.01 of the `std_dev`. You get the result with the `near_limit` warning and `std_dev` grown by the step.
+- A jump is a place where the formula changes and the step is larger. That output is unavailable, with the reason. The other outputs stay normal. A function with one output, or none left, gives an error.
+- A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`.
+
+- `carlson_rc` (in scope): uncertain form `carlson_rc_u`. Warning `near_limit` or corner: x near 0, or y within 2 std_dev of 0. Jump or output unavailable: x = 0 with std_dev above 0.
+- `carlson_rd` (in scope): uncertain form `carlson_rd_u`. Warning `near_limit` or corner: same. Jump or output unavailable: x, y or z = 0 with std_dev above 0.
+- `carlson_rf` (in scope): uncertain form `carlson_rf_u`. Warning `near_limit` or corner: an argument minus 2 std_dev below 0. Jump or output unavailable: an argument = 0 with std_dev above 0.
+- `carlson_rg` (in scope): uncertain form `carlson_rg_u`. Warning `near_limit` or corner: an argument minus 2 std_dev below 0. Jump or output unavailable: an argument = 0 with std_dev above 0.
+- `carlson_rj` (in scope): uncertain form `carlson_rj_u`. Warning `near_limit` or corner: an argument minus 2 std_dev below 0. Jump or output unavailable: x, y or z = 0 with std_dev above 0.
+- `dedekind_eta` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `eisenstein_e2` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `eisenstein_e4` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `eisenstein_e6` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `ellipe` (in scope): uncertain form `ellipe_u`. Warning `near_limit` or corner: m + 2 std_dev above 1. Jump or output unavailable: m = 1 with std_dev above 0.
+- `ellipe_incomplete` (in scope): uncertain form `ellipe_incomplete_u`. Warning `near_limit` or corner: m near 1; corner at phi = pi/2 + k pi. Jump or output unavailable: jump at phi, or m = 1.
+- `ellipf` (in scope): uncertain form `ellipf_u`. Warning `near_limit` or corner: m near 1; corner at phi = pi/2 + k pi. Jump or output unavailable: jump at phi, or m = 1.
+- `ellipk` (in scope): uncertain form `ellipk_u`. Warning `near_limit` or corner: m + 2 std_dev above 1. Jump or output unavailable: m = 1 with std_dev above 0.
+- `ellippi` (in scope): uncertain form `ellippi_u`. Warning `near_limit` or corner: n or m near 1. Jump or output unavailable: n = 1 or m = 1 with std_dev above 0.
+- `ellippi_incomplete` (in scope): uncertain form `ellippi_incomplete_u`. Warning `near_limit` or corner: n or m near 1; corner at phi. Jump or output unavailable: jump at phi, or n = 1, m = 1.
+- `jacobi_am` (in scope): uncertain form `jacobi_am_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump). Jump or output unavailable: none.
+- `jacobi_arccn` (in scope): uncertain form `jacobi_arccn_u`. Warning `near_limit` or corner: x or m within 2 std_dev of the end of its range (x in [-1, 1], m in [0, 1]). Jump or output unavailable: x at an end of its range with std_dev above 0 (the slope is infinite).
+- `jacobi_arcdn` (in scope): uncertain form `jacobi_arcdn_u`. Warning `near_limit` or corner: x or m within 2 std_dev of the end of its range (x in [sqrt(1 - m), 1], m in [0, 1]). Jump or output unavailable: x at an end of its range with std_dev above 0 (the slope is infinite).
+- `jacobi_arcsn` (in scope): uncertain form `jacobi_arcsn_u`. Warning `near_limit` or corner: x or m within 2 std_dev of the end of its range (x in [-1, 1], m in [0, 1]). Jump or output unavailable: x at an end of its range with std_dev above 0 (the slope is infinite).
+- `jacobi_cn` (in scope): uncertain form `jacobi_cn_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump). Jump or output unavailable: none.
+- `jacobi_cn_any_m` (in scope): uncertain form `jacobi_cn_any_m_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump). Jump or output unavailable: none.
+- `jacobi_cn_complex` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `jacobi_dn` (in scope): uncertain form `jacobi_dn_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump). Jump or output unavailable: none.
+- `jacobi_dn_any_m` (in scope): uncertain form `jacobi_dn_any_m_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump). Jump or output unavailable: none.
+- `jacobi_dn_complex` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `jacobi_epsilon` (in scope): uncertain form `jacobi_epsilon_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump). Jump or output unavailable: none.
+- `jacobi_sn` (in scope): uncertain form `jacobi_sn_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump). Jump or output unavailable: none.
+- `jacobi_sn_any_m` (in scope): uncertain form `jacobi_sn_any_m_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump). Jump or output unavailable: none.
+- `jacobi_sn_cn_dn` (in scope): uncertain form `jacobi_sn_cn_dn_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump). Jump or output unavailable: none.
+- `jacobi_sn_cn_dn_any_m` (in scope): uncertain form `jacobi_sn_cn_dn_any_m_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; both seams are continuous (corner, step 0, no jump). Jump or output unavailable: none.
+- `jacobi_sn_cn_dn_complex` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `jacobi_sn_complex` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `jacobi_zeta` (in scope): uncertain form `jacobi_zeta_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; the m = 1 seam is continuous (corner, no jump). Jump or output unavailable: m = 1 with std_dev above 0 (u = 0 is exact).
+- `klein_j` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `modular_discriminant` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `nome` (in scope): uncertain form `nome_u`. Warning `near_limit` or corner: m within 2 std_dev of 0 or 1; corner at m = 1/2 (series and AGM meet, step below 1e-24). Jump or output unavailable: m = 1 with std_dev above 0 (the slope is infinite).
+- `parameter_from_nome` (in scope): uncertain form `parameter_from_nome_u`. Warning `near_limit` or corner: q within 2 std_dev of 0 or 1; corner at q = 0.9 (the result is exactly 1 from there, step below 1e-39). Jump or output unavailable: none.
+- `reduce_tau` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta1` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta1_prime` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta1_tau` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta2` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta2_prime` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta2_tau` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta3` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta3_prime` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta3_tau` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta4` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta4_prime` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta4_tau` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `theta_tau` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `weierstrass_g2` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `weierstrass_g3` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `weierstrass_p` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `weierstrass_p_prime` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `weierstrass_sigma` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+- `weierstrass_zeta` (not in scope): takes plain numbers only, because it takes a Complex number (this library: real inputs only).
+
 ## Complete elliptic integrals
 
 A complete elliptic integral is a number that measures the length of an arc of an ellipse. The two functions here take the parameter `m`.

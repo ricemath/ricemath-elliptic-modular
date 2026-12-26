@@ -2000,6 +2000,7 @@ Give the call, the input, and the Go version.
 - Each release of this module is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version 0 makes no stability promise. See [go/CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/CHANGELOG.md).
 - The package is a port of the Rust crate of this repository. It uses the standard library only.
 - Products that feed a sum are written `T(x*y) + z` so that no processor fuses them into one operation.
+- A number with an uncertainty (a value and a `std_dev`) is shown in the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md). Near the end of a range you get the result with a `near_limit` warning. At a jump an output is unavailable, with the reason.
 - The guide for maintainers is [docs/go.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/go.md). The API reference is at https://pkg.go.dev/ricemath.com/elliptic-modular.
 
 ---

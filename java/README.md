@@ -203,3 +203,18 @@ The Weierstrass sigma function of z and tau.
 ## Tests
 
 `tools/gate.sh` compiles the Java code with `-Xlint:all -Werror` and runs `CoverageTest` (each C function has a Java method), `ReplayTest` (the fixture tables of `tests/fixtures`), `ErrorTest` and `ThreadsTest`.
+
+## Numbers with an uncertainty
+
+Plain calls do not change. A call with `double` or `float` arguments gives the same type, the same bits and the same errors as before.
+
+To add an uncertainty, wrap each input in `Measured(value, stdDev)`, in the order of the plain method. Use `Measured.exact(x)` for an exact input. The call has the same name and gives a `MeasuredResult` (the methods `jacobiSnCnDn` and `jacobiSnCnDnAnyM` give a `SnCnDnMeasured`).
+
+| Plain call | Uncertain call |
+| --- | --- |
+| `double k = Elliptic.ellipk(0.5);` | `MeasuredResult k = Elliptic.ellipk(new Measured(0.5, 0.01));` |
+| `double s = Elliptic.jacobiSn(0.7, 0.05);` | `MeasuredResult s = Elliptic.jacobiSn(new Measured(0.7, 0.002), Measured.exact(0.05));` |
+
+`k.value()` has the bits of the plain result. `k.stdDev()` is the standard deviation, `k.gradient()` the partial derivatives, and `k.warnings()` the `near_limit` warnings (a nominal value within 2 standard deviations of the limit of an input). A warning is also in `toString()` and in one `System.Logger` WARNING. An output that is unavailable gives `isAvailable() == false`; `value()` then throws `EllipticException` with kind `UNAVAILABLE` and the reason. A negative, infinite or NaN `stdDev` throws kind `BAD_STD_DEV` with the field `std_dev`.
+`Elliptic.propagate("jacobi_sn", values, stdDevs, corr)` takes arrays and a correlation matrix (n x n, row-major, or null for the identity).
+The functions that take a Complex number are not in this scope: see `docs/uncertainty-scope.md`.

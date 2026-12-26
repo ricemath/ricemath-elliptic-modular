@@ -59,6 +59,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::point_count`], [`crate::curve::Curve::new`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefpnew`
     pub fn new(a: i64, b: i64, p: u64) -> Result<Self, Error> {
         if !(5..1_u64 << 62).contains(&p) {
             return Err(Error::InvalidInput {
@@ -102,6 +106,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::new`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefpmodulus`
     #[must_use]
     pub fn modulus(&self) -> u64 {
         self.p
@@ -135,6 +143,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::add`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefpis_on_curve`
     #[must_use]
     pub fn is_on_curve(&self, pt: Point) -> bool {
         match pt {
@@ -164,6 +176,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::add`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefpneg`
     #[must_use]
     pub fn neg(&self, pt: Point) -> Point {
         match pt {
@@ -197,6 +213,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::double`], [`CurveFp::scalar_mul`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefpadd`
     #[must_use]
     pub fn add(&self, p1: Point, p2: Point) -> Point {
         let p = self.p;
@@ -238,6 +258,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::add`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefpdouble`
     #[must_use]
     pub fn double(&self, pt: Point) -> Point {
         let p = self.p;
@@ -278,6 +302,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::add`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefpscalar_mul`
     #[must_use]
     pub fn scalar_mul(&self, pt: Point, k: u64) -> Point {
         let mut acc = Point::Infinity;

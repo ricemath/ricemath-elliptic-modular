@@ -46,6 +46,10 @@ fn check_hasse(a_p: i64, p: u64) -> Result<(), Error> {
 /// # See also
 ///
 /// [`sato_tate_angle`]; [Hasse's theorem](https://en.wikipedia.org/wiki/Hasse%27s_theorem_on_elliptic_curves).
+///
+/// # References
+///
+/// - Method: `docs/methods/curve.md#frobenius_trace`
 pub fn frobenius_trace(p: u64, count: u64) -> Result<i64, Error> {
     if !(2..1_u64 << 62).contains(&p) {
         return Err(bad_input("p", "must satisfy 2 <= p < 2^62"));
@@ -78,6 +82,10 @@ pub fn frobenius_trace(p: u64, count: u64) -> Result<i64, Error> {
 /// # See also
 ///
 /// [`frobenius_trace`]; [Sato-Tate conjecture](https://en.wikipedia.org/wiki/Sato%E2%80%93Tate_conjecture).
+///
+/// # References
+///
+/// - Method: `docs/methods/curve.md#sato_tate_angle`
 pub fn sato_tate_angle(a_p: i64, p: u64) -> Result<f64, Error> {
     if p < 2 {
         return Err(bad_input("p", "must be at least 2"));
@@ -111,6 +119,10 @@ pub fn sato_tate_angle(a_p: i64, p: u64) -> Result<f64, Error> {
 /// # See also
 ///
 /// [`l_series`]; [Euler product](https://en.wikipedia.org/wiki/Euler_product).
+///
+/// # References
+///
+/// - Method: `docs/methods/curve.md#euler_factor`
 pub fn euler_factor(a_p: i64, p: u64, good: bool, s: f64) -> Result<f64, Error> {
     if p < 2 {
         return Err(bad_input("p", "must be at least 2"));

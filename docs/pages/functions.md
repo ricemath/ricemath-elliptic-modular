@@ -802,6 +802,8 @@ Example: `CurveFp::new(-16, 16, 5)` has 8 points.
 
 **Method:** One subtraction in 128-bit numbers and a bound check.
 
+**Sources:** definition in the method page. Method: `docs/methods/curve.md#frobenius_trace`.
+
 ### sato_tate_angle
 
 **In plain words:** Gives the angle theta with cos(theta) = a_p / (2 sqrt p), in radians. You need it for a Sato-Tate histogram. The angle is between 0 and pi.
@@ -819,6 +821,8 @@ Example: `CurveFp::new(-16, 16, 5)` has 8 points.
 **It fails when:** p is below 2, or a_p is outside the Hasse bound.
 
 **Method:** Arc cosine through `libm`.
+
+**Sources:** definition in the method page. Method: `docs/methods/curve.md#sato_tate_angle`.
 
 ### euler_factor
 
@@ -838,6 +842,8 @@ Example: `CurveFp::new(-16, 16, 5)` has 8 points.
 **It fails when:** p is below 2, s is not finite, a_p breaks the Hasse bound at a good prime, or the denominator is 0.
 
 **Method:** Exponentials and logarithms through `libm`.
+
+**Sources:** definition in the method page. Method: `docs/methods/curve.md#euler_factor`.
 
 ### l_coefficients
 
@@ -1734,6 +1740,8 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **How it fits:** Call [`curve_point_count`](#curve_point_count) or [`sato_tate_angle`](#sato_tate_angle) for a related step.
 
+**Sources:** definition in the method page. Method: `docs/methods/curve.md#frobenius_trace`.
+
 ### sato_tate_angle
 
 **In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)), in radians. Over many primes these angles follow the Sato-Tate law.
@@ -1750,6 +1758,8 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **How it fits:** Call [`frobenius_trace`](#frobenius_trace) or [`euler_factor`](#euler_factor) for a related step.
 
+**Sources:** definition in the method page. Method: `docs/methods/curve.md#sato_tate_angle`.
+
 ### euler_factor
 
 **In plain words:** Gives the local factor of the L-series at the prime p and the real number s. Give good = 1 for a prime of good reduction and 0 for a bad prime.
@@ -1765,6 +1775,8 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 **More detail:** The factor is the local part of the L-series at the prime p. It is built from the trace a and the prime p.
 
 **How it fits:** Call [`frobenius_trace`](#frobenius_trace) or [`l_series`](#l_series) for a related step.
+
+**Sources:** definition in the method page. Method: `docs/methods/curve.md#euler_factor`.
 
 ### l_coefficients
 

@@ -1739,3 +1739,8 @@ for (const [formula, fn] of rows) console.log(`${formula.padEnd(38)} | ${cell(fn
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Curves over a prime field
+
+The curve functions are not in this language yet; they come with a later version.
+

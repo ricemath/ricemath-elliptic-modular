@@ -167,3 +167,42 @@ sub _call {
 }
 
 1;
+
+=head1 NAME
+
+Math::RiceMath::EllipticModular::Uncertain - Numbers with a standard deviation for the real functions
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::EllipticModular qw(ellipk);
+    my $r = ellipk( { value => 0.5, std_dev => 0.01 } );
+    # $r->{value}, $r->{std_dev}, $r->{gradient}, $r->{warnings}, $r->{unavailable}
+
+=head1 DESCRIPTION
+
+This module is part of L<Math::RiceMath::EllipticModular>. It makes each real function accept a
+record C<{ value =E<gt> ..., std_dev =E<gt> ... }> for any argument, mixed with plain numbers.
+A call with no reference runs the plain function. The inputs count as independent. The gradient is
+found by numeric differences of the plain function. Seams of a function are not detected here.
+
+=head1 FUNCTIONS
+
+=head2 install
+
+C<install(package, names)> wraps the named functions of a package.
+
+=head2 names
+
+C<names()> returns the names of the functions that accept a record.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+Licensed under MIT OR Apache-2.0, at your option.
+
+=cut

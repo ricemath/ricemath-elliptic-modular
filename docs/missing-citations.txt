@@ -13,10 +13,6 @@ CurveFp::point_count	next part
 CurveFp::point_count_bsgs	next part
 CurveFp::point_count_legendre	next part
 CurveFp::scalar_mul	next part
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
 carlson_rc	no source was read; the spec marks the citation read: none
 carlson_rc_propagate	same method as carlson_rc, which has no read source yet
 carlson_rc_u	same method as carlson_rc, which has no read source yet
@@ -32,7 +28,6 @@ carlson_rg_u	same method as carlson_rg, which has no read source yet
 carlson_rj	no source was read; the spec marks the citation read: none
 carlson_rj_propagate	same method as carlson_rj, which has no read source yet
 carlson_rj_u	same method as carlson_rj, which has no read source yet
-check_correlation	next part
 dedekind_eta	no source was read; the spec marks the citation read: none
 eisenstein_e2	no source was read; the spec marks the citation read: none
 eisenstein_e4	no source was read; the spec marks the citation read: none
@@ -109,33 +104,28 @@ l_coefficients	next part
 l_series	next part
 l_value_at_1	next part
 modular_discriminant	no source was read; the spec marks the citation read: none
-near_limit	next part
-nome	next part
-nome_propagate	next part
-nome_u	next part
-parameter_from_nome	next part
-parameter_from_nome_propagate	next part
-parameter_from_nome_u	next part
+nome	no source was read; the spec marks the citation read: none
+nome_propagate	same method as nome, which has no read source yet
+nome_u	same method as nome, which has no read source yet
+parameter_from_nome	no source was read; the spec marks the citation read: none
+parameter_from_nome_propagate	same method as parameter_from_nome, which has no read source yet
+parameter_from_nome_u	same method as parameter_from_nome, which has no read source yet
 point_count_work_len	next part
-propagate_std_dev	next part
 reduce_tau	no source was read; the spec marks the citation read: none
-require_slope	next part
-round_once	next part
 sato_tate_angle	next part
-seam	next part
-theta1	next part
-theta1_prime	next part
-theta1_tau	next part
-theta2	next part
-theta2_prime	next part
-theta2_tau	next part
-theta3	next part
-theta3_prime	next part
-theta3_tau	next part
-theta4	next part
-theta4_prime	next part
-theta4_tau	next part
-theta_tau	next part
+theta1	no source was read; the spec marks the citation read: none
+theta1_prime	no source was read; the spec marks the citation read: none
+theta1_tau	same method as theta_tau, which has no read source yet
+theta2	no source was read; the spec marks the citation read: none
+theta2_prime	no source was read; the spec marks the citation read: none
+theta2_tau	same method as theta_tau, which has no read source yet
+theta3	no source was read; the spec marks the citation read: none
+theta3_prime	no source was read; the spec marks the citation read: none
+theta3_tau	same method as theta_tau, which has no read source yet
+theta4	no source was read; the spec marks the citation read: none
+theta4_prime	no source was read; the spec marks the citation read: none
+theta4_tau	same method as theta_tau, which has no read source yet
+theta_tau	no source was read; the spec marks the citation read: none
 weierstrass_g2	no source was read; the spec marks the citation read: none
 weierstrass_g3	no source was read; the spec marks the citation read: none
 weierstrass_p	no source was read; the spec marks the citation read: none

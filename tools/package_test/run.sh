@@ -27,12 +27,14 @@ for tool in python3 node git; do
 done
 cargo_home=${CARGO_HOME:-$HOME/.cargo}
 rustup_home=${RUSTUP_HOME:-$HOME/.rustup}
+# The target folder is shared between runs and the tests bake in CARGO_MANIFEST_DIR: clean this crate first.
 set +e
 (
   cd "$work"/unpacked/ricemath-elliptic-modular-* &&
-  env PATH="$work/bin" HOME="$HOME" CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" \
-    CARGO_TARGET_DIR="$repo/target/package-test" \
-    cargo test --offline --no-fail-fast "${patch_args[@]}"
+  export PATH="$work/bin" CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" \
+    CARGO_TARGET_DIR="$repo/target/package-test" &&
+  { cargo clean --offline -p ricemath-elliptic-modular "${patch_args[@]}" >/dev/null 2>&1 || true; } &&
+  cargo test --offline --no-fail-fast "${patch_args[@]}"
 ) >"$work/out.txt" 2>&1
 status=$?
 set -e

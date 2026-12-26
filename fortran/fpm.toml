@@ -18,3 +18,8 @@ main = "check.f90"
 name = "uncertain"
 source-dir = "test"
 main = "uncertain.f90"
+
+[[test]]
+name = "curve"
+source-dir = "test"
+main = "curve.f90"

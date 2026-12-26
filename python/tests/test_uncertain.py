@@ -4,6 +4,7 @@ import math
 import types
 import warnings
 from pathlib import Path
+from typing import Any
 
 import pyrmathellipticmodular as em
 import pytest
@@ -130,7 +131,7 @@ def test_no_warning_far_from_the_limit() -> None:
 
 @pytest.mark.parametrize("bad", [-0.1, math.inf, math.nan])
 def test_bad_std_dev_names_std_dev(bad: float) -> None:
-    x = types.SimpleNamespace(nominal=0.4, std_dev=bad)
+    x: Any = types.SimpleNamespace(nominal=0.4, std_dev=bad)
     with pytest.raises(em.BadStdDevError, match="std_dev"):
         em.ellipk(x)
 
@@ -146,7 +147,7 @@ def test_object_without_the_attributes_keeps_the_plain_error() -> None:
 
 
 def test_multi_output_result_has_an_uncertain_value_in_each_field() -> None:
-    r = em.jacobi_sn_cn_dn(Meas(0.3, 0.01), Meas(0.5, 0.01))
+    r: Any = em.jacobi_sn_cn_dn(Meas(0.3, 0.01), Meas(0.5, 0.01))
     assert isinstance(r, em.SnCnDnUncertain)
     assert r.unavailable == {}
     assert "unavailable" in repr(r)

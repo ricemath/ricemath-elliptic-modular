@@ -116,8 +116,8 @@ def _propagate(
     n = len(nominals)
     native = getattr(LIB, f"rm_elliptic_{name}_propagate")
     dbl = ct.POINTER(ct.c_double)
-    native.restype = ct.c_int32
-    native.argtypes = [
+    native.restype = ct.c_int32  # noqa: V107
+    native.argtypes = [  # noqa: V107
         dbl,
         dbl,
         dbl,
@@ -171,7 +171,7 @@ def _warn(notes: list[int], names: list[str]) -> None:
             )
 
 
-def _output(value: float, grad: list[float], xs: list) -> Any:
+def _output(value: Any, grad: list[float], xs: list) -> Any:
     """Return value + sum of g[i] * (x[i] - x[i].nominal) with the operators of the objects."""
     result: Any = value
     for g, x in zip(grad, xs, strict=True):
@@ -197,7 +197,8 @@ def call(
     xs = [given[p] for p in names]
     if not any(is_uncertain(x) for x in xs):
         raise error
-    nominals, sds = [], []
+    nominals: list[Any] = []
+    sds: list[Any] = []
     for p, x in zip(names, xs, strict=True):
         if is_uncertain(x):
             nominals.append(x.nominal)

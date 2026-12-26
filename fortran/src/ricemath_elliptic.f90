@@ -120,6 +120,31 @@ module ricemath_elliptic
     integer(c_int8_t) :: eta_root = 0
   end type reduced_f32_t
 
+  ! Curve types: x and y hold the bits of a 64-bit unsigned value in a signed integer.
+  type, bind(C), public :: point_t
+    integer(c_int32_t) :: infinity = 0
+    integer(c_int64_t) :: x = 0
+    integer(c_int64_t) :: y = 0
+  end type point_t
+  type, bind(C), public :: i128_t
+    integer(c_int64_t) :: lo = 0
+    integer(c_int64_t) :: hi = 0
+  end type i128_t
+  type, bind(C), public :: fraction_t
+    type(i128_t) :: num
+    type(i128_t) :: den
+  end type fraction_t
+  type, bind(C), public :: l_value_t
+    real(c_double) :: value = 0
+    real(c_double) :: tail_bound = 0
+  end type l_value_t
+
+  public :: curve_discriminant, curve_j_invariant, curve_j_invariant_fraction
+  public :: curve_is_on_curve, curve_neg, curve_add, curve_double, curve_scalar_mul
+  public :: curve_point_count, curve_point_count_legendre, curve_point_count_bsgs
+  public :: frobenius_trace, sato_tate_angle, euler_factor, curve_is_prime
+  public :: l_coefficients, l_series, l_value_at_1
+
   public :: ellipk
   public :: ellipk_f32
   public :: ellipe
@@ -229,6 +254,160 @@ module ricemath_elliptic
   public :: weierstrass_sigma
   public :: weierstrass_sigma_f32
   public :: theta_q_max, reduce_max_steps, error_name, version
+
+  interface
+    function c_curve_discriminant(a, b, out, detail) bind(C, name='rm_elliptic_curve_discriminant') result(code)
+      import
+      integer(c_int64_t), value :: a, b
+      type(i128_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_discriminant
+    function c_curve_j_invariant(a, b, out, detail) bind(C, name='rm_elliptic_curve_j_invariant') result(code)
+      import
+      integer(c_int64_t), value :: a, b
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_j_invariant
+    function c_curve_j_invariant_fraction(a, b, out, detail) &
+        bind(C, name='rm_elliptic_curve_j_invariant_fraction') result(code)
+      import
+      integer(c_int64_t), value :: a, b
+      type(fraction_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_j_invariant_fraction
+    function c_curve_is_on_curve(a, b, p, pt, out, detail) bind(C, name='rm_elliptic_curve_is_on_curve') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p
+      type(point_t), value :: pt
+      integer(c_int32_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_is_on_curve
+    function c_curve_neg(a, b, p, pt, out, detail) bind(C, name='rm_elliptic_curve_neg') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p
+      type(point_t), value :: pt
+      type(point_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_neg
+    function c_curve_add(a, b, p, p1, p2, out, detail) bind(C, name='rm_elliptic_curve_add') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p
+      type(point_t), value :: p1, p2
+      type(point_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_add
+    function c_curve_double(a, b, p, pt, out, detail) bind(C, name='rm_elliptic_curve_double') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p
+      type(point_t), value :: pt
+      type(point_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_double
+    function c_curve_scalar_mul(a, b, p, pt, k, out, detail) bind(C, name='rm_elliptic_curve_scalar_mul') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p, k
+      type(point_t), value :: pt
+      type(point_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_scalar_mul
+    function c_curve_point_count(a, b, p, work, work_len, out, detail) bind(C, name='rm_elliptic_curve_point_count') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p
+      integer(c_int64_t), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      integer(c_int64_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_point_count
+    function c_curve_point_count_legendre(a, b, p, out, detail) &
+        bind(C, name='rm_elliptic_curve_point_count_legendre') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p
+      integer(c_int64_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_point_count_legendre
+    function c_curve_point_count_bsgs(a, b, p, work, work_len, out, detail) &
+        bind(C, name='rm_elliptic_curve_point_count_bsgs') result(code)
+      import
+      integer(c_int64_t), value :: a, b, p
+      integer(c_int64_t), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      integer(c_int64_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_curve_point_count_bsgs
+    function c_frobenius_trace(p, count, out, detail) bind(C, name='rm_elliptic_frobenius_trace') result(code)
+      import
+      integer(c_int64_t), value :: p, count
+      integer(c_int64_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_frobenius_trace
+    function c_sato_tate_angle(a_p, p, out, detail) bind(C, name='rm_elliptic_sato_tate_angle') result(code)
+      import
+      integer(c_int64_t), value :: a_p, p
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_sato_tate_angle
+    function c_euler_factor(a_p, p, good, s, out, detail) bind(C, name='rm_elliptic_euler_factor') result(code)
+      import
+      integer(c_int64_t), value :: a_p, p
+      integer(c_int32_t), value :: good
+      real(c_double), value :: s
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_euler_factor
+    function c_curve_point_count_work_len(p) bind(C, name='rm_elliptic_curve_point_count_work_len') result(n)
+      import
+      integer(c_int64_t), value :: p
+      integer(c_size_t) :: n
+    end function c_curve_point_count_work_len
+    function c_curve_is_prime(n) bind(C, name='rm_elliptic_curve_is_prime') result(r)
+      import
+      integer(c_int64_t), value :: n
+      integer(c_int32_t) :: r
+    end function c_curve_is_prime
+    function c_l_coefficients(ap, bad, n, out, out_len, detail) bind(C, name='rm_elliptic_l_coefficients') result(code)
+      import
+      integer(c_int64_t), intent(in) :: ap(*)
+      integer(c_int8_t), intent(in) :: bad(*)
+      integer(c_size_t), value :: n
+      integer(c_int64_t), intent(out) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_l_coefficients
+    function c_l_series(coeffs, n, s, out, detail) bind(C, name='rm_elliptic_l_series') result(code)
+      import
+      integer(c_int64_t), intent(in) :: coeffs(*)
+      integer(c_size_t), value :: n
+      real(c_double), value :: s
+      type(l_value_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_l_series
+    function c_l_value_at_1(coeffs, n, conductor, root_number, out, detail) bind(C, name='rm_elliptic_l_value_at_1') result(code)
+      import
+      integer(c_int64_t), intent(in) :: coeffs(*)
+      integer(c_size_t), value :: n
+      integer(c_int64_t), value :: conductor
+      integer(c_int32_t), value :: root_number
+      type(l_value_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: code
+    end function c_l_value_at_1
+  end interface
 
   interface
     function c_ellipk(m, out, detail) bind(C, name='rm_elliptic_ellipk') result(code)
@@ -2259,5 +2438,152 @@ contains
     if (status /= 0) return
     out = cmplx(cout%re, cout%im, sp)
   end subroutine weierstrass_sigma_f32
+
+  ! Elliptic curves over a prime field. Unsigned 64-bit values (p, k, counts, point
+  ! coordinates) are passed in integer(c_int64_t) with the same bits.
+  subroutine curve_discriminant(a, b, out, status)
+    integer(c_int64_t), intent(in) :: a, b
+    type(i128_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_discriminant(a, b, out, c_null_ptr)
+  end subroutine curve_discriminant
+
+  subroutine curve_j_invariant(a, b, out, status)
+    integer(c_int64_t), intent(in) :: a, b
+    real(dp), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_j_invariant(a, b, out, c_null_ptr)
+  end subroutine curve_j_invariant
+
+  subroutine curve_j_invariant_fraction(a, b, out, status)
+    integer(c_int64_t), intent(in) :: a, b
+    type(fraction_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_j_invariant_fraction(a, b, out, c_null_ptr)
+  end subroutine curve_j_invariant_fraction
+
+  subroutine curve_is_on_curve(a, b, p, pt, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p
+    type(point_t), intent(in) :: pt
+    integer(c_int32_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_is_on_curve(a, b, p, pt, out, c_null_ptr)
+  end subroutine curve_is_on_curve
+
+  subroutine curve_neg(a, b, p, pt, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p
+    type(point_t), intent(in) :: pt
+    type(point_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_neg(a, b, p, pt, out, c_null_ptr)
+  end subroutine curve_neg
+
+  subroutine curve_add(a, b, p, p1, p2, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p
+    type(point_t), intent(in) :: p1, p2
+    type(point_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_add(a, b, p, p1, p2, out, c_null_ptr)
+  end subroutine curve_add
+
+  subroutine curve_double(a, b, p, pt, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p
+    type(point_t), intent(in) :: pt
+    type(point_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_double(a, b, p, pt, out, c_null_ptr)
+  end subroutine curve_double
+
+  subroutine curve_scalar_mul(a, b, p, pt, k, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p, k
+    type(point_t), intent(in) :: pt
+    type(point_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_scalar_mul(a, b, p, pt, k, out, c_null_ptr)
+  end subroutine curve_scalar_mul
+
+  subroutine curve_point_count(a, b, p, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    integer(c_int64_t), allocatable :: work(:)
+    integer(c_size_t) :: n
+    n = c_curve_point_count_work_len(p)
+    allocate (work(max(n, 1_c_size_t)))
+    status = c_curve_point_count(a, b, p, work, n, out, c_null_ptr)
+  end subroutine curve_point_count
+
+  subroutine curve_point_count_legendre(a, b, p, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_curve_point_count_legendre(a, b, p, out, c_null_ptr)
+  end subroutine curve_point_count_legendre
+
+  subroutine curve_point_count_bsgs(a, b, p, out, status)
+    integer(c_int64_t), intent(in) :: a, b, p
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    integer(c_int64_t), allocatable :: work(:)
+    integer(c_size_t) :: n
+    n = c_curve_point_count_work_len(p)
+    allocate (work(max(n, 1_c_size_t)))
+    status = c_curve_point_count_bsgs(a, b, p, work, n, out, c_null_ptr)
+  end subroutine curve_point_count_bsgs
+
+  subroutine frobenius_trace(p, count, out, status)
+    integer(c_int64_t), intent(in) :: p, count
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_frobenius_trace(p, count, out, c_null_ptr)
+  end subroutine frobenius_trace
+
+  subroutine sato_tate_angle(a_p, p, out, status)
+    integer(c_int64_t), intent(in) :: a_p, p
+    real(dp), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_sato_tate_angle(a_p, p, out, c_null_ptr)
+  end subroutine sato_tate_angle
+
+  subroutine euler_factor(a_p, p, good, s, out, status)
+    integer(c_int64_t), intent(in) :: a_p, p
+    integer(c_int32_t), intent(in) :: good
+    real(dp), intent(in) :: s
+    real(dp), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_euler_factor(a_p, p, good, s, out, c_null_ptr)
+  end subroutine euler_factor
+
+  ! Result 1 when n is prime, else 0.
+  function curve_is_prime(n) result(r)
+    integer(c_int64_t), intent(in) :: n
+    integer(c_int32_t) :: r
+    r = c_curve_is_prime(n)
+  end function curve_is_prime
+
+  subroutine l_coefficients(ap, bad, out, status)
+    integer(c_int64_t), intent(in) :: ap(:)
+    integer(c_int8_t), intent(in) :: bad(:)
+    integer(c_int64_t), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_l_coefficients(ap, bad, int(size(ap), c_size_t), out, int(size(out), c_size_t), c_null_ptr)
+  end subroutine l_coefficients
+
+  subroutine l_series(coeffs, s, out, status)
+    integer(c_int64_t), intent(in) :: coeffs(:)
+    real(dp), intent(in) :: s
+    type(l_value_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_l_series(coeffs, int(size(coeffs), c_size_t), s, out, c_null_ptr)
+  end subroutine l_series
+
+  subroutine l_value_at_1(coeffs, conductor, root_number, out, status)
+    integer(c_int64_t), intent(in) :: coeffs(:)
+    integer(c_int64_t), intent(in) :: conductor
+    integer(c_int32_t), intent(in) :: root_number
+    type(l_value_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_l_value_at_1(coeffs, int(size(coeffs), c_size_t), conductor, root_number, out, c_null_ptr)
+  end subroutine l_value_at_1
 
 end module ricemath_elliptic

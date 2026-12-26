@@ -68,6 +68,16 @@ int32_t rmc_within(const double *got, const double *want, const double *k, const
                    const double *scale);
 void rmc_kind_name(int32_t code, char *field, int32_t size);
 
+/* Numbers with an uncertainty (copybook RMELLIPT-U). */
+void rmc_note_text(int32_t note, char *field, int32_t size);
+/* Call rm_elliptic_<name>_propagate (name space padded, size 32); the identity matrix is used.
+ * Returns the status, or -1 for an unknown name. */
+int32_t rmc_propagate(const char *name, const double *value, const double *std_dev,
+                      double *out_value, double *out_std_dev, int32_t *out_note, double *grad);
+/* 1 when got agrees (relative 1e-9) with sqrt(sum (grad[i] * std_dev[i])^2) over n inputs. */
+int32_t rmc_std_dev_agrees(const double *got, const double *grad, const double *std_dev,
+                           const int32_t *n);
+
 #ifdef __cplusplus
 }
 #endif

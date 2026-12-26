@@ -379,6 +379,11 @@ fi
 step "Ada: build with warnings as errors (ada/)"
 ADA_OBJ="$PWD/target/ada"
 export ADA_OBJ
+# The gnatcheck tool is installed in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 ada_have_build=0
 if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
   ada_have_build=1
@@ -438,8 +443,13 @@ else
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if [ "$ada_have_build" = 1 ] && gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
-  gprbuild -q -p -j2 -P ada/tests/tests.gpr
+if [ "$ada_have_build" = 1 ]; then
+  if ! GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
+    echo "FAILED: AUnit is missing or ada/tests/tests.gpr cannot be loaded (gprbuild is installed, so the Ada tests must run)" >&2
+    GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprls -P ada/tests/tests.gpr >&2 || true
+    exit 1
+  fi
+  GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -q -p -j2 -P ada/tests/tests.gpr
   "$ADA_OBJ/tests/test_runner"
 else
   echo "SKIPPED: aunit"

@@ -195,7 +195,8 @@ end
 %! assert(numel(diffs), 0);
 %! assert(count, endcount);
 %! bound = ricemath_ellipticmodular_mex('functions');
-%! % The curve functions follow weierstrass_sigma; MATLAB does not bind them and the stream has no rows.
+%! % The curve functions follow weierstrass_sigma.
+%! % MATLAB does not bind them and the stream has no rows.
 %! all_names = function_names();
 %! for name = all_names(1:find(strcmp(all_names, 'weierstrass_sigma')))
 %!   if ~strcmp(name{1}, 'automorphy_factor')

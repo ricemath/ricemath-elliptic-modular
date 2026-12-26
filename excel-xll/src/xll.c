@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_elliptic.h"
+#include "ricemath_elliptic_uncertain.h"
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -89,6 +90,47 @@ static int complex_arg(const XLOPER12 *input, rm_elliptic_complex *value) {
 #define UDF(name, id, shape, help, units) shape(name)
 #include "udf_list.h"
 #undef UDF
+static void text(XLOPER12 *operand, XCHAR *buffer, const char *value);
+/* Uncertain call: the cells are rows of value, std_dev and note (one row for each output). */
+typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_elliptic_error_detail *);
+static _Thread_local XLOPER12 ucells[9];
+static _Thread_local XCHAR unotes[3][256];
+static XLOPER12 *uncertain(propagate_fn call, const double *in, size_t inputs, size_t outputs) {
+    double values[3] = {0}; double deviations[3] = {0}; int32_t notes[3] = {0};
+    int32_t code = call(in, in + inputs, NULL, values, deviations, notes, NULL, NULL);
+    if (code != 0) {
+        const int32_t kind = rm_elliptic_error_kind(code);
+        result.xltype = xltypeErr;
+        result.val.err = kind == RM_ELLIPTIC_UNAVAILABLE ? xlerrNA : (kind == RM_ELLIPTIC_BAD_STD_DEV || kind == RM_ELLIPTIC_BAD_CORRELATION || kind == RM_ELLIPTIC_INVALID_INPUT || kind == RM_ELLIPTIC_NO_VALUE ? xlerrNum : xlerrValue);
+        return &result;
+    }
+    for (size_t k = 0; k < outputs; ++k) {
+        const int unavailable = (notes[k] & 255) == RM_ELLIPTIC_NOTE_UNAVAILABLE;
+        for (size_t j = 0; j < 2; ++j) {
+            XLOPER12 *cell = &ucells[k * 3 + j];
+            cell->xltype = unavailable ? xltypeErr : xltypeNum;
+            if (unavailable) { cell->val.err = xlerrNA; } else { cell->val.num = j == 0 ? values[k] : deviations[k]; }
+        }
+        text(&ucells[k * 3 + 2], unotes[k], notes[k] == 0 ? "" : rm_elliptic_note_text(notes[k]));
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = ucells;
+    result.val.array.rows = (int32_t)outputs; result.val.array.columns = 3; return &result;
+}
+#define XU1(name, outs) \
+    EXPORT XLOPER12 *xll_##name##_u(double a, double sa); \
+    XLOPER12 *xll_##name##_u(double a, double sa) { const double in[] = {a, sa}; return uncertain(rm_elliptic_##name##_propagate, in, 1, outs); }
+#define XU2(name, outs) \
+    EXPORT XLOPER12 *xll_##name##_u(double a, double b, double sa, double sb); \
+    XLOPER12 *xll_##name##_u(double a, double b, double sa, double sb) { const double in[] = {a, b, sa, sb}; return uncertain(rm_elliptic_##name##_propagate, in, 2, outs); }
+#define XU3(name, outs) \
+    EXPORT XLOPER12 *xll_##name##_u(double a, double b, double c, double sa, double sb, double sc); \
+    XLOPER12 *xll_##name##_u(double a, double b, double c, double sa, double sb, double sc) { const double in[] = {a, b, c, sa, sb, sc}; return uncertain(rm_elliptic_##name##_propagate, in, 3, outs); }
+#define XU4(name, outs) \
+    EXPORT XLOPER12 *xll_##name##_u(double a, double b, double c, double d, double sa, double sb, double sc, double sd); \
+    XLOPER12 *xll_##name##_u(double a, double b, double c, double d, double sa, double sb, double sc, double sd) { const double in[] = {a, b, c, d, sa, sb, sc, sd}; return uncertain(rm_elliptic_##name##_propagate, in, 4, outs); }
+#define UDFU(name, id, inputs, outs, arguments, help) XU##inputs(name, outs)
+#include "udf_u_list.h"
+#undef UDFU
 static void text(XLOPER12 *operand, XCHAR *buffer, const char *value) {
     size_t length = strlen(value);
     if (length > 255) { length = 255; }
@@ -137,6 +179,13 @@ int WINAPI xlAutoOpen(void) {
 #define UDF(name, id, shape, help, units) registered = register_udf(&module, "xll_" #name, "ELLIPTIC." #id, TYPES_##shape, ARGS_##shape, help " " units); ok &= registered;
 #include "udf_list.h"
 #undef UDF
+#define TYPES_U1 "QBB$"
+#define TYPES_U2 "QBBBB$"
+#define TYPES_U3 "QBBBBBB$"
+#define TYPES_U4 "QBBBBBBBB$"
+#define UDFU(name, id, inputs, outs, arguments, help) registered = register_udf(&module, "xll_" #name "_u", "ELLIPTIC." #id "_U", TYPES_U##inputs, arguments, help); ok &= registered;
+#include "udf_u_list.h"
+#undef UDFU
     if (callback(xlFree, 1, args, &ignored) != xlretSuccess) { ok = 0; }
     return ok;
 }

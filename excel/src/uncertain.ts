@@ -12,7 +12,12 @@ function row(out: UncertainOut, note: string, reason: string | undefined): unkno
 function one(result: Uncertain): unknown[][] {
   return [row(result, result.warnings.join("; "), result.unavailable.value)];
 }
-function three(result: { sn: UncertainOut; cn: UncertainOut; dn: UncertainOut } & Pick<Uncertain, "warnings" | "unavailable">): unknown[][] {
+function three(
+  result: { sn: UncertainOut; cn: UncertainOut; dn: UncertainOut } & Pick<
+    Uncertain,
+    "warnings" | "unavailable"
+  >,
+): unknown[][] {
   const note = result.warnings.join("; ");
   return [
     row(result.sn, note, result.unavailable.sn),
@@ -57,7 +62,14 @@ export function ellipe_u(m: number, m_sd: number): unknown[][] {
  * @param z_sd Standard deviation of z, same unit as z; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
-export function carlson_rf_u(x: number, y: number, z: number, x_sd: number, y_sd: number, z_sd: number): unknown[][] {
+export function carlson_rf_u(
+  x: number,
+  y: number,
+  z: number,
+  x_sd: number,
+  y_sd: number,
+  z_sd: number,
+): unknown[][] {
   return one(call(() => engine().f64.carlsonRf(...pair([x, y, z], [x_sd, y_sd, z_sd]))));
 }
 /**
@@ -71,7 +83,14 @@ export function carlson_rf_u(x: number, y: number, z: number, x_sd: number, y_sd
  * @param z_sd Standard deviation of z, same unit as z; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
-export function carlson_rd_u(x: number, y: number, z: number, x_sd: number, y_sd: number, z_sd: number): unknown[][] {
+export function carlson_rd_u(
+  x: number,
+  y: number,
+  z: number,
+  x_sd: number,
+  y_sd: number,
+  z_sd: number,
+): unknown[][] {
   return one(call(() => engine().f64.carlsonRd(...pair([x, y, z], [x_sd, y_sd, z_sd]))));
 }
 /**
@@ -107,7 +126,12 @@ export function ellipf_u(phi: number, m: number, phi_sd: number, m_sd: number): 
  * @param m_sd Standard deviation of m, same unit as m; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
-export function ellipe_incomplete_u(phi: number, m: number, phi_sd: number, m_sd: number): unknown[][] {
+export function ellipe_incomplete_u(
+  phi: number,
+  m: number,
+  phi_sd: number,
+  m_sd: number,
+): unknown[][] {
   return one(call(() => engine().f64.ellipeIncomplete(...pair([phi, m], [phi_sd, m_sd]))));
 }
 /**
@@ -123,7 +147,16 @@ export function ellipe_incomplete_u(phi: number, m: number, phi_sd: number, m_sd
  * @param p_sd Standard deviation of p, same unit as p; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
-export function carlson_rj_u(x: number, y: number, z: number, p: number, x_sd: number, y_sd: number, z_sd: number, p_sd: number): unknown[][] {
+export function carlson_rj_u(
+  x: number,
+  y: number,
+  z: number,
+  p: number,
+  x_sd: number,
+  y_sd: number,
+  z_sd: number,
+  p_sd: number,
+): unknown[][] {
   return one(call(() => engine().f64.carlsonRj(...pair([x, y, z, p], [x_sd, y_sd, z_sd, p_sd]))));
 }
 /**
@@ -137,7 +170,14 @@ export function carlson_rj_u(x: number, y: number, z: number, p: number, x_sd: n
  * @param z_sd Standard deviation of z, same unit as z; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
-export function carlson_rg_u(x: number, y: number, z: number, x_sd: number, y_sd: number, z_sd: number): unknown[][] {
+export function carlson_rg_u(
+  x: number,
+  y: number,
+  z: number,
+  x_sd: number,
+  y_sd: number,
+  z_sd: number,
+): unknown[][] {
   return one(call(() => engine().f64.carlsonRg(...pair([x, y, z], [x_sd, y_sd, z_sd]))));
 }
 /**
@@ -163,8 +203,17 @@ export function ellippi_u(n: number, m: number, n_sd: number, m_sd: number): unk
  * @param m_sd Standard deviation of m, same unit as m; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
-export function ellippi_incomplete_u(n: number, phi: number, m: number, n_sd: number, phi_sd: number, m_sd: number): unknown[][] {
-  return one(call(() => engine().f64.ellippiIncomplete(...pair([n, phi, m], [n_sd, phi_sd, m_sd]))));
+export function ellippi_incomplete_u(
+  n: number,
+  phi: number,
+  m: number,
+  n_sd: number,
+  phi_sd: number,
+  m_sd: number,
+): unknown[][] {
+  return one(
+    call(() => engine().f64.ellippiIncomplete(...pair([n, phi, m], [n_sd, phi_sd, m_sd]))),
+  );
 }
 /**
  * Jacobi sn, cn, dn of a real argument, with standard deviations: rows of value, std_dev and note.
@@ -223,7 +272,12 @@ export function jacobi_dn_u(u: number, m: number, u_sd: number, m_sd: number): u
  * @param m_sd Standard deviation of m, same unit as m; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
-export function jacobi_sn_cn_dn_any_m_u(u: number, m: number, u_sd: number, m_sd: number): unknown[][] {
+export function jacobi_sn_cn_dn_any_m_u(
+  u: number,
+  m: number,
+  u_sd: number,
+  m_sd: number,
+): unknown[][] {
   return three(call(() => engine().f64.jacobiSnCnDnAnyM(...pair([u, m], [u_sd, m_sd]))));
 }
 /**

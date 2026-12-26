@@ -111,10 +111,9 @@ def _propagate(
     from ._native import LIB, ErrorDetail
 
     n = len(nominals)
-    native = getattr(LIB, f"rm_elliptic_{name}_propagate")
     dbl = ct.POINTER(ct.c_double)
-    native.restype = ct.c_int32
-    native.argtypes = [
+    proto = ct.CFUNCTYPE(
+        ct.c_int32,
         dbl,
         dbl,
         dbl,
@@ -123,7 +122,8 @@ def _propagate(
         ct.POINTER(ct.c_int32),
         dbl,
         ct.POINTER(ErrorDetail),
-    ]
+    )
+    native = proto((f"rm_elliptic_{name}_propagate", LIB))
     value, std, cor = (ct.c_double * n)(*nominals), (ct.c_double * n)(*sds), None
     if corr is not None:
         cor = (ct.c_double * (n * n))(*corr)

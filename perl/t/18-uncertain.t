@@ -1,8 +1,9 @@
+package main;
 use 5.020;
 use strict;
 use warnings;
-use Test2::V0 qw(!within);
-use FindBin qw($Bin);
+use Test2::V0                       qw(!within);
+use FindBin                         qw($Bin);
 use Math::RiceMath::EllipticModular qw(ellipk jacobi_sn jacobi_sn_cn_dn theta1);
 
 my $root = "$Bin/../..";
@@ -46,7 +47,7 @@ ok( $rows > 50, "rows replayed: $rows" );
 ok( !ref ellipk(0.5), 'plain result' );
 
 # Given std_dev 0, then std_dev is 0; a plain argument mixed with a record is exact.
-is( ellipk( { value => 0.5, std_dev => 0 } )->{std_dev}, 0, 'exact input' );
+is( ellipk( { value => 0.5, std_dev => 0 } )->{std_dev},                         0, 'exact input' );
 is( scalar @{ jacobi_sn( 0.3, { value => 0.4, std_dev => 0.01 } )->{gradient} }, 2, 'gradient' );
 
 # Given a bad std_dev, then the error names std_dev.
@@ -57,7 +58,10 @@ for my $bad ( -1, 9**9**9, ( 9**9**9 ) - ( 9**9**9 ) ) {
 
 # Given an input near its limit, then carp warns and the result is complete.
 my @warn;
-my $near = do { local $SIG{__WARN__} = sub { push @warn, @_ }; ellipk( { value => 0.99, std_dev => 0.01 } ) };
+my $near = do {
+    local $SIG{__WARN__} = sub { push @warn, @_ };
+    ellipk( { value => 0.99, std_dev => 0.01 } );
+};
 is( scalar @warn, 1, 'one warning' );
 like( $warn[0], qr/near_limit.*\bm\b/x, 'warning names the input' );
 ok( defined $near->{value}, 'full result' );

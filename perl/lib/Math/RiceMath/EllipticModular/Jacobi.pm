@@ -109,7 +109,9 @@ sub jacobi_zeta {
     return $eps - $u * $ratio;
 }
 require Math::RiceMath::EllipticModular::Uncertain;
-Math::RiceMath::EllipticModular::Uncertain::install( __PACKAGE__, qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn jacobi_arcdn jacobi_epsilon jacobi_zeta) );
+Math::RiceMath::EllipticModular::Uncertain::install( __PACKAGE__,
+    qw(jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m jacobi_sn_any_m jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn jacobi_arcdn jacobi_epsilon jacobi_zeta)
+);
 
 1;
 __END__

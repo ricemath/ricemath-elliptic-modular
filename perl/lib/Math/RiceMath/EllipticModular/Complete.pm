@@ -298,7 +298,9 @@ sub ellippi_incomplete {
 }
 
 require Math::RiceMath::EllipticModular::Uncertain;
-Math::RiceMath::EllipticModular::Uncertain::install( __PACKAGE__, qw(ellipk ellipe carlson_rf carlson_rd carlson_rc ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete) );
+Math::RiceMath::EllipticModular::Uncertain::install( __PACKAGE__,
+    qw(ellipk ellipe carlson_rf carlson_rd carlson_rc ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete)
+);
 
 1;
 

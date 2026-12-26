@@ -63,7 +63,7 @@ def test_every_scenario_has_a_test() -> None:
 def test_package_is_excluded_from_the_root_workspace() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
-    assert root["workspace"]["exclude"] == ["python/pyo3"]
+    assert root["workspace"]["exclude"] == ["python/pyo3", "vendor/generated/num-core"]
     # cargo comes from PATH, as for every cargo step of tools/gate.sh.
     # A Python child runs cargo: the lint standard allows a subprocess of sys.executable only.
     assert shutil.which("cargo") is not None, "cargo is not on PATH"

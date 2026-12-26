@@ -1,0 +1,115 @@
+*> Replays tests/data/uncertain_reference.tsv through the _propagate calls of the C library.
+*> Standard deviations of the inputs are 0.002, 0.004, 0.006, 0.008. Usage: uncertain_replay <path>.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. UNCERTAIN-REPLAY.
+
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT REF-FILE ASSIGN TO DYNAMIC WS-PATH
+        ORGANIZATION IS LINE SEQUENTIAL.
+
+DATA DIVISION.
+FILE SECTION.
+FD  REF-FILE.
+01  REF-LINE                PIC X(2000).
+
+WORKING-STORAGE SECTION.
+COPY RMELLIPT.
+COPY RMELLIPT-U.
+01  WS-PATH                 PIC X(512).
+01  WS-EOF                  PIC X VALUE "N".
+01  WS-NAME                 PIC X(32).
+01  WS-FIELD                PIC X(64) OCCURS 8.
+01  WS-TXT                  PIC X(64).
+01  WS-BUF                  PIC X(65).
+01  WS-NUM                  COMP-2.
+01  WS-GRAD                 COMP-2 OCCURS 4.
+01  WS-N                    BINARY-LONG.
+01  WS-I                    BINARY-LONG.
+01  WS-STATUS               BINARY-LONG.
+01  WS-OK                   BINARY-LONG.
+01  WS-ROWS                 BINARY-LONG VALUE 0.
+01  WS-FAILS                BINARY-LONG VALUE 0.
+
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT WS-PATH FROM COMMAND-LINE
+    OPEN INPUT REF-FILE
+    PERFORM UNTIL WS-EOF = "Y"
+        READ REF-FILE
+            AT END MOVE "Y" TO WS-EOF
+            NOT AT END PERFORM ROW-PARA
+        END-READ
+    END-PERFORM
+    CLOSE REF-FILE
+    DISPLAY "cobol uncertain replay: " WS-ROWS " rows, " WS-FAILS " failures"
+    IF WS-FAILS > 0 OR WS-ROWS < 100
+        MOVE 1 TO RETURN-CODE
+    END-IF
+    STOP RUN.
+
+ROW-PARA.
+    IF REF-LINE(1:1) = "#" OR REF-LINE = SPACES
+        EXIT PARAGRAPH
+    END-IF
+    MOVE SPACES TO WS-NAME
+    MOVE SPACES TO WS-FIELD(1) WS-FIELD(2) WS-FIELD(3) WS-FIELD(4)
+        WS-FIELD(5) WS-FIELD(6) WS-FIELD(7) WS-FIELD(8)
+    UNSTRING REF-LINE DELIMITED BY X"09" INTO WS-NAME
+        WS-FIELD(1) WS-FIELD(2) WS-FIELD(3) WS-FIELD(4)
+        WS-FIELD(5) WS-FIELD(6) WS-FIELD(7) WS-FIELD(8)
+    END-UNSTRING
+    ADD 1 TO WS-ROWS
+    MOVE 0 TO WS-N
+    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+        MOVE 1.0 TO RM-VALUE-U(WS-I)
+        MOVE 0.0 TO WS-GRAD(WS-I)
+        IF WS-FIELD(WS-I)(1:1) NOT = "-" OR WS-FIELD(WS-I)(2:1) NOT = SPACE
+            MOVE WS-FIELD(WS-I) TO WS-TXT
+            PERFORM PARSE-PARA
+            MOVE WS-NUM TO RM-VALUE-U(WS-I)
+            MOVE WS-FIELD(WS-I + 4) TO WS-TXT
+            PERFORM PARSE-PARA
+            MOVE WS-NUM TO WS-GRAD(WS-I)
+            MOVE WS-I TO WS-N
+        END-IF
+    END-PERFORM
+    MOVE 0.002 TO RM-STD-DEV-U(1)
+    MOVE 0.004 TO RM-STD-DEV-U(2)
+    MOVE 0.006 TO RM-STD-DEV-U(3)
+    MOVE 0.008 TO RM-STD-DEV-U(4)
+    CALL STATIC "rmc_propagate" USING
+        BY REFERENCE WS-NAME RM-VALUE-U RM-STD-DEV-U
+        RM-OUT-VALUE-U RM-OUT-STD-DEV-U RM-OUT-NOTE-U RM-OUT-GRAD-U
+        RETURNING WS-STATUS
+    END-CALL
+    IF WS-STATUS NOT = 0
+        DISPLAY "status " WS-STATUS " for " FUNCTION TRIM(WS-NAME)
+        ADD 1 TO WS-FAILS
+        EXIT PARAGRAPH
+    END-IF
+    CALL STATIC "rmc_std_dev_agrees" USING
+        BY REFERENCE RM-OUT-STD-DEV-U(1) WS-GRAD RM-STD-DEV-U WS-N
+        RETURNING WS-OK
+    END-CALL
+    IF WS-OK NOT = 1
+        DISPLAY "std_dev differs: " FUNCTION TRIM(REF-LINE)
+        ADD 1 TO WS-FAILS
+    END-IF.
+
+*> Read WS-TXT as a number with the C rules.
+PARSE-PARA.
+    MOVE 0 TO WS-NUM
+    MOVE SPACES TO WS-BUF
+    STRING FUNCTION TRIM(WS-TXT) DELIMITED BY SIZE X"00" DELIMITED BY SIZE
+        INTO WS-BUF
+    END-STRING
+    CALL STATIC "rmc_parse_double" USING
+        BY REFERENCE WS-BUF BY REFERENCE WS-NUM
+        RETURNING WS-STATUS
+    END-CALL
+    IF WS-STATUS NOT = 0
+        DISPLAY "bad number: " WS-TXT
+        ADD 1 TO WS-FAILS
+    END-IF.

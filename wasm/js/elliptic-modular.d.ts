@@ -1,3 +1,14 @@
+/** A measured number: value and standard deviation (same unit as the value). */
+export type Measured = Readonly<{value: number; stdDev: number}>;
+/** An input of an uncertain call: a plain number (exact) or a record. */
+export type Input = number | Measured;
+/** One uncertain output. `value` and `stdDev` are null when `unavailable` names the output. */
+export type UncertainOut = Readonly<{value: number | null; stdDev: number | null; gradient: readonly number[]}>;
+export type Diagnostics = Readonly<{warnings: readonly string[]; unavailable: Readonly<Record<string, string>>}>;
+/** Result of an uncertain call with one output. Inputs count as independent. */
+export type Uncertain = UncertainOut & Diagnostics;
+/** Result of an uncertain call of sn, cn and dn. */
+export type UncertainSnCnDn = Readonly<{sn: UncertainOut; cn: UncertainOut; dn: UncertainOut}> & Diagnostics;
 /** Result fields follow the Rust and C structs; all returned objects are frozen. */
 export type Complex = Readonly<{re: number; im: number}>;
 export type SnCnDn = Readonly<{sn: number; cn: number; dn: number}>;
@@ -26,14 +37,23 @@ export class EllipticModularError extends Error {
 export interface Functions {
   call(name: string, args: readonly number[]): readonly number[];
   ellipk(m: number): number;
+  ellipk(m: Input): Uncertain;
   ellipe(m: number): number;
+  ellipe(m: Input): Uncertain;
   nome(m: number): number;
+  nome(m: Input): Uncertain;
   parameterFromNome(q: number): number;
+  parameterFromNome(q: Input): Uncertain;
   jacobiSn(u: number, m: number): number;
+  jacobiSn(u: Input, m: Input): Uncertain;
   jacobiCn(u: number, m: number): number;
+  jacobiCn(u: Input, m: Input): Uncertain;
   jacobiDn(u: number, m: number): number;
+  jacobiDn(u: Input, m: Input): Uncertain;
   jacobiAm(u: number, m: number): number;
+  jacobiAm(u: Input, m: Input): Uncertain;
   jacobiSnCnDn(u: number, m: number): SnCnDn;
+  jacobiSnCnDn(u: Input, m: Input): UncertainSnCnDn;
   jacobiSnComplex(zRe: number, zIm: number, m: number): Complex;
   jacobiCnComplex(zRe: number, zIm: number, m: number): Complex;
   jacobiDnComplex(zRe: number, zIm: number, m: number): Complex;
@@ -54,23 +74,41 @@ export interface Functions {
   reduceTau(tauRe: number, tauIm: number): Reduced;
   automorphyFactor(): never;
   carlsonRf(x: number, y: number, z: number): number;
+  carlsonRf(x: Input, y: Input, z: Input): Uncertain;
   carlsonRd(x: number, y: number, z: number): number;
+  carlsonRd(x: Input, y: Input, z: Input): Uncertain;
   carlsonRc(x: number, y: number): number;
+  carlsonRc(x: Input, y: Input): Uncertain;
   ellipf(phi: number, m: number): number;
+  ellipf(phi: Input, m: Input): Uncertain;
   ellipeIncomplete(phi: number, m: number): number;
+  ellipeIncomplete(phi: Input, m: Input): Uncertain;
   carlsonRj(x: number, y: number, z: number, p: number): number;
+  carlsonRj(x: Input, y: Input, z: Input, p: Input): Uncertain;
   carlsonRg(x: number, y: number, z: number): number;
+  carlsonRg(x: Input, y: Input, z: Input): Uncertain;
   ellippi(n: number, m: number): number;
+  ellippi(n: Input, m: Input): Uncertain;
   ellippiIncomplete(n: number, phi: number, m: number): number;
+  ellippiIncomplete(n: Input, phi: Input, m: Input): Uncertain;
   jacobiSnCnDnAnyM(u: number, m: number): SnCnDn;
+  jacobiSnCnDnAnyM(u: Input, m: Input): UncertainSnCnDn;
   jacobiSnAnyM(u: number, m: number): number;
+  jacobiSnAnyM(u: Input, m: Input): Uncertain;
   jacobiCnAnyM(u: number, m: number): number;
+  jacobiCnAnyM(u: Input, m: Input): Uncertain;
   jacobiDnAnyM(u: number, m: number): number;
+  jacobiDnAnyM(u: Input, m: Input): Uncertain;
   jacobiArcsn(x: number, m: number): number;
+  jacobiArcsn(x: Input, m: Input): Uncertain;
   jacobiArccn(x: number, m: number): number;
+  jacobiArccn(x: Input, m: Input): Uncertain;
   jacobiArcdn(x: number, m: number): number;
+  jacobiArcdn(x: Input, m: Input): Uncertain;
   jacobiEpsilon(u: number, m: number): number;
+  jacobiEpsilon(u: Input, m: Input): Uncertain;
   jacobiZeta(u: number, m: number): number;
+  jacobiZeta(u: Input, m: Input): Uncertain;
   eisensteinE2(tauRe: number, tauIm: number): Complex;
   theta1Prime(zRe: number, zIm: number, qRe: number, qIm: number): Complex;
   theta2Prime(zRe: number, zIm: number, qRe: number, qIm: number): Complex;

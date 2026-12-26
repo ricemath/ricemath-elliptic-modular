@@ -284,6 +284,19 @@ node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert
 node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; import {load} from "./wasm/js/elliptic-modular.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm")); const d = readFileSync("wasm/js/elliptic-modular.d.ts","utf8").split("export interface Functions {")[1].split("\n}")[0]; assert.deepEqual([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort()); console.log("Functions parity: PASS");'
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The module has the extra export `rm_elliptic_wasm_propagate(function)`:
+the argument list is the values, then the standard deviations, then an optional correlation matrix.
+The result list has, for each output, the value, the standard deviation, a note and the gradient.
+The JavaScript wrapper accepts `{value, stdDev}` records and builds this call; see `wasm/js/README.md`.
+
+```js
+lib.f64.ellipk(0.5);                          // plain call
+lib.f64.ellipk({value: 0.5, stdDev: 0.01});   // uncertain call
+```
+
+The inputs count as independent. Use the `gradient` of the result when they are not.
 ## Tests and proof of equal bits
 
 Given Node and the `wasm32-unknown-unknown` target, `nice -n 10 tools/gate.sh`

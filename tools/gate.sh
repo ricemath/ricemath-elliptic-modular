@@ -494,6 +494,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/curve.mjs target/wasm/elliptic-modular.wasm
+node wasm/tests/uncertain.mjs target/wasm/elliptic-modular.wasm tests/data/uncertain_reference.tsv
 RICEMATH_ELLIPTIC_MODULAR_WASM="$PWD/target/wasm/elliptic-modular.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -647,13 +648,23 @@ cobol_build="$(mktemp -d)"
 bash cobol/tests/run.sh "$PWD/target/release/libricemath_elliptic_modular_capi.a" "$cobol_build"
 rm -rf "$cobol_build"
 
+step "Ada: uncertain overloads replay the reference rows over the C library"
+if [ "$ada_have_build" = 1 ]; then
+  cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+  ada_u_obj="$(mktemp -d)"
+  (cd ada/tests && gprbuild -q -p -j2 -P uncertain.gpr -XADA_OBJ="$ada_u_obj" -XRM_CAPI_LIB="$OLDPWD/target/release/libricemath_elliptic_modular_capi.a")
+  "$ada_u_obj/uncertain/uncertain_check" tests/data/uncertain_reference.tsv
+else
+  echo "SKIPPED: ada uncertain"
+fi
+
 step "Fortran: C reference program, fpm build and test of a copy of fortran/"
 f_build="$(mktemp -d)"
 cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include r/tests/c_reference.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o "$f_build/c_reference"
 "$f_build/c_reference" > "$f_build/reference.txt"
 cp -R fortran "$f_build/fortran"
-(cd "$f_build/fortran" && RICEMATH_ELLIPTIC_C_REFERENCE="$f_build/reference.txt" fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-Wl,--whole-archive $OLDPWD/target/release/libricemath_elliptic_modular_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm")
+(cd "$f_build/fortran" && RICEMATH_ELLIPTIC_UNCERTAIN_REFERENCE="$OLDPWD/tests/data/uncertain_reference.tsv" RICEMATH_ELLIPTIC_C_REFERENCE="$f_build/reference.txt" fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-Wl,--whole-archive $OLDPWD/target/release/libricemath_elliptic_modular_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm")
 rm -rf "$f_build"
 
 step "MATLAB: generated files match the C header"

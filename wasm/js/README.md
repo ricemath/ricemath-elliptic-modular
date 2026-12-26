@@ -1555,6 +1555,28 @@ It has the members `status`, `code`, `input` and `reason`.
 A panic in the module is a `WebAssembly.RuntimeError`, not an `EllipticModularError`.
 `STATUS` is exported with the same codes in capital letters, for example `STATUS.INVALID_INPUT`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same arguments give the same result bits and the same errors.
+
+A function with real inputs also takes a record `{value, stdDev}` for any argument, mixed with plain numbers.
+Give one record for each measured input, in the order of the plain function.
+
+```js
+const lib = await load();
+lib.f64.ellipk(0.5);                          // plain call
+lib.f64.ellipk({value: 0.5, stdDev: 0.01});   // {value, stdDev, gradient, warnings, unavailable}
+```
+
+- The value of the uncertain result has the same bits as the plain result.
+- The inputs count as independent. Where they are not, use the `gradient` of the result and your own correlation.
+- A plain number counts as exact (`stdDev` 0).
+- A `stdDev` that is negative, infinite or NaN gives an error that names `std_dev`.
+- When the nominal value plus or minus 2 standard deviations leaves the range of an input, the result is complete and `warnings` names the input. The library also calls `console.warn`.
+- An output that has no uncertain value is `null`; `unavailable` maps its name to the reason.
+- An `Uncertain` object of the RiceMath uncertain library gives an error: its correlations would be lost.
+- Functions with a Complex argument are not in scope (this library: real inputs only).
+
 ## Number types
 
 - All arguments and results are JavaScript numbers, except the curve functions: a 64-bit whole number is a `BigInt` there.

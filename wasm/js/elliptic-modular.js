@@ -14,7 +14,8 @@
  * rm_elliptic_wasm_result_ptr: () => number, rm_elliptic_wasm_result_len: () => number,
  * rm_elliptic_wasm_error_ptr: () => number, rm_elliptic_wasm_function_count: () => number,
  * rm_elliptic_wasm_function_name: (n: number) => number,
- * rm_elliptic_wasm_status_name: (n: number) => number, rm_elliptic_wasm_version: () => number}} ABI
+ * rm_elliptic_wasm_status_name: (n: number) => number, rm_elliptic_wasm_version: () => number,
+ * rm_elliptic_wasm_propagate?: (n: number) => number, rm_elliptic_wasm_note_text?: (n: number) => number}} ABI
  */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, UNSUPPORTED: 2, NO_VALUE: 3, NO_CONVERGENCE: 4,
@@ -226,6 +227,39 @@ const CURVE_MEMBERS = /** @type {readonly (readonly [string, string, ReturnType<
   }, lValueOf)],
 ]);
 
+/** Names of the inputs of a member.
+ * @param {string} argNames @returns {string[]}
+ */
+const splitNames = (argNames) => (argNames ? argNames.split(" ") : []);
+
+/** An `Uncertain` object of the RiceMath uncertain library keeps correlations that this call
+ * would lose, so it is an error.
+ * @param {unknown} v
+ */
+function isUncertainObject(v) {
+  if (typeof v !== "object" || v === null) return false;
+  const o = /** @type {Record<string, unknown>} */ (v);
+  return o.constructor?.name === "Uncertain" || typeof o.correlationWith === "function" ||
+    typeof o.covariance === "function";
+}
+
+/** @param {unknown} v @param {string} name @returns {{value: number, stdDev: number}} */
+function measured(v, name) {
+  if (typeof v === "number") return {value: v, stdDev: 0};
+  if (isUncertainObject(v)) {
+    throw new EllipticModularError(100, "bad_call", name,
+      "an Uncertain object loses its correlations: pass {value, stdDev} records, or use the gradient");
+  }
+  const r = /** @type {Record<string, unknown>} */ (v ?? {});
+  if (typeof r.value !== "number") {
+    throw new EllipticModularError(100, "bad_call", name, "argument is not a number or a {value, stdDev} record");
+  }
+  if (typeof r.stdDev !== "number") {
+    throw new EllipticModularError(8, "bad_std_dev", "std_dev", "stdDev is missing or not a number");
+  }
+  return {value: r.value, stdDev: r.stdDev};
+}
+
 /** @param {readonly number[]} v @param {string} shape @returns {Result} */
 function result(v, shape) {
   /** @param {number} i */
@@ -313,11 +347,69 @@ export async function load(source) {
       const view = new DataView(abi.memory.buffer);
       return Object.freeze(Array.from({length}, (_, i) => view.getFloat64(pointer + i * 8, true)));
     }
+    /** Uncertain call: values, then standard deviations, then the optional correlation matrix.
+     * @param {string} name @param {readonly number[]} args @returns {readonly number[]}
+     */
+    function propagate(name, args) {
+      const number = functionNames.indexOf(name);
+      if (!abi.rm_elliptic_wasm_propagate) throw new EllipticModularError(100, "bad_call", "", "module has no uncertain calls");
+      const address = abi.rm_elliptic_wasm_args(args.length) >>> 0;
+      const input = new DataView(abi.memory.buffer);
+      args.forEach((v, i) => input.setFloat64(address + i * 8, v, true));
+      const status = abi.rm_elliptic_wasm_propagate(number);
+      if (status !== STATUS.OK) {
+        const detail = abi.rm_elliptic_wasm_error_ptr() >>> 0;
+        throw new EllipticModularError(status, text(abi.rm_elliptic_wasm_status_name(status)),
+          text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const pointer = abi.rm_elliptic_wasm_result_ptr() >>> 0;
+      const length = abi.rm_elliptic_wasm_result_len();
+      const view = new DataView(abi.memory.buffer);
+      return Object.freeze(Array.from({length}, (_, i) => view.getFloat64(pointer + i * 8, true)));
+    }
+    /** @param {string} name @param {string[]} names @param {string} shape @param {readonly unknown[]} args */
+    function uncertain(name, names, shape, args) {
+      if (shape !== "real" && shape !== "triple") {
+        throw new EllipticModularError(100, "bad_call", "", "not in scope: a Complex input has no uncertain form");
+      }
+      const items = args.map((a, i) => measured(a, names[i]));
+      const raw = propagate(name, [...items.map(x => x.value), ...items.map(x => x.stdDev)]);
+      const n = names.length, stride = 3 + n;
+      /** @type {string[]} */
+      const warnings = [];
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      const outNames = shape === "real" ? ["value"] : ["sn", "cn", "dn"];
+      /** @param {number} k @param {string} outName */
+      const output = (k, outName) => {
+        const base = k * stride, note = raw[base + 2];
+        const position = (note >> 8) - 1;
+        const which = position >= 0 && position < n ? names[position] : "";
+        const gradient = Object.freeze(raw.slice(base + 3, base + stride));
+        if ((note & 255) === 2) {
+          const reason = text(abi.rm_elliptic_wasm_note_text?.(note) ?? 0);
+          unavailable[outName] = which ? `${reason} (input ${which})` : reason;
+          return Object.freeze({value: null, stdDev: null, gradient});
+        }
+        if ((note & 255) === 1) {
+          const w = `near_limit: input ${which} is within 2 standard deviations of its limit`;
+          if (!warnings.includes(w)) warnings.push(w);
+        }
+        return Object.freeze({value: raw[base], stdDev: raw[base + 1], gradient});
+      };
+      const outs = outNames.map((o, k) => output(k, o));
+      for (const w of warnings) console.warn(w);
+      const extra = {warnings: Object.freeze(warnings), unavailable: Object.freeze(unavailable)};
+      if (shape === "real") return Object.freeze({...outs[0], ...extra});
+      return Object.freeze({sn: outs[0], cn: outs[1], dn: outs[2], ...extra});
+    }
     const functions = /** @type {Functions} */ (/** @type {unknown} */ ({call}));
     for (const [member, name, argNames, shape] of MEMBERS) {
-      const names = argNames ? argNames.split(" ") : [];
+      const names = splitNames(argNames);
       functions[member] = (...args) => {
         if (args.length !== names.length) throw new EllipticModularError(100, "bad_call", "", "wrong argument count");
+        // The plain path first: a record is looked for only when an argument is not a number.
+        if (args.some(a => typeof a !== "number")) return /** @type {Result} */ (uncertain(name, names, shape, args));
         return result(call(name, args), shape);
       };
     }

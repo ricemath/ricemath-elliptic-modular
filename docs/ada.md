@@ -609,6 +609,26 @@ The package `Ricemath_Elliptic_Modular.Curve` ports the Rust module `curve`. It 
 
 **Call:** `Ricemath_Elliptic_Modular.Curve.L_Value_At_1 (Coeffs : I64_Array; Conductor : U64; Root_Number : Integer) return L_Result`. **Inputs:** `coeffs`: the coefficients; `conductor`: from 1 to 2^53; `root_number`: 1 or -1. **Result:** The value and a bound `Tail_Bound`. `-1` gives 0. **Errors:** `coeffs` is empty, `conductor` is out of range, or `root_number` is not 1 or -1 (`Invalid_Input`). **Example:** `R := L_Value_At_1 (Coeffs, 11, 1);`
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a caller who has a measured number (value and
+standard deviation) for each input. The package `Ricemath_Elliptic_Modular.Uncertain` has an
+overload of each real function with the same name; it takes one `Measured` per input, in the
+order of the plain function, and an optional correlation `Matrix` (the identity when none is given).
+The C library does the work: link it with the program (functions with the ending `_propagate`).
+
+```ada
+Plain : constant Integrals.Result := Integrals.Ellipk (0.5);
+Meas  : constant Uncertain.Output := Uncertain.Ellipk ((Value => 0.5, Std_Dev => 0.002));
+--  Uncertain.Value (Meas) and Uncertain.Std_Dev (Meas); Uncertain.Gradient (Meas)
+```
+
+Read the note of an output with `Note (Meas)` and `Image (Meas)`. A `near_limit` note (a nominal
+value plus or minus 2 standard deviations leaves the range of the input) gives status 0 and a
+full result. To read `Value` of an unavailable output, or of a failed call, raises `Unavailable`.
+The test program `ada/tests/uncertain_check.adb` replays `tests/data/uncertain_reference.tsv`
+and has calls with plain literals. Complex functions are not in scope (see `docs/uncertainty-scope.md`).
+
 ## Release notes
 Version 0.1.1 adds the native Ada 2022 interface, generic real types,
 error values and this checked example. This interface includes complete,

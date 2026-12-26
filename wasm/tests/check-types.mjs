@@ -12,7 +12,7 @@ assert.deepEqual(values, names(declarations, /^export\s+(?:const|let|var|class|f
 const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/s);
 assert.ok(body, 'Functions interface exists');
 const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/elliptic-modular.wasm'));
-const members = names(body[1], /^\s*(\w+)\(/gm);
+const members = [...new Set(names(body[1], /^\s*(\w+)\(/gm))]; // overloads repeat a name
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));

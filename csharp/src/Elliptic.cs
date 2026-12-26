@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.EllipticModular;
@@ -1509,6 +1510,255 @@ public static class Elliptic
     {
         NativeDetail detail = default;
         int code = Native.WeierstrassSigmaF32(z, tau, out ComplexF32 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The discriminant of y^2 = x^3 + a x + b (exact).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static I128 CurveDiscriminant(long a, long b)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveDiscriminant(a, b, out I128 result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The j-invariant as a double.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double CurveJInvariant(long a, long b)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveJInvariant(a, b, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The j-invariant as a reduced fraction.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Fraction CurveJInvariantFraction(long a, long b)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveJInvariantFraction(a, b, out Fraction result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>1 when the point is on the curve over F_p.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static int CurveIsOnCurve(long a, long b, ulong p, Point pt)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveIsOnCurve(a, b, p, pt, out int result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The negative of a point.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Point CurveNeg(long a, long b, ulong p, Point pt)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveNeg(a, b, p, pt, out Point result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The sum of two points.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Point CurveAdd(long a, long b, ulong p, Point p1, Point p2)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveAdd(a, b, p, p1, p2, out Point result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Twice a point.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Point CurveDouble(long a, long b, ulong p, Point pt)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveDouble(a, b, p, pt, out Point result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The point k P.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static Point CurveScalarMul(long a, long b, ulong p, Point pt, ulong k)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurveScalarMul(a, b, p, pt, k, out Point result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The number of points over F_p; work has work_len values.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ulong CurvePointCount(long a, long b, ulong p, Span<ulong> work)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurvePointCount(a, b, p, work, (nuint)work.Length, out ulong result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The number of points over F_p by the Legendre sum.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ulong CurvePointCountLegendre(long a, long b, ulong p)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurvePointCountLegendre(a, b, p, out ulong result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The number of points over F_p by baby and giant steps.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static ulong CurvePointCountBsgs(long a, long b, ulong p, Span<ulong> work)
+    {
+        NativeDetail detail = default;
+        int code = Native.CurvePointCountBsgs(a, b, p, work, (nuint)work.Length, out ulong result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Frobenius trace p + 1 - count.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static long FrobeniusTrace(ulong p, ulong count)
+    {
+        NativeDetail detail = default;
+        int code = Native.FrobeniusTrace(p, count, out long result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Sato-Tate angle acos(a_p / (2 sqrt p)).</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double SatoTateAngle(long aP, ulong p)
+    {
+        NativeDetail detail = default;
+        int code = Native.SatoTateAngle(aP, p, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The Euler factor at s; good is 0 or 1.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static double EulerFactor(long aP, ulong p, int good, double s)
+    {
+        NativeDetail detail = default;
+        int code = Native.EulerFactor(aP, p, good, s, out double result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The constant curve point count work len of the C library.</summary>
+    /// <returns>The value.</returns>
+    public static ulong CurvePointCountWorkLen(ulong p) => (ulong)Native.CurvePointCountWorkLen(p);
+
+    /// <summary>1 when n is prime, else 0.</summary>
+    /// <returns>True when the C function returns a value other than 0.</returns>
+    public static bool CurveIsPrime(ulong n) => Native.CurveIsPrime(n) != 0;
+
+    /// <summary>L-series coefficients a(1) to a(n) from the traces ap; bad[i] is 0 or 1.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static void LCoefficients(ReadOnlySpan<long> ap, ReadOnlySpan<byte> bad, Span<long> output)
+    {
+        if (bad.Length < ap.Length)
+        {
+            throw new ArgumentException("bad is shorter than ap.");
+        }
+
+        NativeDetail detail = default;
+        int code = Native.LCoefficients(ap, bad, (nuint)ap.Length, output, (nuint)output.Length, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+    }
+
+    /// <summary>The sum of a_n n^-s with a bound of the rest.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static LValue LSeries(ReadOnlySpan<long> coeffs, double s)
+    {
+        NativeDetail detail = default;
+        int code = Native.LSeries(coeffs, (nuint)coeffs.Length, s, out LValue result, ref detail);
+        if (code != 0)
+        {
+            throw EllipticException.FromNative(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>The L-series value at 1 from the conductor and the root number.</summary>
+    /// <exception cref="EllipticException">The library rejected the input.</exception>
+    public static LValue LValueAt1(ReadOnlySpan<long> coeffs, ulong conductor, int rootNumber)
+    {
+        NativeDetail detail = default;
+        int code = Native.LValueAt1(coeffs, (nuint)coeffs.Length, conductor, rootNumber, out LValue result, ref detail);
         if (code != 0)
         {
             throw EllipticException.FromNative(code, in detail);

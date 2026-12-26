@@ -19,6 +19,21 @@ static void show_sn_cn_dn_complex_f32(rm_elliptic_sn_cn_dn_complex_f32 v) { show
 static void show_theta_f32(rm_elliptic_theta_f32 v) { show_complex_f32(v.theta1); show_complex_f32(v.theta2); show_complex_f32(v.theta3); show_complex_f32(v.theta4); }
 static void show_reduced_f32(rm_elliptic_reduced_f32 v) { show_complex_f32(v.tau); show_double((double)v.a); show_double((double)v.b); show_double((double)v.c); show_double((double)v.d); show_double((double)v.eta_root); }
 
+static double i128_to_double(rm_elliptic_i128 v)
+{
+    uint64_t lo = v.lo;
+    uint64_t hi = (uint64_t)v.hi;
+    int negative = v.hi < 0;
+    double mag;
+    if (negative) {
+        lo = ~lo + 1;
+        hi = ~hi + (lo == 0);
+    }
+    mag = (double)hi * 18446744073709551616.0 + (double)lo;
+    return negative ? -mag : mag;
+}
+static void show_point(rm_elliptic_point v) { show_double((double)v.infinity); show_double((double)v.x); show_double((double)v.y); }
+
 int main(void)
 {
     {
@@ -2134,6 +2149,343 @@ int main(void)
         printf("weierstrass_sigma_f32:bad %d", (int)code);
         if (code == 0) {
             show_complex_f32(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_i128 out;
+        int32_t code = rm_elliptic_curve_discriminant((int64_t)1, (int64_t)1, &out, NULL);
+        printf("curve_discriminant %d", (int)code);
+        if (code == 0) {
+            show_double(i128_to_double(out));
+        }
+        printf("\n");
+    }
+    {
+        double out;
+        int32_t code = rm_elliptic_curve_j_invariant((int64_t)1, (int64_t)1, &out, NULL);
+        printf("curve_j_invariant %d", (int)code);
+        if (code == 0) {
+            show_double(out);
+        }
+        printf("\n");
+    }
+    {
+        double out;
+        int32_t code = rm_elliptic_curve_j_invariant((int64_t)-3, (int64_t)2, &out, NULL);
+        printf("curve_j_invariant:bad %d", (int)code);
+        if (code == 0) {
+            show_double(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_fraction out;
+        int32_t code = rm_elliptic_curve_j_invariant_fraction((int64_t)1, (int64_t)1, &out, NULL);
+        printf("curve_j_invariant_fraction %d", (int)code);
+        if (code == 0) {
+            show_double(i128_to_double(out.num)); show_double(i128_to_double(out.den));
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_fraction out;
+        int32_t code = rm_elliptic_curve_j_invariant_fraction((int64_t)-3, (int64_t)2, &out, NULL);
+        printf("curve_j_invariant_fraction:bad %d", (int)code);
+        if (code == 0) {
+            show_double(i128_to_double(out.num)); show_double(i128_to_double(out.den));
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        int32_t out;
+        int32_t code = rm_elliptic_curve_is_on_curve((int64_t)1, (int64_t)1, (uint64_t)23, pt_, &out, NULL);
+        printf("curve_is_on_curve %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        int32_t out;
+        int32_t code = rm_elliptic_curve_is_on_curve((int64_t)1, (int64_t)1, (uint64_t)15, pt_, &out, NULL);
+        printf("curve_is_on_curve:bad %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_neg((int64_t)1, (int64_t)1, (uint64_t)23, pt_, &out, NULL);
+        printf("curve_neg %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_neg((int64_t)1, (int64_t)1, (uint64_t)15, pt_, &out, NULL);
+        printf("curve_neg:bad %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point p1_ = {0, 3, 10};
+        rm_elliptic_point p2_ = {0, 9, 7};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_add((int64_t)1, (int64_t)1, (uint64_t)23, p1_, p2_, &out, NULL);
+        printf("curve_add %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point p1_ = {0, 3, 10};
+        rm_elliptic_point p2_ = {0, 9, 7};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_add((int64_t)1, (int64_t)1, (uint64_t)15, p1_, p2_, &out, NULL);
+        printf("curve_add:bad %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_double((int64_t)1, (int64_t)1, (uint64_t)23, pt_, &out, NULL);
+        printf("curve_double %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_double((int64_t)1, (int64_t)1, (uint64_t)15, pt_, &out, NULL);
+        printf("curve_double:bad %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_scalar_mul((int64_t)1, (int64_t)1, (uint64_t)23, pt_, (uint64_t)5, &out, NULL);
+        printf("curve_scalar_mul %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        rm_elliptic_point pt_ = {0, 3, 10};
+        rm_elliptic_point out;
+        int32_t code = rm_elliptic_curve_scalar_mul((int64_t)1, (int64_t)1, (uint64_t)15, pt_, (uint64_t)5, &out, NULL);
+        printf("curve_scalar_mul:bad %d", (int)code);
+        if (code == 0) {
+            show_point(out);
+        }
+        printf("\n");
+    }
+    {
+        uint64_t work[4096];
+        uint64_t out;
+        int32_t code = rm_elliptic_curve_point_count((int64_t)1, (int64_t)1, (uint64_t)23, work, rm_elliptic_curve_point_count_work_len((uint64_t)23), &out, NULL);
+        printf("curve_point_count %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        uint64_t work[4096];
+        uint64_t out;
+        int32_t code = rm_elliptic_curve_point_count((int64_t)1, (int64_t)1, (uint64_t)15, work, rm_elliptic_curve_point_count_work_len((uint64_t)15), &out, NULL);
+        printf("curve_point_count:bad %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        uint64_t out;
+        int32_t code = rm_elliptic_curve_point_count_legendre((int64_t)1, (int64_t)1, (uint64_t)23, &out, NULL);
+        printf("curve_point_count_legendre %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        uint64_t out;
+        int32_t code = rm_elliptic_curve_point_count_legendre((int64_t)1, (int64_t)1, (uint64_t)15, &out, NULL);
+        printf("curve_point_count_legendre:bad %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        uint64_t work[4096];
+        uint64_t out;
+        int32_t code = rm_elliptic_curve_point_count_bsgs((int64_t)1, (int64_t)1, (uint64_t)23, work, rm_elliptic_curve_point_count_work_len((uint64_t)23), &out, NULL);
+        printf("curve_point_count_bsgs %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        uint64_t work[4096];
+        uint64_t out;
+        int32_t code = rm_elliptic_curve_point_count_bsgs((int64_t)1, (int64_t)1, (uint64_t)15, work, rm_elliptic_curve_point_count_work_len((uint64_t)15), &out, NULL);
+        printf("curve_point_count_bsgs:bad %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        int64_t out;
+        int32_t code = rm_elliptic_frobenius_trace((uint64_t)23, (uint64_t)28, &out, NULL);
+        printf("frobenius_trace %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        int64_t out;
+        int32_t code = rm_elliptic_frobenius_trace((uint64_t)23, (uint64_t)100, &out, NULL);
+        printf("frobenius_trace:bad %d", (int)code);
+        if (code == 0) {
+            show_double((double)out);
+        }
+        printf("\n");
+    }
+    {
+        double out;
+        int32_t code = rm_elliptic_sato_tate_angle((int64_t)3, (uint64_t)23, &out, NULL);
+        printf("sato_tate_angle %d", (int)code);
+        if (code == 0) {
+            show_double(out);
+        }
+        printf("\n");
+    }
+    {
+        double out;
+        int32_t code = rm_elliptic_sato_tate_angle((int64_t)100, (uint64_t)23, &out, NULL);
+        printf("sato_tate_angle:bad %d", (int)code);
+        if (code == 0) {
+            show_double(out);
+        }
+        printf("\n");
+    }
+    {
+        double out;
+        int32_t code = rm_elliptic_euler_factor((int64_t)3, (uint64_t)23, (int32_t)1, (double)2, &out, NULL);
+        printf("euler_factor %d", (int)code);
+        if (code == 0) {
+            show_double(out);
+        }
+        printf("\n");
+    }
+    {
+        double out;
+        int32_t code = rm_elliptic_euler_factor((int64_t)3, (uint64_t)23, (int32_t)1, (double)NAN, &out, NULL);
+        printf("euler_factor:bad %d", (int)code);
+        if (code == 0) {
+            show_double(out);
+        }
+        printf("\n");
+    }
+    {
+        printf("curve_point_count_work_len 0");
+        show_double((double)rm_elliptic_curve_point_count_work_len((uint64_t)23));
+        printf("\n");
+    }
+    {
+        printf("curve_is_prime 0");
+        show_double((double)rm_elliptic_curve_is_prime((uint64_t)97));
+        printf("\n");
+    }
+    {
+        int64_t ap_[6] = {1, -2, 0, 2, -1, 3};
+        uint8_t bad_[6] = {0, 0, 1, 0, 0, 0};
+        int64_t out[6];
+        size_t i;
+        int32_t code = rm_elliptic_l_coefficients(ap_, bad_, 6, out, 6, NULL);
+        printf("l_coefficients %d", (int)code);
+        if (code == 0) {
+            for (i = 0; i < 6; i++) {
+                show_double((double)out[i]);
+            }
+        }
+        printf("\n");
+    }
+    {
+        int64_t ap_[6] = {1, -2, 0, 2, -1, 3};
+        uint8_t bad_[6] = {0, 0, 2, 0, 0, 0};
+        int64_t out[6];
+        size_t i;
+        int32_t code = rm_elliptic_l_coefficients(ap_, bad_, 6, out, 6, NULL);
+        printf("l_coefficients:bad %d", (int)code);
+        if (code == 0) {
+            for (i = 0; i < 6; i++) {
+                show_double((double)out[i]);
+            }
+        }
+        printf("\n");
+    }
+    {
+        int64_t c_[6] = {1, -2, 0, 2, -1, 3};
+        rm_elliptic_l_value out;
+        int32_t code = rm_elliptic_l_series(c_, 6, (double)3, &out, NULL);
+        printf("l_series %d", (int)code);
+        if (code == 0) {
+            show_double(out.value); show_double(out.tail_bound);
+        }
+        printf("\n");
+    }
+    {
+        int64_t c_[6] = {1, -2, 0, 2, -1, 3};
+        rm_elliptic_l_value out;
+        int32_t code = rm_elliptic_l_series(c_, 6, (double)NAN, &out, NULL);
+        printf("l_series:bad %d", (int)code);
+        if (code == 0) {
+            show_double(out.value); show_double(out.tail_bound);
+        }
+        printf("\n");
+    }
+    {
+        int64_t c_[10] = {1, -2, 0, 2, -1, 3, 1, 0, 1, 2};
+        rm_elliptic_l_value out;
+        int32_t code = rm_elliptic_l_value_at_1(c_, 10, (uint64_t)11, (int32_t)1, &out, NULL);
+        printf("l_value_at_1 %d", (int)code);
+        if (code == 0) {
+            show_double(out.value); show_double(out.tail_bound);
+        }
+        printf("\n");
+    }
+    {
+        int64_t c_[10] = {1, -2, 0, 2, -1, 3, 1, 0, 1, 2};
+        rm_elliptic_l_value out;
+        int32_t code = rm_elliptic_l_value_at_1(c_, 10, (uint64_t)11, (int32_t)2, &out, NULL);
+        printf("l_value_at_1:bad %d", (int)code);
+        if (code == 0) {
+            show_double(out.value); show_double(out.tail_bound);
         }
         printf("\n");
     }

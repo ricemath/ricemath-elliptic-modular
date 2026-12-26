@@ -1254,6 +1254,278 @@ static SEXP w_weierstrass_sigma_f32(SEXP s0, SEXP s1)
     return code ? failure(code, &d) : box_complex_f32(out);
 }
 
+static double i128_to_double(rm_elliptic_i128 v)
+{
+    uint64_t lo = v.lo;
+    uint64_t hi = (uint64_t)v.hi;
+    int negative = v.hi < 0;
+    if (negative) {
+        lo = ~lo + 1;
+        hi = ~hi + (lo == 0);
+    }
+    double mag = (double)hi * 18446744073709551616.0 + (double)lo;
+    return negative ? -mag : mag;
+}
+
+static rm_elliptic_point as_point(SEXP s)
+{
+    rm_elliptic_point p;
+    p.infinity = asInteger(VECTOR_ELT(s, 0));
+    p.x = (uint64_t)asReal(VECTOR_ELT(s, 1));
+    p.y = (uint64_t)asReal(VECTOR_ELT(s, 2));
+    return p;
+}
+
+static SEXP box_point(rm_elliptic_point v)
+{
+    const char *names[] = {"infinity", "x", "y", ""};
+    SEXP out = PROTECT(mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(out, 0, ScalarInteger(v.infinity));
+    SET_VECTOR_ELT(out, 1, ScalarReal((double)v.x));
+    SET_VECTOR_ELT(out, 2, ScalarReal((double)v.y));
+    UNPROTECT(1);
+    return out;
+}
+
+static SEXP box_fraction(rm_elliptic_fraction v)
+{
+    const char *names[] = {"num", "den", ""};
+    SEXP out = PROTECT(mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(out, 0, ScalarReal(i128_to_double(v.num)));
+    SET_VECTOR_ELT(out, 1, ScalarReal(i128_to_double(v.den)));
+    UNPROTECT(1);
+    return out;
+}
+
+static SEXP box_l_value(rm_elliptic_l_value v)
+{
+    const char *names[] = {"value", "tail_bound", ""};
+    SEXP out = PROTECT(mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(out, 0, ScalarReal(v.value));
+    SET_VECTOR_ELT(out, 1, ScalarReal(v.tail_bound));
+    UNPROTECT(1);
+    return out;
+}
+
+static SEXP w_curve_discriminant(SEXP s0, SEXP s1)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    rm_elliptic_i128 out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_discriminant(a0, a1, &out, &d);
+    return code ? failure(code, &d) : ScalarReal(i128_to_double(out));
+}
+
+static SEXP w_curve_j_invariant(SEXP s0, SEXP s1)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    double out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_j_invariant(a0, a1, &out, &d);
+    return code ? failure(code, &d) : ScalarReal(out);
+}
+
+static SEXP w_curve_j_invariant_fraction(SEXP s0, SEXP s1)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    rm_elliptic_fraction out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_j_invariant_fraction(a0, a1, &out, &d);
+    return code ? failure(code, &d) : box_fraction(out);
+}
+
+static SEXP w_curve_is_on_curve(SEXP s0, SEXP s1, SEXP s2, SEXP s3)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    rm_elliptic_point a3 = as_point(s3);
+    int32_t out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_is_on_curve(a0, a1, a2, a3, &out, &d);
+    return code ? failure(code, &d) : ScalarLogical(out != 0);
+}
+
+static SEXP w_curve_neg(SEXP s0, SEXP s1, SEXP s2, SEXP s3)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    rm_elliptic_point a3 = as_point(s3);
+    rm_elliptic_point out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_neg(a0, a1, a2, a3, &out, &d);
+    return code ? failure(code, &d) : box_point(out);
+}
+
+static SEXP w_curve_add(SEXP s0, SEXP s1, SEXP s2, SEXP s3, SEXP s4)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    rm_elliptic_point a3 = as_point(s3);
+    rm_elliptic_point a4 = as_point(s4);
+    rm_elliptic_point out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_add(a0, a1, a2, a3, a4, &out, &d);
+    return code ? failure(code, &d) : box_point(out);
+}
+
+static SEXP w_curve_double(SEXP s0, SEXP s1, SEXP s2, SEXP s3)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    rm_elliptic_point a3 = as_point(s3);
+    rm_elliptic_point out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_double(a0, a1, a2, a3, &out, &d);
+    return code ? failure(code, &d) : box_point(out);
+}
+
+static SEXP w_curve_scalar_mul(SEXP s0, SEXP s1, SEXP s2, SEXP s3, SEXP s4)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    rm_elliptic_point a3 = as_point(s3);
+    uint64_t a4 = (uint64_t)asReal(s4);
+    rm_elliptic_point out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_scalar_mul(a0, a1, a2, a3, a4, &out, &d);
+    return code ? failure(code, &d) : box_point(out);
+}
+
+static SEXP w_curve_point_count(SEXP s0, SEXP s1, SEXP s2)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    size_t work_len = rm_elliptic_curve_point_count_work_len(a2);
+    uint64_t *work = (uint64_t *)R_alloc(work_len + 1, sizeof(uint64_t));
+    uint64_t out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_point_count(a0, a1, a2, work, work_len, &out, &d);
+    return code ? failure(code, &d) : ScalarReal((double)out);
+}
+
+static SEXP w_curve_point_count_bsgs(SEXP s0, SEXP s1, SEXP s2)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    size_t work_len = rm_elliptic_curve_point_count_work_len(a2);
+    uint64_t *work = (uint64_t *)R_alloc(work_len + 1, sizeof(uint64_t));
+    uint64_t out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_point_count_bsgs(a0, a1, a2, work, work_len, &out, &d);
+    return code ? failure(code, &d) : ScalarReal((double)out);
+}
+
+static SEXP w_curve_point_count_legendre(SEXP s0, SEXP s1, SEXP s2)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    int64_t a1 = (int64_t)asReal(s1);
+    uint64_t a2 = (uint64_t)asReal(s2);
+    uint64_t out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_curve_point_count_legendre(a0, a1, a2, &out, &d);
+    return code ? failure(code, &d) : ScalarReal((double)out);
+}
+
+static SEXP w_frobenius_trace(SEXP s0, SEXP s1)
+{
+    uint64_t a0 = (uint64_t)asReal(s0);
+    uint64_t a1 = (uint64_t)asReal(s1);
+    int64_t out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_frobenius_trace(a0, a1, &out, &d);
+    return code ? failure(code, &d) : ScalarReal((double)out);
+}
+
+static SEXP w_sato_tate_angle(SEXP s0, SEXP s1)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    uint64_t a1 = (uint64_t)asReal(s1);
+    double out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_sato_tate_angle(a0, a1, &out, &d);
+    return code ? failure(code, &d) : ScalarReal(out);
+}
+
+static SEXP w_euler_factor(SEXP s0, SEXP s1, SEXP s2, SEXP s3)
+{
+    int64_t a0 = (int64_t)asReal(s0);
+    uint64_t a1 = (uint64_t)asReal(s1);
+    int32_t a2 = (int32_t)asInteger(s2);
+    double a3 = asReal(s3);
+    double out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_euler_factor(a0, a1, a2, a3, &out, &d);
+    return code ? failure(code, &d) : ScalarReal(out);
+}
+
+static SEXP w_curve_point_count_work_len(SEXP s0)
+{
+    return ScalarReal((double)rm_elliptic_curve_point_count_work_len((uint64_t)asReal(s0)));
+}
+
+static SEXP w_curve_is_prime(SEXP s0)
+{
+    return ScalarLogical(rm_elliptic_curve_is_prime((uint64_t)asReal(s0)) != 0);
+}
+
+static SEXP w_l_coefficients(SEXP s0, SEXP s1)
+{
+    size_t n = (size_t)XLENGTH(s0);
+    SEXP x0 = PROTECT(coerceVector(s0, REALSXP));
+    SEXP x1 = PROTECT(coerceVector(s1, REALSXP));
+    int64_t *ap = (int64_t *)R_alloc(n + 1, sizeof(int64_t));
+    uint8_t *bad = (uint8_t *)R_alloc(n + 1, sizeof(uint8_t));
+    int64_t *out = (int64_t *)R_alloc(n + 1, sizeof(int64_t));
+    rm_elliptic_error_detail d;
+    for (size_t i = 0; i < n; i++) {
+        ap[i] = (int64_t)REAL(x0)[i];
+        bad[i] = (uint8_t)REAL(x1)[i];
+    }
+    UNPROTECT(2);
+    int32_t code = rm_elliptic_l_coefficients(ap, bad, n, out, n, &d);
+    if (code) return failure(code, &d);
+    SEXP res = PROTECT(allocVector(REALSXP, (R_xlen_t)n));
+    for (size_t i = 0; i < n; i++) REAL(res)[i] = (double)out[i];
+    UNPROTECT(1);
+    return res;
+}
+
+static SEXP w_l_series(SEXP s0, SEXP s1)
+{
+    size_t n = (size_t)XLENGTH(s0);
+    SEXP x0 = PROTECT(coerceVector(s0, REALSXP));
+    int64_t *c = (int64_t *)R_alloc(n + 1, sizeof(int64_t));
+    for (size_t i = 0; i < n; i++) c[i] = (int64_t)REAL(x0)[i];
+    UNPROTECT(1);
+    rm_elliptic_l_value out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_l_series(c, n, asReal(s1), &out, &d);
+    return code ? failure(code, &d) : box_l_value(out);
+}
+
+static SEXP w_l_value_at_1(SEXP s0, SEXP s1, SEXP s2)
+{
+    size_t n = (size_t)XLENGTH(s0);
+    SEXP x0 = PROTECT(coerceVector(s0, REALSXP));
+    int64_t *c = (int64_t *)R_alloc(n + 1, sizeof(int64_t));
+    for (size_t i = 0; i < n; i++) c[i] = (int64_t)REAL(x0)[i];
+    UNPROTECT(1);
+    rm_elliptic_l_value out;
+    rm_elliptic_error_detail d;
+    int32_t code = rm_elliptic_l_value_at_1(c, n, (uint64_t)asReal(s1), (int32_t)asInteger(s2), &out, &d);
+    return code ? failure(code, &d) : box_l_value(out);
+}
+
 static SEXP w_theta_q_max(void)
 {
     return ScalarReal(rm_elliptic_theta_q_max());
@@ -1378,6 +1650,25 @@ static const R_CallMethodDef calls[] = {
     {"w_weierstrass_zeta_f32", (DL_FUNC)&w_weierstrass_zeta_f32, 2},
     {"w_weierstrass_sigma", (DL_FUNC)&w_weierstrass_sigma, 2},
     {"w_weierstrass_sigma_f32", (DL_FUNC)&w_weierstrass_sigma_f32, 2},
+    {"w_curve_discriminant", (DL_FUNC)&w_curve_discriminant, 2},
+    {"w_curve_j_invariant", (DL_FUNC)&w_curve_j_invariant, 2},
+    {"w_curve_j_invariant_fraction", (DL_FUNC)&w_curve_j_invariant_fraction, 2},
+    {"w_curve_is_on_curve", (DL_FUNC)&w_curve_is_on_curve, 4},
+    {"w_curve_neg", (DL_FUNC)&w_curve_neg, 4},
+    {"w_curve_add", (DL_FUNC)&w_curve_add, 5},
+    {"w_curve_double", (DL_FUNC)&w_curve_double, 4},
+    {"w_curve_scalar_mul", (DL_FUNC)&w_curve_scalar_mul, 5},
+    {"w_curve_point_count", (DL_FUNC)&w_curve_point_count, 3},
+    {"w_curve_point_count_legendre", (DL_FUNC)&w_curve_point_count_legendre, 3},
+    {"w_curve_point_count_bsgs", (DL_FUNC)&w_curve_point_count_bsgs, 3},
+    {"w_frobenius_trace", (DL_FUNC)&w_frobenius_trace, 2},
+    {"w_sato_tate_angle", (DL_FUNC)&w_sato_tate_angle, 2},
+    {"w_euler_factor", (DL_FUNC)&w_euler_factor, 4},
+    {"w_curve_point_count_work_len", (DL_FUNC)&w_curve_point_count_work_len, 1},
+    {"w_curve_is_prime", (DL_FUNC)&w_curve_is_prime, 1},
+    {"w_l_coefficients", (DL_FUNC)&w_l_coefficients, 2},
+    {"w_l_series", (DL_FUNC)&w_l_series, 2},
+    {"w_l_value_at_1", (DL_FUNC)&w_l_value_at_1, 3},
     {"w_theta_q_max", (DL_FUNC)&w_theta_q_max, 0},
     {"w_reduce_max_steps", (DL_FUNC)&w_reduce_max_steps, 0},
     {"w_version", (DL_FUNC)&w_version, 0},

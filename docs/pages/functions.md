@@ -1327,6 +1327,314 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
 
+## Curves over prime fields
+
+These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b, over the field with p elements (p prime, 5 or more, below 2^62), and on Frobenius traces and L-series. They have a double form only. They are not constant time: do not use them for cryptography.
+
+### curve_discriminant
+
+**In plain words:** Gives the discriminant of the curve y^2 = x^3 + a x + b as an exact whole number. A curve is smooth when this number is not 0.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The value is -16 (4 a^3 + 27 b^2), kept as an exact whole number. The curve is smooth only when it is not 0 modulo p.
+
+**How it fits:** Call [`curve_j_invariant`](#curve_j_invariant) or [`curve_is_on_curve`](#curve_is_on_curve) for a related step.
+
+### curve_j_invariant
+
+**In plain words:** Gives the j-invariant of the curve y^2 = x^3 + a x + b as a double. Two curves over the complex numbers are the same shape when their j-invariants are equal.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The j-invariant is 1728 times 4 a^3 over the discriminant term. Equal values mean the same curve shape over the algebraic closure.
+
+**How it fits:** Call [`curve_j_invariant_fraction`](#curve_j_invariant_fraction) or [`curve_discriminant`](#curve_discriminant) for a related step.
+
+### curve_j_invariant_fraction
+
+**In plain words:** Gives the j-invariant of the curve as a reduced fraction of two exact whole numbers. The denominator is above 0.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** This gives the j-invariant as an exact fraction. Use it when a rounded double is not enough.
+
+**How it fits:** Call [`curve_j_invariant`](#curve_j_invariant) or [`curve_discriminant`](#curve_discriminant) for a related step.
+
+### curve_is_on_curve
+
+**In plain words:** Tells if a point is on the curve y^2 = x^3 + a x + b over the field with p elements. The answer is 1 for yes and 0 for no.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The test puts the point into y^2 = x^3 + a x + b modulo p. The point at infinity is always on the curve.
+
+**How it fits:** Call [`curve_add`](#curve_add) or [`curve_neg`](#curve_neg) for a related step.
+
+### curve_neg
+
+**In plain words:** Gives the negative of a point of the curve over the field with p elements. The negative has the same x and the opposite y.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The negative of the point (x, y) is (x, -y) modulo p. The point at infinity is its own negative.
+
+**How it fits:** Call [`curve_add`](#curve_add) or [`curve_is_on_curve`](#curve_is_on_curve) for a related step.
+
+### curve_add
+
+**In plain words:** Adds two points of the curve over the field with p elements by the chord and tangent rule. The point at infinity is the zero.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The chord and tangent rule adds two points of the curve. The result is again a point of the curve, and the point at infinity is the zero.
+
+**How it fits:** Call [`curve_double`](#curve_double) or [`curve_neg`](#curve_neg) for a related step.
+
+### curve_double
+
+**In plain words:** Gives twice a point of the curve over the field with p elements.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** This adds a point to itself with the tangent rule. It is the same as adding the point twice with the add function.
+
+**How it fits:** Call [`curve_add`](#curve_add) or [`curve_scalar_mul`](#curve_scalar_mul) for a related step.
+
+### curve_scalar_mul
+
+**In plain words:** Gives the point k times P on the curve over the field with p elements. For k = 0 the answer is the point at infinity.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The multiple k P is found with repeated doubling and adding. The number of steps grows with the bit length of k.
+
+**How it fits:** Call [`curve_double`](#curve_double) or [`curve_add`](#curve_add) for a related step.
+
+### curve_point_count
+
+**In plain words:** Counts the points of the curve over the field with p elements, with the point at infinity. It picks the Legendre sum for small p and baby steps and giant steps for large p.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The count includes the point at infinity. It is the exact number of points of the curve over the field of p elements.
+
+**How it fits:** Call [`curve_point_count_legendre`](#curve_point_count_legendre) or [`curve_point_count_bsgs`](#curve_point_count_bsgs) for a related step.
+
+### curve_point_count_legendre
+
+**In plain words:** Counts the points of the curve over the field with p elements by the sum of Legendre symbols. It is slow for large p.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The count is p + 1 plus the sum of Legendre symbols of x^3 + a x + b. The work grows in step with p, so use it for small p.
+
+**How it fits:** Call [`curve_point_count`](#curve_point_count) or [`curve_point_count_bsgs`](#curve_point_count_bsgs) for a related step.
+
+### curve_point_count_bsgs
+
+**In plain words:** Counts the points of the curve over the field with p elements by baby steps and giant steps. It can give no_convergence for a very small p.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** This uses the baby-step giant-step search in the Hasse interval. It needs a caller work buffer of the size that the work length function gives.
+
+**How it fits:** Call [`curve_point_count_work_len`](#curve_point_count_work_len) or [`curve_point_count`](#curve_point_count) for a related step.
+
+### curve_point_count_work_len
+
+**In plain words:** Gives the number of 64-bit values of work memory that the point count needs for the prime p. You give that memory to the count.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** This gives the number of entries that the work buffer of the baby-step giant-step count needs. Ask for it before you call that count.
+
+**How it fits:** Call [`curve_point_count_bsgs`](#curve_point_count_bsgs) or [`curve_point_count`](#curve_point_count) for a related step.
+
+### curve_is_prime
+
+**In plain words:** Tells if a whole number is prime. The answer is 1 for yes and 0 for no.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The test says if a whole number is prime. The point-count functions need a prime p, and this lets a caller check it first.
+
+**How it fits:** Call [`curve_point_count`](#curve_point_count) or [`frobenius_trace`](#frobenius_trace) for a related step.
+
+### frobenius_trace
+
+**In plain words:** Gives the Frobenius trace a_p = p + 1 - count from the number of points. The trace must not be larger than 2 sqrt(p) in size.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The trace is a = p + 1 - N, where N is the point count. By the Hasse bound its size is at most 2 times the square root of p.
+
+**How it fits:** Call [`curve_point_count`](#curve_point_count) or [`sato_tate_angle`](#sato_tate_angle) for a related step.
+
+### sato_tate_angle
+
+**In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)), in radians. Over many primes these angles follow the Sato-Tate law.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The angle theta has cos(theta) = a over 2 times the square root of p. It lies in the range 0 to pi.
+
+**How it fits:** Call [`frobenius_trace`](#frobenius_trace) or [`euler_factor`](#euler_factor) for a related step.
+
+### euler_factor
+
+**In plain words:** Gives the local factor of the L-series at the prime p and the real number s. Give good = 1 for a prime of good reduction and 0 for a bad prime.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** The factor is the local part of the L-series at the prime p. It is built from the trace a and the prime p.
+
+**How it fits:** Call [`frobenius_trace`](#frobenius_trace) or [`l_series`](#l_series) for a related step.
+
+### l_coefficients
+
+**In plain words:** Builds the coefficients a(1) to a(n) of the L-series from the traces at the primes. Index i stands for the number i + 1.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** This gives the coefficients of the Dirichlet series of the curve up to a limit. They are built from the traces at the good primes.
+
+**How it fits:** Call [`l_series`](#l_series) or [`euler_factor`](#euler_factor) for a related step.
+
+### l_series
+
+**In plain words:** Adds up a(n) n^(-s) for the given coefficients and gives a bound of the part that is left out. The bound is infinite when none is known.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** This sums the Dirichlet series of the curve at a point s with the coefficients up to a limit. The sum converges only for s with a large real part.
+
+**How it fits:** Call [`l_coefficients`](#l_coefficients) or [`l_value_at_1`](#l_value_at_1) for a related step.
+
+### l_value_at_1
+
+**In plain words:** Gives the value of the L-series at s = 1 from the coefficients, the conductor and the root number (1 or -1).
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+**More detail:** This gives an estimate of the L-series at s = 1. The result depends on the number of coefficients used.
+
+**How it fits:** Call [`l_series`](#l_series) or [`l_coefficients`](#l_coefficients) for a related step.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

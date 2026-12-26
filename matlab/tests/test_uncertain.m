@@ -70,6 +70,9 @@ end
 %!test
 %! % Given an array of structs, then an error.
 %! s = struct('value', {0.1, 0.2}, 'std_dev', {0.01, 0.01});
-%! [r, err] = ricemath_ellipticmodular_call('ellipk', s);
-%! assert(isempty(r));
-%! assert(err.kind_name, 'invalid_input');
+%! try
+%!   ricemath_ellipticmodular_call('ellipk', s);
+%!   error('test:missing_error', 'expected an error');
+%! catch fault
+%!   assert(fault.identifier, 'ricemath:ellipticmodular:invalid_input');
+%! end

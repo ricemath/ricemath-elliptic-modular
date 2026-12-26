@@ -79,11 +79,19 @@ static int64_t integer(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims
     }
     return (int64_t)v;
 }
+static const char *kind_name(int32_t code) {
+    switch (code & 255) {
+        case 8: return "bad_std_dev";
+        case 9: return "bad_correlation";
+        case 10: return "unavailable";
+        default: return rm_elliptic_error_kind_name(code);
+    }
+}
 static void check(int32_t code, const rm_elliptic_error_detail *detail) {
     if (code != 0) {
         char identifier[96];
         (void)snprintf(identifier, sizeof(identifier), "ricemath:ellipticmodular:%s",
-                       rm_elliptic_error_kind_name(code));
+                       kind_name(code));
         mexErrMsgIdAndTxt(identifier, "%s: %s (code %d)", detail->field, detail->reason, (int)code);
     }
 }

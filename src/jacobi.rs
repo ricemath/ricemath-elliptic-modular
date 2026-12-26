@@ -154,6 +154,11 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
 /// [`crate::jacobi_sn_cn_dn_complex`] accepts a complex argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     let (sn, cn, dn, _) = sn_cn_dn_am(u, m)?;
     Ok((sn, cn, dn))
@@ -194,6 +199,11 @@ pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 /// [`crate::jacobi_sn_complex`] accepts a complex argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_sn`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _, _) = sn_cn_dn_am(u, m)?;
     Ok(sn)
@@ -234,6 +244,11 @@ pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// [`crate::jacobi_cn_complex`] accepts a complex argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_cn`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _, _) = sn_cn_dn_am(u, m)?;
     Ok(cn)
@@ -275,6 +290,11 @@ pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// [`crate::jacobi_dn_complex`] accepts a complex argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_dn`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn, _) = sn_cn_dn_am(u, m)?;
     Ok(dn)
@@ -321,6 +341,11 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// and [`jacobi_dn_any_m`] return one value.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn_any_m`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     check_finite("m", m)?;
     check_finite("u", u)?;
@@ -363,6 +388,11 @@ pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 /// [`jacobi_sn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_sn_any_m`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(sn)
@@ -393,6 +423,11 @@ pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// [`jacobi_cn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_cn_any_m`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(cn)
@@ -423,6 +458,11 @@ pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// [`jacobi_dn`] accepts only `m` in `[0, 1]`; [`jacobi_sn_cn_dn_any_m`] returns all three values.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_dn_any_m`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(dn)
@@ -466,6 +506,11 @@ pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// [`jacobi_sn_cn_dn`] returns the three elliptic functions.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_am`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, _, am) = sn_cn_dn_am(u, m)?;
     Ok(am)
@@ -508,6 +553,11 @@ fn check_inverse<T: Float>(x: T, m: T) -> Result<(), Error> {
 /// [`jacobi_sn`] is the inverse of this function.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_arcsn`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, -T::ONE, T::ONE)?;
@@ -544,6 +594,11 @@ pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// [`jacobi_cn`] is the inverse of this function.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_arccn`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, -T::ONE, T::ONE)?;
@@ -581,6 +636,11 @@ pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// [`jacobi_dn`] is the inverse of this function.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_arcdn`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_inverse(x, m)?;
     if m <= T::ZERO {
@@ -622,6 +682,11 @@ pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// [`jacobi_zeta`] subtracts the linear part.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_epsilon`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
     let am = jacobi_am(u, m)?;
     crate::complete::ellipe_incomplete(am, m)
@@ -656,6 +721,11 @@ pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// [`jacobi_epsilon`] is the first term.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi.md#jacobi_zeta`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error> {
     let eps = jacobi_epsilon(u, m)?;
     if m == T::ONE {
@@ -921,6 +991,10 @@ pub type JacobiFields<T> = (
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call.
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn_cn_dn`]; see its references.
 pub fn jacobi_sn_cn_dn_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -957,6 +1031,10 @@ pub fn jacobi_sn_cn_dn_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn_cn_dn`]; see its references.
 pub fn jacobi_sn_cn_dn_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -990,6 +1068,10 @@ pub fn jacobi_sn_cn_dn_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn`]; see its references.
 pub fn jacobi_sn_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1022,6 +1104,10 @@ pub fn jacobi_sn_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn`]; see its references.
 pub fn jacobi_sn_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1055,6 +1141,10 @@ pub fn jacobi_sn_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+///
+/// # References
+///
+/// - Same method as [`jacobi_cn`]; see its references.
 pub fn jacobi_cn_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1087,6 +1177,10 @@ pub fn jacobi_cn_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`jacobi_cn`]; see its references.
 pub fn jacobi_cn_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1120,6 +1214,10 @@ pub fn jacobi_cn_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+///
+/// # References
+///
+/// - Same method as [`jacobi_dn`]; see its references.
 pub fn jacobi_dn_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1152,6 +1250,10 @@ pub fn jacobi_dn_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`jacobi_dn`]; see its references.
 pub fn jacobi_dn_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1185,6 +1287,10 @@ pub fn jacobi_dn_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+///
+/// # References
+///
+/// - Same method as [`jacobi_am`]; see its references.
 pub fn jacobi_am_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1217,6 +1323,10 @@ pub fn jacobi_am_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`jacobi_am`]; see its references.
 pub fn jacobi_am_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1250,6 +1360,10 @@ pub fn jacobi_am_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+///
+/// # References
+///
+/// - Same method as [`jacobi_epsilon`]; see its references.
 pub fn jacobi_epsilon_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1282,6 +1396,10 @@ pub fn jacobi_epsilon_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`jacobi_epsilon`]; see its references.
 pub fn jacobi_epsilon_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1315,6 +1433,10 @@ pub fn jacobi_epsilon_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where the slope of an input with a standard deviation is not finite.
+///
+/// # References
+///
+/// - Same method as [`jacobi_zeta`]; see its references.
 pub fn jacobi_zeta_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1347,6 +1469,10 @@ pub fn jacobi_zeta_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`jacobi_zeta`]; see its references.
 pub fn jacobi_zeta_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1590,6 +1716,10 @@ fn arc_core<T: Float>(
 /// # See also
 ///
 /// [`jacobi_sn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn_any_m`]; see its references.
 pub fn jacobi_sn_any_m_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1621,6 +1751,10 @@ pub fn jacobi_sn_any_m_u<T: Float>(
 /// # See also
 ///
 /// [`jacobi_sn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn_any_m`]; see its references.
 pub fn jacobi_sn_any_m_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1652,6 +1786,10 @@ pub fn jacobi_sn_any_m_propagate<T: Float>(
 /// # See also
 ///
 /// [`jacobi_cn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_cn_any_m`]; see its references.
 pub fn jacobi_cn_any_m_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1683,6 +1821,10 @@ pub fn jacobi_cn_any_m_u<T: Float>(
 /// # See also
 ///
 /// [`jacobi_cn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_cn_any_m`]; see its references.
 pub fn jacobi_cn_any_m_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1714,6 +1856,10 @@ pub fn jacobi_cn_any_m_propagate<T: Float>(
 /// # See also
 ///
 /// [`jacobi_dn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_dn_any_m`]; see its references.
 pub fn jacobi_dn_any_m_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1745,6 +1891,10 @@ pub fn jacobi_dn_any_m_u<T: Float>(
 /// # See also
 ///
 /// [`jacobi_dn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_dn_any_m`]; see its references.
 pub fn jacobi_dn_any_m_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1776,6 +1926,10 @@ pub fn jacobi_dn_any_m_propagate<T: Float>(
 /// # See also
 ///
 /// [`jacobi_sn_cn_dn_any_m_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn_cn_dn_any_m`]; see its references.
 pub fn jacobi_sn_cn_dn_any_m_u<T: Float>(
     u: Measured<T>,
     m: Measured<T>,
@@ -1812,6 +1966,10 @@ pub fn jacobi_sn_cn_dn_any_m_u<T: Float>(
 /// # See also
 ///
 /// [`jacobi_sn_cn_dn_any_m_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_sn_cn_dn_any_m`]; see its references.
 pub fn jacobi_sn_cn_dn_any_m_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1843,6 +2001,10 @@ pub fn jacobi_sn_cn_dn_any_m_propagate<T: Float>(
 /// # See also
 ///
 /// [`jacobi_arcsn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_arcsn`]; see its references.
 pub fn jacobi_arcsn_u<T: Float>(
     x: Measured<T>,
     m: Measured<T>,
@@ -1875,6 +2037,10 @@ pub fn jacobi_arcsn_u<T: Float>(
 /// # See also
 ///
 /// [`jacobi_arcsn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_arcsn`]; see its references.
 pub fn jacobi_arcsn_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1906,6 +2072,10 @@ pub fn jacobi_arcsn_propagate<T: Float>(
 /// # See also
 ///
 /// [`jacobi_arccn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_arccn`]; see its references.
 pub fn jacobi_arccn_u<T: Float>(
     x: Measured<T>,
     m: Measured<T>,
@@ -1938,6 +2108,10 @@ pub fn jacobi_arccn_u<T: Float>(
 /// # See also
 ///
 /// [`jacobi_arccn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_arccn`]; see its references.
 pub fn jacobi_arccn_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1969,6 +2143,10 @@ pub fn jacobi_arccn_propagate<T: Float>(
 /// # See also
 ///
 /// [`jacobi_arcdn_propagate`] gives the gradient too. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_arcdn`]; see its references.
 pub fn jacobi_arcdn_u<T: Float>(
     x: Measured<T>,
     m: Measured<T>,
@@ -2001,6 +2179,10 @@ pub fn jacobi_arcdn_u<T: Float>(
 /// # See also
 ///
 /// [`jacobi_arcdn_u`] takes [`Measured`] inputs. Reading aid: [Wikipedia: Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// - Same method as [`jacobi_arcdn`]; see its references.
 pub fn jacobi_arcdn_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],

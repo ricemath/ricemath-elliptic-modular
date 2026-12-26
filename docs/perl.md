@@ -1189,6 +1189,26 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 # => 0.300244257 +0.098041555i
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change.
+
+Any argument of a real function can be a record `{ value => ..., std_dev => ... }`, mixed with plain numbers.
+
+```perl
+my $k = ellipk(0.5);                                   # plain call
+my $r = ellipk( { value => 0.5, std_dev => 0.01 } );   # uncertain call
+# $r->{value}, $r->{std_dev}, $r->{gradient}, $r->{warnings}, $r->{unavailable}
+```
+
+- The inputs count as independent. Where they are not, use the gradient with your own correlation.
+- A plain number counts as exact. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`.
+- When the nominal value plus or minus 2 standard deviations leaves the range of an input, the call uses `carp` and `warnings` names the input.
+- An output with no uncertain value is `undef`; `unavailable` maps its name to the reason.
+- An `Uncertain` object of the RiceMath uncertain library gives an error: its correlations would be lost.
+- The gradient comes from numeric differences of the plain function.
+- Functions with a Complex argument are not in scope.
+
 ## Errors
 
 Each failure throws an object that derives from `Math::RiceMath::EllipticModular::Error`. Catch it with `eval`. Save `$@` at once, before another `eval` can change it. Use `->isa($error_class)` to tell a library error from another exception.

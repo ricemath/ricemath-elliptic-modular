@@ -167,6 +167,7 @@ python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
+python3 -I tools/bibliography.py --check
 
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
@@ -492,6 +493,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_elliptic_modular_wasm.wasm tar
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node wasm/tests/uncertain.mjs target/wasm/elliptic-modular.wasm tests/data/uncertain_reference.tsv
 RICEMATH_ELLIPTIC_MODULAR_WASM="$PWD/target/wasm/elliptic-modular.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -560,7 +562,7 @@ rm -rf target/java
 mkdir -p target/java/classes target/java/test
 find java/src/main -name "*.java" -print0 | xargs -0 javac -Xlint:all -Xdoclint:all/protected -Werror -d target/java/classes
 find java/src/test -name '*.java' -print0 | xargs -0 javac -Xlint:all -Werror -cp target/java/classes -d target/java/test
-for java_test in CoverageTest ReplayTest ErrorTest ThreadsTest CurveTest; do
+for java_test in CoverageTest ReplayTest ErrorTest ThreadsTest UncertainTest CurveTest; do
   RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" \
     java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test "com.ricemath.ellipticmodular.$java_test"
 done

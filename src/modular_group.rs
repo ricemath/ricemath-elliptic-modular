@@ -63,6 +63,10 @@ impl<T: Float> Reduced<T> {
     /// principal square root of this factor.
     ///
     /// Reading aid: [Wikipedia: Modular form](https://en.wikipedia.org/wiki/Modular_form).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/modular_group.md#reducedautomorphy_factor`
     pub fn automorphy_factor(&self, tau: Complex<T>) -> Complex<T> {
         let c = T::from_f64(matrix_float(self.c));
         let d = T::from_f64(matrix_float(self.d));
@@ -167,6 +171,11 @@ fn mobius<T: Float>(x: T, y: T, m: [T; 4]) -> Complex<T> {
 /// [`crate::dedekind_eta`] uses the eta root; [`crate::klein_j`] is modular invariant.
 ///
 /// Reading aid: [Wikipedia: Modular group](https://en.wikipedia.org/wiki/Modular_group).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular_group.md#reduce_tau`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error> {
     check_finite_c("tau", tau)?;
     let (x, y) = (tau.re, tau.im);

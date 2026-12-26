@@ -14,7 +14,9 @@ const bound: Readonly<Record<string, (...args: never[]) => unknown>> = functions
 function requireBindings(members: readonly string[], bindings: typeof bound): void {
   for (const member of members) {
     if (member === "call" || member === "automorphyFactor") continue;
-    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`).replace("at1", "at_1");
+    const name = member
+      .replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
+      .replace("at1", "at_1");
     assert.equal(typeof bindings[name], "function", `missing custom function: ${member}`);
   }
 }

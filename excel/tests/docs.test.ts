@@ -158,7 +158,11 @@ await test("Given each function section, when its example is replayed, then the 
       ...a: (number | string | boolean)[]
     ) => number | string | boolean | (number | string)[][];
     const cell = (v: number | string | boolean): string =>
-      typeof v === "number" ? v.toPrecision(12) : typeof v === "boolean" ? String(v).toUpperCase() : v;
+      typeof v === "number"
+        ? v.toPrecision(12)
+        : typeof v === "boolean"
+          ? String(v).toUpperCase()
+          : v;
     let cells: string;
     try {
       const result = fn(...args);

@@ -17,7 +17,10 @@ setErrorFactory((code, message): Error => {
   return error;
 });
 const rows: Record<string, string[][]> = {};
-for (const line of readFileSync(new URL("../../tests/data/curve.tsv", import.meta.url), "utf8").split("\n")) {
+for (const line of readFileSync(
+  new URL("../../tests/data/curve.tsv", import.meta.url),
+  "utf8",
+).split("\n")) {
   if (line === "" || line.startsWith("#")) continue;
   const cells = line.split("\t");
   (rows[cells[0] ?? ""] ??= []).push(cells);
@@ -79,8 +82,14 @@ await test("Given the series rows, when Excel computes them, then they match", (
   }
   const want = rowsOf("coef11a1").map((r) => at(r, 2));
   const bad = want.map((_, i) => [i === 10 ? 1 : 0]);
-  assert.deepEqual(fn.l_coefficients([want], bad), want.map((c) => [c]));
-  assert.deepEqual(fn.l_coefficients([[want.join(" ")]], bad), want.map((c) => [c]));
+  assert.deepEqual(
+    fn.l_coefficients([want], bad),
+    want.map((c) => [c]),
+  );
+  assert.deepEqual(
+    fn.l_coefficients([[want.join(" ")]], bad),
+    want.map((c) => [c]),
+  );
   for (const r of rowsOf("lseries")) {
     const [s, w] = [Number(at(r, 1)), Number(at(r, 3))];
     near(fn.l_series([want], s), w, 1e-15 * Math.max(Math.abs(w), 1) * 4, r.join(" "));

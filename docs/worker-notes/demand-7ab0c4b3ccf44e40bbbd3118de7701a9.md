@@ -8,3 +8,4 @@ wasm+js done & tested (wasm/tests/curve.mjs). next: run other wasm tests, excel,
 excel/src functions.ts+register.ts written (21 fns, text for 64-bit); next generate functions.json, fix tests, docs
 excel src written; next: functions.json gen, tests, docs
 excel curve.test.ts written; docs next (excel.md sections, wasm.md, README js, functions.md, expansion, changelog)
+docs: generating excel.md sections via /tmp script; then wasm.md, README js, functions.md, expansion, changelog

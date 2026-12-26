@@ -79,7 +79,7 @@ func TestCurveInvariants(t *testing.T) {
 			t.Errorf("%v: j %v/%v %v", f, n, d, err)
 		}
 	}
-	j, _ := (func() (float64, error) { c, _ := NewCurve(-16, 16); return c.JInvariant() })()
+	j, _ := func() (float64, error) { c, _ := NewCurve(-16, 16); return c.JInvariant() }()
 	if math.Abs(j-110592.0/37.0) > 1e-9 {
 		t.Errorf("j=%v", j)
 	}

@@ -19,7 +19,10 @@ package body Curve_Tests is
    function Img (V : I128) return String is
       Text : constant String := I128'Image (V);
    begin
-      return (if Text (Text'First) = ' ' then Text (Text'First + 1 .. Text'Last) else Text);
+      return
+        (if Text (Text'First) = ' '
+         then Text (Text'First + 1 .. Text'Last)
+         else Text);
    end Img;
 
    function To_U64 (Field : String) return U64
@@ -57,9 +60,9 @@ package body Curve_Tests is
    end Each_Row;
 
    function Count_Of (A, B : I64; P : U64) return U64 is
-      C : constant Curve_Fp_Result := New_Curve_Fp (A, B, P);
+      C    : constant Curve_Fp_Result := New_Curve_Fp (A, B, P);
       Work : U64_Array (1 .. Point_Count_Work_Len (P)) := [others => 0];
-      R : U64_Result;
+      R    : U64_Result;
    begin
       Assert (C.Success, "curve");
       R := Point_Count (C.Value, Work);
@@ -172,7 +175,9 @@ package body Curve_Tests is
            Fixture_Reader.Num (F (4)));
       Want : constant Long_Float := Fixture_Reader.Num (F (5));
    begin
-      Assert (R.Success and then abs (R.Value - Want) <= 1.0E-14 * abs Want, "euler");
+      Assert
+        (R.Success and then abs (R.Value - Want) <= 1.0E-14 * abs Want,
+         "euler");
    end Euler_Row;
 
    Coef : I64_Array (1 .. 120) := [others => 0];
@@ -189,9 +194,11 @@ package body Curve_Tests is
    begin
       Assert
         (R.Success
-         and then abs (R.Value.Value - W) <= 4.0E-15 * Long_Float'Max (abs W, 1.0),
+         and then abs (R.Value.Value - W)
+                  <= 4.0E-15 * Long_Float'Max (abs W, 1.0),
          "series");
-      Assert ((R.Value.Tail_Bound <= Long_Float'Last) = (S > 11.0 / 6.0), "tail");
+      Assert
+        ((R.Value.Tail_Bound <= Long_Float'Last) = (S > 11.0 / 6.0), "tail");
    end Series_Row;
 
    procedure Value_Row (F : Fixture_Reader.String_Vectors.Vector) is
@@ -218,13 +225,13 @@ package body Curve_Tests is
 
    procedure Run_Test (T : in out Test_Case) is
       pragma Unreferenced (T);
-      Out_Coef : I64_Array (1 .. 120) := [others => 0];
-      Bad      : Boolean_Array (1 .. 120) := [others => False];
-      Short    : U64_Array (1 .. 1) := [others => 0];
-      Four     : I64_Array (1 .. 4) := [others => 0];
-      Fp       : Curve_Fp_Result;
-      Bad_Primes : constant U64_Array := [3, 2 ** 62, 15, 37];
-      St       : Status;
+      Out_Coef   : I64_Array (1 .. 120) := [others => 0];
+      Bad        : Boolean_Array (1 .. 120) := [others => False];
+      Short      : U64_Array (1 .. 1) := [others => 0];
+      Four       : I64_Array (1 .. 4) := [others => 0];
+      Fp         : Curve_Fp_Result;
+      Bad_Primes : constant U64_Array := [3, 2**62, 15, 37];
+      St         : Status;
    begin
       Each_Invariant ("curve");
       Each_Count ("count");
@@ -250,8 +257,7 @@ package body Curve_Tests is
          Assert (not Fp.Success, "bad p" & U64'Image (P));
       end loop;
       Fp := New_Curve_Fp (-16, 16, 10_007);
-      Assert
-        (not Point_Count_BSGS (Fp.Value, Short).Success, "short work");
+      Assert (not Point_Count_BSGS (Fp.Value, Short).Success, "short work");
       Assert (not Frobenius_Trace (5, 100).Success, "Hasse");
       Assert (not Sato_Tate_Angle (5, 5).Success, "angle Hasse");
       Assert (not Euler_Factor (9, 5, True, 1.0).Success, "euler Hasse");
@@ -261,7 +267,7 @@ package body Curve_Tests is
       Assert (not L_Series (Coef, 1.5).Success, "s too small");
       Assert (not L_Value_At_1 (Coef, 11, 2).Success, "root number");
       Assert (Is_Prime (4_611_686_018_427_387_847), "large prime");
-      Assert (not Is_Prime (2 ** 61), "power of two");
+      Assert (not Is_Prime (2**61), "power of two");
    end Run_Test;
 
 end Curve_Tests;

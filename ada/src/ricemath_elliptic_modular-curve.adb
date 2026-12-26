@@ -8,7 +8,7 @@ is
 
    package Fn renames Ada.Numerics.Long_Elementary_Functions;
 
-   type U128 is mod 2 ** 128;
+   type U128 is mod 2**128;
 
    function Infinity return Long_Float;
 
@@ -131,7 +131,7 @@ is
    function Isqrt (N0 : U64) return U64 is
       N   : U64 := N0;
       R   : U64 := 0;
-      Bit : U64 := 2 ** 62;
+      Bit : U64 := 2**62;
    begin
       while Bit > N loop
          Bit := Bit / 4;
@@ -201,9 +201,7 @@ is
    begin
       Sum := 4 * (IA * IA * IA) + 27 * (IB * IB);
       if Sum = 0 then
-         return
-           (False,
-            Invalid_Input_Error ("a, b", "the discriminant is 0"));
+         return (False, Invalid_Input_Error ("a, b", "the discriminant is 0"));
       end if;
       Sum := Sum * (-16);
       Sum := Sum / (-16);
@@ -240,9 +238,7 @@ is
       return (True, Num, Den);
    exception
       when Constraint_Error =>
-         return
-           (False,
-            No_Value_Error ("1728 * 4 A^3 does not fit in i128"));
+         return (False, No_Value_Error ("1728 * 4 A^3 does not fit in i128"));
    end J_Invariant_Fraction;
 
    function J_Invariant (C : Curve) return Real_Result is
@@ -251,9 +247,7 @@ is
       if not F.Success then
          return (False, F.Err);
       end if;
-      return
-        (True,
-         Long_Float (F.Numerator) / Long_Float (F.Denominator));
+      return (True, Long_Float (F.Numerator) / Long_Float (F.Denominator));
    end J_Invariant;
 
    function Reduce (V : I64; P : U64) return U64;
@@ -267,7 +261,7 @@ is
 
    function New_Curve_Fp (A, B : I64; P : U64) return Curve_Fp_Result is
    begin
-      if P < 5 or else P >= 2 ** 62 then
+      if P < 5 or else P >= 2**62 then
          return
            (False, Invalid_Input_Error ("p", "must satisfy 5 <= p < 2^62"));
       end if;
@@ -285,8 +279,7 @@ is
          if D = 0 then
             return
               (False,
-               Invalid_Input_Error
-                 ("a, b", "singular modulo p (bad prime)"));
+               Invalid_Input_Error ("a, b", "singular modulo p (bad prime)"));
          end if;
          return (True, (A => RA, B => RB, P => P));
       end;
@@ -311,9 +304,7 @@ is
                 and then Mul_Mod (Pt.Y, Pt.Y, C.P) = Rhs (C, Pt.X)));
 
    function Neg (C : Curve_Fp; Pt : Point) return Point
-   is (if Pt.Infinite
-       then Pt
-       else (False, Pt.X, Sub_Mod (0, Pt.Y, C.P)));
+   is (if Pt.Infinite then Pt else (False, Pt.X, Sub_Mod (0, Pt.Y, C.P)));
 
    function Double (C : Curve_Fp; Pt : Point) return Point is
       P : constant U64 := C.P;
@@ -407,9 +398,9 @@ is
    begin
       State := State + Seed;
       Z := State;
-      Z := (Z xor (Z / 2 ** 30)) * 16#BF58_476D_1CE4_E5B9#;
-      Z := (Z xor (Z / 2 ** 27)) * 16#94D0_49BB_1331_11EB#;
-      return Z xor (Z / 2 ** 31);
+      Z := (Z xor (Z / 2**30)) * 16#BF58_476D_1CE4_E5B9#;
+      Z := (Z xor (Z / 2**27)) * 16#94D0_49BB_1331_11EB#;
+      return Z xor (Z / 2**31);
    end Next;
 
    function Random_Point (C : Curve_Fp; State : in out U64) return Point;
@@ -434,7 +425,7 @@ is
    function Twist (C : Curve_Fp) return Curve_Fp;
 
    function Twist (C : Curve_Fp) return Curve_Fp is
-      D  : U64 := 2;
+      D : U64 := 2;
    begin
       while Legendre (D, C.P) /= -1 loop
          D := D + 1;
@@ -505,8 +496,8 @@ is
    function In_Table (Table : U64_Array; X : U64) return Boolean;
 
    function In_Table (Table : U64_Array; X : U64) return Boolean is
-      Lo : Integer := Table'First;
-      Hi : Integer := Table'Last;
+      Lo  : Integer := Table'First;
+      Hi  : Integer := Table'Last;
       Mid : Integer;
    begin
       while Lo <= Hi loop
@@ -525,20 +516,20 @@ is
    --  All N in the interval with N Pt = O; False when the point has a small
    --  order or leaves more than Cap values.
    function Candidates
-     (C           : Curve_Fp;
-      Pt          : Point;
+     (C            : Curve_Fp;
+      Pt           : Point;
       Lo, Width, M : U64;
-      Table       : in out U64_Array;
-      Cands       : in out Cand_Array;
-      Count       : out Natural) return Boolean;
+      Table        : in out U64_Array;
+      Cands        : in out Cand_Array;
+      Count        : out Natural) return Boolean;
 
    function Candidates
-     (C           : Curve_Fp;
-      Pt          : Point;
+     (C            : Curve_Fp;
+      Pt           : Point;
       Lo, Width, M : U64;
-      Table       : in out U64_Array;
-      Cands       : in out Cand_Array;
-      Count       : out Natural) return Boolean
+      Table        : in out U64_Array;
+      Cands        : in out Cand_Array;
+      Count        : out Natural) return Boolean
    is
       S     : Point := Pt;
       Step  : constant U64 := 2 * M + 1;
@@ -593,18 +584,18 @@ is
    function Point_Count_BSGS
      (C : Curve_Fp; Work : in out U64_Array) return U64_Result
    is
-      P           : constant U64 := C.P;
-      Width, M    : U64;
-      Span        : U64;
-      Lo          : U64;
-      State       : U64 := Seed xor P;
-      Cands       : Cand_Array := [others => 0];
-      N, Kept     : Natural := 0;
-      Tw          : Curve_Fp;
-      On_Twist    : Boolean;
-      Pt          : Point;
-      Order       : U64;
-      Ok          : Boolean;
+      P        : constant U64 := C.P;
+      Width, M : U64;
+      Span     : U64;
+      Lo       : U64;
+      State    : U64 := Seed xor P;
+      Cands    : Cand_Array := [others => 0];
+      N, Kept  : Natural := 0;
+      Tw       : Curve_Fp;
+      On_Twist : Boolean;
+      Pt       : Point;
+      Order    : U64;
+      Ok       : Boolean;
    begin
       Plan (P, Width, M);
       if Work'Length < Natural (M) then
@@ -670,12 +661,13 @@ is
    function Frobenius_Trace (P, Count : U64) return I64_Result is
       A : I128;
    begin
-      if P < 2 or else P >= 2 ** 62 then
+      if P < 2 or else P >= 2**62 then
          return
            (False, Invalid_Input_Error ("p", "must satisfy 2 <= p < 2^62"));
       end if;
       A := I128 (P) + 1 - I128 (Count);
-      if A < I128 (I64'First) or else A > I128 (I64'Last)
+      if A < I128 (I64'First)
+        or else A > I128 (I64'Last)
         or else not Hasse_Ok (I64 (A), P)
       then
          return
@@ -721,14 +713,12 @@ is
       Den := 1.0 - T + Q;
       if Den = 0.0 then
          return
-           (False,
-            No_Value_Error ("the Euler factor is not a finite number"));
+           (False, No_Value_Error ("the Euler factor is not a finite number"));
       end if;
       V := 1.0 / Den;
       if not Is_Finite (V) then
          return
-           (False,
-            No_Value_Error ("the Euler factor is not a finite number"));
+           (False, No_Value_Error ("the Euler factor is not a finite number"));
       end if;
       return (True, V);
    end Euler_Factor;
@@ -814,8 +804,7 @@ is
       return (Success => True);
    exception
       when Constraint_Error =>
-         return
-           (False, No_Value_Error ("a coefficient does not fit in i64"));
+         return (False, No_Value_Error ("a coefficient does not fit in i64"));
    end L_Coefficients;
 
    function L_Series (Coeffs : I64_Array; S : Long_Float) return L_Result is
@@ -851,7 +840,7 @@ is
    begin
       if Coeffs'Length = 0 then
          return (False, Invalid_Input_Error ("coeffs", "must not be empty"));
-      elsif Conductor = 0 or else Conductor > 2 ** 53 then
+      elsif Conductor = 0 or else Conductor > 2**53 then
          return
            (False,
             Invalid_Input_Error ("conductor", "must satisfy 1 <= N <= 2^53"));

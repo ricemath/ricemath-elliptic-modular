@@ -7,9 +7,9 @@ package Ricemath_Elliptic_Modular.Curve
   with SPARK_Mode => Off  --  128-bit overflow checks and float functions.
 is
 
-   type U64 is mod 2 ** 64;
-   type I64 is range -2 ** 63 .. 2 ** 63 - 1;
-   type I128 is range -2 ** 127 .. 2 ** 127 - 1;
+   type U64 is mod 2**64;
+   type I64 is range -2**63 .. 2**63 - 1;
+   type I128 is range -2**127 .. 2**127 - 1;
 
    type U64_Array is array (Natural range <>) of U64;
    type I64_Array is array (Natural range <>) of I64;

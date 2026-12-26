@@ -52,7 +52,7 @@ sub names { return sort keys %SPEC }
 sub install {
     my ( $package, @name ) = @_;
     for my $name (@name) {
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict)
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install writes wrappers into the symbol table
         no warnings 'redefine';
         my $plain = \&{"${package}::$name"};
         *{"${package}::$name"} = sub {

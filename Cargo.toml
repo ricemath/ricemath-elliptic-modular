@@ -23,7 +23,8 @@ include = [
     "!/tests/ada_coverage.rs", "!/tests/docs_function_rustdoc.rs", "!/tests/docs_overview.rs",
     "!/tests/docs_uncertain_lines.rs", "!/tests/fn_docs.rs", "!/tests/folder_coverage.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/python_version.rs",
-    "!/tests/repo_uncertain_nome_docs.rs", "!/tests/bibliography/**", "!/tests/validation_report_coverage.rs",
+    "!/tests/repo_uncertain_nome_docs.rs", "!/tests/bibliography/**",
+    "!/tests/repo_doc_links.rs", "!/tests/repo_sverif_audit.rs", "!/tests/validation_report_coverage.rs",
 ]
 
 [workspace]

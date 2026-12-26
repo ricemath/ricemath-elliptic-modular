@@ -27,9 +27,15 @@ const NAMES: [&str; 16] = [
 fn all_sixteen_functions_have_their_documentation() {
     for name in NAMES {
         let row = format!("| `{name}` | yes");
-        assert!(SCOPE.contains(&row), "{name} is not in docs/uncertainty-scope.md");
+        assert!(
+            SCOPE.contains(&row),
+            "{name} is not in docs/uncertainty-scope.md"
+        );
         let page = format!("`{name}_u(");
-        assert!(PAGE.contains(&page), "{name} is not in docs/pages/functions.md");
+        assert!(
+            PAGE.contains(&page),
+            "{name} is not in docs/pages/functions.md"
+        );
     }
     assert!(PAGE.contains("The `_propagate` form takes arrays"));
 }

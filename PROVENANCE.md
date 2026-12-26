@@ -111,3 +111,9 @@ and no equation number is written. Each stays `read: none`. A later run that can
 | https://dlmf.nist.gov/23.17 | 2026-12-26 | 2dfb6d11c4ca8ee108f797d8576a317aac4b18f747402b4d77e7b91612409b24 | not kept: docs/sources/dlmf/23.17.html |
 | https://dlmf.nist.gov/23.20 | 2026-12-26 | e0867fce218846252546af99e67146bb77c3bc07d2861644ecf385848dcde670 | not kept: docs/sources/dlmf/23.20.html |
 | https://dlmf.nist.gov/23.22 | 2026-12-26 | ea707c1a2de27637f30f2a434a759a64f7f2b3b5f7ed1a77cc61232a37fbcf37 | not kept: docs/sources/dlmf/23.22.html |
+| https://dlmf.nist.gov/19.8 | 2026-12-26 | 8da0c2df0f6f9ad5e38af21d4c5421cc62c9ba9235c3a07b206979b398520f8f | not kept: docs/sources/dlmf/19.8.html |
+| https://dlmf.nist.gov/19.16 | 2026-12-26 | 6496966b9d6bfa0c8f5223b1a59998ece2f77246aa3481786f4ddeeaaa81b8ab | not kept: docs/sources/dlmf/19.16.html |
+| https://dlmf.nist.gov/19.25 | 2026-12-26 | 5500c199d22e0c37efbcbeb9521db0a11265a43d203a2a44727e5c860153a80a | not kept: docs/sources/dlmf/19.25.html |
+| https://dlmf.nist.gov/20.7 | 2026-12-26 | ac36168c8970d28a86ad0299045d41fc3d8e9ff7e8b1c5bf03fe422987e52a6d | not kept: docs/sources/dlmf/20.7.html |
+| https://dlmf.nist.gov/22.5 | 2026-12-26 | dd7481d8b017d0bbcfdac76b7f34b14e3f1d7fa6724020cf7d1d4671eda19da2 | not kept: docs/sources/dlmf/22.5.html |
+| https://dlmf.nist.gov/22.6 | 2026-12-26 | 3b465d09af9de651dc0df1a41b6937cda2a3d8ae59638f14c5bf8c35230252e8 | not kept: docs/sources/dlmf/22.6.html |

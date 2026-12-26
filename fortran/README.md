@@ -858,6 +858,375 @@ The names `ELLIPTIC_OK`, `ELLIPTIC_INVALID_INPUT`, `ELLIPTIC_UNSUPPORTED`, `ELLI
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
+## Curves over a prime field
+
+The curve is y^2 = x^3 + a x + b over the field with p elements. Whole numbers are `integer(c_int64_t)`; a value above 2^63 keeps its bits in the signed integer.
+
+### curve_discriminant
+
+`call curve_discriminant(a, b, out, status)`.
+
+**In plain words:** Gives the discriminant of the curve y^2 = x^3 + a x + b as an exact whole number. A curve is smooth when this number is not 0.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+
+**Result:** The exact discriminant, as 128 bits in `lo` and `hi`.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_discriminant(-16_c_int64_t, 16_c_int64_t, d, st)  ! d%lo = 151552
+```
+
+### curve_j_invariant
+
+`call curve_j_invariant(a, b, out, status)`.
+
+**In plain words:** Gives the j-invariant of the curve y^2 = x^3 + a x + b as a double. Two curves over the complex numbers are the same shape when their j-invariants are equal.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+
+**Result:** A real number, the j-invariant as a double.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_j_invariant(-16_c_int64_t, 16_c_int64_t, j, st)  ! 110592/37
+```
+
+### curve_j_invariant_fraction
+
+`call curve_j_invariant_fraction(a, b, out, status)`.
+
+**In plain words:** Gives the j-invariant of the curve as a reduced fraction of two exact whole numbers. The denominator is above 0.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+
+**Result:** A `fraction_t` with `num` and `den`, each an `i128_t`, in lowest terms.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_j_invariant_fraction(-16_c_int64_t, 16_c_int64_t, f, st)  ! f%num%lo = 110592, f%den%lo = 37
+```
+
+### curve_is_on_curve
+
+`call curve_is_on_curve(a, b, p, pt, out, status)`.
+
+**In plain words:** Tells if a point is on the curve y^2 = x^3 + a x + b over the field with p elements. The answer is 1 for yes and 0 for no.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+- `pt` (a `point_t` (`infinity`, `x`, `y`; whole numbers in 0..p-1))
+
+**Result:** `out` is 1 when the point is on the curve over the field, else 0.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_is_on_curve(-16_c_int64_t, 16_c_int64_t, 101_c_int64_t, pt, on, st)
+```
+
+### curve_neg
+
+`call curve_neg(a, b, p, pt, out, status)`.
+
+**In plain words:** Gives the negative of a point of the curve over the field with p elements. The negative has the same x and the opposite y.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+- `pt` (a `point_t` (`infinity`, `x`, `y`; whole numbers in 0..p-1))
+
+**Result:** A `point_t`, the negative of `pt`.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_neg(-16_c_int64_t, 16_c_int64_t, 101_c_int64_t, pt, q, st)
+```
+
+### curve_add
+
+`call curve_add(a, b, p, p1, p2, out, status)`.
+
+**In plain words:** Adds two points of the curve over the field with p elements by the chord and tangent rule. The point at infinity is the zero.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+- `p1`, `p2` (points, each a `point_t`)
+
+**Result:** A `point_t`, the sum of `p1` and `p2`.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_add(-16_c_int64_t, 16_c_int64_t, 101_c_int64_t, p1, p2, r, st)
+```
+
+### curve_double
+
+`call curve_double(a, b, p, pt, out, status)`.
+
+**In plain words:** Gives twice a point of the curve over the field with p elements.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+- `pt` (a `point_t` (`infinity`, `x`, `y`; whole numbers in 0..p-1))
+
+**Result:** A `point_t`, twice `pt`.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_double(-16_c_int64_t, 16_c_int64_t, 101_c_int64_t, pt, r, st)
+```
+
+### curve_scalar_mul
+
+`call curve_scalar_mul(a, b, p, pt, k, out, status)`.
+
+**In plain words:** Gives the point k times P on the curve over the field with p elements. For k = 0 the answer is the point at infinity.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+- `pt` (a `point_t` (`infinity`, `x`, `y`; whole numbers in 0..p-1))
+- `k` (the multiplier, a whole number, no unit)
+
+**Result:** A `point_t`, k times `pt`.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_scalar_mul(1_c_int64_t, 1_c_int64_t, 101_c_int64_t, pt, 2_c_int64_t, r, st)
+```
+
+### curve_point_count
+
+`call curve_point_count(a, b, p, out, status)`.
+
+**In plain words:** Counts the points of the curve over the field with p elements, with the point at infinity. It picks the Legendre sum for small p and baby steps and giant steps for large p.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+
+**Result:** A whole number, the number of points including the point at infinity. The wrapper makes the work space.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_point_count(-16_c_int64_t, 16_c_int64_t, 5_c_int64_t, n, st)  ! n = 8
+```
+
+### curve_point_count_legendre
+
+`call curve_point_count_legendre(a, b, p, out, status)`.
+
+**In plain words:** Counts the points of the curve over the field with p elements by the sum of Legendre symbols. It is slow for large p.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+
+**Result:** A whole number, the number of points, found with the Legendre sum.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_point_count_legendre(-16_c_int64_t, 16_c_int64_t, 5_c_int64_t, n, st)  ! n = 8
+```
+
+### curve_point_count_bsgs
+
+`call curve_point_count_bsgs(a, b, p, out, status)`.
+
+**In plain words:** Counts the points of the curve over the field with p elements by baby steps and giant steps. It can give no_convergence for a very small p.
+
+**Inputs:**
+- `a`, `b` (the curve y^2 = x^3 + a x + b, whole numbers, no unit)
+- `p` (the prime of the field, whole number, no unit)
+
+**Result:** A whole number, the number of points, found with baby and giant steps. The wrapper makes the work space.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call curve_point_count_bsgs(-16_c_int64_t, 16_c_int64_t, 5_c_int64_t, n, st)  ! n = 8
+```
+
+### frobenius_trace
+
+`call frobenius_trace(p, count, out, status)`.
+
+**In plain words:** Gives the Frobenius trace a_p = p + 1 - count from the number of points. The trace must not be larger than 2 sqrt(p) in size.
+
+**Inputs:**
+- `p` (the prime of the field, whole number, no unit)
+- `count` (the number of points, a whole number)
+
+**Result:** A whole number, p + 1 - count.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call frobenius_trace(5_c_int64_t, 8_c_int64_t, t, st)  ! t = -2
+```
+
+### sato_tate_angle
+
+`call sato_tate_angle(a_p, p, out, status)`.
+
+**In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)), in radians. Over many primes these angles follow the Sato-Tate law.
+
+**Inputs:**
+- `a_p` (the Frobenius trace, a whole number)
+- `p` (the prime of the field, whole number, no unit)
+
+**Result:** A real number in radians in 0..pi.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call sato_tate_angle(-2_c_int64_t, 5_c_int64_t, th, st)  ! 2.0344439357957027
+```
+
+### euler_factor
+
+`call euler_factor(a_p, p, good, s, out, status)`.
+
+**In plain words:** Gives the local factor of the L-series at the prime p and the real number s. Give good = 1 for a prime of good reduction and 0 for a bad prime.
+
+**Inputs:**
+- `a_p` (the Frobenius trace)
+- `p` (the prime of the field, whole number, no unit)
+- `good` (1 for good reduction, 0 for bad)
+- `s` (the L-series argument, a finite real number)
+
+**Result:** A real number, the Euler factor at s.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call euler_factor(4_c_int64_t, 13_c_int64_t, 1_c_int32_t, 1.0_dp, f, st)
+```
+
+### curve_is_prime
+
+`r = curve_is_prime(n)`.
+
+**In plain words:** Tells if a whole number is prime. The answer is 1 for yes and 0 for no.
+
+**Inputs:**
+- `n` (a whole number)
+
+**Result:** The whole number 1 when n is prime, else 0. It is a function with no status.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+r = curve_is_prime(101_c_int64_t)  ! 1
+```
+
+### l_coefficients
+
+`call l_coefficients(ap, bad, out, status)`.
+
+**In plain words:** Builds the coefficients a(1) to a(n) of the L-series from the traces at the primes. Index i stands for the number i + 1.
+
+**Inputs:**
+- `ap` (an array of the traces a_p, element i for the number i)
+- `bad` (an array of `integer(c_int8_t)`, 1 where the prime has bad reduction)
+
+**Result:** `out` (an array of the same size as `ap`) holds a(1) to a(n).
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call l_coefficients(ap, bad, out, st)
+```
+
+### l_series
+
+`call l_series(coeffs, s, out, status)`.
+
+**In plain words:** Adds up a(n) n^(-s) for the given coefficients and gives a bound of the part that is left out. The bound is infinite when none is known.
+
+**Inputs:**
+- `coeffs` (an array of the coefficients a(1) to a(n))
+- `s` (a real number)
+
+**Result:** An `l_value_t` with `value` (the sum) and `tail_bound` (a bound of the rest, finite for s above 11/6).
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call l_series(coefs, 2.0_dp, v, st)  ! v%value = 0.5468597482341599
+```
+
+### l_value_at_1
+
+`call l_value_at_1(coeffs, conductor, root_number, out, status)`.
+
+**In plain words:** Gives the value of the L-series at s = 1 from the coefficients, the conductor and the root number (1 or -1).
+
+**Inputs:**
+- `coeffs` (the coefficients)
+- `conductor` (a whole number)
+- `root_number` (1 or -1)
+
+**Result:** An `l_value_t`, L(1) from the coefficients, the conductor and the root number.
+
+**It fails when:** An input is outside its limits (for example p is not prime); `status` is not 0 then and `out` is not written.
+
+**Example:**
+
+```fortran
+call l_value_at_1(coefs, 11_c_int64_t, 1_c_int32_t, v, st)  ! 0.25384186085591068
+```
+
 ## Release notes
 
 - Unreleased: first version of the Fortran module.

@@ -842,6 +842,22 @@ If you give a text, or more than one number, R gives a plain error.
 
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
+## Uncertain numbers
+
+A plain call does not change. A caller who has a measured number can give an object of the S3 class `uncertain` (a nominal value and a standard deviation `std_dev`) in any argument, mixed with plain numbers. The package needs no extra package for this: it knows only the class name and the accessors `nominal()` and `std_dev()`.
+
+```r
+ellipk(0.5)                # plain call
+ellipk(uncertain_m)        # uncertain call, same name; uncertain_m is an object of class uncertain
+```
+
+- The value has the same bits as the plain result. The `std_dev` has the unit of the input.
+- The result is made with the operators of the class, so a correlation with other numbers stays. The same object in two arguments has correlation 1.
+- If a nominal value is within 2 standard deviations of the end of its range, the call gives the full result and a warning of class `near_limit` that names the input (`w$input`).
+- A function with more than one value (`jacobi_sn_cn_dn`) gives an uncertain value in each field. A field that is unavailable is `NA`, and `unavailable` gives the reason; printing the result shows it.
+- A `std_dev` that is negative, infinite or `NaN` is an error of class `elliptic_bad_std_dev`.
+- The functions that take a complex number, `reduce_tau` and the `_f32` forms take no uncertain number.
+
 ## Release notes
 
 - Unreleased: first version of the R package.

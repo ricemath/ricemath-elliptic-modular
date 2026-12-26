@@ -17,7 +17,35 @@ from typing import Any
 from ._records import SnCnDn, SnCnDnUncertain
 
 # Functions of docs/uncertainty-scope.md that are in scope, with the number of outputs.
-SCOPE = ["ellipk", "ellipe", "nome", "parameter_from_nome", "jacobi_sn", "jacobi_cn", "jacobi_dn", "jacobi_am", "jacobi_sn_cn_dn", "carlson_rf", "carlson_rd", "carlson_rc", "ellipf", "ellipe_incomplete", "carlson_rj", "carlson_rg", "ellippi", "ellippi_incomplete", "jacobi_sn_cn_dn_any_m", "jacobi_sn_any_m", "jacobi_cn_any_m", "jacobi_dn_any_m", "jacobi_arcsn", "jacobi_arccn", "jacobi_arcdn", "jacobi_epsilon", "jacobi_zeta"]
+SCOPE = [
+    "ellipk",
+    "ellipe",
+    "nome",
+    "parameter_from_nome",
+    "jacobi_sn",
+    "jacobi_cn",
+    "jacobi_dn",
+    "jacobi_am",
+    "jacobi_sn_cn_dn",
+    "carlson_rf",
+    "carlson_rd",
+    "carlson_rc",
+    "ellipf",
+    "ellipe_incomplete",
+    "carlson_rj",
+    "carlson_rg",
+    "ellippi",
+    "ellippi_incomplete",
+    "jacobi_sn_cn_dn_any_m",
+    "jacobi_sn_any_m",
+    "jacobi_cn_any_m",
+    "jacobi_dn_any_m",
+    "jacobi_arcsn",
+    "jacobi_arccn",
+    "jacobi_arcdn",
+    "jacobi_epsilon",
+    "jacobi_zeta",
+]
 _FIELDS = ("sn", "cn", "dn")
 _NEAR_LIMIT, _UNAVAILABLE = 1, 2
 _BAD_STD_DEV, _BAD_CORRELATION, _NO_OUTPUT = 8, 9, 10
@@ -59,7 +87,10 @@ def _correlation(xs: list, sds: list[float]) -> list[float] | None:
     linked = False
     for i in range(n):
         for j in range(i + 1, n):
-            if not (is_uncertain(xs[i]) and is_uncertain(xs[j])) or sds[i] * sds[j] == 0.0:
+            if (
+                not (is_uncertain(xs[i]) and is_uncertain(xs[j]))
+                or sds[i] * sds[j] == 0.0
+            ):
                 continue
             r = 0.0
             if xs[i] is xs[j]:
@@ -67,14 +98,18 @@ def _correlation(xs: list, sds: list[float]) -> list[float] | None:
             else:
                 cov = getattr(type(xs[i]), "covariance", None)
                 if callable(cov):
-                    r = max(-1.0, min(1.0, float(cov(xs[i], xs[j])) / (sds[i] * sds[j])))
+                    r = max(
+                        -1.0, min(1.0, float(cov(xs[i], xs[j])) / (sds[i] * sds[j]))
+                    )
             if r != 0.0:
                 corr[i * n + j] = corr[j * n + i] = r
                 linked = True
     return corr if linked else None
 
 
-def _propagate(name: str, nominals: list[float], sds: list[float], corr: list[float] | None, k: int):
+def _propagate(
+    name: str, nominals: list[float], sds: list[float], corr: list[float] | None, k: int
+):
     """Call rm_elliptic_<name>_propagate; return (std_dev, note, grad) lists."""
     from ._native import LIB, ErrorDetail
 
@@ -82,11 +117,24 @@ def _propagate(name: str, nominals: list[float], sds: list[float], corr: list[fl
     native = getattr(LIB, f"rm_elliptic_{name}_propagate")
     dbl = ct.POINTER(ct.c_double)
     native.restype = ct.c_int32
-    native.argtypes = [dbl, dbl, dbl, dbl, dbl, ct.POINTER(ct.c_int32), dbl, ct.POINTER(ErrorDetail)]
+    native.argtypes = [
+        dbl,
+        dbl,
+        dbl,
+        dbl,
+        dbl,
+        ct.POINTER(ct.c_int32),
+        dbl,
+        ct.POINTER(ErrorDetail),
+    ]
     value, std, cor = (ct.c_double * n)(*nominals), (ct.c_double * n)(*sds), None
     if corr is not None:
         cor = (ct.c_double * (n * n))(*corr)
-    out_v, out_s, out_g = (ct.c_double * k)(), (ct.c_double * k)(), (ct.c_double * (k * n))()
+    out_v, out_s, out_g = (
+        (ct.c_double * k)(),
+        (ct.c_double * k)(),
+        (ct.c_double * (k * n))(),
+    )
     out_n, detail = (ct.c_int32 * k)(), ErrorDetail()
     status = native(value, std, cor, out_v, out_s, out_n, out_g, ct.byref(detail))
     if status:
@@ -102,7 +150,11 @@ def _propagate(name: str, nominals: list[float], sds: list[float], corr: list[fl
         from ._errors import check
 
         check(status, detail)
-    return list(out_s), list(out_n), [list(out_g[j * n : (j + 1) * n]) for j in range(k)]
+    return (
+        list(out_s),
+        list(out_n),
+        [list(out_g[j * n : (j + 1) * n]) for j in range(k)],
+    )
 
 
 def _warn(notes: list[int], names: list[str]) -> None:
@@ -128,7 +180,14 @@ def _output(value: float, grad: list[float], xs: list) -> Any:
     return result
 
 
-def call(name: str, plain: Callable, names: list[str], args: tuple, kwargs: dict, error: TypeError):
+def call(
+    name: str,
+    plain: Callable,
+    names: list[str],
+    args: tuple,
+    kwargs: dict,
+    error: TypeError,
+):
     """Run the uncertain call of ``name``; re-raise ``error`` when no argument is uncertain."""
     if len(args) > len(names) or set(kwargs) - set(names):
         raise error
@@ -161,7 +220,9 @@ def call(name: str, plain: Callable, names: list[str], args: tuple, kwargs: dict
     for j, field in enumerate(_FIELDS):
         if notes[j] & 255 == _UNAVAILABLE or math.isnan(std[j]):
             values.append(None)
-            unavailable[field] = "jump: the value is not continuous within 2 std_dev of the inputs"
+            unavailable[field] = (
+                "jump: the value is not continuous within 2 std_dev of the inputs"
+            )
         else:
             values.append(_output(getattr(plain_result, field), grad[j], xs))
     return SnCnDnUncertain(*values, unavailable=unavailable)

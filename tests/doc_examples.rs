@@ -482,6 +482,9 @@ fn readme_and_guide_links_resolve() {
                 continue;
             }
             assert!(!is_readme, "README links must be absolute: {target}");
+            if target.starts_with("https://") {
+                continue; // the language line and footer of a user page
+            }
             let resolved = page.parent().unwrap().join(target);
             let resolved = resolved
                 .canonicalize()
@@ -536,8 +539,8 @@ fn guide_rust_blocks_match_runnable_examples() {
             continue;
         }
         if page == "numbers-with-an-uncertainty" {
-            // The page shows C# only; no Rust example exists for it.
-            assert!(blocks.is_empty(), "{page}: no Rust example");
+            // tests/guide_uncertainty.rs runs the Rust example of this page.
+            assert_eq!(blocks.len(), 1, "{page}: one Rust example");
             continue;
         }
         assert_eq!(blocks.len(), 1, "{page}: one runnable example");

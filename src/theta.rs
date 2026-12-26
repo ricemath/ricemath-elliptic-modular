@@ -194,6 +194,11 @@ fn theta<T: Float>(
 /// - [`theta4`]: the alternating integer cosine series.
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta1`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, false, None)
 }
@@ -236,6 +241,11 @@ pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`crate::parameter_from_nome`]: recover the real parameter using theta-null sums.
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta2`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, false, None)
 }
@@ -278,6 +288,11 @@ pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`crate::nome()`]: obtain a real nome from an elliptic parameter.
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta3`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, false, None)
 }
@@ -320,6 +335,11 @@ pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// - [`theta2`]: the half-integer cosine series.
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta4`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, false, None)
 }
@@ -342,6 +362,11 @@ pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// [`theta1`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta1_prime`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, true, None)
 }
@@ -364,6 +389,11 @@ pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// [`theta2`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta2_prime`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, true, None)
 }
@@ -386,6 +416,11 @@ pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// [`theta3`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta3_prime`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, true, None)
 }
@@ -408,6 +443,11 @@ pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// [`theta4`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta4_prime`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, true, None)
 }
@@ -435,6 +475,11 @@ pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// [`theta1_tau`], [`theta2_tau`], [`theta3_tau`], [`theta4_tau`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/theta.md#theta_tau`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>; 4], Error> {
     check_finite_c("tau", tau)?;
     if tau.im <= T::ZERO {
@@ -524,6 +569,10 @@ theta_tau_component! {
 /// [`theta_tau`], [`theta1`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Same method as [`theta_tau`]; see its references.
 pub fn theta1_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 0
 }
 
@@ -544,6 +593,10 @@ theta_tau_component! {
 /// [`theta_tau`], [`theta2`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Same method as [`theta_tau`]; see its references.
 pub fn theta2_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 1
 }
 
@@ -564,6 +617,10 @@ theta_tau_component! {
 /// [`theta_tau`], [`theta3`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Same method as [`theta_tau`]; see its references.
 pub fn theta3_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 2
 }
 
@@ -584,6 +641,10 @@ theta_tau_component! {
 /// [`theta_tau`], [`theta4`].
 ///
 /// Reading aid: [Wikipedia: Theta function](https://en.wikipedia.org/wiki/Theta_function).
+///
+/// # References
+///
+/// - Same method as [`theta_tau`]; see its references.
 pub fn theta4_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error>; 3
 }
 

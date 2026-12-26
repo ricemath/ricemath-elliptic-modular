@@ -1191,6 +1191,8 @@ printf "%.9f %+.9fi\n", $v->re, $v->im;
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change.
 
 Any argument of a real function can be a record `{ value => ..., std_dev => ... }`, mixed with plain numbers.

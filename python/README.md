@@ -1640,6 +1640,8 @@ The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/ma
 
 ## Uncertain numbers
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 A plain call does not change. A caller who has a measured number can pass an object that has the attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in any argument, mixed with plain numbers. The package does not import that library. The names, the order of the inputs and the value of the result are the same.
 
 ```text

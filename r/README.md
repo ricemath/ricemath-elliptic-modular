@@ -844,6 +844,8 @@ If you give a text, or more than one number, R gives a plain error.
 
 ## Uncertain numbers
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 A plain call does not change. A caller who has a measured number can give an object of the S3 class `uncertain` (a nominal value and a standard deviation `std_dev`) in any argument, mixed with plain numbers. The package needs no extra package for this: it knows only the class name and the accessors `nominal()` and `std_dev()`.
 
 ```r

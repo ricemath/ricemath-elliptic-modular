@@ -906,6 +906,8 @@ fprintf('%.12g %.12g\n', value.re, value.im);
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change.
 
 Any argument of a real function can be a scalar struct with the fields `value` and `std_dev`, mixed with plain numbers.

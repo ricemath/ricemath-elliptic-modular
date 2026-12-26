@@ -2136,6 +2136,8 @@ Hover over an error cell to read `input <name>: <reason>`. For example, `=ELLIPT
 
 ## Uncertain numbers
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Existing formulas do not change. This section is for a person who measures the inputs and wants a standard deviation (`std_dev`) for the result.
 
 A plain formula and the `_U` formula side by side (the standard deviation of `m` is 0.01):

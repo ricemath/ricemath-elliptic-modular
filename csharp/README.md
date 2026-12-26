@@ -1257,6 +1257,8 @@ The version text of the C library.
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change: the same methods, types, errors and result bits. A second method with the same name takes a `Measured` for each real argument, in the order of the plain method, and returns an `Uncertain`. Plain call:
 
 ```csharp

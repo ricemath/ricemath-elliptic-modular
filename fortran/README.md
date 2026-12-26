@@ -868,6 +868,8 @@ The source folder is https://github.com/ricemath/ricemath-elliptic-modular/tree/
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change. The module `ricemath_elliptic_uncertain` has a derived type `measured`
 (`value`, `std_dev`) and a generic interface with the plain name of each procedure; the plain
 procedures stay specific procedures of it.

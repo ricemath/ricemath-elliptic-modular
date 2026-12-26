@@ -1155,6 +1155,17 @@ The `Float` trait supports only `f32` and `f64`.
 The default `std` feature is on. When you turn it off, the crate builds as `no_std`.
 The crate allocates no memory and forbids unsafe code.
 
+## Numbers with an uncertainty
+
+You do not need this section to use the library. The calls above stay as they are.
+If an input is a measured number, you can pass a value and a standard deviation, and get both back.
+
+| Plain call | Uncertain call |
+|---|---|
+| `let k = ellipk(0.5_f64)?;` | `let r = ellipk_u(Measured::new(0.5_f64, 0.01)?)?;` |
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) has an example in each language.
+
 ## Accuracy
 
 We compared each function with values that we calculated at high precision (60 digits, and 400 digits for the nome). We also checked identities and transformations in Rust tests.

@@ -105,3 +105,30 @@ fn readme_has_no_repository_work_text() {
         );
     }
 }
+
+#[test]
+fn readme_uncertainty_comes_after_the_plain_call_and_is_short() {
+    // Given the README, when finding the first word uncertainty, then it is after the Quick start example.
+    let quick = heading_position("## Quick start");
+    let first = README
+        .to_lowercase()
+        .find("uncertain")
+        .expect("uncertainty section");
+    let plain_call = README
+        .find("let k = ellipk(m)?;")
+        .expect("plain call example");
+    assert!(
+        first > quick && first > plain_call,
+        "uncertainty before the plain call"
+    );
+    // Given the uncertainty section, when counting its lines, then there are 5 to 10 and the guide is linked.
+    let start = heading_position("## Numbers with an uncertainty");
+    let section = README[start..].split("\n## ").next().unwrap_or("");
+    let lines = section
+        .lines()
+        .skip(1)
+        .filter(|l| !l.trim().is_empty())
+        .count();
+    assert!((5..=10).contains(&lines), "{lines} lines");
+    assert!(section.contains("docs/guide/numbers-with-an-uncertainty.md"));
+}

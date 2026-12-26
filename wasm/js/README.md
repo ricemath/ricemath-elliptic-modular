@@ -1557,6 +1557,8 @@ A panic in the module is a `WebAssembly.RuntimeError`, not an `EllipticModularEr
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change: the same arguments give the same result bits and the same errors.
 
 A function with real inputs also takes a record `{value, stdDev}` for any argument, mixed with plain numbers.

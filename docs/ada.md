@@ -611,6 +611,8 @@ The package `Ricemath_Elliptic_Modular.Curve` ports the Rust module `curve`. It 
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change. This section is for a caller who has a measured number (value and
 standard deviation) for each input. The package `Ricemath_Elliptic_Modular.Uncertain` has an
 overload of each real function with the same name; it takes one `Measured` per input, in the

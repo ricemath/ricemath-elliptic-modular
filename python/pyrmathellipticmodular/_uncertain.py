@@ -17,13 +17,7 @@ from typing import Any
 from ._records import SnCnDn, SnCnDnUncertain
 
 # Functions of docs/uncertainty-scope.md that are in scope, with the number of outputs.
-SCOPE = (
-    "ellipk ellipe nome parameter_from_nome jacobi_sn jacobi_cn jacobi_dn jacobi_am "
-    "jacobi_sn_cn_dn carlson_rf carlson_rd carlson_rc ellipf ellipe_incomplete carlson_rj "
-    "carlson_rg ellippi ellippi_incomplete jacobi_sn_cn_dn_any_m jacobi_sn_any_m "
-    "jacobi_cn_any_m jacobi_dn_any_m jacobi_arcsn jacobi_arccn jacobi_arcdn jacobi_epsilon "
-    "jacobi_zeta"
-).split()
+SCOPE = ["ellipk", "ellipe", "nome", "parameter_from_nome", "jacobi_sn", "jacobi_cn", "jacobi_dn", "jacobi_am", "jacobi_sn_cn_dn", "carlson_rf", "carlson_rd", "carlson_rc", "ellipf", "ellipe_incomplete", "carlson_rj", "carlson_rg", "ellippi", "ellippi_incomplete", "jacobi_sn_cn_dn_any_m", "jacobi_sn_any_m", "jacobi_cn_any_m", "jacobi_dn_any_m", "jacobi_arcsn", "jacobi_arccn", "jacobi_arcdn", "jacobi_epsilon", "jacobi_zeta"]
 _FIELDS = ("sn", "cn", "dn")
 _NEAR_LIMIT, _UNAVAILABLE = 1, 2
 _BAD_STD_DEV, _BAD_CORRELATION, _NO_OUTPUT = 8, 9, 10
@@ -82,7 +76,7 @@ def _correlation(xs: list, sds: list[float]) -> list[float] | None:
 
 def _propagate(name: str, nominals: list[float], sds: list[float], corr: list[float] | None, k: int):
     """Call rm_elliptic_<name>_propagate; return (std_dev, note, grad) lists."""
-    from ._native import LIB, ErrorDetail  # noqa: PLC0415 - loads the C library on first use
+    from ._native import LIB, ErrorDetail
 
     n = len(nominals)
     native = getattr(LIB, f"rm_elliptic_{name}_propagate")
@@ -105,7 +99,7 @@ def _propagate(name: str, nominals: list[float], sds: list[float], corr: list[fl
                 _NO_OUTPUT: (UnavailableError, "unavailable"),
             }[kind]
             raise cls(text, field or "std_dev", reason)
-        from ._errors import check  # noqa: PLC0415
+        from ._errors import check
 
         check(status, detail)
     return list(out_s), list(out_n), [list(out_g[j * n : (j + 1) * n]) for j in range(k)]

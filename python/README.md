@@ -1223,6 +1223,24 @@ The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/ma
 - The `float` result is the 64-bit value of the core, with the sign of zero. The `_f32` result is a 32-bit value, widened to a Python `float` without change.
 - `em.__version__` gives the version of the compiled core.
 
+## Uncertain numbers
+
+A plain call does not change. A caller who has a measured number can pass an object that has the attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in any argument, mixed with plain numbers. The package does not import that library. The names, the order of the inputs and the value of the result are the same.
+
+```python
+import pyrmathellipticmodular as em
+
+em.ellipk(0.5)                  # plain: 1.8540746773013717
+em.ellipk(Uncertain(0.5, 0.01)) # uncertain: same value, with std_dev
+```
+
+- The value of an uncertain result has the same bits as the plain result. The std_dev has the unit of the input.
+- The result is made with the operators of your objects, so a correlation with other numbers stays.
+- If a nominal value is within 2 standard deviations of the end of its range, the call gives the full result and `NearLimitWarning` (a `UserWarning`) that names the input.
+- `jacobi_sn_cn_dn` gives a `SnCnDnUncertain`. A field that is unavailable is `None`, and `unavailable` gives the reason. A function with one output raises `UnavailableError`.
+- A std_dev that is negative, infinite or NaN raises `BadStdDevError`.
+- Only the 64-bit functions with real inputs take uncertain numbers. The `_f32` functions, the complex functions and `reduce_tau` do not (see `docs/uncertainty-scope.md`).
+
 ## Accuracy
 The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function that has reference rows, in 64-bit and in 32-bit. A test checks that each documented function is in the report or has a stated reason why it is not.
 Each row compares a result with a high-precision reference value (mpmath at 60 digits), with `scipy.special` where it has the function, and with known identities.

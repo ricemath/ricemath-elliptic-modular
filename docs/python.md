@@ -92,6 +92,12 @@ through modular transformation. Weierstrass periods are 1 and `tau`.
 | `EllipticModularError` | `C status and error detail` | Base exception for C failures |
 | `Kind` | `rm_elliptic_error_kind` | IntEnum of the seven C error kinds |
 | `LibraryNotFoundError` | `Shared-library loader` | OSError on library load failure |
+| `NearLimitWarning` | `rm_elliptic_*_propagate` note 1 | UserWarning: an input is within 2 std_dev of its range end |
+| `UncertainError` | `rm_elliptic_*_propagate` | ValueError base of the uncertain-call errors |
+| `BadStdDevError` | `rm_elliptic_*_propagate` status 8 | A std_dev that is negative, infinite or NaN |
+| `BadCorrelationError` | `rm_elliptic_*_propagate` status 9 | A correlation matrix that is not valid |
+| `UnavailableError` | `rm_elliptic_*_propagate` status 10 | No output has an uncertain value |
+| `SnCnDnUncertain` | `rm_elliptic_jacobi_sn_cn_dn_propagate` | Frozen record: sn, cn, dn (uncertain or None) and `unavailable` |
 | `SnCnDn` | `rm_elliptic_sn_cn_dn / rm_elliptic_sn_cn_dn_f32` | Frozen record: sn, cn, dn (float) |
 | `SnCnDnComplex` | `rm_elliptic_sn_cn_dn_complex / rm_elliptic_sn_cn_dn_complex_f32` | Frozen record: sn, cn, dn (complex) |
 | `Theta` | `rm_elliptic_theta / rm_elliptic_theta_f32` | Frozen record: theta1, theta2, theta3, theta4 (complex) |
@@ -254,6 +260,25 @@ bits, status codes, and field names. The gate generates this stream from the
 Rust fixture replay; the Python tests do not regenerate or edit oracle fixtures.
 The thread comparison tests repeatability against serial calls, while the
 fixture replay separately checks agreement with the Rust results.
+
+## Uncertain numbers
+
+The plain call does not change. Real-input functions that `uncertainty-scope.md` marks in scope also
+accept objects with the attributes `nominal` and `std_dev`, in any argument and mixed with plain
+numbers. The plain path runs first; the attributes are read only after it raised `TypeError`. The
+package never imports an uncertainty library.
+
+```python
+em.ellipk(0.5)                   # plain call
+em.ellipk(Uncertain(0.5, 0.01))  # uncertain call, same name
+```
+
+The value has the bits of the plain call. The result is `value + sum(g[i] * (x[i] - x[i].nominal))`,
+made with the operators of your objects, so correlations survive. The gradient g, the warnings and
+the unavailable outputs come from the C functions that end in `_propagate`. When two inputs are
+correlated and their type has a `covariance(a, b)` method, the correlation matrix goes to the C call;
+the same object in two arguments has correlation 1. Batch arrays, `_f32` functions and complex
+functions take no uncertain number.
 
 ## Example
 

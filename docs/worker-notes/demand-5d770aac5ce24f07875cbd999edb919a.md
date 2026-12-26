@@ -13,3 +13,4 @@ package test green: 460 tests. next: gate.sh step, release-ci.yml, capi test, ch
 gate step + Cargo include done; now release-ci.yml
 release-ci.yml + template + cross.toml done; next mjs test, ci-template.md, CHANGELOG, aarch64 check
 mjs test pass, changelog+docs done; checking aarch64
+all done; committing

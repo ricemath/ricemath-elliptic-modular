@@ -78,6 +78,54 @@ is
       end;
    end Sin_Complex;
 
+   procedure Series_Term
+     (N     : Positive;
+      J_Int : Natural;
+      H     : Real;
+      L, W  : Complex;
+      V, D  : out Complex);
+
+   procedure Series_Term
+     (N     : Positive;
+      J_Int : Natural;
+      H     : Real;
+      L, W  : Complex;
+      V, D  : out Complex)
+   is
+      E  : constant Complex := Scale (L, H * H);
+      Iw : constant Complex := (0.0, 2.0 * H) * W;
+      A  : constant Complex := Exp (E + Iw);
+      B  : constant Complex := Exp (E - Iw);
+   begin
+      if N = 1 then
+         --  For a large imaginary part, exp(E) is applied to the
+         --  combined exponents, as in src/theta.rs, so that the
+         --  sine does not overflow before exp(E) scales it back.
+         if 2.0 * H * abs W.Im > 1.0 then
+            V := (A - B) * (0.0, -1.0);
+         else
+            V := Scale (Exp (E), 2.0) * Sin_Complex (Scale (W, 2.0 * H));
+         end if;
+         D := Scale (A + B, 2.0 * H);
+      else
+         V := A + B;
+         D := (A - B) * (0.0, 2.0 * H);
+      end if;
+      if (N = 1 or else N = 4) and then J_Int mod 2 /= 0 then
+         V := -V;
+         D := -D;
+      end if;
+   end Series_Term;
+
+   function Sum_Flipped (N : Positive; K, N1 : Real) return Boolean;
+
+   function Sum_Flipped (N : Positive; K, N1 : Real) return Boolean is
+      Flip_K : constant Boolean := (N = 1 or else N = 4) and then Odd (K);
+      Flip_N : constant Boolean := (N = 1 or else N = 2) and then Odd (N1);
+   begin
+      return Flip_K /= Flip_N;
+   end Sum_Flipped;
+
    function Theta
      (N          : Positive;
       Z, Q       : Complex;
@@ -94,8 +142,6 @@ is
         Ops.From_F64 (Long_Float (Real'Machine_Mantissa + 4) * C64_Ln2);
       Sum, Prime : Complex;
       Converged  : Boolean := False;
-      Flip_K     : Boolean;
-      Flip_N     : Boolean;
    begin
       if not Has_Log then
          Check_Input (Z, Q, Modulus, Err, Ok);
@@ -121,31 +167,10 @@ is
             J_Int  : constant Natural := (if N <= 2 then Term else Term + 1);
             J      : constant Real := Real (J_Int);
             H      : constant Real := (if N <= 2 then J + 0.5 else J);
-            E      : constant Complex := Scale (L, H * H);
-            Iw     : constant Complex := (0.0, 2.0 * H) * W;
-            A      : constant Complex := Exp (E + Iw);
-            B      : constant Complex := Exp (E - Iw);
             V, D   : Complex;
             Weight : Real;
          begin
-            if N = 1 then
-               --  For a large imaginary part, exp(E) is applied to the
-               --  combined exponents, as in src/theta.rs, so that the
-               --  sine does not overflow before exp(E) scales it back.
-               if 2.0 * H * abs W.Im > 1.0 then
-                  V := (A - B) * (0.0, -1.0);
-               else
-                  V := Scale (Exp (E), 2.0) * Sin_Complex (Scale (W, 2.0 * H));
-               end if;
-               D := Scale (A + B, 2.0 * H);
-            else
-               V := A + B;
-               D := (A - B) * (0.0, 2.0 * H);
-            end if;
-            if (N = 1 or else N = 4) and then J_Int mod 2 /= 0 then
-               V := -V;
-               D := -D;
-            end if;
+            Series_Term (N, J_Int, H, L, W, V, D);
             Prime := Prime + D;
             Sum := Sum + V;
             Weight := (if Derivative then Ops.Ln (1.0 + 2.0 * H) else 0.0);
@@ -169,9 +194,7 @@ is
       if Derivative then
          Sum := Prime - (0.0, 2.0 * K) * Sum;
       end if;
-      Flip_K := (N = 1 or else N = 4) and then Odd (K);
-      Flip_N := (N = 1 or else N = 2) and then Odd (N1);
-      if Flip_K /= Flip_N then
+      if Sum_Flipped (N, K, N1) then
          Sum := -Sum;
       end if;
       return Value_C (F * Sum);

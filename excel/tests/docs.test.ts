@@ -79,6 +79,8 @@ await test("Given the document, when checked, then all IDs, required sections an
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`\`ELLIPTIC.${id}\``), `Missing Excel name ${id}`);
   }
+  assert.ok(document.includes("\n## Uncertain numbers\n"), "Missing section Uncertain numbers");
+  assert.ok(document.includes("Existing formulas do not change."), "Missing unchanged sentence");
   for (const section of [
     "Install",
     "Quick start",
@@ -135,6 +137,7 @@ await test("Given each function section, when its example is replayed, then the 
   const metadata = JSON.parse(
     readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
   ) as { functions: { id: string }[] };
+  metadata.functions = metadata.functions.filter(({ id }) => !id.endsWith("_U"));
   const body = document.slice(
     document.indexOf("\n## Functions\n"),
     document.indexOf("\n## Errors\n"),

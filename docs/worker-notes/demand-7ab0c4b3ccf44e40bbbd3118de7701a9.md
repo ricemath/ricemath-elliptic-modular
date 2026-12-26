@@ -5,3 +5,4 @@ wasm lib.rs: curve fns 54..72 added (hi/lo f64 pairs); next build, then JS wrapp
 committed wasm rust part; next js wrapper+d.ts
 js wrapper + d.ts written; building wasm, tsc, check-types
 wasm+js done & tested (wasm/tests/curve.mjs). next: run other wasm tests, excel, docs
+excel/src functions.ts+register.ts written (21 fns, text for 64-bit); next generate functions.json, fix tests, docs

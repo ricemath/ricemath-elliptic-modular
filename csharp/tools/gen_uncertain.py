@@ -4,14 +4,13 @@ Run from the repository root: python3 -I csharp/tools/gen_uncertain.py
 """
 
 import re
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from names import pas  # shared helper
+
 HEADER = Path("capi/include/ricemath_elliptic_uncertain.h").read_text(encoding="utf-8").split("\n")
-
-
-def pas(s: str) -> str:
-    """Return the PascalCase form of a snake_case name."""
-    return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
 
 
 def doc(s: str) -> str:

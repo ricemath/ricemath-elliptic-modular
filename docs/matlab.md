@@ -892,6 +892,26 @@ fprintf('%.12g %.12g\n', value.re, value.im);
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
 
+## Numbers with an uncertainty
+
+Plain calls do not change.
+
+Any argument of a real function can be a scalar struct with the fields `value` and `std_dev`, mixed with plain numbers.
+
+```matlab
+k = ricemath.ellipticmodular.ellipk(0.5);                                   % plain call
+r = ricemath.ellipticmodular.ellipk(struct('value', 0.5, 'std_dev', 0.01)); % uncertain call
+% r.value, r.std_dev, r.gradient, r.unavailable
+```
+
+- The inputs count as independent. Where they are not, use the gradient with your own correlation.
+- A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`.
+- When the nominal value plus or minus 2 standard deviations leaves the range of an input, the call uses `warning` with the identifier `ricemath:ellipticmodular:near_limit`.
+- An output with no uncertain value is `NaN`; `unavailable` maps its name to the reason.
+- An array of structs is not in scope and gives an error.
+- An `Uncertain` object of the RiceMath uncertain library is a handle inside a plain double. The gateway cannot recognize it, so it cannot give an error: do not pass one.
+- Functions with a Complex argument are not in scope.
+
 ## Errors
 
 The one-output public form is `r = ricemath.ellipticmodular.ellipk(m)`.

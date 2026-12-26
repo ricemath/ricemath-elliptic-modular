@@ -6,13 +6,19 @@ ctypes layer over the C library. Both have the same names, signatures and error 
 
 import importlib
 
-from . import _records
+from . import _records, _table, _uncertain
 
 _RECORDS = {
     "SnCnDn": _records.SnCnDn,
     "SnCnDnComplex": _records.SnCnDnComplex,
     "Theta": _records.Theta,
     "Reduced": _records.Reduced,
+    "SnCnDnUncertain": _records.SnCnDnUncertain,
+    "NearLimitWarning": _uncertain.NearLimitWarning,
+    "UncertainError": _uncertain.UncertainError,
+    "BadStdDevError": _uncertain.BadStdDevError,
+    "BadCorrelationError": _uncertain.BadCorrelationError,
+    "UnavailableError": _uncertain.UnavailableError,
 }
 __all__: list[str]
 try:
@@ -56,4 +62,7 @@ else:
         | {e.__name__: e for e in _errors.ERRORS}
         | _functions.EXPORTED
     )
+for _name in _uncertain.SCOPE:  # the uncertain path runs only after the plain call raised TypeError
+    for _suffix in ("",):
+        _exports[_name] = _uncertain.wrap(_name, _exports[_name], _table.FUNCTIONS[_name].split())
 globals().update(_exports, __all__=list(_exports))

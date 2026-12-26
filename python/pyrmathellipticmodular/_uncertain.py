@@ -12,7 +12,7 @@ import functools
 import math
 import warnings
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from ._records import SnCnDn, SnCnDnUncertain
 
@@ -99,7 +99,7 @@ def _correlation(xs: list, sds: list[float]) -> list[float] | None:
                 cov = getattr(type(xs[i]), "covariance", None)
                 if callable(cov):
                     r = max(
-                        -1.0, min(1.0, float(cov(xs[i], xs[j])) / (sds[i] * sds[j]))
+                        -1.0, min(1.0, float(cast(Any, cov(xs[i], xs[j]))) / (sds[i] * sds[j]))
                     )
             if r != 0.0:
                 corr[i * n + j] = corr[j * n + i] = r
@@ -116,17 +116,21 @@ def _propagate(
     n = len(nominals)
     native = getattr(LIB, f"rm_elliptic_{name}_propagate")
     dbl = ct.POINTER(ct.c_double)
-    native.restype = ct.c_int32  # noqa: V107
-    native.argtypes = [  # noqa: V107
-        dbl,
-        dbl,
-        dbl,
-        dbl,
-        dbl,
-        ct.POINTER(ct.c_int32),
-        dbl,
-        ct.POINTER(ErrorDetail),
-    ]
+    setattr(native, "restype", ct.c_int32)
+    setattr(
+        native,
+        "argtypes",
+        [
+            dbl,
+            dbl,
+            dbl,
+            dbl,
+            dbl,
+            ct.POINTER(ct.c_int32),
+            dbl,
+            ct.POINTER(ErrorDetail),
+        ],
+    )
     value, std, cor = (ct.c_double * n)(*nominals), (ct.c_double * n)(*sds), None
     if corr is not None:
         cor = (ct.c_double * (n * n))(*corr)

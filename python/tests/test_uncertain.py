@@ -4,7 +4,7 @@ import math
 import types
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyrmathellipticmodular as em
 import pytest
@@ -151,4 +151,4 @@ def test_multi_output_result_has_an_uncertain_value_in_each_field() -> None:
     assert isinstance(r, em.SnCnDnUncertain)
     assert r.unavailable == {}
     assert "unavailable" in repr(r)
-    assert all(f.std_dev > 0 for f in (r.sn, r.cn, r.dn))
+    assert all(cast(Any, f).std_dev > 0 for f in (r.sn, r.cn, r.dn))

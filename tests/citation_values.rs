@@ -1,5 +1,6 @@
 //! One numeric check for each group of functions that the source register closes with a derivation
 //! (docs/methods/modular.md, eta.md and curve.md). The expected values come from the printed formulas.
+use core::f64::consts::PI;
 use ricemath_elliptic_modular::Complex;
 use ricemath_elliptic_modular::curve::{
     Curve, CurveFp, Point, euler_factor, frobenius_trace, point_count_work_len, sato_tate_angle,
@@ -8,12 +9,15 @@ use ricemath_elliptic_modular::eta::eisenstein_e2;
 use ricemath_elliptic_modular::modular::{
     eisenstein_e4, eisenstein_e6, modular_discriminant, weierstrass_g2, weierstrass_g3,
 };
-use std::f64::consts::PI;
 
-fn sigma(n: u64, k: u32) -> f64 {
+fn fl(x: i64) -> f64 {
+    f64::from(i32::try_from(x).unwrap())
+}
+
+fn sigma(n: u64, k: i32) -> f64 {
     (1..=n)
         .filter(|d| n % d == 0)
-        .map(|d| (d as f64).powi(k as i32))
+        .map(|d| fl(i64::try_from(d).unwrap()).powi(k))
         .sum()
 }
 
@@ -26,8 +30,8 @@ fn eisenstein_and_weierstrass_invariants_follow_the_q_series() {
     let q = (-2.0 * PI * 1.2).exp();
     let (mut e4, mut e6) = (1.0, 1.0);
     for n in 1..12_u64 {
-        e4 += 240.0 * sigma(n, 3) * q.powi(n as i32);
-        e6 -= 504.0 * sigma(n, 5) * q.powi(n as i32);
+        e4 += 240.0 * sigma(n, 3) * q.powi(i32::try_from(n).unwrap());
+        e6 -= 504.0 * sigma(n, 5) * q.powi(i32::try_from(n).unwrap());
     }
     let tau = Complex::new(0.0_f64, 1.2);
     assert!(rel(eisenstein_e4(tau).unwrap().re, e4) < 1e-13);
@@ -106,7 +110,7 @@ fn legendre(x: u64, p: u64) -> i64 {
 fn group_law_and_point_counts_over_a_prime_field() {
     let p = 97_u64;
     let c = CurveFp::new(2, 3, p).unwrap();
-    let mut count = p as i64 + 1;
+    let mut count = 98_i64;
     let mut pts = Vec::new();
     for x in 0..p {
         let f = (x * x % p * x + 2 * x + 3) % p;
@@ -117,8 +121,8 @@ fn group_law_and_point_counts_over_a_prime_field() {
             }
         }
     }
-    assert_eq!(c.point_count_legendre() as i64, count);
-    assert_eq!(pts.len() as i64 + 1, count);
+    assert_eq!(i64::try_from(c.point_count_legendre()).unwrap(), count);
+    assert_eq!(i64::try_from(pts.len()).unwrap() + 1, count);
     // Three points on a line have the sum 0: -(P+Q), P, Q are collinear.
     let (p1, q1) = (pts[3], pts[10]);
     let r = c.neg(c.add(p1, q1));
@@ -136,13 +140,16 @@ fn group_law_and_point_counts_over_a_prime_field() {
     }
     assert!(c.is_on_curve(c.double(p1)));
     // Lagrange: the order of the group kills every point.
-    assert_eq!(c.scalar_mul(p1, count as u64), Point::Infinity);
-    let a = frobenius_trace(p, count as u64).unwrap();
-    assert_eq!(a, p as i64 + 1 - count);
+    assert_eq!(
+        c.scalar_mul(p1, u64::try_from(count).unwrap()),
+        Point::Infinity
+    );
+    let a = frobenius_trace(p, u64::try_from(count).unwrap()).unwrap();
+    assert_eq!(a, 98 - count);
     let t = sato_tate_angle(a, p).unwrap();
-    assert!((2.0 * (p as f64).sqrt() * t.cos() - a as f64).abs() < 1e-9);
+    assert!((2.0 * fl(97).sqrt() * t.cos() - fl(a)).abs() < 1e-9);
     let ef = euler_factor(a, p, true, 1.0).unwrap();
-    assert!((ef - 1.0 / (1.0 - a as f64 / 97.0 + 1.0 / 97.0)).abs() < 1e-12);
+    assert!((ef - 1.0 / (1.0 - fl(a) / 97.0 + 1.0 / 97.0)).abs() < 1e-12);
     let bad = euler_factor(1, p, false, 1.0).unwrap();
     assert!((bad - 1.0 / (1.0 - 1.0 / 97.0)).abs() < 1e-12);
 }
@@ -155,5 +162,5 @@ fn baby_steps_and_giant_steps_agree_with_the_legendre_sum() {
     let n = c.point_count_bsgs(&mut work).unwrap();
     assert_eq!(n, c.point_count_legendre());
     let a = frobenius_trace(p, n).unwrap();
-    assert!(a * a <= 4 * p as i64);
+    assert!(a * a <= 4 * 10_007);
 }

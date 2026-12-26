@@ -535,6 +535,11 @@ fn guide_rust_blocks_match_runnable_examples() {
             assert!(blocks.is_empty(), "index has no examples");
             continue;
         }
+        if page == "numbers-with-an-uncertainty" {
+            // The page shows C# only; no Rust example exists for it.
+            assert!(blocks.is_empty(), "{page}: no Rust example");
+            continue;
+        }
         assert_eq!(blocks.len(), 1, "{page}: one runnable example");
         let name = format!("fn {}_block_1()", page.replace('-', "_"));
         let test = tests.split(&name).nth(1).expect("named test must exist");

@@ -18,6 +18,7 @@ internal static class Program
         CoverageTest.Run(failures);
         ErrorTest.Run(failures);
         ThreadsTest.Run(failures);
+        UncertainTest.Run(failures);
         if (failures.Count > 0)
         {
             foreach (string f in failures.GetRange(0, Math.Min(failures.Count, 30)))

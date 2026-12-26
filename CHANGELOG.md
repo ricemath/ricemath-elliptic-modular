@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Point counts over prime fields: `point_count_bsgs` (and `point_count`, its `_u` and `_propagate` forms) no longer loops forever. A random point tries at most 1000 values of `x`; the quadratic twist search is bounded by `p`; a curve with no usable random point returns `NoConvergence`. For `p < 101` the count is taken directly, so `CurveFp::new(24, 5, 5)` returns the direct count. Results that worked before do not change. Test: `tests/count_bounded.rs` (every curve over each prime 5 to 101).
+
 - Rust API change (for release 0.2.0; the package version does not change): the types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of the crate `ricemath-core` (alias `num_core`), exported again at the same paths, with `Fraction` too. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` of it into `uncertain::UncertainError` keeps the same inputs, reasons and texts. `WarningKind` has one more variant, `OutsideCalibration`. The `Float` trait has `MeasuredFloat` as a supertrait. No result, warning or error text changes; the C, WebAssembly and Python interfaces do not change. Test: `tests/shared_measured.rs`.
 
 - CI: the `gate` workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push.

@@ -53,6 +53,10 @@ typedef struct { rm_elliptic_complex_f32 theta1; rm_elliptic_complex_f32 theta2;
 typedef struct { rm_elliptic_complex tau; int64_t a; int64_t b; int64_t c; int64_t d; uint8_t eta_root; } rm_elliptic_reduced;
 typedef struct { rm_elliptic_complex_f32 tau; int64_t a; int64_t b; int64_t c; int64_t d; uint8_t eta_root; } rm_elliptic_reduced_f32;
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_elliptic_error_detail;
+typedef struct { uint64_t lo; int64_t hi; } rm_elliptic_i128;
+typedef struct { rm_elliptic_i128 num; rm_elliptic_i128 den; } rm_elliptic_fraction;
+typedef struct { int32_t infinity; uint64_t x; uint64_t y; } rm_elliptic_point;
+typedef struct { double value; double tail_bound; } rm_elliptic_l_value;
 /* The complete elliptic integral of the first kind `K(m)`. */
 int32_t rm_elliptic_ellipk(double m, double *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_ellipk_f32(float m, float *out, rm_elliptic_error_detail *detail);
@@ -215,6 +219,44 @@ int32_t rm_elliptic_weierstrass_zeta_f32(rm_elliptic_complex_f32 z, rm_elliptic_
 /* Weierstrass sigma for periods 1 and tau. */
 int32_t rm_elliptic_weierstrass_sigma(rm_elliptic_complex z, rm_elliptic_complex tau, rm_elliptic_complex *out, rm_elliptic_error_detail *detail);
 int32_t rm_elliptic_weierstrass_sigma_f32(rm_elliptic_complex_f32 z, rm_elliptic_complex_f32 tau, rm_elliptic_complex_f32 *out, rm_elliptic_error_detail *detail);
+/* The discriminant of y^2 = x^3 + a x + b (exact). */
+int32_t rm_elliptic_curve_discriminant(int64_t a, int64_t b, rm_elliptic_i128 *out, rm_elliptic_error_detail *detail);
+/* The j-invariant as a double. */
+int32_t rm_elliptic_curve_j_invariant(int64_t a, int64_t b, double *out, rm_elliptic_error_detail *detail);
+/* The j-invariant as a reduced fraction. */
+int32_t rm_elliptic_curve_j_invariant_fraction(int64_t a, int64_t b, rm_elliptic_fraction *out, rm_elliptic_error_detail *detail);
+/* 1 when the point is on the curve over F_p. */
+int32_t rm_elliptic_curve_is_on_curve(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, int32_t *out, rm_elliptic_error_detail *detail);
+/* The negative of a point. */
+int32_t rm_elliptic_curve_neg(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+/* The sum of two points. */
+int32_t rm_elliptic_curve_add(int64_t a, int64_t b, uint64_t p, rm_elliptic_point p1, rm_elliptic_point p2, rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+/* Twice a point. */
+int32_t rm_elliptic_curve_double(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+/* The point k P. */
+int32_t rm_elliptic_curve_scalar_mul(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, uint64_t k, rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+/* The number of points over F_p; work has work_len values. */
+int32_t rm_elliptic_curve_point_count(int64_t a, int64_t b, uint64_t p, uint64_t *work, size_t work_len, uint64_t *out, rm_elliptic_error_detail *detail);
+/* The number of points over F_p by the Legendre sum. */
+int32_t rm_elliptic_curve_point_count_legendre(int64_t a, int64_t b, uint64_t p, uint64_t *out, rm_elliptic_error_detail *detail);
+/* The number of points over F_p by baby and giant steps. */
+int32_t rm_elliptic_curve_point_count_bsgs(int64_t a, int64_t b, uint64_t p, uint64_t *work, size_t work_len, uint64_t *out, rm_elliptic_error_detail *detail);
+/* The Frobenius trace p + 1 - count. */
+int32_t rm_elliptic_frobenius_trace(uint64_t p, uint64_t count, int64_t *out, rm_elliptic_error_detail *detail);
+/* The Sato-Tate angle acos(a_p / (2 sqrt p)). */
+int32_t rm_elliptic_sato_tate_angle(int64_t a_p, uint64_t p, double *out, rm_elliptic_error_detail *detail);
+/* The Euler factor at s; good is 0 or 1. */
+int32_t rm_elliptic_euler_factor(int64_t a_p, uint64_t p, int32_t good, double s, double *out, rm_elliptic_error_detail *detail);
+/* Work values that the point count needs for the prime p. */
+size_t rm_elliptic_curve_point_count_work_len(uint64_t p);
+/* 1 when n is prime, else 0. */
+int32_t rm_elliptic_curve_is_prime(uint64_t n);
+/* L-series coefficients a(1) to a(n) from the traces ap; bad[i] is 0 or 1. */
+int32_t rm_elliptic_l_coefficients(const int64_t *ap, const uint8_t *bad, size_t n, int64_t *out, size_t out_len, rm_elliptic_error_detail *detail);
+/* The sum of a_n n^-s with a bound of the rest. */
+int32_t rm_elliptic_l_series(const int64_t *coeffs, size_t n, double s, rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);
+/* The L-series value at 1 from the conductor and the root number. */
+int32_t rm_elliptic_l_value_at_1(const int64_t *coeffs, size_t n, uint64_t conductor, int32_t root_number, rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);
 double rm_elliptic_theta_q_max(void);
 size_t rm_elliptic_reduce_max_steps(void);
 int32_t rm_elliptic_error_kind(int32_t code);

@@ -60,7 +60,7 @@ _CURVE_NAMES = (
 )
 FUNCTION_NAMES = (
     tuple(entry.strip().split(":")[0] for entry in _FUNCTION_ROWS.split(";") if entry.strip())
-    + tuple(_CURVE_NAMES)
+    + _CURVE_NAMES
 )
 # No current fixture-backed function takes an integer input. Keep integer slots
 # explicit so the same decoder can be used by concurrent-call replay tests.

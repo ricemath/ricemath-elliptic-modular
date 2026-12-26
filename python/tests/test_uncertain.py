@@ -3,6 +3,7 @@
 import math
 import types
 import warnings
+from itertools import starmap
 from pathlib import Path
 from typing import Any, cast
 
@@ -33,7 +34,7 @@ class Meas:
 
     def _lin(self, other: "Meas | float", sign: float) -> "Meas":
         o = other if isinstance(other, Meas) else Meas(other)
-        terms = dict(self.terms)
+        terms = self.terms.copy()
         for key, c in o.terms.items():
             terms[key] = terms.get(key, 0.0) + sign * c
         return Meas(self.nominal + sign * o.nominal, terms=terms)
@@ -78,7 +79,7 @@ def test_reference_rows_replay_in_python() -> None:
     assert len(rows) >= 40
     for name, args, grads in rows:
         func = getattr(em, name)
-        got = func(*[Meas(a, s) for a, s in zip(args, STD_DEVS, strict=False)])
+        got = func(*starmap(Meas, zip(args, STD_DEVS, strict=False)))
         want = math.sqrt(sum((g * s) ** 2 for g, s in zip(grads, STD_DEVS, strict=False)))
         assert got.nominal.hex() == func(*args).hex(), name
         assert abs(got.std_dev - want) <= 1e-9 * want, (name, got.std_dev, want)

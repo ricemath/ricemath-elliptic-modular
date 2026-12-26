@@ -150,7 +150,7 @@ def _propagate(
     return (
         list(out_s),
         list(out_n),
-        [list(out_g[j * n : (j + 1) * n]) for j in range(k)],
+        [out_g[j * n : (j + 1) * n] for j in range(k)],
     )
 
 

@@ -26,6 +26,7 @@ Ops.uncertain <- function(e1, e2) {
   }
   meas(if (sign > 0) a$nominal + b$nominal else a$nominal - b$nominal, terms = terms)
 }
+registerS3method("Ops", "uncertain", Ops.uncertain)
 
 test_that("reference rows replay in R with the bits of the plain value", {
   path <- file.path(Sys.getenv("RICEMATH_ELLIPTIC_ROOT"), "tests/data/uncertain_reference.tsv")

@@ -394,9 +394,9 @@ fn call_curve(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
     let mut r = Reader { args, at: 0 };
     let mut v = Vec::new();
     match function {
-        54..=66 => curve_basic(function, &mut r, v)?,
-        67..=69 => curve_trace(function, &mut r, v)?,
-        _ => curve_l(function, &mut r, v)?,
+        54..=66 => curve_basic(function, &mut r, &mut v)?,
+        67..=69 => curve_trace(function, &mut r, &mut v)?,
+        _ => curve_l(function, &mut r, &mut v)?,
     }
     out.extend(v);
     Ok(())
@@ -473,10 +473,7 @@ fn curve_trace(function: u32, r: &mut Reader<'_>, v: &mut Vec<f64>) -> Result<()
         67 => {
             let (p, count) = (r.u64()?, r.u64()?);
             r.done()?;
-            put_i64(
-                v,
-                core(curve::frobenius_trace(p, count), &["p", "count"])?,
-            );
+            put_i64(v, core(curve::frobenius_trace(p, count), &["p", "count"])?);
         }
         68 => {
             let (a_p, p) = (r.i64()?, r.u64()?);
@@ -498,63 +495,60 @@ fn curve_trace(function: u32, r: &mut Reader<'_>, v: &mut Vec<f64>) -> Result<()
 
 fn curve_l(function: u32, r: &mut Reader<'_>, v: &mut Vec<f64>) -> Result<(), Fault> {
     let args = r.args;
-    match function {
-        70 => {
-            if args.len() % 3 != 0 {
-                return bad("wrong argument count");
-            }
-            let n = args.len() / 3;
-            let mut ap = Vec::with_capacity(n);
-            for _ in 0..n {
-                ap.push(r.i64()?);
-            }
-            let mut flags = Vec::with_capacity(n);
-            for _ in 0..n {
-                flags.push(r.flag()?);
-            }
-            let mut coeffs = vec![0i64; n];
+    if function == 70 {
+        if args.len() % 3 != 0 {
+            return bad("wrong argument count");
+        }
+        let n = args.len() / 3;
+        let mut ap = Vec::with_capacity(n);
+        for _ in 0..n {
+            ap.push(r.i64()?);
+        }
+        let mut flags = Vec::with_capacity(n);
+        for _ in 0..n {
+            flags.push(r.flag()?);
+        }
+        let mut coeffs = vec![0i64; n];
+        core(
+            curve::l_coefficients(&ap, &flags, &mut coeffs),
+            &["ap", "bad", "n", "out"],
+        )?;
+        for c in coeffs {
+            put_i64(v, c);
+        }
+    } else {
+        let (conductor, root, s) = if function == 72 {
+            let n = r.u64()?;
+            let w = r.slot()?.to_bits();
+            let w = if w == 1.0f64.to_bits() {
+                1
+            } else if w == (-1.0f64).to_bits() {
+                -1
+            } else {
+                return bad("the root number is 1 or -1");
+            };
+            (n, w, 0.0)
+        } else {
+            (0, 0, r.slot()?)
+        };
+        let rest = args.len().saturating_sub(r.at);
+        if rest % 2 != 0 {
+            return bad("wrong argument count");
+        }
+        let mut coeffs = Vec::with_capacity(rest / 2);
+        for _ in 0..rest / 2 {
+            coeffs.push(r.i64()?);
+        }
+        let lv = if function == 72 {
             core(
-                curve::l_coefficients(&ap, &flags, &mut coeffs),
-                &["ap", "bad", "n", "out"],
-            )?;
-            for c in coeffs {
-                put_i64(v, c);
-            }
-        }
-        _ => {
-            let (conductor, root, s) = if function == 72 {
-                let n = r.u64()?;
-                let w = r.slot()?.to_bits();
-                let w = if w == 1.0f64.to_bits() {
-                    1
-                } else if w == (-1.0f64).to_bits() {
-                    -1
-                } else {
-                    return bad("the root number is 1 or -1");
-                };
-                (n, w, 0.0)
-            } else {
-                (0, 0, r.slot()?)
-            };
-            let rest = args.len().saturating_sub(r.at);
-            if rest % 2 != 0 {
-                return bad("wrong argument count");
-            }
-            let mut coeffs = Vec::with_capacity(rest / 2);
-            for _ in 0..rest / 2 {
-                coeffs.push(r.i64()?);
-            }
-            let lv = if function == 72 {
-                core(
-                    curve::l_value_at_1(&coeffs, conductor, root),
-                    &["coeffs", "n", "conductor", "root_number"],
-                )?
-            } else {
-                core(curve::l_series(&coeffs, s), &["coeffs", "n", "s"])?
-            };
-            v.push(lv.value);
-            v.push(lv.tail_bound);
-        }
+                curve::l_value_at_1(&coeffs, conductor, root),
+                &["coeffs", "n", "conductor", "root_number"],
+            )?
+        } else {
+            core(curve::l_series(&coeffs, s), &["coeffs", "n", "s"])?
+        };
+        v.push(lv.value);
+        v.push(lv.tail_bound);
     }
     Ok(())
 }

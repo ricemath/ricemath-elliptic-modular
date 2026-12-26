@@ -1431,6 +1431,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
+
 ## Curves over prime fields
 
 These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b, over the field with p elements (p prime, 5 or more, below 2^62), and on Frobenius traces and L-series. They have a double form only. They are not constant time: do not use them for cryptography.

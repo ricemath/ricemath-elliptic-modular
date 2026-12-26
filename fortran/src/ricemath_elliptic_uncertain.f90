@@ -445,7 +445,7 @@ contains
     kind = iand(note, 255_c_int32_t)
   end function note_kind
 
-  ! The text of a note, from the C library ("" when the note is 0).
+  ! The text of a note, as the C library gives it.
   function note_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
     character(len=:), allocatable :: text

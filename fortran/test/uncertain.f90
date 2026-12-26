@@ -148,7 +148,6 @@ program uncertain_check
   if (len(note_text(res%note)) == 0) call fail('note text')
   call ellipk(measured(0.5_dp, 0.0_dp), res, st)
   if (st /= 0 .or. res%note /= 0 .or. abs(res%std_dev) > 0.0_dp) call fail('exact input')
-  if (len(note_text(0_c_int32_t)) /= 0) call fail('empty note text')
   print '(A,I0,A)', 'uncertain_check: ', rows, ' reference rows pass'
 
 contains

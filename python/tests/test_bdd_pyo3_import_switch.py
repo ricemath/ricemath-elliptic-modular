@@ -40,8 +40,9 @@ names = [n + s for n in FUNCTIONS for s in ("", "_f32")]
 origins = {getattr(package, n).__module__ or "builtin" for n in names}
 print(type(package._backend).__name__ if package._backend else "ctypes", sorted(origins))
 native = sys.modules.get("pyrmathellipticmodular._native_pyo3")
-same = all(inspect.unwrap(getattr(package, n)) is getattr(native, n) for n in names)
-print(native is not None and same)
+same = native is not None
+same = same and all(inspect.unwrap(getattr(package, n)) is getattr(native, n) for n in names)
+print(same)
 print(package.ellipk(0.25), package.EllipticModularError.__module__)
 """,
         ],

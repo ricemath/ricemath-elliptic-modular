@@ -182,6 +182,27 @@ final class Native {
         }
     }
 
+    /** Calls a _propagate function: seven pointers and the error detail. */
+    static void propagate(Arena arena, String name, MemorySegment... p) {
+        MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+        MethodHandle h = HANDLES.computeIfAbsent(name, n -> {
+            MemoryLayout[] args = new MemoryLayout[8];
+            java.util.Arrays.fill(args, ValueLayout.ADDRESS);
+            return link(n, FunctionDescriptor.of(ValueLayout.JAVA_INT, args));
+        });
+        List<Object> all = new ArrayList<>(List.of((Object[]) p));
+        all.add(detail);
+        int code;
+        try {
+            code = (Integer) h.invokeWithArguments(all);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+        if (code != 0) {
+            throw error(code, detail);
+        }
+    }
+
     /** Calls rm_elliptic_l_coefficients, whose result buffer is followed by its length. */
     static void callCoefficients(Arena arena, MemorySegment ap, MemorySegment bad, long n, MemorySegment out) {
         MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
@@ -196,6 +217,18 @@ final class Native {
         }
         if (code != 0) {
             throw error(code, detail);
+        }
+    }
+
+    /** Gives the text of a note, read by the C library. */
+    static String noteText(int note) {
+        MethodHandle h = HANDLES.computeIfAbsent("rm_elliptic_note_text",
+                n -> link(n, FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT)));
+        try {
+            MemorySegment text = (MemorySegment) h.invoke(note);
+            return text.reinterpret(256).getString(0);
+        } catch (Throwable t) {
+            throw rethrow(t);
         }
     }
 

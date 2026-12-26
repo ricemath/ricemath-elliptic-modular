@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Curves over prime fields in WebAssembly, JavaScript (`BigInt` for 64-bit whole numbers) and Excel (text for numbers of more than 15 digits, 21 new `ELLIPTIC.` functions), with tests `wasm/tests/curve.mjs` and `excel/tests/curve.test.ts` against `tests/data/curve.tsv`.
 - Curves over prime fields in Go (`go/curve.go`) and Ada (`Ricemath_Elliptic_Modular.Curve`) with tests against `tests/data/curve.tsv`; WebAssembly, JavaScript and Excel follow in a later task.
 - Python (ctypes layer): the curve functions (`curve_*`, `frobenius_trace`, `sato_tate_angle`, `euler_factor`, `l_coefficients`, `l_series`, `l_value_at_1`), test `python/tests/test_curve.py`
 - C library: exports for the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`), `double` only; `tools/gen_capi.py` writes them to the header. Other languages follow in later tasks.

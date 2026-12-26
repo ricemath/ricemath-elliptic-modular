@@ -212,7 +212,7 @@ def call(
     std, notes, grad = _propagate(name, nominals, sds, _correlation(xs, sds), k)
     _warn(notes, names)
     if k == 1:
-        return _output(plain_result, grad[0], xs)
+        return _output(cast("float", plain_result), grad[0], xs)
     values, unavailable = [], {}
     for j, field in enumerate(_FIELDS):
         if notes[j] & 255 == _UNAVAILABLE or math.isnan(std[j]):

@@ -869,6 +869,22 @@ The source folder is https://github.com/ricemath/ricemath-elliptic-modular/tree/
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The module `ricemath_elliptic_uncertain` has a derived type `measured`
+(`value`, `std_dev`) and a generic interface with the plain name of each procedure; the plain
+procedures stay specific procedures of it.
+
+```fortran
+call ellipk(0.5_dp, k, status)                           ! plain
+call ellipk(measured(0.5_dp, 0.002_dp), r, status)       ! uncertain: r%value, r%std_dev, r%gradient
+```
+
+An optional last argument `corr` is the correlation matrix. Read `r%note` (0: nothing to report;
+kind `note_kind(r%note)` 1 near_limit, 2 unavailable) and `note_text(r%note)`. A near_limit call has
+status 0. The test `fortran/test/uncertain.f90` replays `tests/data/uncertain_reference.tsv`.
+
+
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

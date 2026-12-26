@@ -576,6 +576,16 @@ The source folder is https://github.com/ricemath/ricemath-elliptic-modular/tree/
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The copybook `RMELLIPT-U.cpy` has entries that end in `-U`
+(`RM-VALUES-U`, `RM-STD-DEVS-U`, `RM-CORR-U`, `RM-OUT-VALUES-U`, `RM-OUT-NOTES-U` and more). Call
+the C function with the ending `_propagate`, for example `rm_elliptic_ellipk_propagate`, with the
+arrays BY REFERENCE; read the note field `RM-OUT-NOTE-U` and the text with `rmc_note_text`.
+The example `cobol/examples/uncertain.cob` tests the note; `cobol/tests/uncertain_replay.cob`
+replays `tests/data/uncertain_reference.tsv`.
+
+
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

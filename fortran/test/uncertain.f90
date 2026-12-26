@@ -10,7 +10,7 @@ program uncertain_check
   character(len=1024) :: path, line
   character(len=64) :: f(9)
   integer :: u, ios, rows, nin, i
-  real(dp) :: a(4), g(4), want, plain
+  real(dp) :: a(4), g(4), want, plain, cm(2, 2)
   type(measured_result) :: res
   type(measured_sn_cn_dn) :: tri
   type(sn_cn_dn_t) :: ptri
@@ -132,9 +132,11 @@ program uncertain_check
   if (transfer(tri%sn%value, 0_int64) /= transfer(ptri%sn, 0_int64)) call fail('triple sn bits')
   if (transfer(tri%dn%value, 0_int64) /= transfer(ptri%dn, 0_int64)) call fail('triple dn bits')
   ! Correlation: full correlation of two equal inputs doubles a sum-like std_dev; a bad matrix gives an error.
-  call carlson_rc(measured(1.0_dp, 0.01_dp), measured(2.0_dp, 0.01_dp), res, st, reshape([1.0_dp, 0.5_dp, 0.5_dp, 1.0_dp], [2, 2]))
+  cm = reshape([1.0_dp, 0.5_dp, 0.5_dp, 1.0_dp], [2, 2])
+  call carlson_rc(measured(1.0_dp, 0.01_dp), measured(2.0_dp, 0.01_dp), res, st, cm)
   if (st /= 0) call fail('correlated call')
-  call carlson_rc(measured(1.0_dp, 0.01_dp), measured(2.0_dp, 0.01_dp), res, st, reshape([1.0_dp, 2.0_dp, 2.0_dp, 1.0_dp], [2, 2]))
+  cm = reshape([1.0_dp, 2.0_dp, 2.0_dp, 1.0_dp], [2, 2])
+  call carlson_rc(measured(1.0_dp, 0.01_dp), measured(2.0_dp, 0.01_dp), res, st, cm)
   if (st /= ELLIPTIC_BAD_CORRELATION) call fail('bad correlation must be an error')
   ! A bad std_dev names std_dev: status BAD_STD_DEV.
   call ellipk(measured(0.5_dp, -1.0_dp), res, st)
@@ -145,7 +147,7 @@ program uncertain_check
   if (note_kind(res%note) /= NOTE_NEAR_LIMIT) call fail('near_limit note')
   if (len(note_text(res%note)) == 0) call fail('note text')
   call ellipk(measured(0.5_dp, 0.0_dp), res, st)
-  if (st /= 0 .or. res%note /= 0 .or. res%std_dev /= 0.0_dp) call fail('exact input')
+  if (st /= 0 .or. res%note /= 0 .or. abs(res%std_dev) > 0.0_dp) call fail('exact input')
   if (len(note_text(0_c_int32_t)) /= 0) call fail('empty note text')
   print '(A,I0,A)', 'uncertain_check: ', rows, ' reference rows pass'
 

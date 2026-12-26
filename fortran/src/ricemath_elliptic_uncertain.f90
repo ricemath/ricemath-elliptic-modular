@@ -512,7 +512,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_ellipk, 1, 1, [m%value], [m%std_dev], corr, res, status)
+    call run(p_ellipk, 1, 1, [m%value], &
+      [m%std_dev], corr, res, status)
     out = res(1)
   end subroutine ellipk_u
 
@@ -522,7 +523,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_ellipe, 1, 1, [m%value], [m%std_dev], corr, res, status)
+    call run(p_ellipe, 1, 1, [m%value], &
+      [m%std_dev], corr, res, status)
     out = res(1)
   end subroutine ellipe_u
 
@@ -533,7 +535,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_ellipf, 2, 1, [phi%value, m%value], [phi%std_dev, m%std_dev], corr, res, status)
+    call run(p_ellipf, 2, 1, [phi%value, m%value], &
+      [phi%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine ellipf_u
 
@@ -544,7 +547,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_ellipe_incomplete, 2, 1, [phi%value, m%value], [phi%std_dev, m%std_dev], corr, res, status)
+    call run(p_ellipe_incomplete, 2, 1, [phi%value, m%value], &
+      [phi%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine ellipe_incomplete_u
 
@@ -555,7 +559,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_ellippi, 2, 1, [n%value, m%value], [n%std_dev, m%std_dev], corr, res, status)
+    call run(p_ellippi, 2, 1, [n%value, m%value], &
+      [n%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine ellippi_u
 
@@ -567,7 +572,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_ellippi_incomplete, 3, 1, [n%value, phi%value, m%value], [n%std_dev, phi%std_dev, m%std_dev], corr, res, status)
+    call run(p_ellippi_incomplete, 3, 1, [n%value, phi%value, m%value], &
+      [n%std_dev, phi%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine ellippi_incomplete_u
 
@@ -579,7 +585,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_carlson_rf, 3, 1, [x%value, y%value, z%value], [x%std_dev, y%std_dev, z%std_dev], corr, res, status)
+    call run(p_carlson_rf, 3, 1, [x%value, y%value, z%value], &
+      [x%std_dev, y%std_dev, z%std_dev], corr, res, status)
     out = res(1)
   end subroutine carlson_rf_u
 
@@ -591,7 +598,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_carlson_rd, 3, 1, [x%value, y%value, z%value], [x%std_dev, y%std_dev, z%std_dev], corr, res, status)
+    call run(p_carlson_rd, 3, 1, [x%value, y%value, z%value], &
+      [x%std_dev, y%std_dev, z%std_dev], corr, res, status)
     out = res(1)
   end subroutine carlson_rd_u
 
@@ -602,7 +610,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_carlson_rc, 2, 1, [x%value, y%value], [x%std_dev, y%std_dev], corr, res, status)
+    call run(p_carlson_rc, 2, 1, [x%value, y%value], &
+      [x%std_dev, y%std_dev], corr, res, status)
     out = res(1)
   end subroutine carlson_rc_u
 
@@ -615,7 +624,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_carlson_rj, 4, 1, [x%value, y%value, z%value, p%value], [x%std_dev, y%std_dev, z%std_dev, p%std_dev], corr, res, status)
+    call run(p_carlson_rj, 4, 1, [x%value, y%value, z%value, p%value], &
+      [x%std_dev, y%std_dev, z%std_dev, p%std_dev], corr, res, status)
     out = res(1)
   end subroutine carlson_rj_u
 
@@ -627,7 +637,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_carlson_rg, 3, 1, [x%value, y%value, z%value], [x%std_dev, y%std_dev, z%std_dev], corr, res, status)
+    call run(p_carlson_rg, 3, 1, [x%value, y%value, z%value], &
+      [x%std_dev, y%std_dev, z%std_dev], corr, res, status)
     out = res(1)
   end subroutine carlson_rg_u
 
@@ -637,7 +648,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_nome, 1, 1, [m%value], [m%std_dev], corr, res, status)
+    call run(p_nome, 1, 1, [m%value], &
+      [m%std_dev], corr, res, status)
     out = res(1)
   end subroutine nome_u
 
@@ -647,7 +659,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_parameter_from_nome, 1, 1, [q%value], [q%std_dev], corr, res, status)
+    call run(p_parameter_from_nome, 1, 1, [q%value], &
+      [q%std_dev], corr, res, status)
     out = res(1)
   end subroutine parameter_from_nome_u
 
@@ -658,7 +671,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_sn, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_sn, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_sn_u
 
@@ -669,7 +683,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_cn, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_cn, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_cn_u
 
@@ -680,7 +695,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_dn, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_dn, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_dn_u
 
@@ -691,7 +707,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_am, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_am, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_am_u
 
@@ -702,7 +719,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_epsilon, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_epsilon, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_epsilon_u
 
@@ -713,7 +731,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_zeta, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_zeta, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_zeta_u
 
@@ -724,7 +743,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_sn_any_m, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_sn_any_m, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_sn_any_m_u
 
@@ -735,7 +755,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_cn_any_m, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_cn_any_m, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_cn_any_m_u
 
@@ -746,7 +767,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_dn_any_m, 2, 1, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_dn_any_m, 2, 1, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_dn_any_m_u
 
@@ -757,7 +779,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_arcsn, 2, 1, [x%value, m%value], [x%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_arcsn, 2, 1, [x%value, m%value], &
+      [x%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_arcsn_u
 
@@ -768,7 +791,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_arccn, 2, 1, [x%value, m%value], [x%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_arccn, 2, 1, [x%value, m%value], &
+      [x%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_arccn_u
 
@@ -779,7 +803,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(1)
-    call run(p_jacobi_arcdn, 2, 1, [x%value, m%value], [x%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_arcdn, 2, 1, [x%value, m%value], &
+      [x%std_dev, m%std_dev], corr, res, status)
     out = res(1)
   end subroutine jacobi_arcdn_u
 
@@ -790,7 +815,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(3)
-    call run(p_jacobi_sn_cn_dn, 2, 3, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_sn_cn_dn, 2, 3, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out%sn = res(1)
     out%cn = res(2)
     out%dn = res(3)
@@ -803,7 +829,8 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(in), optional :: corr(:, :)
     type(measured_result) :: res(3)
-    call run(p_jacobi_sn_cn_dn_any_m, 2, 3, [u%value, m%value], [u%std_dev, m%std_dev], corr, res, status)
+    call run(p_jacobi_sn_cn_dn_any_m, 2, 3, [u%value, m%value], &
+      [u%std_dev, m%std_dev], corr, res, status)
     out%sn = res(1)
     out%cn = res(2)
     out%dn = res(3)

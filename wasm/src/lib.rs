@@ -519,14 +519,10 @@ fn curve_l(function: u32, r: &mut Reader<'_>, v: &mut Vec<f64>) -> Result<(), Fa
     } else {
         let (conductor, root, s) = if function == 72 {
             let n = r.u64()?;
-            let w = r.slot()?.to_bits();
-            let w = if w == 1.0f64.to_bits() {
-                1
-            } else if w == (-1.0f64).to_bits() {
-                -1
-            } else {
-                return bad("the root number is 1 or -1");
-            };
+            let w = r.slot()?;
+            let magnitude = i32::try_from(whole32(w.abs())?)
+                .map_err(|_| Fault::BadCall("the root number is a whole number"))?;
+            let w = if w < 0.0 { -magnitude } else { magnitude };
             (n, w, 0.0)
         } else {
             (0, 0, r.slot()?)

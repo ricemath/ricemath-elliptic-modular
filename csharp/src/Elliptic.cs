@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace RiceMath.EllipticModular;
 
 /// <summary>The functions of the library. Each call is thread safe and keeps no state.</summary>
-public static class Elliptic
+public static partial class Elliptic
 {
     /// <summary>The complete elliptic integral of the first kind <c>K(m)</c>.</summary>
     /// <exception cref="EllipticException">The library rejected the input.</exception>

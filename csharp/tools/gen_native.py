@@ -76,7 +76,7 @@ pub = [
         "/// <summary>The functions of the library. Each call is thread safe and keeps no state."
         "</summary>"
     ),
-    "public static class Elliptic", "{",
+    "public static partial class Elliptic", "{",
 ]
 last_desc = ""
 for ret, name, ps, pend in funcs:

@@ -8,6 +8,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
+use ricemath_elliptic_modular::curve::{self, Curve, CurveFp, Point};
+use ricemath_elliptic_modular::uncertain::{Propagated, Unavailable, UncertainError};
 use ricemath_elliptic_modular::{
     Complex, Error, Float, Reduced, complete, eta, jacobi, jacobi_complex, modular, modular_group,
     nome, theta,
@@ -40,6 +42,12 @@ pub const RM_ELLIPTIC_NULL_POINTER: i32 = 5;
 pub const RM_ELLIPTIC_PANIC: i32 = 6;
 /// A core error variant unknown to this interface.
 pub const RM_ELLIPTIC_UNKNOWN_ERROR: i32 = 7;
+/// A `std_dev` is negative, infinite or NaN (uncertain calls).
+pub(crate) const RM_ELLIPTIC_BAD_STD_DEV: i32 = 8;
+/// The correlation matrix is not valid (uncertain calls).
+pub(crate) const RM_ELLIPTIC_BAD_CORRELATION: i32 = 9;
+/// No output has an uncertain value (uncertain calls).
+pub(crate) const RM_ELLIPTIC_UNAVAILABLE: i32 = 10;
 
 /// Three Jacobi elliptic function values in C field order.
 #[repr(C)]
@@ -304,6 +312,8 @@ fn finish(result: Result<(), Fault>, detail: *mut RmEllipticErrorDetail) -> i32 
 enum Fail {
     Null(&'static str),
     Core(Error),
+    /// A new error kind: the kind, the parameter that gives the position, the core name, the reason.
+    Kind(i32, &'static str, &'static str, &'static str),
 }
 
 impl From<Error> for Fail {
@@ -348,6 +358,11 @@ fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> Result<(), Fa
             reason: "the pointer is null",
         }),
         Ok(Err(Fail::Core(e))) => Err(fault_of(&e, params)),
+        Ok(Err(Fail::Kind(kind, name, field, reason))) => Err(Fault {
+            code: at(kind, name, params),
+            field,
+            reason,
+        }),
         Err(_) => Err(Fault {
             code: RM_ELLIPTIC_PANIC,
             field: "",
@@ -501,6 +516,313 @@ direct! { "Four theta values with continuous tau phase and modular transformatio
 direct! { "Weierstrass zeta for periods 1 and tau.", rm_elliptic_weierstrass_zeta, rm_elliptic_weierstrass_zeta_f32, modular::weierstrass_zeta, (z: complex, tau: complex) -> complex }
 direct! { "Weierstrass sigma for periods 1 and tau.", rm_elliptic_weierstrass_sigma, rm_elliptic_weierstrass_sigma_f32, modular::weierstrass_sigma, (z: complex, tau: complex) -> complex }
 
+/// A 128-bit signed whole number as two parts: the value is `hi * 2^64 + lo`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmEllipticI128 {
+    /// The low 64 bits.
+    pub lo: u64,
+    /// The high 64 bits, signed.
+    pub hi: i64,
+}
+
+/// A fraction of two 128-bit whole numbers; the denominator is positive.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmEllipticFraction {
+    /// The numerator.
+    pub num: RmEllipticI128,
+    /// The denominator.
+    pub den: RmEllipticI128,
+}
+
+/// A point of a curve over a prime field. `infinity` is 0 or 1; `x` and `y` are 0 at infinity.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmEllipticPoint {
+    /// 1 for the point at infinity, else 0.
+    pub infinity: i32,
+    /// The x coordinate.
+    pub x: u64,
+    /// The y coordinate.
+    pub y: u64,
+}
+
+/// A sum of an L-series and the bound of its rest (infinite when no bound is known).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEllipticLValue {
+    /// The value of the sum.
+    pub value: f64,
+    /// A bound of the rest of the series.
+    pub tail_bound: f64,
+}
+
+fn i128_of(v: i128) -> RmEllipticI128 {
+    RmEllipticI128 {
+        lo: u64::try_from(v & i128::from(u64::MAX)).unwrap_or(0),
+        hi: i64::try_from(v >> 64).unwrap_or(0),
+    }
+}
+fn point_in(p: RmEllipticPoint) -> Point {
+    if p.infinity != 0 {
+        Point::Infinity
+    } else {
+        Point::Affine { x: p.x, y: p.y }
+    }
+}
+fn point_out(p: Point) -> RmEllipticPoint {
+    match p {
+        Point::Infinity => RmEllipticPoint {
+            infinity: 1,
+            x: 0,
+            y: 0,
+        },
+        Point::Affine { x, y } => RmEllipticPoint { infinity: 0, x, y },
+    }
+}
+fn put<T>(out: *mut T, value: T) {
+    // SAFETY: The caller guarantees a writable aligned output; the callers check null first.
+    unsafe { out.write(value) };
+}
+/// Read `n` values; a null pointer is allowed only when `n` is 0.
+fn input<'a, T>(p: *const T, n: usize, name: &'static str) -> Result<&'a [T], Fail> {
+    if n == 0 {
+        return Ok(&[]);
+    }
+    not_null(p, name)?;
+    // SAFETY: The caller guarantees `n` readable aligned values; null was checked.
+    Ok(unsafe { core::slice::from_raw_parts(p, n) })
+}
+
+macro_rules! curve_export {
+    ($doc:literal, $name:ident, [$($par:literal),+],
+     ($($arg:ident: $ty:ty),*) -> $out:ty, |$($v:ident),*| $body:expr) => {
+        #[doc = $doc]
+        /// Writes `out` only on success (code 0).
+        ///
+        /// # Safety
+        /// A non-null `out` must be aligned and writable. `detail` is null, or aligned and
+        /// writable for one struct, with no overlap of another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $out,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&[$($par,)+ "out"], || {
+                not_null(out, "out")?;
+                let ($($v,)*) = ($($arg,)*);
+                let value: $out = $body?;
+                put(out, value);
+                Ok(())
+            }), detail)
+        }
+    };
+}
+
+curve_export! { "The discriminant `-16 (4 A^3 + 27 B^2)` of `y^2 = x^3 + A x + B`, exact.",
+rm_elliptic_curve_discriminant, ["a", "b"], (a: i64, b: i64) -> RmEllipticI128,
+|a, b| Curve::new(a, b).map(|c| i128_of(c.discriminant())) }
+curve_export! { "The j-invariant of `y^2 = x^3 + A x + B` as a double.",
+rm_elliptic_curve_j_invariant, ["a", "b"], (a: i64, b: i64) -> f64,
+|a, b| Curve::new(a, b).and_then(|c| c.j_invariant()) }
+curve_export! { "The j-invariant of `y^2 = x^3 + A x + B` as a reduced fraction.",
+rm_elliptic_curve_j_invariant_fraction, ["a", "b"], (a: i64, b: i64) -> RmEllipticFraction,
+|a, b| Curve::new(a, b).and_then(|c| c.j_invariant_fraction())
+    .map(|(n, d)| RmEllipticFraction { num: i128_of(n), den: i128_of(d) }) }
+curve_export! { "1 when the point is on the curve over `F_p`, else 0.",
+rm_elliptic_curve_is_on_curve, ["a", "b", "p", "pt"],
+(a: i64, b: i64, p: u64, pt: RmEllipticPoint) -> i32,
+|a, b, p, pt| CurveFp::new(a, b, p).map(|c| i32::from(c.is_on_curve(point_in(pt)))) }
+curve_export! { "The negative of a point of the curve over `F_p`.",
+rm_elliptic_curve_neg, ["a", "b", "p", "pt"],
+(a: i64, b: i64, p: u64, pt: RmEllipticPoint) -> RmEllipticPoint,
+|a, b, p, pt| CurveFp::new(a, b, p).map(|c| point_out(c.neg(point_in(pt)))) }
+curve_export! { "The sum of two points of the curve over `F_p`.",
+rm_elliptic_curve_add, ["a", "b", "p", "p1", "p2"],
+(a: i64, b: i64, p: u64, p1: RmEllipticPoint, p2: RmEllipticPoint) -> RmEllipticPoint,
+|a, b, p, p1, p2| CurveFp::new(a, b, p)
+    .map(|c| point_out(c.add(point_in(p1), point_in(p2)))) }
+curve_export! { "Twice a point of the curve over `F_p`.",
+rm_elliptic_curve_double, ["a", "b", "p", "pt"],
+(a: i64, b: i64, p: u64, pt: RmEllipticPoint) -> RmEllipticPoint,
+|a, b, p, pt| CurveFp::new(a, b, p).map(|c| point_out(c.double(point_in(pt)))) }
+curve_export! { "The point `k P` of the curve over `F_p`.",
+rm_elliptic_curve_scalar_mul, ["a", "b", "p", "pt", "k"],
+(a: i64, b: i64, p: u64, pt: RmEllipticPoint, k: u64) -> RmEllipticPoint,
+|a, b, p, pt, k| CurveFp::new(a, b, p).map(|c| point_out(c.scalar_mul(point_in(pt), k))) }
+curve_export! { "The number of points of the curve over `F_p` by the Legendre sum (use for small p).",
+rm_elliptic_curve_point_count_legendre, ["a", "b", "p"], (a: i64, b: i64, p: u64) -> u64,
+|a, b, p| CurveFp::new(a, b, p).map(|c| c.point_count_legendre()) }
+curve_export! { "The Frobenius trace `p + 1 - count`; the Hasse bound is checked.",
+rm_elliptic_frobenius_trace, ["p", "count"], (p: u64, count: u64) -> i64,
+|p, count| curve::frobenius_trace(p, count) }
+curve_export! { "The Sato-Tate angle `acos(a_p / (2 sqrt p))`.",
+rm_elliptic_sato_tate_angle, ["a_p", "p"], (a_p: i64, p: u64) -> f64,
+|a_p, p| curve::sato_tate_angle(a_p, p) }
+curve_export! { "The Euler factor of the L-series at `s`; `good` is 0 or 1.",
+rm_elliptic_euler_factor, ["a_p", "p", "good", "s"],
+(a_p: i64, p: u64, good: i32, s: f64) -> f64,
+|a_p, p, good, s| curve::euler_factor(a_p, p, good != 0, s) }
+
+macro_rules! count_export {
+    ($doc:literal, $name:ident, $method:ident) => {
+        #[doc = $doc]
+        /// Writes `out` only on success. `work` is `work_len` values of memory of the caller;
+        /// `rm_elliptic_curve_point_count_work_len(p)` values are enough.
+        ///
+        /// # Safety
+        /// A non-null `work` is aligned and writable for `work_len` values; `out` is aligned
+        /// and writable; `detail` is null or a writable struct. No argument overlaps another.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            a: i64,
+            b: i64,
+            p: u64,
+            work: *mut u64,
+            work_len: usize,
+            out: *mut u64,
+            detail: *mut RmEllipticErrorDetail,
+        ) -> i32 {
+            finish(
+                guard(&["a", "b", "p", "work", "work_len", "out"], || {
+                    not_null(out, "out")?;
+                    let c = CurveFp::new(a, b, p)?;
+                    let w: &mut [u64] = if work_len == 0 {
+                        &mut []
+                    } else {
+                        not_null(work, "work")?;
+                        // SAFETY: The caller guarantees `work_len` writable aligned values; null was checked.
+                        unsafe { core::slice::from_raw_parts_mut(work, work_len) }
+                    };
+                    let n = c.$method(w)?;
+                    put(out, n);
+                    Ok(())
+                }),
+                detail,
+            )
+        }
+    };
+}
+count_export! { "The number of points of the curve over `F_p` (method chosen by the size of p).",
+rm_elliptic_curve_point_count, point_count }
+count_export! { "The number of points of the curve over `F_p` by baby steps and giant steps.",
+rm_elliptic_curve_point_count_bsgs, point_count_bsgs }
+
+/// The number of `u64` values of work memory that the point count needs for the prime `p`.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_curve_point_count_work_len(p: u64) -> usize {
+    curve::point_count_work_len(p)
+}
+
+/// 1 when `n` is prime, else 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_curve_is_prime(n: u64) -> i32 {
+    i32::from(curve::is_prime(n))
+}
+
+/// Coefficients `a(1) ..= a(n)` of the L-series from the traces `ap` at the indices `1 ..= n`.
+/// `bad[i]` is 1 for a bad prime, else 0. `out` has `out_len` values. Writes `out` only on success.
+///
+/// # Safety
+/// `ap` and `bad` are readable for `n` values; `out` is writable for `out_len` values; `detail`
+/// is null or a writable struct. A null pointer is allowed only for a length of 0.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_elliptic_l_coefficients(
+    ap: *const i64,
+    bad: *const u8,
+    n: usize,
+    out: *mut i64,
+    out_len: usize,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["ap", "bad", "n", "out", "out_len"], || {
+            let ap = input(ap, n, "ap")?;
+            let bytes = input(bad, n, "bad")?;
+            if bytes.iter().any(|b| *b > 1) {
+                return Err(Fail::Core(Error::InvalidInput {
+                    name: "bad",
+                    reason: "each flag is 0 or 1",
+                }));
+            }
+            // SAFETY: Each byte is 0 or 1, so the bytes are valid `bool` values of the same layout.
+            let bad: &[bool] = unsafe { core::slice::from_raw_parts(bytes.as_ptr().cast(), n) };
+            let dst: &mut [i64] = if out_len == 0 {
+                &mut []
+            } else {
+                not_null(out, "out")?;
+                // SAFETY: The caller guarantees `out_len` writable aligned values; null was checked.
+                unsafe { core::slice::from_raw_parts_mut(out, out_len) }
+            };
+            curve::l_coefficients(ap, bad, dst)?;
+            Ok(())
+        }),
+        detail,
+    )
+}
+
+/// The sum of `a_n n^-s` over the `n` coefficients, with a bound of the rest.
+/// Writes `out` only on success.
+///
+/// # Safety
+/// `coeffs` is readable for `n` values; `out` is writable; `detail` is null or writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_elliptic_l_series(
+    coeffs: *const i64,
+    n: usize,
+    s: f64,
+    out: *mut RmEllipticLValue,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["coeffs", "n", "s", "out"], || {
+            not_null(out, "out")?;
+            let c = input(coeffs, n, "coeffs")?;
+            let v = curve::l_series(c, s)?;
+            put(
+                out,
+                RmEllipticLValue {
+                    value: v.value,
+                    tail_bound: v.tail_bound,
+                },
+            );
+            Ok(())
+        }),
+        detail,
+    )
+}
+
+/// The value of the L-series at 1 from the conductor and the root number (+1 or -1).
+/// Writes `out` only on success.
+///
+/// # Safety
+/// `coeffs` is readable for `n` values; `out` is writable; `detail` is null or writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_elliptic_l_value_at_1(
+    coeffs: *const i64,
+    n: usize,
+    conductor: u64,
+    root_number: i32,
+    out: *mut RmEllipticLValue,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["coeffs", "n", "conductor", "root_number", "out"], || {
+            not_null(out, "out")?;
+            let c = input(coeffs, n, "coeffs")?;
+            let v = curve::l_value_at_1(c, conductor, root_number)?;
+            put(
+                out,
+                RmEllipticLValue {
+                    value: v.value,
+                    tail_bound: v.tail_bound,
+                },
+            );
+            Ok(())
+        }),
+        detail,
+    )
+}
+
 /// The largest supported modulus of the theta nome `q = exp(i pi tau)`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_elliptic_theta_q_max() -> f64 {
@@ -511,6 +833,19 @@ pub extern "C" fn rm_elliptic_theta_q_max() -> f64 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_elliptic_reduce_max_steps() -> usize {
     modular_group::REDUCE_MAX_STEPS
+}
+
+/// Return a static, null-terminated text for a note of an uncertain result. Never null.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_elliptic_note_text(note: i32) -> *const c_char {
+    if note == 0 {
+        return c"nothing to report".as_ptr();
+    }
+    match note & 255 {
+        1 => c"near_limit: the result is valid".as_ptr(),
+        2 => c"unavailable: value and std_dev are NaN".as_ptr(),
+        _ => c"unknown note".as_ptr(),
+    }
 }
 
 /// Extract the kind from a full error code.
@@ -541,6 +876,341 @@ pub extern "C" fn rm_elliptic_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_elliptic_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
 }
+
+// ---- Uncertain calls: `_propagate`, `_u` and `_f32_u` ----
+
+/// A real input with a standard deviation (layout of `rm_measured` and `rm_measured_f32`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasured<T> {
+    /// The nominal value.
+    pub value: T,
+    /// The standard deviation; 0 is an exact input.
+    pub std_dev: T,
+}
+
+/// A real output with a standard deviation and a note (layout of `rm_measured_out`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasuredOut<T> {
+    /// The value.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+    /// 0, or kind + 256 * (input position + 1).
+    pub note: i32,
+}
+
+/// Three measured outputs in C field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEllipticSnCnDnMeasured<T> {
+    /// Jacobi sine.
+    pub sn: RmMeasuredOut<T>,
+    /// Jacobi cosine.
+    pub cn: RmMeasuredOut<T>,
+    /// Jacobi delta amplitude.
+    pub dn: RmMeasuredOut<T>,
+}
+
+/// One output of an uncertain call before it is written.
+#[derive(Clone, Copy)]
+struct Slot<T, const N: usize> {
+    value: T,
+    std_dev: T,
+    note: i32,
+    grad: [T; N],
+}
+
+fn note_of(kind: i32, names: &[&str], name: &str) -> i32 {
+    names
+        .iter()
+        .position(|n| *n == name)
+        .and_then(|p| i32::try_from(p + 1).ok())
+        .and_then(|p| p.checked_mul(256))
+        .and_then(|p| p.checked_add(kind))
+        .unwrap_or(kind)
+}
+
+fn unavailable_input<'a>(reason: &str, names: &[&'a str]) -> Option<&'a str> {
+    // The reason quotes the input name between backticks.
+    reason
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .find_map(|quoted| names.iter().copied().find(|n| *n == quoted))
+}
+
+/// Validate and propagate. `std_name` is the parameter that names a bad `std_dev` (the input
+/// itself when `None`). Nothing is written here, so an error leaves every output alone.
+fn compute<T: Float, const N: usize, const K: usize>(
+    names: &[&'static str; N],
+    std_name: Option<&'static str>,
+    v: [T; N],
+    s: [T; N],
+    r: Option<&[[T; N]; N]>,
+    f: impl FnOnce(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<[Result<Propagated<T, N>, Unavailable>; K], UncertainError>,
+) -> Result<[Slot<T, N>; K], Fail> {
+    for (i, x) in s.iter().enumerate() {
+        if !(x.is_finite() && *x >= T::ZERO) {
+            let name = std_name.unwrap_or_else(|| names.get(i).copied().unwrap_or(""));
+            return Err(Fail::Kind(
+                RM_ELLIPTIC_BAD_STD_DEV,
+                name,
+                "std_dev",
+                "std_dev is negative, infinite or NaN",
+            ));
+        }
+    }
+    let outputs = f(v, s, r).map_err(|e| match e {
+        UncertainError::Plain(e) => Fail::Core(e),
+        UncertainError::BadStdDev { .. } => Fail::Kind(
+            RM_ELLIPTIC_BAD_STD_DEV,
+            std_name.unwrap_or(""),
+            "std_dev",
+            "std_dev is negative, infinite or NaN",
+        ),
+        UncertainError::BadCorrelation { reason } => {
+            Fail::Kind(RM_ELLIPTIC_BAD_CORRELATION, "corr", "corr", reason)
+        }
+        UncertainError::Unavailable(u) => Fail::Kind(RM_ELLIPTIC_UNAVAILABLE, "", "", u.reason),
+        _ => Fail::Kind(RM_ELLIPTIC_UNKNOWN_ERROR, "", "", "unknown uncertain error"),
+    })?;
+    let mut first_reason = "";
+    let slots = outputs.map(|o| match o {
+        Ok(p) => Slot {
+            value: p.output.value,
+            std_dev: p.output.std_dev,
+            note: p
+                .output
+                .warning
+                .map_or(0, |w| note_of(RM_ELLIPTIC_NOTE_NEAR_LIMIT, names, w.input)),
+            grad: p.gradient,
+        },
+        Err(u) => {
+            if first_reason.is_empty() {
+                first_reason = u.reason;
+            }
+            let name = unavailable_input(u.reason, names).unwrap_or("");
+            Slot {
+                value: T::NAN,
+                std_dev: T::NAN,
+                note: note_of(RM_ELLIPTIC_NOTE_UNAVAILABLE, names, name),
+                grad: [T::NAN; N],
+            }
+        }
+    });
+    if slots
+        .iter()
+        .all(|x| x.note & 255 == RM_ELLIPTIC_NOTE_UNAVAILABLE)
+    {
+        return Err(Fail::Kind(RM_ELLIPTIC_UNAVAILABLE, "", "", first_reason));
+    }
+    Ok(slots)
+}
+
+/// Note kind 1: the result is valid, an input is near its limit.
+pub(crate) const RM_ELLIPTIC_NOTE_NEAR_LIMIT: i32 = 1;
+/// Note kind 2: value and `std_dev` are NaN.
+pub(crate) const RM_ELLIPTIC_NOTE_UNAVAILABLE: i32 = 2;
+
+/// Read the arrays of a `_propagate` call, compute, and write all outputs on success.
+///
+/// # Safety
+/// Non-null pointers are valid for `N` (`value`, `std_dev`), `N * N` (`corr`), `K`
+/// (`out_*`) or `K * N` (`out_grad`) elements.
+unsafe fn propagate_arrays<T: Float, const N: usize, const K: usize>(
+    names: &[&'static str; N],
+    value: *const T,
+    std_dev: *const T,
+    corr: *const T,
+    outs: (*mut T, *mut T, *mut i32, *mut T),
+    f: impl FnOnce(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<[Result<Propagated<T, N>, Unavailable>; K], UncertainError>,
+) -> Result<(), Fail> {
+    let (out_value, out_std_dev, out_note, out_grad) = outs;
+    not_null(value, "value")?;
+    not_null(std_dev, "std_dev")?;
+    not_null(out_value, "out_value")?;
+    not_null(out_std_dev, "out_std_dev")?;
+    not_null(out_note, "out_note")?;
+    // SAFETY (all reads and writes below): The caller guarantees the sizes in the doc; null
+    // pointers of required arrays were checked above and `wrapping_add` stays in the array.
+    // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
+    let v: [T; N] = core::array::from_fn(|i| unsafe { value.wrapping_add(i).read() });
+    // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
+    let s: [T; N] = core::array::from_fn(|i| unsafe { std_dev.wrapping_add(i).read() });
+    let matrix = if corr.is_null() {
+        None
+    } else {
+        Some(core::array::from_fn(|i| {
+            // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
+            core::array::from_fn(|j| unsafe { corr.wrapping_add(i * N + j).read() })
+        }))
+    };
+    let slots = compute(names, Some("std_dev"), v, s, matrix.as_ref(), f)?;
+    for (k, slot) in slots.iter().enumerate() {
+        // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
+        unsafe { out_value.wrapping_add(k).write(slot.value) };
+        // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
+        unsafe { out_std_dev.wrapping_add(k).write(slot.std_dev) };
+        // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
+        unsafe { out_note.wrapping_add(k).write(slot.note) };
+        if !out_grad.is_null() {
+            for (j, g) in slot.grad.iter().enumerate() {
+                // SAFETY: The caller guarantees the sizes in the doc; null was checked or allowed.
+                unsafe { out_grad.wrapping_add(k * N + j).write(*g) };
+            }
+        }
+    }
+    Ok(())
+}
+
+fn as_one<T: Float, const N: usize>(
+    r: Result<Propagated<T, N>, UncertainError>,
+) -> Result<[Result<Propagated<T, N>, Unavailable>; 1], UncertainError> {
+    r.map(|x| [Ok(x)])
+}
+
+fn as_same<X>(r: X) -> X {
+    r
+}
+
+macro_rules! uncertain {
+    ($doc:literal, $prop:ident, $u:ident, $f32u:ident, $path:path,
+     ($($arg:ident),+) -> one) => {
+        uncertain!(@prop $doc, $prop, $path, ($($arg),+), 1, f64, as_one);
+        uncertain!(@one $doc, $u, $path, ($($arg),+), f64);
+        uncertain!(@one $doc, $f32u, $path, ($($arg),+), f32);
+    };
+    ($doc:literal, $prop:ident, $u:ident, $f32u:ident, $path:path,
+     ($($arg:ident),+) -> triple) => {
+        uncertain!(@prop $doc, $prop, $path, ($($arg),+), 3, f64, as_same);
+        uncertain!(@triple $doc, $u, $path, ($($arg),+), f64);
+        uncertain!(@triple $doc, $f32u, $path, ($($arg),+), f32);
+    };
+    (@prop $doc:literal, $name:ident, $path:path, ($($arg:ident),+), $k:literal, $t:ty,
+     $adapt:expr) => {
+        #[doc = $doc]
+        /// Lower-level form: arrays in, arrays out; `corr` is null for independent inputs and
+        /// `out_grad` may be null. Nothing is written on an error.
+        ///
+        /// # Safety
+        /// Non-null pointers are aligned and valid for the sizes in the header. `detail` is null
+        /// or valid for one struct. Outputs do not overlap inputs.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(value: *const $t, std_dev: *const $t, corr: *const $t,
+                                      out_value: *mut $t, out_std_dev: *mut $t,
+                                      out_note: *mut i32, out_grad: *mut $t,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&["value", "std_dev", "corr", "out_value", "out_std_dev",
+                           "out_note", "out_grad"], || {
+                const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                // SAFETY: The caller guarantees the sizes; null pointers are checked inside.
+                unsafe {
+                    propagate_arrays::<$t, { NAMES.len() }, $k>(&NAMES, value, std_dev, corr,
+                        (out_value, out_std_dev, out_note, out_grad),
+                        |v, s, r| $adapt($path(v, s, r)))
+                }
+            }), detail)
+        }
+    };
+    (@one $doc:literal, $name:ident, $path:path, ($($arg:ident),+), $t:ty) => {
+        #[doc = $doc]
+        /// Writes `out` only on success (code 0). A warning or note is in `out->note`.
+        ///
+        /// # Safety
+        /// A non-null `out` is aligned and writable. `detail` is null or valid for one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: RmMeasured<$t>),+,
+                                      out: *mut RmMeasuredOut<$t>,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg),)+ "out"], || {
+                const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                not_null(out, "out")?;
+                let [slot] = compute::<$t, { NAMES.len() }, 1>(&NAMES, None,
+                    [$($arg.value),+], [$($arg.std_dev),+], None,
+                    |v, s, r| as_one($path(v, s, r)))?;
+                // SAFETY: The caller guarantees a writable aligned output; null was checked.
+                unsafe {
+                    out.write(RmMeasuredOut {
+                        value: slot.value,
+                        std_dev: slot.std_dev,
+                        note: slot.note,
+                    });
+                }
+                Ok(())
+            }), detail)
+        }
+    };
+    (@triple $doc:literal, $name:ident, $path:path, ($($arg:ident),+), $t:ty) => {
+        #[doc = $doc]
+        /// Writes `out` only on success (code 0). Each field has its own note.
+        ///
+        /// # Safety
+        /// A non-null `out` is aligned and writable. `detail` is null or valid for one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: RmMeasured<$t>),+,
+                                      out: *mut RmEllipticSnCnDnMeasured<$t>,
+                                      detail: *mut RmEllipticErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg),)+ "out"], || {
+                const NAMES: [&str; [$(stringify!($arg)),+].len()] = [$(stringify!($arg)),+];
+                not_null(out, "out")?;
+                let [a, b, c] = compute::<$t, { NAMES.len() }, 3>(&NAMES, None,
+                    [$($arg.value),+], [$($arg.std_dev),+], None, $path)?;
+                let field = |x: Slot<$t, { NAMES.len() }>| RmMeasuredOut {
+                    value: x.value,
+                    std_dev: x.std_dev,
+                    note: x.note,
+                };
+                // SAFETY: The caller guarantees a writable aligned output; null was checked.
+                unsafe {
+                    out.write(RmEllipticSnCnDnMeasured {
+                        sn: field(a),
+                        cn: field(b),
+                        dn: field(c),
+                    });
+                }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+
+uncertain!("`K(m)` with a standard deviation.", rm_elliptic_ellipk_propagate, rm_elliptic_ellipk_u, rm_elliptic_ellipk_f32_u, complete::ellipk_propagate, (m) -> one);
+uncertain!("`E(m)` with a standard deviation.", rm_elliptic_ellipe_propagate, rm_elliptic_ellipe_u, rm_elliptic_ellipe_f32_u, complete::ellipe_propagate, (m) -> one);
+uncertain!("The elliptic nome with a standard deviation.", rm_elliptic_nome_propagate, rm_elliptic_nome_u, rm_elliptic_nome_f32_u, nome::nome_propagate, (m) -> one);
+uncertain!("The parameter of a nome with a standard deviation.", rm_elliptic_parameter_from_nome_propagate, rm_elliptic_parameter_from_nome_u, rm_elliptic_parameter_from_nome_f32_u, nome::parameter_from_nome_propagate, (q) -> one);
+uncertain!("Jacobi `sn(u | m)` with a standard deviation.", rm_elliptic_jacobi_sn_propagate, rm_elliptic_jacobi_sn_u, rm_elliptic_jacobi_sn_f32_u, jacobi::jacobi_sn_propagate, (u, m) -> one);
+uncertain!("Jacobi `cn(u | m)` with a standard deviation.", rm_elliptic_jacobi_cn_propagate, rm_elliptic_jacobi_cn_u, rm_elliptic_jacobi_cn_f32_u, jacobi::jacobi_cn_propagate, (u, m) -> one);
+uncertain!("Jacobi `dn(u | m)` with a standard deviation.", rm_elliptic_jacobi_dn_propagate, rm_elliptic_jacobi_dn_u, rm_elliptic_jacobi_dn_f32_u, jacobi::jacobi_dn_propagate, (u, m) -> one);
+uncertain!("Jacobi `am(u | m)` with a standard deviation.", rm_elliptic_jacobi_am_propagate, rm_elliptic_jacobi_am_u, rm_elliptic_jacobi_am_f32_u, jacobi::jacobi_am_propagate, (u, m) -> one);
+uncertain!("Jacobi `(sn, cn, dn)(u | m)` with standard deviations.", rm_elliptic_jacobi_sn_cn_dn_propagate, rm_elliptic_jacobi_sn_cn_dn_u, rm_elliptic_jacobi_sn_cn_dn_f32_u, jacobi::jacobi_sn_cn_dn_propagate, (u, m) -> triple);
+uncertain!("Carlson `RF(x, y, z)` with a standard deviation.", rm_elliptic_carlson_rf_propagate, rm_elliptic_carlson_rf_u, rm_elliptic_carlson_rf_f32_u, complete::carlson_rf_propagate, (x, y, z) -> one);
+uncertain!("Carlson `RD(x, y, z)` with a standard deviation.", rm_elliptic_carlson_rd_propagate, rm_elliptic_carlson_rd_u, rm_elliptic_carlson_rd_f32_u, complete::carlson_rd_propagate, (x, y, z) -> one);
+uncertain!("Carlson `RC(x, y)` with a standard deviation.", rm_elliptic_carlson_rc_propagate, rm_elliptic_carlson_rc_u, rm_elliptic_carlson_rc_f32_u, complete::carlson_rc_propagate, (x, y) -> one);
+uncertain!("`F(phi | m)` with a standard deviation.", rm_elliptic_ellipf_propagate, rm_elliptic_ellipf_u, rm_elliptic_ellipf_f32_u, complete::ellipf_propagate, (phi, m) -> one);
+uncertain!("`E(phi | m)` with a standard deviation.", rm_elliptic_ellipe_incomplete_propagate, rm_elliptic_ellipe_incomplete_u, rm_elliptic_ellipe_incomplete_f32_u, complete::ellipe_incomplete_propagate, (phi, m) -> one);
+uncertain!("Carlson `RJ(x, y, z, p)` with a standard deviation.", rm_elliptic_carlson_rj_propagate, rm_elliptic_carlson_rj_u, rm_elliptic_carlson_rj_f32_u, complete::carlson_rj_propagate, (x, y, z, p) -> one);
+uncertain!("Carlson `RG(x, y, z)` with a standard deviation.", rm_elliptic_carlson_rg_propagate, rm_elliptic_carlson_rg_u, rm_elliptic_carlson_rg_f32_u, complete::carlson_rg_propagate, (x, y, z) -> one);
+uncertain!("`Pi(n | m)` with a standard deviation.", rm_elliptic_ellippi_propagate, rm_elliptic_ellippi_u, rm_elliptic_ellippi_f32_u, complete::ellippi_propagate, (n, m) -> one);
+uncertain!("`Pi(n; phi | m)` with a standard deviation.", rm_elliptic_ellippi_incomplete_propagate, rm_elliptic_ellippi_incomplete_u, rm_elliptic_ellippi_incomplete_f32_u, complete::ellippi_incomplete_propagate, (n, phi, m) -> one);
+uncertain!("Jacobi `(sn, cn, dn)` for every finite m, with standard deviations.", rm_elliptic_jacobi_sn_cn_dn_any_m_propagate, rm_elliptic_jacobi_sn_cn_dn_any_m_u, rm_elliptic_jacobi_sn_cn_dn_any_m_f32_u, jacobi::jacobi_sn_cn_dn_any_m_propagate, (u, m) -> triple);
+uncertain!("Jacobi `sn` for every finite m, with a standard deviation.", rm_elliptic_jacobi_sn_any_m_propagate, rm_elliptic_jacobi_sn_any_m_u, rm_elliptic_jacobi_sn_any_m_f32_u, jacobi::jacobi_sn_any_m_propagate, (u, m) -> one);
+uncertain!("Jacobi `cn` for every finite m, with a standard deviation.", rm_elliptic_jacobi_cn_any_m_propagate, rm_elliptic_jacobi_cn_any_m_u, rm_elliptic_jacobi_cn_any_m_f32_u, jacobi::jacobi_cn_any_m_propagate, (u, m) -> one);
+uncertain!("Jacobi `dn` for every finite m, with a standard deviation.", rm_elliptic_jacobi_dn_any_m_propagate, rm_elliptic_jacobi_dn_any_m_u, rm_elliptic_jacobi_dn_any_m_f32_u, jacobi::jacobi_dn_any_m_propagate, (u, m) -> one);
+uncertain!("Inverse Jacobi sn with a standard deviation.", rm_elliptic_jacobi_arcsn_propagate, rm_elliptic_jacobi_arcsn_u, rm_elliptic_jacobi_arcsn_f32_u, jacobi::jacobi_arcsn_propagate, (x, m) -> one);
+uncertain!("Inverse Jacobi cn with a standard deviation.", rm_elliptic_jacobi_arccn_propagate, rm_elliptic_jacobi_arccn_u, rm_elliptic_jacobi_arccn_f32_u, jacobi::jacobi_arccn_propagate, (x, m) -> one);
+uncertain!("Inverse Jacobi dn with a standard deviation.", rm_elliptic_jacobi_arcdn_propagate, rm_elliptic_jacobi_arcdn_u, rm_elliptic_jacobi_arcdn_f32_u, jacobi::jacobi_arcdn_propagate, (x, m) -> one);
+uncertain!("Jacobi epsilon with a standard deviation.", rm_elliptic_jacobi_epsilon_propagate, rm_elliptic_jacobi_epsilon_u, rm_elliptic_jacobi_epsilon_f32_u, jacobi::jacobi_epsilon_propagate, (u, m) -> one);
+uncertain!("Jacobi zeta with a standard deviation.", rm_elliptic_jacobi_zeta_propagate, rm_elliptic_jacobi_zeta_u, rm_elliptic_jacobi_zeta_f32_u, jacobi::jacobi_zeta_propagate, (u, m) -> one);
 
 #[cfg(test)]
 mod tests {

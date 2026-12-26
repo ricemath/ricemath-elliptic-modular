@@ -33,7 +33,7 @@ fn funcs() -> Vec<(&'static str, Prop, Plain)> {
 fn reference() -> Vec<(String, [f64; 2], [f64; 2])> {
     include_str!("data/uncertain_reference.tsv")
         .lines()
-        .filter(|l| l.starts_with("jacobi_"))
+        .filter(|l| funcs().iter().any(|f| l.split('\t').next() == Some(f.0)))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             let p = |i: usize| c[i].parse::<f64>().unwrap();

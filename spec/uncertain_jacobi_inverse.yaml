@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uncertain_jacobi_inverse
+module: jacobi
+status: implemented
+row: ELLIPTIC-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS-2
+functions: [jacobi_sn_cn_dn_any_m_u, jacobi_sn_cn_dn_any_m_propagate, jacobi_sn_any_m_u, jacobi_sn_any_m_propagate, jacobi_cn_any_m_u, jacobi_cn_any_m_propagate, jacobi_dn_any_m_u, jacobi_dn_any_m_propagate, jacobi_arcsn_u, jacobi_arcsn_propagate, jacobi_arccn_u, jacobi_arccn_propagate, jacobi_arcdn_u, jacobi_arcdn_propagate]
+signatures: |
+  pub fn jacobi_sn_cn_dn_any_m_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<JacobiFields<T>, UncertainError>
+  pub fn jacobi_sn_cn_dn_any_m_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<[Result<Propagated<T, 2>, Unavailable>; 3], UncertainError>
+  pub fn jacobi_sn_any_m_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_sn_any_m_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_cn_any_m_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_cn_any_m_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_dn_any_m_u<T: Float>(u: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_dn_any_m_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_arcsn_u<T: Float>(x: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_arcsn_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_arccn_u<T: Float>(x: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_arccn_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn jacobi_arcdn_u<T: Float>(x: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn jacobi_arcdn_propagate<T: Float>(v: [T; 2], s: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+summary: "the _u and _propagate forms of the Jacobi _any_m functions and of arcsn, arccn and arcdn: value, standard deviation, gradient, warnings"
+fixture: values.tsv jacobi_sn
+formula: "variance = sum g_i g_j u_i u_j r_ij; _any_m: chain rule of the transformations m > 1 (sn(u sqrt m | 1/m) / sqrt m) and m < 0 over the derivatives of jacobi_sn_cn_dn; arc*: F(phi | m) with phi = asin x, acos x or asin sqrt((1 - x^2) / m), dF/dphi = 1 / sqrt(1 - m sin^2 phi)"
+range_note: "_any_m: u and m finite; m within 2 std_dev of 0 or 1 is a corner (step 0) with the near_limit warning; arc*: x in [-1, 1] (arcdn: [sqrt(1 - m), 1]), m in [0, 1]; the slope in x is infinite at the ends of x (unavailable when x has a std_dev); near_limit within 2 std_dev of a limit"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, chapter 22 (derivatives of the Jacobi functions)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the value has the bits of the plain call; gradients agree with the 50-digit numerical derivative of the mpmath functions (tests/data/uncertain_reference.tsv) within 1e-9"
+    test: tests/uncertain_jacobi_inverse.rs
+  - route: P
+    what: "std_dev against a fixed-seed Monte Carlo run through the plain function, with one, two and linked inputs, at the seams m = 0 and m = 1"
+    test: tests/uncertain_jacobi_inverse.rs
+types: [f32, f64]

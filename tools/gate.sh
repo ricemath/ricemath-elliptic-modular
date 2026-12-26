@@ -277,7 +277,7 @@ cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-sed -n 's/^[a-z0-9_ *]*\(rm_elliptic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_elliptic.h | sort > target/capi/header.names
+sed -n 's/^[a-z0-9_ *]*\(rm_elliptic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_elliptic.h capi/include/ricemath_elliptic_uncertain.h | sort > target/capi/header.names
 nm -g --defined-only target/release/libricemath_elliptic_modular_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_elliptic_/ {print $3}' | sort > target/capi/symbols.names
 test -s target/capi/header.names
 diff -u target/capi/header.names target/capi/symbols.names
@@ -285,6 +285,8 @@ diff -u target/capi/header.names target/capi/symbols.names
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_elliptic.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 printf '#include "ricemath_elliptic.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+printf '#include "ricemath_elliptic_uncertain.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+printf '#include "ricemath_elliptic_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
 
 step "C library: no_std static library (thumbv7em-none-eabihf)"
 cargo rustc --offline --locked $J --release -p ricemath-elliptic-modular-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
@@ -293,6 +295,10 @@ test -s target/thumbv7em-none-eabihf/release/libricemath_elliptic_modular_capi.a
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+
+step "C library: C99 test of the uncertain calls, reference replay and 4 threads"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain/calls.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/uncertain_calls
+target/capi/uncertain_calls tests/data/uncertain_reference.tsv
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/example
@@ -384,7 +390,34 @@ fi
 step "Ada: gnatcheck"
 if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
   mkdir -p target/ada
-  (cd target/ada && gnatcheck -q -P ../../ada/ricemath_elliptic_modular.gpr -rules -from=../../ada/gnatcheck.rules)
+  # Remove an old findings file first, so that this run cannot print findings of an earlier run.
+  gc_out="$ADA_OBJ/gnatcheck.out"
+  rm -f "$gc_out"
+  gc_rc=0
+  gc_gpr="$PWD/ada/ricemath_elliptic_modular.gpr"
+  gc_rules="$PWD/ada/gnatcheck.rules"
+  (cd "$ADA_OBJ" && gnatcheck -q -P "$gc_gpr" -rules -from="$gc_rules") || gc_rc=$?
+  if [ "$gc_rc" -ne 0 ]; then
+    # Print each finding (file:line:column and the rule text) from gnatcheck.out.
+    gc_hits=""
+    if [ -f "$gc_out" ]; then
+      gc_hits="$(grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$gc_out" || true)"
+    fi
+    if [ -n "$gc_hits" ]; then
+      printf '%s\n' "$gc_hits" >&2
+    else
+      echo "gnatcheck failed (exit $gc_rc) and gave no finding with file:line:column." >&2
+      echo "Looked for findings in: $gc_out" >&2
+      if [ -f "$gc_out" ]; then
+        echo "--- contents of $gc_out ---" >&2
+        cat "$gc_out" >&2
+      else
+        echo "(the file does not exist)" >&2
+      fi
+    fi
+    echo "FAILED: gnatcheck (exit $gc_rc)" >&2
+    exit 1
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
@@ -527,7 +560,7 @@ rm -rf target/java
 mkdir -p target/java/classes target/java/test
 find java/src/main -name "*.java" -print0 | xargs -0 javac -Xlint:all -Xdoclint:all/protected -Werror -d target/java/classes
 find java/src/test -name '*.java' -print0 | xargs -0 javac -Xlint:all -Werror -cp target/java/classes -d target/java/test
-for java_test in CoverageTest ReplayTest ErrorTest ThreadsTest; do
+for java_test in CoverageTest ReplayTest ErrorTest ThreadsTest CurveTest; do
   RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" \
     java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test "com.ricemath.ellipticmodular.$java_test"
 done

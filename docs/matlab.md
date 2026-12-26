@@ -161,6 +161,18 @@ The first table is the index of all public calls. Each function of the root of t
 | `rm_elliptic_weierstrass_p_prime` | `ricemath.ellipticmodular.weierstrass_p_prime(z, tau)` | `z` complex struct, `tau` complex struct | Complex struct: `re, im` |
 | `rm_elliptic_weierstrass_sigma` | `ricemath.ellipticmodular.weierstrass_sigma(z, tau)` | `z` complex struct, `tau` complex struct | Complex struct: `re, im` |
 | `rm_elliptic_weierstrass_zeta` | `ricemath.ellipticmodular.weierstrass_zeta(z, tau)` | `z` complex struct, `tau` complex struct | Complex struct: `re, im` |
+| `rm_elliptic_curve_discriminant` | `ricemath.ellipticmodular.curve_discriminant(a, b)` | `a` integer array, `b` integer array | Integer array |
+| `rm_elliptic_curve_j_invariant` | `ricemath.ellipticmodular.curve_j_invariant(a, b)` | `a` integer array, `b` integer array | Real array |
+| `rm_elliptic_curve_j_invariant_fraction` | `ricemath.ellipticmodular.curve_j_invariant_fraction(a, b)` | `a` integer array, `b` integer array | Struct: `num, den` |
+| `rm_elliptic_curve_is_on_curve` | `ricemath.ellipticmodular.curve_is_on_curve(a, b, p, pt)` | `a` integer array, `b` integer array, `p` integer array, `pt` struct | Integer array |
+| `rm_elliptic_curve_neg` | `ricemath.ellipticmodular.curve_neg(a, b, p, pt)` | `a` integer array, `b` integer array, `p` integer array, `pt` struct | Struct: `infinity, x, y` |
+| `rm_elliptic_curve_add` | `ricemath.ellipticmodular.curve_add(a, b, p, p1, p2)` | `a` integer array, `b` integer array, `p` integer array, `p1` struct, `p2` struct | Struct: `infinity, x, y` |
+| `rm_elliptic_curve_double` | `ricemath.ellipticmodular.curve_double(a, b, p, pt)` | `a` integer array, `b` integer array, `p` integer array, `pt` struct | Struct: `infinity, x, y` |
+| `rm_elliptic_curve_scalar_mul` | `ricemath.ellipticmodular.curve_scalar_mul(a, b, p, pt, k)` | `a` integer array, `b` integer array, `p` integer array, `pt` struct, `k` integer array | Struct: `infinity, x, y` |
+| `rm_elliptic_curve_point_count_legendre` | `ricemath.ellipticmodular.curve_point_count_legendre(a, b, p)` | `a` integer array, `b` integer array, `p` integer array | Integer array |
+| `rm_elliptic_frobenius_trace` | `ricemath.ellipticmodular.frobenius_trace(p, count)` | `p` integer array, `count` integer array | Integer array |
+| `rm_elliptic_sato_tate_angle` | `ricemath.ellipticmodular.sato_tate_angle(a_p, p)` | `a_p` integer array, `p` integer array | Real array |
+| `rm_elliptic_euler_factor` | `ricemath.ellipticmodular.euler_factor(a_p, p, good, s)` | `a_p` integer array, `p` integer array, `good` integer array, `s` real array | Real array |
 
 `version()` maps to the C string export and has no precision variant.
 C helpers `rm_elliptic_error_kind`, `rm_elliptic_error_kind_name`,
@@ -931,7 +943,7 @@ To catch an error, use `try` and `catch`, and read `err.identifier`:
 
 ## Accuracy
 
-The library was compared with a slow, high-precision reference for each function, in `double` and in `single`. The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function.
+The library was compared with a slow, high-precision reference for each function, in `double` and in `single`. The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function that has reference rows.
 The report gives, for each function, the largest error as a multiple of the machine step of the number type times the size of the answer.
 For the functions on this page the largest multiple is 18140 (`jacobi_cn`, `f64`). The result of this binding has the same bits as the result of the Rust library.
 

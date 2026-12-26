@@ -339,6 +339,26 @@ the input line gives the units and limits. Results have no unit unless stated.
 
 **Call:** `M.Weierstrass_G3 (Tau : Complex) return M.Result`. **Inputs:** `tau` (Complex, none): Both parts finite; imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. Units: lattice unit^(-6). **Errors:** An input violates these limits; reduction or a series fails, or the result is not finite. **Example:** `R := M.Weierstrass_G3 ((0.0, 1.0));`
 
+### Ricemath_Elliptic_Modular.Theta.Theta_Tau
+**In plain words:** Gives the four theta functions at `z` and `tau` in one call. Use it when you need theta 1 to theta 4 for the same lattice.
+
+**Call:** `T.Theta_Tau (Z, Tau : Complex) return T.Tau_Result`. The package `T` is an instance of `Ricemath_Elliptic_Modular.Theta` for your real type. **Inputs:** `z` (Complex, radians): Both parts finite; `tau` (Complex, none): Imaginary part above 0. **Result:** When `Success` is True, `Values (K)` is theta K for K from 1 to 4, each a complex number. **Errors:** `Err` holds an Invalid_Input error for `tau` or `z`; an Unsupported error for `tau` when the reduction takes more than 64 steps; or a No_Value error on an overflow of the reduction. **Example:** `R := T.Theta_Tau ((0.2, 0.0), (0.0, 1.0));`
+
+### Ricemath_Elliptic_Modular.Weierstrass.Zeta
+**In plain words:** Gives the Weierstrass zeta function for the lattice of periods 1 and `tau`. Use it for the zeta term in a Weierstrass formula.
+
+**Call:** `W.Zeta (Z, Tau : Complex) return W.Result`. The package `W` is an instance of `Ricemath_Elliptic_Modular.Weierstrass` for your real type. **Inputs:** `z` (Complex, lattice units): Both parts finite; `tau` (Complex, none): Imaginary part above 0. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. **Errors:** Invalid_Input for `tau` or `z`; No_Value at a lattice pole or when the result is not finite. **Example:** `R := W.Zeta ((0.5, 0.0), (0.0, 1.0));`
+
+### Ricemath_Elliptic_Modular.Weierstrass.Sigma
+**In plain words:** Gives the Weierstrass sigma function for the lattice of periods 1 and `tau`. It is 0 at lattice points.
+
+**Call:** `W.Sigma (Z, Tau : Complex) return W.Result`. The package `W` is an instance of `Ricemath_Elliptic_Modular.Weierstrass` for your real type. **Inputs:** as `W.Zeta`. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. **Errors:** as `W.Zeta`, without the pole error. **Example:** `R := W.Sigma ((0.5, 0.0), (0.0, 1.0));`
+
+### Ricemath_Elliptic_Modular.Weierstrass.P_Prime
+**In plain words:** Gives the derivative of the Weierstrass p function with `z`. Use it when you need the slope of p.
+
+**Call:** `W.P_Prime (Z, Tau : Complex) return W.Result`. The package `W` is an instance of `Ricemath_Elliptic_Modular.Weierstrass` for your real type. **Inputs:** as `W.Zeta`. **Result:** Fields `Re` and `Im` are the real and imaginary parts of the derivative, each a real number. **Errors:** as `W.Zeta`; a pole (a lattice point) gives No_Value. **Example:** `R := W.P_Prime ((0.5, 0.0), (0.0, 1.0));`
+
 ### Ricemath_Elliptic_Modular.Modular_Group.Reduce_Tau
 **In plain words:** Moves `tau` to the point of the same family that is easiest to use. You need it when you want the small, standard point for `tau` and the matrix that gets there.
 
@@ -596,7 +616,7 @@ incomplete and Carlson integrals, real and complex Jacobi functions, inverses,
 nomes, theta functions and derivatives, reduction, eta, E2, E4, E6, Delta, j,
 and the lattice invariants g2 and g3.
 
-Not in this language: theta_tau, weierstrass_p, weierstrass_p_prime, weierstrass_zeta, weierstrass_sigma
+Not in this language: weierstrass_p. Zeta, Sigma and P_Prime are in the Weierstrass package.
 
 ## Licence
 Choose the MIT licence or the Apache Licence 2.0. The links below give both texts.

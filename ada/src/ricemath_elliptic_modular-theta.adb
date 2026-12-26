@@ -54,6 +54,30 @@ is
       end if;
    end Check_Input;
 
+   --  sin X for a complex X. For |X| <= 1 the Taylor series is summed, so
+   --  that the n = 1 series does not subtract two values near 1 (exp(iX) and
+   --  exp(-iX)), which loses the digits of a small argument in Float.
+   function Sin_Complex (X : Complex) return Complex;
+
+   function Sin_Complex (X : Complex) return Complex is
+      One : constant Complex := (1.0, 0.0);
+      Y   : constant Complex := X * X;
+      T   : Complex := One;
+   begin
+      if abs X.Re + abs X.Im <= 1.0 then
+         for K in reverse 1 .. 6 loop
+            T := One - Scale (Y, 1.0 / Real (2 * K * (2 * K + 1))) * T;
+         end loop;
+         return X * T;
+      end if;
+      declare
+         IX : constant Complex := (0.0, 1.0) * X;
+      begin
+         --  (exp(iX) - exp(-iX)) / (2i)
+         return Scale ((Exp (IX) - Exp ((0.0, -1.0) * X)) * (0.0, -1.0), 0.5);
+      end;
+   end Sin_Complex;
+
    function Theta
      (N          : Positive;
       Z, Q       : Complex;
@@ -105,7 +129,14 @@ is
             Weight : Real;
          begin
             if N = 1 then
-               V := (A - B) * (0.0, -1.0);
+               --  For a large imaginary part, exp(E) is applied to the
+               --  combined exponents, as in src/theta.rs, so that the
+               --  sine does not overflow before exp(E) scales it back.
+               if 2.0 * H * abs W.Im > 1.0 then
+                  V := (A - B) * (0.0, -1.0);
+               else
+                  V := Scale (Exp (E), 2.0) * Sin_Complex (Scale (W, 2.0 * H));
+               end if;
                D := Scale (A + B, 2.0 * H);
             else
                V := A + B;
@@ -145,6 +176,97 @@ is
       end if;
       return Value_C (F * Sum);
    end Theta;
+
+   function Theta_Tau (Z, Tau : Complex) return Tau_Result is
+      I        : constant Complex := (0.0, 1.0);
+      Zc       : Complex := Z;
+      Tc       : Complex := Tau;
+      Orders   : array (1 .. 4) of Positive := [1, 2, 3, 4];
+      Factors  : array (1 .. 4) of Complex := [others => (0.0, 0.0)];
+      Values   : Theta_Values := [others => (0.0, 0.0)];
+      Shift    : Real;
+      Residue  : Real;
+      Common   : Complex;
+      Bad      : Boolean;
+      Tc_Check : constant Cx.Complex_Result := Cx.Check_Finite_C ("tau", Tau);
+      Z_Check  : constant Cx.Complex_Result := Cx.Check_Finite_C ("z", Z);
+   begin
+      if not Tc_Check.Success then
+         return (Success => False, Err => Tc_Check.Err);
+      elsif Tau.Im <= 0.0 then
+         return
+           (Success => False,
+            Err     =>
+              Invalid_Input_Error ("tau", "imaginary part must be positive"));
+      elsif not Z_Check.Success then
+         return (Success => False, Err => Z_Check.Err);
+      end if;
+
+      for Round in 1 .. 64 loop
+         Shift := Real'Rounding (Tc.Re);
+         Tc.Re := Tc.Re - Shift;
+         --  exp(i pi tau (j+1/2)^2) gives exp(i pi shift/4) (orders 1, 2);
+         --  an odd shift exchanges theta3 and theta4.
+         Residue := Shift - 8.0 * Real'Floor (Shift / 8.0);
+         for K in 1 .. 4 loop
+            if Orders (K) <= 2 then
+               Factors (K) := Factors (K) + (0.0, Pi * Residue / 4.0);
+            elsif Shift - 2.0 * Real'Floor (Shift * 0.5) /= 0.0 then
+               Orders (K) := 7 - Orders (K);
+            end if;
+         end loop;
+
+         if Tc.Im >= 0.17 then
+            for K in 1 .. 4 loop
+               declare
+                  T : constant Result :=
+                    Theta
+                      (Orders (K),
+                       Zc,
+                       I * Scale (Tc, Pi),
+                       Has_Log    => True,
+                       Log_Factor => Factors (K));
+               begin
+                  if not T.Success then
+                     return (Success => False, Err => T.Err);
+                  end if;
+                  Values (K) := T.Value;
+               end;
+            end loop;
+            return (Success => True, Values => Values);
+         end if;
+
+         --  Poisson summation: (-i tau)^(-1/2) exp(-i z^2/(pi tau)). Half
+         --  shifts exchange theta2 and theta4.
+         Common :=
+           -Scale (Ln ((-I) * Tc), 0.5) - I * (Zc / Tc) * Scale (Zc, 1.0 / Pi);
+         for K in 1 .. 4 loop
+            Factors (K) := Factors (K) + Common;
+            if Orders (K) = 1 then
+               Factors (K) := Factors (K) + (0.0, Pi / 2.0);
+            elsif Orders (K) = 2 or else Orders (K) = 4 then
+               Orders (K) := 6 - Orders (K);
+            end if;
+         end loop;
+
+         Zc := Zc / Tc;
+         Tc := (-1.0, 0.0) / Tc;
+         Bad := not Cx.Is_Finite (Zc) or else not Cx.Is_Finite (Tc);
+         for K in 1 .. 4 loop
+            Bad := Bad or else not Cx.Is_Finite (Factors (K));
+         end loop;
+         if Bad then
+            return
+              (Success => False,
+               Err     => No_Value_Error ("theta transformation overflow"));
+         end if;
+      end loop;
+
+      return
+        (Success => False,
+         Err     =>
+           Unsupported_Error ("tau", "theta reduction exceeded 64 steps"));
+   end Theta_Tau;
 
    function Theta1 (Z, Q : Complex) return Result
    is (Theta (1, Z, Q));

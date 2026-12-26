@@ -199,6 +199,46 @@ The four theta functions of z and tau in one call.
 The Weierstrass zeta function of z and tau.
 ### weierstrassSigma
 The Weierstrass sigma function of z and tau.
+### curveDiscriminant
+The exact discriminant of y^2 = x^3 + a x + b, as a BigInteger.
+### curveJInvariant
+The j-invariant of the curve as a double.
+### curveJInvariantFraction
+The j-invariant of the curve as a reduced Fraction.
+### curveIsOnCurve
+True when a point is on the curve over F_p.
+### curveNeg
+The negative of a point.
+### curveAdd
+The sum of two points.
+### curveDouble
+Twice a point.
+### curveScalarMul
+The point k P.
+### curvePointCount
+The number of points over F_p.
+### curvePointCountLegendre
+The number of points over F_p by the Legendre sum.
+### curvePointCountBsgs
+The number of points over F_p by baby and giant steps.
+### curvePointCountWorkLen
+The number of work values that the point count needs.
+### curveIsPrime
+True when n is prime.
+### frobeniusTrace
+The Frobenius trace p + 1 - count.
+### satoTateAngle
+The Sato-Tate angle acos(a_p / (2 sqrt p)), in radians.
+### eulerFactor
+The Euler factor at s for a prime with trace a_p.
+### lCoefficients
+The L-series coefficients a(1) to a(n) from the traces.
+### lSeries
+The L-series sum at s with a bound of the rest, as an LValue.
+### lValueAt1
+The L-series value at 1 from the conductor and the root number, as an LValue.
+
+The curve functions have no single precision form: the C library has none. Points are `CurvePoint` records; a uint64 argument is a Java `long` read as unsigned.
 
 ## Tests
 

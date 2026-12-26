@@ -67,7 +67,7 @@ NoValueError NO_VALUE
 
 The parameter `m` is `k²`, the square of the modulus `k`. Angles are in radians. Each function has an `_f32` form, for example `ellipk_f32`. It has the same inputs. It calculates in 32-bit and gives a Python `float` or `complex`.
 
-[`ellipk`](#ellipk) · [`ellipe`](#ellipe) · [`ellippi`](#ellippi) · [`ellipf`](#ellipf) · [`ellipe_incomplete`](#ellipe_incomplete) · [`ellippi_incomplete`](#ellippi_incomplete) · [`carlson_rf`](#carlson_rf) · [`carlson_rd`](#carlson_rd) · [`carlson_rc`](#carlson_rc) · [`carlson_rj`](#carlson_rj) · [`carlson_rg`](#carlson_rg) · [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) · [`jacobi_sn`](#jacobi_sn) · [`jacobi_cn`](#jacobi_cn) · [`jacobi_dn`](#jacobi_dn) · [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m) · [`jacobi_sn_any_m`](#jacobi_sn_any_m) · [`jacobi_cn_any_m`](#jacobi_cn_any_m) · [`jacobi_dn_any_m`](#jacobi_dn_any_m) · [`jacobi_am`](#jacobi_am) · [`jacobi_arcsn`](#jacobi_arcsn) · [`jacobi_arccn`](#jacobi_arccn) · [`jacobi_arcdn`](#jacobi_arcdn) · [`jacobi_epsilon`](#jacobi_epsilon) · [`jacobi_zeta`](#jacobi_zeta) · [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) · [`jacobi_sn_complex`](#jacobi_sn_complex) · [`jacobi_cn_complex`](#jacobi_cn_complex) · [`jacobi_dn_complex`](#jacobi_dn_complex) · [`nome`](#nome) · [`parameter_from_nome`](#parameter_from_nome) · [`theta1`](#theta1) · [`theta2`](#theta2) · [`theta3`](#theta3) · [`theta4`](#theta4) · [`theta1_prime`](#theta1_prime) · [`theta2_prime`](#theta2_prime) · [`theta3_prime`](#theta3_prime) · [`theta4_prime`](#theta4_prime) · [`theta_tau`](#theta_tau) · [`dedekind_eta`](#dedekind_eta) · [`eisenstein_e4`](#eisenstein_e4) · [`eisenstein_e6`](#eisenstein_e6) · [`modular_discriminant`](#modular_discriminant) · [`klein_j`](#klein_j) · [`eisenstein_e2`](#eisenstein_e2) · [`reduce_tau`](#reduce_tau) · [`weierstrass_g2`](#weierstrass_g2) · [`weierstrass_g3`](#weierstrass_g3) · [`weierstrass_p`](#weierstrass_p) · [`weierstrass_p_prime`](#weierstrass_p_prime) · [`weierstrass_zeta`](#weierstrass_zeta) · [`weierstrass_sigma`](#weierstrass_sigma)
+[`ellipk`](#ellipk) · [`ellipe`](#ellipe) · [`ellippi`](#ellippi) · [`ellipf`](#ellipf) · [`ellipe_incomplete`](#ellipe_incomplete) · [`ellippi_incomplete`](#ellippi_incomplete) · [`carlson_rf`](#carlson_rf) · [`carlson_rd`](#carlson_rd) · [`carlson_rc`](#carlson_rc) · [`carlson_rj`](#carlson_rj) · [`carlson_rg`](#carlson_rg) · [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) · [`jacobi_sn`](#jacobi_sn) · [`jacobi_cn`](#jacobi_cn) · [`jacobi_dn`](#jacobi_dn) · [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m) · [`jacobi_sn_any_m`](#jacobi_sn_any_m) · [`jacobi_cn_any_m`](#jacobi_cn_any_m) · [`jacobi_dn_any_m`](#jacobi_dn_any_m) · [`jacobi_am`](#jacobi_am) · [`jacobi_arcsn`](#jacobi_arcsn) · [`jacobi_arccn`](#jacobi_arccn) · [`jacobi_arcdn`](#jacobi_arcdn) · [`jacobi_epsilon`](#jacobi_epsilon) · [`jacobi_zeta`](#jacobi_zeta) · [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) · [`jacobi_sn_complex`](#jacobi_sn_complex) · [`jacobi_cn_complex`](#jacobi_cn_complex) · [`jacobi_dn_complex`](#jacobi_dn_complex) · [`nome`](#nome) · [`parameter_from_nome`](#parameter_from_nome) · [`theta1`](#theta1) · [`theta2`](#theta2) · [`theta3`](#theta3) · [`theta4`](#theta4) · [`theta1_prime`](#theta1_prime) · [`theta2_prime`](#theta2_prime) · [`theta3_prime`](#theta3_prime) · [`theta4_prime`](#theta4_prime) · [`theta_tau`](#theta_tau) · [`dedekind_eta`](#dedekind_eta) · [`eisenstein_e4`](#eisenstein_e4) · [`eisenstein_e6`](#eisenstein_e6) · [`modular_discriminant`](#modular_discriminant) · [`klein_j`](#klein_j) · [`eisenstein_e2`](#eisenstein_e2) · [`reduce_tau`](#reduce_tau) · [`weierstrass_g2`](#weierstrass_g2) · [`weierstrass_g3`](#weierstrass_g3) · [`weierstrass_p`](#weierstrass_p) · [`weierstrass_p_prime`](#weierstrass_p_prime) · [`weierstrass_zeta`](#weierstrass_zeta) · [`weierstrass_sigma`](#weierstrass_sigma) · [`curve_discriminant`](#curve_discriminant) · [`curve_j_invariant`](#curve_j_invariant) · [`curve_j_invariant_fraction`](#curve_j_invariant_fraction) · [`curve_is_on_curve`](#curve_is_on_curve) · [`curve_neg`](#curve_neg) · [`curve_double`](#curve_double) · [`curve_add`](#curve_add) · [`curve_scalar_mul`](#curve_scalar_mul) · [`curve_point_count_work_len`](#curve_point_count_work_len) · [`curve_is_prime`](#curve_is_prime) · [`curve_point_count`](#curve_point_count) · [`curve_point_count_legendre`](#curve_point_count_legendre) · [`curve_point_count_bsgs`](#curve_point_count_bsgs) · [`frobenius_trace`](#frobenius_trace) · [`sato_tate_angle`](#sato_tate_angle) · [`euler_factor`](#euler_factor) · [`l_coefficients`](#l_coefficients) · [`l_series`](#l_series) · [`l_value_at_1`](#l_value_at_1)
 ### `ellipk`
 **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
 
@@ -1178,6 +1178,421 @@ print(em.weierstrass_sigma(0.3, 1j))
 ```
 - **Method:** A theta function with an exponential factor.
 
+### `curve_discriminant`
+**In plain words:** Gives the exact discriminant `-16 (4 a^3 + 27 b^2)` of the curve.
+
+- **Call:** `curve_discriminant(a: int, b: int) -> int` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+- **Result:** `int`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_discriminant(1, 1))
+```
+```text
+-496
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_j_invariant`
+**In plain words:** Gives the j-invariant of the curve as a float.
+
+- **Call:** `curve_j_invariant(a: int, b: int) -> float` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_j_invariant(1, 1))
+```
+```text
+222.96774193548387
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_j_invariant_fraction`
+**In plain words:** Gives the j-invariant as a reduced fraction `(numerator, denominator)`.
+
+- **Call:** `curve_j_invariant_fraction(a: int, b: int) -> tuple[int, int]` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+- **Result:** `tuple[int, int]`, the denominator is above 0.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_j_invariant_fraction(1, 1))
+```
+```text
+(6912, 31)
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_is_on_curve`
+**In plain words:** Tells if a point is on the curve over the field with `p` elements.
+
+- **Call:** `curve_is_on_curve(a: int, b: int, p: int, point: tuple[int, int] | None) -> bool` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+  | `point` | `tuple[int, int] | None` | none | `None` (the point at infinity) or `(x, y)` | whole numbers below `p` |
+- **Result:** `bool`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_is_on_curve(1, 1, 101, (0, 1)))
+```
+```text
+True
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_neg`
+**In plain words:** Gives the negative of a point.
+
+- **Call:** `curve_neg(a: int, b: int, p: int, point: tuple[int, int] | None) -> tuple[int, int] | None` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+  | `point` | `tuple[int, int] | None` | none | `None` (the point at infinity) or `(x, y)` | whole numbers below `p` |
+- **Result:** `tuple[int, int] | None`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_neg(1, 1, 101, (0, 1)))
+```
+```text
+(0, 100)
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_double`
+**In plain words:** Gives twice a point.
+
+- **Call:** `curve_double(a: int, b: int, p: int, point: tuple[int, int] | None) -> tuple[int, int] | None` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+  | `point` | `tuple[int, int] | None` | none | `None` (the point at infinity) or `(x, y)` | whole numbers below `p` |
+- **Result:** `tuple[int, int] | None`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_double(1, 1, 101, (0, 1)))
+```
+```text
+(76, 62)
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_add`
+**In plain words:** Gives the sum of two points.
+
+- **Call:** `curve_add(a: int, b: int, p: int, p1: tuple[int, int] | None, p2: tuple[int, int] | None) -> tuple[int, int] | None` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+  | `p1` | `tuple[int, int] | None` | none | first point | as `point` above |
+  | `p2` | `tuple[int, int] | None` | none | second point | as `point` above |
+- **Result:** `tuple[int, int] | None`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_add(1, 1, 101, (0, 1), (0, 1)))
+```
+```text
+(76, 62)
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_scalar_mul`
+**In plain words:** Gives the point `k` times a point.
+
+- **Call:** `curve_scalar_mul(a: int, b: int, p: int, point: tuple[int, int] | None, k: int) -> tuple[int, int] | None` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+  | `point` | `tuple[int, int] | None` | none | `None` (the point at infinity) or `(x, y)` | whole numbers below `p` |
+  | `k` | `int` | none | the multiplier | 0 or more, below 2^64 |
+- **Result:** `tuple[int, int] | None`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_scalar_mul(1, 1, 101, (0, 1), 5))
+```
+```text
+(74, 17)
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_point_count_work_len`
+**In plain words:** Gives the number of work values that the point count needs. The package makes the work buffer itself.
+
+- **Call:** `curve_point_count_work_len(p: int) -> int` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+- **Result:** `int`, a count of values.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_point_count_work_len(101))
+```
+```text
+4
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_is_prime`
+**In plain words:** Tells if `n` is prime.
+
+- **Call:** `curve_is_prime(n: int) -> bool` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `int` | none | the number to test | 0 or more, below 2^64 |
+- **Result:** `bool`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_is_prime(101))
+```
+```text
+True
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_point_count`
+**In plain words:** Counts the points of the curve over the field with `p` elements. It uses the Legendre sum for a small `p` and baby steps and giant steps for a large `p`.
+
+- **Call:** `curve_point_count(a: int, b: int, p: int) -> int` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+- **Result:** `int`, a count of points (the point at infinity included).
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_point_count(1, 1, 101))
+```
+```text
+105
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_point_count_legendre`
+**In plain words:** Counts the points of the curve by the Legendre sum. Use it for a small `p`.
+
+- **Call:** `curve_point_count_legendre(a: int, b: int, p: int) -> int` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+- **Result:** `int`, a count of points.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_point_count_legendre(1, 1, 101))
+```
+```text
+105
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `curve_point_count_bsgs`
+**In plain words:** Counts the points of the curve by baby steps and giant steps.
+
+- **Call:** `curve_point_count_bsgs(a: int, b: int, p: int) -> int` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none | coefficient of `x` in `y^2 = x^3 + a x + b` | whole number |
+  | `b` | `int` | none | constant coefficient | whole number; the discriminant is not 0 |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+- **Result:** `int`, a count of points.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.curve_point_count_bsgs(1, 1, 101))
+```
+```text
+105
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `frobenius_trace`
+**In plain words:** Gives the Frobenius trace `p + 1 - count`. It checks the Hasse bound.
+
+- **Call:** `frobenius_trace(p: int, count: int) -> int` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+  | `count` | `int` | none | number of points of the curve | within the Hasse bound |
+- **Result:** `int`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.frobenius_trace(101, 96))
+```
+```text
+6
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `sato_tate_angle`
+**In plain words:** Gives the Sato-Tate angle `acos(a_p / (2 sqrt p))`.
+
+- **Call:** `sato_tate_angle(a_p: int, p: int) -> float` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a_p` | `int` | none | the Frobenius trace | `|a_p|` at most `2 sqrt p` |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+- **Result:** `float`, in radians.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.sato_tate_angle(5, 101))
+```
+```text
+1.319397252074314
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `euler_factor`
+**In plain words:** Gives the Euler factor of the L-series at `s`.
+
+- **Call:** `euler_factor(a_p: int, p: int, good: int, s: float) -> float` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a_p` | `int` | none | the Frobenius trace | whole number |
+  | `p` | `int` | none | the prime modulus | prime, 5 or more and below 2^62 |
+  | `good` | `int` | none | 1 for a good prime, 0 for a bad prime | 0 or 1 |
+  | `s` | `float` | none | the point of evaluation | finite |
+- **Result:** `float`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.euler_factor(5, 101, 1, 1.0))
+```
+```text
+1.041237113402062
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `l_coefficients`
+**In plain words:** Gives the L-series coefficients `a(1)` to `a(n)`. Entry `i` of `ap` and `bad` stands for `n = i + 1`.
+
+- **Call:** `l_coefficients(ap: list[int], bad: list[bool]) -> list[int]` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ap` | `list[int]` | none | the traces | one entry per n |
+  | `bad` | `list[bool]` | none | true at a bad prime | same length as `ap` |
+- **Result:** `list[int]`, no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.l_coefficients([0, 1, -2, 0, 1], [False] * 5))
+```
+```text
+[1, 1, -2, -1, 1]
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `l_series`
+**In plain words:** Sums the L-series from its coefficients. It gives `(value, tail_bound)`.
+
+- **Call:** `l_series(coeffs: list[int], s: float) -> tuple[float, float]` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `list[int]` | none | the coefficients `a(1)` and on | not empty |
+  | `s` | `float` | none | the point of evaluation | finite |
+- **Result:** `tuple[float, float]`, the sum and a bound of the rest.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.l_series([1, -2, -1, 2, 1], 2.0))
+```
+```text
+(0.5538888888888889, 7.066054299905181)
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
+### `l_value_at_1`
+**In plain words:** Gives the L-value at 1 from the coefficients. It gives `(value, tail_bound)`.
+
+- **Call:** `l_value_at_1(coeffs: list[int], conductor: int, root_number: int) -> tuple[float, float]` Python only; it has no `_f32` form.
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `list[int]` | none | the coefficients `a(1)` and on | not empty |
+  | `conductor` | `int` | none | the conductor | 1 or more |
+  | `root_number` | `int` | none | the root number | -1 or 1 |
+- **Result:** `tuple[float, float]`, the value and a bound of the rest.
+- **Errors:** `InvalidInputError` (a `ValueError`): an input is outside its limits. Fix: Give inputs in the limits of the table.
+- **Example:**
+```python
+import pyrmathellipticmodular as em
+
+print(em.l_value_at_1([1, -2, -1, 2, 1], 11, 1))
+```
+```text
+(0.2538351590374144, 5.449372568368141e-05)
+```
+- **Method:** Exact integer arithmetic over the prime field; the Rust crate does the work.
 ## Errors
 Each calculation failure raises a subclass of `EllipticModularError`. Each class is also a built-in class, so `except ValueError` or `except ArithmeticError` works.
 
@@ -1224,7 +1639,7 @@ The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/ma
 - `em.__version__` gives the version of the compiled core.
 
 ## Accuracy
-The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists 21 functions in 64-bit and 21 in 32-bit. It has 1,657 64-bit rows (118 error cases) and 1,577 32-bit rows (148 error cases).
+The [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function that has reference rows, in 64-bit and in 32-bit. A test checks that each documented function is in the report or has a stated reason why it is not.
 Each row compares a result with a high-precision reference value (mpmath at 60 digits), with `scipy.special` where it has the function, and with known identities.
 The report gives a `worst` number for each function. It is the measured error divided by the machine epsilon times the size of the value. It is not a guarantee of relative error.
 The largest `worst` number in 64-bit is 18140, for `jacobi_cn`. In 32-bit it is 44.1, for `jacobi_cn`.

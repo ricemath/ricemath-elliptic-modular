@@ -28,6 +28,23 @@ is
       Log_Factor : Complex := (0.0, 0.0)) return Result
    with Pre => N <= 4;
 
+   --  The four theta values at (z,tau), as src/theta.rs theta_tau:
+   --  Values (K) is theta_K. Errors: Invalid_Input "tau" (not finite, or
+   --  Im tau <= 0), "z" (not finite); Unsupported "tau" when the reduction
+   --  takes more than 64 steps; No_Value on an overflow of the reduction.
+   type Theta_Values is array (1 .. 4) of Complex;
+   type Tau_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Values : Theta_Values;
+
+         when False =>
+            Err : Error;
+      end case;
+   end record;
+
+   function Theta_Tau (Z, Tau : Complex) return Tau_Result;
+
    --  theta1..theta4 at (z,q); the formula and errors of Theta.
    function Theta1 (Z, Q : Complex) return Result;
    function Theta2 (Z, Q : Complex) return Result;

@@ -1552,7 +1552,7 @@ Hover over an error cell to read `input <name>: <reason>`. For example, `=ELLIPT
 
 ## Accuracy
 
-The library was compared with high-precision reference values (mpmath at 60 digits), with scipy where it has the function, and with math identities. The f64 report has 1,657 rows, and 118 of them are error cases. The report value `worst` is the measured error divided by `eps * scale`. It is not a guarantee of relative error. The largest `worst` value for f64 is 1.814e+04, for `jacobi_cn`. The Excel add-in returns the same bits as the Rust core. A test replays each reference row through the add-in code and compares every bit. The full [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists every function.
+The library was compared with high-precision reference values (mpmath at 60 digits), with scipy where it has the function, and with math identities. The report gives, for each function, the number of rows, the number of error cases and the value `worst`. The report value `worst` is the measured error divided by `eps * scale`. It is not a guarantee of relative error. The Excel add-in returns the same bits as the Rust core. A test replays each reference row through the add-in code and compares every bit. The full [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function that has reference rows.
 
 ## Release notes
 

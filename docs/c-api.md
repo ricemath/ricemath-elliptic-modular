@@ -207,6 +207,25 @@ For every fallible call, `panic` (code 6) means an internal panic was caught. Re
 - [`theta3_prime`](#theta3_prime)
 - [`theta4_prime`](#theta4_prime)
 - [`theta_tau`](#theta_tau)
+- [`curve_discriminant`](#curve_discriminant)
+- [`curve_j_invariant`](#curve_j_invariant)
+- [`curve_j_invariant_fraction`](#curve_j_invariant_fraction)
+- [`curve_is_on_curve`](#curve_is_on_curve)
+- [`curve_neg`](#curve_neg)
+- [`curve_add`](#curve_add)
+- [`curve_double`](#curve_double)
+- [`curve_scalar_mul`](#curve_scalar_mul)
+- [`curve_point_count`](#curve_point_count)
+- [`curve_point_count_legendre`](#curve_point_count_legendre)
+- [`curve_point_count_bsgs`](#curve_point_count_bsgs)
+- [`curve_point_count_work_len`](#curve_point_count_work_len)
+- [`curve_is_prime`](#curve_is_prime)
+- [`frobenius_trace`](#frobenius_trace)
+- [`sato_tate_angle`](#sato_tate_angle)
+- [`euler_factor`](#euler_factor)
+- [`l_coefficients`](#l_coefficients)
+- [`l_series`](#l_series)
+- [`l_value_at_1`](#l_value_at_1)
 
 ### `ellipk`
 
@@ -2233,6 +2252,551 @@ printf("%s\n", rm_elliptic_version());
 
 - **Method:** It returns the version recorded when the library was built.
 
+### `curve_discriminant`
+
+**In plain words:** Gives the discriminant of the curve y^2 = x^3 + a x + b as an exact whole number. A curve is smooth when this number is not 0.
+- **Call:** `int32_t rm_elliptic_curve_discriminant(int64_t a, int64_t b, rm_elliptic_i128 *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+rm_elliptic_i128 d;
+int32_t code = rm_elliptic_curve_discriminant(2, 3, &d, NULL);
+printf("%d %lld %llu\n", (int)code, (long long)d.hi, (unsigned long long)d.lo);
+```
+```text
+0 -1 18446744073709547216
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_j_invariant`
+
+**In plain words:** Gives the j-invariant of the curve y^2 = x^3 + a x + b as a double. Two curves over the complex numbers are the same shape when their j-invariants are equal.
+- **Call:** `int32_t rm_elliptic_curve_j_invariant(int64_t a, int64_t b, double *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+double j;
+int32_t code = rm_elliptic_curve_j_invariant(-1, 0, &j, NULL);
+printf("%d %.17g\n", (int)code, j);
+```
+```text
+0 1728
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_j_invariant_fraction`
+
+**In plain words:** Gives the j-invariant of the curve as a reduced fraction of two exact whole numbers. The denominator is above 0.
+- **Call:** `int32_t rm_elliptic_curve_j_invariant_fraction(int64_t a, int64_t b, rm_elliptic_fraction *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+rm_elliptic_fraction f;
+int32_t code = rm_elliptic_curve_j_invariant_fraction(-1, 0, &f, NULL);
+printf("%d %llu %llu\n", (int)code, (unsigned long long)f.num.lo, (unsigned long long)f.den.lo);
+```
+```text
+0 1728 1
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_is_on_curve`
+
+**In plain words:** Tells if a point is on the curve y^2 = x^3 + a x + b over the field with p elements. The answer is 1 for yes and 0 for no.
+- **Call:** `int32_t rm_elliptic_curve_is_on_curve(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, int32_t *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+rm_elliptic_point pt = {0, 3, 6};
+int32_t on;
+int32_t code = rm_elliptic_curve_is_on_curve(2, 3, 97, pt, &on, NULL);
+printf("%d %d\n", (int)code, (int)on);
+```
+```text
+0 1
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_neg`
+
+**In plain words:** Gives the negative of a point of the curve over the field with p elements. The negative has the same x and the opposite y.
+- **Call:** `int32_t rm_elliptic_curve_neg(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, rm_elliptic_point *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+rm_elliptic_point pt = {0, 3, 6};
+rm_elliptic_point r;
+int32_t code = rm_elliptic_curve_neg(2, 3, 97, pt, &r, NULL);
+printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x, (unsigned long long)r.y);
+```
+```text
+0 0 3 91
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_add`
+
+**In plain words:** Adds two points of the curve over the field with p elements by the chord and tangent rule. The point at infinity is the zero.
+- **Call:** `int32_t rm_elliptic_curve_add(int64_t a, int64_t b, uint64_t p, rm_elliptic_point p1, rm_elliptic_point p2, rm_elliptic_point *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `p1` | `rm_elliptic_point` | none | The first point. | See the Rust limits. |
+| `p2` | `rm_elliptic_point` | none | The second point. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+rm_elliptic_point pt = {0, 3, 6};
+rm_elliptic_point r;
+int32_t code = rm_elliptic_curve_add(2, 3, 97, pt, pt, &r, NULL);
+printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x, (unsigned long long)r.y);
+```
+```text
+0 0 80 10
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_double`
+
+**In plain words:** Gives twice a point of the curve over the field with p elements.
+- **Call:** `int32_t rm_elliptic_curve_double(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, rm_elliptic_point *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+rm_elliptic_point pt = {0, 3, 6};
+rm_elliptic_point r;
+int32_t code = rm_elliptic_curve_double(2, 3, 97, pt, &r, NULL);
+printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x, (unsigned long long)r.y);
+```
+```text
+0 0 80 10
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_scalar_mul`
+
+**In plain words:** Gives the point k times P on the curve over the field with p elements. For k = 0 the answer is the point at infinity.
+- **Call:** `int32_t rm_elliptic_curve_scalar_mul(int64_t a, int64_t b, uint64_t p, rm_elliptic_point pt, uint64_t k, rm_elliptic_point *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `pt` | `rm_elliptic_point` | none | The point. | See the Rust limits. |
+| `k` | `uint64_t` | none | The multiplier. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+rm_elliptic_point pt = {0, 3, 6};
+rm_elliptic_point r;
+int32_t code = rm_elliptic_curve_scalar_mul(2, 3, 97, pt, 5, &r, NULL);
+printf("%d %d %llu %llu\n", (int)code, (int)r.infinity, (unsigned long long)r.x, (unsigned long long)r.y);
+```
+```text
+0 1 0 0
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_point_count`
+
+**In plain words:** Counts the points of the curve over the field with p elements, with the point at infinity. It picks the Legendre sum for small p and baby steps and giant steps for large p.
+- **Call:** `int32_t rm_elliptic_curve_point_count(int64_t a, int64_t b, uint64_t p, uint64_t *work, size_t work_len, uint64_t *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `work` | `uint64_t *` | none | Work memory of the caller. | Must not be null. |
+| `work_len` | `size_t` | none | Number of values in work. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+uint64_t work[64];
+uint64_t n;
+int32_t code = rm_elliptic_curve_point_count(2, 3, 97, work, 64, &n, NULL);
+printf("%d %llu\n", (int)code, (unsigned long long)n);
+```
+```text
+0 100
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_point_count_legendre`
+
+**In plain words:** Counts the points of the curve over the field with p elements by the sum of Legendre symbols. It is slow for large p.
+- **Call:** `int32_t rm_elliptic_curve_point_count_legendre(int64_t a, int64_t b, uint64_t p, uint64_t *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+uint64_t n;
+int32_t code = rm_elliptic_curve_point_count_legendre(2, 3, 97, &n, NULL);
+printf("%d %llu\n", (int)code, (unsigned long long)n);
+```
+```text
+0 100
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_point_count_bsgs`
+
+**In plain words:** Counts the points of the curve over the field with p elements by baby steps and giant steps. It can give no_convergence for a very small p.
+- **Call:** `int32_t rm_elliptic_curve_point_count_bsgs(int64_t a, int64_t b, uint64_t p, uint64_t *work, size_t work_len, uint64_t *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int64_t` | none | The coefficient a. | See the Rust limits. |
+| `b` | `int64_t` | none | The coefficient b. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `work` | `uint64_t *` | none | Work memory of the caller. | Must not be null. |
+| `work_len` | `size_t` | none | Number of values in work. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+uint64_t work[1024];
+uint64_t n;
+int32_t code = rm_elliptic_curve_point_count_bsgs(2, 3, 10007, work, 1024, &n, NULL);
+printf("%d %llu\n", (int)code, (unsigned long long)n);
+```
+```text
+0 9846
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_point_count_work_len`
+
+**In plain words:** Gives the number of 64-bit values of work memory that the point count needs for the prime p. You give that memory to the count.
+- **Call:** `size_t rm_elliptic_curve_point_count_work_len(uint64_t p);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+size_t n = rm_elliptic_curve_point_count_work_len(10007);
+printf("%d\n", n > 0 ? 1 : 0);
+```
+```text
+1
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `curve_is_prime`
+
+**In plain words:** Tells if a whole number is prime. The answer is 1 for yes and 0 for no.
+- **Call:** `int32_t rm_elliptic_curve_is_prime(uint64_t n);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64_t` | none | The count of values (or the number to test). | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+printf("%d %d\n", (int)rm_elliptic_curve_is_prime(97), (int)rm_elliptic_curve_is_prime(91));
+```
+```text
+1 0
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `frobenius_trace`
+
+**In plain words:** Gives the Frobenius trace a_p = p + 1 - count from the number of points. The trace must not be larger than 2 sqrt(p) in size.
+- **Call:** `int32_t rm_elliptic_frobenius_trace(uint64_t p, uint64_t count, int64_t *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `count` | `uint64_t` | none | The number of points. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+int64_t t;
+int32_t code = rm_elliptic_frobenius_trace(97, 90, &t, NULL);
+printf("%d %lld\n", (int)code, (long long)t);
+```
+```text
+0 8
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `sato_tate_angle`
+
+**In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)), in radians. Over many primes these angles follow the Sato-Tate law.
+- **Call:** `int32_t rm_elliptic_sato_tate_angle(int64_t a_p, uint64_t p, double *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a_p` | `int64_t` | none | The trace a_p. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+double a;
+int32_t code = rm_elliptic_sato_tate_angle(3, 97, &a, NULL);
+printf("%d %.17g\n", (int)code, a);
+```
+```text
+0 1.4178993737649896
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `euler_factor`
+
+**In plain words:** Gives the local factor of the L-series at the prime p and the real number s. Give good = 1 for a prime of good reduction and 0 for a bad prime.
+- **Call:** `int32_t rm_elliptic_euler_factor(int64_t a_p, uint64_t p, int32_t good, double s, double *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a_p` | `int64_t` | none | The trace a_p. | See the Rust limits. |
+| `p` | `uint64_t` | none | The prime p. | See the Rust limits. |
+| `good` | `int32_t` | none | 1 for good reduction, else 0. | See the Rust limits. |
+| `s` | `double` | none | The real number s. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+double e;
+int32_t code = rm_elliptic_euler_factor(3, 97, 1, 2.0, &e, NULL);
+printf("%d %.17g\n", (int)code, e);
+```
+```text
+0 1.0003178489735121
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `l_coefficients`
+
+**In plain words:** Builds the coefficients a(1) to a(n) of the L-series from the traces at the primes. Index i stands for the number i + 1.
+- **Call:** `int32_t rm_elliptic_l_coefficients(const int64_t *ap, const uint8_t *bad, size_t n, int64_t *out, size_t out_len, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ap` | `const int64_t *` | none | The traces; index i is the number i + 1. | Must not be null. |
+| `bad` | `const uint8_t *` | none | 0 or 1 for each index. | Must not be null. |
+| `n` | `size_t` | none | The count of values (or the number to test). | See the Rust limits. |
+| `out_len` | `size_t` | none | Number of values in out. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+int64_t ap[6] = {-2, -1, 1, -2, 1, 4};
+uint8_t bad[6] = {1, 0, 0, 0, 0, 0};
+int64_t out[6];
+int32_t code = rm_elliptic_l_coefficients(ap, bad, 6, out, 6, NULL);
+printf("%d %lld %lld %lld\n", (int)code, (long long)out[0], (long long)out[1], (long long)out[3]);
+```
+```text
+0 1 -1 -1
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `l_series`
+
+**In plain words:** Adds up a(n) n^(-s) for the given coefficients and gives a bound of the part that is left out. The bound is infinite when none is known.
+- **Call:** `int32_t rm_elliptic_l_series(const int64_t *coeffs, size_t n, double s, rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | `const int64_t *` | none | The coefficients; index i is the number i + 1. | Must not be null. |
+| `n` | `size_t` | none | The count of values (or the number to test). | See the Rust limits. |
+| `s` | `double` | none | The real number s. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+int64_t c[4] = {1, -2, -1, 2};
+rm_elliptic_l_value v;
+int32_t code = rm_elliptic_l_series(c, 4, 6.0, &v, NULL);
+printf("%d %.17g %d\n", (int)code, v.value, v.tail_bound > 0.0 ? 1 : 0);
+```
+```text
+0 0.96786653913751719 1
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
+### `l_value_at_1`
+
+**In plain words:** Gives the value of the L-series at s = 1 from the coefficients, the conductor and the root number (1 or -1).
+- **Call:** `int32_t rm_elliptic_l_value_at_1(const int64_t *coeffs, size_t n, uint64_t conductor, int32_t root_number, rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);`
+- **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | `const int64_t *` | none | The coefficients; index i is the number i + 1. | Must not be null. |
+| `n` | `size_t` | none | The count of values (or the number to test). | See the Rust limits. |
+| `conductor` | `uint64_t` | none | The conductor N. | See the Rust limits. |
+| `root_number` | `int32_t` | none | 1 or -1. | See the Rust limits. |
+
+- **Result:** Written to `*out` (or the return value for a function without a status code). The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
+  - `invalid_input` (code 1 plus 256 times the position of the argument): an input is outside its limits, for example p is not prime.
+  - `no_convergence` (code 4): the count did not settle.
+  - `null_pointer` (code 5 plus 256 times the position): a pointer is null.
+- **Example:** the first number is the status code.
+```c
+int64_t c[4] = {1, -2, -1, 2};
+rm_elliptic_l_value v;
+int32_t code = rm_elliptic_l_value_at_1(c, 4, 11, 1, &v, NULL);
+printf("%d %.17g\n", (int)code, v.value);
+```
+```text
+0 0.25380437606864226
+```
+- **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
+
 ## Errors
 
 Code 0 (`RM_ELLIPTIC_OK`) means success. An error with a position is
@@ -2351,6 +2915,121 @@ The project compared the functions in the table with high-precision reference va
 | `reduce_tau` | 4.063e-01 | 2.228e-01 |
 
 The largest error in this table is 18,140 times `eps * scale` for `double`, and 44.1 times `eps * scale` for `float`. Both occur in `jacobi_cn`. Here `eps` is the spacing of numbers near 1. The scale accounts for the size of the answer and its sensitivity to input rounding. Small values of cn near an odd multiple of K can lose more digits. These measurements cover the functions listed above. The report does not give a measured maximum for the additional functions on this page.
+
+## Numbers with an uncertainty
+
+This section is optional. It uses a second header, `ricemath_elliptic_uncertain.h`, that includes the plain header and does not change it. A measured input has a value and a standard deviation (`std_dev`). The uncertain call gives the same value as the plain call and the `std_dev` of the result.
+
+The types are `rm_measured` (input: `double value, std_dev`) and `rm_measured_out` (output: `double value, std_dev; int32_t note`). The `float` forms are `rm_measured_f32` and `rm_measured_out_f32`. Each function in the table of the scope page has three forms: the plain name, the name with `_u` (and `_f32_u`), and the name with `_propagate`.
+
+The plain call and the uncertain call side by side. The `std_dev` of an input is zero when the input is exact.
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic_uncertain.h"
+
+int main(void)
+{
+    double plain = 0;
+    rm_measured_out out;
+    rm_measured m = { 0.5, 0.01 };
+    int32_t code = rm_elliptic_ellipk(0.5, &plain, NULL);
+    if (code != 0) {
+        return 1;
+    }
+    code = rm_elliptic_ellipk_u(m, &out, NULL);
+    if (code != 0) {
+        printf("error code %d\n", (int)code);
+        return 1;
+    }
+    printf("plain K = %.10g\n", plain);
+    printf("K = %.10g, std_dev = %.6g, note = %d\n", out.value, out.std_dev, (int)out.note);
+    return 0;
+}
+```
+
+```text
+plain K = 1.854074677
+K = 1.854074677, std_dev = 0.00847213, note = 0
+```
+
+### How to read `note`
+
+After each call, read `note`. A call with a warning, or with some outputs unavailable, still returns status 0.
+
+- `note` is 0: nothing to report.
+- Otherwise `note` is `kind + 256 * (input position + 1)`. The input position is zero-based.
+- Kind 1 (`RM_ELLIPTIC_NOTE_NEAR_LIMIT`): the result is valid, but an input is near the edge of its range or at a seam.
+- Kind 2 (`RM_ELLIPTIC_NOTE_UNAVAILABLE`): `value` and `std_dev` are NaN.
+
+`rm_elliptic_note_text(note)` gives a text for any `note`. The text is static; do not free it.
+
+The next example has `m` = 0.99 with `std_dev` 0.01. K has a pole at `m` = 1, so the call warns about input 0.
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic_uncertain.h"
+
+int main(void)
+{
+    rm_measured_out out;
+    rm_measured m = { 0.99, 0.01 };
+    int32_t code = rm_elliptic_ellipk_u(m, &out, NULL);
+    if (code != 0) {
+        printf("error code %d\n", (int)code);
+        return 1;
+    }
+    if (out.note != 0) {
+        int32_t kind = out.note % 256;
+        int32_t position = out.note / 256 - 1;
+        printf("note %d: kind %d, input %d: %s\n", (int)out.note, (int)kind,
+               (int)position, rm_elliptic_note_text(out.note));
+    }
+    printf("K = %.10g, std_dev = %.6g\n", out.value, out.std_dev);
+    return 0;
+}
+```
+
+```text
+note 257: kind 1, input 0: near_limit: the result is valid
+K = 3.695637363, std_dev = 0.494463
+```
+
+### Errors of the uncertain calls
+
+The error codes of the Errors section apply. Three kinds are new: `bad_std_dev` (8, a `std_dev` that is negative, infinite or NaN; the `detail` field is `std_dev`), `bad_correlation` (9) and `unavailable` (10, no output has an uncertain value). An error writes nothing to the outputs.
+
+### The `_propagate` form
+
+The `_propagate` form is the lower-level call. It takes arrays: `value` and `std_dev` (one entry per input), an optional `corr` matrix (inputs x inputs, row-major; NULL means independent inputs), and writes `out_value`, `out_std_dev`, `out_note` and an optional `out_grad` (outputs x inputs, row-major; NULL to skip). `detail` may be NULL. The example links the two inputs of `ellipf` with a correlation of 0.5.
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic_uncertain.h"
+
+int main(void)
+{
+    double value[2] = { 0.7, 0.5 };
+    double std_dev[2] = { 0.01, 0.02 };
+    double corr[4] = { 1.0, 0.5, 0.5, 1.0 };
+    double out_value = 0, out_std_dev = 0, grad[2] = { 0, 0 };
+    int32_t note = 0;
+    int32_t code = rm_elliptic_ellipf_propagate(value, std_dev, corr, &out_value,
+                                                &out_std_dev, &note, grad, NULL);
+    if (code != 0) {
+        printf("error code %d\n", (int)code);
+        return 1;
+    }
+    printf("F = %.10g, std_dev = %.6g, note = %d\n", out_value, out_std_dev, (int)note);
+    printf("dF/dphi = %.6g, dF/dm = %.6g\n", grad[0], grad[1]);
+    return 0;
+}
+```
+
+```text
+F = 0.7287703057, std_dev = 0.0119262, note = 0
+dF/dphi = 1.12332, dF/dm = 0.0641215
+```
 
 ## Release notes
 

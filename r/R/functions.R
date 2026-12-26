@@ -23,6 +23,44 @@
   x
 }
 
+.whole <- function(x, name) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x) || x != floor(x) || abs(x) > 2^53) {
+    stop(name, " must be one whole number, at most 2^53 in size", call. = FALSE)
+  }
+  as.double(x)
+}
+
+.unsigned <- function(x, name) {
+  x <- .whole(x, name)
+  if (x < 0) stop(name, " must not be negative", call. = FALSE)
+  x
+}
+
+.small <- function(x, name) {
+  x <- .whole(x, name)
+  if (abs(x) > 2^31 - 1) stop(name, " must be a small whole number", call. = FALSE)
+  as.integer(x)
+}
+
+.point <- function(x, name) {
+  if (!is.list(x)) stop(name, " must be a list with x and y, or list(infinity = TRUE)", call. = FALSE)
+  if (isTRUE(x$infinity)) return(list(infinity = 1L, x = 0, y = 0))
+  list(infinity = 0L, x = .unsigned(x$x, paste0(name, "$x")), y = .unsigned(x$y, paste0(name, "$y")))
+}
+
+.wholes <- function(x, name) {
+  if (!is.numeric(x) || any(!is.finite(x)) || any(x != floor(x)) || any(abs(x) > 2^53)) {
+    stop(name, " must be a vector of whole numbers, at most 2^53 in size", call. = FALSE)
+  }
+  as.double(x)
+}
+
+.flags <- function(x, name) {
+  x <- .wholes(as.numeric(x), name)
+  if (any(x < 0 | x > 255)) stop(name, " must hold flags, 0 or 1", call. = FALSE)
+  x
+}
+
 .check <- function(result) {
   if (!inherits(result, "rm_elliptic_failure")) {
     return(result)
@@ -473,4 +511,80 @@ weierstrass_sigma <- function(z, tau) {
 
 weierstrass_sigma_f32 <- function(z, tau) {
   .check(.Call(w_weierstrass_sigma_f32, .cplx(z, "z"), .cplx(tau, "tau")))
+}
+
+curve_discriminant <- function(a, b) {
+  .check(.Call(w_curve_discriminant, .whole(a, "a"), .whole(b, "b")))
+}
+
+curve_j_invariant <- function(a, b) {
+  .check(.Call(w_curve_j_invariant, .whole(a, "a"), .whole(b, "b")))
+}
+
+curve_j_invariant_fraction <- function(a, b) {
+  .check(.Call(w_curve_j_invariant_fraction, .whole(a, "a"), .whole(b, "b")))
+}
+
+curve_is_on_curve <- function(a, b, p, pt) {
+  .check(.Call(w_curve_is_on_curve, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p"), .point(pt, "pt")))
+}
+
+curve_neg <- function(a, b, p, pt) {
+  .check(.Call(w_curve_neg, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p"), .point(pt, "pt")))
+}
+
+curve_add <- function(a, b, p, p1, p2) {
+  .check(.Call(w_curve_add, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p"), .point(p1, "p1"), .point(p2, "p2")))
+}
+
+curve_double <- function(a, b, p, pt) {
+  .check(.Call(w_curve_double, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p"), .point(pt, "pt")))
+}
+
+curve_scalar_mul <- function(a, b, p, pt, k) {
+  .check(.Call(w_curve_scalar_mul, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p"), .point(pt, "pt"), .unsigned(k, "k")))
+}
+
+curve_point_count <- function(a, b, p) {
+  .check(.Call(w_curve_point_count, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p")))
+}
+
+curve_point_count_legendre <- function(a, b, p) {
+  .check(.Call(w_curve_point_count_legendre, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p")))
+}
+
+curve_point_count_bsgs <- function(a, b, p) {
+  .check(.Call(w_curve_point_count_bsgs, .whole(a, "a"), .whole(b, "b"), .unsigned(p, "p")))
+}
+
+frobenius_trace <- function(p, count) {
+  .check(.Call(w_frobenius_trace, .unsigned(p, "p"), .unsigned(count, "count")))
+}
+
+sato_tate_angle <- function(a_p, p) {
+  .check(.Call(w_sato_tate_angle, .whole(a_p, "a_p"), .unsigned(p, "p")))
+}
+
+euler_factor <- function(a_p, p, good, s) {
+  .check(.Call(w_euler_factor, .whole(a_p, "a_p"), .unsigned(p, "p"), .small(good, "good"), .real(s, "s")))
+}
+
+curve_point_count_work_len <- function(p) {
+  .Call(w_curve_point_count_work_len, .unsigned(p, "p"))
+}
+
+curve_is_prime <- function(n) {
+  .Call(w_curve_is_prime, .unsigned(n, "n"))
+}
+
+l_coefficients <- function(ap, bad) {
+  .check(.Call(w_l_coefficients, .wholes(ap, "ap"), .flags(bad, "bad")))
+}
+
+l_series <- function(coeffs, s) {
+  .check(.Call(w_l_series, .wholes(coeffs, "coeffs"), .real(s, "s")))
+}
+
+l_value_at_1 <- function(coeffs, conductor, root_number) {
+  .check(.Call(w_l_value_at_1, .wholes(coeffs, "coeffs"), .unsigned(conductor, "conductor"), .small(root_number, "root_number")))
 }

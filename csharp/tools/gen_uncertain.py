@@ -3,23 +3,15 @@
 Run from the repository root: python3 -I csharp/tools/gen_uncertain.py
 """
 
-import ast
 import re
 from pathlib import Path
 
 HEADER = Path("capi/include/ricemath_elliptic_uncertain.h").read_text(encoding="utf-8").split("\n")
 
 
-def _reuse(fn: str):
-    """Load one function from gen_native.py without running that script."""
-    src = Path("csharp/tools/gen_native.py").read_text(encoding="utf-8")
-    node = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == fn)
-    scope: dict = {}
-    exec(compile(ast.Module([node], []), "gen_native.py", "exec"), scope)  # noqa: S102
-    return scope[fn]
-
-
-pas = _reuse("pas")
+def pas(s: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
+    return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
 
 
 def doc(s: str) -> str:

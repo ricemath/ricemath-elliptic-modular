@@ -56,7 +56,7 @@ public sealed class EllipticException : Exception
     internal static EllipticException FromNative(int code, in NativeDetail detail)
     {
         int rawKind = Native.ErrorKind(code);
-        ErrorKind kind = rawKind is >= 1 and <= 7 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
+        ErrorKind kind = rawKind is >= 1 and <= 10 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
         int pos = (code >> 8) - 1;
         ReadOnlySpan<byte> field = detail.Field;
         ReadOnlySpan<byte> reason = detail.Reason;

@@ -94,6 +94,11 @@ use crate::uncertain::{
 /// - [`crate::theta3`]: evaluate a theta function using the nome as input.
 ///
 /// Reading aid: [Wikipedia: Nome (mathematics)](https://en.wikipedia.org/wiki/Nome_(mathematics)).
+///
+/// # References
+///
+/// - Method: `docs/methods/nome.md#nome`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn nome<T: Float>(m: T) -> Result<T, Error> {
     check_range("m", m, T::ZERO, T::ONE)?;
     if m == T::ZERO || m == T::ONE {
@@ -162,6 +167,11 @@ fn nome_agm<T: Float>(m: T) -> Result<T, Error> {
 /// - [`crate::theta3`]: evaluate the denominator theta function at a complex argument.
 ///
 /// Reading aid: [Wikipedia: Nome (mathematics)](https://en.wikipedia.org/wiki/Nome_(mathematics)).
+///
+/// # References
+///
+/// - Method: `docs/methods/nome.md#parameter_from_nome`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::ONE)?;
     if q == T::ZERO {
@@ -337,6 +347,10 @@ fn nome_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`]; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`nome`]; see its references.
 pub fn nome_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
     nome_core([m.value()], [m.std_dev()], r, strict).map(|p| p.output)
@@ -366,6 +380,10 @@ pub fn nome_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError> 
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`nome`]; see its references.
 pub fn nome_propagate<T: Float>(
     v: [T; 1],
     s: [T; 1],
@@ -466,6 +484,10 @@ fn pfn_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// # References
+///
+/// - Same method as [`parameter_from_nome`]; see its references.
 pub fn parameter_from_nome_u<T: Float>(q: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
     pfn_core([q.value()], [q.std_dev()], r, strict).map(|p| p.output)
@@ -494,6 +516,10 @@ pub fn parameter_from_nome_u<T: Float>(q: Measured<T>) -> Result<Uncertain<T>, U
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # References
+///
+/// - Same method as [`parameter_from_nome`]; see its references.
 pub fn parameter_from_nome_propagate<T: Float>(
     v: [T; 1],
     s: [T; 1],

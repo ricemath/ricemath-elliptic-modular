@@ -471,3 +471,130 @@ kind = "algorithm"
 method = "docs/methods/modular.md#weierstrass_zeta"
 refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
 
+
+["nome"]
+kind = "algorithm"
+method = "docs/methods/nome.md#nome"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["parameter_from_nome"]
+kind = "algorithm"
+method = "docs/methods/nome.md#parameter_from_nome"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["nome_u"]
+kind = "same-as"
+of = "nome"
+
+["nome_propagate"]
+kind = "same-as"
+of = "nome"
+
+["parameter_from_nome_u"]
+kind = "same-as"
+of = "parameter_from_nome"
+
+["parameter_from_nome_propagate"]
+kind = "same-as"
+of = "parameter_from_nome"
+
+["theta1"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta1"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta1_prime"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta1_prime"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta2"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta2"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta2_prime"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta2_prime"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta3"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta3"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta3_prime"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta3_prime"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta4"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta4"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta4_prime"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta4_prime"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta_tau"]
+kind = "algorithm"
+method = "docs/methods/theta.md#theta_tau"
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+
+["theta1_tau"]
+kind = "same-as"
+of = "theta_tau"
+
+["theta2_tau"]
+kind = "same-as"
+of = "theta_tau"
+
+["theta3_tau"]
+kind = "same-as"
+of = "theta_tau"
+
+["theta4_tau"]
+kind = "same-as"
+of = "theta_tau"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+
+["near_limit"]
+kind = "definition"
+method = "docs/methods/uncertain.md#near_limit"
+
+["seam"]
+kind = "definition"
+method = "docs/methods/uncertain.md#seam"
+
+["require_slope"]
+kind = "definition"
+method = "docs/methods/uncertain.md#require_slope"
+
+["round_once"]
+kind = "definition"
+method = "docs/methods/uncertain.md#round_once"
+
+["propagate_std_dev"]
+kind = "derived"
+method = "docs/methods/uncertain.md#propagate_std_dev"
+
+["check_correlation"]
+kind = "derived"
+method = "docs/methods/uncertain.md#check_correlation"

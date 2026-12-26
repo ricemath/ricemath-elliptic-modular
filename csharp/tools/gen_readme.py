@@ -284,6 +284,34 @@ for n in names:
 if missing:
     w("Not in this language: " + ", ".join(missing))
     w("")
+w("## Numbers with an uncertainty")
+w("")
+w(
+    "Plain calls do not change: the same methods, types, errors and result bits. "
+    "A second method with the same name takes a `Measured` for each real argument "
+    "and returns an `Uncertain`. Plain call:"
+)
+w("")
+w("```csharp")
+w("double k = Elliptic.Ellipk(0.5);")
+w("```")
+w("")
+w("Uncertain call (`Measured.Exact(x)` is an exact input):")
+w("")
+w("```csharp")
+w("Uncertain k = Elliptic.Ellipk(new Measured(0.5, 0.01));")
+w("Console.WriteLine(k.Value + \" +/- \" + k.StdDev);")
+w("```")
+w("")
+w(
+    "A value within 2 standard deviations of the end of its range gives the full result and a "
+    "warning, which `ToString` shows: `3.6956373629898738 +/- 0.49446321787642633 (warning: near_limit: m)`. "
+    "A result that is unavailable has `IsAvailable` false, and reading `Value` throws an "
+    "`EllipticException` with the reason. The method with the ending `Propagate` takes "
+    "spans and a correlation matrix. The scope is in docs/uncertainty-scope.md "
+    "(real inputs only)."
+)
+w("")
 w("## Release notes")
 w("")
 w(

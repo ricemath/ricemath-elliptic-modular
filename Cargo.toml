@@ -22,7 +22,7 @@ include = [
 
 [workspace]
 members = ["capi", "wasm"]
-exclude = ["python/pyo3"]
+exclude = ["python/pyo3", "vendor/generated/num-core"]
 
 [lib]
 name = "ricemath_elliptic_modular"
@@ -39,11 +39,9 @@ std = []
 # results are bit-identical on every platform) and the shared number crate (owner exception 2026-12-25). No dev-dependency.
 [dependencies]
 libm = "0.2"
-num_core = { package = "ricemath-core", version = "0.1.3" }
-
-# Until ricemath-core 0.1.3 is published, the checked copy is used (written by the factory import step only).
-[patch.crates-io]
-ricemath-core = { path = "vendor/generated/num-core" }
+# The checked copy is used until ricemath-core 0.1.3 is published (written by the factory import step only);
+# the path also puts the copy into the source package of the Python module.
+num_core = { package = "ricemath-core", version = "0.1.3", path = "vendor/generated/num-core" }
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

@@ -25,9 +25,6 @@ free-threaded = []
 # [workspace.lints] tables, so that the package uses `[lints] workspace = true` as every package.
 [workspace]
 
-[patch.crates-io]
-ricemath-core = { path = "../../vendor/generated/num-core" }
-
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"

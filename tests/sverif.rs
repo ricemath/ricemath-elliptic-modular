@@ -1529,7 +1529,7 @@ fn audit_build_constraints() {
         names,
         [
             "libm = \"0.2\"",
-            "num_core = { package = \"ricemath-core\", version = \"0.1.3\" }"
+            "num_core = { package = \"ricemath-core\", version = \"0.1.3\", path = \"vendor/generated/num-core\" }"
         ]
     );
     for file in ["capi/src/lib.rs", "wasm/src/lib.rs"] {

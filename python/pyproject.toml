@@ -50,5 +50,3 @@ module-name = "pyrmathellipticmodular._native_pyo3"
 python-source = "."
 features = ["pyo3/extension-module"]
 exclude = ["pyrmathellipticmodular/_lib/**"]
-# The checked copy of ricemath-core: the [patch.crates-io] of the source package points at it.
-include = [{ path = "../vendor/generated/num-core/**/*", format = "sdist" }]

@@ -337,7 +337,7 @@ def generated(root: Path, works, funcs, src) -> dict[Path, str]:
     if readme.exists() and README_MARK in readme.read_text():
         total = len(src)
         done = sum(1 for n in src if is_complete(n, funcs))
-        line = f"{README_MARK} Sources: {done} of {total} public functions have a complete source entry; see [the bibliography](docs/pages/bibliography.md)."
+        line = f"{README_MARK} Sources: {done} of {total} public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/bibliography.md)."
         out[readme] = re.sub(re.escape(README_MARK) + r".*", lambda _: line, readme.read_text())
     return out
 

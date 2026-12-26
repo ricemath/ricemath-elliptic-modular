@@ -224,3 +224,7 @@ ELLIPTIC.JACOBI_SN(0.3,0.5) = 0.293412733168
 ELLIPTIC.NOME(0.5) = 0.0432139182638
 ELLIPTIC.ELLIPK(2) = #NUM!
 ```
+
+## Curve functions (not offered yet)
+
+The C library has the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`). The Excel XLL and the Office.js add-in do not offer them yet: no cell function was added in this task. A later task adds the scalar ones. The functions that take a point or a list (`curve_add`, `l_coefficients`, `l_series`) need a cell range or a pair of cells for the input.

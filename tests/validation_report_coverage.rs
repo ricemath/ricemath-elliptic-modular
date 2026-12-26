@@ -3,9 +3,11 @@
 
 use std::collections::BTreeSet;
 
+const C_NOTE: &str = "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read";
+
 /// Documented functions that are not in `docs/validation-report.json`, each with the reason.
 /// A function in this list must not be in the report, and must have a section in the pages.
-const NOT_IN_REPORT: [(&str, &str); 11] = [
+const NOT_IN_REPORT: [(&str, &str); 24] = [
     (
         "Curve::new",
         "integer curve method; checked against tests/data/curve.tsv by tests/curve.rs, a format the report does not read",
@@ -46,6 +48,19 @@ const NOT_IN_REPORT: [(&str, &str); 11] = [
         "l_value_at_1",
         "checked against tests/data/curve.tsv by tests/curve.rs, a format the report does not read",
     ),
+    ("curve_add", C_NOTE),
+    ("curve_discriminant", C_NOTE),
+    ("curve_double", C_NOTE),
+    ("curve_is_on_curve", C_NOTE),
+    ("curve_is_prime", C_NOTE),
+    ("curve_j_invariant", C_NOTE),
+    ("curve_j_invariant_fraction", C_NOTE),
+    ("curve_neg", C_NOTE),
+    ("curve_point_count", C_NOTE),
+    ("curve_point_count_bsgs", C_NOTE),
+    ("curve_point_count_legendre", C_NOTE),
+    ("curve_point_count_work_len", C_NOTE),
+    ("curve_scalar_mul", C_NOTE),
     (
         "Reduced::automorphy_factor",
         "a method of the result of reduce_tau; checked only by properties, it has no reference rows",

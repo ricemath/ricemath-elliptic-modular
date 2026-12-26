@@ -88,6 +88,11 @@ type JacobiValues<T> = (Complex<T>, Complex<T>, Complex<T>);
 /// one value; [`crate::jacobi_sn_cn_dn`] accepts a real argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi_complex.md#jacobi_sn_cn_dn_complex`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiValues<T>, Error> {
     check_finite("m", m)?;
     check_range("m", m, T::ZERO, T::ONE)?;
@@ -142,6 +147,11 @@ pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiVa
 /// [`crate::jacobi_sn`] accepts a real argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi_complex.md#jacobi_sn_complex`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(sn)
@@ -183,6 +193,11 @@ pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 /// [`crate::jacobi_cn`] accepts a real argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi_complex.md#jacobi_cn_complex`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(cn)
@@ -224,6 +239,11 @@ pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 /// [`crate::jacobi_dn`] accepts a real argument.
 ///
 /// Reading aid: [Wikipedia: Jacobi elliptic functions](https://en.wikipedia.org/wiki/Jacobi_elliptic_functions).
+///
+/// # References
+///
+/// - Method: `docs/methods/jacobi_complex.md#jacobi_dn_complex`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(dn)

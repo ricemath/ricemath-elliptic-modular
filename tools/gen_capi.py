@@ -15,11 +15,16 @@ STRUCTS = {
     "RmEllipticTheta": "rm_elliptic_theta",
     "RmEllipticReduced": "rm_elliptic_reduced",
     "RmEllipticErrorDetail": "rm_elliptic_error_detail",
+    "RmEllipticI128": "rm_elliptic_i128",
+    "RmEllipticFraction": "rm_elliptic_fraction",
+    "RmEllipticPoint": "rm_elliptic_point",
+    "RmEllipticLValue": "rm_elliptic_l_value",
 }
 FIELDS = {
     "T": "{r} {a}", "RmEllipticComplex<T>": "rm_elliptic_complex{s} {a}",
     "i64": "int64_t {a}", "u8": "uint8_t {a}", "i32": "int32_t {a}",
     "u32": "uint32_t {a}", "u64": "uint64_t {a}", "f64": "double {a}",
+    "RmEllipticI128": "rm_elliptic_i128 {a}",
     "[c_char; 32]": "char {a}[32]", "[c_char; 128]": "char {a}[128]",
 }
 KINDS = {
@@ -35,6 +40,58 @@ FIXED = {
     "rm_elliptic_error_kind": "int32_t rm_elliptic_error_kind(int32_t code);",
     "rm_elliptic_error_kind_name": "const char *rm_elliptic_error_kind_name(int32_t code);",
     "rm_elliptic_version": "const char *rm_elliptic_version(void);",
+    "rm_elliptic_curve_point_count_work_len":
+        "/* Work values that the point count needs for the prime p. */\n"
+        "size_t rm_elliptic_curve_point_count_work_len(uint64_t p);",
+    "rm_elliptic_curve_is_prime":
+        "/* 1 when n is prime, else 0. */\nint32_t rm_elliptic_curve_is_prime(uint64_t n);",
+    "rm_elliptic_l_coefficients":
+        "/* L-series coefficients a(1) to a(n) from the traces ap; bad[i] is 0 or 1. */\n"
+        "int32_t rm_elliptic_l_coefficients(const int64_t *ap, const uint8_t *bad, size_t n, "
+        "int64_t *out, size_t out_len, rm_elliptic_error_detail *detail);",
+    "rm_elliptic_l_series":
+        "/* The sum of a_n n^-s with a bound of the rest. */\n"
+        "int32_t rm_elliptic_l_series(const int64_t *coeffs, size_t n, double s, "
+        "rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);",
+    "rm_elliptic_l_value_at_1":
+        "/* The L-series value at 1 from the conductor and the root number. */\n"
+        "int32_t rm_elliptic_l_value_at_1(const int64_t *coeffs, size_t n, uint64_t conductor, "
+        "int32_t root_number, rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);",
+}
+P = "int64_t a, int64_t b, uint64_t p"
+D = "rm_elliptic_error_detail *detail"
+PT = "rm_elliptic_point"
+CURVE = {
+    "discriminant": ("The discriminant of y^2 = x^3 + a x + b (exact).",
+                     "int64_t a, int64_t b", "rm_elliptic_i128"),
+    "j_invariant": ("The j-invariant as a double.", "int64_t a, int64_t b", "double"),
+    "j_invariant_fraction": ("The j-invariant as a reduced fraction.",
+                             "int64_t a, int64_t b", "rm_elliptic_fraction"),
+    "is_on_curve": ("1 when the point is on the curve over F_p.",
+                    f"{P}, {PT} pt", "int32_t"),
+    "neg": ("The negative of a point.", f"{P}, {PT} pt", PT),
+    "add": ("The sum of two points.", f"{P}, {PT} p1, {PT} p2", PT),
+    "double": ("Twice a point.", f"{P}, {PT} pt", PT),
+    "scalar_mul": ("The point k P.", f"{P}, {PT} pt, uint64_t k", PT),
+    "point_count": ("The number of points over F_p; work has work_len values.",
+                    f"{P}, uint64_t *work, size_t work_len", "uint64_t"),
+    "point_count_legendre": ("The number of points over F_p by the Legendre sum.", P, "uint64_t"),
+    "point_count_bsgs": ("The number of points over F_p by baby and giant steps.",
+                         f"{P}, uint64_t *work, size_t work_len", "uint64_t"),
+}
+OTHER = {
+    "frobenius_trace": (
+        "The Frobenius trace p + 1 - count.",
+        "uint64_t p, uint64_t count",
+        "int64_t",
+    ),
+    "sato_tate_angle": (
+        "The Sato-Tate angle acos(a_p / (2 sqrt p)).",
+        "int64_t a_p, uint64_t p",
+        "double",
+    ),
+    "euler_factor": ("The Euler factor at s; good is 0 or 1.",
+                     "int64_t a_p, uint64_t p, int32_t good, double s", "double"),
 }
 COMMENT = """/*
  * Success is code 0. Errors are kind + 256 * (position + 1), or kind alone;
@@ -110,7 +167,7 @@ def exports(source: str) -> list[str]:
     """Parse every column-zero macro invocation and emit both precisions."""
     result: list[str] = []
     for line in source.splitlines():
-        if not re.match(r"\w+!\s*\{", line):
+        if not re.match(r"(direct|reduced_call)!\s*\{", line):
             continue
         shape, doc, name, narrow, args, out = parsed(
             r'(direct|reduced_call)! \{ "([^"\n]*)", (\w+), (\w+), '
@@ -137,7 +194,7 @@ def fixed_functions(source: str) -> list[str]:
                              source, re.DOTALL):
         name, signature = found.groups()
         if name == "$name":
-            if not re.search(r",\s*detail: \*mut RmEllipticErrorDetail\s*\)$", signature):
+            if not re.search(r",\s*detail: \*mut RmEllipticErrorDetail,?\s*\)$", signature):
                 sys.exit(f"detail must be last: {found[0]}")
         elif name in OPTIONAL_HEADER_EXPORTS:
             continue  # declared by capi/include/ricemath_elliptic_uncertain.h
@@ -147,6 +204,18 @@ def fixed_functions(source: str) -> list[str]:
     if set(names) != FIXED.keys() or len(names) != len(FIXED):
         sys.exit(f"fixed exports differ: {names}")
     return [FIXED[name] for name in names]
+
+
+def curve_functions(source: str) -> list[str]:
+    """Emit the curve exports; each name must be exported in the Rust source."""
+    result: list[str] = []
+    table = {f"rm_elliptic_curve_{k}": v for k, v in CURVE.items()}
+    table.update({f"rm_elliptic_{k}": v for k, v in OTHER.items()})
+    for name, (doc, params, out) in table.items():
+        if f"{name}," not in source and f"fn {name}(" not in source:
+            sys.exit(f"missing export: {name}")
+        result += [f"/* {doc} */", f"int32_t {name}({params}, {out} *out, {D});"]
+    return result
 
 
 def generate(source: str) -> str:
@@ -161,7 +230,8 @@ def generate(source: str) -> str:
         "#ifndef RICEMATH_ELLIPTIC_H", "#define RICEMATH_ELLIPTIC_H",
         "#include <stddef.h>", "#include <stdint.h>", COMMENT,
         "#ifdef __cplusplus", 'extern "C" {', "#endif",
-        *constants, *structures(source), *exports(source), *fixed_functions(source),
+        *constants, *structures(source), *exports(source), *curve_functions(source),
+        *fixed_functions(source),
         "#ifdef __cplusplus", "}", "#endif", "#endif", "",
     ])
 

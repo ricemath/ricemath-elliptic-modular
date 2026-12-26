@@ -8,28 +8,21 @@ You give the library a number. It gives back the value, or an `EllipticException
 
 ## Install
 
-Use .NET 10 or later. The package is not on NuGet yet. Until then, build it from the source. In a copy of this repository, run:
-
-```sh
-cargo build --release -p ricemath-elliptic-modular-capi
-dotnet build csharp/src/RiceMath.EllipticModular.csproj
-```
-
-In your own project, add a reference to the project file, and set the variable `RICEMATH_ELLIPTIC_MODULAR_LIB` to the C library that `cargo build` made in `target/release/`:
-
-```sh
-dotnet add reference <path of the copy>/csharp/src/RiceMath.EllipticModular.csproj
-export RICEMATH_ELLIPTIC_MODULAR_LIB=<path of the copy>/target/release/libricemath_elliptic_modular_capi.so
-```
-
-When the package is on NuGet, this command installs it:
+Use .NET 10 or later. Add the package. It holds the C library, so you install nothing else:
 
 ```sh
 dotnet add package RiceMath.EllipticModular
 ```
 
-The package will have the C library in `runtimes/<rid>/native/` for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The package has the C library in `runtimes/<rid>/native/` for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 There is no library for `win-arm64`: the repository does not build the C library for that platform. On it, build the C library yourself and set the variable below.
+
+To build from a checkout of the repository instead:
+
+```sh
+cargo build --release -p ricemath-elliptic-modular-capi
+dotnet build csharp/src/RiceMath.EllipticModular.csproj
+```
 
 The assembly finds the C library in this order:
 
@@ -1003,13 +996,6 @@ The factor `c tau + d` at the original period ratio tau.
 
 **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### WeierstrassZeta
 **In plain words:** Gives the Weierstrass zeta value at `z` for periods 1 and `tau`. Its rate of change is minus Weierstrass p.
 
@@ -1043,6 +1029,222 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It reduces the lattice and uses theta values and a theta derivative.
+
+### CurveDiscriminant
+**In plain words:** Gives the discriminant of the curve y^2 = x^3 + a x + b as an exact whole number. A curve is smooth when this number is not 0.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveJInvariant
+**In plain words:** Gives the j-invariant of the curve y^2 = x^3 + a x + b as a double. Two curves over the complex numbers are the same shape when their j-invariants are equal.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveJInvariantFraction
+**In plain words:** Gives the j-invariant of the curve as a reduced fraction of two exact whole numbers. The denominator is above 0.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveIsOnCurve
+**In plain words:** Tells if a point is on the curve y^2 = x^3 + a x + b over the field with p elements. The answer is 1 for yes and 0 for no.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveNeg
+**In plain words:** Gives the negative of a point of the curve over the field with p elements. The negative has the same x and the opposite y.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveAdd
+**In plain words:** Adds two points of the curve over the field with p elements by the chord and tangent rule. The point at infinity is the zero.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveDouble
+**In plain words:** Gives twice a point of the curve over the field with p elements.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveScalarMul
+**In plain words:** Gives the point k times P on the curve over the field with p elements. For k = 0 the answer is the point at infinity.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurvePointCount
+**In plain words:** Counts the points of the curve over the field with p elements, with the point at infinity. It picks the Legendre sum for small p and baby steps and giant steps for large p.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurvePointCountLegendre
+**In plain words:** Counts the points of the curve over the field with p elements by the sum of Legendre symbols. It is slow for large p.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurvePointCountBsgs
+**In plain words:** Counts the points of the curve over the field with p elements by baby steps and giant steps. It can give no_convergence for a very small p.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### FrobeniusTrace
+**In plain words:** Gives the Frobenius trace a_p = p + 1 - count from the number of points. The trace must not be larger than 2 sqrt(p) in size.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### SatoTateAngle
+**In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)), in radians. Over many primes these angles follow the Sato-Tate law.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### EulerFactor
+**In plain words:** Gives the local factor of the L-series at the prime p and the real number s. Give good = 1 for a prime of good reduction and 0 for a bad prime.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurvePointCountWorkLen
+**In plain words:** Gives the number of 64-bit values of work memory that the point count needs for the prime p. You give that memory to the count.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### CurveIsPrime
+**In plain words:** Tells if a whole number is prime. The answer is 1 for yes and 0 for no.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### LCoefficients
+**In plain words:** Builds the coefficients a(1) to a(n) of the L-series from the traces at the primes. Index i stands for the number i + 1.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### LSeries
+**In plain words:** Adds up a(n) n^(-s) for the given coefficients and gives a bound of the part that is left out. The bound is infinite when none is known.
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+### LValueAt1
+**In plain words:** Gives the value of the L-series at s = 1 from the coefficients, the conductor and the root number (1 or -1).
+
+**Inputs:** See the C page. Whole numbers are exact.
+
+**Result:** See the C page.
+
+**It fails when:** An input is outside its limits (for example p is not prime) or a pointer is null.
+
+**Method:** See `docs/expansion/curves-over-prime-fields.md`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ### ThetaQMax
 The largest modulus of the nome q that the theta functions accept (a plain number).

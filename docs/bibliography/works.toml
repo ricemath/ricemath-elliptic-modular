@@ -1,0 +1,20 @@
+# One table per work. `checked` says where the publication data were checked, or "no".
+
+[carlson1995]
+kind = "paper"
+authors = ["Carlson, B. C."]
+title = "Numerical computation of real or complex elliptic integrals"
+year = 1995
+container = "Numerical Algorithms"
+volume = "10"
+issue = "1"
+pages = "13-26"
+doi = "10.1007/bf02198293"
+checked = "Crossref register, 2026-12-25 (publication data only; the paper was not read)"
+
+[dlmf]
+kind = "web"
+authors = ["NIST Digital Library of Mathematical Functions"]
+title = "NIST Digital Library of Mathematical Functions, chapters 19 to 23"
+url = "https://dlmf.nist.gov/"
+checked = "no"

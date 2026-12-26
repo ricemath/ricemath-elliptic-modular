@@ -46,6 +46,10 @@ impl<T: Float> Measured<T> {
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measurednew`
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         // `!(x >= 0)` is true for NaN; the finite check refuses infinity.
         if std_dev >= T::ZERO && std_dev.is_finite() {
@@ -71,6 +75,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::new`] makes an input with an uncertainty. Reading aid: [Wikipedia: Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredexact`
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -95,6 +103,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::std_dev`] reads the standard deviation. Reading aid: [Wikipedia: Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredvalue`
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -116,6 +128,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::value`] reads the value. Reading aid: [Wikipedia: Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredstd_dev`
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -267,6 +283,10 @@ const CORR_TOL: f64 = 1e-12;
 /// # Errors
 ///
 /// [`UncertainError::BadCorrelation`] with the reason.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#check_correlation`
 pub fn check_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     let mut a = [[0.0_f64; N]; N];
@@ -352,6 +372,10 @@ fn put<const N: usize>(a: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
 /// [`UncertainError::BadStdDev`] when a `u` is negative, infinite or NaN;
 /// [`UncertainError::Unavailable`] when a gradient of an input with `u > 0` is not finite
 /// or the result is not finite.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#propagate_std_dev`
 pub fn propagate_std_dev<T: Float, const N: usize>(
     g: &[T; N],
     u: &[T; N],
@@ -426,6 +450,10 @@ pub fn propagate_std_dev<T: Float, const N: usize>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] with `Error::InvalidInput` when the nominal value is outside.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#near_limit`
 pub fn near_limit<T: Float>(
     input: &'static str,
     nominal: T,
@@ -481,6 +509,10 @@ pub enum Seam<T> {
 /// # See also
 ///
 /// [`near_limit`] gives the warning for a range. Reading aid: [Wikipedia: Classification of discontinuities](https://en.wikipedia.org/wiki/Classification_of_discontinuities).
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#seam`
 #[must_use]
 pub fn seam<T: Float>(input: &'static str, s: T, u: T) -> Seam<T> {
     let s = s.abs();
@@ -524,6 +556,10 @@ pub fn seam<T: Float>(input: &'static str, s: T, u: T) -> Seam<T> {
 /// # Errors
 ///
 /// [`Unavailable`] with a reason that names the input.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#require_slope`
 pub fn require_slope<T: Float>(
     input: &'static str,
     std_dev: T,
@@ -563,6 +599,10 @@ pub fn require_slope<T: Float>(
 /// # See also
 ///
 /// [`Float::from_f64`] is the conversion that it uses. Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#round_once`
 #[must_use]
 pub fn round_once<T: Float>(v: f64) -> T {
     T::from_f64(v)

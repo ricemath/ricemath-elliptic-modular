@@ -14,7 +14,11 @@ fn each_scope_function_has_a_line_in_functions_md() {
             continue;
         }
         let name = cols[1].trim_matches('`');
-        let tag = if cols[2] == "yes" { "(in scope)" } else { "(not in scope)" };
+        let tag = if cols[2] == "yes" {
+            "(in scope)"
+        } else {
+            "(not in scope)"
+        };
         let want = format!("- `{name}` {tag}:");
         assert!(FUNCTIONS.contains(&want), "no line for {name}: {want}");
         if cols[2] == "no" {
@@ -31,15 +35,33 @@ fn each_scope_function_has_a_line_in_functions_md() {
 fn key_terms_are_spelled_the_same_in_language_pages() {
     let root = env!("CARGO_MANIFEST_DIR");
     let pages = [
-        "README.md", "python/README.md", "r/README.md", "wasm/js/README.md", "go/README.md",
-        "cobol/README.md", "java/README.md", "fortran/README.md", "csharp/README.md", GUIDE,
+        "README.md",
+        "python/README.md",
+        "r/README.md",
+        "wasm/js/README.md",
+        "go/README.md",
+        "cobol/README.md",
+        "java/README.md",
+        "fortran/README.md",
+        "csharp/README.md",
+        GUIDE,
         "docs/pages/functions.md",
     ];
     for p in pages {
         let text = std::fs::read_to_string(format!("{root}/{p}")).unwrap();
-        assert!(text.contains("numbers-with-an-uncertainty") || p == GUIDE, "{p}: no guide link");
+        assert!(
+            text.contains("numbers-with-an-uncertainty") || p == GUIDE,
+            "{p}: no guide link"
+        );
         // Identifiers such as `NearLimit` or `stdDev` are not prose; only prose spellings count.
-        for bad in ["near-limit", "nearlimit", "near limit warning", "std-dev", "std dev", "stddev"] {
+        for bad in [
+            "near-limit",
+            "nearlimit",
+            "near limit warning",
+            "std-dev",
+            "std dev",
+            "stddev",
+        ] {
             assert!(!text.contains(bad), "{p}: spelling `{bad}` for a key term");
         }
     }

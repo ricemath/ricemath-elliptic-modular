@@ -175,7 +175,7 @@ fn mobius<T: Float>(x: T, y: T, m: [T; 4]) -> Complex<T> {
 /// # References
 ///
 /// - Method: `docs/methods/modular_group.md#reduce_tau`
-/// - `dlmf` (formula), locator: Eqs. 23.15.3 to 23.15.5, 23.15.9, 23.17.8, 23.18.5 to 23.18.7, https://dlmf.nist.gov/23.18; read directly.
+/// - `dlmf` (formula), locator: Eqs. 23.15.3 to 23.15.5, 23.15.9, 23.17.8, 23.18.5 to 23.18.7, <https://dlmf.nist.gov/23.18>; read directly.
 pub fn reduce_tau<T: Float>(tau: Complex<T>) -> Result<Reduced<T>, Error> {
     check_finite_c("tau", tau)?;
     let (x, y) = (tau.re, tau.im);

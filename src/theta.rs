@@ -198,7 +198,7 @@ fn theta<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta1`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, false, None)
 }
@@ -245,7 +245,7 @@ pub fn theta1<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta2`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, false, None)
 }
@@ -292,7 +292,7 @@ pub fn theta2<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta3`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, false, None)
 }
@@ -339,7 +339,7 @@ pub fn theta3<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta4`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, false, None)
 }
@@ -366,7 +366,7 @@ pub fn theta4<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Erro
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta1_prime`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(1, z, q, true, None)
 }
@@ -393,7 +393,7 @@ pub fn theta1_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta2_prime`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(2, z, q, true, None)
 }
@@ -420,7 +420,7 @@ pub fn theta2_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta3_prime`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(3, z, q, true, None)
 }
@@ -447,7 +447,7 @@ pub fn theta3_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta4_prime`
-/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.2.1 to 20.2.4, <https://dlmf.nist.gov/20.2>; read directly.
 pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     theta(4, z, q, true, None)
 }
@@ -479,7 +479,7 @@ pub fn theta4_prime<T: Float>(z: Complex<T>, q: Complex<T>) -> Result<Complex<T>
 /// # References
 ///
 /// - Method: `docs/methods/theta.md#theta_tau`
-/// - `dlmf` (formula), locator: Eqs. 20.7.26 to 20.7.33, https://dlmf.nist.gov/20.7; read directly.
+/// - `dlmf` (formula), locator: Eqs. 20.7.26 to 20.7.33, <https://dlmf.nist.gov/20.7>; read directly.
 pub fn theta_tau<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<[Complex<T>; 4], Error> {
     check_finite_c("tau", tau)?;
     if tau.im <= T::ZERO {

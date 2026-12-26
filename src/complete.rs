@@ -79,7 +79,7 @@ fn check_m<T: Float>(m: T) -> Result<(), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#ellipk`
-/// - `dlmf` (formula), locator: Eqs. 19.2.8, 19.8.5, https://dlmf.nist.gov/19.8#E5; read directly.
+/// - `dlmf` (formula), locator: Eqs. 19.2.8, 19.8.5, <https://dlmf.nist.gov/19.8#E5>; read directly.
 pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {
@@ -129,7 +129,7 @@ pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#ellipe`
-/// - `dlmf` (formula), locator: Eq. 19.8.6, https://dlmf.nist.gov/19.8#E6; read directly.
+/// - `dlmf` (formula), locator: Eq. 19.8.6, <https://dlmf.nist.gov/19.8#E6>; read directly.
 pub fn ellipe<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {
@@ -249,7 +249,7 @@ fn check_carlson<T: Float>(a: [T; 3], rd: bool) -> Result<(), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#carlson_rf`
-/// - `dlmf` (formula), locator: Eq. 19.16.1 (duplication and series: Eqs. 19.36.1, 19.36.2), https://dlmf.nist.gov/19.16#E1; read directly.
+/// - `dlmf` (formula), locator: Eq. 19.16.1 (duplication and series: Eqs. 19.36.1, 19.36.2), <https://dlmf.nist.gov/19.16#E1>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     check_carlson([x, y, z], false)?;
@@ -275,7 +275,7 @@ pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#carlson_rd`
-/// - `dlmf` (formula), locator: Eq. 19.16.5, https://dlmf.nist.gov/19.16#E5; read directly.
+/// - `dlmf` (formula), locator: Eq. 19.16.5, <https://dlmf.nist.gov/19.16#E5>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     check_carlson([x, y, z], true)?;
@@ -300,7 +300,7 @@ pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#carlson_rc`
-/// - `dlmf` (formula), locator: Eq. 19.16.6 and Eqs. 19.2.17 to 19.2.20, https://dlmf.nist.gov/19.2; read directly.
+/// - `dlmf` (formula), locator: Eq. 19.16.6 and Eqs. 19.2.17 to 19.2.20, <https://dlmf.nist.gov/19.2>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn carlson_rc<T: Float>(x: T, y: T) -> Result<T, Error> {
     check_finite("x", x)?;
@@ -395,7 +395,7 @@ fn incomplete<T: Float>(phi: T, m: T, second: bool) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#ellipf`
-/// - `dlmf` (formula), locator: Eqs. 19.2.4, 19.2.5, 19.2.10, 19.25.5, 19.25.9, https://dlmf.nist.gov/19.25; read directly.
+/// - `dlmf` (formula), locator: Eqs. 19.2.4, 19.2.5, 19.2.10, 19.25.5, 19.25.9, <https://dlmf.nist.gov/19.25>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, false)
@@ -421,7 +421,7 @@ pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#ellipe_incomplete`
-/// - `dlmf` (formula), locator: Eqs. 19.2.4, 19.2.5, 19.2.10, 19.25.5, 19.25.9, https://dlmf.nist.gov/19.25; read directly.
+/// - `dlmf` (formula), locator: Eqs. 19.2.4, 19.2.5, 19.2.10, 19.25.5, 19.25.9, <https://dlmf.nist.gov/19.25>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, true)
@@ -446,7 +446,7 @@ pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#carlson_rj`
-/// - `dlmf` (formula), locator: Eq. 19.16.2, https://dlmf.nist.gov/19.16#E2; read directly.
+/// - `dlmf` (formula), locator: Eq. 19.16.2, <https://dlmf.nist.gov/19.16#E2>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
     check_carlson([x, y, z], false)?;
@@ -502,7 +502,7 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#carlson_rg`
-/// - `dlmf` (formula), locator: Eq. 19.16.2_5, https://dlmf.nist.gov/19.16; read directly.
+/// - `dlmf` (formula), locator: Eq. `19.16.2_5`, <https://dlmf.nist.gov/19.16>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     for (name, v) in ["x", "y", "z"].into_iter().zip([x, y, z]) {
@@ -546,7 +546,7 @@ pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#ellippi`
-/// - `dlmf` (formula), locator: Eqs. 19.2.7, 19.2.8, 19.25.14, https://dlmf.nist.gov/19.25#E14; read directly.
+/// - `dlmf` (formula), locator: Eqs. 19.2.7, 19.2.8, 19.25.14, <https://dlmf.nist.gov/19.25#E14>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
     check_finite("n", n)?;
@@ -583,7 +583,7 @@ pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/complete.md#ellippi_incomplete`
-/// - `dlmf` (formula), locator: Eqs. 19.2.7, 19.2.8, 19.25.14, https://dlmf.nist.gov/19.25#E14; read directly.
+/// - `dlmf` (formula), locator: Eqs. 19.2.7, 19.2.8, 19.25.14, <https://dlmf.nist.gov/19.25#E14>; read directly.
 /// - `carlson1995` (see-also), locator: missing; not read yet.
 pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
     check_finite("n", n)?;

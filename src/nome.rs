@@ -98,7 +98,7 @@ use crate::uncertain::{
 /// # References
 ///
 /// - Method: `docs/methods/nome.md#nome`
-/// - `dlmf` (formula), locator: Eqs. 22.2.1, 22.2.2, https://dlmf.nist.gov/22.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 22.2.1, 22.2.2, <https://dlmf.nist.gov/22.2>; read directly.
 pub fn nome<T: Float>(m: T) -> Result<T, Error> {
     check_range("m", m, T::ZERO, T::ONE)?;
     if m == T::ZERO || m == T::ONE {
@@ -171,7 +171,7 @@ fn nome_agm<T: Float>(m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/nome.md#parameter_from_nome`
-/// - `dlmf` (formula), locator: Eqs. 22.2.1, 22.2.2, https://dlmf.nist.gov/22.2; read directly.
+/// - `dlmf` (formula), locator: Eqs. 22.2.1, 22.2.2, <https://dlmf.nist.gov/22.2>; read directly.
 pub fn parameter_from_nome<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::ONE)?;
     if q == T::ZERO {

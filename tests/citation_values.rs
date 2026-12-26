@@ -5,7 +5,7 @@ use ricemath_elliptic_modular::nome::nome;
 /// Arithmetic-geometric mean, DLMF 19.8.1 to 19.8.4.
 fn agm(mut a: f64, mut b: f64) -> f64 {
     for _ in 0..40 {
-        let t = 0.5 * (a + b);
+        let t = f64::midpoint(a, b);
         b = (a * b).sqrt();
         a = t;
     }
@@ -15,7 +15,7 @@ fn agm(mut a: f64, mut b: f64) -> f64 {
 #[test]
 fn ellipk_matches_agm_form_of_dlmf_19_8_5() {
     let m: f64 = 0.5;
-    let want = std::f64::consts::PI / (2.0 * agm(1.0, (1.0 - m).sqrt()));
+    let want = core::f64::consts::PI / (2.0 * agm(1.0, (1.0 - m).sqrt()));
     let got = ellipk(m).unwrap();
     assert!((got - want).abs() <= 1e-14, "{got} vs {want}");
 }
@@ -23,7 +23,7 @@ fn ellipk_matches_agm_form_of_dlmf_19_8_5() {
 #[test]
 fn nome_matches_dlmf_22_2_1_at_m_half() {
     // m = 1/2 gives K' = K, so q = exp(-pi) (DLMF 22.2.1).
-    let want = (-std::f64::consts::PI).exp();
+    let want = (-core::f64::consts::PI).exp();
     let got = nome(0.5f64).unwrap();
     assert!((got - want).abs() <= 1e-15, "{got} vs {want}");
 }

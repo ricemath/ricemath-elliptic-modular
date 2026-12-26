@@ -93,6 +93,7 @@ static uint8_t byte(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) {
     return (uint8_t)v;
 }
 #include "ricemath_ellipticmodular_mex_table.h"
+#include "mex_uncertain.h"
 static mxArray *command(const char *name, int nrhs) {
     if (strcmp(name, "version") != 0 && strcmp(name, "functions") != 0) { return NULL; }
     if (nrhs != 1) { invalid("command takes no inputs"); }
@@ -108,6 +109,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("expected function name"); }
     const size_t count = sizeof(entries) / sizeof(entries[0]);
+    if (strcmp(name, "propagate") == 0) { plhs[0] = propagate_command(prhs + 1, nrhs - 1); return; }
     mxArray *special = command(name, nrhs);
     if (special != NULL) { plhs[0] = special; return; }
     for (size_t k = 0; k < count; ++k) {

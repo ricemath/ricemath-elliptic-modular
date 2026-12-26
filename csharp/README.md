@@ -1053,6 +1053,23 @@ The step limit of `ReduceTau`, as a count.
 ### Version
 The version text of the C library.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same methods, types, errors and result bits. A second method with the same name takes a `Measured` for each real argument, in the order of the plain method, and returns an `Uncertain`. Plain call:
+
+```csharp
+double k = Elliptic.Ellipk(0.5);
+```
+
+Uncertain call (`Measured.Exact(x)` is an exact input):
+
+```csharp
+Uncertain k = Elliptic.Ellipk(new Measured(0.5, 0.01));
+Console.WriteLine(k); // 1.8540746773013717 +/- 0.00847213084793979
+```
+
+A value within 2 standard deviations of the end of its range gives the full result and a warning, which `ToString` shows: `Elliptic.Ellipk(new Measured(0.99, 0.01))` gives `3.6956373629898738 +/- 0.49446321787642633 (warning: near_limit: m)`. A result that is unavailable has `IsAvailable` false, and reading `Value` throws an `EllipticException` with the reason. A standard deviation that is negative, infinite or NaN throws an `EllipticException` of kind `BadStdDev`. The method with the ending `Propagate` (for example `EllipkPropagate`) takes spans and a correlation matrix. Only real inputs are in scope: see docs/uncertainty-scope.md.
+
 ## Release notes
 
 - 0.1.2: the first release of the C# assembly. It has a method for each function of the C library, a single exception class and the loader above.

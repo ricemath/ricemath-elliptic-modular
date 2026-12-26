@@ -61,6 +61,9 @@ sub parameter_from_nome {
     return Math::RiceMath::EllipticModular::Complete::_no_conv(
         'the theta-null sums of the parameter');
 }
+require Math::RiceMath::EllipticModular::Uncertain;
+Math::RiceMath::EllipticModular::Uncertain::install( __PACKAGE__, qw(nome parameter_from_nome) );
+
 1;
 __END__
 =head1 NAME

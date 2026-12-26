@@ -17,6 +17,7 @@ lib/Math/RiceMath/EllipticModular/Modular.pm
 lib/Math/RiceMath/EllipticModular/ModularGroup.pm
 lib/Math/RiceMath/EllipticModular/Nome.pm
 lib/Math/RiceMath/EllipticModular/Theta.pm
+lib/Math/RiceMath/EllipticModular/Uncertain.pm
 t/00-dist.t
 t/12-complex.t
 t/13-complete.t

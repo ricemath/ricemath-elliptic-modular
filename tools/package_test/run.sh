@@ -32,7 +32,7 @@ set +e
   cd "$work"/unpacked/ricemath-elliptic-modular-* &&
   env PATH="$work/bin" HOME="$HOME" CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" \
     CARGO_TARGET_DIR="$repo/target/package-test" \
-    cargo test --offline "${patch_args[@]}"
+    cargo test --offline --no-fail-fast "${patch_args[@]}"
 ) >"$work/out.txt" 2>&1
 status=$?
 set -e

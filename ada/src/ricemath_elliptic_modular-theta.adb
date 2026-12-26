@@ -123,6 +123,8 @@ is
       Flip_K : constant Boolean := (N = 1 or else N = 4) and then Odd (K);
       Flip_N : constant Boolean := (N = 1 or else N = 2) and then Odd (N1);
    begin
+      goto Done;
+      <<Done>>
       return Flip_K /= Flip_N;
    end Sum_Flipped;
 

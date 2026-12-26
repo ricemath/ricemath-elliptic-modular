@@ -10,3 +10,4 @@ excel src written; next: functions.json gen, tests, docs
 excel curve.test.ts written; docs next (excel.md sections, wasm.md, README js, functions.md, expansion, changelog)
 docs: generating excel.md sections via /tmp script; then wasm.md, README js, functions.md, expansion, changelog
 docs done; running lints/tests: eslint, prettier, folder_coverage, package.mjs
+final: all focused checks green; gate not run

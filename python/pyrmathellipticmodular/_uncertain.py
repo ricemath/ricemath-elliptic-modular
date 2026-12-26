@@ -87,10 +87,7 @@ def _correlation(xs: list, sds: list[float]) -> list[float] | None:
     linked = False
     for i in range(n):
         for j in range(i + 1, n):
-            if (
-                not (is_uncertain(xs[i]) and is_uncertain(xs[j]))
-                or sds[i] * sds[j] == 0.0
-            ):
+            if not (is_uncertain(xs[i]) and is_uncertain(xs[j])) or sds[i] * sds[j] == 0.0:
                 continue
             r = 0.0
             if xs[i] is xs[j]:
@@ -99,7 +96,7 @@ def _correlation(xs: list, sds: list[float]) -> list[float] | None:
                 cov = getattr(type(xs[i]), "covariance", None)
                 if callable(cov):
                     r = max(
-                        -1.0, min(1.0, float(cast(Any, cov(xs[i], xs[j]))) / (sds[i] * sds[j]))
+                        -1.0, min(1.0, float(cast("Any", cov(xs[i], xs[j]))) / (sds[i] * sds[j]))
                     )
             if r != 0.0:
                 corr[i * n + j] = corr[j * n + i] = r
@@ -116,21 +113,17 @@ def _propagate(
     n = len(nominals)
     native = getattr(LIB, f"rm_elliptic_{name}_propagate")
     dbl = ct.POINTER(ct.c_double)
-    setattr(native, "restype", ct.c_int32)
-    setattr(
-        native,
-        "argtypes",
-        [
-            dbl,
-            dbl,
-            dbl,
-            dbl,
-            dbl,
-            ct.POINTER(ct.c_int32),
-            dbl,
-            ct.POINTER(ErrorDetail),
-        ],
-    )
+    native.restype = ct.c_int32
+    native.argtypes = [
+        dbl,
+        dbl,
+        dbl,
+        dbl,
+        dbl,
+        ct.POINTER(ct.c_int32),
+        dbl,
+        ct.POINTER(ErrorDetail),
+    ]
     value, std, cor = (ct.c_double * n)(*nominals), (ct.c_double * n)(*sds), None
     if corr is not None:
         cor = (ct.c_double * (n * n))(*corr)
@@ -203,7 +196,7 @@ def call(
         raise error
     nominals: list[Any] = []
     sds: list[Any] = []
-    for p, x in zip(names, xs, strict=True):
+    for _p, x in zip(names, xs, strict=True):
         if is_uncertain(x):
             nominals.append(x.nominal)
             sds.append(x.std_dev)
@@ -225,9 +218,7 @@ def call(
     for j, field in enumerate(_FIELDS):
         if notes[j] & 255 == _UNAVAILABLE or math.isnan(std[j]):
             values.append(None)
-            unavailable[field] = (
-                "jump: the value is not continuous within 2 std_dev of the inputs"
-            )
+            unavailable[field] = "jump: the value is not continuous within 2 std_dev of the inputs"
         else:
             values.append(_output(getattr(plain_result, field), grad[j], xs))
     return SnCnDnUncertain(*values, unavailable=unavailable)

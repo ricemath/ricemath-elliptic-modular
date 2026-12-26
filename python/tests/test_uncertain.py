@@ -18,9 +18,7 @@ class Meas:
 
     _next = 0
 
-    def __init__(
-        self, nominal: float, std_dev: float = 0.0, terms: dict | None = None
-    ) -> None:
+    def __init__(self, nominal: float, std_dev: float = 0.0, terms: dict | None = None) -> None:
         self.nominal = nominal
         if terms is None:
             Meas._next += 1
@@ -74,9 +72,7 @@ def test_reference_rows_replay_in_python() -> None:
     for name, args, grads in rows:
         func = getattr(em, name)
         got = func(*[Meas(a, s) for a, s in zip(args, STD_DEVS, strict=False)])
-        want = math.sqrt(
-            sum((g * s) ** 2 for g, s in zip(grads, STD_DEVS, strict=False))
-        )
+        want = math.sqrt(sum((g * s) ** 2 for g, s in zip(grads, STD_DEVS, strict=False)))
         assert got.nominal.hex() == func(*args).hex(), name
         assert abs(got.std_dev - want) <= 1e-9 * want, (name, got.std_dev, want)
 
@@ -151,4 +147,4 @@ def test_multi_output_result_has_an_uncertain_value_in_each_field() -> None:
     assert isinstance(r, em.SnCnDnUncertain)
     assert r.unavailable == {}
     assert "unavailable" in repr(r)
-    assert all(cast(Any, f).std_dev > 0 for f in (r.sn, r.cn, r.dn))
+    assert all(cast("Any", f).std_dev > 0 for f in (r.sn, r.cn, r.dn))

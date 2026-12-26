@@ -60,7 +60,8 @@ function flag = is_uncertain(args)
         if isstruct(a) && isfield(a, 'value') && isfield(a, 'std_dev')
             if numel(a) ~= 1
                 error('ricemath:ellipticmodular:invalid_input', ...
-                      'an array of structs is not supported: pass scalar value and std_dev records');
+                      ['an array of structs is not supported: ', ...
+                       'pass scalar value and std_dev records']);
             end
             flag = true;
         end

@@ -4,7 +4,8 @@ function test_uncertain()
 end
 
 %!test
-%! % Given the reference rows, when replayed, then the values have the plain bits and std_dev agrees.
+%! % Given the reference rows, when replayed, then the values have the plain bits
+%! % and std_dev agrees.
 %! root = pwd();
 %! text = fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv'));
 %! lines = strsplit(text, "\n");

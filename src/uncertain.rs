@@ -6,6 +6,10 @@
 //! deviations (first-order propagation), check a correlation matrix, and decide what a
 //! seam (a place where the formula changes) does to the result. Nothing here allocates.
 //!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction` are
+//! shared by the ricemath libraries: they come from the crate `ricemath-core` and are exported again here,
+//! so a measured value of another ricemath library goes into a `_u` function with no conversion.
+//!
 //! The scope of the functions and their seams is in `docs/uncertainty-scope.md`.
 
 use core::fmt;

@@ -1525,7 +1525,13 @@ fn audit_build_constraints() {
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
         .collect();
-    assert_eq!(names, ["libm = \"0.2\""]);
+    assert_eq!(
+        names,
+        [
+            "libm = \"0.2\"",
+            "num_core = { package = \"ricemath-core\", version = \"0.1.3\" }"
+        ]
+    );
     for file in ["capi/src/lib.rs", "wasm/src/lib.rs"] {
         let lines: Vec<String> = repo_text(file).lines().map(str::to_string).collect();
         for (i, l) in lines.iter().enumerate() {

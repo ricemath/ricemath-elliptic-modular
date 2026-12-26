@@ -1159,6 +1159,7 @@ The crate allocates no memory and forbids unsafe code.
 
 You do not need this section to use the library. The calls above stay as they are.
 If an input is a measured number, you can pass a value and a standard deviation, and get both back.
+The `Measured` type is shared by the ricemath libraries (crate `ricemath-core`), so a measured value of another ricemath library needs no conversion.
 
 | Plain call | Uncertain call |
 |---|---|

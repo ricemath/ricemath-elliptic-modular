@@ -404,12 +404,12 @@ step "Ada: gnatcheck"
 if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
   mkdir -p target/ada
   # Remove an old findings file first, so that this run cannot print findings of an earlier run.
-  gc_out="$ADA_OBJ/gnatcheck.out"
-  rm -f "$gc_out"
+  gc_out="$ADA_OBJ/lib/gnatcheck.out"
+  rm -f "$gc_out" "$ADA_OBJ/gnatcheck.out"
   gc_rc=0
   gc_gpr="$PWD/ada/ricemath_elliptic_modular.gpr"
   gc_rules="$PWD/ada/gnatcheck.rules"
-  (cd "$ADA_OBJ" && gnatcheck -q -P "$gc_gpr" -rules -from="$gc_rules") || gc_rc=$?
+  gc_msg="$(cd "$ADA_OBJ" && gnatcheck -q -P "$gc_gpr" -rules -from="$gc_rules" 2>&1)" || gc_rc=$?
   if [ "$gc_rc" -ne 0 ]; then
     # Print each finding (file:line:column and the rule text) from gnatcheck.out.
     gc_hits=""
@@ -421,6 +421,8 @@ if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
     else
       echo "gnatcheck failed (exit $gc_rc) and gave no finding with file:line:column." >&2
       echo "Looked for findings in: $gc_out" >&2
+      echo "--- messages of gnatcheck ---" >&2
+      printf '%s\n' "$gc_msg" | tr '\r' '\n' | grep -v '^ *Units remaining' >&2 || true
       if [ -f "$gc_out" ]; then
         echo "--- contents of $gc_out ---" >&2
         cat "$gc_out" >&2

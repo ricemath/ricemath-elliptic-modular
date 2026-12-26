@@ -172,8 +172,9 @@ func TestCurveSeries(t *testing.T) {
 			t.Errorf("%v: %v %v", f, got, err)
 		}
 	}
-	var want []int64
-	for _, f := range curveRows(t, "coef11a1") {
+	coefRows := curveRows(t, "coef11a1")
+	want := make([]int64, 0, len(coefRows))
+	for _, f := range coefRows {
 		want = append(want, i64(t, f[2]))
 	}
 	ap := make([]int64, len(want))
@@ -197,7 +198,11 @@ func TestCurveSeries(t *testing.T) {
 		}
 	}
 	f := curveRows(t, "lvalue11a1")[0]
-	r, err := LValueAt1(want, u64(t, f[1]), int32(i64(t, f[2])))
+	root := int32(1)
+	if i64(t, f[2]) == -1 {
+		root = -1
+	}
+	r, err := LValueAt1(want, u64(t, f[1]), root)
 	if err != nil || math.Abs(r.Value-f64(t, f[4])) > 1e-15 || r.TailBound >= 1e-15 {
 		t.Errorf("L(E,1)=%v %v", r, err)
 	}

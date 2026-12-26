@@ -353,7 +353,7 @@ func countPlan(p uint64) (width, m uint64) {
 // PointCountWorkLen returns the length of the work slice that PointCountBSGS needs for the prime p.
 func PointCountWorkLen(p uint64) int {
 	_, m := countPlan(p)
-	return int(m)
+	return int(m) //nolint:gosec // m <= 2^16 + 1 for every uint64 p
 }
 
 func splitmix(state *uint64) uint64 {
@@ -388,11 +388,16 @@ func (c CurveFp) twist() CurveFp {
 // PointCountLegendre returns the number of points with infinity, as p + 1 plus the sum of the
 // Legendre symbols of x^3 + A x + B. It takes about p log p steps.
 func (c CurveFp) PointCountLegendre() uint64 {
-	total := int64(c.p) + 1
+	total := c.p + 1
 	for x := uint64(0); x < c.p; x++ {
-		total += legendre(c.rhs(x), c.p)
+		switch legendre(c.rhs(x), c.p) {
+		case 1:
+			total++
+		case -1:
+			total--
+		}
 	}
-	return uint64(total)
+	return total
 }
 
 // PointCount returns the number of points with infinity: PointCountLegendre for p <= 4096,
@@ -601,6 +606,37 @@ func mulOK(a, b int64) (int64, bool) {
 	return r, true
 }
 
+func primePowerCoeff(q, pk, e int, ap []int64, bad []bool, out []int64) (int64, error) {
+	over := &NoValueError{Reason: "a coefficient does not fit in i64"}
+	aq, isBad := ap[q-1], bad[q-1]
+	if isBad && (aq > 1 || aq < -1) {
+		return 0, curveInvalid("ap", "a_p of a bad prime must be -1, 0 or 1")
+	}
+	if !isBad && !hasseOK(aq, uint64(q)) { //nolint:gosec // q is a prime factor >= 2
+		return 0, curveInvalid("a_p", "must satisfy |a_p| <= 2 sqrt(p)")
+	}
+	if e == 1 {
+		return aq, nil
+	}
+	var second int64
+	if !isBad {
+		v, ok := mulOK(int64(q), out[pk/q/q-1])
+		if !ok {
+			return 0, over
+		}
+		second = v
+	}
+	first, ok := mulOK(aq, out[pk/q-1])
+	if !ok {
+		return 0, over
+	}
+	value := first - second
+	if (second > 0 && value > first) || (second < 0 && value < first) {
+		return 0, over
+	}
+	return value, nil
+}
+
 // LCoefficients writes a_1 .. a_M of the L-series into out, from the a_p of the caller. Index i
 // stands for n = i + 1. ap[p-1] is a_p for each prime p <= M; bad[p-1] is true at a bad prime.
 func LCoefficients(ap []int64, bad []bool, out []int64) error {
@@ -609,56 +645,31 @@ func LCoefficients(ap []int64, bad []bool, out []int64) error {
 		return curveInvalid("ap", "ap and bad must be as long as out")
 	}
 	over := &NoValueError{Reason: "a coefficient does not fit in i64"}
-	at := func(i int) int64 { return out[i-1] }
 	for k := 1; k <= n; k++ {
-		var value int64
 		if k == 1 {
-			value = 1
-		} else {
-			q := leastFactor(k)
-			pk, e, rest := 1, 0, k
-			for rest%q == 0 {
-				rest /= q
-				pk *= q
-				e++
-			}
-			if rest > 1 {
-				v, ok := mulOK(at(pk), at(rest))
-				if !ok {
-					return over
-				}
-				value = v
-			} else {
-				aq, isBad := ap[q-1], bad[q-1]
-				if isBad && (aq > 1 || aq < -1) {
-					return curveInvalid("ap", "a_p of a bad prime must be -1, 0 or 1")
-				}
-				if !isBad && !hasseOK(aq, uint64(q)) {
-					return curveInvalid("a_p", "must satisfy |a_p| <= 2 sqrt(p)")
-				}
-				if e == 1 {
-					value = aq
-				} else {
-					var second int64
-					if !isBad {
-						v, ok := mulOK(int64(q), at(pk/q/q))
-						if !ok {
-							return over
-						}
-						second = v
-					}
-					first, ok := mulOK(aq, at(pk/q))
-					if !ok {
-						return over
-					}
-					value = first - second
-					if (second > 0 && value > first) || (second < 0 && value < first) {
-						return over
-					}
-				}
-			}
+			out[0] = 1
+			continue
 		}
-		out[k-1] = value
+		q := leastFactor(k)
+		pk, e, rest := 1, 0, k
+		for rest%q == 0 {
+			rest /= q
+			pk *= q
+			e++
+		}
+		if rest > 1 {
+			v, ok := mulOK(out[pk-1], out[rest-1])
+			if !ok {
+				return over
+			}
+			out[k-1] = v
+			continue
+		}
+		v, err := primePowerCoeff(q, pk, e, ap, bad, out)
+		if err != nil {
+			return err
+		}
+		out[k-1] = v
 	}
 	return nil
 }

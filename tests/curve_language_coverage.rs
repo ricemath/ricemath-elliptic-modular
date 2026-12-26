@@ -8,10 +8,24 @@ const HEADER: &str = "capi/include/ricemath_elliptic.h";
 const FORTRAN: &str = "fortran/src/ricemath_elliptic.f90";
 /// The curve and L-series functions of the header (the work-length helper stays internal).
 const LISTED: &[&str] = &[
-    "curve_add", "curve_discriminant", "curve_double", "curve_is_on_curve", "curve_is_prime",
-    "curve_j_invariant", "curve_j_invariant_fraction", "curve_neg", "curve_point_count",
-    "curve_point_count_bsgs", "curve_point_count_legendre", "curve_scalar_mul", "euler_factor",
-    "frobenius_trace", "l_coefficients", "l_series", "l_value_at_1", "sato_tate_angle",
+    "curve_add",
+    "curve_discriminant",
+    "curve_double",
+    "curve_is_on_curve",
+    "curve_is_prime",
+    "curve_j_invariant",
+    "curve_j_invariant_fraction",
+    "curve_neg",
+    "curve_point_count",
+    "curve_point_count_bsgs",
+    "curve_point_count_legendre",
+    "curve_scalar_mul",
+    "euler_factor",
+    "frobenius_trace",
+    "l_coefficients",
+    "l_series",
+    "l_value_at_1",
+    "sato_tate_angle",
 ];
 
 fn read(path: &str) -> String {
@@ -23,7 +37,11 @@ fn header_names(header: &str) -> BTreeSet<String> {
     header
         .lines()
         .filter_map(|l| l.split("rm_elliptic_").nth(1))
-        .map(|r| r.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect::<String>())
+        .map(|r| {
+            r.chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect::<String>()
+        })
         .collect()
 }
 
@@ -33,9 +51,9 @@ fn missing_in_fortran(header: &BTreeSet<String>, source: &str) -> Vec<String> {
         .iter()
         .filter(|n| header.contains(**n))
         .filter(|n| {
-            !source
-                .lines()
-                .any(|l| l.trim_start().starts_with("public ::") && l.split([' ', ',']).any(|w| w == **n))
+            !source.lines().any(|l| {
+                l.trim_start().starts_with("public ::") && l.split([' ', ',']).any(|w| w == **n)
+            })
         })
         .map(|n| (*n).to_string())
         .collect()

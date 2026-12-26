@@ -335,5 +335,5 @@ ellipk error: status=257 code=invalid_input input=m reason=outside the domain of
 
 ## Curves over a prime field
 
-The curve functions are not in this language yet. This module wraps the C API (`capi/`), which has no curve functions, and its calls pass numbers as `f64`, which cannot hold a prime or a count above 2^53 exactly. A later task adds the C functions first.
+The curve functions are not in this language yet; they come with a later version.
 

@@ -209,9 +209,6 @@ procedure Test_Runner is
          Result.Add_Test (Modular_Long_Access'(new Modular_Long.Test_Case));
          Result.Add_Test (Nome_Float_Access'(new Nome_Float.Test_Case));
          Result.Add_Test (Nome_Long_Access'(new Nome_Long.Test_Case));
-<<<<<<< HEAD
-         Result.Add_Test (Curve_Access'(new Curve_Tests.Test_Case));
-=======
          Result.Add_Test
            (Weierstrass_Float_Access'(new Weierstrass_Float.Test_Case));
          Result.Add_Test
@@ -220,7 +217,7 @@ procedure Test_Runner is
            (Theta_Tau_Float_Access'(new Theta_Tau_Float.Test_Case));
          Result.Add_Test
            (Theta_Tau_Long_Access'(new Theta_Tau_Long.Test_Case));
->>>>>>> 40c96b1c79095b406f198178a650a0fd11effa80
+         Result.Add_Test (Curve_Access'(new Curve_Tests.Test_Case));
          return Result;
       end Suite;
 

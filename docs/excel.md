@@ -1742,5 +1742,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Curves over a prime field
 
-The curve functions are not in this language yet. The add-in wraps the WebAssembly module, which wraps the C API (`capi/`) with no curve functions, and its calls pass numbers as `f64`, which cannot hold a prime or a count above 2^53 exactly. A later task adds the C functions first.
+The curve functions are not in this language yet; they come with a later version.
 

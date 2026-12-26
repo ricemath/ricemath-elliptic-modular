@@ -15,21 +15,16 @@ fn expected(name: &str) -> String {
 }
 
 fn run_rust() -> String {
-    let mut out = String::new();
     // Plain call.
     let k = ellipk(0.5_f64).unwrap();
-    out.push_str(&format!("{k}\n"));
     // Uncertain call.
     let r = ellipk_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
-    out.push_str(&format!("{r}\n"));
     // Near the end of the range: a warning, not a failure.
     let n = ellipk_u(Measured::new(0.99_f64, 0.01).unwrap()).unwrap();
-    out.push_str(&format!("{n}\n"));
     // Exact input: std_dev is 0.
     let e = ellipk_u(Measured::exact(0.5_f64)).unwrap();
-    out.push_str(&format!("{e}"));
     assert_eq!(r.value.to_bits(), k.to_bits());
-    out
+    format!("{k}\n{r}\n{n}\n{e}")
 }
 
 #[test]

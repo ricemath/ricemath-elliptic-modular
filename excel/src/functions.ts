@@ -650,7 +650,9 @@ function bound(v: number): number {
  */
 export function curve_discriminant(a: string, b: string): string {
   return call(() =>
-    engine().f64.curveDiscriminant(whole(a, "a", I64), whole(b, "b", I64)).toString(),
+    engine()
+      .f64.curveDiscriminant(whole(a, "a", I64), whole(b, "b", I64))
+      .toString(),
   );
 }
 
@@ -853,7 +855,9 @@ export function curve_is_prime(n: string): boolean {
  */
 export function frobenius_trace(p: string, count: string): string {
   return call(() =>
-    engine().f64.frobeniusTrace(whole(p, "p", U64), whole(count, "count", U64)).toString(),
+    engine()
+      .f64.frobeniusTrace(whole(p, "p", U64), whole(count, "count", U64))
+      .toString(),
   );
 }
 
@@ -949,7 +953,6 @@ export function l_value_at_1_tail_bound(
 ): number {
   const c = wholeList(coeffs, "coeffs");
   return bound(
-    call(() => engine().f64.lValueAt1(c, whole(conductor, "conductor", U64), rootNumber))
-      .tailBound,
+    call(() => engine().f64.lValueAt1(c, whole(conductor, "conductor", U64), rootNumber)).tailBound,
   );
 }

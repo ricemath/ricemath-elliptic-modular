@@ -3,7 +3,10 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: never[]) => number | string | boolean | (number | string)[][]): void;
+  associate(
+    id: string,
+    fn: (...args: never[]) => number | string | boolean | (number | string)[][],
+  ): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };

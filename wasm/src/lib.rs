@@ -11,21 +11,21 @@ use ricemath_elliptic_modular::{
     theta,
 };
 use ricemath_elliptic_modular_capi::{
-    RM_ELLIPTIC_OK, RmEllipticErrorDetail, fault_of, rm_elliptic_error_kind_name,
-    rm_elliptic_note_text, rm_elliptic_ellipk_propagate, rm_elliptic_ellipe_propagate,
-    rm_elliptic_nome_propagate, rm_elliptic_parameter_from_nome_propagate,
-    rm_elliptic_jacobi_sn_propagate, rm_elliptic_jacobi_cn_propagate,
-    rm_elliptic_jacobi_dn_propagate, rm_elliptic_jacobi_am_propagate,
-    rm_elliptic_jacobi_sn_cn_dn_propagate, rm_elliptic_carlson_rf_propagate,
-    rm_elliptic_carlson_rd_propagate, rm_elliptic_carlson_rc_propagate,
-    rm_elliptic_ellipf_propagate, rm_elliptic_ellipe_incomplete_propagate,
-    rm_elliptic_carlson_rj_propagate, rm_elliptic_carlson_rg_propagate,
-    rm_elliptic_ellippi_propagate, rm_elliptic_ellippi_incomplete_propagate,
-    rm_elliptic_jacobi_sn_cn_dn_any_m_propagate, rm_elliptic_jacobi_sn_any_m_propagate,
-    rm_elliptic_jacobi_cn_any_m_propagate, rm_elliptic_jacobi_dn_any_m_propagate,
-    rm_elliptic_jacobi_arcsn_propagate, rm_elliptic_jacobi_arccn_propagate,
-    rm_elliptic_jacobi_arcdn_propagate, rm_elliptic_jacobi_epsilon_propagate,
-    rm_elliptic_jacobi_zeta_propagate,
+    RM_ELLIPTIC_OK, RmEllipticErrorDetail, fault_of, rm_elliptic_carlson_rc_propagate,
+    rm_elliptic_carlson_rd_propagate, rm_elliptic_carlson_rf_propagate,
+    rm_elliptic_carlson_rg_propagate, rm_elliptic_carlson_rj_propagate,
+    rm_elliptic_ellipe_incomplete_propagate, rm_elliptic_ellipe_propagate,
+    rm_elliptic_ellipf_propagate, rm_elliptic_ellipk_propagate,
+    rm_elliptic_ellippi_incomplete_propagate, rm_elliptic_ellippi_propagate,
+    rm_elliptic_error_kind_name, rm_elliptic_jacobi_am_propagate,
+    rm_elliptic_jacobi_arccn_propagate, rm_elliptic_jacobi_arcdn_propagate,
+    rm_elliptic_jacobi_arcsn_propagate, rm_elliptic_jacobi_cn_any_m_propagate,
+    rm_elliptic_jacobi_cn_propagate, rm_elliptic_jacobi_dn_any_m_propagate,
+    rm_elliptic_jacobi_dn_propagate, rm_elliptic_jacobi_epsilon_propagate,
+    rm_elliptic_jacobi_sn_any_m_propagate, rm_elliptic_jacobi_sn_cn_dn_any_m_propagate,
+    rm_elliptic_jacobi_sn_cn_dn_propagate, rm_elliptic_jacobi_sn_propagate,
+    rm_elliptic_jacobi_zeta_propagate, rm_elliptic_nome_propagate, rm_elliptic_note_text,
+    rm_elliptic_parameter_from_nome_propagate,
 };
 
 /// Status of a call with a wrong count, an unknown function number or a function of a later part.
@@ -476,7 +476,10 @@ pub fn run_propagate(function: u32) -> i32 {
         let mut note = [0_i32; 3];
         let mut grad = [0.0_f64; 12];
         let corr = if len > 2 * n {
-            state.args.get(2 * n..).map_or(core::ptr::null(), <[f64]>::as_ptr)
+            state
+                .args
+                .get(2 * n..)
+                .map_or(core::ptr::null(), <[f64]>::as_ptr)
         } else {
             core::ptr::null()
         };
@@ -500,10 +503,16 @@ pub fn run_propagate(function: u32) -> i32 {
         if status == RM_ELLIPTIC_OK {
             for i in 0..k {
                 state.result.push(value.get(i).copied().unwrap_or(f64::NAN));
-                state.result.push(std_dev.get(i).copied().unwrap_or(f64::NAN));
-                state.result.push(f64::from(note.get(i).copied().unwrap_or(0)));
+                state
+                    .result
+                    .push(std_dev.get(i).copied().unwrap_or(f64::NAN));
+                state
+                    .result
+                    .push(f64::from(note.get(i).copied().unwrap_or(0)));
                 for j in 0..n {
-                    state.result.push(grad.get(i * n + j).copied().unwrap_or(f64::NAN));
+                    state
+                        .result
+                        .push(grad.get(i * n + j).copied().unwrap_or(f64::NAN));
                 }
             }
         }

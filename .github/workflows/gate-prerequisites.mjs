@@ -393,7 +393,8 @@ if (!process.argv[2]) {
   test('push and pull request workflow provisions and runs the gate', () => {
     const source = readFileSync('.github/workflows/ci.yml', 'utf8');
     assert.match(source, /^name: gate$/m);
-    assert.match(source, /^on: \[push, pull_request\]$/m);
+    assert.match(source, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
+    assert.match(source, /^concurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: /m);
     assert.match(source, /permissions:\n  contents: read/);
     assert.match(source, /runs-on: ubuntu-24\.04/);
     assert.match(source, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n/);

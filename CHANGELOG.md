@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push.
+
 - Guide: `docs/guide/numbers-with-an-uncertainty.md` explains numbers with an uncertainty, with one example in each language.
 
 - Excel: the add-in (`excel/`) and the XLL (`excel-xll/`) have a `_U` function beside each of the 27 in-scope functions (for example `ELLIPTIC.ELLIPK_U(m, m_sd)`): the inputs, then one standard deviation for each, and a result row of value, std_dev and note (one row for each output). Existing formulas do not change. Tests: `excel/tests/uncertain.test.ts`, the XLL harness (`excel-xll/tests/harness.c`); pages `docs/excel.md` and `docs/excel-xll.md`.

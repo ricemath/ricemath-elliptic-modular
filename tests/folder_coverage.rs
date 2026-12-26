@@ -13,7 +13,7 @@ const EXCEL_SOURCE: &str = "excel/src/functions.ts";
 const XLL_LIST: &str = "excel-xll/src/udf_list.h";
 
 /// Functions that a folder does not offer, with the reason. Each reason is on the function page.
-const CURVE_NOTE: &str = "curve function, not yet offered in the Excel folders (a later task)";
+const CURVE_NOTE: &str = "curve function, not yet offered in the Excel XLL (a later task); the Office.js add-in offers it";
 
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
@@ -118,9 +118,12 @@ fn missing(header: &BTreeSet<String>, folder: &BTreeSet<String>) -> Vec<String> 
 }
 
 /// Returns the exceptions that the folder already offers, so that they are not stale.
-fn stale_exceptions(folder: &BTreeSet<String>) -> Vec<String> {
+///
+/// The curve functions are an exception of the XLL only; the Office.js folder offers them.
+fn stale_exceptions(folder: &BTreeSet<String>, office_js: bool) -> Vec<String> {
     EXCEPTIONS
         .iter()
+        .filter(|(_, reason)| !(office_js && *reason == CURVE_NOTE))
         .filter(|(name, _)| folder.contains(*name))
         .map(|(name, _)| (*name).to_string())
         .collect()
@@ -138,9 +141,9 @@ fn excel_folder_offers_every_header_function() {
     let missing = missing(&header, &folder);
     assert!(missing.is_empty(), "excel/ does not offer: {missing:?}");
     assert!(
-        stale_exceptions(&folder).is_empty(),
+        stale_exceptions(&folder, true).is_empty(),
         "excel/ offers an exception: {:?}",
-        stale_exceptions(&folder)
+        stale_exceptions(&folder, true)
     );
 }
 
@@ -151,9 +154,9 @@ fn xll_folder_offers_every_header_function() {
     let missing = missing(&header, &folder);
     assert!(missing.is_empty(), "excel-xll/ does not offer: {missing:?}");
     assert!(
-        stale_exceptions(&folder).is_empty(),
+        stale_exceptions(&folder, false).is_empty(),
         "excel-xll/ offers an exception: {:?}",
-        stale_exceptions(&folder)
+        stale_exceptions(&folder, false)
     );
 }
 

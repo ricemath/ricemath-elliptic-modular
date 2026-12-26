@@ -13,3 +13,8 @@ auto-examples = false
 name = "check"
 source-dir = "test"
 main = "check.f90"
+
+[[test]]
+name = "uncertain"
+source-dir = "test"
+main = "uncertain.f90"

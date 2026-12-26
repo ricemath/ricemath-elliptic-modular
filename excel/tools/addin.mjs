@@ -16,9 +16,9 @@ const resources = new Map([
   [metadataPath, metadataPath],
 ]);
 function shape(type) {
-  if (!/^(number|string|boolean)(\[\]\[\])?$/.test(type)) fail(`Unsupported type ${type}`);
+  if (!/^(number|string|boolean|unknown)(\[\]\[\])?$/.test(type)) fail(`Unsupported type ${type}`);
   return {
-    type: type.replace(/\[\]/g, ""),
+    type: type.replace(/\[\]/g, "").replace("unknown", "any"),
     dimensionality: type.endsWith("[][]") ? "matrix" : "scalar",
   };
 }

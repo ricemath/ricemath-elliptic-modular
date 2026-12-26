@@ -1483,6 +1483,54 @@ console.log(JSON.stringify(m.f64.reduceTau(0.2, 0.3)));
 
 **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
 
+### Curve functions
+
+The curve functions work on `y^2 = x^3 + a x + b` with whole numbers `a` and `b`, over the prime field F_p with 5 <= p < 2^62. They have a double form on `m.f64` only: the same call on `m.f32` throws status 100 (`bad_call`). A 64-bit whole number keeps every digit: pass a `BigInt` (a number is accepted only when it is a safe integer, below 2^53) and read a `BigInt` back. A point is `{x, y}` as input, or `{infinity: true}`, and the result is `{infinity, x, y}` with `BigInt` coordinates. A list is an array. The module makes the work memory of the point count: the caller gives none. These functions are not constant time: do not use them for cryptography.
+
+| Member | Inputs | Result |
+| --- | --- | --- |
+| `curveDiscriminant(a, b)` | whole numbers | `BigInt`, the exact discriminant -16 (4 A^3 + 27 B^2) |
+| `curveJInvariant(a, b)` | whole numbers | number, the j-invariant |
+| `curveJInvariantFraction(a, b)` | whole numbers | `{num, den}` of `BigInt`, reduced, `den` above 0 |
+| `curveIsOnCurve(a, b, p, pt)` | whole numbers, point | boolean |
+| `curveNeg(a, b, p, pt)`, `curveDouble(a, b, p, pt)` | whole numbers, point | point |
+| `curveAdd(a, b, p, p1, p2)` | whole numbers, two points | point |
+| `curveScalarMul(a, b, p, pt, k)` | whole numbers, point, `k` below 2^64 | point |
+| `curvePointCount(a, b, p)`, `curvePointCountLegendre(a, b, p)`, `curvePointCountBsgs(a, b, p)` | whole numbers | `BigInt`, the number of points |
+| `curvePointCountWorkLen(p)` | whole number | number of 64-bit work values that the module makes |
+| `curveIsPrime(n)` | whole number below 2^64 | boolean, exact |
+| `frobeniusTrace(p, count)` | whole numbers | `BigInt`, `p + 1 - count`, Hasse bound checked |
+| `satoTateAngle(aP, p)` | whole numbers | number, `acos(aP / (2 sqrt p))` in radians |
+| `eulerFactor(aP, p, good, s)` | whole numbers, boolean, number | number |
+| `lCoefficients(ap, bad)` | array of whole numbers, array of booleans | array of `BigInt`, a(1) to a(n) |
+| `lSeries(coeffs, s)` | array of whole numbers, number | `{value, tailBound}` (`tailBound` is `Infinity` when no bound is known) |
+| `lValueAt1(coeffs, conductor, rootNumber)` | array, whole number, 1 or -1 | `{value, tailBound}` |
+
+**Errors:** A call throws `EllipticModularError` with the code `invalid_input` and the name of the input when `p` is not a prime in range, a trace breaks the Hasse bound, a list has a wrong length, a whole number is out of range or a number is not a safe integer.
+
+**Example:**
+
+```js
+const {num, den} = m.f64.curveJInvariantFraction(-16, 16);
+console.log(m.f64.curveDiscriminant(-16, 16), num, den);
+// > 151552n 110592n 37n
+const p = 4611686018427387847n;
+console.log(m.f64.curveIsPrime(p), m.f64.curvePointCountWorkLen(p) > 0);
+// > true true
+const pt = {x: 0n, y: 1n};
+console.log(m.f64.curveScalarMul(1, 1, 101, pt, 2n).x);
+// > 76n
+const n = m.f64.curvePointCount(-16, 16, 5);
+console.log(n, m.f64.frobeniusTrace(5, n));
+// > 8n -2n
+try {
+  m.f64.curvePointCount(-16, 16, 15);
+} catch (e) {
+  console.log(e.code, e.input);
+}
+// > invalid_input p
+```
+
 ## Errors
 
 A failed call throws `EllipticModularError`.
@@ -1531,7 +1579,7 @@ lib.f64.ellipk({value: 0.5, stdDev: 0.01});   // {value, stdDev, gradient, warni
 
 ## Number types
 
-- All arguments and results are JavaScript numbers.
+- All arguments and results are JavaScript numbers, except the curve functions: a 64-bit whole number is a `BigInt` there.
 - A complex input uses two arguments: the real part, then the imaginary part.
 - A complex result is a frozen object `{re, im}`.
 - Angles `phi` are in radians.

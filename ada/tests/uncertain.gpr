@@ -1,0 +1,27 @@
+with "../ricemath_elliptic_modular.gpr";
+
+project Uncertain is
+   --  The C library is a static library: set RM_CAPI_LIB to its path.
+
+   Obj_Dir := external ("ADA_OBJ", "obj");
+   Capi    := external ("RM_CAPI_LIB", "libricemath_elliptic_modular_capi.a");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/uncertain";
+   for Exec_Dir use Obj_Dir & "/uncertain";
+   for Main use ("uncertain_check.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+
+   package Linker is
+      for Default_Switches ("Ada") use
+        ("-Wl,--whole-archive", Capi, "-Wl,--no-whole-archive", "-ldl",
+         "-lpthread", "-lm");
+   end Linker;
+
+end Uncertain;

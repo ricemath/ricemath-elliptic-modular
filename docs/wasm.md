@@ -110,7 +110,7 @@ Status codes: 0 is success. A core error gives its C code (kind in the low 8 bit
 list above 16777216 values; the result list is empty.
 
 Function numbers: 0 to 27 follow the export lines of `capi/src/lib.rs`; 28 and up are core
-functions that have no C export, in module order. The module has 54 numbers.
+functions that have no C export, in module order. The module has 73 numbers: 54 numbers of the core, then 19 numbers (54 to 72) of the curve functions.
 Number 27 (`automorphy_factor`) remains reserved and gives
 status 100. Complex values occupy consecutive real and imaginary slots. Named error positions
 refer to these scalar slots: `m` in a complex Jacobi call is position 2; `q` or `tau`
@@ -345,3 +345,38 @@ theta3: {"re":1.1880593789100358,"im":-0.01573971879464602}
 reduceTau: {"tau":{"re":0.4615384615384614,"im":2.3076923076923075},"a":2,"b":-1,"c":1,"d":0,"eta_root":23}
 ellipk error: status=257 code=invalid_input input=m reason=outside the domain of the function
 ```
+
+## Curves over a prime field
+
+The module has the 19 functions of the curve module as the numbers 54 to 72, in this order: `curve_discriminant`, `curve_j_invariant`, `curve_j_invariant_fraction`, `curve_is_on_curve`, `curve_neg`, `curve_add`, `curve_double`, `curve_scalar_mul`, `curve_point_count`, `curve_point_count_legendre`, `curve_point_count_bsgs`, `curve_point_count_work_len`, `curve_is_prime`, `frobenius_trace`, `sato_tate_angle`, `euler_factor`, `l_coefficients`, `l_series` and `l_value_at_1`. The JavaScript package has them as `curveDiscriminant`, `curveJInvariant` and so on (see `wasm/js/README.md`, section "Curve functions"). The curve is `y^2 = x^3 + a x + b` with whole numbers `a` and `b`, over F_p with a prime 5 <= p < 2^62. These functions are not constant time: do not use them for cryptography.
+
+**Wire format.** Arguments and results are still `f64`, so a 64-bit whole number takes two values: the high 32 bits and the low 32 bits of its two's complement form, each an exact `f64`. The JavaScript package makes and reads these pairs with `BigInt`, so every digit is kept.
+
+| Kind | Values | Layout |
+| --- | --- | --- |
+| 64-bit whole number | 2 | high 32 bits, low 32 bits |
+| flag (`good`, `bad`) | 1 | 0 or 1 |
+| point | 5 | infinity (0 or 1), x (2 values), y (2 values) |
+| 128-bit result | 4 | four 32-bit words, the highest first |
+
+| Number | Arguments (values) | Result (values) |
+| --- | --- | --- |
+| 54 | a, b (4) | discriminant (4) |
+| 55 | a, b (4) | j-invariant (1) |
+| 56 | a, b (4) | numerator (4), denominator (4) |
+| 57 | a, b, p, point (11) | 0 or 1 (1) |
+| 58, 60 | a, b, p, point (11) | point (5) |
+| 59 | a, b, p, point, point (16) | point (5) |
+| 61 | a, b, p, point, k (13) | point (5) |
+| 62, 63, 64 | a, b, p (6) | count (2) |
+| 65 | p (2) | number of work values (1) |
+| 66 | n (2) | 0 or 1 (1) |
+| 67 | p, count (4) | trace (2) |
+| 68 | a_p, p (4) | angle (1) |
+| 69 | a_p, p, good, s (6) | factor (1) |
+| 70 | n traces (2 n), n flags (n) | n coefficients (2 n) |
+| 71 | s (1), n coefficients (2 n) | value, tail bound (2) |
+| 72 | conductor (2), root number (1), n coefficients (2 n) | value, tail bound (2) |
+
+The module makes the work memory of the point count itself (numbers 62 and 64): the caller gives none. The curve functions have a double form only; `rm_elliptic_wasm_call_f32` returns status 100 for the numbers 54 to 72. The error record is the same as for the other functions: an invalid input has status 1 and the name of the input. The test `wasm/tests/curve.mjs` replays `tests/data/curve.tsv` (read in place) with the tolerances of the Rust tests and tests one invalid input for each function.
+

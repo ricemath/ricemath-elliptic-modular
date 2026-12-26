@@ -18,7 +18,7 @@ function run(dir: string, ...args: string[]): SpawnSyncReturns<string> {
     timeout: 10000,
   });
 }
-await test("Given JSDoc, metadata is current and contains 53 functions", () => {
+await test("Given JSDoc, metadata is current and contains 101 functions", () => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json", "--check").status, 0);
   assert.match(run(dir, "build", join(dir, "dist")).stderr, /Required wasm module/);
@@ -27,7 +27,7 @@ await test("Given JSDoc, metadata is current and contains 53 functions", () => {
   ) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
-  assert.equal(metadata.functions.length, 53);
+  assert.equal(metadata.functions.length, 101);
   assert.equal(metadata.functions.find((f) => f.id === "ELLIPK")?.result.dimensionality, "scalar");
   assert.equal(
     metadata.functions.find((f) => f.id === "REDUCE_TAU")?.result.dimensionality,

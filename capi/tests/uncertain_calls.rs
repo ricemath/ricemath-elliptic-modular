@@ -308,7 +308,7 @@ fn bad_std_dev_and_null_pointers_are_errors_that_write_nothing() {
             .field
             .iter()
             .take_while(|c| **c != 0)
-            .map(|c| c.cast_unsigned())
+            .map(|c| c.to_ne_bytes()[0])
             .collect();
         assert_eq!(field, b"std_dev");
         let (mut a, mut b, mut c) = (7.0, 7.0, 7);

@@ -2918,6 +2918,8 @@ The largest error in this table is 18,140 times `eps * scale` for `double`, and 
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 This section is optional. It uses a second header, `ricemath_elliptic_uncertain.h`, that includes the plain header and does not change it. A measured input has a value and a standard deviation (`std_dev`). The uncertain call gives the same value as the plain call and the `std_dev` of the result.
 
 The types are `rm_measured` (input: `double value, std_dev`) and `rm_measured_out` (output: `double value, std_dev; int32_t note`). The `float` forms are `rm_measured_f32` and `rm_measured_out_f32`. Each function in the table of the scope page has three forms: the plain name, the name with `_u` (and `_f32_u`), and the name with `_propagate`.

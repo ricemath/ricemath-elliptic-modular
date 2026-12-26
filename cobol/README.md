@@ -575,6 +575,8 @@ The source folder is https://github.com/ricemath/ricemath-elliptic-modular/tree/
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change. The copybook `RMELLIPT-U.cpy` has entries that end in `-U`
 (`RM-VALUES-U`, `RM-STD-DEVS-U`, `RM-CORR-U`, `RM-OUT-VALUES-U`, `RM-OUT-NOTES-U` and more). Call
 the C function with the ending `_propagate`, for example `rm_elliptic_ellipk_propagate`, with the

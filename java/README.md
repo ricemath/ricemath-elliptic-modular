@@ -246,6 +246,8 @@ The curve functions have no single precision form: the C library has none. Point
 
 ## Numbers with an uncertainty
 
+See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
+
 Plain calls do not change. A call with `double` or `float` arguments gives the same type, the same bits and the same errors as before.
 
 To add an uncertainty, wrap each input in `Measured(value, stdDev)`, in the order of the plain method. Use `Measured.exact(x)` for an exact input. The call has the same name and gives a `MeasuredResult` (the methods `jacobiSnCnDn` and `jacobiSnCnDnAnyM` give a `SnCnDnMeasured`).

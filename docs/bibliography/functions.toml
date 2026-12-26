@@ -64,7 +64,8 @@ method = "docs/methods/modular_group.md#reducedautomorphy_factor"
 ["carlson_rc"]
 kind = "algorithm"
 method = "docs/methods/complete.md#carlson_rc"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eq. 19.16.6 and Eqs. 19.2.17 to 19.2.20, https://dlmf.nist.gov/19.2", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["carlson_rc_propagate"]
 kind = "same-as"
@@ -77,7 +78,8 @@ of = "carlson_rc"
 ["carlson_rd"]
 kind = "algorithm"
 method = "docs/methods/complete.md#carlson_rd"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eq. 19.16.5, https://dlmf.nist.gov/19.16#E5", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["carlson_rd_propagate"]
 kind = "same-as"
@@ -90,7 +92,8 @@ of = "carlson_rd"
 ["carlson_rf"]
 kind = "algorithm"
 method = "docs/methods/complete.md#carlson_rf"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eq. 19.16.1 (duplication and series: Eqs. 19.36.1, 19.36.2), https://dlmf.nist.gov/19.16#E1", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["carlson_rf_propagate"]
 kind = "same-as"
@@ -103,7 +106,8 @@ of = "carlson_rf"
 ["carlson_rg"]
 kind = "algorithm"
 method = "docs/methods/complete.md#carlson_rg"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eq. 19.16.2_5, https://dlmf.nist.gov/19.16", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["carlson_rg_propagate"]
 kind = "same-as"
@@ -116,7 +120,8 @@ of = "carlson_rg"
 ["carlson_rj"]
 kind = "algorithm"
 method = "docs/methods/complete.md#carlson_rj"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eq. 19.16.2, https://dlmf.nist.gov/19.16#E2", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["carlson_rj_propagate"]
 kind = "same-as"
@@ -129,7 +134,8 @@ of = "carlson_rj"
 ["dedekind_eta"]
 kind = "algorithm"
 method = "docs/methods/eta.md#dedekind_eta"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 23.15.3 to 23.15.5, 23.15.9, 23.17.8, 23.18.5 to 23.18.7, https://dlmf.nist.gov/23.18", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26. The page uses q = exp(i pi tau); the code uses q = exp(2 pi i tau), so the q of the code is the square of the q of the page."
 
 ["eisenstein_e2"]
 kind = "algorithm"
@@ -149,12 +155,14 @@ refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
 ["ellipe"]
 kind = "algorithm"
 method = "docs/methods/complete.md#ellipe"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eq. 19.8.6, https://dlmf.nist.gov/19.8#E6", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["ellipe_incomplete"]
 kind = "algorithm"
 method = "docs/methods/complete.md#ellipe_incomplete"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eqs. 19.2.4, 19.2.5, 19.2.10, 19.25.5, 19.25.9, https://dlmf.nist.gov/19.25", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["ellipe_incomplete_propagate"]
 kind = "same-as"
@@ -175,7 +183,8 @@ of = "ellipe"
 ["ellipf"]
 kind = "algorithm"
 method = "docs/methods/complete.md#ellipf"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eqs. 19.2.4, 19.2.5, 19.2.10, 19.25.5, 19.25.9, https://dlmf.nist.gov/19.25", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["ellipf_propagate"]
 kind = "same-as"
@@ -188,7 +197,8 @@ of = "ellipf"
 ["ellipk"]
 kind = "algorithm"
 method = "docs/methods/complete.md#ellipk"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 19.2.8, 19.8.5, https://dlmf.nist.gov/19.8#E5", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["ellipk_propagate"]
 kind = "same-as"
@@ -201,12 +211,14 @@ of = "ellipk"
 ["ellippi"]
 kind = "algorithm"
 method = "docs/methods/complete.md#ellippi"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eqs. 19.2.7, 19.2.8, 19.25.14, https://dlmf.nist.gov/19.25#E14", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["ellippi_incomplete"]
 kind = "algorithm"
 method = "docs/methods/complete.md#ellippi_incomplete"
-refs = [{ work = "carlson1995", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "dlmf", locator = "Eqs. 19.2.7, 19.2.8, 19.25.14, https://dlmf.nist.gov/19.25#E14", read = "direct", role = "formula" }, { work = "carlson1995", locator = "missing", read = "none", role = "see-also" }]
+note = "place read by the planner, 2026-12-26."
 
 ["ellippi_incomplete_propagate"]
 kind = "same-as"
@@ -227,7 +239,8 @@ of = "ellippi"
 ["jacobi_am"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_am"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.16.1 to 22.16.3, 22.16.10, 22.16.11, 22.16.14, 22.16.31, 22.16.32, https://dlmf.nist.gov/22.16", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_am_propagate"]
 kind = "same-as"
@@ -240,7 +253,8 @@ of = "jacobi_am"
 ["jacobi_arccn"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_arccn"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.15.1 to 22.15.7, 22.15.12 to 22.15.14, https://dlmf.nist.gov/22.15", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_arccn_propagate"]
 kind = "same-as"
@@ -253,7 +267,8 @@ of = "jacobi_arccn"
 ["jacobi_arcdn"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_arcdn"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.15.1 to 22.15.7, 22.15.12 to 22.15.14, https://dlmf.nist.gov/22.15", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_arcdn_propagate"]
 kind = "same-as"
@@ -266,7 +281,8 @@ of = "jacobi_arcdn"
 ["jacobi_arcsn"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_arcsn"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.15.1 to 22.15.7, 22.15.12 to 22.15.14, https://dlmf.nist.gov/22.15", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_arcsn_propagate"]
 kind = "same-as"
@@ -279,12 +295,14 @@ of = "jacobi_arcsn"
 ["jacobi_cn"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_cn"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.20.1 to 22.20.5, https://dlmf.nist.gov/22.20", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_cn_any_m"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_cn_any_m"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.17.2 to 22.17.8, https://dlmf.nist.gov/22.17", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_cn_any_m_propagate"]
 kind = "same-as"
@@ -297,7 +315,8 @@ of = "jacobi_cn_any_m"
 ["jacobi_cn_complex"]
 kind = "algorithm"
 method = "docs/methods/jacobi_complex.md#jacobi_cn_complex"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.8.1 to 22.8.3, https://dlmf.nist.gov/22.8", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_cn_propagate"]
 kind = "same-as"
@@ -310,12 +329,14 @@ of = "jacobi_cn"
 ["jacobi_dn"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_dn"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.20.1 to 22.20.5, https://dlmf.nist.gov/22.20", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_dn_any_m"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_dn_any_m"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.17.2 to 22.17.8, https://dlmf.nist.gov/22.17", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_dn_any_m_propagate"]
 kind = "same-as"
@@ -328,7 +349,8 @@ of = "jacobi_dn_any_m"
 ["jacobi_dn_complex"]
 kind = "algorithm"
 method = "docs/methods/jacobi_complex.md#jacobi_dn_complex"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.8.1 to 22.8.3, https://dlmf.nist.gov/22.8", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_dn_propagate"]
 kind = "same-as"
@@ -341,7 +363,8 @@ of = "jacobi_dn"
 ["jacobi_epsilon"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_epsilon"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.16.1 to 22.16.3, 22.16.10, 22.16.11, 22.16.14, 22.16.31, 22.16.32, https://dlmf.nist.gov/22.16", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_epsilon_propagate"]
 kind = "same-as"
@@ -354,12 +377,14 @@ of = "jacobi_epsilon"
 ["jacobi_sn"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_sn"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.20.1 to 22.20.5, https://dlmf.nist.gov/22.20", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_sn_any_m"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_sn_any_m"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.17.2 to 22.17.8, https://dlmf.nist.gov/22.17", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_sn_any_m_propagate"]
 kind = "same-as"
@@ -372,12 +397,14 @@ of = "jacobi_sn_any_m"
 ["jacobi_sn_cn_dn"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_sn_cn_dn"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.20.1 to 22.20.5, https://dlmf.nist.gov/22.20", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_sn_cn_dn_any_m"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_sn_cn_dn_any_m"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.17.2 to 22.17.8, https://dlmf.nist.gov/22.17", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_sn_cn_dn_any_m_propagate"]
 kind = "same-as"
@@ -390,7 +417,8 @@ of = "jacobi_sn_cn_dn_any_m"
 ["jacobi_sn_cn_dn_complex"]
 kind = "algorithm"
 method = "docs/methods/jacobi_complex.md#jacobi_sn_cn_dn_complex"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.8.1 to 22.8.3, https://dlmf.nist.gov/22.8", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_sn_cn_dn_propagate"]
 kind = "same-as"
@@ -403,7 +431,8 @@ of = "jacobi_sn_cn_dn"
 ["jacobi_sn_complex"]
 kind = "algorithm"
 method = "docs/methods/jacobi_complex.md#jacobi_sn_complex"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.8.1 to 22.8.3, https://dlmf.nist.gov/22.8", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_sn_propagate"]
 kind = "same-as"
@@ -416,7 +445,8 @@ of = "jacobi_sn"
 ["jacobi_zeta"]
 kind = "algorithm"
 method = "docs/methods/jacobi.md#jacobi_zeta"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.16.1 to 22.16.3, 22.16.10, 22.16.11, 22.16.14, 22.16.31, 22.16.32, https://dlmf.nist.gov/22.16", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["jacobi_zeta_propagate"]
 kind = "same-as"
@@ -429,7 +459,8 @@ of = "jacobi_zeta"
 ["klein_j"]
 kind = "algorithm"
 method = "docs/methods/modular.md#klein_j"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 23.15.7, 23.17.5, 23.18.4, https://dlmf.nist.gov/23.15", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26. The code value j = E4^3/Delta is 1728 times the J of the page."
 
 ["modular_discriminant"]
 kind = "algorithm"
@@ -439,7 +470,8 @@ refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
 ["reduce_tau"]
 kind = "algorithm"
 method = "docs/methods/modular_group.md#reduce_tau"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 23.15.3 to 23.15.5, 23.15.9, 23.17.8, 23.18.5 to 23.18.7, https://dlmf.nist.gov/23.18", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26. The page uses q = exp(i pi tau); the code uses q = exp(2 pi i tau), so the q of the code is the square of the q of the page."
 
 ["weierstrass_g2"]
 kind = "algorithm"
@@ -454,33 +486,39 @@ refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
 ["weierstrass_p"]
 kind = "algorithm"
 method = "docs/methods/modular.md#weierstrass_p"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, https://dlmf.nist.gov/23.6", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["weierstrass_p_prime"]
 kind = "algorithm"
 method = "docs/methods/modular.md#weierstrass_p_prime"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, https://dlmf.nist.gov/23.6", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["weierstrass_sigma"]
 kind = "algorithm"
 method = "docs/methods/modular.md#weierstrass_sigma"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, https://dlmf.nist.gov/23.6", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["weierstrass_zeta"]
 kind = "algorithm"
 method = "docs/methods/modular.md#weierstrass_zeta"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, https://dlmf.nist.gov/23.6", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 
 ["nome"]
 kind = "algorithm"
 method = "docs/methods/nome.md#nome"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.2.1, 22.2.2, https://dlmf.nist.gov/22.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["parameter_from_nome"]
 kind = "algorithm"
 method = "docs/methods/nome.md#parameter_from_nome"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 22.2.1, 22.2.2, https://dlmf.nist.gov/22.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["nome_u"]
 kind = "same-as"
@@ -501,47 +539,56 @@ of = "parameter_from_nome"
 ["theta1"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta1"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta1_prime"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta1_prime"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta2"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta2"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta2_prime"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta2_prime"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta3"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta3"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta3_prime"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta3_prime"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta4"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta4"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta4_prime"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta4_prime"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.2.1 to 20.2.4, https://dlmf.nist.gov/20.2", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta_tau"]
 kind = "algorithm"
 method = "docs/methods/theta.md#theta_tau"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "Eqs. 20.7.26 to 20.7.33, https://dlmf.nist.gov/20.7", read = "direct", role = "formula" }]
+note = "place read by the planner, 2026-12-26."
 
 ["theta1_tau"]
 kind = "same-as"

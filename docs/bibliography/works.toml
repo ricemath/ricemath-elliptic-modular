@@ -17,4 +17,4 @@ kind = "web"
 authors = ["NIST Digital Library of Mathematical Functions"]
 title = "NIST Digital Library of Mathematical Functions, chapters 19 to 23"
 url = "https://dlmf.nist.gov/"
-checked = "no"
+checked = "2026-12-26"

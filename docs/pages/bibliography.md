@@ -23,47 +23,56 @@ Publication data checked: Crossref register, 2026-12-25 (publication data only; 
 NIST Digital Library of Mathematical Functions (n.d.). NIST Digital Library of Mathematical Functions, chapters 19 to 23.
 Publication data checked: no.
 
-- `dedekind_eta`: not read yet
+- `carlson_rc`: read directly
+- `carlson_rd`: read directly
+- `carlson_rf`: read directly
+- `carlson_rg`: read directly
+- `carlson_rj`: read directly
+- `dedekind_eta`: read directly
 - `eisenstein_e2`: not read yet
 - `eisenstein_e4`: not read yet
 - `eisenstein_e6`: not read yet
-- `ellipe`: not read yet
-- `ellipk`: not read yet
-- `jacobi_am`: not read yet
-- `jacobi_arccn`: not read yet
-- `jacobi_arcdn`: not read yet
-- `jacobi_arcsn`: not read yet
-- `jacobi_cn`: not read yet
-- `jacobi_cn_any_m`: not read yet
-- `jacobi_cn_complex`: not read yet
-- `jacobi_dn`: not read yet
-- `jacobi_dn_any_m`: not read yet
-- `jacobi_dn_complex`: not read yet
-- `jacobi_epsilon`: not read yet
-- `jacobi_sn`: not read yet
-- `jacobi_sn_any_m`: not read yet
-- `jacobi_sn_cn_dn`: not read yet
-- `jacobi_sn_cn_dn_any_m`: not read yet
-- `jacobi_sn_cn_dn_complex`: not read yet
-- `jacobi_sn_complex`: not read yet
-- `jacobi_zeta`: not read yet
-- `klein_j`: not read yet
+- `ellipe`: read directly
+- `ellipe_incomplete`: read directly
+- `ellipf`: read directly
+- `ellipk`: read directly
+- `ellippi`: read directly
+- `ellippi_incomplete`: read directly
+- `jacobi_am`: read directly
+- `jacobi_arccn`: read directly
+- `jacobi_arcdn`: read directly
+- `jacobi_arcsn`: read directly
+- `jacobi_cn`: read directly
+- `jacobi_cn_any_m`: read directly
+- `jacobi_cn_complex`: read directly
+- `jacobi_dn`: read directly
+- `jacobi_dn_any_m`: read directly
+- `jacobi_dn_complex`: read directly
+- `jacobi_epsilon`: read directly
+- `jacobi_sn`: read directly
+- `jacobi_sn_any_m`: read directly
+- `jacobi_sn_cn_dn`: read directly
+- `jacobi_sn_cn_dn_any_m`: read directly
+- `jacobi_sn_cn_dn_complex`: read directly
+- `jacobi_sn_complex`: read directly
+- `jacobi_zeta`: read directly
+- `klein_j`: read directly
 - `modular_discriminant`: not read yet
-- `nome`: not read yet
-- `parameter_from_nome`: not read yet
-- `reduce_tau`: not read yet
-- `theta1`: not read yet
-- `theta1_prime`: not read yet
-- `theta2`: not read yet
-- `theta2_prime`: not read yet
-- `theta3`: not read yet
-- `theta3_prime`: not read yet
-- `theta4`: not read yet
-- `theta4_prime`: not read yet
-- `theta_tau`: not read yet
+- `nome`: read directly
+- `parameter_from_nome`: read directly
+- `reduce_tau`: read directly
+- `theta1`: read directly
+- `theta1_prime`: read directly
+- `theta2`: read directly
+- `theta2_prime`: read directly
+- `theta3`: read directly
+- `theta3_prime`: read directly
+- `theta4`: read directly
+- `theta4_prime`: read directly
+- `theta_tau`: read directly
 - `weierstrass_g2`: not read yet
 - `weierstrass_g3`: not read yet
-- `weierstrass_p`: not read yet
-- `weierstrass_p_prime`: not read yet
-- `weierstrass_sigma`: not read yet
-- `weierstrass_zeta`: not read yet
+- `weierstrass_p`: read directly
+- `weierstrass_p_prime`: read directly
+- `weierstrass_sigma`: read directly
+- `weierstrass_zeta`: read directly

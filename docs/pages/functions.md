@@ -175,7 +175,7 @@ A complete elliptic integral is a number that measures the length of an arc of a
 
 **Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/complete.md#ellipk`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/complete.md#ellipk`.
 
 ### ellipe
 
@@ -194,7 +194,7 @@ A complete elliptic integral is a number that measures the length of an arc of a
 
 **Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/complete.md#ellipe`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/complete.md#ellipe`.
 
 ## Nome
 
@@ -217,7 +217,7 @@ The nome is a small number `q` that goes with the parameter `m`. It is the input
 
 **Method:** It uses a fast series for `m` up to one half, and the complementary parameter above that.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/nome.md#nome`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/nome.md#nome`.
 
 ### parameter_from_nome
 
@@ -236,7 +236,7 @@ The nome is a small number `q` that goes with the parameter `m`. It is the input
 
 **Method:** It uses a ratio of theta series, and then a few Newton steps (a repeated guess that gets better each time).
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/nome.md#parameter_from_nome`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/nome.md#parameter_from_nome`.
 
 ## Real Jacobi functions
 
@@ -260,7 +260,7 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation: a chain of steps that makes the problem smaller each time.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn`.
 
 ### jacobi_sn
 
@@ -280,7 +280,7 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_sn`.
 
 ### jacobi_cn
 
@@ -300,7 +300,7 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_cn`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_cn`.
 
 ### jacobi_dn
 
@@ -320,7 +320,7 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_dn`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_dn`.
 
 ### jacobi_am
 
@@ -340,7 +340,7 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation and builds the angle from its steps.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_am`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_am`.
 
 ## Complex Jacobi functions
 
@@ -364,7 +364,7 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **Method:** It splits the input in two parts and joins the real Jacobi values with an addition formula.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_sn_cn_dn_complex`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi_complex.md#jacobi_sn_cn_dn_complex`.
 
 ### jacobi_sn_complex
 
@@ -384,7 +384,7 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **Method:** It takes sn from the joined complex values.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_sn_complex`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi_complex.md#jacobi_sn_complex`.
 
 ### jacobi_cn_complex
 
@@ -404,7 +404,7 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **Method:** It takes cn from the joined complex values.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_cn_complex`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi_complex.md#jacobi_cn_complex`.
 
 ### jacobi_dn_complex
 
@@ -424,7 +424,7 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **Method:** It takes dn from the joined complex values.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_dn_complex`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi_complex.md#jacobi_dn_complex`.
 
 ## Theta functions
 
@@ -448,7 +448,7 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta1`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta1`.
 
 ### theta2
 
@@ -468,7 +468,7 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta2`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta2`.
 
 ### theta3
 
@@ -488,7 +488,7 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta3`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta3`.
 
 ### theta4
 
@@ -508,7 +508,7 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta4`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta4`.
 
 ## Modular functions
 
@@ -531,7 +531,7 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/eta.md#dedekind_eta`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/eta.md#dedekind_eta`.
 
 ### eisenstein_e4
 
@@ -607,7 +607,7 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#klein_j`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/modular.md#klein_j`.
 
 ## Modular group
 
@@ -630,7 +630,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular_group.md#reduce_tau`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/modular_group.md#reduce_tau`.
 
 ### Reduced::automorphy_factor
 
@@ -922,7 +922,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rf`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rf`.
 
 ### carlson_rd
 
@@ -943,7 +943,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rd`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rd`.
 
 ### carlson_rc
 
@@ -963,7 +963,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rc`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rc`.
 
 ### carlson_rj
 
@@ -985,7 +985,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rj`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rj`.
 
 ### carlson_rg
 
@@ -1006,7 +1006,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It combines RF and RD, with separate formulas at zero arguments.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rg`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rg`.
 
 ### ellipf
 
@@ -1026,7 +1026,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellipf`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellipf`.
 
 ### ellipe_incomplete
 
@@ -1046,7 +1046,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellipe_incomplete`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellipe_incomplete`.
 
 ### ellippi
 
@@ -1066,7 +1066,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellippi`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellippi`.
 
 ### ellippi_incomplete
 
@@ -1087,7 +1087,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
 
-**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellippi_incomplete`.
+**Sources:** `dlmf` (read directly); `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellippi_incomplete`.
 
 ### jacobi_sn_cn_dn_any_m
 
@@ -1107,7 +1107,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn_any_m`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn_any_m`.
 
 ### jacobi_sn_any_m
 
@@ -1127,7 +1127,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn_any_m`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_sn_any_m`.
 
 ### jacobi_cn_any_m
 
@@ -1147,7 +1147,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_cn_any_m`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_cn_any_m`.
 
 ### jacobi_dn_any_m
 
@@ -1167,7 +1167,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_dn_any_m`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_dn_any_m`.
 
 ### jacobi_arcsn
 
@@ -1187,7 +1187,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_arcsn`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_arcsn`.
 
 ### jacobi_arccn
 
@@ -1207,7 +1207,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_arccn`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_arccn`.
 
 ### jacobi_arcdn
 
@@ -1227,7 +1227,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_arcdn`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_arcdn`.
 
 ### jacobi_epsilon
 
@@ -1247,7 +1247,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It evaluates E(am(u | m) | m).
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_epsilon`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_epsilon`.
 
 ### jacobi_zeta
 
@@ -1267,7 +1267,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It evaluates E(am(u | m) | m) and subtracts u E(m)/K(m), with a zero ratio at m = 1.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_zeta`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/jacobi.md#jacobi_zeta`.
 
 ### eisenstein_e2
 
@@ -1344,7 +1344,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the lattice and uses theta values.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_p`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/modular.md#weierstrass_p`.
 
 ### weierstrass_p_prime
 
@@ -1364,7 +1364,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the lattice and uses theta values.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_p_prime`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/modular.md#weierstrass_p_prime`.
 
 ### weierstrass_zeta
 
@@ -1384,7 +1384,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the lattice and uses theta values and a theta derivative.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_zeta`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/modular.md#weierstrass_zeta`.
 
 ### weierstrass_sigma
 
@@ -1404,7 +1404,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the lattice and uses theta values and a theta derivative.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_sigma`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/modular.md#weierstrass_sigma`.
 
 ### theta1_prime
 
@@ -1424,7 +1424,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta1_prime`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta1_prime`.
 
 ### theta2_prime
 
@@ -1444,7 +1444,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta2_prime`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta2_prime`.
 
 ### theta3_prime
 
@@ -1464,7 +1464,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta3_prime`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta3_prime`.
 
 ### theta4_prime
 
@@ -1484,7 +1484,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta4_prime`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta4_prime`.
 
 ### theta_tau
 
@@ -1504,7 +1504,7 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
+**Sources:** `dlmf` (read directly). Method: `docs/methods/theta.md#theta_tau`.
 
 ## Curves over prime fields
 

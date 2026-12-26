@@ -85,6 +85,10 @@ impl Curve {
     ///
     /// [`Curve::discriminant`], [`CurveFp::new`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvenew`
     pub fn new(a: i64, b: i64) -> Result<Self, Error> {
         let overflow = Error::NoValue {
             reason: "4 a^3 + 27 b^2 does not fit in i128",
@@ -127,6 +131,10 @@ impl Curve {
     ///
     /// [`Curve::j_invariant_fraction`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvediscriminant`
     #[must_use]
     pub fn discriminant(&self) -> i128 {
         self.sum * -16
@@ -150,6 +158,10 @@ impl Curve {
     ///
     /// [`Curve::new`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvecoefficients`
     #[must_use]
     pub fn coefficients(&self) -> (i64, i64) {
         (self.a, self.b)
@@ -178,6 +190,10 @@ impl Curve {
     ///
     /// [`Curve::j_invariant`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvej_invariant_fraction`
     pub fn j_invariant_fraction(&self) -> Result<(i128, i128), Error> {
         let a3 = i128::from(self.a) * i128::from(self.a) * i128::from(self.a);
         let num = a3.checked_mul(6912).ok_or(Error::NoValue {
@@ -218,6 +234,10 @@ impl Curve {
     ///
     /// [`Curve::j_invariant_fraction`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvej_invariant`
     pub fn j_invariant(&self) -> Result<f64, Error> {
         let (n, d) = self.j_invariant_fraction()?;
         Ok(i128_to_f64(n) / i128_to_f64(d))

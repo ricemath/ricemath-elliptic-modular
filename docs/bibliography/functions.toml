@@ -132,19 +132,19 @@ method = "docs/methods/eta.md#dedekind_eta"
 refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
 
 ["eisenstein_e2"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/eta.md#eisenstein_e2"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "see-also" }]
 
 ["eisenstein_e4"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/modular.md#eisenstein_e4"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "see-also" }]
 
 ["eisenstein_e6"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/modular.md#eisenstein_e6"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "see-also" }]
 
 ["ellipe"]
 kind = "algorithm"
@@ -432,9 +432,9 @@ method = "docs/methods/modular.md#klein_j"
 refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
 
 ["modular_discriminant"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/modular.md#modular_discriminant"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "see-also" }]
 
 ["reduce_tau"]
 kind = "algorithm"
@@ -442,14 +442,14 @@ method = "docs/methods/modular_group.md#reduce_tau"
 refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
 
 ["weierstrass_g2"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/modular.md#weierstrass_g2"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "see-also" }]
 
 ["weierstrass_g3"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/modular.md#weierstrass_g3"
-refs = [{ work = "dlmf", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "dlmf", locator = "missing", read = "none", role = "see-also" }]
 
 ["weierstrass_p"]
 kind = "algorithm"
@@ -582,3 +582,79 @@ method = "docs/methods/uncertain.md#propagate_std_dev"
 ["check_correlation"]
 kind = "derived"
 method = "docs/methods/uncertain.md#check_correlation"
+
+["Curve::new"]
+kind = "derived"
+method = "docs/methods/curve.md#curvenew"
+
+["Curve::coefficients"]
+kind = "definition"
+method = "docs/methods/curve.md#curvecoefficients"
+
+["Curve::discriminant"]
+kind = "derived"
+method = "docs/methods/curve.md#curvediscriminant"
+
+["Curve::j_invariant"]
+kind = "derived"
+method = "docs/methods/curve.md#curvej_invariant"
+
+["Curve::j_invariant_fraction"]
+kind = "derived"
+method = "docs/methods/curve.md#curvej_invariant_fraction"
+
+["CurveFp::new"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefpnew"
+
+["CurveFp::modulus"]
+kind = "definition"
+method = "docs/methods/curve.md#curvefpmodulus"
+
+["CurveFp::is_on_curve"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefpis_on_curve"
+
+["CurveFp::neg"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefpneg"
+
+["CurveFp::add"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefpadd"
+
+["CurveFp::double"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefpdouble"
+
+["CurveFp::scalar_mul"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefpscalar_mul"
+
+["CurveFp::point_count"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefppoint_count"
+
+["CurveFp::point_count_legendre"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefppoint_count_legendre"
+
+["CurveFp::point_count_bsgs"]
+kind = "derived"
+method = "docs/methods/curve.md#curvefppoint_count_bsgs"
+
+["point_count_work_len"]
+kind = "derived"
+method = "docs/methods/curve.md#point_count_work_len"
+
+["frobenius_trace"]
+kind = "definition"
+method = "docs/methods/curve.md#frobenius_trace"
+
+["sato_tate_angle"]
+kind = "definition"
+method = "docs/methods/curve.md#sato_tate_angle"
+
+["euler_factor"]
+kind = "definition"
+method = "docs/methods/curve.md#euler_factor"

@@ -1,18 +1,3 @@
-Curve::coefficients	next part
-Curve::discriminant	next part
-Curve::j_invariant	next part
-Curve::j_invariant_fraction	next part
-Curve::new	next part
-CurveFp::add	next part
-CurveFp::double	next part
-CurveFp::is_on_curve	next part
-CurveFp::modulus	next part
-CurveFp::neg	next part
-CurveFp::new	next part
-CurveFp::point_count	next part
-CurveFp::point_count_bsgs	next part
-CurveFp::point_count_legendre	next part
-CurveFp::scalar_mul	next part
 carlson_rc	no source was read; the spec marks the citation read: none
 carlson_rc_propagate	same method as carlson_rc, which has no read source yet
 carlson_rc_u	same method as carlson_rc, which has no read source yet
@@ -29,9 +14,6 @@ carlson_rj	no source was read; the spec marks the citation read: none
 carlson_rj_propagate	same method as carlson_rj, which has no read source yet
 carlson_rj_u	same method as carlson_rj, which has no read source yet
 dedekind_eta	no source was read; the spec marks the citation read: none
-eisenstein_e2	no source was read; the spec marks the citation read: none
-eisenstein_e4	no source was read; the spec marks the citation read: none
-eisenstein_e6	no source was read; the spec marks the citation read: none
 ellipe	no source was read; the spec marks the citation read: none
 ellipe_incomplete	no source was read; the spec marks the citation read: none
 ellipe_incomplete_propagate	same method as ellipe_incomplete, which has no read source yet
@@ -50,9 +32,7 @@ ellippi_incomplete_propagate	same method as ellippi_incomplete, which has no rea
 ellippi_incomplete_u	same method as ellippi_incomplete, which has no read source yet
 ellippi_propagate	same method as ellippi, which has no read source yet
 ellippi_u	same method as ellippi, which has no read source yet
-euler_factor	next part
-frobenius_trace	next part
-is_prime	next part
+is_prime	differs from the source: the code is a Miller and Rabin test with 12 fixed bases; the limit for these bases needs a source that was read
 jacobi_am	no source was read; the spec marks the citation read: none
 jacobi_am_propagate	same method as jacobi_am, which has no read source yet
 jacobi_am_u	same method as jacobi_am, which has no read source yet
@@ -103,16 +83,13 @@ klein_j	no source was read; the spec marks the citation read: none
 l_coefficients	next part
 l_series	next part
 l_value_at_1	next part
-modular_discriminant	no source was read; the spec marks the citation read: none
 nome	no source was read; the spec marks the citation read: none
 nome_propagate	same method as nome, which has no read source yet
 nome_u	same method as nome, which has no read source yet
 parameter_from_nome	no source was read; the spec marks the citation read: none
 parameter_from_nome_propagate	same method as parameter_from_nome, which has no read source yet
 parameter_from_nome_u	same method as parameter_from_nome, which has no read source yet
-point_count_work_len	next part
 reduce_tau	no source was read; the spec marks the citation read: none
-sato_tate_angle	next part
 theta1	no source was read; the spec marks the citation read: none
 theta1_prime	no source was read; the spec marks the citation read: none
 theta1_tau	same method as theta_tau, which has no read source yet
@@ -126,8 +103,6 @@ theta4	no source was read; the spec marks the citation read: none
 theta4_prime	no source was read; the spec marks the citation read: none
 theta4_tau	same method as theta_tau, which has no read source yet
 theta_tau	no source was read; the spec marks the citation read: none
-weierstrass_g2	no source was read; the spec marks the citation read: none
-weierstrass_g3	no source was read; the spec marks the citation read: none
 weierstrass_p	no source was read; the spec marks the citation read: none
 weierstrass_p_prime	no source was read; the spec marks the citation read: none
 weierstrass_sigma	no source was read; the spec marks the citation read: none

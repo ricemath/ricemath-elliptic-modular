@@ -150,7 +150,7 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/eta.md#eisenstein_e2`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (see-also), locator: missing; not read yet.
 pub fn eisenstein_e2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);

@@ -1,0 +1,144 @@
+Curve::coefficients	next part
+Curve::discriminant	next part
+Curve::j_invariant	next part
+Curve::j_invariant_fraction	next part
+Curve::new	next part
+CurveFp::add	next part
+CurveFp::double	next part
+CurveFp::is_on_curve	next part
+CurveFp::modulus	next part
+CurveFp::neg	next part
+CurveFp::new	next part
+CurveFp::point_count	next part
+CurveFp::point_count_bsgs	next part
+CurveFp::point_count_legendre	next part
+CurveFp::scalar_mul	next part
+Measured::exact	next part
+Measured::new	next part
+Measured::std_dev	next part
+Measured::value	next part
+carlson_rc	no source was read; the spec marks the citation read: none
+carlson_rc_propagate	same method as carlson_rc, which has no read source yet
+carlson_rc_u	same method as carlson_rc, which has no read source yet
+carlson_rd	no source was read; the spec marks the citation read: none
+carlson_rd_propagate	same method as carlson_rd, which has no read source yet
+carlson_rd_u	same method as carlson_rd, which has no read source yet
+carlson_rf	no source was read; the spec marks the citation read: none
+carlson_rf_propagate	same method as carlson_rf, which has no read source yet
+carlson_rf_u	same method as carlson_rf, which has no read source yet
+carlson_rg	no source was read; the spec marks the citation read: none
+carlson_rg_propagate	same method as carlson_rg, which has no read source yet
+carlson_rg_u	same method as carlson_rg, which has no read source yet
+carlson_rj	no source was read; the spec marks the citation read: none
+carlson_rj_propagate	same method as carlson_rj, which has no read source yet
+carlson_rj_u	same method as carlson_rj, which has no read source yet
+check_correlation	next part
+dedekind_eta	no source was read; the spec marks the citation read: none
+eisenstein_e2	no source was read; the spec marks the citation read: none
+eisenstein_e4	no source was read; the spec marks the citation read: none
+eisenstein_e6	no source was read; the spec marks the citation read: none
+ellipe	no source was read; the spec marks the citation read: none
+ellipe_incomplete	no source was read; the spec marks the citation read: none
+ellipe_incomplete_propagate	same method as ellipe_incomplete, which has no read source yet
+ellipe_incomplete_u	same method as ellipe_incomplete, which has no read source yet
+ellipe_propagate	same method as ellipe, which has no read source yet
+ellipe_u	same method as ellipe, which has no read source yet
+ellipf	no source was read; the spec marks the citation read: none
+ellipf_propagate	same method as ellipf, which has no read source yet
+ellipf_u	same method as ellipf, which has no read source yet
+ellipk	no source was read; the spec marks the citation read: none
+ellipk_propagate	same method as ellipk, which has no read source yet
+ellipk_u	same method as ellipk, which has no read source yet
+ellippi	no source was read; the spec marks the citation read: none
+ellippi_incomplete	no source was read; the spec marks the citation read: none
+ellippi_incomplete_propagate	same method as ellippi_incomplete, which has no read source yet
+ellippi_incomplete_u	same method as ellippi_incomplete, which has no read source yet
+ellippi_propagate	same method as ellippi, which has no read source yet
+ellippi_u	same method as ellippi, which has no read source yet
+euler_factor	next part
+frobenius_trace	next part
+is_prime	next part
+jacobi_am	no source was read; the spec marks the citation read: none
+jacobi_am_propagate	same method as jacobi_am, which has no read source yet
+jacobi_am_u	same method as jacobi_am, which has no read source yet
+jacobi_arccn	no source was read; the spec marks the citation read: none
+jacobi_arccn_propagate	same method as jacobi_arccn, which has no read source yet
+jacobi_arccn_u	same method as jacobi_arccn, which has no read source yet
+jacobi_arcdn	no source was read; the spec marks the citation read: none
+jacobi_arcdn_propagate	same method as jacobi_arcdn, which has no read source yet
+jacobi_arcdn_u	same method as jacobi_arcdn, which has no read source yet
+jacobi_arcsn	no source was read; the spec marks the citation read: none
+jacobi_arcsn_propagate	same method as jacobi_arcsn, which has no read source yet
+jacobi_arcsn_u	same method as jacobi_arcsn, which has no read source yet
+jacobi_cn	no source was read; the spec marks the citation read: none
+jacobi_cn_any_m	no source was read; the spec marks the citation read: none
+jacobi_cn_any_m_propagate	same method as jacobi_cn_any_m, which has no read source yet
+jacobi_cn_any_m_u	same method as jacobi_cn_any_m, which has no read source yet
+jacobi_cn_complex	no source was read; the spec marks the citation read: none
+jacobi_cn_propagate	same method as jacobi_cn, which has no read source yet
+jacobi_cn_u	same method as jacobi_cn, which has no read source yet
+jacobi_dn	no source was read; the spec marks the citation read: none
+jacobi_dn_any_m	no source was read; the spec marks the citation read: none
+jacobi_dn_any_m_propagate	same method as jacobi_dn_any_m, which has no read source yet
+jacobi_dn_any_m_u	same method as jacobi_dn_any_m, which has no read source yet
+jacobi_dn_complex	no source was read; the spec marks the citation read: none
+jacobi_dn_propagate	same method as jacobi_dn, which has no read source yet
+jacobi_dn_u	same method as jacobi_dn, which has no read source yet
+jacobi_epsilon	no source was read; the spec marks the citation read: none
+jacobi_epsilon_propagate	same method as jacobi_epsilon, which has no read source yet
+jacobi_epsilon_u	same method as jacobi_epsilon, which has no read source yet
+jacobi_sn	no source was read; the spec marks the citation read: none
+jacobi_sn_any_m	no source was read; the spec marks the citation read: none
+jacobi_sn_any_m_propagate	same method as jacobi_sn_any_m, which has no read source yet
+jacobi_sn_any_m_u	same method as jacobi_sn_any_m, which has no read source yet
+jacobi_sn_cn_dn	no source was read; the spec marks the citation read: none
+jacobi_sn_cn_dn_any_m	no source was read; the spec marks the citation read: none
+jacobi_sn_cn_dn_any_m_propagate	same method as jacobi_sn_cn_dn_any_m, which has no read source yet
+jacobi_sn_cn_dn_any_m_u	same method as jacobi_sn_cn_dn_any_m, which has no read source yet
+jacobi_sn_cn_dn_complex	no source was read; the spec marks the citation read: none
+jacobi_sn_cn_dn_propagate	same method as jacobi_sn_cn_dn, which has no read source yet
+jacobi_sn_cn_dn_u	same method as jacobi_sn_cn_dn, which has no read source yet
+jacobi_sn_complex	no source was read; the spec marks the citation read: none
+jacobi_sn_propagate	same method as jacobi_sn, which has no read source yet
+jacobi_sn_u	same method as jacobi_sn, which has no read source yet
+jacobi_zeta	no source was read; the spec marks the citation read: none
+jacobi_zeta_propagate	same method as jacobi_zeta, which has no read source yet
+jacobi_zeta_u	same method as jacobi_zeta, which has no read source yet
+klein_j	no source was read; the spec marks the citation read: none
+l_coefficients	next part
+l_series	next part
+l_value_at_1	next part
+modular_discriminant	no source was read; the spec marks the citation read: none
+near_limit	next part
+nome	next part
+nome_propagate	next part
+nome_u	next part
+parameter_from_nome	next part
+parameter_from_nome_propagate	next part
+parameter_from_nome_u	next part
+point_count_work_len	next part
+propagate_std_dev	next part
+reduce_tau	no source was read; the spec marks the citation read: none
+require_slope	next part
+round_once	next part
+sato_tate_angle	next part
+seam	next part
+theta1	next part
+theta1_prime	next part
+theta1_tau	next part
+theta2	next part
+theta2_prime	next part
+theta2_tau	next part
+theta3	next part
+theta3_prime	next part
+theta3_tau	next part
+theta4	next part
+theta4_prime	next part
+theta4_tau	next part
+theta_tau	next part
+weierstrass_g2	no source was read; the spec marks the citation read: none
+weierstrass_g3	no source was read; the spec marks the citation read: none
+weierstrass_p	no source was read; the spec marks the citation read: none
+weierstrass_p_prime	no source was read; the spec marks the citation read: none
+weierstrass_sigma	no source was read; the spec marks the citation read: none
+weierstrass_zeta	no source was read; the spec marks the citation read: none

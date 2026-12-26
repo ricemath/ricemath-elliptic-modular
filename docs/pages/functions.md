@@ -106,6 +106,8 @@ A complete elliptic integral is a number that measures the length of an arc of a
 
 **Method:** It uses the arithmetic-geometric mean (AGM): two numbers are averaged again and again until they are equal.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/complete.md#ellipk`.
+
 ### ellipe
 
 **In plain words:** Gives the arc length of an ellipse, in a scaled form. You need it when you must find how long the curve of an ellipse is. The answer is the complete elliptic integral of the second kind, E.
@@ -122,6 +124,8 @@ A complete elliptic integral is a number that measures the length of an arc of a
 **It fails when:** `m` is not finite or is more than 1. It can fail when the iteration does not settle.
 
 **Method:** It uses the arithmetic-geometric mean (AGM) with a running sum.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/complete.md#ellipe`.
 
 ## Nome
 
@@ -183,6 +187,8 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation: a chain of steps that makes the problem smaller each time.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn`.
+
 ### jacobi_sn
 
 **In plain words:** Tells you the sine-like Jacobi value. You need it when you track the position of a swinging pendulum.
@@ -200,6 +206,8 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 **It fails when:** `u` is not finite. `m` is not a number from 0 to 1.
 
 **Method:** It uses the descending Landen transformation.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn`.
 
 ### jacobi_cn
 
@@ -219,6 +227,8 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_cn`.
+
 ### jacobi_dn
 
 **In plain words:** Tells you the third Jacobi value, dn. You need it when a formula asks for the rate of change of the angle.
@@ -237,6 +247,8 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 
 **Method:** It uses the descending Landen transformation.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_dn`.
+
 ### jacobi_am
 
 **In plain words:** Tells you the angle of the swing, in radians, that matches the input `u`. You need it when you want an angle and not a position.
@@ -254,6 +266,8 @@ The Jacobi functions sn, cn and dn are like sine, cosine and a third wave that g
 **It fails when:** `u` is not finite. `m` is not a number from 0 to 1.
 
 **Method:** It uses the descending Landen transformation and builds the angle from its steps.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_am`.
 
 ## Complex Jacobi functions
 
@@ -277,6 +291,8 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **Method:** It splits the input in two parts and joins the real Jacobi values with an addition formula.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_sn_cn_dn_complex`.
+
 ### jacobi_sn_complex
 
 **In plain words:** Tells you the sine-like Jacobi value for a complex input. You need it when the input is a complex number and you want only sn.
@@ -294,6 +310,8 @@ A complex number has two parts: a real part and an imaginary part. These functio
 **It fails when:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type.
 
 **Method:** It takes sn from the joined complex values.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_sn_complex`.
 
 ### jacobi_cn_complex
 
@@ -313,6 +331,8 @@ A complex number has two parts: a real part and an imaginary part. These functio
 
 **Method:** It takes cn from the joined complex values.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_cn_complex`.
+
 ### jacobi_dn_complex
 
 **In plain words:** Tells you the third Jacobi value for a complex input. You need it when the input is a complex number and you want only dn.
@@ -330,6 +350,8 @@ A complex number has two parts: a real part and an imaginary part. These functio
 **It fails when:** A part of `z` is not finite. `m` is not a number from 0 to 1. It also fails at a pole. It also fails when the result is not a finite number of the type.
 
 **Method:** It takes dn from the joined complex values.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi_complex.md#jacobi_dn_complex`.
 
 ## Theta functions
 
@@ -428,6 +450,8 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **Method:** It moves `tau` to the fundamental domain, sums a product, and puts back the root of unity.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/eta.md#dedekind_eta`.
+
 ### eisenstein_e4
 
 **In plain words:** Tells you the Eisenstein series E4 at `tau`. You need it when you build the j-invariant or the shape of a lattice.
@@ -444,6 +468,8 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 **It fails when:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type.
 
 **Method:** It moves `tau` to the fundamental domain and sums the q-series.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#eisenstein_e4`.
 
 ### eisenstein_e6
 
@@ -462,6 +488,8 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **Method:** It moves `tau` to the fundamental domain and sums the q-series.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#eisenstein_e6`.
+
 ### modular_discriminant
 
 **In plain words:** Tells you the modular discriminant at `tau`. It is zero nowhere in the upper half plane, so you can divide by it.
@@ -479,6 +507,8 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 
 **Method:** It moves `tau` to the fundamental domain and uses the q-product.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#modular_discriminant`.
+
 ### klein_j
 
 **In plain words:** Tells you the Klein j-invariant at `tau`. You need it to know if two lattices have the same shape: equal shapes give equal j.
@@ -495,6 +525,8 @@ A modular function takes a point `tau` in the upper half of the complex plane. I
 **It fails when:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type, or when a series does not settle. It also fails when the result is not a finite number of the type.
 
 **Method:** It joins E4 and the discriminant in the ratio E4 cubed over the discriminant.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#klein_j`.
 
 ## Modular group
 
@@ -516,6 +548,8 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 **It fails when:** `tau` is not finite, or its imaginary part is 0 or less. It also fails when the point is so far from the origin that the exact whole-number steps do not fit in the number type,. It also fails when the result is not a finite number of the type.
 
 **Method:** It shifts and inverts `tau` step by step until it lies in the fundamental domain.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular_group.md#reduce_tau`.
 
 ### Reduced::automorphy_factor
 
@@ -803,6 +837,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
 
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rf`.
+
 ### carlson_rd
 
 **In plain words:** Gives the Carlson second-kind RD integral. You can use it to build elliptic integrals from a common set of functions.
@@ -822,6 +858,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
 
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rd`.
+
 ### carlson_rc
 
 **In plain words:** Gives the Carlson degenerate RC integral. You can use it to build elliptic integrals from a common set of functions.
@@ -839,6 +877,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
+
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rc`.
 
 ### carlson_rj
 
@@ -860,6 +900,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It uses Carlson duplication and a series near equal arguments.
 
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rj`.
+
 ### carlson_rg
 
 **In plain words:** Gives the Carlson second-kind RG integral. You can use it to build elliptic integrals from a common set of functions.
@@ -879,6 +921,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It combines RF and RD, with separate formulas at zero arguments.
 
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#carlson_rg`.
+
 ### ellipf
 
 **In plain words:** Gives the first-kind elliptic integral up to the angle `phi`. You can use it when you need only part of the complete integral.
@@ -896,6 +940,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellipf`.
 
 ### ellipe_incomplete
 
@@ -915,6 +961,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
 
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellipe_incomplete`.
+
 ### ellippi
 
 **In plain words:** Gives the third-kind elliptic integral over a complete quarter period.
@@ -932,6 +980,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
+
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellippi`.
 
 ### ellippi_incomplete
 
@@ -952,6 +1002,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the angle when needed and uses Carlson symmetric integrals.
 
+**Sources:** `carlson1995` (not read yet). Method: `docs/methods/complete.md#ellippi_incomplete`.
+
 ### jacobi_sn_cn_dn_any_m
 
 **In plain words:** Gives the three Jacobi values sn, cn and dn for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
@@ -969,6 +1021,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits, or the Landen iteration reaches its limit.
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn_any_m`.
 
 ### jacobi_sn_any_m
 
@@ -988,6 +1042,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_sn_any_m`.
+
 ### jacobi_cn_any_m
 
 **In plain words:** Gives the Jacobi cn value for any finite parameter `m`. Use it when `m` can lie outside 0 to 1.
@@ -1005,6 +1061,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits, or the Landen iteration reaches its limit.
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_cn_any_m`.
 
 ### jacobi_dn_any_m
 
@@ -1024,6 +1082,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It transforms the parameter into 0 to 1 and uses the descending Landen method.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_dn_any_m`.
+
 ### jacobi_arcsn
 
 **In plain words:** Finds the real argument whose Jacobi sn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
@@ -1041,6 +1101,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_arcsn`.
 
 ### jacobi_arccn
 
@@ -1060,6 +1122,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_arccn`.
+
 ### jacobi_arcdn
 
 **In plain words:** Finds the real argument whose Jacobi dn value is `x`. It gives the principal inverse, which selects one answer when many answers are possible.
@@ -1077,6 +1141,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It converts the value to an angle and evaluates the incomplete first-kind integral.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_arcdn`.
 
 ### jacobi_epsilon
 
@@ -1096,6 +1162,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It evaluates E(am(u | m) | m).
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_epsilon`.
+
 ### jacobi_zeta
 
 **In plain words:** Gives the part of Jacobi epsilon left after its linear term is removed. Use it in formulas for elliptic waves.
@@ -1114,6 +1182,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It evaluates E(am(u | m) | m) and subtracts u E(m)/K(m), with a zero ratio at m = 1.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/jacobi.md#jacobi_zeta`.
+
 ### eisenstein_e2
 
 **In plain words:** Gives the Eisenstein series E2 at `tau`. You need it for formulas that include a correction under a modular step.
@@ -1130,6 +1200,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It reduces tau and sums the E2 series with its modular correction.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/eta.md#eisenstein_e2`.
 
 ### weierstrass_g2
 
@@ -1148,6 +1220,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It scales the Eisenstein series E4.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_g2`.
+
 ### weierstrass_g3
 
 **In plain words:** Gives the lattice value g3 for periods 1 and `tau`. Use it with g2 in the equation for the Weierstrass function.
@@ -1164,6 +1238,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It scales the Eisenstein series E6.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_g3`.
 
 ### weierstrass_p
 
@@ -1183,6 +1259,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the lattice and uses theta values.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_p`.
+
 ### weierstrass_p_prime
 
 **In plain words:** Gives the rate of change of Weierstrass p with `z`. It uses periods 1 and `tau`.
@@ -1200,6 +1278,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It reduces the lattice and uses theta values.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_p_prime`.
 
 ### weierstrass_zeta
 
@@ -1219,6 +1299,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It reduces the lattice and uses theta values and a theta derivative.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_zeta`.
+
 ### weierstrass_sigma
 
 **In plain words:** Gives the Weierstrass sigma value at `z` for periods 1 and `tau`. It is zero at lattice points and approaches `z` near zero.
@@ -1236,6 +1318,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It reduces the lattice and uses theta values and a theta derivative.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/modular.md#weierstrass_sigma`.
 
 ### theta1_prime
 

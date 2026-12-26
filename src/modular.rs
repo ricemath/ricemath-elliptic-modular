@@ -144,6 +144,11 @@ fn discriminant_product<T: Float>(q: Complex<T>) -> Result<Complex<T>, Error> {
 /// [`klein_j`] is invariant under modular transformations.
 ///
 /// Reading aid: [Wikipedia: Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#eisenstein_e4`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -189,6 +194,11 @@ pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// [`klein_j`] is invariant under modular transformations.
 ///
 /// Reading aid: [Wikipedia: Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#eisenstein_e6`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -234,6 +244,11 @@ pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// [`eisenstein_e6`] give the related series; [`klein_j`] computes `E4^3 / Delta`.
 ///
 /// Reading aid: [Wikipedia: Modular discriminant](https://en.wikipedia.org/wiki/Modular_discriminant).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#modular_discriminant`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -281,6 +296,11 @@ pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Err
 /// [`crate::reduce_tau`] exposes the equivalent point in the fundamental domain.
 ///
 /// Reading aid: [Wikipedia: J-invariant](https://en.wikipedia.org/wiki/J-invariant).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#klein_j`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let q = reduced_nome(r.tau);
@@ -304,6 +324,11 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// [`eisenstein_e4`].
 ///
 /// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#weierstrass_g2`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e4(tau)?.scale(T::from_f64(4.0) * pi2 * pi2 / T::from_f64(3.0)))
@@ -324,6 +349,11 @@ pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// [`eisenstein_e6`].
 ///
 /// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#weierstrass_g3`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e6(tau)?.scale(T::from_f64(8.0) * pi2 * pi2 * pi2 / T::from_f64(27.0)))
@@ -395,6 +425,11 @@ fn weierstrass<T: Float>(
 /// [`weierstrass_p_prime`].
 ///
 /// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#weierstrass_p`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, false)
 }
@@ -414,6 +449,11 @@ pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex
 /// [`weierstrass_p`].
 ///
 /// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#weierstrass_p_prime`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, true)
 }
@@ -473,6 +513,11 @@ fn weierstrass_zeta_sigma<T: Float>(
 /// [`weierstrass_sigma`], [`weierstrass_p`].
 ///
 /// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#weierstrass_zeta`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass_zeta_sigma(z, tau, false)
 }
@@ -494,6 +539,11 @@ pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Comp
 /// [`weierstrass_zeta`].
 ///
 /// Reading aid: [Wikipedia: Weierstrass elliptic function](https://en.wikipedia.org/wiki/Weierstrass_elliptic_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/modular.md#weierstrass_sigma`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn weierstrass_sigma<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass_zeta_sigma(z, tau, true)
 }

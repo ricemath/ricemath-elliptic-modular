@@ -75,6 +75,11 @@ fn check_m<T: Float>(m: T) -> Result<(), Error> {
 /// [`crate::ellipe`] computes `E(m)`; [`crate::nome()`] converts `m` to the nome.
 ///
 /// Reading aid: [Wikipedia: Arithmetic–geometric mean](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#ellipk`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {
@@ -120,6 +125,11 @@ pub fn ellipk<T: Float>(m: T) -> Result<T, Error> {
 /// [`crate::ellipk`] computes `K(m)`; [`crate::jacobi_am`] computes the Jacobi amplitude.
 ///
 /// Reading aid: [Wikipedia: Arithmetic–geometric mean](https://en.wikipedia.org/wiki/Arithmetic%E2%80%93geometric_mean).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#ellipe`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn ellipe<T: Float>(m: T) -> Result<T, Error> {
     check_m(m)?;
     if m == T::ONE {
@@ -235,6 +245,11 @@ fn check_carlson<T: Float>(a: [T; 3], rd: bool) -> Result<(), Error> {
 /// [`carlson_rd`], [`carlson_rc`].
 ///
 /// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#carlson_rf`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     check_carlson([x, y, z], false)?;
     symmetric([x, y, z], false)
@@ -255,6 +270,11 @@ pub fn carlson_rf<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// [`carlson_rf`], [`ellipe_incomplete`].
 ///
 /// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#carlson_rd`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     check_carlson([x, y, z], true)?;
     symmetric([x, y, z], true)
@@ -274,6 +294,11 @@ pub fn carlson_rd<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// [`carlson_rf`].
 ///
 /// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#carlson_rc`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn carlson_rc<T: Float>(x: T, y: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, T::ZERO, T::MAX)?;
@@ -363,6 +388,11 @@ fn incomplete<T: Float>(phi: T, m: T, second: bool) -> Result<T, Error> {
 /// [`ellipk`], [`ellipe_incomplete`].
 ///
 /// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#ellipf`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, false)
 }
@@ -383,6 +413,11 @@ pub fn ellipf<T: Float>(phi: T, m: T) -> Result<T, Error> {
 /// [`ellipe`], [`ellipf`].
 ///
 /// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#ellipe_incomplete`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
     incomplete(phi, m, true)
 }
@@ -402,6 +437,11 @@ pub fn ellipe_incomplete<T: Float>(phi: T, m: T) -> Result<T, Error> {
 /// [`carlson_rd`], [`ellippi`].
 ///
 /// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#carlson_rj`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
     check_carlson([x, y, z], false)?;
     check_finite("p", p)?;
@@ -452,6 +492,11 @@ pub fn carlson_rj<T: Float>(x: T, y: T, z: T, p: T) -> Result<T, Error> {
 /// [`carlson_rf`], [`carlson_rd`].
 ///
 /// Reading aid: [Wikipedia: Carlson symmetric form](https://en.wikipedia.org/wiki/Carlson_symmetric_form).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#carlson_rg`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
     for (name, v) in ["x", "y", "z"].into_iter().zip([x, y, z]) {
         check_finite(name, v)?;
@@ -490,6 +535,11 @@ pub fn carlson_rg<T: Float>(x: T, y: T, z: T) -> Result<T, Error> {
 /// [`ellippi_incomplete`], [`ellipk`].
 ///
 /// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#ellippi`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
     check_finite("n", n)?;
     check_range("n", n, -T::MAX, T::ONE - T::EPSILON * T::HALF)?;
@@ -521,6 +571,11 @@ pub fn ellippi<T: Float>(n: T, m: T) -> Result<T, Error> {
 /// [`ellippi`], [`ellipf`].
 ///
 /// Reading aid: [Wikipedia: Elliptic integral](https://en.wikipedia.org/wiki/Elliptic_integral).
+///
+/// # References
+///
+/// - Method: `docs/methods/complete.md#ellippi_incomplete`
+/// - `carlson1995` (algorithm), locator: missing; not read yet.
 pub fn ellippi_incomplete<T: Float>(n: T, phi: T, m: T) -> Result<T, Error> {
     check_finite("n", n)?;
     check_range("n", n, -T::MAX, T::ONE - T::EPSILON * T::HALF)?;
@@ -1117,6 +1172,10 @@ fn ellippi_incomplete_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`ellipk`]; see its references.
 pub fn ellipk_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = ([m.value()], [m.std_dev()]);
     let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
@@ -1146,6 +1205,10 @@ pub fn ellipk_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`ellipk`]; see its references.
 pub fn ellipk_propagate<T: Float>(
     v: [T; 1],
     s: [T; 1],
@@ -1183,6 +1246,10 @@ pub fn ellipk_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`ellipe`]; see its references.
 pub fn ellipe_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = ([m.value()], [m.std_dev()]);
     let (r, strict): (Option<&[[T; 1]; 1]>, bool) = (None, false);
@@ -1212,6 +1279,10 @@ pub fn ellipe_u<T: Float>(m: Measured<T>) -> Result<Uncertain<T>, UncertainError
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`ellipe`]; see its references.
 pub fn ellipe_propagate<T: Float>(
     v: [T; 1],
     s: [T; 1],
@@ -1249,6 +1320,10 @@ pub fn ellipe_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`ellipf`]; see its references.
 pub fn ellipf_u<T: Float>(
     phi: Measured<T>,
     m: Measured<T>,
@@ -1281,6 +1356,10 @@ pub fn ellipf_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`ellipf`]; see its references.
 pub fn ellipf_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1318,6 +1397,10 @@ pub fn ellipf_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`ellipe_incomplete`]; see its references.
 pub fn ellipe_incomplete_u<T: Float>(
     phi: Measured<T>,
     m: Measured<T>,
@@ -1350,6 +1433,10 @@ pub fn ellipe_incomplete_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`ellipe_incomplete`]; see its references.
 pub fn ellipe_incomplete_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1387,6 +1474,10 @@ pub fn ellipe_incomplete_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`ellippi`]; see its references.
 pub fn ellippi_u<T: Float>(n: Measured<T>, m: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = ([n.value(), m.value()], [n.std_dev(), m.std_dev()]);
     let (r, strict): (Option<&[[T; 2]; 2]>, bool) = (None, false);
@@ -1416,6 +1507,10 @@ pub fn ellippi_u<T: Float>(n: Measured<T>, m: Measured<T>) -> Result<Uncertain<T
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`ellippi`]; see its references.
 pub fn ellippi_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -1453,6 +1548,10 @@ pub fn ellippi_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`ellippi_incomplete`]; see its references.
 pub fn ellippi_incomplete_u<T: Float>(
     n: Measured<T>,
     phi: Measured<T>,
@@ -1489,6 +1588,10 @@ pub fn ellippi_incomplete_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`ellippi_incomplete`]; see its references.
 pub fn ellippi_incomplete_propagate<T: Float>(
     v: [T; 3],
     s: [T; 3],
@@ -1723,6 +1826,10 @@ fn carlson_rf_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`carlson_rf`]; see its references.
 pub fn carlson_rf_u<T: Float>(
     x: Measured<T>,
     y: Measured<T>,
@@ -1759,6 +1866,10 @@ pub fn carlson_rf_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`carlson_rf`]; see its references.
 pub fn carlson_rf_propagate<T: Float>(
     v: [T; 3],
     s: [T; 3],
@@ -1824,6 +1935,10 @@ fn carlson_rd_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`carlson_rd`]; see its references.
 pub fn carlson_rd_u<T: Float>(
     x: Measured<T>,
     y: Measured<T>,
@@ -1860,6 +1975,10 @@ pub fn carlson_rd_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`carlson_rd`]; see its references.
 pub fn carlson_rd_propagate<T: Float>(
     v: [T; 3],
     s: [T; 3],
@@ -1925,6 +2044,10 @@ fn carlson_rc_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`carlson_rc`]; see its references.
 pub fn carlson_rc_u<T: Float>(
     x: Measured<T>,
     y: Measured<T>,
@@ -1957,6 +2080,10 @@ pub fn carlson_rc_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`carlson_rc`]; see its references.
 pub fn carlson_rc_propagate<T: Float>(
     v: [T; 2],
     s: [T; 2],
@@ -2022,6 +2149,10 @@ fn carlson_rj_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`carlson_rj`]; see its references.
 pub fn carlson_rj_u<T: Float>(
     x: Measured<T>,
     y: Measured<T>,
@@ -2059,6 +2190,10 @@ pub fn carlson_rj_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`carlson_rj`]; see its references.
 pub fn carlson_rj_propagate<T: Float>(
     v: [T; 4],
     s: [T; 4],
@@ -2124,6 +2259,10 @@ fn carlson_rg_core<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::Unavailable`] where there is no finite single slope.
+///
+/// # References
+///
+/// - Same method as [`carlson_rg`]; see its references.
 pub fn carlson_rg_u<T: Float>(
     x: Measured<T>,
     y: Measured<T>,
@@ -2160,6 +2299,10 @@ pub fn carlson_rg_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # References
+///
+/// - Same method as [`carlson_rg`]; see its references.
 pub fn carlson_rg_propagate<T: Float>(
     v: [T; 3],
     s: [T; 3],

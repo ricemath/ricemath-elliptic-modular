@@ -176,6 +176,9 @@ step "user pages: function sections, plain words, footer, banned text (standard-
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "guide numbers-with-an-uncertainty: each example block and its output"
+cargo test --offline --locked --test guide_uncertainty
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

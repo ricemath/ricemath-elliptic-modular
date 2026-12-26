@@ -3,8 +3,11 @@
  * @typedef {Readonly<{sn: number, cn: number, dn: number}>} SnCnDn
  * @typedef {Readonly<{sn: Complex, cn: Complex, dn: Complex}>} SnCnDnComplex
  * @typedef {Readonly<{tau: Complex, a: number, b: number, c: number, d: number, eta_root: number}>} Reduced
+ * @typedef {Readonly<{infinity: boolean, x: bigint, y: bigint}>} CurvePoint
+ * @typedef {Readonly<{num: bigint, den: bigint}>} Fraction
+ * @typedef {Readonly<{value: number, tailBound: number}>} LValue
  * @typedef {number | Complex | SnCnDn | SnCnDnComplex | Reduced | readonly Complex[]} Result
- * @typedef {((...args: number[]) => Result)} Member
+ * @typedef {((...args: any[]) => any)} Member
  * @typedef {{call: (name: string, args: readonly number[]) => readonly number[]} & Record<string, Member>} Functions
  * @typedef {{memory: WebAssembly.Memory, rm_elliptic_wasm_args: (n: number) => number,
  * rm_elliptic_wasm_call: (n: number) => number, rm_elliptic_wasm_call_f32: (n: number) => number,
@@ -89,6 +92,139 @@ const MEMBERS = [
   ["weierstrassZeta", "weierstrass_zeta", "zRe zIm tauRe tauIm", "complex"],
   ["weierstrassSigma", "weierstrass_sigma", "zRe zIm tauRe tauIm", "complex"],
 ];
+
+// Curve functions: a 64-bit whole number is sent as two 32-bit halves, so every digit is kept.
+// BigInt values are exact; a number is accepted only when it is a safe whole number.
+const U64 = [0n, 2n ** 64n - 1n], I64 = [-(2n ** 63n), 2n ** 63n - 1n];
+
+/** @param {unknown} v @param {string} name @param {readonly bigint[]} range @returns {bigint} */
+function whole(v, name, range) {
+  let n;
+  if (typeof v === "bigint") n = v;
+  else if (typeof v === "number" && Number.isSafeInteger(v)) n = BigInt(v);
+  else {
+    throw new EllipticModularError(1, "invalid_input", name,
+      "a whole number is a BigInt, or a number below 2^53");
+  }
+  if (n < range[0] || n > range[1]) {
+    throw new EllipticModularError(1, "invalid_input", name, "the whole number is out of range");
+  }
+  return n;
+}
+
+/** @param {number[]} out @param {unknown} v @param {string} name @param {readonly bigint[]} range */
+function pushWhole(out, v, name, range) {
+  const u = BigInt.asUintN(64, whole(v, name, range));
+  out.push(Number(u >> 32n), Number(u & 0xffffffffn));
+}
+
+/** @param {number[]} out @param {unknown} pt @param {string} name */
+function pushPoint(out, pt, name) {
+  const point = /** @type {{infinity?: unknown, x?: unknown, y?: unknown} | null} */ (pt);
+  if (point === null || typeof point !== "object") {
+    throw new EllipticModularError(1, "invalid_input", name, "a point is an object with x and y, or infinity");
+  }
+  if (point.infinity === true) {
+    out.push(1, 0, 0, 0, 0);
+    return;
+  }
+  out.push(0);
+  pushWhole(out, point.x, `${name}.x`, U64);
+  pushWhole(out, point.y, `${name}.y`, U64);
+}
+
+/** @param {readonly number[]} v @param {number} i */
+function u64At(v, i) { return (BigInt(v[i]) << 32n) | BigInt(v[i + 1]); }
+/** @param {readonly number[]} v @param {number} i */
+function i64At(v, i) { return BigInt.asIntN(64, u64At(v, i)); }
+/** @param {readonly number[]} v @param {number} i */
+function i128At(v, i) {
+  return BigInt.asIntN(128, (u64At(v, i) << 64n) | u64At(v, i + 2));
+}
+/** @param {readonly number[]} v @returns {CurvePoint} */
+function pointOf(v) {
+  return Object.freeze(v[0] === 1 ? {infinity: true, x: 0n, y: 0n}
+    : {infinity: false, x: u64At(v, 1), y: u64At(v, 3)});
+}
+/** @param {unknown} v @param {string} name @returns {number} */
+function flag(v, name) {
+  if (typeof v !== "boolean") throw new EllipticModularError(1, "invalid_input", name, "a flag is true or false");
+  return v ? 1 : 0;
+}
+/** @param {unknown} v @param {string} name @returns {readonly unknown[]} */
+function list(v, name) {
+  if (!Array.isArray(v)) throw new EllipticModularError(1, "invalid_input", name, "a list is an array");
+  return v;
+}
+/** @param {unknown} v @param {string} name @returns {number} */
+function real(v, name) {
+  if (typeof v !== "number") throw new EllipticModularError(1, "invalid_input", name, "a real value is a number");
+  return v;
+}
+/** @param {readonly number[]} v @returns {LValue} */
+function lValueOf(v) { return Object.freeze({value: v[0], tailBound: v[1]}); }
+
+/** @typedef {(args: readonly unknown[], out: number[]) => void} Encoder */
+/** @typedef {(v: readonly number[]) => unknown} Decoder */
+/** @param {string} names @param {Encoder} encode @param {Decoder} decode */
+const curve = (names, encode, decode) => ({names: names ? names.split(" ") : [], encode, decode});
+/** @param {...[string, readonly bigint[]]} kinds @returns {Encoder} */
+const whole64 = (...kinds) => (args, out) => kinds.forEach(([name, range], i) => pushWhole(out, args[i], name, range));
+/** @param {number} at @returns {Decoder} */
+const ab = (at) => at === 0 ? (v) => v[0] !== 0 : (v) => v;
+const abp = /** @type {[string, readonly bigint[]][]} */ ([["a", I64], ["b", I64], ["p", U64]]);
+/** @param {number} extra @param {string} name @returns {Encoder} */
+const withPoints = (extra, name) => (args, out) => {
+  abp.forEach(([n, range], i) => pushWhole(out, args[i], n, range));
+  for (let i = 0; i < extra; i++) pushPoint(out, args[3 + i], i === 0 ? name : `${name}2`);
+};
+/** @type {Decoder} */
+const word64 = (v) => u64At(v, 0);
+
+// Member, module name, curve codec.
+const CURVE_MEMBERS = /** @type {readonly (readonly [string, string, ReturnType<typeof curve>])[]} */ ([
+  ["curveDiscriminant", "curve_discriminant", curve("a b", whole64(["a", I64], ["b", I64]), (v) => i128At(v, 0))],
+  ["curveJInvariant", "curve_j_invariant", curve("a b", whole64(["a", I64], ["b", I64]), (v) => v[0])],
+  ["curveJInvariantFraction", "curve_j_invariant_fraction",
+    curve("a b", whole64(["a", I64], ["b", I64]), (v) => Object.freeze({num: i128At(v, 0), den: i128At(v, 4)}))],
+  ["curveIsOnCurve", "curve_is_on_curve", curve("a b p pt", withPoints(1, "pt"), ab(0))],
+  ["curveNeg", "curve_neg", curve("a b p pt", withPoints(1, "pt"), pointOf)],
+  ["curveAdd", "curve_add", curve("a b p p1 p2", withPoints(2, "p1"), pointOf)],
+  ["curveDouble", "curve_double", curve("a b p pt", withPoints(1, "pt"), pointOf)],
+  ["curveScalarMul", "curve_scalar_mul", curve("a b p pt k", (args, out) => {
+    withPoints(1, "pt")(args, out);
+    pushWhole(out, args[4], "k", U64);
+  }, pointOf)],
+  ["curvePointCount", "curve_point_count", curve("a b p", whole64(...abp), word64)],
+  ["curvePointCountLegendre", "curve_point_count_legendre", curve("a b p", whole64(...abp), word64)],
+  ["curvePointCountBsgs", "curve_point_count_bsgs", curve("a b p", whole64(...abp), word64)],
+  ["curvePointCountWorkLen", "curve_point_count_work_len", curve("p", whole64(["p", U64]), (v) => v[0])],
+  ["curveIsPrime", "curve_is_prime", curve("n", whole64(["n", U64]), ab(0))],
+  ["frobeniusTrace", "frobenius_trace", curve("p count", whole64(["p", U64], ["count", U64]), (v) => i64At(v, 0))],
+  ["satoTateAngle", "sato_tate_angle", curve("aP p", whole64(["a_p", I64], ["p", U64]), (v) => v[0])],
+  ["eulerFactor", "euler_factor", curve("aP p good s", (args, out) => {
+    pushWhole(out, args[0], "a_p", I64);
+    pushWhole(out, args[1], "p", U64);
+    out.push(flag(args[2], "good"), real(args[3], "s"));
+  }, (v) => v[0])],
+  ["lCoefficients", "l_coefficients", curve("ap bad", (args, out) => {
+    const ap = list(args[0], "ap"), bad = list(args[1], "bad");
+    if (ap.length !== bad.length) {
+      throw new EllipticModularError(1, "invalid_input", "bad", "ap and bad have the same length");
+    }
+    ap.forEach((v) => pushWhole(out, v, "ap", I64));
+    bad.forEach((v) => out.push(flag(v, "bad")));
+  }, (v) => Object.freeze(Array.from({length: v.length / 2}, (_, i) => i64At(v, 2 * i))))],
+  ["lSeries", "l_series", curve("coeffs s", (args, out) => {
+    out.push(real(args[1], "s"));
+    list(args[0], "coeffs").forEach((v) => pushWhole(out, v, "coeffs", I64));
+  }, lValueOf)],
+  ["lValueAt1", "l_value_at_1", curve("coeffs conductor rootNumber", (args, out) => {
+    pushWhole(out, args[1], "conductor", U64);
+    out.push(real(args[2], "root_number"));
+    list(args[0], "coeffs").forEach((v) => pushWhole(out, v, "coeffs", I64));
+  }, lValueOf)],
+]);
 
 /** @param {readonly number[]} v @param {string} shape @returns {Result} */
 function result(v, shape) {
@@ -183,6 +319,17 @@ export async function load(source) {
       functions[member] = (...args) => {
         if (args.length !== names.length) throw new EllipticModularError(100, "bad_call", "", "wrong argument count");
         return result(call(name, args), shape);
+      };
+    }
+    for (const [member, name, codec] of CURVE_MEMBERS) {
+      functions[member] = (...args) => {
+        if (args.length !== codec.names.length) {
+          throw new EllipticModularError(100, "bad_call", "", "wrong argument count");
+        }
+        /** @type {number[]} */
+        const encoded = [];
+        codec.encode(args, encoded);
+        return codec.decode(call(name, encoded));
       };
     }
     return Object.freeze(functions);

@@ -157,6 +157,47 @@ has determinant 1. `EtaRoot` is r in `exp(i*pi*r/12)`, with 0 <= r < 24.
 The package exposes `Version`; Rust's `THETA_Q_MAX` (0.6) and `REDUCE_MAX_STEPS`
 (1000) have no exported Go constant counterparts.
 
+## Curves over a prime field
+
+The functions of the Rust module `curve` are in this package. They use whole numbers, not the type set `Float`. The code is not constant time: do not use it for cryptography. Errors are the usual `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
+
+| Rust function | Go function | Result |
+|---|---|---|
+| `Curve::new` | `NewCurve` | `Curve`; invalid input when the discriminant is 0 |
+| `Curve::discriminant` | `Curve.Discriminant` | `*big.Int` |
+| `Curve::coefficients` | `Curve.Coefficients` | `(a, b int64)` |
+| `Curve::j_invariant_fraction` | `Curve.JInvariantFraction` | reduced `*big.Int` numerator and denominator |
+| `Curve::j_invariant` | `Curve.JInvariant` | `float64` |
+| `is_prime` | `IsPrime` | `bool` |
+| `CurveFp::new` | `NewCurveFp` | `CurveFp` for a prime 5 <= p < 2^62 |
+| `CurveFp::modulus` | `CurveFp.Modulus` | `uint64` |
+| `CurveFp::is_on_curve` | `CurveFp.IsOnCurve` | `bool` |
+| `CurveFp::neg` | `CurveFp.Neg` | `Point` |
+| `CurveFp::add` | `CurveFp.Add` | `Point` |
+| `CurveFp::double` | `CurveFp.Double` | `Point` |
+| `CurveFp::scalar_mul` | `CurveFp.ScalarMul` | `Point` |
+| `point_count_work_len` | `PointCountWorkLen` | `int` |
+| `CurveFp::point_count_legendre` | `CurveFp.PointCountLegendre` | `uint64` |
+| `CurveFp::point_count` | `CurveFp.PointCount` | `uint64` |
+| `CurveFp::point_count_bsgs` | `CurveFp.PointCountBSGS` | `uint64` |
+| `frobenius_trace` | `FrobeniusTrace` | `int64` |
+| `sato_tate_angle` | `SatoTateAngle` | radians, `float64` |
+| `euler_factor` | `EulerFactor` | `float64` |
+| `l_coefficients` | `LCoefficients` | fills `out` |
+| `l_series` | `LSeries` | `LValue` with `Value` and `TailBound` |
+| `l_value_at_1` | `LValueAt1` | `LValue` with `Value` and `TailBound` |
+
+A `Point` is a struct with `X`, `Y` and `Infinite`; `PointInfinity` is the neutral element. The work slice of `PointCount` has `PointCountWorkLen(p)` values; for p up to 4096 it is not used. Index `i` of `ap`, `bad`, `out` and `coeffs` stands for `n = i + 1`. The plain call comes first:
+
+```go
+c, _ := NewCurveFp(-16, 16, 5)
+n, _ := c.PointCount(nil)
+a, _ := FrobeniusTrace(5, n)
+fmt.Println(n, a)
+```
+
+The output is `8 -2`. It is checked by `ExampleFrobeniusTrace` in `go/curve_test.go`. The tests compare each function with `tests/data/curve.tsv` with the tolerance of the Rust test.
+
 ## Errors
 
 Use `errors.Is(err, ellipticmodular.ErrNoValue)` to check a category, including

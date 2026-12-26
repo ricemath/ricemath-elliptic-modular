@@ -474,6 +474,141 @@ The following functions belong to the root package (and its `Texts` package).
 **Call:** `Ricemath_Elliptic_Modular.No_Convergence_Error (Reason : String) return Error`. **Units, limits, result and errors:** Returns an Error with the named kind. Strings have at most Max_Text characters; longer strings violate the precondition. No unit. **Example:** `Ricemath_Elliptic_Modular.No_Convergence_Error ("m")`.
 ### Ricemath_Elliptic_Modular.Message
 **Call:** `Ricemath_Elliptic_Modular.Message (E : Error) return String`. **Units, limits, result and errors:** Returns the error as a String. No unit or error. **Example:** `Ricemath_Elliptic_Modular.Message (No_Value_Error ("pole"))`.
+## Curves over a prime field
+
+The package `Ricemath_Elliptic_Modular.Curve` ports the Rust module `curve`. It uses whole numbers (`U64`, `I64`, `I128`) and `Long_Float`. It is not generic. Each call returns a result record with `Success` and `Err`. The code is not constant time: do not use it for cryptography.
+
+### Ricemath_Elliptic_Modular.Curve.New_Curve
+**In plain words:** Makes the curve y^2 = x^3 + A x + B over the rational numbers. You need it to get the exact discriminant and j-invariant.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.New_Curve (A, B : I64) return Curve_Result`. **Inputs:** `a`, `b` (no unit): whole numbers of type `I64`. **Result:** A `Curve_Result` that holds a `Curve`. **Errors:** The discriminant is 0 (`Invalid_Input`). A product does not fit in 128 bits (`No_Value`). **Example:** `C := New_Curve (-16, 16);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Discriminant
+**In plain words:** Gives the discriminant -16 (4 A^3 + 27 B^2), exactly. You need it to find the primes where the curve is bad.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Discriminant (C : Curve) return I128`. **Inputs:** `c`: a curve from `New_Curve`. **Result:** A whole number of type `I128`. No unit. **Errors:** It does not fail. **Example:** `D := Discriminant (C.Value);`
+
+
+### Ricemath_Elliptic_Modular.Curve.J_Invariant_Fraction
+**In plain words:** Gives the j-invariant as a reduced fraction with a positive denominator. You need it when you want the exact value.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.J_Invariant_Fraction (C : Curve) return Fraction_Result`. **Inputs:** `c`: a curve from `New_Curve`. **Result:** The numerator and the denominator, whole numbers of type `I128`. **Errors:** 6912 A^3 does not fit in 128 bits (`No_Value`). **Example:** `F := J_Invariant_Fraction (C.Value);`
+
+
+### Ricemath_Elliptic_Modular.Curve.J_Invariant
+**In plain words:** Gives the j-invariant as a `Long_Float`. You need it for a plot or a comparison.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.J_Invariant (C : Curve) return Real_Result`. **Inputs:** `c`: a curve from `New_Curve`. **Result:** A real number, no unit. **Errors:** As `J_Invariant_Fraction`. **Example:** `J := J_Invariant (C.Value);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Is_Prime
+**In plain words:** Tells whether `N` is a prime number. You need it to choose the primes for `New_Curve_Fp`.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Is_Prime (N : U64) return Boolean`. **Inputs:** `n`: a whole number of type `U64`. **Result:** `True` or `False`. The test is exact for every `U64`. **Errors:** It does not fail. **Example:** `B := Is_Prime (10007);`
+
+
+### Ricemath_Elliptic_Modular.Curve.New_Curve_Fp
+**In plain words:** Makes the curve modulo the prime `P`. You need it for the group law and the point counts.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.New_Curve_Fp (A, B : I64; P : U64) return Curve_Fp_Result`. **Inputs:** `a`, `b` (no unit): whole numbers; `p`: a prime from 5 to 2^62 - 1. **Result:** A `Curve_Fp_Result` that holds a `Curve_Fp`. **Errors:** `p` is out of range or not prime. The curve is singular modulo `p` (a bad prime). All are `Invalid_Input`. **Example:** `F := New_Curve_Fp (-16, 16, 5);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Modulus
+**In plain words:** Gives the prime `p` of the curve. You need it to read back the field.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Modulus (C : Curve_Fp) return U64`. **Inputs:** `c`: a curve from `New_Curve_Fp`. **Result:** A whole number. **Errors:** It does not fail. **Example:** `P := Modulus (F.Value);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Is_On_Curve
+**In plain words:** Tells whether a point is on the curve. The point at infinity is. You need it to check a point before you add it.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Is_On_Curve (C : Curve_Fp; Pt : Point) return Boolean`. **Inputs:** `c`: a curve; `pt`: a point with both coordinates below `p`. **Result:** `True` or `False`. **Errors:** It does not fail. **Example:** `B := Is_On_Curve (F.Value, Pt);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Neg
+**In plain words:** Gives the negative of a point. You need it with `Add` for a difference.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Neg (C : Curve_Fp; Pt : Point) return Point`. **Inputs:** `c`: a curve; `pt`: a point on the curve. **Result:** A point. **Errors:** It does not fail. **Example:** `Q := Neg (F.Value, Pt);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Add
+**In plain words:** Adds two points by the chord and tangent rule. You need it for the group law.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Add (C : Curve_Fp; P1, P2 : Point) return Point`. **Inputs:** `c`: a curve; `p1`, `p2`: points on the curve. This is not checked. **Result:** A point. **Errors:** It does not fail. **Example:** `Q := Add (F.Value, P1, P2);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Double
+**In plain words:** Doubles a point. You need it for the tangent step of the group law.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Double (C : Curve_Fp; Pt : Point) return Point`. **Inputs:** `c`: a curve; `pt`: a point on the curve. **Result:** A point. **Errors:** It does not fail. **Example:** `Q := Double (F.Value, Pt);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Scalar_Mul
+**In plain words:** Gives `K` times a point by double and add. You need it to test the order of a point. `K = 0` gives infinity.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Scalar_Mul (C : Curve_Fp; Pt : Point; K : U64) return Point`. **Inputs:** `c`: a curve; `pt`: a point on the curve; `k`: a whole number. **Result:** A point. **Errors:** It does not fail. **Example:** `Q := Scalar_Mul (F.Value, Pt, 7);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Point_Count_Work_Len
+**In plain words:** Gives the length of the work array of `Point_Count_BSGS`. You need it to size the array. It is about 1.4 p^(1/4).
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Point_Count_Work_Len (P : U64) return Natural`. **Inputs:** `p`: a prime. **Result:** A whole number of `U64` values. **Errors:** It does not fail. **Example:** `N := Point_Count_Work_Len (10007);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Point_Count_Legendre
+**In plain words:** Counts the points, infinity included, by a sum of Legendre symbols. You need it for a small `p` and to check the other method. It takes about p log p steps.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Point_Count_Legendre (C : Curve_Fp) return U64`. **Inputs:** `c`: a curve. **Result:** A whole number. **Errors:** It does not fail. **Example:** `N := Point_Count_Legendre (F.Value);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Point_Count
+**In plain words:** Counts the points, infinity included. It sums Legendre symbols for `p` up to 4096 and uses baby steps and giant steps above. You need it to get `a_p = p + 1 - count`.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Point_Count (C : Curve_Fp; Work : in out U64_Array) return U64_Result`. **Inputs:** `c`: a curve; `work`: an array of at least `Point_Count_Work_Len (p)` values (not used for `p` up to 4096). **Result:** A whole number in a `U64_Result`. **Errors:** As `Point_Count_BSGS` for large `p`. **Example:** `R := Point_Count (F.Value, Work);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Point_Count_BSGS
+**In plain words:** Counts the points by baby steps and giant steps with a fixed seed. The same call gives the same count. You need it for `p` above a few thousand. It works for `p` from 101.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Point_Count_BSGS (C : Curve_Fp; Work : in out U64_Array) return U64_Result`. **Inputs:** `c`: a curve; `work`: an array of at least `Point_Count_Work_Len (p)` values. **Result:** A whole number in a `U64_Result`. **Errors:** `work` is too short (`Invalid_Input`). 200 points do not decide (`No_Convergence`). **Example:** `R := Point_Count_BSGS (F.Value, Work);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Frobenius_Trace
+**In plain words:** Gives the trace `a_p = p + 1 - count`. You need it after a point count.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Frobenius_Trace (P, Count : U64) return I64_Result`. **Inputs:** `p`: a prime from 2 to 2^62 - 1; `count`: the number of points, infinity included. **Result:** A whole number. **Errors:** `p` is out of range. `|a_p|` is above 2 sqrt(p) (`Invalid_Input`). **Example:** `T := Frobenius_Trace (5, 8);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Sato_Tate_Angle
+**In plain words:** Gives the angle arccos (a_p / (2 sqrt p)), in radians from 0 to pi. You need it for a Sato-Tate histogram.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Sato_Tate_Angle (A_P : I64; P : U64) return Real_Result`. **Inputs:** `a_p`: a trace; `p`: a prime of at least 2. **Result:** A real number in radians. **Errors:** `p` is below 2. `|a_p|` is above 2 sqrt(p) (`Invalid_Input`). **Example:** `A := Sato_Tate_Angle (0, 17);`
+
+
+### Ricemath_Elliptic_Modular.Curve.Euler_Factor
+**In plain words:** Gives the Euler factor 1 / (1 - a_p p^-s + p^(1 - 2 s)). At a bad prime the last term is left out. You need it for an Euler product.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.Euler_Factor (A_P : I64; P : U64; Good : Boolean; S : Long_Float) return Real_Result`. **Inputs:** `a_p`: a trace; `p`: a prime; `good`: `False` at a bad prime; `s`: a finite real number. **Result:** A real number. **Errors:** `p` is below 2, `s` is not finite, or the trace fails the Hasse bound at a good prime (`Invalid_Input`). The result is not finite (`No_Value`). **Example:** `F := Euler_Factor (-2, 5, True, 2.0);`
+
+
+### Ricemath_Elliptic_Modular.Curve.L_Coefficients
+**In plain words:** Fills `Output` with the coefficients a_1 to a_M of the L-series from the traces `a_p`. You need it once you have `a_p` for each prime up to M. Index `i` stands for `n = i`, counted from 1.
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.L_Coefficients (Ap : I64_Array; Bad : Boolean_Array; Output : in out I64_Array) return Status`. **Inputs:** `ap`, `bad`: arrays as long as `output`; `output`: the array to fill. **Result:** A `Status`. The array holds the coefficients. **Errors:** An array is too short, a bad prime has `|a_p|` above 1, or a trace fails the Hasse bound (`Invalid_Input`). A value does not fit in 64 bits (`No_Value`). **Example:** `S := L_Coefficients (Ap, Bad, Output);`
+
+
+### Ricemath_Elliptic_Modular.Curve.L_Series
+**In plain words:** Gives the partial sum of a_n n^-s with a bound of the rest. You need it to check an Euler product or estimate L(E, s).
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.L_Series (Coeffs : I64_Array; S : Long_Float) return L_Result`. **Inputs:** `coeffs`: the coefficients; `s`: a real number above 3/2. **Result:** The sum and the bound `Tail_Bound`. The bound is infinite for `s` up to 11/6. **Errors:** `coeffs` is empty or `s` is not above 3/2 (`Invalid_Input`). **Example:** `R := L_Series (Coeffs, 3.0);`
+
+
+### Ricemath_Elliptic_Modular.Curve.L_Value_At_1
+**In plain words:** Gives L(E, 1) from the coefficients, the conductor and the root number. You need it to find L(E, 1).
+
+**Call:** `Ricemath_Elliptic_Modular.Curve.L_Value_At_1 (Coeffs : I64_Array; Conductor : U64; Root_Number : Integer) return L_Result`. **Inputs:** `coeffs`: the coefficients; `conductor`: from 1 to 2^53; `root_number`: 1 or -1. **Result:** The value and a bound `Tail_Bound`. `-1` gives 0. **Errors:** `coeffs` is empty, `conductor` is out of range, or `root_number` is not 1 or -1 (`Invalid_Input`). **Example:** `R := L_Value_At_1 (Coeffs, 11, 1);`
+
 ## Numbers with an uncertainty
 
 Plain calls do not change. This section is for a caller who has a measured number (value and

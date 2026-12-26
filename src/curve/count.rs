@@ -12,6 +12,10 @@ const SEED: u64 = 0x9E37_79B9_7F4A_7C15;
 const CAP: usize = 32;
 /// The most points that are tried.
 const TRIES: usize = 200;
+/// The most `x` values that one call of `random_point` tries before it gives up.
+const POINT_TRIES: usize = 1000;
+/// Below this `p` the baby-step method is not used: `point_count_bsgs` counts all points.
+const BSGS_MIN_P: u64 = 101;
 
 /// The size of the interval `p + 1 - 2 r ..= p + 1 + 2 r` with `r = isqrt(p) + 1`, and the
 /// number `m` of baby steps.
@@ -56,31 +60,38 @@ fn next(state: &mut u64) -> u64 {
 }
 
 impl CurveFp {
-    /// A point from the fixed pseudo random sequence.
-    fn random_point(&self, state: &mut u64) -> Point {
-        loop {
+    /// A point from the fixed pseudo random sequence, or `None` when none of the first
+    /// `POINT_TRIES` values of `x` has a nonzero square right side (the curve or its twist
+    /// may have no such `x` for a small `p`).
+    fn random_point(&self, state: &mut u64) -> Option<Point> {
+        for _ in 0..POINT_TRIES {
             let x = next(state) % self.p;
             let r = self.rhs(x);
             if legendre(r, self.p) == 1 {
                 if let Some(y) = sqrt_mod(r, self.p) {
-                    return Point::Affine { x, y };
+                    return Some(Point::Affine { x, y });
                 }
             }
         }
+        None
     }
 
-    /// The quadratic twist by the least non-residue `d`.
-    fn twist(&self) -> Self {
+    /// The quadratic twist by the least non-residue `d`; `None` when `p` has no non-residue
+    /// below `p` (only possible when `p` is not prime).
+    fn twist(&self) -> Option<Self> {
         let mut d = 2;
-        while legendre(d, self.p) != -1 {
+        while d < self.p && legendre(d, self.p) != -1 {
             d += 1;
         }
+        if d >= self.p {
+            return None;
+        }
         let d2 = mul_mod(d, d, self.p);
-        Self {
+        Some(Self {
             a: mul_mod(self.a, d2, self.p),
             b: mul_mod(self.b, mul_mod(d2, d, self.p), self.p),
             p: self.p,
-        }
+        })
     }
 
     /// The number of points with infinity, as `p + 1` plus the sum of the Legendre symbols
@@ -157,13 +168,16 @@ impl CurveFp {
     /// # Usage
     ///
     /// Use it for `p` above a few thousand; it needs about `p^(1/4)` values of `work` and
-    /// about `p^(1/4)` group operations. It works for `p >= 101`; below, use
-    /// [`CurveFp::point_count_legendre`].
+    /// about `p^(1/4)` group operations. For `p < 101` it counts all points directly (as
+    /// [`CurveFp::point_count_legendre`]) and `work` is not used.
+    /// Every call ends: each random point tries at most 1000 values of `x`, and the
+    /// quadratic twist search is bounded by `p`.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] when `work` is shorter than [`point_count_work_len`];
-    /// [`Error::NoConvergence`] when 200 points leave more than one candidate.
+    /// [`Error::InvalidInput`] when `work` is shorter than [`point_count_work_len`] (for
+    /// `p >= 101`); [`Error::NoConvergence`] when 200 points leave more than one candidate,
+    /// or when no random point can be found within the limit of tries.
     ///
     /// # Examples
     ///
@@ -180,6 +194,9 @@ impl CurveFp {
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
     pub fn point_count_bsgs(&self, work: &mut [u64]) -> Result<u64, Error> {
         let p = self.p;
+        if p < BSGS_MIN_P {
+            return Ok(self.point_count_legendre());
+        }
         let (width, m) = plan(p);
         let need = usize::try_from(m).unwrap_or(usize::MAX);
         let Some(table) = work.get_mut(..need) else {
@@ -193,13 +210,21 @@ impl CurveFp {
         let mut cands = [0_u64; CAP];
         let mut n = 0;
         for _ in 0..TRIES {
-            let pt = self.random_point(&mut state);
+            let Some(pt) = self.random_point(&mut state) else {
+                return Err(Error::NoConvergence {
+                    reason: "no random point found within the limit of tries",
+                });
+            };
             if let Some(k) = self.candidates(pt, lo, width, m, table, &mut cands) {
                 n = k;
                 break;
             }
         }
-        let twist = self.twist();
+        let Some(twist) = self.twist() else {
+            return Err(Error::NoConvergence {
+                reason: "no quadratic non-residue below p",
+            });
+        };
         for i in 0..TRIES {
             if n == 1 {
                 return cands.first().copied().ok_or(Error::NoValue {
@@ -211,7 +236,11 @@ impl CurveFp {
             }
             let on_twist = i % 2 == 1;
             let curve = if on_twist { &twist } else { self };
-            let pt = curve.random_point(&mut state);
+            let Some(pt) = curve.random_point(&mut state) else {
+                return Err(Error::NoConvergence {
+                    reason: "no random point found within the limit of tries",
+                });
+            };
             let mut kept = 0;
             for j in 0..n {
                 let c = cands.get(j).copied().unwrap_or(0);

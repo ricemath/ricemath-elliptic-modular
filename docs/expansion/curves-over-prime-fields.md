@@ -49,7 +49,7 @@ Index `i` of `ap`, `bad`, `out` and `coeffs` stands for the integer `n = i + 1`.
   in `p + 1 - 2 r ..= p + 1 + 2 r`, `r = isqrt(p) + 1`. The table of baby steps is `work`,
   `point_count_work_len(p)` values (about `1.4 p^(1/4)`). When more than one candidate is left,
   further points of the curve are tested, and points of the quadratic twist with the order
-  `2 p + 2 - N`. If 200 points do not decide, the call returns `NoConvergence`.
+  `2 p + 2 - N`. If 200 points do not decide, the call returns `NoConvergence`. Each random point tries at most 1000 values of `x`; when none has a nonzero square right side (possible for a small `p`, on the curve or its twist), the call returns `NoConvergence` instead of looping. For `p < 101` the count is taken directly by the Legendre sum.
 - `a_p = p + 1 - count`, and `|a_p| <= 2 sqrt p` is checked.
 - `l_coefficients` uses `a(p^(k+1)) = a_p a(p^k) - p a(p^(k-1))` (no second part at a bad prime)
   and `a(m n) = a(m) a(n)` for coprime `m`, `n`.

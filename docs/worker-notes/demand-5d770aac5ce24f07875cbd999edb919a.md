@@ -10,3 +10,4 @@ package script ok (cargo clean -p needed for stale MANIFEST_DIR); remaining fail
 package test green: 460 tests. next: gate.sh step, release-ci.yml, capi test, changelog, trim support files
 - 2026-12-26T15:35:32Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-5d770aac5ce24f07875cbd999edb919a.md, tests/doc_examples.rs, tests/repo_doc_links.rs, tests/repo_sverif_audit.rs, tests/repo_uncertain_nome_docs.rs, tests/sverif.rs, tests/uncertain_nome.rs, tools/gate.sh, tools/package_test/run.sh.
 - 2026-12-26T15:36:32Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-5d770aac5ce24f07875cbd999edb919a.md, tests/doc_examples.rs, tests/repo_doc_links.rs, tests/repo_sverif_audit.rs, tests/repo_uncertain_nome_docs.rs, tests/sverif.rs, tests/uncertain_nome.rs, tools/gate.sh, tools/package_test/run.sh.
+gate step + Cargo include done; now release-ci.yml

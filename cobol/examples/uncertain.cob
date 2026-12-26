@@ -58,5 +58,7 @@ MAIN-PARA.
     END-IF
     IF WS-FAILS > 0
         MOVE 1 TO RETURN-CODE
+    ELSE
+        MOVE 0 TO RETURN-CODE
     END-IF
     STOP RUN.

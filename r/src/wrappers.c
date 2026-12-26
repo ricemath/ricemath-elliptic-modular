@@ -3,6 +3,8 @@
 #include <R_ext/Rdynload.h>
 #include <Rinternals.h>
 #include "ricemath_elliptic.h"
+#include "ricemath_elliptic_uncertain.h"
+#include <string.h>
 
 static double as_d(SEXP s)
 {
@@ -1269,6 +1271,87 @@ static SEXP w_version(void)
     return mkString(rm_elliptic_version());
 }
 
+/* Uncertain calls: one entry point for every _propagate function (all have the same signature). */
+typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *,
+                                int32_t *, double *, rm_elliptic_error_detail *);
+
+static const struct {
+    const char *name;
+    propagate_fn fn;
+    int outputs;
+} propagate_table[] = {
+    {"ellipk", rm_elliptic_ellipk_propagate, 1},
+    {"ellipe", rm_elliptic_ellipe_propagate, 1},
+    {"nome", rm_elliptic_nome_propagate, 1},
+    {"parameter_from_nome", rm_elliptic_parameter_from_nome_propagate, 1},
+    {"jacobi_sn", rm_elliptic_jacobi_sn_propagate, 1},
+    {"jacobi_cn", rm_elliptic_jacobi_cn_propagate, 1},
+    {"jacobi_dn", rm_elliptic_jacobi_dn_propagate, 1},
+    {"jacobi_am", rm_elliptic_jacobi_am_propagate, 1},
+    {"jacobi_sn_cn_dn", rm_elliptic_jacobi_sn_cn_dn_propagate, 3},
+    {"carlson_rf", rm_elliptic_carlson_rf_propagate, 1},
+    {"carlson_rd", rm_elliptic_carlson_rd_propagate, 1},
+    {"carlson_rc", rm_elliptic_carlson_rc_propagate, 1},
+    {"ellipf", rm_elliptic_ellipf_propagate, 1},
+    {"ellipe_incomplete", rm_elliptic_ellipe_incomplete_propagate, 1},
+    {"carlson_rj", rm_elliptic_carlson_rj_propagate, 1},
+    {"carlson_rg", rm_elliptic_carlson_rg_propagate, 1},
+    {"ellippi", rm_elliptic_ellippi_propagate, 1},
+    {"ellippi_incomplete", rm_elliptic_ellippi_incomplete_propagate, 1},
+    {"jacobi_sn_cn_dn_any_m", rm_elliptic_jacobi_sn_cn_dn_any_m_propagate, 3},
+    {"jacobi_sn_any_m", rm_elliptic_jacobi_sn_any_m_propagate, 1},
+    {"jacobi_cn_any_m", rm_elliptic_jacobi_cn_any_m_propagate, 1},
+    {"jacobi_dn_any_m", rm_elliptic_jacobi_dn_any_m_propagate, 1},
+    {"jacobi_arcsn", rm_elliptic_jacobi_arcsn_propagate, 1},
+    {"jacobi_arccn", rm_elliptic_jacobi_arccn_propagate, 1},
+    {"jacobi_arcdn", rm_elliptic_jacobi_arcdn_propagate, 1},
+    {"jacobi_epsilon", rm_elliptic_jacobi_epsilon_propagate, 1},
+    {"jacobi_zeta", rm_elliptic_jacobi_zeta_propagate, 1},
+    {NULL, NULL, 0}};
+
+/* w_propagate(name, values, std_devs, corr or NULL): list(std_dev, note, grad) or a failure.
+ * std_dev and note have one element for each output; grad is outputs x inputs, row-major. */
+static SEXP w_propagate(SEXP name, SEXP values, SEXP sds, SEXP corr)
+{
+    const char *want = CHAR(STRING_ELT(name, 0));
+    for (int i = 0; propagate_table[i].name != NULL; i++) {
+        if (strcmp(propagate_table[i].name, want) != 0) {
+            continue;
+        }
+        const int k = propagate_table[i].outputs;
+        const int n = LENGTH(values);
+        double out_v[3] = {0.0, 0.0, 0.0};
+        double out_s[3] = {0.0, 0.0, 0.0};
+        int32_t out_n[3] = {0, 0, 0};
+        double out_g[12] = {0.0};
+        rm_elliptic_error_detail d;
+        memset(&d, 0, sizeof d);
+        const double *c = isNull(corr) ? NULL : REAL(corr);
+        int32_t code = propagate_table[i].fn(REAL(values), REAL(sds), c, out_v, out_s, out_n, out_g, &d);
+        if (code) {
+            return failure(code, &d);
+        }
+        SEXP res = PROTECT(allocVector(VECSXP, 3));
+        SEXP rs = PROTECT(allocVector(REALSXP, k));
+        SEXP rn = PROTECT(allocVector(INTSXP, k));
+        SEXP rg = PROTECT(allocVector(REALSXP, (R_xlen_t)k * n));
+        for (int j = 0; j < k; j++) {
+            REAL(rs)[j] = out_s[j];
+            INTEGER(rn)[j] = out_n[j];
+        }
+        for (int j = 0; j < k * n; j++) {
+            REAL(rg)[j] = out_g[j];
+        }
+        SET_VECTOR_ELT(res, 0, rs);
+        SET_VECTOR_ELT(res, 1, rn);
+        SET_VECTOR_ELT(res, 2, rg);
+        UNPROTECT(4);
+        return res;
+    }
+    error("no uncertain form of %s", want);
+    return R_NilValue;
+}
+
 static const R_CallMethodDef calls[] = {
     {"w_ellipk", (DL_FUNC)&w_ellipk, 1},
     {"w_ellipk_f32", (DL_FUNC)&w_ellipk_f32, 1},
@@ -1378,6 +1461,7 @@ static const R_CallMethodDef calls[] = {
     {"w_weierstrass_zeta_f32", (DL_FUNC)&w_weierstrass_zeta_f32, 2},
     {"w_weierstrass_sigma", (DL_FUNC)&w_weierstrass_sigma, 2},
     {"w_weierstrass_sigma_f32", (DL_FUNC)&w_weierstrass_sigma_f32, 2},
+    {"w_propagate", (DL_FUNC)&w_propagate, 4},
     {"w_theta_q_max", (DL_FUNC)&w_theta_q_max, 0},
     {"w_reduce_max_steps", (DL_FUNC)&w_reduce_max_steps, 0},
     {"w_version", (DL_FUNC)&w_version, 0},

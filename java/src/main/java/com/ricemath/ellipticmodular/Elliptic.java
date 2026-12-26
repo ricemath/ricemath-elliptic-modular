@@ -1778,4 +1778,346 @@ public final class Elliptic {
             return Native.complexF32(o, 0);
         }
     }
+
+    /**
+     * Calls {@code ellipk} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult ellipk(Measured m) {
+        return Propagation.one("ellipk", new String[] {"m"}, m);
+    }
+    /**
+     * Calls {@code ellipe} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult ellipe(Measured m) {
+        return Propagation.one("ellipe", new String[] {"m"}, m);
+    }
+    /**
+     * Calls {@code nome} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult nome(Measured m) {
+        return Propagation.one("nome", new String[] {"m"}, m);
+    }
+    /**
+     * Calls {@code parameterFromNome} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param q measured input q
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult parameterFromNome(Measured q) {
+        return Propagation.one("parameter_from_nome", new String[] {"q"}, q);
+    }
+    /**
+     * Calls {@code jacobiSn} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiSn(Measured u, Measured m) {
+        return Propagation.one("jacobi_sn", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiCn} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiCn(Measured u, Measured m) {
+        return Propagation.one("jacobi_cn", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiDn} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiDn(Measured u, Measured m) {
+        return Propagation.one("jacobi_dn", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiAm} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiAm(Measured u, Measured m) {
+        return Propagation.one("jacobi_am", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code carlsonRf} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param y measured input y
+     * @param z measured input z
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult carlsonRf(Measured x, Measured y, Measured z) {
+        return Propagation.one("carlson_rf", new String[] {"x", "y", "z"}, x, y, z);
+    }
+    /**
+     * Calls {@code carlsonRd} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param y measured input y
+     * @param z measured input z
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult carlsonRd(Measured x, Measured y, Measured z) {
+        return Propagation.one("carlson_rd", new String[] {"x", "y", "z"}, x, y, z);
+    }
+    /**
+     * Calls {@code carlsonRc} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param y measured input y
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult carlsonRc(Measured x, Measured y) {
+        return Propagation.one("carlson_rc", new String[] {"x", "y"}, x, y);
+    }
+    /**
+     * Calls {@code carlsonRj} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param y measured input y
+     * @param z measured input z
+     * @param p measured input p
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult carlsonRj(Measured x, Measured y, Measured z, Measured p) {
+        return Propagation.one("carlson_rj", new String[] {"x", "y", "z", "p"}, x, y, z, p);
+    }
+    /**
+     * Calls {@code carlsonRg} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param y measured input y
+     * @param z measured input z
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult carlsonRg(Measured x, Measured y, Measured z) {
+        return Propagation.one("carlson_rg", new String[] {"x", "y", "z"}, x, y, z);
+    }
+    /**
+     * Calls {@code ellipf} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param phi measured input phi
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult ellipf(Measured phi, Measured m) {
+        return Propagation.one("ellipf", new String[] {"phi", "m"}, phi, m);
+    }
+    /**
+     * Calls {@code ellipeIncomplete} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param phi measured input phi
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult ellipeIncomplete(Measured phi, Measured m) {
+        return Propagation.one("ellipe_incomplete", new String[] {"phi", "m"}, phi, m);
+    }
+    /**
+     * Calls {@code ellippi} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param n measured input n
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult ellippi(Measured n, Measured m) {
+        return Propagation.one("ellippi", new String[] {"n", "m"}, n, m);
+    }
+    /**
+     * Calls {@code ellippiIncomplete} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param n measured input n
+     * @param phi measured input phi
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult ellippiIncomplete(Measured n, Measured phi, Measured m) {
+        return Propagation.one("ellippi_incomplete", new String[] {"n", "phi", "m"}, n, phi, m);
+    }
+    /**
+     * Calls {@code jacobiSnAnyM} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiSnAnyM(Measured u, Measured m) {
+        return Propagation.one("jacobi_sn_any_m", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiCnAnyM} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiCnAnyM(Measured u, Measured m) {
+        return Propagation.one("jacobi_cn_any_m", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiDnAnyM} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiDnAnyM(Measured u, Measured m) {
+        return Propagation.one("jacobi_dn_any_m", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiArcsn} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiArcsn(Measured x, Measured m) {
+        return Propagation.one("jacobi_arcsn", new String[] {"x", "m"}, x, m);
+    }
+    /**
+     * Calls {@code jacobiArccn} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiArccn(Measured x, Measured m) {
+        return Propagation.one("jacobi_arccn", new String[] {"x", "m"}, x, m);
+    }
+    /**
+     * Calls {@code jacobiArcdn} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param x measured input x
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiArcdn(Measured x, Measured m) {
+        return Propagation.one("jacobi_arcdn", new String[] {"x", "m"}, x, m);
+    }
+    /**
+     * Calls {@code jacobiEpsilon} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiEpsilon(Measured u, Measured m) {
+        return Propagation.one("jacobi_epsilon", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiZeta} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult jacobiZeta(Measured u, Measured m) {
+        return Propagation.one("jacobi_zeta", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiSnCnDn} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static SnCnDnMeasured jacobiSnCnDn(Measured u, Measured m) {
+        return Propagation.three("jacobi_sn_cn_dn", new String[] {"u", "m"}, u, m);
+    }
+    /**
+     * Calls {@code jacobiSnCnDnAnyM} with measured numbers. The value has the bits of the plain call.
+     * The arguments are in the order of the plain method.
+     *
+     * @param u measured input u
+     * @param m measured input m
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws EllipticException when the library rejects the input
+     */
+    public static SnCnDnMeasured jacobiSnCnDnAnyM(Measured u, Measured m) {
+        return Propagation.three("jacobi_sn_cn_dn_any_m", new String[] {"u", "m"}, u, m);
+    }
+
+    /**
+     * The lower-level call of every function with measured numbers: arrays in, correlation matrix.
+     *
+     * @param function the C name of the function without prefix and suffix, for example {@code jacobi_sn}
+     * @param value the nominal values, in the order of the plain method
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix (n x n, row-major) or null for the identity
+     * @return the results, one for each output
+     * @throws EllipticException when the library rejects the input
+     */
+    public static MeasuredResult[] propagate(String function, double[] value, double[] stdDev, double[] corr) {
+        int outputs = function.startsWith("jacobi_sn_cn_dn") ? 3 : 1;
+        return Propagation.propagate(function, new String[0], outputs, value, stdDev, corr);
+    }
 }

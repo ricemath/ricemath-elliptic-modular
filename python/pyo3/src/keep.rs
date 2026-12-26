@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function; nothing reads the array.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 113] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 132] = [
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipk as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipk_f32 as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipe as *mut ()),
@@ -119,6 +119,31 @@ pub(crate) static KEEP: [AtomicPtr<()>; 113] = [
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_weierstrass_zeta_f32 as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_weierstrass_sigma as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_weierstrass_sigma_f32 as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_discriminant as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_j_invariant as *mut ()),
+    AtomicPtr::new(
+        ricemath_elliptic_modular_capi::rm_elliptic_curve_j_invariant_fraction as *mut (),
+    ),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_is_on_curve as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_neg as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_add as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_double as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_scalar_mul as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_point_count as *mut ()),
+    AtomicPtr::new(
+        ricemath_elliptic_modular_capi::rm_elliptic_curve_point_count_legendre as *mut (),
+    ),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_point_count_bsgs as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_frobenius_trace as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_sato_tate_angle as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_euler_factor as *mut ()),
+    AtomicPtr::new(
+        ricemath_elliptic_modular_capi::rm_elliptic_curve_point_count_work_len as *mut (),
+    ),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_curve_is_prime as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_l_coefficients as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_l_series as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_l_value_at_1 as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_theta_q_max as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_reduce_max_steps as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_error_kind as *mut ()),

@@ -137,10 +137,10 @@ program uncertain_check
   if (st /= 0) call fail('correlated call')
   cm = reshape([1.0_dp, 2.0_dp, 2.0_dp, 1.0_dp], [2, 2])
   call carlson_rc(measured(1.0_dp, 0.01_dp), measured(2.0_dp, 0.01_dp), res, st, cm)
-  if (st /= ELLIPTIC_BAD_CORRELATION) call fail('bad correlation must be an error')
+  if (iand(st, 255_c_int32_t) /= ELLIPTIC_BAD_CORRELATION) call fail('bad correlation must be an error')
   ! A bad std_dev names std_dev: status BAD_STD_DEV.
   call ellipk(measured(0.5_dp, -1.0_dp), res, st)
-  if (st /= ELLIPTIC_BAD_STD_DEV) call fail('negative std_dev must be an error')
+  if (iand(st, 255_c_int32_t) /= ELLIPTIC_BAD_STD_DEV) call fail('negative std_dev must be an error')
   ! near_limit: m = 1 - 0.0005 with std_dev 0.001 gives a note and status 0.
   call ellipf(measured(0.3_dp, 0.0_dp), measured(0.9995_dp, 0.001_dp), res, st)
   if (st /= 0) call fail('near_limit status')

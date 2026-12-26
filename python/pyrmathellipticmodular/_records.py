@@ -1,6 +1,6 @@
 """Result records of the multi-value functions; shared by the ctypes layer and the pyo3 module."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -41,3 +41,14 @@ class Reduced:
     c: int
     d: int
     eta_root: int
+
+
+@dataclass(frozen=True)
+class SnCnDnUncertain(SnCnDn):
+    """The Jacobi sn, cn and dn of a call with uncertain inputs.
+
+    A field is an uncertain number, or None when it is unavailable; ``unavailable`` maps the
+    field name to the reason.
+    """
+
+    unavailable: dict[str, str] = field(default_factory=dict)

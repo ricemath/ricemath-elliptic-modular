@@ -17,6 +17,7 @@ citations:
   - source: "Carlson (1995), duplication for symmetric elliptic integrals; no source text read"
     locator: missing
     read: none
+    work: carlson1995
   - source: "mpmath elliprf, elliprd, elliprc, ellipf, ellipe: reference values only"
     locator: missing
     read: none

@@ -77,6 +77,11 @@ use crate::float::Float;
 /// [`crate::reduce_tau`] exposes the reduction matrix and eta root.
 ///
 /// Reading aid: [Wikipedia: Dedekind eta function](https://en.wikipedia.org/wiki/Dedekind_eta_function).
+///
+/// # References
+///
+/// - Method: `docs/methods/eta.md#dedekind_eta`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let tp = r.tau;
@@ -141,6 +146,11 @@ pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// evaluates eta at the same period ratio.
 ///
 /// Reading aid: [Wikipedia: Eisenstein series](https://en.wikipedia.org/wiki/Eisenstein_series).
+///
+/// # References
+///
+/// - Method: `docs/methods/eta.md#eisenstein_e2`
+/// - `dlmf` (formula), locator: missing; not read yet.
 pub fn eisenstein_e2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);

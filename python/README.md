@@ -1227,7 +1227,7 @@ The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/ma
 
 A plain call does not change. A caller who has a measured number can pass an object that has the attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in any argument, mixed with plain numbers. The package does not import that library. The names, the order of the inputs and the value of the result are the same.
 
-```python
+```text
 import pyrmathellipticmodular as em
 
 em.ellipk(0.5)                  # plain: 1.8540746773013717

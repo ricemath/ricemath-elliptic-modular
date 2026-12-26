@@ -148,7 +148,7 @@ fn discriminant_product<T: Float>(q: Complex<T>) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#eisenstein_e4`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (see-also), locator: missing; not read yet.
 pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -198,7 +198,7 @@ pub fn eisenstein_e4<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#eisenstein_e6`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (see-also), locator: missing; not read yet.
 pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -248,7 +248,7 @@ pub fn eisenstein_e6<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#modular_discriminant`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (see-also), locator: missing; not read yet.
 pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let s = r.automorphy_factor(tau);
@@ -328,7 +328,7 @@ pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#weierstrass_g2`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (see-also), locator: missing; not read yet.
 pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e4(tau)?.scale(T::from_f64(4.0) * pi2 * pi2 / T::from_f64(3.0)))
@@ -353,7 +353,7 @@ pub fn weierstrass_g2<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#weierstrass_g3`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (see-also), locator: missing; not read yet.
 pub fn weierstrass_g3<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let pi2 = T::PI * T::PI;
     value_c(eisenstein_e6(tau)?.scale(T::from_f64(8.0) * pi2 * pi2 * pi2 / T::from_f64(27.0)))

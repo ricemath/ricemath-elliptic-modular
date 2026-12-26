@@ -45,6 +45,10 @@ fn plan(p: u64) -> (u64, u64) {
 /// # See also
 ///
 /// [`CurveFp::point_count`]; [baby-step giant-step](https://en.wikipedia.org/wiki/Baby-step_giant-step).
+///
+/// # References
+///
+/// - Method: `docs/methods/curve.md#point_count_work_len`
 #[must_use]
 pub fn point_count_work_len(p: u64) -> usize {
     usize::try_from(plan(p).1).unwrap_or(usize::MAX)
@@ -114,6 +118,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::point_count`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefppoint_count_legendre`
     #[must_use]
     pub fn point_count_legendre(&self) -> u64 {
         let mut total = i64::try_from(self.p).unwrap_or(0) + 1;
@@ -151,6 +159,10 @@ impl CurveFp {
     ///
     /// [`crate::curve::frobenius_trace`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefppoint_count`
     pub fn point_count(&self, work: &mut [u64]) -> Result<u64, Error> {
         if self.p <= LEGENDRE_MAX {
             Ok(self.point_count_legendre())
@@ -192,6 +204,10 @@ impl CurveFp {
     ///
     /// [`CurveFp::point_count`].
     /// See also [elliptic curve](https://en.wikipedia.org/wiki/Elliptic_curve).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/curve.md#curvefppoint_count_bsgs`
     pub fn point_count_bsgs(&self, work: &mut [u64]) -> Result<u64, Error> {
         let p = self.p;
         if p < BSGS_MIN_P {

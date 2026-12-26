@@ -150,7 +150,9 @@ fn every_c_example_prints_the_documented_output() {
         .to_path_buf();
     let directory = std::env::temp_dir().join(format!("ricemath-c-page-{}", std::process::id()));
     fs::create_dir_all(&directory).unwrap();
-    let mut source = String::from("#include <stdio.h>\n#include \"ricemath_elliptic.h\"\n");
+    let mut source = String::from(
+        "#include <stdio.h>\n#include \"ricemath_elliptic.h\"\n#include \"ricemath_elliptic_uncertain.h\"\n",
+    );
     let mut expected = String::new();
     let blocks = examples(PAGE).unwrap();
     assert!(blocks.len() > 2);

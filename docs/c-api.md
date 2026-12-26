@@ -2916,6 +2916,121 @@ The project compared the functions in the table with high-precision reference va
 
 The largest error in this table is 18,140 times `eps * scale` for `double`, and 44.1 times `eps * scale` for `float`. Both occur in `jacobi_cn`. Here `eps` is the spacing of numbers near 1. The scale accounts for the size of the answer and its sensitivity to input rounding. Small values of cn near an odd multiple of K can lose more digits. These measurements cover the functions listed above. The report does not give a measured maximum for the additional functions on this page.
 
+## Numbers with an uncertainty
+
+This section is optional. It uses a second header, `ricemath_elliptic_uncertain.h`, that includes the plain header and does not change it. A measured input has a value and a standard deviation (`std_dev`). The uncertain call gives the same value as the plain call and the `std_dev` of the result.
+
+The types are `rm_measured` (input: `double value, std_dev`) and `rm_measured_out` (output: `double value, std_dev; int32_t note`). The `float` forms are `rm_measured_f32` and `rm_measured_out_f32`. Each function in the table of the scope page has three forms: the plain name, the name with `_u` (and `_f32_u`), and the name with `_propagate`.
+
+The plain call and the uncertain call side by side. The `std_dev` of an input is zero when the input is exact.
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic_uncertain.h"
+
+int main(void)
+{
+    double plain = 0;
+    rm_measured_out out;
+    rm_measured m = { 0.5, 0.01 };
+    int32_t code = rm_elliptic_ellipk(0.5, &plain, NULL);
+    if (code != 0) {
+        return 1;
+    }
+    code = rm_elliptic_ellipk_u(m, &out, NULL);
+    if (code != 0) {
+        printf("error code %d\n", (int)code);
+        return 1;
+    }
+    printf("plain K = %.10g\n", plain);
+    printf("K = %.10g, std_dev = %.6g, note = %d\n", out.value, out.std_dev, (int)out.note);
+    return 0;
+}
+```
+
+```text
+plain K = 1.854074677
+K = 1.854074677, std_dev = 0.00847213, note = 0
+```
+
+### How to read `note`
+
+After each call, read `note`. A call with a warning, or with some outputs unavailable, still returns status 0.
+
+- `note` is 0: nothing to report.
+- Otherwise `note` is `kind + 256 * (input position + 1)`. The input position is zero-based.
+- Kind 1 (`RM_ELLIPTIC_NOTE_NEAR_LIMIT`): the result is valid, but an input is near the edge of its range or at a seam.
+- Kind 2 (`RM_ELLIPTIC_NOTE_UNAVAILABLE`): `value` and `std_dev` are NaN.
+
+`rm_elliptic_note_text(note)` gives a text for any `note`. The text is static; do not free it.
+
+The next example has `m` = 0.99 with `std_dev` 0.01. K has a pole at `m` = 1, so the call warns about input 0.
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic_uncertain.h"
+
+int main(void)
+{
+    rm_measured_out out;
+    rm_measured m = { 0.99, 0.01 };
+    int32_t code = rm_elliptic_ellipk_u(m, &out, NULL);
+    if (code != 0) {
+        printf("error code %d\n", (int)code);
+        return 1;
+    }
+    if (out.note != 0) {
+        int32_t kind = out.note % 256;
+        int32_t position = out.note / 256 - 1;
+        printf("note %d: kind %d, input %d: %s\n", (int)out.note, (int)kind,
+               (int)position, rm_elliptic_note_text(out.note));
+    }
+    printf("K = %.10g, std_dev = %.6g\n", out.value, out.std_dev);
+    return 0;
+}
+```
+
+```text
+note 257: kind 1, input 0: near_limit: the result is valid
+K = 3.695637363, std_dev = 0.494463
+```
+
+### Errors of the uncertain calls
+
+The error codes of the Errors section apply. Three kinds are new: `bad_std_dev` (8, a `std_dev` that is negative, infinite or NaN; the `detail` field is `std_dev`), `bad_correlation` (9) and `unavailable` (10, no output has an uncertain value). An error writes nothing to the outputs.
+
+### The `_propagate` form
+
+The `_propagate` form is the lower-level call. It takes arrays: `value` and `std_dev` (one entry per input), an optional `corr` matrix (inputs x inputs, row-major; NULL means independent inputs), and writes `out_value`, `out_std_dev`, `out_note` and an optional `out_grad` (outputs x inputs, row-major; NULL to skip). `detail` may be NULL. The example links the two inputs of `ellipf` with a correlation of 0.5.
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic_uncertain.h"
+
+int main(void)
+{
+    double value[2] = { 0.7, 0.5 };
+    double std_dev[2] = { 0.01, 0.02 };
+    double corr[4] = { 1.0, 0.5, 0.5, 1.0 };
+    double out_value = 0, out_std_dev = 0, grad[2] = { 0, 0 };
+    int32_t note = 0;
+    int32_t code = rm_elliptic_ellipf_propagate(value, std_dev, corr, &out_value,
+                                                &out_std_dev, &note, grad, NULL);
+    if (code != 0) {
+        printf("error code %d\n", (int)code);
+        return 1;
+    }
+    printf("F = %.10g, std_dev = %.6g, note = %d\n", out_value, out_std_dev, (int)note);
+    printf("dF/dphi = %.6g, dF/dm = %.6g\n", grad[0], grad[1]);
+    return 0;
+}
+```
+
+```text
+F = 0.7287703057, std_dev = 0.0119262, note = 0
+dF/dphi = 1.12332, dF/dm = 0.0641215
+```
+
 ## Release notes
 
 - **Unreleased:** the C library is in this repository. It is in no package registry. Build it from a checkout, as the Install section says.

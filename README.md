@@ -1159,6 +1159,7 @@ The crate allocates no memory and forbids unsafe code.
 
 You do not need this section to use the library. The calls above stay as they are.
 If an input is a measured number, you can pass a value and a standard deviation, and get both back.
+The `Measured` type is shared by the ricemath libraries (crate `ricemath-core`), so a measured value of another ricemath library needs no conversion.
 
 | Plain call | Uncertain call |
 |---|---|
@@ -1217,4 +1218,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-<!-- bibliography-line --> Sources: 25 of 159 public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/bibliography.md).
+<!-- bibliography-line --> Sources: 21 of 155 public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/bibliography.md).

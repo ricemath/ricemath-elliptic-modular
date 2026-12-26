@@ -653,6 +653,8 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 ## Uncertain forms (Rust)
 
+The `Measured` type is shared by the ricemath libraries: it comes from the crate `ricemath-core` (`ricemath_core::measured`), so a measured value of this library goes into another ricemath library with no conversion.
+
 Each function below has a plain call, shown first in its own section, and an uncertain call. The uncertain call takes one `Measured` argument (value and standard deviation) for each real input and gives the same value with a standard deviation. The `_propagate` form takes arrays and an optional correlation matrix and gives the gradient too.
 
 | Plain call | Uncertain call | Warning `near_limit` | Output unavailable |

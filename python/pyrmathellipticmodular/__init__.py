@@ -6,7 +6,7 @@ ctypes layer over the C library. Both have the same names, signatures and error 
 
 import importlib
 
-from . import _records
+from . import _curve, _records
 
 _RECORDS = {
     "SnCnDn": _records.SnCnDn,
@@ -56,4 +56,6 @@ else:
         | {e.__name__: e for e in _errors.ERRORS}
         | _functions.EXPORTED
     )
+
+_exports = _exports | {name: getattr(_curve, name) for name in _curve.__all__}
 globals().update(_exports, __all__=list(_exports))

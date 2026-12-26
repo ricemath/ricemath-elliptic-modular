@@ -205,18 +205,25 @@ static int reference_row(HMODULE module, const char *name, const double *a, cons
     check(fabs(got - want) <= 1e-6 * fabs(want) + 1e-12 || cells[2].val.str[0] != 0 || got >= want, with_u);
     return 1;
 }
+/* Reads the tab separated fields of one reference row; returns the number of inputs, or 0 when the row has no gradient. */
+static size_t parse_reference(char *line, char **name, double *a, double *g) {
+    char *save = NULL; char *columns[9]; size_t count = 0; size_t na = 0; size_t ng = 0;
+    for (char *field = strtok_r(line, "\t\n", &save); field != NULL && count < 9; field = strtok_r(NULL, "\t\n", &save)) { columns[count++] = field; }
+    if (count < 9) { return 0; }
+    *name = columns[0];
+    for (size_t i = 1; i <= 4; ++i) { if (strcmp(columns[i], "-") != 0) { a[na++] = strtod(columns[i], NULL); } }
+    for (size_t i = 5; i <= 8; ++i) { if (strcmp(columns[i], "-") != 0) { g[ng++] = strtod(columns[i], NULL); } }
+    return na == ng ? na : 0;
+}
 static void test_uncertain(HMODULE module, const char *path) {
     char line[1024]; unsigned rows = 0; FILE *file = fopen(path, "r");
     check(file != NULL, "uncertain reference file");
     if (file == NULL) { return; }
     while (fgets(line, sizeof(line), file) != NULL) {
-        char *field; char *save = NULL; char *columns[9]; size_t count = 0; double a[4]; double g[4]; size_t na = 0; size_t ng = 0;
+        char *name = NULL; double a[4] = {0}; double g[4] = {0}; size_t n;
         if (line[0] == '#' || line[0] == '\n') { continue; }
-        for (field = strtok_r(line, "\t\n", &save); field != NULL && count < 9; field = strtok_r(NULL, "\t\n", &save)) { columns[count++] = field; }
-        if (count < 9) { continue; }
-        for (size_t i = 1; i <= 4; ++i) { if (strcmp(columns[i], "-") != 0) { a[na++] = strtod(columns[i], NULL); } }
-        for (size_t i = 5; i <= 8; ++i) { if (strcmp(columns[i], "-") != 0) { g[ng++] = strtod(columns[i], NULL); } }
-        if (na == ng && na > 0 && reference_row(module, columns[0], a, g, na)) { ++rows; }
+        n = parse_reference(line, &name, a, g);
+        if (n > 0 && reference_row(module, name, a, g, n)) { ++rows; }
     }
     (void)fclose(file);
     check(rows > 50, "uncertain reference rows replayed");

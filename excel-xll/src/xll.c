@@ -95,24 +95,26 @@ static void text(XLOPER12 *operand, XCHAR *buffer, const char *value);
 typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_elliptic_error_detail *);
 static _Thread_local XLOPER12 ucells[9];
 static _Thread_local XCHAR unotes[3][256];
+static int32_t uncertain_error(int32_t code) {
+    const int32_t kind = rm_elliptic_error_kind(code);
+    if (kind == RM_ELLIPTIC_UNAVAILABLE) { return xlerrNA; }
+    if (kind == RM_ELLIPTIC_BAD_STD_DEV || kind == RM_ELLIPTIC_BAD_CORRELATION) { return xlerrNum; }
+    return kind == RM_ELLIPTIC_INVALID_INPUT || kind == RM_ELLIPTIC_NO_VALUE ? xlerrNum : xlerrValue;
+}
+static void uncertain_row(size_t k, double value, double deviation, int32_t note) {
+    const int unavailable = (note & 255) == RM_ELLIPTIC_NOTE_UNAVAILABLE;
+    for (size_t j = 0; j < 2; ++j) {
+        XLOPER12 *cell = &ucells[k * 3 + j];
+        cell->xltype = unavailable ? xltypeErr : xltypeNum;
+        if (unavailable) { cell->val.err = xlerrNA; } else { cell->val.num = j == 0 ? value : deviation; }
+    }
+    text(&ucells[k * 3 + 2], unotes[k], note == 0 ? "" : rm_elliptic_note_text(note));
+}
 static XLOPER12 *uncertain(propagate_fn call, const double *in, size_t inputs, size_t outputs) {
     double values[3] = {0}; double deviations[3] = {0}; int32_t notes[3] = {0};
     int32_t code = call(in, in + inputs, NULL, values, deviations, notes, NULL, NULL);
-    if (code != 0) {
-        const int32_t kind = rm_elliptic_error_kind(code);
-        result.xltype = xltypeErr;
-        result.val.err = kind == RM_ELLIPTIC_UNAVAILABLE ? xlerrNA : (kind == RM_ELLIPTIC_BAD_STD_DEV || kind == RM_ELLIPTIC_BAD_CORRELATION || kind == RM_ELLIPTIC_INVALID_INPUT || kind == RM_ELLIPTIC_NO_VALUE ? xlerrNum : xlerrValue);
-        return &result;
-    }
-    for (size_t k = 0; k < outputs; ++k) {
-        const int unavailable = (notes[k] & 255) == RM_ELLIPTIC_NOTE_UNAVAILABLE;
-        for (size_t j = 0; j < 2; ++j) {
-            XLOPER12 *cell = &ucells[k * 3 + j];
-            cell->xltype = unavailable ? xltypeErr : xltypeNum;
-            if (unavailable) { cell->val.err = xlerrNA; } else { cell->val.num = j == 0 ? values[k] : deviations[k]; }
-        }
-        text(&ucells[k * 3 + 2], unotes[k], notes[k] == 0 ? "" : rm_elliptic_note_text(notes[k]));
-    }
+    if (code != 0) { result.xltype = xltypeErr; result.val.err = uncertain_error(code); return &result; }
+    for (size_t k = 0; k < outputs; ++k) { uncertain_row(k, values[k], deviations[k], notes[k]); }
     result.xltype = xltypeMulti; result.val.array.lparray = ucells;
     result.val.array.rows = (int32_t)outputs; result.val.array.columns = 3; return &result;
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python and R: the 27 real-input functions of `docs/uncertainty-scope.md` accept numbers with an uncertainty under the same name. Python takes any object with the attributes `nominal` and `std_dev` (no import, no dependency); R takes the S3 class `uncertain` (no new Imports). The value has the bits of the plain call; the result is `value + sum(g[i] * (x[i] - nominal))` with the operators of the caller's objects, and the gradient, the `near_limit` warning (`NearLimitWarning` in Python, class `near_limit` in R) and the unavailable outputs come from the C `_propagate` functions. Tests: `python/tests/test_uncertain.py`, `r/tests/testthat/test-uncertain.R`. The plain calls do not change.
 - Python (ctypes layer): the curve functions (`curve_*`, `frobenius_trace`, `sato_tate_angle`, `euler_factor`, `l_coefficients`, `l_series`, `l_value_at_1`), test `python/tests/test_curve.py`
 - C library: exports for the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`), `double` only; `tools/gen_capi.py` writes them to the header. Other languages follow in later tasks.
 - C library: new C99 test `capi/tests/uncertain/calls.c` (reference replay in the `_u` and `_propagate` forms, NULL pointers, near_limit, corner, jump, errors and 4 threads; run by `tools/gate.sh`). `docs/c-api.md` has a new later section "Numbers with an uncertainty". The plain part of the page does not change.

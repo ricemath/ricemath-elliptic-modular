@@ -4,3 +4,4 @@ read wasm lib.rs, js wrapper; plan: encode u64/i64 as hi/lo f64 pairs in args/re
 wasm lib.rs: curve fns 54..72 added (hi/lo f64 pairs); next build, then JS wrapper
 committed wasm rust part; next js wrapper+d.ts
 js wrapper + d.ts written; building wasm, tsc, check-types
+wasm+js done & tested (wasm/tests/curve.mjs). next: run other wasm tests, excel, docs

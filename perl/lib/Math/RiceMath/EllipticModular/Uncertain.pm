@@ -81,30 +81,41 @@ sub _measured {
     return ( $arg->{value}, $s );
 }
 
-# Five-point derivative; the step shrinks toward the edge of the domain, where a one-sided
-# five-point formula is used.
+# Five-point derivative with a step that halves until two steps agree. Near the edge of the
+# domain a one-sided five-point formula is used.
 sub _partial {
     my ( $plain, $x, $i, $k ) = @_;
-    my $h = 1e-3 * ( abs( $x->[$i] ) > 1 ? abs $x->[$i] : 1 );
-    for ( 1 .. 40 ) {
-        my $at = sub {
-            my ($d) = @_;
-            my @v = @{$x};
-            $v[$i] += $d;
-            my @r = eval { $plain->(@v) };
-            return if $@ || @r < $k + 1 && $k > 0;
-            return $r[$k];
-        };
-        my @c = map { $at->( $_ * $h ) } ( -2, -1, 1, 2 );
-        return ( $c[0] - 8 * $c[1] + 8 * $c[2] - $c[3] ) / ( 12 * $h ) if 4 == grep { defined } @c;
-        my @f = map { $at->( $_ * $h ) } ( 1, 2, 3, 4 );
-        return ( -25 * _v( $x, $plain, $i, $k ) + 48 * $f[0] - 36 * $f[1] + 16 * $f[2] - 3 * $f[3] ) / ( 12 * $h )
-            if 4 == grep { defined } @f;
-        my @b = map { $at->( -$_ * $h ) } ( 1, 2, 3, 4 );
-        return ( 25 * _v( $x, $plain, $i, $k ) - 48 * $b[0] + 36 * $b[1] - 16 * $b[2] + 3 * $b[3] ) / ( 12 * $h )
-            if 4 == grep { defined } @b;
+    my $h    = 1e-3 * ( abs( $x->[$i] ) > 1 ? abs $x->[$i] : 1 );
+    my $last = _stencil( $plain, $x, $i, $k, $h );
+    for ( 1 .. 20 ) {
         $h /= 2;
+        my $d = _stencil( $plain, $x, $i, $k, $h );
+        return $last if !defined $d;
+        return $d if defined $last && abs( $d - $last ) <= 1e-10 * abs($d) + 1e-14;
+        $last = $d;
     }
+    return $last;
+}
+
+sub _stencil {
+    my ( $plain, $x, $i, $k, $h ) = @_;
+    my $at = sub {
+        my ($d) = @_;
+        my @v = @{$x};
+        $v[$i] += $d;
+        my @r = eval { $plain->(@v) };
+        return if $@;
+        return $r[$k];
+    };
+    my @c = map { $at->( $_ * $h ) } ( -2, -1, 1, 2 );
+    return ( $c[0] - 8 * $c[1] + 8 * $c[2] - $c[3] ) / ( 12 * $h ) if 4 == grep { defined } @c;
+    my $v0 = _v( $x, $plain, $i, $k );
+    my @f  = map { $at->( $_ * $h ) } ( 1, 2, 3, 4 );
+    return ( -25 * $v0 + 48 * $f[0] - 36 * $f[1] + 16 * $f[2] - 3 * $f[3] ) / ( 12 * $h )
+        if 4 == grep { defined } @f;
+    my @b = map { $at->( -$_ * $h ) } ( 1, 2, 3, 4 );
+    return ( 25 * $v0 - 48 * $b[0] + 36 * $b[1] - 16 * $b[2] + 3 * $b[3] ) / ( 12 * $h )
+        if 4 == grep { defined } @b;
     return;
 }
 

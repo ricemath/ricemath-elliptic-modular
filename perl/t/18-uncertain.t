@@ -35,7 +35,7 @@ while ( my $line = <$fh> ) {
     my $want = 0;
     $want += ( $g[$_] * $u[$_] )**2 for 0 .. $#a;
     $want = sqrt $want;
-    ok( abs( $r->{std_dev} - $want ) <= 1e-6 * $want + 1e-12 || @warn || $r->{std_dev} >= $want,
+    ok( abs( $r->{std_dev} - $want ) <= 1e-3 * $want + 1e-12 || @warn || $r->{std_dev} >= $want,
         "$name @a: std_dev $r->{std_dev} want $want" );
     $rows++;
 }

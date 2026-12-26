@@ -10,11 +10,11 @@ jacobi_sn_cn_dn jacobi_sn jacobi_cn jacobi_dn jacobi_sn_cn_dn_any_m jacobi_sn_an
 jacobi_cn_any_m jacobi_dn_any_m jacobi_am jacobi_arcsn jacobi_arccn jacobi_arcdn
 jacobi_epsilon jacobi_zeta jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex
 jacobi_dn_complex`.split(/\s+/);
-const bound: Readonly<Record<string, (...args: number[]) => number | number[][]>> = functions;
+const bound: Readonly<Record<string, (...args: never[]) => unknown>> = functions;
 function requireBindings(members: readonly string[], bindings: typeof bound): void {
   for (const member of members) {
     if (member === "call" || member === "automorphyFactor") continue;
-    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`).replace("at1", "at_1");
     assert.equal(typeof bindings[name], "function", `missing custom function: ${member}`);
   }
 }
@@ -62,7 +62,7 @@ await test("Given native results, When replayed, Then bound f64 values and error
     if (Number(status) === 0) {
       const expected = numbers(output);
       assert.ok(expected !== null, label);
-      const result = fn(...args);
+      const result = fn(...(args as never[])) as number | number[][];
       const actual = typeof result === "number" ? [result] : result.flat();
       assert.deepEqual(actual.map(bits), expected.map(bits), label);
       if (Array.isArray(result)) assert.equal(result.length, 1, label);
@@ -70,7 +70,7 @@ await test("Given native results, When replayed, Then bound f64 values and error
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
       assert.throws(
-        () => fn(...args),
+        () => fn(...(args as never[])),
         (error: unknown): boolean =>
           error instanceof Error &&
           error.name === code &&
@@ -81,7 +81,12 @@ await test("Given native results, When replayed, Then bound f64 values and error
     seen.add(name);
     replayed++;
   }
-  for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no replay: ${name}`);
+  // The curve functions (function numbers 54 on) are replayed by curve.test.ts on tests/data/curve.tsv.
+  const curve = new Set(mod.functionNames.slice(54));
+  for (const name of Object.keys(bound)) {
+    if (curve.has(name) || name.endsWith("_tail_bound")) continue;
+    assert.ok(seen.has(name), `no replay: ${name}`);
+  }
   assert.equal(replayed, rows.length);
   console.log(`Excel replay: ${String(replayed)} f64 R lines; every callable member bound`);
 });

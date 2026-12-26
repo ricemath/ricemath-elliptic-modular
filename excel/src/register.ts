@@ -3,7 +3,7 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => number | number[][]): void;
+  associate(id: string, fn: (...args: never[]) => number | string | boolean | (number | string)[][]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -61,6 +61,27 @@ export const registrations = {
   WEIERSTRASS_P_PRIME: functions.weierstrass_p_prime,
   WEIERSTRASS_ZETA: functions.weierstrass_zeta,
   WEIERSTRASS_SIGMA: functions.weierstrass_sigma,
+  CURVE_DISCRIMINANT: functions.curve_discriminant,
+  CURVE_J_INVARIANT: functions.curve_j_invariant,
+  CURVE_J_INVARIANT_FRACTION: functions.curve_j_invariant_fraction,
+  CURVE_IS_ON_CURVE: functions.curve_is_on_curve,
+  CURVE_NEG: functions.curve_neg,
+  CURVE_ADD: functions.curve_add,
+  CURVE_DOUBLE: functions.curve_double,
+  CURVE_SCALAR_MUL: functions.curve_scalar_mul,
+  CURVE_POINT_COUNT: functions.curve_point_count,
+  CURVE_POINT_COUNT_LEGENDRE: functions.curve_point_count_legendre,
+  CURVE_POINT_COUNT_BSGS: functions.curve_point_count_bsgs,
+  CURVE_POINT_COUNT_WORK_LEN: functions.curve_point_count_work_len,
+  CURVE_IS_PRIME: functions.curve_is_prime,
+  FROBENIUS_TRACE: functions.frobenius_trace,
+  SATO_TATE_ANGLE: functions.sato_tate_angle,
+  EULER_FACTOR: functions.euler_factor,
+  L_COEFFICIENTS: functions.l_coefficients,
+  L_SERIES: functions.l_series,
+  L_SERIES_TAIL_BOUND: functions.l_series_tail_bound,
+  L_VALUE_AT_1: functions.l_value_at_1,
+  L_VALUE_AT_1_TAIL_BOUND: functions.l_value_at_1_tail_bound,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_elliptic_modular_wasm.wasm", import.meta.url));

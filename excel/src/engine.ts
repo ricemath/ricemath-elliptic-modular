@@ -54,3 +54,8 @@ export function call<T>(fn: () => T): T {
     throw factory(numeric ? "#NUM!" : "#VALUE!", describe(error));
   }
 }
+
+/** Throws the Excel error `code` for an input that the add-in refuses before the module runs. */
+export function refuse(code: ExcelErrorCode, message: string): never {
+  throw factory(code, message);
+}

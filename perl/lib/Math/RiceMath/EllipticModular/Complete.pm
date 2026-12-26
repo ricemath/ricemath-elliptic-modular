@@ -297,6 +297,11 @@ sub ellippi_incomplete {
     return _value( $local + 2 * $j * ellippi( $n, $m ) );
 }
 
+require Math::RiceMath::EllipticModular::Uncertain;
+Math::RiceMath::EllipticModular::Uncertain::install( __PACKAGE__,
+    qw(ellipk ellipe carlson_rf carlson_rd carlson_rc ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete)
+);
+
 1;
 
 __END__

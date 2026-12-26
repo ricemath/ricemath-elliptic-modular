@@ -215,6 +215,25 @@ through modular transformation. Weierstrass periods are 1 and `tau`.
 | `weierstrass_zeta_f32` | `rm_elliptic_weierstrass_zeta_f32` | (z, tau) → complex |
 | `weierstrass_sigma` | `rm_elliptic_weierstrass_sigma` | (z, tau) → complex |
 | `weierstrass_sigma_f32` | `rm_elliptic_weierstrass_sigma_f32` | (z, tau) → complex |
+| `curve_discriminant` | `rm_elliptic_curve_discriminant` | (a, b) → int |
+| `curve_j_invariant` | `rm_elliptic_curve_j_invariant` | (a, b) → float |
+| `curve_j_invariant_fraction` | `rm_elliptic_curve_j_invariant_fraction` | (a, b) → tuple[int, int] |
+| `curve_is_on_curve` | `rm_elliptic_curve_is_on_curve` | (a, b, p, point, int] | None) → bool |
+| `curve_neg` | `rm_elliptic_curve_neg` | (a, b, p, point, int] | None) → tuple[int, int] | None |
+| `curve_double` | `rm_elliptic_curve_double` | (a, b, p, point, int] | None) → tuple[int, int] | None |
+| `curve_add` | `rm_elliptic_curve_add` | (a, b, p, p1, int] | None, p2, int] | None) → tuple[int, int] | None |
+| `curve_scalar_mul` | `rm_elliptic_curve_scalar_mul` | (a, b, p, point, int] | None, k) → tuple[int, int] | None |
+| `curve_point_count_work_len` | `rm_elliptic_curve_point_count_work_len` | (p) → int |
+| `curve_is_prime` | `rm_elliptic_curve_is_prime` | (n) → bool |
+| `curve_point_count` | `rm_elliptic_curve_point_count` | (a, b, p) → int |
+| `curve_point_count_legendre` | `rm_elliptic_curve_point_count_legendre` | (a, b, p) → int |
+| `curve_point_count_bsgs` | `rm_elliptic_curve_point_count_bsgs` | (a, b, p) → int |
+| `frobenius_trace` | `rm_elliptic_frobenius_trace` | (p, count) → int |
+| `sato_tate_angle` | `rm_elliptic_sato_tate_angle` | (a_p, p) → float |
+| `euler_factor` | `rm_elliptic_euler_factor` | (a_p, p, good, s) → float |
+| `l_coefficients` | `rm_elliptic_l_coefficients` | (ap, bad) → list[int] |
+| `l_series` | `rm_elliptic_l_series` | (coeffs, s) → tuple[float, float] |
+| `l_value_at_1` | `rm_elliptic_l_value_at_1` | (coeffs, conductor, root_number) → tuple[float, float] |
 
 `__version__` reports `rm_elliptic_version()` as a string. It is metadata outside
 `__all__`. C helpers for the theta limit, reduction limit, and automorphy factor
@@ -233,6 +252,30 @@ The optional attributes `expected`, `found`, `index`, `expected_value`, and
 `found_value` exist only when their corresponding C detail bits are set. An
 absent field name or reason is an empty string. No shared last-error record is
 used.
+
+## Curves over a prime field
+
+These functions work on `y^2 = x^3 + a x + b` with whole-number `a` and `b`. They have no `float` form. A point is `None` (the point at infinity) or a pair `(x, y)` of whole numbers. They need the C library (ctypes layer); the pyo3 module has no curve functions yet, but the package gives these names in both cases.
+
+```python
+import pyrmathellipticmodular as m
+
+m.curve_point_count(-16, 16, 101)         # 99, the number of points over F_101
+m.frobenius_trace(101, 99)                # 3, which is 101 + 1 - 99
+m.curve_scalar_mul(1, 1, 101, (0, 1), 2)  # (76, 62)
+m.sato_tate_angle(-2, 5)                  # 2.0344439357957027
+```
+
+| Function | What it gives |
+|---|---|
+| `curve_discriminant(a, b)`, `curve_j_invariant(a, b)`, `curve_j_invariant_fraction(a, b)` | exact discriminant, j-invariant as float, as reduced `(num, den)` |
+| `curve_is_on_curve(a, b, p, pt)`, `curve_neg`, `curve_double`, `curve_add(a, b, p, p1, p2)`, `curve_scalar_mul(a, b, p, pt, k)` | point arithmetic over `F_p` |
+| `curve_point_count`, `curve_point_count_legendre`, `curve_point_count_bsgs` `(a, b, p)` | number of points; the work memory is made for you |
+| `curve_point_count_work_len(p)`, `curve_is_prime(n)` | work length, primality |
+| `frobenius_trace(p, count)`, `sato_tate_angle(a_p, p)`, `euler_factor(a_p, p, good, s)` | trace, angle, Euler factor |
+| `l_coefficients(ap, bad)`, `l_series(coeffs, s)`, `l_value_at_1(coeffs, conductor, root_number)` | coefficients; `(value, tail_bound)` |
+
+An invalid input (for example `p` not prime) raises `InvalidInputError`. The test is `python/tests/test_curve.py`; it reads `tests/data/curve.tsv` in place.
 
 ## Threads
 

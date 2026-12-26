@@ -21,7 +21,7 @@ Publication data checked: Crossref register, 2026-12-25 (publication data only; 
 ## dlmf
 
 NIST Digital Library of Mathematical Functions (n.d.). NIST Digital Library of Mathematical Functions, chapters 19 to 23.
-Publication data checked: no.
+Publication data checked: 2026-12-26.
 
 - `carlson_rc`: read directly
 - `carlson_rd`: read directly

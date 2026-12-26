@@ -123,9 +123,7 @@ ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list that tests read; a name ending in / is a folder.
-EXTRA = ("PLAN.md", "spec/", "docs/guide/", "tools/lint/check_fn_docs.py") + tuple(
-    f"docs/{name}" for name in ("c-api.md", "excel-xll.md", "excel.md", "go.md", "matlab.md", "perl.md",
-                                "platforms.md", "python.md", "validation-report.json", "wasm.md"))
+EXTRA = ("PLAN.md", "spec/", "docs/guide/")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 
@@ -165,6 +163,9 @@ if size > LIMIT:
     fail(f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
+
+step "crates.io package: unpacked outside the repository, cargo test with no python3, node or git"
+bash tools/package_test/run.sh
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py

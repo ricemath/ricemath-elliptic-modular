@@ -1,5 +1,6 @@
 //! The `_u` and `_propagate` forms of `nome` and `parameter_from_nome`, and the check that
-//! each of the 16 functions of the row has its forms and its documentation.
+//! each of the 16 functions of the row has its forms. The documentation check is in
+//! `repo_uncertain_nome_docs.rs`, which reads files of the repository.
 
 use ricemath_elliptic_modular::Error;
 use ricemath_elliptic_modular::jacobi::*;
@@ -195,9 +196,6 @@ fn std_dev_agrees_with_monte_carlo_away_from_seams() {
     assert!((u.std_dev - r).abs() <= 0.03 * r);
 }
 
-const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
-const PAGE: &str = include_str!("../docs/pages/functions.md");
-
 /// True when the `_u` and the `_propagate` form of a function can be called.
 macro_rules! forms {
     ($u:ident, $p:ident, $args:expr, $($m:expr),+) => {
@@ -282,7 +280,7 @@ fn jacobi_table() -> Vec<(&'static str, bool)> {
 }
 
 #[test]
-fn all_sixteen_functions_have_their_forms_and_documentation() {
+fn all_sixteen_functions_have_their_forms() {
     let (a, one) = (m(0.3, 0.001), ([0.3_f64], [0.001]));
     let mut table = jacobi_table();
     table.push(("nome", forms!(nome_u, nome_propagate, one, a)));
@@ -293,16 +291,5 @@ fn all_sixteen_functions_have_their_forms_and_documentation() {
     assert_eq!(table.len(), 16);
     for (name, callable) in table {
         assert!(callable, "{name}: a form cannot be called");
-        let row = format!("| `{name}` | yes");
-        assert!(
-            SCOPE.contains(&row),
-            "{name} is not in docs/uncertainty-scope.md"
-        );
-        let page = format!("`{name}_u(");
-        assert!(
-            PAGE.contains(&page),
-            "{name} is not in docs/pages/functions.md"
-        );
     }
-    assert!(PAGE.contains("The `_propagate` form takes arrays"));
 }

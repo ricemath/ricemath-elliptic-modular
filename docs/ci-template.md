@@ -52,3 +52,11 @@ The publish job uses the `crates-io` environment and the organisation token.
 
 The `jobs:` part of `docs/sources/ci-template/c-release.yml` follows `.github/workflows/c-release.yml`
 (owner decision D214): it adds the Windows ARM64 archive, the `x86-64-v3` and `x86-64-v4` archives and the replay step.
+
+## Tests of the package
+
+Each platform job tests the core crate from the unpacked package: `cargo package --no-verify --allow-dirty --locked`,
+one `.crate` file (the native and Alpine jobs check this), `tar -xzf` into a folder outside the repository,
+then `cargo test --release` there (`cross test` in the emulated job, with `CROSS_CONFIG` set to `.github/cross.toml`).
+On Windows the path goes through `cygpath -u`. The other crates of the workspace keep their function tests on the
+native systems and in Alpine. Tests that check files of the repository stay out of the package.

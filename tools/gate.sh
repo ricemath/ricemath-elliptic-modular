@@ -297,6 +297,10 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 
+step "C library: C99 test of the uncertain calls, reference replay and 4 threads"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain/calls.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/uncertain_calls
+target/capi/uncertain_calls tests/data/uncertain_reference.tsv
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm -o target/capi/example
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_elliptic_modular_capi -lm -o target/capi/example-shared

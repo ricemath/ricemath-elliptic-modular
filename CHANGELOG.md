@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JavaScript, Perl and MATLAB: the real functions accept a record `{value, stdDev}` (JavaScript), `{ value => ..., std_dev => ... }` (Perl) or a struct with `value` and `std_dev` (MATLAB) for any argument, and return the value, `std_dev`, gradient, warnings and unavailable outputs. Plain calls do not change. The WebAssembly module has the new export `rm_elliptic_wasm_propagate`; the Perl gradient comes from numeric differences and has no seam detection.
+
 - C library: new C99 test `capi/tests/uncertain/calls.c` (reference replay in the `_u` and `_propagate` forms, NULL pointers, near_limit, corner, jump, errors and 4 threads; run by `tools/gate.sh`). `docs/c-api.md` has a new later section "Numbers with an uncertainty". The plain part of the page does not change.
 - C library: `_u`, `_f32_u` and `_propagate` exports for the 27 in-scope functions (declared in `ricemath_elliptic_uncertain.h`). `_u` takes `rm_measured` inputs and writes an `rm_measured_out` (or `rm_elliptic_sn_cn_dn_measured`); `_propagate` takes arrays, an optional `corr` matrix and an optional `out_grad`. New error kinds: `bad_std_dev` (8), `bad_correlation` (9), `unavailable` (10). Existing kinds, plain functions and the plain header do not change. Tests: `capi/tests/uncertain_calls.rs`.
 - C library: new optional header `capi/include/ricemath_elliptic_uncertain.h` with the guarded types `rm_measured`, `rm_measured_out` and their `f32` forms (frozen layout), the note kinds `near_limit` and `unavailable`, and `rm_elliptic_note_text`. The release archive ships it. The plain header does not change.

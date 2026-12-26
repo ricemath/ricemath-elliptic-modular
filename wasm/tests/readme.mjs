@@ -12,7 +12,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const OLD_REPOSITORY = 'ricemath-elliptic-modular-rust';
 const SECTIONS = ['# @ricemath/elliptic-modular, for JavaScript and TypeScript', '## Install', '## Quick start',
-  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Functions', '## Errors', '## Numbers with an uncertainty', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 export function checkReadme(text) {
   const lines = text.split('\n');

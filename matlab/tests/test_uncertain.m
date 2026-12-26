@@ -5,7 +5,7 @@ end
 
 %!test
 %! % Given the reference rows, when replayed, then the values have the plain bits and std_dev agrees.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = pwd();
 %! text = fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv'));
 %! lines = strsplit(text, "\n");
 %! rows = 0;

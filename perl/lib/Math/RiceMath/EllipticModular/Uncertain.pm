@@ -45,7 +45,10 @@ my %SPEC = (
     ellippi_incomplete  => [ 1, [ n => $NONE, 1 ], [ phi => $NONE, $NONE ], [ m => $NONE, 1 ] ],
 );
 
-sub names { return sort keys %SPEC }
+sub names {
+    my @name = sort keys %SPEC;
+    return @name;
+}
 
 # Replace the named functions of a package by wrappers. The wrapper finds out whether an
 # argument is a reference only before the plain call; with no reference the plain function runs.
@@ -53,7 +56,7 @@ sub install {
     my ( $package, @name ) = @_;
     for my $name (@name) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install writes wrappers into the symbol table
-        no warnings 'redefine';
+        no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- the wrapper replaces a defined sub on purpose
         my $plain = \&{"${package}::$name"};
         *{"${package}::$name"} = sub {
             for (@_) { return _call( $name, $plain, @_ ) if ref $_ }
@@ -86,15 +89,15 @@ sub _measured {
 sub _partial {
     my ( $plain, $x, $i, $k ) = @_;
     my $h    = 1e-3 * ( abs( $x->[$i] ) > 1 ? abs $x->[$i] : 1 );
-    my $last = _stencil( $plain, $x, $i, $k, $h );
+    my $prev = _stencil( $plain, $x, $i, $k, $h );
     for ( 1 .. 20 ) {
         $h /= 2;
         my $d = _stencil( $plain, $x, $i, $k, $h );
-        return $last if !defined $d;
-        return $d if defined $last && abs( $d - $last ) <= 1e-10 * abs($d) + 1e-14;
-        $last = $d;
+        return $prev if !defined $d;
+        return $d if defined $prev && abs( $d - $prev ) <= 1e-10 * abs($d) + 1e-14;
+        $prev = $d;
     }
-    return $last;
+    return $prev;
 }
 
 sub _stencil {

@@ -1,4 +1,3 @@
-package main;
 use 5.020;
 use strict;
 use warnings;
@@ -16,7 +15,9 @@ my %call = map { $_ => Math::RiceMath::EllipticModular->can($_) } qw(
 # Given the reference rows, when replayed, then values have the plain bits and std_dev agrees.
 my $rows = 0;
 open my $fh, '<', "$root/tests/data/uncertain_reference.tsv" or skip_all('no reference file');
-while ( my $line = <$fh> ) {
+my @lines = <$fh>;
+close $fh or skip_all('cannot close reference file');
+for my $line (@lines) {
     chomp $line;
     next if $line eq q{} || $line =~ /^\#/x;
     my ( $name, @c ) = split /\t/x, $line;

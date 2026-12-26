@@ -56,6 +56,10 @@ for (const kind of ['f64', 'f32']) {
     // Reserved function 27 has no mathematical fixture and must reject calls.
     if (name === 'automorphy_factor') {
       assert.throws(() => m[kind].call(name, []), e => e instanceof EllipticModularError && e.status === 100);
+    } else if (i >= 54) {
+      // Curve functions (54 on) have no fixture here: wasm/tests/curve.mjs replays tests/data/curve.tsv.
+      // They have a double form only; the single form answers bad_call.
+      if (kind === 'f32') assert.throws(() => m.f32.call(name, []), e => e instanceof EllipticModularError && e.status === 100);
     } else assert.ok(seen.has(`${kind}:${i}`), `missing ${kind} function ${i}: ${name}`);
   }
   const p = m[kind];

@@ -1410,6 +1410,591 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "CURVE_DISCRIMINANT",
+      "name": "CURVE_DISCRIMINANT",
+      "description": "Exact discriminant -16 (4 A^3 + 27 B^2) of the curve y^2 = x^3 + A x + B.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_J_INVARIANT",
+      "name": "CURVE_J_INVARIANT",
+      "description": "The j-invariant of the curve y^2 = x^3 + A x + B as a floating-point number.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_J_INVARIANT_FRACTION",
+      "name": "CURVE_J_INVARIANT_FRACTION",
+      "description": "The j-invariant of the curve y^2 = x^3 + A x + B as a reduced fraction.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVE_IS_ON_CURVE",
+      "name": "CURVE_IS_ON_CURVE",
+      "description": "Tests if a point is on the curve y^2 = x^3 + A x + B over the prime field F_p.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Point as text: \"x y\" for the coordinates x and y, or \"inf\" for the point at infinity.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_NEG",
+      "name": "CURVE_NEG",
+      "description": "The negative of a point of the curve over F_p.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Point as text: \"x y\" for the coordinates x and y, or \"inf\" for the point at infinity.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_ADD",
+      "name": "CURVE_ADD",
+      "description": "The sum of two points of the curve over F_p.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "First point as text: \"x y\", or \"inf\" for the point at infinity.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Second point as text: \"x y\", or \"inf\" for the point at infinity.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_DOUBLE",
+      "name": "CURVE_DOUBLE",
+      "description": "Twice a point of the curve over F_p.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Point as text: \"x y\" for the coordinates x and y, or \"inf\" for the point at infinity.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_SCALAR_MUL",
+      "name": "CURVE_SCALAR_MUL",
+      "description": "The point k P of the curve over F_p, for a point P and a whole number k.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Point as text: \"x y\" for the coordinates x and y, or \"inf\" for the point at infinity.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Whole number multiplier, 0 <= k < 2^64; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_POINT_COUNT",
+      "name": "CURVE_POINT_COUNT",
+      "description": "The number of points of the curve over F_p; the method follows the size of p.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_POINT_COUNT_LEGENDRE",
+      "name": "CURVE_POINT_COUNT_LEGENDRE",
+      "description": "The number of points of the curve over F_p by the Legendre sum (use it for small p).",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_POINT_COUNT_BSGS",
+      "name": "CURVE_POINT_COUNT_BSGS",
+      "description": "The number of points of the curve over F_p by baby steps and giant steps.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Whole number, coefficient A; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Whole number, coefficient B; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_POINT_COUNT_WORK_LEN",
+      "name": "CURVE_POINT_COUNT_WORK_LEN",
+      "description": "The number of 64-bit work values that the point count of the prime p uses; the add-in makes this memory.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Prime modulus, 5 <= p < 2^62; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVE_IS_PRIME",
+      "name": "CURVE_IS_PRIME",
+      "description": "Tests if a whole number below 2^64 is prime.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number, 0 <= n < 2^64; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FROBENIUS_TRACE",
+      "name": "FROBENIUS_TRACE",
+      "description": "The Frobenius trace a_p = p + 1 - count; the Hasse bound is checked.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Prime p; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of points of the curve over F_p; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SATO_TATE_ANGLE",
+      "name": "SATO_TATE_ANGLE",
+      "description": "The Sato-Tate angle acos(a_p / (2 sqrt p)).",
+      "parameters": [
+        {
+          "name": "aP",
+          "description": "Frobenius trace a_p, a whole number with |a_p| <= 2 sqrt p.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime p; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EULER_FACTOR",
+      "name": "EULER_FACTOR",
+      "description": "The Euler factor of the L-series at the prime p and the real number s.",
+      "parameters": [
+        {
+          "name": "aP",
+          "description": "Frobenius trace a_p, a whole number with |a_p| <= 2 sqrt p.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Prime p; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "good",
+          "description": "TRUE for a prime of good reduction, FALSE for a bad prime (1 and 0 are read as TRUE and FALSE).",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Finite real number s, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "L_COEFFICIENTS",
+      "name": "L_COEFFICIENTS",
+      "description": "The coefficients a(1) to a(n) of the L-series from the traces. Index i of each list is the number n = i + 1.",
+      "parameters": [
+        {
+          "name": "ap",
+          "description": "Range or text list of whole numbers: the trace a_p at the prime n, and any value at other n.",
+          "type": "string",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bad",
+          "description": "Range or text list of 0 or 1 with the same length: 1 where n is a bad prime.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "L_SERIES",
+      "name": "L_SERIES",
+      "description": "The partial sum of a(n) n^(-s) of the L-series.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range or text list of the whole-number coefficients a(1) to a(n).",
+          "type": "string",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "Finite real number s, dimensionless; a bound of the rest is known for s above 11/6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "L_SERIES_TAIL_BOUND",
+      "name": "L_SERIES_TAIL_BOUND",
+      "description": "A bound of the rest of the L-series sum for the same inputs.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range or text list of the whole-number coefficients a(1) to a(n).",
+          "type": "string",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "Finite real number s, dimensionless; a bound is known only for s above 11/6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "L_VALUE_AT_1",
+      "name": "L_VALUE_AT_1",
+      "description": "The value L(E, 1) of the L-series at 1 from the coefficients, the conductor and the root number.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range or text list of the whole-number coefficients a(1) to a(n).",
+          "type": "string",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "conductor",
+          "description": "Conductor N of the curve, a whole number above 0; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rootNumber",
+          "description": "Root number w of the curve: 1 or -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "L_VALUE_AT_1_TAIL_BOUND",
+      "name": "L_VALUE_AT_1_TAIL_BOUND",
+      "description": "A bound of the rest of the sum for L(E, 1) with the same inputs.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range or text list of the whole-number coefficients a(1) to a(n).",
+          "type": "string",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "conductor",
+          "description": "Conductor N of the curve, a whole number above 0; text if it has more than 15 digits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rootNumber",
+          "description": "Root number w of the curve: 1 or -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

@@ -6,6 +6,7 @@
 //! no C export. The format is in `docs/wasm.md`.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
+use ricemath_elliptic_modular::curve::{self, Curve, CurveFp, Point};
 use ricemath_elliptic_modular::{
     Complex, Error, Float, complete, eta, jacobi, jacobi_complex, modular, modular_group, nome,
     theta,
@@ -33,7 +34,7 @@ pub const RM_ELLIPTIC_WASM_BAD_CALL: i32 = 100;
 /// The largest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
 /// Number of function numbers that follow the export lines of the C library.
-const APPENDED: usize = 8;
+const APPENDED: usize = 27;
 /// Number of export lines of the C library.
 const C_LINES: usize = 46;
 
@@ -93,6 +94,25 @@ pub const FUNCTION_NAMES: [&CStr; C_LINES + APPENDED] = [
     c"theta_tau",
     c"weierstrass_zeta",
     c"weierstrass_sigma",
+    c"curve_discriminant",
+    c"curve_j_invariant",
+    c"curve_j_invariant_fraction",
+    c"curve_is_on_curve",
+    c"curve_neg",
+    c"curve_add",
+    c"curve_double",
+    c"curve_scalar_mul",
+    c"curve_point_count",
+    c"curve_point_count_legendre",
+    c"curve_point_count_bsgs",
+    c"curve_point_count_work_len",
+    c"curve_is_prime",
+    c"frobenius_trace",
+    c"sato_tate_angle",
+    c"euler_factor",
+    c"l_coefficients",
+    c"l_series",
+    c"l_value_at_1",
 ];
 
 /// Why a call failed.
@@ -271,6 +291,278 @@ fn call_jacobi<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
     }
 }
 
+// Curve functions. A 64-bit whole number takes two slots, the high and the low 32 bits of its two's
+// complement form, each an exact `f64`. A point takes five slots: infinity (0 or 1), x, y.
+// A 128-bit result takes four slots of 32 bits, the high one first.
+struct Reader<'a> {
+    args: &'a [f64],
+    at: usize,
+}
+
+impl Reader<'_> {
+    fn slot(&mut self) -> Result<f64, Fault> {
+        let v = self
+            .args
+            .get(self.at)
+            .copied()
+            .ok_or(Fault::BadCall("wrong argument count"))?;
+        self.at += 1;
+        Ok(v)
+    }
+    fn word(&mut self) -> Result<u64, Fault> {
+        whole32(self.slot()?).map(u64::from)
+    }
+    fn u64(&mut self) -> Result<u64, Fault> {
+        let hi = self.word()?;
+        Ok((hi << 32) | self.word()?)
+    }
+    fn i64(&mut self) -> Result<i64, Fault> {
+        self.u64().map(|v| i64::from_ne_bytes(v.to_ne_bytes()))
+    }
+    fn flag(&mut self) -> Result<bool, Fault> {
+        match self.slot()?.to_bits() {
+            b if b == 0.0f64.to_bits() => Ok(false),
+            b if b == 1.0f64.to_bits() => Ok(true),
+            _ => Err(Fault::BadCall("a flag is 0 or 1")),
+        }
+    }
+    fn point(&mut self) -> Result<Point, Fault> {
+        let infinity = self.flag()?;
+        let (x, y) = (self.u64()?, self.u64()?);
+        Ok(if infinity {
+            Point::Infinity
+        } else {
+            Point::Affine { x, y }
+        })
+    }
+    fn done(&self) -> Result<(), Fault> {
+        if self.at == self.args.len() {
+            Ok(())
+        } else {
+            Err(Fault::BadCall("wrong argument count"))
+        }
+    }
+}
+
+// A whole number below 2^32 that an `f64` holds, without a cast.
+fn whole32(v: f64) -> Result<u32, Fault> {
+    let bad = Fault::BadCall("a 32-bit part is a whole number below 4294967296");
+    if !v.is_finite() || v < 0.0 || v >= 4_294_967_296.0 {
+        return Err(bad);
+    }
+    let bits = v.to_bits();
+    if bits == 0 {
+        return Ok(0);
+    }
+    let exponent = (bits >> 52) & 0x7ff;
+    let Some(e) = exponent.checked_sub(1023).filter(|e| *e <= 31) else {
+        return Err(bad);
+    };
+    let mantissa = (bits & ((1u64 << 52) - 1)) | (1u64 << 52);
+    let shift = 52 - e;
+    if mantissa & ((1u64 << shift) - 1) != 0 {
+        return Err(bad);
+    }
+    u32::try_from(mantissa >> shift).map_err(|_| bad)
+}
+
+fn put_u64(out: &mut Vec<f64>, v: u64) {
+    out.push(f64::from(u32::try_from(v >> 32).unwrap_or(0)));
+    out.push(f64::from(u32::try_from(v & 0xffff_ffff).unwrap_or(0)));
+}
+
+fn put_i64(out: &mut Vec<f64>, v: i64) {
+    put_u64(out, u64::from_ne_bytes(v.to_ne_bytes()));
+}
+
+fn put_i128(out: &mut Vec<f64>, v: i128) {
+    for chunk in v.to_be_bytes().chunks(4) {
+        let mut word = [0u8; 4];
+        word.copy_from_slice(chunk);
+        out.push(f64::from(u32::from_be_bytes(word)));
+    }
+}
+
+fn put_point(out: &mut Vec<f64>, p: Point) {
+    match p {
+        Point::Infinity => {
+            out.push(1.0);
+            out.extend([0.0; 4]);
+        }
+        Point::Affine { x, y } => {
+            out.push(0.0);
+            put_u64(out, x);
+            put_u64(out, y);
+        }
+    }
+}
+
+fn core<R>(r: Result<R, Error>, names: &[&str]) -> Result<R, Fault> {
+    r.map_err(|e| Fault::Core(fault_of(&e, names)))
+}
+
+const AB: [&str; 2] = ["a", "b"];
+const ABP: [&str; 3] = ["a", "b", "p"];
+
+fn call_curve(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let mut r = Reader { args, at: 0 };
+    let mut v = Vec::new();
+    match function {
+        54..=66 => curve_basic(function, &mut r, &mut v)?,
+        67..=69 => curve_trace(function, &mut r, &mut v)?,
+        _ => curve_l(function, &mut r, &mut v)?,
+    }
+    out.extend(v);
+    Ok(())
+}
+
+fn curve_basic(function: u32, r: &mut Reader<'_>, v: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        54..=56 => {
+            let (a, b) = (r.i64()?, r.i64()?);
+            r.done()?;
+            let c = core(Curve::new(a, b), &AB)?;
+            match function {
+                54 => put_i128(v, c.discriminant()),
+                55 => v.push(core(c.j_invariant(), &AB)?),
+                _ => {
+                    let (n, d) = core(c.j_invariant_fraction(), &AB)?;
+                    put_i128(v, n);
+                    put_i128(v, d);
+                }
+            }
+        }
+        57..=64 => {
+            let (a, b, p) = (r.i64()?, r.i64()?, r.u64()?);
+            let first = if (57..=61).contains(&function) {
+                Some(r.point()?)
+            } else {
+                None
+            };
+            let second = if function == 59 {
+                Some(r.point()?)
+            } else {
+                None
+            };
+            let k = if function == 61 { Some(r.u64()?) } else { None };
+            r.done()?;
+            let c = core(CurveFp::new(a, b, p), &ABP)?;
+            let one = first.unwrap_or(Point::Infinity);
+            match function {
+                57 => v.push(f64::from(u8::from(c.is_on_curve(one)))),
+                58 => put_point(v, c.neg(one)),
+                59 => put_point(v, c.add(one, second.unwrap_or(Point::Infinity))),
+                60 => put_point(v, c.double(one)),
+                61 => put_point(v, c.scalar_mul(one, k.unwrap_or(0))),
+                63 => put_u64(v, c.point_count_legendre()),
+                _ => {
+                    let mut work = vec![0u64; curve::point_count_work_len(p)];
+                    let n = if function == 62 {
+                        c.point_count(&mut work)
+                    } else {
+                        c.point_count_bsgs(&mut work)
+                    };
+                    put_u64(v, core(n, &ABP)?);
+                }
+            }
+        }
+        65 | 66 => {
+            let n = r.u64()?;
+            r.done()?;
+            if function == 65 {
+                v.push(f64::from(
+                    u32::try_from(curve::point_count_work_len(n)).unwrap_or(u32::MAX),
+                ));
+            } else {
+                v.push(f64::from(u8::from(curve::is_prime(n))));
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn curve_trace(function: u32, r: &mut Reader<'_>, v: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        67 => {
+            let (p, count) = (r.u64()?, r.u64()?);
+            r.done()?;
+            put_i64(v, core(curve::frobenius_trace(p, count), &["p", "count"])?);
+        }
+        68 => {
+            let (a_p, p) = (r.i64()?, r.u64()?);
+            r.done()?;
+            v.push(core(curve::sato_tate_angle(a_p, p), &["a_p", "p"])?);
+        }
+        69 => {
+            let (a_p, p, good, s) = (r.i64()?, r.u64()?, r.flag()?, r.slot()?);
+            r.done()?;
+            v.push(core(
+                curve::euler_factor(a_p, p, good, s),
+                &["a_p", "p", "good", "s"],
+            )?);
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn curve_l(function: u32, r: &mut Reader<'_>, v: &mut Vec<f64>) -> Result<(), Fault> {
+    let args = r.args;
+    if function == 70 {
+        if args.len() % 3 != 0 {
+            return bad("wrong argument count");
+        }
+        let n = args.len() / 3;
+        let mut ap = Vec::with_capacity(n);
+        for _ in 0..n {
+            ap.push(r.i64()?);
+        }
+        let mut flags = Vec::with_capacity(n);
+        for _ in 0..n {
+            flags.push(r.flag()?);
+        }
+        let mut coeffs = vec![0i64; n];
+        core(
+            curve::l_coefficients(&ap, &flags, &mut coeffs),
+            &["ap", "bad", "n", "out"],
+        )?;
+        for c in coeffs {
+            put_i64(v, c);
+        }
+    } else {
+        let (conductor, root, s) = if function == 72 {
+            let n = r.u64()?;
+            let w = r.slot()?;
+            let magnitude = i32::try_from(whole32(w.abs())?)
+                .map_err(|_| Fault::BadCall("the root number is a whole number"))?;
+            let w = if w < 0.0 { -magnitude } else { magnitude };
+            (n, w, 0.0)
+        } else {
+            (0, 0, r.slot()?)
+        };
+        let rest = args.len().saturating_sub(r.at);
+        if rest % 2 != 0 {
+            return bad("wrong argument count");
+        }
+        let mut coeffs = Vec::with_capacity(rest / 2);
+        for _ in 0..rest / 2 {
+            coeffs.push(r.i64()?);
+        }
+        let lv = if function == 72 {
+            core(
+                curve::l_value_at_1(&coeffs, conductor, root),
+                &["coeffs", "n", "conductor", "root_number"],
+            )?
+        } else {
+            core(curve::l_series(&coeffs, s), &["coeffs", "n", "s"])?
+        };
+        v.push(lv.value);
+        v.push(lv.tail_bound);
+    }
+    Ok(())
+}
+
 /// Call the core function with the number `function`; the result values are appended to `out`.
 ///
 /// `out` is unchanged on an error.
@@ -287,6 +579,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         28..=36 => call_complete::<T>(function, args, out),
         37..=45 => call_jacobi::<T>(function, args, out),
         46..=53 => call_complex::<T>(function, args, out),
+        54..=72 => call_curve(function, args, out),
         _ => bad("unknown function"),
     }
 }
@@ -339,7 +632,9 @@ pub fn run(function: u32, single: bool) -> i32 {
         let mut guard = cell.borrow_mut();
         let state = &mut *guard;
         state.result.clear();
-        let outcome = if single {
+        let outcome = if single && function >= 54 {
+            Err(Fault::BadCall("curve functions have a double form only"))
+        } else if single {
             call::<f32>(function, &state.args, &mut state.result)
         } else {
             call::<f64>(function, &state.args, &mut state.result)

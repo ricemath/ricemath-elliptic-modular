@@ -35,8 +35,32 @@ jacobi_arcsn:-;jacobi_arccn:-;jacobi_arcdn:-;jacobi_epsilon:-;jacobi_zeta:-;
 eisenstein_e2:0;theta1_prime:0,2;theta2_prime:0,2;theta3_prime:0,2;theta4_prime:0,2;
 theta_tau:0,2;weierstrass_zeta:0,2;weierstrass_sigma:0,2;
 """
-FUNCTION_NAMES = tuple(
-    entry.strip().split(":")[0] for entry in _FUNCTION_ROWS.split(";") if entry.strip()
+# The curve functions follow the others in the WebAssembly list. The Python package does not
+# replay them here; the wasm tests (wasm/tests/curve.mjs) do.
+_CURVE_NAMES = (
+    "curve_discriminant",
+    "curve_j_invariant",
+    "curve_j_invariant_fraction",
+    "curve_is_on_curve",
+    "curve_neg",
+    "curve_add",
+    "curve_double",
+    "curve_scalar_mul",
+    "curve_point_count",
+    "curve_point_count_legendre",
+    "curve_point_count_bsgs",
+    "curve_point_count_work_len",
+    "curve_is_prime",
+    "frobenius_trace",
+    "sato_tate_angle",
+    "euler_factor",
+    "l_coefficients",
+    "l_series",
+    "l_value_at_1",
+)
+FUNCTION_NAMES = (
+    tuple(entry.strip().split(":")[0] for entry in _FUNCTION_ROWS.split(";") if entry.strip())
+    + _CURVE_NAMES
 )
 # No current fixture-backed function takes an integer input. Keep integer slots
 # explicit so the same decoder can be used by concurrent-call replay tests.

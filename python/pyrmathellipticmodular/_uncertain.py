@@ -9,6 +9,7 @@ warnings and the unavailable outputs (the ``_propagate`` functions).
 
 import ctypes as ct
 import functools
+import importlib
 import math
 import warnings
 from collections.abc import Callable
@@ -106,9 +107,10 @@ def _correlation(xs: list, sds: list[float]) -> list[float] | None:
 
 def _propagate(
     name: str, nominals: list[float], sds: list[float], corr: list[float] | None, k: int
-):
+) -> tuple[list[float], list[int], list[list[float]]]:
     """Call rm_elliptic_<name>_propagate; return (std_dev, note, grad) lists."""
-    from ._native import LIB, ErrorDetail
+    native_module = importlib.import_module("._native", __package__)
+    LIB, ErrorDetail = native_module.LIB, native_module.ErrorDetail
 
     n = len(nominals)
     dbl = ct.POINTER(ct.c_double)
@@ -144,9 +146,7 @@ def _propagate(
                 _NO_OUTPUT: (UnavailableError, "unavailable"),
             }[kind]
             raise cls(text, field or "std_dev", reason)
-        from ._errors import check
-
-        check(status, detail)
+        importlib.import_module("._errors", __package__).check(status, detail)
     return (
         list(out_s),
         list(out_n),
@@ -168,7 +168,7 @@ def _warn(notes: list[int], names: list[str]) -> None:
             )
 
 
-def _output(value: Any, grad: list[float], xs: list) -> Any:
+def _output(value: float, grad: list[float], xs: list) -> object:
     """Return value + sum of g[i] * (x[i] - x[i].nominal) with the operators of the objects."""
     result: Any = value
     for g, x in zip(grad, xs, strict=True):
@@ -178,14 +178,13 @@ def _output(value: Any, grad: list[float], xs: list) -> Any:
 
 
 def call(
-    name: str,
-    plain: Callable,
-    names: list[str],
-    args: tuple,
-    kwargs: dict,
-    error: TypeError,
-):
-    """Run the uncertain call of ``name``; re-raise ``error`` when no argument is uncertain."""
+    spec: tuple[str, Callable, list[str]], args: tuple, kwargs: dict, error: TypeError
+) -> object:
+    """Run the uncertain call of ``spec`` (name, plain function, parameter names).
+
+    Re-raise ``error`` when no argument is uncertain.
+    """
+    name, plain, names = spec
     if len(args) > len(names) or set(kwargs) - set(names):
         raise error
     given = dict(zip(names, args, strict=False)) | kwargs
@@ -228,10 +227,10 @@ def wrap(name: str, plain: Callable, names: list[str]) -> Callable:
     """Return ``plain`` with the uncertain path behind the plain path."""
 
     @functools.wraps(plain)
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
+    def wrapper(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
         except TypeError as error:
-            return call(name, plain, names, args, kwargs, error)
+            return call((name, plain, names), args, kwargs, error)
 
     return wrapper

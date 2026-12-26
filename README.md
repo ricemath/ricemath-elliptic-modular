@@ -1218,4 +1218,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-<!-- bibliography-line --> Sources: 25 of 159 public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/bibliography.md).
+<!-- bibliography-line --> Sources: 21 of 155 public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/bibliography.md).

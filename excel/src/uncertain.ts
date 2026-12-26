@@ -21,8 +21,10 @@ function three(result: { sn: UncertainOut; cn: UncertainOut; dn: UncertainOut } 
   ];
 }
 /** Pairs each input with its standard deviation; an empty cell is 0. */
-function pair(values: number[], sds: unknown[]): Input[] {
-  return values.map((value, i) => ({ value, stdDev: stdDevOf(sds[i]) }));
+function pair<T extends number[]>(values: [...T], sds: unknown[]): { [K in keyof T]: Input } {
+  return values.map((value, i) => ({ value, stdDev: stdDevOf(sds[i]) })) as {
+    [K in keyof T]: Input;
+  };
 }
 /**
  * Complete elliptic integral of the first kind K(m), with standard deviations: rows of value, std_dev and note.

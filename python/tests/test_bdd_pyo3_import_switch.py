@@ -24,7 +24,7 @@ def child(*extra: str) -> list[str]:
             "-I",
             "-c",
             """
-import importlib.util, os, sys
+import importlib.util, inspect, os, sys
 python = os.environ["CHILD_PYTHON"]
 extra = [f for f in os.environ["CHILD_EXTRA"].split(os.pathsep) if f]
 sys.path.insert(0, python)
@@ -40,7 +40,9 @@ names = [n + s for n in FUNCTIONS for s in ("", "_f32")]
 origins = {getattr(package, n).__module__ or "builtin" for n in names}
 print(type(package._backend).__name__ if package._backend else "ctypes", sorted(origins))
 native = sys.modules.get("pyrmathellipticmodular._native_pyo3")
-print(native is not None and all(getattr(package, n) is getattr(native, n) for n in names))
+same = native is not None
+same = same and all(inspect.unwrap(getattr(package, n)) is getattr(native, n) for n in names)
+print(same)
 print(package.ellipk(0.25), package.EllipticModularError.__module__)
 """,
         ],

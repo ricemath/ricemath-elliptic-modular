@@ -15,10 +15,16 @@ public enum ErrorKind {
     /** The library caught an internal panic. */
     PANIC,
     /** The library gave a kind that this binding does not know. */
-    UNKNOWN_ERROR;
+    UNKNOWN_ERROR,
+    /** A standard deviation is negative, infinite or NaN. */
+    BAD_STD_DEV,
+    /** The correlation matrix is not valid. */
+    BAD_CORRELATION,
+    /** No output has an uncertain value, or an output is unavailable. */
+    UNAVAILABLE;
 
     /** Maps the kind number of the C library to the enum value. */
     static ErrorKind ofNumber(int kind) {
-        return kind >= 1 && kind <= 7 ? values()[kind - 1] : UNKNOWN_ERROR;
+        return kind >= 1 && kind <= 10 ? values()[kind - 1] : UNKNOWN_ERROR;
     }
 }

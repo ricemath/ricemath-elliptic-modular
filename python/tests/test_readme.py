@@ -74,6 +74,7 @@ def test_readme_sections_in_order() -> None:
         "Functions",
         "Errors",
         "Number types",
+        "Uncertain numbers",
         "Accuracy",
         "Release notes",
         "Help",

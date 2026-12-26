@@ -117,6 +117,15 @@ is
       end if;
    end Series_Term;
 
+   function Sum_Flipped (N : Positive; K, N1 : Real) return Boolean;
+
+   function Sum_Flipped (N : Positive; K, N1 : Real) return Boolean is
+      Flip_K : constant Boolean := (N = 1 or else N = 4) and then Odd (K);
+      Flip_N : constant Boolean := (N = 1 or else N = 2) and then Odd (N1);
+   begin
+      return Flip_K /= Flip_N;
+   end Sum_Flipped;
+
    function Theta
      (N          : Positive;
       Z, Q       : Complex;
@@ -133,8 +142,6 @@ is
         Ops.From_F64 (Long_Float (Real'Machine_Mantissa + 4) * C64_Ln2);
       Sum, Prime : Complex;
       Converged  : Boolean := False;
-      Flip_K     : Boolean;
-      Flip_N     : Boolean;
    begin
       if not Has_Log then
          Check_Input (Z, Q, Modulus, Err, Ok);
@@ -187,9 +194,7 @@ is
       if Derivative then
          Sum := Prime - (0.0, 2.0 * K) * Sum;
       end if;
-      Flip_K := (N = 1 or else N = 4) and then Odd (K);
-      Flip_N := (N = 1 or else N = 2) and then Odd (N1);
-      if Flip_K /= Flip_N then
+      if Sum_Flipped (N, K, N1) then
          Sum := -Sum;
       end if;
       return Value_C (F * Sum);

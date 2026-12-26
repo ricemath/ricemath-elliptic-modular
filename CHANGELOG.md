@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0; the package version does not change): the types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of the crate `ricemath-core` (alias `num_core`), exported again at the same paths, with `Fraction` too. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` of it into `uncertain::UncertainError` keeps the same inputs, reasons and texts. `WarningKind` has one more variant, `OutsideCalibration`. The `Float` trait has `MeasuredFloat` as a supertrait. No result, warning or error text changes; the C, WebAssembly and Python interfaces do not change. Test: `tests/shared_measured.rs`.
+
 - CI: the `gate` workflow runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each `task/...` branch push.
 
 - Guide: `docs/guide/numbers-with-an-uncertainty.md` explains numbers with an uncertainty, with one example in each language.

@@ -28,6 +28,8 @@ All examples compute K(m) at m = 0.5 with `std_dev` 0.01. Each language prints t
 
 ### Rust
 
+The `Measured` type is shared by the ricemath libraries: it comes from the crate `ricemath-core` (`ricemath_core::measured`), so a measured value of this library goes into another ricemath library with no conversion.
+
 | Plain call | Uncertain call |
 |---|---|
 | `let k = ellipk(0.5_f64)?;` | `let r = ellipk_u(Measured::new(0.5_f64, 0.01)?)?;` |

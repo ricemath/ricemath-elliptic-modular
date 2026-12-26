@@ -8,12 +8,13 @@ use ricemath_elliptic_modular::uncertain::{
 fn bad_std_dev_f64_and_f32() {
     for s in [-1.0_f64, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
         let e = Measured::new(1.0_f64, s).unwrap_err();
+        let e = UncertainError::from(e);
         assert_eq!(e, UncertainError::BadStdDev { input: "" });
         assert!(e.to_string().contains("std_dev"));
     }
     for s in [-1.0_f32, f32::INFINITY, f32::NAN] {
         assert!(matches!(
-            Measured::new(1.0_f32, s),
+            Measured::new(1.0_f32, s).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { .. })
         ));
     }

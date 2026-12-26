@@ -1,1 +1,0 @@
-- gate red: curve_language_coverage.rs reads capi/ and fortran/ files absent in crates.io package; added to Cargo.toml include exclusions.

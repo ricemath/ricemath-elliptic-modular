@@ -3,8 +3,6 @@
 --  function. The work is done by the C functions with the ending _propagate:
 --  link the C library with the program. A plain call does not change.
 
-with Interfaces.C;
-
 package Ricemath_Elliptic_Modular.Uncertain with
   SPARK_Mode => Off  --  The calls go to the C library.
 is
@@ -17,7 +15,8 @@ is
 
    type Matrix is array (Positive range <>, Positive range <>) of Long_Float;
 
-   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) := (others => (others => 0.0));
+   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) :=
+     [others => [others => 0.0]];
    --  The default: the identity matrix (inputs not correlated).
 
    Unavailable : exception;
@@ -133,7 +132,7 @@ private
       Kind_Note : Integer := 0;
       Val : Long_Float := 0.0;
       SD : Long_Float := 0.0;
-      Grad : Gradient_Array := (others => 0.0);
+      Grad : Gradient_Array := [others => 0.0];
    end record;
 
 end Ricemath_Elliptic_Modular.Uncertain;

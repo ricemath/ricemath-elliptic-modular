@@ -1,4 +1,4 @@
-with Ada.Unchecked_Conversion;
+with Interfaces.C;
 with System;
 
 package body Ricemath_Elliptic_Modular.Uncertain with
@@ -20,111 +20,165 @@ is
    function C_Ellipk
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_ellipk_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_ellipk_propagate";
    function C_Ellipe
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_ellipe_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_ellipe_propagate";
    function C_Ellipf
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_ellipf_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_ellipf_propagate";
    function C_Ellipe_Incomplete
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_ellipe_incomplete_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_ellipe_incomplete_propagate";
    function C_Ellippi
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_ellippi_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_ellippi_propagate";
    function C_Ellippi_Incomplete
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_ellippi_incomplete_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_ellippi_incomplete_propagate";
    function C_Carlson_RF
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_carlson_rf_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_carlson_rf_propagate";
    function C_Carlson_RD
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_carlson_rd_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_carlson_rd_propagate";
    function C_Carlson_RC
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_carlson_rc_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_carlson_rc_propagate";
    function C_Carlson_RJ
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_carlson_rj_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_carlson_rj_propagate";
    function C_Carlson_RG
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_carlson_rg_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_carlson_rg_propagate";
    function C_Nome
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_nome_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_nome_propagate";
    function C_Parameter_From_Nome
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_parameter_from_nome_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_parameter_from_nome_propagate";
    function C_Jacobi_Sn
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_sn_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_sn_propagate";
    function C_Jacobi_Cn
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_cn_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_cn_propagate";
    function C_Jacobi_Dn
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_dn_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_dn_propagate";
    function C_Jacobi_Am
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_am_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_am_propagate";
    function C_Jacobi_Epsilon
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_epsilon_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_epsilon_propagate";
    function C_Jacobi_Zeta
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_zeta_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_zeta_propagate";
    function C_Jacobi_Sn_Any_M
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_sn_any_m_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_sn_any_m_propagate";
    function C_Jacobi_Cn_Any_M
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_cn_any_m_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_cn_any_m_propagate";
    function C_Jacobi_Dn_Any_M
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_dn_any_m_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_dn_any_m_propagate";
    function C_Jacobi_Arcsn
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_arcsn_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_arcsn_propagate";
    function C_Jacobi_Arccn
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_arccn_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_arccn_propagate";
    function C_Jacobi_Arcdn
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_arcdn_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_arcdn_propagate";
    function C_Jacobi_Sn_Cn_Dn
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_sn_cn_dn_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_sn_cn_dn_propagate";
    function C_Jacobi_Sn_Cn_Dn_Any_M
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
         System.Address) return Interfaces.C.int with
-     Import, Convention => C, External_Name => "rm_elliptic_jacobi_sn_cn_dn_any_m_propagate";
+     Import,
+     Convention    => C,
+     External_Name => "rm_elliptic_jacobi_sn_cn_dn_any_m_propagate";
 
    type Prop_Access is access function
      (Vals, Sds, Corr, Out_Val, Out_Sd, Out_Note, Out_Grad, Detail :
@@ -137,14 +191,21 @@ is
       Vals : Real_Array;
       Sds  : Real_Array;
       Corr : Matrix;
+      Outs : out Output_Array);
+
+   procedure Run
+     (F    : Prop_Access;
+      Vals : Real_Array;
+      Sds  : Real_Array;
+      Corr : Matrix;
       Outs : out Output_Array)
    is
       N     : constant Natural := Vals'Length;
-      Cm    : Real_Array (1 .. N * N) := (others => 0.0);
-      Ov    : Real_Array (1 .. 3) := (others => 0.0);
-      Os    : Real_Array (1 .. 3) := (others => 0.0);
-      Og    : Real_Array (1 .. 12) := (others => 0.0);
-      On    : Int_Array (1 .. 3) := (others => 0);
+      Cm    : Real_Array (1 .. N * N) := [others => 0.0];
+      Ov    : Real_Array (1 .. 3) := [others => 0.0];
+      Os    : Real_Array (1 .. 3) := [others => 0.0];
+      Og    : Real_Array (1 .. 12) := [others => 0.0];
+      On    : Int_Array (1 .. 3) := [others => 0];
       Code  : Interfaces.C.int;
       Nout  : constant Natural := Outs'Length;
       Cptr  : System.Address := System.Null_Address;
@@ -174,7 +235,7 @@ is
                Kind_Note => Integer (On (K)),
                Val       => Ov (K),
                SD        => Os (K),
-               Grad      => (others => 0.0));
+               Grad      => [others => 0.0]);
             for J in 1 .. N loop
                Outs (Outs'First + K - 1).Grad (J) := Og ((K - 1) * N + J);
             end loop;
@@ -221,6 +282,8 @@ is
    function Image (O : Output) return String is
      (if O.Code /= 0 then "error" else Image (O.Kind_Note));
 
+   function Triple (R : Output_Array) return Triple_Output;
+
    function Triple (R : Output_Array) return Triple_Output is
      ((Sn => R (1), Cn => R (2), Dn => R (3)));
 
@@ -230,7 +293,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Ellipk'Access, (1 => M.Value), (1 => M.Std_Dev), Corr, R);
+      Run
+        (C_Ellipk'Access,
+         [M.Value],
+         [M.Std_Dev],
+         Corr, R);
       return R (1);
    end Ellipk;
 
@@ -240,7 +307,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Ellipe'Access, (1 => M.Value), (1 => M.Std_Dev), Corr, R);
+      Run
+        (C_Ellipe'Access,
+         [M.Value],
+         [M.Std_Dev],
+         Corr, R);
       return R (1);
    end Ellipe;
 
@@ -250,7 +321,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Ellipf'Access, (Phi.Value, M.Value), (Phi.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Ellipf'Access,
+         [Phi.Value, M.Value],
+         [Phi.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Ellipf;
 
@@ -260,7 +335,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Ellipe_Incomplete'Access, (Phi.Value, M.Value), (Phi.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Ellipe_Incomplete'Access,
+         [Phi.Value, M.Value],
+         [Phi.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Ellipe_Incomplete;
 
@@ -270,7 +349,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Ellippi'Access, (N.Value, M.Value), (N.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Ellippi'Access,
+         [N.Value, M.Value],
+         [N.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Ellippi;
 
@@ -280,7 +363,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Ellippi_Incomplete'Access, (N.Value, Phi.Value, M.Value), (N.Std_Dev, Phi.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Ellippi_Incomplete'Access,
+         [N.Value, Phi.Value, M.Value],
+         [N.Std_Dev, Phi.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Ellippi_Incomplete;
 
@@ -290,7 +377,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Carlson_RF'Access, (X.Value, Y.Value, Z.Value), (X.Std_Dev, Y.Std_Dev, Z.Std_Dev), Corr, R);
+      Run
+        (C_Carlson_RF'Access,
+         [X.Value, Y.Value, Z.Value],
+         [X.Std_Dev, Y.Std_Dev, Z.Std_Dev],
+         Corr, R);
       return R (1);
    end Carlson_RF;
 
@@ -300,7 +391,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Carlson_RD'Access, (X.Value, Y.Value, Z.Value), (X.Std_Dev, Y.Std_Dev, Z.Std_Dev), Corr, R);
+      Run
+        (C_Carlson_RD'Access,
+         [X.Value, Y.Value, Z.Value],
+         [X.Std_Dev, Y.Std_Dev, Z.Std_Dev],
+         Corr, R);
       return R (1);
    end Carlson_RD;
 
@@ -310,7 +405,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Carlson_RC'Access, (X.Value, Y.Value), (X.Std_Dev, Y.Std_Dev), Corr, R);
+      Run
+        (C_Carlson_RC'Access,
+         [X.Value, Y.Value],
+         [X.Std_Dev, Y.Std_Dev],
+         Corr, R);
       return R (1);
    end Carlson_RC;
 
@@ -320,7 +419,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Carlson_RJ'Access, (X.Value, Y.Value, Z.Value, P.Value), (X.Std_Dev, Y.Std_Dev, Z.Std_Dev, P.Std_Dev), Corr, R);
+      Run
+        (C_Carlson_RJ'Access,
+         [X.Value, Y.Value, Z.Value, P.Value],
+         [X.Std_Dev, Y.Std_Dev, Z.Std_Dev, P.Std_Dev],
+         Corr, R);
       return R (1);
    end Carlson_RJ;
 
@@ -330,7 +433,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Carlson_RG'Access, (X.Value, Y.Value, Z.Value), (X.Std_Dev, Y.Std_Dev, Z.Std_Dev), Corr, R);
+      Run
+        (C_Carlson_RG'Access,
+         [X.Value, Y.Value, Z.Value],
+         [X.Std_Dev, Y.Std_Dev, Z.Std_Dev],
+         Corr, R);
       return R (1);
    end Carlson_RG;
 
@@ -340,7 +447,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Nome'Access, (1 => M.Value), (1 => M.Std_Dev), Corr, R);
+      Run
+        (C_Nome'Access,
+         [M.Value],
+         [M.Std_Dev],
+         Corr, R);
       return R (1);
    end Nome;
 
@@ -350,7 +461,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Parameter_From_Nome'Access, (1 => Q.Value), (1 => Q.Std_Dev), Corr, R);
+      Run
+        (C_Parameter_From_Nome'Access,
+         [Q.Value],
+         [Q.Std_Dev],
+         Corr, R);
       return R (1);
    end Parameter_From_Nome;
 
@@ -360,7 +475,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Sn'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Sn'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Sn;
 
@@ -370,7 +489,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Cn'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Cn'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Cn;
 
@@ -380,7 +503,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Dn'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Dn'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Dn;
 
@@ -390,7 +517,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Am'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Am'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Am;
 
@@ -400,7 +531,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Epsilon'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Epsilon'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Epsilon;
 
@@ -410,7 +545,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Zeta'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Zeta'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Zeta;
 
@@ -420,7 +559,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Sn_Any_M'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Sn_Any_M'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Sn_Any_M;
 
@@ -430,7 +573,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Cn_Any_M'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Cn_Any_M'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Cn_Any_M;
 
@@ -440,7 +587,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Dn_Any_M'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Dn_Any_M'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Dn_Any_M;
 
@@ -450,7 +601,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Arcsn'Access, (X.Value, M.Value), (X.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Arcsn'Access,
+         [X.Value, M.Value],
+         [X.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Arcsn;
 
@@ -460,7 +615,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Arccn'Access, (X.Value, M.Value), (X.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Arccn'Access,
+         [X.Value, M.Value],
+         [X.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Arccn;
 
@@ -470,7 +629,11 @@ is
    is
       R : Output_Array (1 .. 1);
    begin
-      Run (C_Jacobi_Arcdn'Access, (X.Value, M.Value), (X.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Arcdn'Access,
+         [X.Value, M.Value],
+         [X.Std_Dev, M.Std_Dev],
+         Corr, R);
       return R (1);
    end Jacobi_Arcdn;
 
@@ -480,7 +643,11 @@ is
    is
       R : Output_Array (1 .. 3);
    begin
-      Run (C_Jacobi_Sn_Cn_Dn'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Sn_Cn_Dn'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return Triple (R);
    end Jacobi_Sn_Cn_Dn;
 
@@ -490,7 +657,11 @@ is
    is
       R : Output_Array (1 .. 3);
    begin
-      Run (C_Jacobi_Sn_Cn_Dn_Any_M'Access, (U.Value, M.Value), (U.Std_Dev, M.Std_Dev), Corr, R);
+      Run
+        (C_Jacobi_Sn_Cn_Dn_Any_M'Access,
+         [U.Value, M.Value],
+         [U.Std_Dev, M.Std_Dev],
+         Corr, R);
       return Triple (R);
    end Jacobi_Sn_Cn_Dn_Any_M;
 

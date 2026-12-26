@@ -55,6 +55,18 @@ export function call<T>(fn: () => T): T {
   }
 }
 
+/** Builds the Excel error that fills a cell of a result row. */
+export function excelError(code: ExcelErrorCode, message: string): Error {
+  return factory(code, message);
+}
+
+/** Reads a standard deviation cell: an empty cell counts as 0, text gives NaN (a refused call). */
+export function stdDevOf(cell: unknown): number {
+  if (typeof cell === "number") return cell;
+  if (cell === undefined || cell === null || cell === "") return 0;
+  return Number.NaN;
+}
+
 /** Throws the Excel error `code` for an input that the add-in refuses before the module runs. */
 export function refuse(code: ExcelErrorCode, message: string): never {
   throw factory(code, message);

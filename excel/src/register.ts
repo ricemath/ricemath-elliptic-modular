@@ -1,12 +1,10 @@
 import { load } from "../../wasm/js/elliptic-modular.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(
-    id: string,
-    fn: (...args: never[]) => number | string | boolean | (number | string)[][],
-  ): void;
+  associate(id: string, fn: (...args: never[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -64,6 +62,33 @@ export const registrations = {
   WEIERSTRASS_P_PRIME: functions.weierstrass_p_prime,
   WEIERSTRASS_ZETA: functions.weierstrass_zeta,
   WEIERSTRASS_SIGMA: functions.weierstrass_sigma,
+  ELLIPK_U: uncertain.ellipk_u,
+  ELLIPE_U: uncertain.ellipe_u,
+  CARLSON_RF_U: uncertain.carlson_rf_u,
+  CARLSON_RD_U: uncertain.carlson_rd_u,
+  CARLSON_RC_U: uncertain.carlson_rc_u,
+  ELLIPF_U: uncertain.ellipf_u,
+  ELLIPE_INCOMPLETE_U: uncertain.ellipe_incomplete_u,
+  CARLSON_RJ_U: uncertain.carlson_rj_u,
+  CARLSON_RG_U: uncertain.carlson_rg_u,
+  ELLIPPI_U: uncertain.ellippi_u,
+  ELLIPPI_INCOMPLETE_U: uncertain.ellippi_incomplete_u,
+  JACOBI_SN_CN_DN_U: uncertain.jacobi_sn_cn_dn_u,
+  JACOBI_SN_U: uncertain.jacobi_sn_u,
+  JACOBI_CN_U: uncertain.jacobi_cn_u,
+  JACOBI_DN_U: uncertain.jacobi_dn_u,
+  JACOBI_SN_CN_DN_ANY_M_U: uncertain.jacobi_sn_cn_dn_any_m_u,
+  JACOBI_SN_ANY_M_U: uncertain.jacobi_sn_any_m_u,
+  JACOBI_CN_ANY_M_U: uncertain.jacobi_cn_any_m_u,
+  JACOBI_DN_ANY_M_U: uncertain.jacobi_dn_any_m_u,
+  JACOBI_AM_U: uncertain.jacobi_am_u,
+  JACOBI_ARCSN_U: uncertain.jacobi_arcsn_u,
+  JACOBI_ARCCN_U: uncertain.jacobi_arccn_u,
+  JACOBI_ARCDN_U: uncertain.jacobi_arcdn_u,
+  JACOBI_EPSILON_U: uncertain.jacobi_epsilon_u,
+  JACOBI_ZETA_U: uncertain.jacobi_zeta_u,
+  NOME_U: uncertain.nome_u,
+  PARAMETER_FROM_NOME_U: uncertain.parameter_from_nome_u,
   CURVE_DISCRIMINANT: functions.curve_discriminant,
   CURVE_J_INVARIANT: functions.curve_j_invariant,
   CURVE_J_INVARIANT_FRACTION: functions.curve_j_invariant_fraction,

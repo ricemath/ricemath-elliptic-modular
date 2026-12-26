@@ -2134,6 +2134,29 @@ Hover over an error cell to read `input <name>: <reason>`. For example, `=ELLIPT
 - The add-in keeps every bit of the Rust result. Excel can show fewer digits than the cell holds. Use a number format with more decimal places to see more.
 - `KLEIN_J` gives j with j(i) = 1728. Theta functions with a nome use `q = exp(i pi tau)` and need modulus at most 0.6. `THETA_TAU` takes `tau` directly. Modular series use `exp(2 pi i tau)`. The Weierstrass lattice is `Z + Z tau`. `WEIERSTRASS_SIGMA` is scaled so that sigma(z) is close to z.
 
+## Uncertain numbers
+
+Existing formulas do not change. This section is for a person who measures the inputs and wants a standard deviation (`std_dev`) for the result.
+
+A plain formula and the `_U` formula side by side (the standard deviation of `m` is 0.01):
+
+```text
+=ELLIPTIC.ELLIPK(0.5)           | 1.85407467730
+=ELLIPTIC.ELLIPK_U(0.5,0.01)    | 1.85407467730  0.00847213085  (empty note)
+```
+
+- The same name cannot work, because a cell holds one number. The uncertain function has the suffix `_U` at the end of the name.
+- The arguments are the inputs in the order of the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input. An empty standard deviation cell counts as 0 (the input is exact).
+- The result is a row of three cells: value, `std_dev`, note. A function with more than one output (`JACOBI_SN_CN_DN` and `JACOBI_SN_CN_DN_ANY_M`) gives one row for each output. The value has the same bits as the plain result.
+- The note cell is empty, or holds the text `near_limit: input m is within 2 standard deviations of its limit`. The result is complete in that case. A nominal value outside the range is an error, as in the plain formula.
+- An output that is not available (the formula changes at the nominal point, and the step is larger than 1 % of the `std_dev`) has `#N/A` in the first two cells and the reason in the note cell.
+- A standard deviation that is negative, infinite or not a number gives `#NUM!` or `#VALUE!` with a text that names `std_dev`.
+- Inputs count as independent. The Office add-in shows the reason in the hover text of the error cell. The XLL shows no hover text.
+
+Functions with a `_U` form: `ELLIPTIC.ELLIPK_U`, `ELLIPTIC.ELLIPE_U`, `ELLIPTIC.CARLSON_RF_U`, `ELLIPTIC.CARLSON_RD_U`, `ELLIPTIC.CARLSON_RC_U`, `ELLIPTIC.ELLIPF_U`, `ELLIPTIC.ELLIPE_INCOMPLETE_U`, `ELLIPTIC.CARLSON_RJ_U`, `ELLIPTIC.CARLSON_RG_U`, `ELLIPTIC.ELLIPPI_U`, `ELLIPTIC.ELLIPPI_INCOMPLETE_U`, `ELLIPTIC.JACOBI_SN_CN_DN_U`, `ELLIPTIC.JACOBI_SN_U`, `ELLIPTIC.JACOBI_CN_U`, `ELLIPTIC.JACOBI_DN_U`, `ELLIPTIC.JACOBI_SN_CN_DN_ANY_M_U`, `ELLIPTIC.JACOBI_SN_ANY_M_U`, `ELLIPTIC.JACOBI_CN_ANY_M_U`, `ELLIPTIC.JACOBI_DN_ANY_M_U`, `ELLIPTIC.JACOBI_AM_U`, `ELLIPTIC.JACOBI_ARCSN_U`, `ELLIPTIC.JACOBI_ARCCN_U`, `ELLIPTIC.JACOBI_ARCDN_U`, `ELLIPTIC.JACOBI_EPSILON_U`, `ELLIPTIC.JACOBI_ZETA_U`, `ELLIPTIC.NOME_U`, `ELLIPTIC.PARAMETER_FROM_NOME_U`.
+
+Not in scope: the functions that take a complex number (`JACOBI_*_COMPLEX`, `THETA1` to `THETA4`, `THETA*_PRIME`, `THETA_TAU`, `DEDEKIND_ETA`, `EISENSTEIN_E2`, `EISENSTEIN_E4`, `EISENSTEIN_E6`, `MODULAR_DISCRIMINANT`, `KLEIN_J`, `WEIERSTRASS_*`) and `REDUCE_TAU`. This library has real inputs only for uncertain numbers; see the scope page `docs/uncertainty-scope.md`. Every function that is in scope and that Excel has today has a `_U` form.
+
 ## Accuracy
 
 The library was compared with high-precision reference values (mpmath at 60 digits), with scipy where it has the function, and with math identities. The report gives, for each function, the number of rows, the number of error cases and the value `worst`. The report value `worst` is the measured error divided by `eps * scale`. It is not a guarantee of relative error. The Excel add-in returns the same bits as the Rust core. A test replays each reference row through the add-in code and compares every bit. The full [validation report](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/validation-report.json) lists each function that has reference rows.

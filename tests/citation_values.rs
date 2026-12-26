@@ -1,9 +1,8 @@
 //! One numeric check for each group of functions that the source register closes with a derivation
 //! (docs/methods/modular.md, eta.md and curve.md). The expected values come from the printed formulas.
 use core::f64::consts::PI;
-use ricemath_elliptic_modular::complete::{carlson_rf, ellipk};
-use ricemath_elliptic_modular::nome::nome;
 use ricemath_elliptic_modular::Complex;
+use ricemath_elliptic_modular::complete::{carlson_rf, ellipk};
 use ricemath_elliptic_modular::curve::{
     Curve, CurveFp, Point, euler_factor, frobenius_trace, point_count_work_len, sato_tate_angle,
 };
@@ -11,6 +10,7 @@ use ricemath_elliptic_modular::eta::eisenstein_e2;
 use ricemath_elliptic_modular::modular::{
     eisenstein_e4, eisenstein_e6, modular_discriminant, weierstrass_g2, weierstrass_g3,
 };
+use ricemath_elliptic_modular::nome::nome;
 
 fn fl(x: i64) -> f64 {
     f64::from(i32::try_from(x).unwrap())
@@ -167,7 +167,6 @@ fn baby_steps_and_giant_steps_agree_with_the_legendre_sum() {
     assert!(a * a <= 4 * 10_007);
 }
 
-
 /// Arithmetic-geometric mean, DLMF 19.8.1 to 19.8.4.
 fn agm(mut a: f64, mut b: f64) -> f64 {
     for _ in 0..40 {
@@ -181,7 +180,7 @@ fn agm(mut a: f64, mut b: f64) -> f64 {
 #[test]
 fn ellipk_matches_agm_form_of_dlmf_19_8_5() {
     let m: f64 = 0.5;
-    let want = core::f64::consts::PI / (2.0 * agm(1.0, (1.0 - m).sqrt()));
+    let want = PI / (2.0 * agm(1.0, (1.0 - m).sqrt()));
     let got = ellipk(m).unwrap();
     assert!((got - want).abs() <= 1e-14, "{got} vs {want}");
 }
@@ -189,7 +188,7 @@ fn ellipk_matches_agm_form_of_dlmf_19_8_5() {
 #[test]
 fn nome_matches_dlmf_22_2_1_at_m_half() {
     // m = 1/2 gives K' = K, so q = exp(-pi) (DLMF 22.2.1).
-    let want = (-core::f64::consts::PI).exp();
+    let want = (-PI).exp();
     let got = nome(0.5f64).unwrap();
     assert!((got - want).abs() <= 1e-15, "{got} vs {want}");
 }

@@ -4,6 +4,11 @@
 use ricemath_elliptic_modular::Error;
 use ricemath_elliptic_modular::curve::{CurveFp, is_prime, point_count_work_len};
 
+/// `x` as the signed input of `CurveFp::new`; the values here are below 101.
+fn sg(x: u64) -> i64 {
+    i64::try_from(x).unwrap_or(0)
+}
+
 #[test]
 fn a24_b5_p5_returns_the_direct_count() {
     let c = CurveFp::new(24, 5, 5).unwrap();
@@ -23,7 +28,7 @@ fn every_curve_over_each_prime_up_to_101_gives_count_or_named_error() {
         }
         for a in 0..p {
             for b in 0..p {
-                let Ok(c) = CurveFp::new(a as i64, b as i64, p) else {
+                let Ok(c) = CurveFp::new(sg(a), sg(b), p) else {
                     continue;
                 };
                 let mut work = [0_u64; 8];

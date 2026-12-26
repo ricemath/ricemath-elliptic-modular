@@ -11,6 +11,7 @@
 
 #include "ricemath_elliptic.h"
 #include "rm_cobol.h"
+#include "ricemath_elliptic_uncertain.h"
 
 /* Complex input from a pointer to (re, im). */
 static rm_elliptic_complex cplx(const double *p) {
@@ -115,4 +116,81 @@ void rmc_kind_name(int32_t code, char *field, int32_t size) {
   if (limit > n) {
     memset(field + n, ' ', limit - n);
   }
+}
+
+/* Copy the text of a note into a COBOL field of size bytes (space padded). */
+void rmc_note_text(int32_t note, char *field, int32_t size) {
+  const char *text = rm_elliptic_note_text(note);
+  size_t n = text == NULL ? 0 : strlen(text);
+  size_t limit = size > 0 ? (size_t)size : 0;
+  if (n > limit) {
+    n = limit;
+  }
+  if (n > 0) {
+    memcpy(field, text, n);
+  }
+  if (limit > n) {
+    memset(field + n, ' ', limit - n);
+  }
+}
+
+typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *, double *,
+                           int32_t *, double *, rm_elliptic_error_detail *);
+
+static const struct {
+  const char *name;
+  prop_fn fn;
+} PROP_TABLE[] = {
+  {"ellipk", rm_elliptic_ellipk_propagate},
+  {"ellipe", rm_elliptic_ellipe_propagate},
+  {"ellipf", rm_elliptic_ellipf_propagate},
+  {"ellipe_incomplete", rm_elliptic_ellipe_incomplete_propagate},
+  {"ellippi", rm_elliptic_ellippi_propagate},
+  {"ellippi_incomplete", rm_elliptic_ellippi_incomplete_propagate},
+  {"carlson_rf", rm_elliptic_carlson_rf_propagate},
+  {"carlson_rd", rm_elliptic_carlson_rd_propagate},
+  {"carlson_rc", rm_elliptic_carlson_rc_propagate},
+  {"carlson_rj", rm_elliptic_carlson_rj_propagate},
+  {"carlson_rg", rm_elliptic_carlson_rg_propagate},
+  {"nome", rm_elliptic_nome_propagate},
+  {"parameter_from_nome", rm_elliptic_parameter_from_nome_propagate},
+  {"jacobi_sn", rm_elliptic_jacobi_sn_propagate},
+  {"jacobi_cn", rm_elliptic_jacobi_cn_propagate},
+  {"jacobi_dn", rm_elliptic_jacobi_dn_propagate},
+  {"jacobi_am", rm_elliptic_jacobi_am_propagate},
+  {"jacobi_epsilon", rm_elliptic_jacobi_epsilon_propagate},
+  {"jacobi_zeta", rm_elliptic_jacobi_zeta_propagate},
+  {"jacobi_sn_any_m", rm_elliptic_jacobi_sn_any_m_propagate},
+  {"jacobi_cn_any_m", rm_elliptic_jacobi_cn_any_m_propagate},
+  {"jacobi_dn_any_m", rm_elliptic_jacobi_dn_any_m_propagate},
+  {"jacobi_arcsn", rm_elliptic_jacobi_arcsn_propagate},
+  {"jacobi_arccn", rm_elliptic_jacobi_arccn_propagate},
+  {"jacobi_arcdn", rm_elliptic_jacobi_arcdn_propagate},
+};
+
+int32_t rmc_propagate(const char *name, const double *value, const double *std_dev,
+                      double *out_value, double *out_std_dev, int32_t *out_note, double *grad) {
+  size_t len = 0;
+  size_t i;
+  while (len < 32 && name[len] != ' ' && name[len] != '\0') {
+    len++;
+  }
+  for (i = 0; i < sizeof PROP_TABLE / sizeof PROP_TABLE[0]; i++) {
+    if (strlen(PROP_TABLE[i].name) == len && strncmp(PROP_TABLE[i].name, name, len) == 0) {
+      return PROP_TABLE[i].fn(value, std_dev, NULL, out_value, out_std_dev, out_note, grad, NULL);
+    }
+  }
+  return -1;
+}
+
+int32_t rmc_std_dev_agrees(const double *got, const double *grad, const double *std_dev,
+                           const int32_t *n) {
+  double sum = 0.0;
+  double want;
+  int32_t i;
+  for (i = 0; i < *n; i++) {
+    sum += (grad[i] * std_dev[i]) * (grad[i] * std_dev[i]);
+  }
+  want = sqrt(sum);
+  return fabs(*got - want) <= 1e-9 * want ? 1 : 0;
 }

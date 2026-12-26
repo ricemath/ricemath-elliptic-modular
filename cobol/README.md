@@ -573,6 +573,15 @@ C function `rm_elliptic_theta_tau`, and `rm_elliptic_theta_tau_f32` in single pr
 
 The source folder is https://github.com/ricemath/ricemath-elliptic-modular/tree/main/cobol
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The copybook `RMELLIPT-U.cpy` has entries that end in `-U`
+(`RM-VALUES-U`, `RM-STD-DEVS-U`, `RM-CORR-U`, `RM-OUT-VALUES-U`, `RM-OUT-NOTES-U` and more). Call
+the C function with the ending `_propagate`, for example `rm_elliptic_ellipk_propagate`, with the
+arrays BY REFERENCE; read the note field `RM-OUT-NOTE-U` and the text with `rmc_note_text`.
+The example `cobol/examples/uncertain.cob` tests the note; `cobol/tests/uncertain_replay.cob`
+replays `tests/data/uncertain_reference.tsv`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

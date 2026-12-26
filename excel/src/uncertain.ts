@@ -173,6 +173,18 @@ export function ellippi_incomplete_u(n: number, phi: number, m: number, n_sd: nu
  * @param m_sd Standard deviation of m, same unit as m; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
  */
+export function jacobi_sn_cn_dn_u(u: number, m: number, u_sd: number, m_sd: number): unknown[][] {
+  return three(call(() => engine().f64.jacobiSnCnDn(...pair([u, m], [u_sd, m_sd]))));
+}
+/**
+ * Jacobi sn of a real argument, with standard deviations: rows of value, std_dev and note.
+ * @customfunction JACOBI_SN_U
+ * @param u Finite dimensionless real argument.
+ * @param m Dimensionless parameter m = k^2, finite; [0, 1].
+ * @param u_sd Standard deviation of u, same unit as u; an empty cell counts as 0.
+ * @param m_sd Standard deviation of m, same unit as m; an empty cell counts as 0.
+ * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
+ */
 export function jacobi_sn_u(u: number, m: number, u_sd: number, m_sd: number): unknown[][] {
   return one(call(() => engine().f64.jacobiSn(...pair([u, m], [u_sd, m_sd]))));
 }
@@ -203,6 +215,18 @@ export function jacobi_dn_u(u: number, m: number, u_sd: number, m_sd: number): u
 /**
  * Jacobi sn, cn, dn of a real argument, with standard deviations: rows of value, std_dev and note.
  * @customfunction JACOBI_SN_CN_DN_ANY_M_U
+ * @param u Finite dimensionless real argument.
+ * @param m Dimensionless parameter m = k^2, finite; any finite value.
+ * @param u_sd Standard deviation of u, same unit as u; an empty cell counts as 0.
+ * @param m_sd Standard deviation of m, same unit as m; an empty cell counts as 0.
+ * @returns One row (three rows for sn, cn, dn): value, std_dev, note.
+ */
+export function jacobi_sn_cn_dn_any_m_u(u: number, m: number, u_sd: number, m_sd: number): unknown[][] {
+  return three(call(() => engine().f64.jacobiSnCnDnAnyM(...pair([u, m], [u_sd, m_sd]))));
+}
+/**
+ * Jacobi sn of a real argument, with standard deviations: rows of value, std_dev and note.
+ * @customfunction JACOBI_SN_ANY_M_U
  * @param u Finite dimensionless real argument.
  * @param m Dimensionless parameter m = k^2, finite; any finite value.
  * @param u_sd Standard deviation of u, same unit as u; an empty cell counts as 0.
@@ -309,8 +333,8 @@ export function jacobi_zeta_u(u: number, m: number, u_sd: number, m_sd: number):
   return one(call(() => engine().f64.jacobiZeta(...pair([u, m], [u_sd, m_sd]))));
 }
 /**
- * Jacobi sn, cn, dn of a complex argument, with standard deviations: rows of value, std_dev and note.
- * @customfunction JACOBI_SN_CN_DN_COMPLEX_U
+ * Elliptic nome q(m), with m = k^2, with standard deviations: rows of value, std_dev and note.
+ * @customfunction NOME_U
  * @param m Finite dimensionless parameter m = k^2, in [0, 1].
  * @param m_sd Standard deviation of m, same unit as m; an empty cell counts as 0.
  * @returns One row (three rows for sn, cn, dn): value, std_dev, note.

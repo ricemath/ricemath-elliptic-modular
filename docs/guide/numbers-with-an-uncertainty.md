@@ -35,11 +35,13 @@ All examples compute K(m) at m = 0.5 with `std_dev` 0.01. Each language prints t
 ```rust
 let k = ellipk(0.5_f64)?;
 let r = ellipk_u(Measured::new(0.5_f64, 0.01)?)?;
+let n = ellipk_u(Measured::new(0.99_f64, 0.01)?)?;  // near the end of the range
+let e = ellipk_u(Measured::exact(0.5_f64))?;        // exact input
 ```
 
-The Rust output below is from the checks of the gate: the line with a warning is for `m = 0.99` with `std_dev` 0.01, and the last line is an exact input.
+The Rust output has one line for each call. The third line has a warning (`m = 0.99` is within 2 standard deviations of the end of the range). The last line is an exact input.
 
-<!-- expected output of let r = ellipk_u(Measured::new(0.5_f64, 0.01)?)?; -->
+<!-- expected output of rust -->
 ```text
 1.8540746773013717
 1.8540746773013717 +/- 0.00847213084793979
@@ -60,7 +62,7 @@ r = em.ellipk(Uncertain(0.5, 0.01))
 
 `Uncertain` is any object with the attributes `nominal` and `std_dev`. A correlation stays when your objects keep it.
 
-<!-- expected output of r = em.ellipk(Uncertain(0.5, 0.01)) -->
+<!-- expected output of python -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -79,7 +81,7 @@ r <- ellipk(uncertain_m)  # uncertain_m has class uncertain, nominal 0.5, std_de
 
 A correlation stays when the class keeps it.
 
-<!-- expected output of r <- ellipk(uncertain_m)  # uncertain_m has class uncertain, nominal 0.5, std_dev 0.01 -->
+<!-- expected output of r -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -98,7 +100,7 @@ const r = lib.f64.ellipk({value: 0.5, stdDev: 0.01});
 
 The inputs count as independent. Where they are not, use `r.gradient` with your own correlation.
 
-<!-- expected output of const r = lib.f64.ellipk({value: 0.5, stdDev: 0.01}); -->
+<!-- expected output of javascript -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -117,7 +119,7 @@ my $r = ellipk({ value => 0.5, std_dev => 0.01 });
 
 The inputs count as independent. Where they are not, use `$r->{gradient}` with your own correlation.
 
-<!-- expected output of my $r = ellipk({ value => 0.5, std_dev => 0.01 }); -->
+<!-- expected output of perl -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -136,7 +138,7 @@ r = ricemath.ellipticmodular.ellipk(struct('value', 0.5, 'std_dev', 0.01));
 
 The inputs count as independent. Where they are not, use `r.gradient` with your own correlation.
 
-<!-- expected output of r = ricemath.ellipticmodular.ellipk(struct('value', 0.5, 'std_dev', 0.01)); -->
+<!-- expected output of matlab -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -153,7 +155,7 @@ k, err := ellipticmodular.Ellipk(0.5)
 r, err := ellipticmodular.EllipkU(ellipticmodular.Measured[float64]{Value: 0.5, StdDev: 0.01})
 ```
 
-<!-- expected output of r, err := ellipticmodular.EllipkU(ellipticmodular.Measured[float64]{Value: 0.5, StdDev: 0.01}) -->
+<!-- expected output of go -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -170,7 +172,7 @@ double k = Elliptic.Ellipk(0.5);
 Uncertain r = Elliptic.Ellipk(new Measured(0.5, 0.01));
 ```
 
-<!-- expected output of Uncertain r = Elliptic.Ellipk(new Measured(0.5, 0.01)); -->
+<!-- expected output of csharp -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -187,7 +189,7 @@ double k = Elliptic.ellipk(0.5);
 MeasuredResult r = Elliptic.ellipk(new Measured(0.5, 0.01));
 ```
 
-<!-- expected output of MeasuredResult r = Elliptic.ellipk(new Measured(0.5, 0.01)); -->
+<!-- expected output of java -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -206,7 +208,7 @@ call ellipk(measured(0.5_dp, 0.01_dp), r, status)
 
 Read `r%value`, `r%std_dev` and `r%note`.
 
-<!-- expected output of call ellipk(measured(0.5_dp, 0.01_dp), r, status) -->
+<!-- expected output of fortran -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -225,7 +227,7 @@ Meas : constant Uncertain.Output := Uncertain.Ellipk ((Value => 0.5, Std_Dev => 
 
 Read `Uncertain.Value (Meas)`, `Uncertain.Std_Dev (Meas)` and `Note (Meas)`.
 
-<!-- expected output of Meas : constant Uncertain.Output := Uncertain.Ellipk ((Value => 0.5, Std_Dev => 0.01)); -->
+<!-- expected output of ada -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -244,7 +246,7 @@ CALL STATIC "rm_elliptic_ellipk_propagate" USING RM-VALUES-U RM-STD-DEVS-U RM-CO
 
 COBOL has no overloads, so the uncertain call has its own name. See `cobol/examples/uncertain.cob` for the whole call.
 
-<!-- expected output of CALL STATIC "rm_elliptic_ellipk_propagate" USING RM-VALUES-U RM-STD-DEVS-U RM-CORR-U ... -->
+<!-- expected output of cobol -->
 ```text
 value 1.8540746773013717
 std_dev 0.00847213084793979
@@ -263,7 +265,7 @@ int32_t code = rm_elliptic_ellipk_u((rm_measured){0.5, 0.01}, &out, NULL);
 
 Read `out.value`, `out.std_dev` and `out.note`.
 
-<!-- expected output of int32_t code = rm_elliptic_ellipk_u((rm_measured){0.5, 0.01}, &out, NULL); -->
+<!-- expected output of c -->
 ```text
 K = 1.854074677, std_dev = 0.00847213, note = 0
 ```
@@ -281,7 +283,7 @@ K = 1.854074677, std_dev = 0.00847213, note = 0
 
 The `_U` function fills the cells next to it: value, standard deviation and a note.
 
-<!-- expected output of =ELLIPTIC.ELLIPK_U(0.5,0.01) -->
+<!-- expected output of excel -->
 ```text
 1.85407467730  0.00847213085  (empty note)
 ```

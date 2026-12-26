@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Guide: `docs/guide/numbers-with-an-uncertainty.md` explains numbers with an uncertainty, with one example in each language.
+
 - Excel: the add-in (`excel/`) and the XLL (`excel-xll/`) have a `_U` function beside each of the 27 in-scope functions (for example `ELLIPTIC.ELLIPK_U(m, m_sd)`): the inputs, then one standard deviation for each, and a result row of value, std_dev and note (one row for each output). Existing formulas do not change. Tests: `excel/tests/uncertain.test.ts`, the XLL harness (`excel-xll/tests/harness.c`); pages `docs/excel.md` and `docs/excel-xll.md`.
 - Curves over prime fields in Go (`go/curve.go`) and Ada (`Ricemath_Elliptic_Modular.Curve`) with tests against `tests/data/curve.tsv`; WebAssembly, JavaScript and Excel follow in a later task.
 - Curves over prime fields in WebAssembly, JavaScript (`BigInt` for 64-bit whole numbers) and Excel (text for numbers of more than 15 digits, 21 new `ELLIPTIC.` functions), with tests `wasm/tests/curve.mjs` and `excel/tests/curve.test.ts` against `tests/data/curve.tsv`.

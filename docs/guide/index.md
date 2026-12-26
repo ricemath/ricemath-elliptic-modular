@@ -14,6 +14,8 @@ These task groups follow the [README](../../README.md#what-you-can-compute).
 - [Reduce tau to the modular fundamental domain](reduce-tau-to-fundamental-domain.md): Obtain the reduced period ratio, integer matrix and eta-root index for SL(2, Z).
 - [Compute Dedekind eta, Eisenstein series, discriminant and Klein j](modular-functions-from-tau.md): Evaluate η, E4, E6, Δ and the j-invariant at the original tau using reduction internally.
 
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give each input a standard deviation and get the standard deviation of the result.
+
 ## Which function do I need?
 
 | Question or search terms | Function to call | Guide |

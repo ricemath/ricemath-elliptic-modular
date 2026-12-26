@@ -43,10 +43,26 @@ fn every_language_prints_the_same_numbers() {
     let mut lines = rust.lines();
     let plain = lines.next().unwrap();
     let uncertain = lines.next().unwrap();
-    let value = uncertain.split(" +/- ").next().unwrap();
+    let (value, std_dev) = uncertain.split_once(" +/- ").unwrap();
     assert_eq!(plain, value);
-    for lang in ["python", "r", "javascript", "perl", "matlab", "go", "csharp", "java"] {
+    // The languages that print fewer digits give the first 8 digits of each number.
+    let value8 = &value[..8];
+    let std8 = &std_dev[..9];
+    for lang in [
+        "python", "r", "javascript", "perl", "matlab", "go", "csharp", "java", "fortran", "ada",
+        "cobol", "c", "excel",
+    ] {
         let text = expected(lang);
-        assert!(text.contains(plain), "{lang} output has the plain value");
+        assert!(text.contains(value8), "{lang}: value");
+        assert!(text.contains(std8), "{lang}: std_dev");
+    }
+}
+
+#[test]
+fn page_has_the_required_sections() {
+    let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
+    assert_eq!(heads[1], "## Without uncertainty nothing changes");
+    for need in ["near_limit", "larger +/-", "unavailable", "Correlated inputs", "first order"] {
+        assert!(PAGE.contains(need), "{need}");
     }
 }

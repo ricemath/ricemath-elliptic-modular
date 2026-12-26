@@ -64,10 +64,15 @@ PAGES = (
     "cobol/README.md",
     "fortran/README.md",
     "docs/*.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
     "docs/pages/*.md",
 )
 FUNCTIONS = "docs/pages/functions.md"
-NO_FUNCTIONS = (FUNCTIONS, "docs/pages/under-construction.md")
+NO_FUNCTIONS = (
+    FUNCTIONS,
+    "docs/pages/under-construction.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
+)
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 
 

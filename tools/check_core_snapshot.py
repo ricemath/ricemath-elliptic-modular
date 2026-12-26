@@ -65,7 +65,7 @@ def self_test() -> int:
     work.mkdir(parents=True)
     try:
         good = fresh(work, "good")
-        assert check(good) == [], check(good)
+        assert not check(good), check(good)
         changed = fresh(work, "changed")
         with (changed / "src" / "measured.rs").open("ab") as fh:
             fh.write(b" ")

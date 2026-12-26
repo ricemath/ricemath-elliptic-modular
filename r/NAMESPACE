@@ -1,4 +1,5 @@
 useDynLib(ricemathelliptic, .registration = TRUE)
+S3method(print, elliptic_uncertain_result)
 export(ellipk)
 export(ellipk_f32)
 export(ellipe)

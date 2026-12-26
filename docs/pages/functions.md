@@ -148,6 +148,8 @@ The nome is a small number `q` that goes with the parameter `m`. It is the input
 
 **Method:** It uses a fast series for `m` up to one half, and the complementary parameter above that.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/nome.md#nome`.
+
 ### parameter_from_nome
 
 **In plain words:** Turns the nome `q` back into the parameter `m`. You need it when you know `q` and must call a Jacobi function.
@@ -164,6 +166,8 @@ The nome is a small number `q` that goes with the parameter `m`. It is the input
 **It fails when:** `q` is not a number from 0 to 1. It can fail when the iteration does not settle.
 
 **Method:** It uses a ratio of theta series, and then a few Newton steps (a repeated guess that gets better each time).
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/nome.md#parameter_from_nome`.
 
 ## Real Jacobi functions
 
@@ -375,6 +379,8 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta1`.
+
 ### theta2
 
 **In plain words:** Tells you the value of the theta function number 2 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 2.
@@ -392,6 +398,8 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 **It fails when:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release).
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta2`.
 
 ### theta3
 
@@ -411,6 +419,8 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta3`.
+
 ### theta4
 
 **In plain words:** Tells you the value of the theta function number 4 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 4.
@@ -428,6 +438,8 @@ Theta functions are sums that repeat in two ways. They are the base for the elli
 **It fails when:** `q` has a size of 1 or more, or a part is not finite (invalid input). It also fails when the size of `q` is more than 0.6 (not supported in this release).
 
 **Method:** It adds the terms of its series until the next term is too small to matter.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta4`.
 
 ## Modular functions
 
@@ -1341,6 +1353,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta1_prime`.
+
 ### theta2_prime
 
 **In plain words:** Gives the rate of change of theta 2 with `z`. Use it when you need a derivative in a theta formula.
@@ -1358,6 +1372,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta2_prime`.
 
 ### theta3_prime
 
@@ -1377,6 +1393,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta3_prime`.
+
 ### theta4_prime
 
 **In plain words:** Gives the rate of change of theta 4 with `z`. Use it when you need a derivative in a theta formula.
@@ -1395,6 +1413,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 
 **Method:** It differentiates the theta series and restores the factors from argument reduction.
 
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta4_prime`.
+
 ### theta_tau
 
 **In plain words:** Gives all four theta values from the point `tau`. Use it when the nome is too large for the functions that take `q` directly.
@@ -1412,6 +1432,8 @@ Do not use this code for cryptography: it is not constant time. It does not work
 **It fails when:** An input violates these limits; reduction or a series fails, or the result is not finite.
 
 **Method:** It transforms tau and sums the theta series with the continuous root exp(i*pi*tau/4).
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
 
 ## Curves over prime fields
 
@@ -1727,3 +1749,6 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
+

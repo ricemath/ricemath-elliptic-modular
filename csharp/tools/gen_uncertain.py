@@ -3,15 +3,23 @@
 Run from the repository root: python3 -I csharp/tools/gen_uncertain.py
 """
 
+import ast
 import re
 from pathlib import Path
 
 HEADER = Path("capi/include/ricemath_elliptic_uncertain.h").read_text(encoding="utf-8").split("\n")
 
 
-def pas(s: str) -> str:
-    """Return the PascalCase form of a snake_case name."""
-    return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
+def _reuse(fn: str):
+    """Load one function from gen_native.py without running that script."""
+    src = Path("csharp/tools/gen_native.py").read_text(encoding="utf-8")
+    node = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == fn)
+    scope: dict = {}
+    exec(compile(ast.Module([node], []), "gen_native.py", "exec"), scope)  # noqa: S102
+    return scope[fn]
+
+
+pas = _reuse("pas")
 
 
 def doc(s: str) -> str:
@@ -46,8 +54,10 @@ for name, (desc, ins, outs) in funcs.items():
     P = pas(name)
     nat += [
         f'    [LibraryImport(Library, EntryPoint = "rm_elliptic_{name}_propagate")]',
-        f"    internal static partial int {P}Propagate(in double value, in double stdDev, in double corr, "
-        "ref double outValue, ref double outStdDev, ref int outNote, ref double outGrad, ref NativeDetail detail);",
+        (
+            f"    internal static partial int {P}Propagate(in double value, in double stdDev, in double corr, "
+            "ref double outValue, ref double outStdDev, ref int outNote, ref double outGrad, ref NativeDetail detail);"
+        ),
         "",
     ]
     n = len(ins)

@@ -17,7 +17,7 @@ include = [
     "/PLAN.md", "/spec/*.yaml", "/docs/guide/**",
     # Tests of the repository itself (documents, other languages, other programs) stay out of the
     # package: tools/gate.sh runs them from the repository.
-    "!/tests/ada_coverage.rs", "!/tests/docs_function_rustdoc.rs", "!/tests/docs_overview.rs",
+    "!/tests/ada_coverage.rs", "!/tests/curve_language_coverage.rs", "!/tests/docs_function_rustdoc.rs", "!/tests/docs_overview.rs",
     "!/tests/docs_uncertain_lines.rs", "!/tests/fn_docs.rs", "!/tests/folder_coverage.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/python_version.rs",
     "!/tests/repo_uncertain_nome_docs.rs", "!/tests/bibliography/**",

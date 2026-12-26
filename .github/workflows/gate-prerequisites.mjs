@@ -325,6 +325,30 @@ if (process.argv[2] === '--check-wheels') {
     assert.match(source, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
     assert.match(source, /run: nice -n 10 tools\/gate\.sh\n/);
   });
+  // Given release-ci.yml, when its jobs are read, then native, Alpine and emulated test the unpacked package.
+  test('release-ci tests the unpacked package in the native, Alpine and emulated jobs', () => {
+    const source = readFileSync('.github/workflows/release-ci.yml', 'utf8');
+    const job = (name, next) => {
+      const start = source.indexOf(`\n  ${name}:`);
+      assert.ok(start >= 0, `job ${name} exists`);
+      const end = next ? source.indexOf(`\n  ${next}:`) : source.length;
+      return source.slice(start, end);
+    };
+    const jobs = { native: job('native', 'musl'), musl: job('musl', 'emulated'), emulated: job('emulated') };
+    for (const [name, text] of Object.entries(jobs)) {
+      assert.match(text, /cargo package --no-verify --allow-dirty --locked/, name);
+      assert.match(text, /tar -xzf /, name);
+      assert.match(text, /package-test/, name);
+      assert.match(text, /\$LIB_CRATE"-\*/, name);
+    }
+    for (const name of ['native', 'musl']) {
+      assert.match(jobs[name], /expected exactly one \.crate file/, name);
+    }
+    assert.match(jobs.native, /cygpath -u/);
+    assert.match(jobs.native, /RUNNER_OS" = Windows/);
+    assert.match(jobs.emulated, /cross test --release --target \$\{\{ matrix\.target \}\}/);
+    assert.match(jobs.emulated, /CROSS_CONFIG: \$\{\{ github\.workspace \}\}\/\.github\/cross\.toml/);
+  });
 }
 
 // Given release metadata, when the gate step runs, then only blank owner fields pass.

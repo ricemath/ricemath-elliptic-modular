@@ -112,7 +112,7 @@ await test("Given an invalid input, when each curve function runs, then Excel sh
   refuses(() => fn.euler_factor("9", "5", true, 1), "#NUM!");
   refuses(() => fn.l_coefficients([["1", "2"]], [[0]]), "#NUM!");
   refuses(() => fn.l_series([["1"]], 1.5), "#NUM!");
-  refuses(() => fn.l_series_tail_bound([["1"]], 1.5), "#N/A");
+  refuses(() => fn.l_series_tail_bound([["1"]], 1.5), "#NUM!");
   refuses(() => fn.l_value_at_1([["1"]], "11", 2), "#NUM!");
   refuses(() => fn.l_value_at_1_tail_bound([["1"]], "11", 2), "#NUM!");
   refuses(() => fn.curve_discriminant("1.5", "1"), "#VALUE!");

@@ -7,3 +7,4 @@ js wrapper + d.ts written; building wasm, tsc, check-types
 wasm+js done & tested (wasm/tests/curve.mjs). next: run other wasm tests, excel, docs
 excel/src functions.ts+register.ts written (21 fns, text for 64-bit); next generate functions.json, fix tests, docs
 excel src written; next: functions.json gen, tests, docs
+excel curve.test.ts written; docs next (excel.md sections, wasm.md, README js, functions.md, expansion, changelog)

@@ -51,3 +51,23 @@ The 21 specs `dedekind_eta`, `eisenstein`, `eisenstein_e2`, `ellipe`, `ellipk`, 
 citations is checked at the source yet: the formula and the code were not compared with an equation of the DLMF,
 and no equation number is written. Each stays `read: none`. A later run that can read the pages sets
 `read: direct` and the locator `Eq. <number>, https://dlmf.nist.gov/<section>#E<n>` per spec.
+| https://dlmf.nist.gov/19.2 | 2026-12-26 | c1b6abeba20982ec43ffb545c6de4f196793374117250e0e91a53bf3bde53ea2 | not kept: docs/sources/dlmf/19.2.html |
+| https://dlmf.nist.gov/19.4 | 2026-12-26 | 4ec5533e8f0026aeaf0542ce9433311eb5931aaccc62527f975cd4f7f7bc12b2 | not kept: docs/sources/dlmf/19.4.html |
+| https://dlmf.nist.gov/19.7 | 2026-12-26 | cc2bde323d05cfdefaa2f3e53f3f36eecb2f64b22b823dfa239880c14b6d28ad | not kept: docs/sources/dlmf/19.7.html |
+| https://dlmf.nist.gov/20.2 | 2026-12-26 | f587a8f466f75362de869a85d06e35ec1d0bb7fce373e80aac9a2a0e68ac4b1a | not kept: docs/sources/dlmf/20.2.html |
+| https://dlmf.nist.gov/20.4 | 2026-12-26 | 7c331bf921a6dc0a1809c140120b42f24f9be367337f13d6a7b3f4d6a72e82bc | not kept: docs/sources/dlmf/20.4.html |
+| https://dlmf.nist.gov/20.9 | 2026-12-26 | bc818cef942cde3d06b7d37beffbcad540d7465ef34d9fab9229cc1b27234c01 | not kept: docs/sources/dlmf/20.9.html |
+| https://dlmf.nist.gov/22.2 | 2026-12-26 | c8be3eb79f8940f0b145f4aefdd99ff8ffc1e641283719ad1e9cb1e8b954d067 | not kept: docs/sources/dlmf/22.2.html |
+| https://dlmf.nist.gov/22.3 | 2026-12-26 | 88c915b15d89a5f53039fc5cb3e5b845c175364ca7a186d09f690810557c44bf | not kept: docs/sources/dlmf/22.3.html |
+| https://dlmf.nist.gov/22.4 | 2026-12-26 | 22884f6a4c76de99a7d5a4e2aa416d4c707d434fc0ccfeb69f40630f28bf6018 | not kept: docs/sources/dlmf/22.4.html |
+| https://dlmf.nist.gov/22.15 | 2026-12-26 | 902c8a1869fa49dae7c50e024f005efbb691d3cc4f53f16e4c731dcc9147e3b2 | not kept: docs/sources/dlmf/22.15.html |
+| https://dlmf.nist.gov/22.16 | 2026-12-26 | b946700cc14e2eeb955457580cf0a969b1e1b8efab2995735d7b18aba92ae210 | not kept: docs/sources/dlmf/22.16.html |
+| https://dlmf.nist.gov/22.10 | 2026-12-26 | 12cd5bf8f2b36e07494b77c60678af0b4c39f7a4d336bd0e5d0f13cb09734cb1 | not kept: docs/sources/dlmf/22.10.html |
+| https://dlmf.nist.gov/23.2 | 2026-12-26 | 5853a23ac9bc7e88bea677c81ae5b30d3d98ae7970920667a5b1d7890f1fefdf | not kept: docs/sources/dlmf/23.2.html |
+| https://dlmf.nist.gov/23.3 | 2026-12-26 | 0bc080bf0ce0d1774103ab4bdfab7400c0c4c2b2d7f267d1fe622488a13976dc | not kept: docs/sources/dlmf/23.3.html |
+| https://dlmf.nist.gov/23.4 | 2026-12-26 | fc179f9168c0d0a61dba2fe4d6d520d281d20f0934b0db0ee9d376d5e15c40e8 | not kept: docs/sources/dlmf/23.4.html |
+| https://dlmf.nist.gov/23.6 | 2026-12-26 | de84aba78f8d5a776c581eb999ab7d25c6dd16e0e625b5a40fc2d240996a5481 | not kept: docs/sources/dlmf/23.6.html |
+| https://dlmf.nist.gov/23.15 | 2026-12-26 | b8616a1436cd1b0cdb1386eeb266ba1f8c44d99f574cc45fb7f00543f5c544eb | not kept: docs/sources/dlmf/23.15.html |
+| https://dlmf.nist.gov/23.17 | 2026-12-26 | b0a126fdd0f02aa02667534a28e216b992bb3822b80927cf8a636d1a4a3b0b21 | not kept: docs/sources/dlmf/23.17.html |
+| https://dlmf.nist.gov/23.20 | 2026-12-26 | a481d21ebfe0574914097837d97df6807967815cce24a60925958cafa3f5ed8d | not kept: docs/sources/dlmf/23.20.html |
+| https://dlmf.nist.gov/23.22 | 2026-12-26 | f31839f74f5520ac8eada47cb54823bc276d3b6afe54dfc3b663b0510756f37c | not kept: docs/sources/dlmf/23.22.html |

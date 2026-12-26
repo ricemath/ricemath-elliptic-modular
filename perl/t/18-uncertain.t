@@ -78,3 +78,4 @@ ok( defined $t->{$_}{std_dev}, "triple $_" ) for qw(sn cn dn);
 ok( dies { ellipk( { value => 2, std_dev => 0.1 } ) }, 'nominal out of range' );
 
 done_testing;
+1;

@@ -35,6 +35,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::from_real`] to construct a value with no imaginary part.
     ///
     /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexnew`
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
@@ -55,6 +59,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::new`] to supply both components.
     ///
     /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexfrom_real`
     pub fn from_real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
@@ -75,6 +83,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::one`] to initialize a product instead.
     ///
     /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexzero`
     pub fn zero() -> Self {
         Self::new(T::ZERO, T::ZERO)
     }
@@ -95,6 +107,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::zero`] to initialize a sum instead.
     ///
     /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexone`
     pub fn one() -> Self {
         Self::new(T::ONE, T::ZERO)
     }
@@ -115,6 +131,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::new`] to construct other imaginary values.
     ///
     /// Reading aid: [Wikipedia: Imaginary unit](https://en.wikipedia.org/wiki/Imaginary_unit).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexi`
     pub fn i() -> Self {
         Self::new(T::ZERO, T::ONE)
     }
@@ -135,6 +155,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::norm_sqr`] to obtain the real product of a value and its conjugate.
     ///
     /// Reading aid: [Wikipedia: Complex conjugate](https://en.wikipedia.org/wiki/Complex_conjugate).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexconj`
     #[must_use]
     pub fn conj(self) -> Self {
         Self::new(self.re, -self.im)
@@ -156,6 +180,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::abs`] to measure the size after scaling.
     ///
     /// Reading aid: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexscale`
     #[must_use]
     pub fn scale(self, k: T) -> Self {
         Self::new(self.re * k, self.im * k)
@@ -177,6 +205,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::abs`] to measure distance without directly squaring the components.
     ///
     /// Reading aid: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexnorm_sqr`
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
@@ -197,6 +229,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::norm_sqr`] to obtain the squared distance when that is what a formula needs.
     ///
     /// Reading aid: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexabs`
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
@@ -217,6 +253,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::ln`] to combine this angle with the logarithm of the distance.
     ///
     /// Reading aid: [Wikipedia: Argument (complex analysis)](https://en.wikipedia.org/wiki/Argument_(complex_analysis)).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexarg`
     pub fn arg(self) -> T {
         self.im.atan2(self.re)
     }
@@ -237,6 +277,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::new`] to construct a value whose components you can check.
     ///
     /// Reading aid: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexis_finite`
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }
@@ -257,6 +301,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::ln`] to recover a principal logarithm of a value.
     ///
     /// Reading aid: [Wikipedia: Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexexp`
     #[must_use]
     pub fn exp(self) -> Self {
         let e = self.re.exp();
@@ -279,6 +327,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::exp`] to map the logarithm back to its value.
     ///
     /// Reading aid: [Wikipedia: Complex logarithm](https://en.wikipedia.org/wiki/Complex_logarithm).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexln`
     #[must_use]
     pub fn ln(self) -> Self {
         Self::new(self.abs().ln(), self.arg())
@@ -301,6 +353,10 @@ impl<T: Float> Complex<T> {
     /// Use [`Complex::arg`] to inspect the angle that determines the root direction.
     ///
     /// Reading aid: [Wikipedia: Square root](https://en.wikipedia.org/wiki/Square_root).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complexsqrt`
     #[must_use]
     pub fn sqrt(self) -> Self {
         if self.re == T::ZERO && self.im == T::ZERO {

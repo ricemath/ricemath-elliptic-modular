@@ -38,7 +38,11 @@ def outcome(function: Callable, *args: object, **kwargs: object) -> str:
 def stub_functions(name: str) -> dict[str, ast.FunctionDef]:
     """Return the function definitions of a stub file of the package."""
     tree = ast.parse((PACKAGE / name).read_text())
-    return {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    found: dict[str, ast.FunctionDef] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            found.setdefault(node.name, node)  # the plain signature comes first, overloads after
+    return found
 
 
 def test_public_names_and_signatures_match() -> None:

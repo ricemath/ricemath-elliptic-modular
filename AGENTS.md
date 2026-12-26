@@ -7,13 +7,15 @@
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, scipy and numpy for the oracle; no text source
    was read for the formulas yet; DLMF is listed for definitions and its citations are not yet checked at the source). To add a source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers and books may be read.
+   text), GSL and any other GPL or LGPL code. Papers and books may be read when the owner decision below allows it.
 3. No upstream code is ported. Write the Rust code new from the mathematical definition in the spec. The
    plan names mpmath as a source: no mpmath code was read or copied for the seed, and a row does not write
    mpmath or scipy code from memory. mpmath and scipy are reference value sources only.
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
    dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
-5. Code and comments name no build box, no person other than the copyright holder and the authors of
+5. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. Write "the formula is published in ..."; never write that a paper makes a work public domain.
+6. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`; `python3 -I tools/bibliography.py --check` (in the gate) fails without them.
+7. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 
 ## 2. Fixture rule

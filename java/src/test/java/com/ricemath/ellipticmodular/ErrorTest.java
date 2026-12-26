@@ -72,8 +72,8 @@ public final class ErrorTest {
             check(Elliptic.errorKindName(k).equals(names[k]), "errorKindName(" + k + ") is " + Elliptic.errorKindName(k));
             check(Elliptic.errorKindName(256 * 3 + k).equals(names[k]), "errorKindName with a position, " + k);
         }
-        check(Elliptic.errorKind(8) == ErrorKind.UNKNOWN_ERROR, "errorKind of an unknown code");
-        check(Elliptic.errorKindName(8).equals("unknown"), "errorKindName of an unknown code is " + Elliptic.errorKindName(8));
+        check(Elliptic.errorKind(11) == ErrorKind.UNKNOWN_ERROR, "errorKind of an unknown code, and kinds 8 to 10 are the new kinds");
+        check(Elliptic.errorKindName(11).equals("unknown"), "errorKindName of an unknown code is " + Elliptic.errorKindName(8));
         // The process is alive and a good call still works after the errors.
         check(Math.abs(Elliptic.ellipk(0.0) - Math.PI / 2) < 1e-15, "ellipk(0)");
         check(!Elliptic.version().isEmpty(), "version");

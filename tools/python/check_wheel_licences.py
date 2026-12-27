@@ -32,7 +32,7 @@ def check(folder: pathlib.Path) -> None:
                 ]
                 if not matches:
                     raise ValueError(f"{wheel.name}: missing .dist-info/licenses/{name}")
-                if not any(normalized(archive.read(member)) == contents for member in matches):
+                if any(normalized(archive.read(member)) != contents for member in matches):
                     raise ValueError(f"{wheel.name}: .dist-info/licenses/{name} differs from root {name}")
 
 

@@ -7,6 +7,8 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
 PLATFORMS = (
@@ -74,12 +76,8 @@ def test_wheel_workflow_stages_and_checks_licences() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
     assert_wheel_workflow_licences(text)
     changed = text.replace("bash tools/python/stage_licences.sh", "", 1)
-    try:
+    with pytest.raises(AssertionError, match="stage_licences"):
         assert_wheel_workflow_licences(changed)
-    except AssertionError:
-        pass
-    else:
-        raise AssertionError("workflow validator accepted a wheel build without licence staging")
 
 
 def test_wheel_licence_checker_requires_matching_dist_info_files(tmp_path: Path) -> None:

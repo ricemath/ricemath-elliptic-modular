@@ -1,2 +1,3 @@
 - Plan: add pyright --verifytypes gate step, fix public type gaps in python/ package, regenerate generated files via generators, keep names and behaviour.
 - Read AGENTS.md, gate.sh, python/ layout first.
+- verifytypes now 100% (Kind as class, annotated attrs); gate step added before ruff; ruff OK. Next: test imports, changelog, commit.

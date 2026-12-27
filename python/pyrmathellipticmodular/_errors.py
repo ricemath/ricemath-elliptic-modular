@@ -4,6 +4,7 @@ from enum import IntEnum
 
 from ._native import LIB, ErrorDetail
 
+
 class Kind(IntEnum):
     """The error kinds of the C status (the low byte of the status), numbered as in the C API."""
 

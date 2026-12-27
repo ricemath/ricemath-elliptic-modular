@@ -30,7 +30,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  prettier pyright python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -541,6 +541,16 @@ awk '
 ' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "Python: pyright --verifytypes reports 100 percent type completeness (python/)"
+PYTHONPATH=python pyright --verifytypes pyrmathellipticmodular --ignoreexternal >target/pyright-verifytypes.txt 2>&1 || {
+  cat target/pyright-verifytypes.txt >&2
+  fail "pyright --verifytypes failed"
+}
+grep -q 'Type completeness score: 100%' target/pyright-verifytypes.txt || {
+  cat target/pyright-verifytypes.txt >&2
+  fail "pyright --verifytypes: completeness is below 100 percent"
+}
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python

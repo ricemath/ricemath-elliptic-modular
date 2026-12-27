@@ -92,7 +92,7 @@ type JacobiValues<T> = (Complex<T>, Complex<T>, Complex<T>);
 /// # References
 ///
 /// - Method: `docs/methods/jacobi_complex.md#jacobi_sn_cn_dn_complex`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.8.1 to 22.8.3, <https://dlmf.nist.gov/22.8>; read directly.
 pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiValues<T>, Error> {
     check_finite("m", m)?;
     check_range("m", m, T::ZERO, T::ONE)?;
@@ -151,7 +151,7 @@ pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<JacobiVa
 /// # References
 ///
 /// - Method: `docs/methods/jacobi_complex.md#jacobi_sn_complex`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.8.1 to 22.8.3, <https://dlmf.nist.gov/22.8>; read directly.
 pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(sn)
@@ -197,7 +197,7 @@ pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 /// # References
 ///
 /// - Method: `docs/methods/jacobi_complex.md#jacobi_cn_complex`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.8.1 to 22.8.3, <https://dlmf.nist.gov/22.8>; read directly.
 pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(cn)
@@ -243,7 +243,7 @@ pub fn jacobi_cn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 /// # References
 ///
 /// - Method: `docs/methods/jacobi_complex.md#jacobi_dn_complex`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.8.1 to 22.8.3, <https://dlmf.nist.gov/22.8>; read directly.
 pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(dn)

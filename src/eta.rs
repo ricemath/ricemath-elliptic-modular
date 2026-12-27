@@ -81,7 +81,7 @@ use crate::float::Float;
 /// # References
 ///
 /// - Method: `docs/methods/eta.md#dedekind_eta`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 23.15.3 to 23.15.5, 23.15.9, 23.17.8, 23.18.5 to 23.18.7, <https://dlmf.nist.gov/23.18>; read directly.
 pub fn dedekind_eta<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = crate::modular_group::reduce_tau(tau)?;
     let tp = r.tau;

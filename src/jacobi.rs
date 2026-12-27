@@ -158,7 +158,7 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.20.1 to 22.20.5, <https://dlmf.nist.gov/22.20>; read directly.
 pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     let (sn, cn, dn, _) = sn_cn_dn_am(u, m)?;
     Ok((sn, cn, dn))
@@ -203,7 +203,7 @@ pub fn jacobi_sn_cn_dn<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_sn`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.20.1 to 22.20.5, <https://dlmf.nist.gov/22.20>; read directly.
 pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _, _) = sn_cn_dn_am(u, m)?;
     Ok(sn)
@@ -248,7 +248,7 @@ pub fn jacobi_sn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_cn`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.20.1 to 22.20.5, <https://dlmf.nist.gov/22.20>; read directly.
 pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _, _) = sn_cn_dn_am(u, m)?;
     Ok(cn)
@@ -294,7 +294,7 @@ pub fn jacobi_cn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_dn`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.20.1 to 22.20.5, <https://dlmf.nist.gov/22.20>; read directly.
 pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn, _) = sn_cn_dn_am(u, m)?;
     Ok(dn)
@@ -345,7 +345,7 @@ pub fn jacobi_dn<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_sn_cn_dn_any_m`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.17.2 to 22.17.8, <https://dlmf.nist.gov/22.17>; read directly.
 pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     check_finite("m", m)?;
     check_finite("u", u)?;
@@ -392,7 +392,7 @@ pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_sn_any_m`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.17.2 to 22.17.8, <https://dlmf.nist.gov/22.17>; read directly.
 pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (sn, _, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(sn)
@@ -427,7 +427,7 @@ pub fn jacobi_sn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_cn_any_m`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.17.2 to 22.17.8, <https://dlmf.nist.gov/22.17>; read directly.
 pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, cn, _) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(cn)
@@ -462,7 +462,7 @@ pub fn jacobi_cn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_dn_any_m`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.17.2 to 22.17.8, <https://dlmf.nist.gov/22.17>; read directly.
 pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, dn) = jacobi_sn_cn_dn_any_m(u, m)?;
     Ok(dn)
@@ -510,7 +510,7 @@ pub fn jacobi_dn_any_m<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_am`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.16.1 to 22.16.3, 22.16.10, 22.16.11, 22.16.14, 22.16.31, 22.16.32, <https://dlmf.nist.gov/22.16>; read directly.
 pub fn jacobi_am<T: Float>(u: T, m: T) -> Result<T, Error> {
     let (_, _, _, am) = sn_cn_dn_am(u, m)?;
     Ok(am)
@@ -557,7 +557,7 @@ fn check_inverse<T: Float>(x: T, m: T) -> Result<(), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_arcsn`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.15.1 to 22.15.7, 22.15.12 to 22.15.14, <https://dlmf.nist.gov/22.15>; read directly.
 pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, -T::ONE, T::ONE)?;
@@ -598,7 +598,7 @@ pub fn jacobi_arcsn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_arccn`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.15.1 to 22.15.7, 22.15.12 to 22.15.14, <https://dlmf.nist.gov/22.15>; read directly.
 pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_range("x", x, -T::ONE, T::ONE)?;
@@ -640,7 +640,7 @@ pub fn jacobi_arccn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_arcdn`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.15.1 to 22.15.7, 22.15.12 to 22.15.14, <https://dlmf.nist.gov/22.15>; read directly.
 pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
     check_inverse(x, m)?;
     if m <= T::ZERO {
@@ -686,7 +686,7 @@ pub fn jacobi_arcdn<T: Float>(x: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_epsilon`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.16.1 to 22.16.3, 22.16.10, 22.16.11, 22.16.14, 22.16.31, 22.16.32, <https://dlmf.nist.gov/22.16>; read directly.
 pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
     let am = jacobi_am(u, m)?;
     crate::complete::ellipe_incomplete(am, m)
@@ -725,7 +725,7 @@ pub fn jacobi_epsilon<T: Float>(u: T, m: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/jacobi.md#jacobi_zeta`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 22.16.1 to 22.16.3, 22.16.10, 22.16.11, 22.16.14, 22.16.31, 22.16.32, <https://dlmf.nist.gov/22.16>; read directly.
 pub fn jacobi_zeta<T: Float>(u: T, m: T) -> Result<T, Error> {
     let eps = jacobi_epsilon(u, m)?;
     if m == T::ONE {

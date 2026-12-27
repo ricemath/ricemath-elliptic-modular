@@ -300,7 +300,7 @@ pub fn modular_discriminant<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Err
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#klein_j`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 23.15.7, 23.17.5, 23.18.4, <https://dlmf.nist.gov/23.15>; read directly.
 pub fn klein_j<T: Float>(tau: Complex<T>) -> Result<Complex<T>, Error> {
     let r = reduce_tau(tau)?;
     let q = reduced_nome(r.tau);
@@ -429,7 +429,7 @@ fn weierstrass<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#weierstrass_p`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, <https://dlmf.nist.gov/23.6>; read directly.
 pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, false)
 }
@@ -453,7 +453,7 @@ pub fn weierstrass_p<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#weierstrass_p_prime`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, <https://dlmf.nist.gov/23.6>; read directly.
 pub fn weierstrass_p_prime<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass(z, tau, true)
 }
@@ -517,7 +517,7 @@ fn weierstrass_zeta_sigma<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#weierstrass_zeta`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, <https://dlmf.nist.gov/23.6>; read directly.
 pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass_zeta_sigma(z, tau, false)
 }
@@ -543,7 +543,7 @@ pub fn weierstrass_zeta<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Comp
 /// # References
 ///
 /// - Method: `docs/methods/modular.md#weierstrass_sigma`
-/// - `dlmf` (formula), locator: missing; not read yet.
+/// - `dlmf` (formula), locator: Eqs. 23.2.8, 23.6.5 to 23.6.9, 23.6.13, 23.10.17 to 23.10.19, <https://dlmf.nist.gov/23.6>; read directly.
 pub fn weierstrass_sigma<T: Float>(z: Complex<T>, tau: Complex<T>) -> Result<Complex<T>, Error> {
     weierstrass_zeta_sigma(z, tau, true)
 }

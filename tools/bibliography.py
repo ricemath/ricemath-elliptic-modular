@@ -291,6 +291,8 @@ def refs_block(name, funcs) -> list[str]:
         out.append(f"/// - Method: `{entry['method']}`")
     for ref in entry.get("refs", []):
         loc = ref.get("locator", "missing")
+        loc = re.sub(r"(https?://[^\s,;]+)", r"<\1>", loc)
+        loc = re.sub(r"(?<![\w`])(\d+(?:\.\d+)*_\d+)", r"`\1`", loc)
         out.append(f"/// - `{ref['work']}` ({ref['role']}), locator: {loc}; {WORDS[ref['read']]}.")
     return out
 

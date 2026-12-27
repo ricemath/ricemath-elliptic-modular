@@ -1,3 +1,4 @@
 - Goal: make gate-prerequisites test 'setup provides every tool of the gate' pass (pyright has no known provider).
 - Plan: read .github/workflows/gate-prerequisites.mjs near line 302 and the tool provider table; add the missing provider entry for pyright, not weaken the check.
 - Then run only the gate-prerequisites test file, commit.
+- Added pyright==1.1.414 to gate-setup.sh pip line, provider entry and fake tool list in gate-prerequisites.mjs. Running the file.

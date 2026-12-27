@@ -2,3 +2,4 @@
 - Plan: read .github/workflows/gate-prerequisites.mjs near line 302 and the tool provider table; add the missing provider entry for pyright, not weaken the check.
 - Then run only the gate-prerequisites test file, commit.
 - Added pyright==1.1.414 to gate-setup.sh pip line, provider entry and fake tool list in gate-prerequisites.mjs. Running the file.
+- Last: committed 2a024df1; prerequisite tests 97/97 pass. Did not run full gate (time budget).

@@ -4,7 +4,7 @@ use std::{path::PathBuf, process::Command};
 
 const LIB: &str = "libricemath_elliptic_modular_capi.so";
 
-fn built_library() -> PathBuf {
+fn built_library() -> Result<PathBuf, String> {
     // An integration test does not build the cdylib, so build it with the same cargo and profile.
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let mut build = Command::new(cargo);
@@ -18,33 +18,35 @@ fn built_library() -> PathBuf {
     if !cfg!(debug_assertions) {
         build.arg("--release");
     }
-    let status = build.status().expect("cargo build runs");
-    assert!(status.success(), "cargo build of the C library failed");
+    let status = build
+        .status()
+        .map_err(|e| format!("cargo build runs: {e}"))?;
+    if !status.success() {
+        return Err("cargo build of the C library failed".to_string());
+    }
     // The test binary is under target/<profile>/; the cdylib is in target/<profile>/.
-    let exe = std::env::current_exe().expect("test binary path");
-    exe.ancestors()
-        .find(|dir| {
-            matches!(
-                dir.file_name().and_then(|n| n.to_str()),
-                Some("debug" | "release")
-            ) && dir.parent().and_then(|p| p.file_name()) == Some(std::ffi::OsStr::new("target"))
-        })
-        .expect("target profile folder")
-        .join(LIB)
+    let exe = std::env::current_exe().map_err(|e| format!("test binary path: {e}"))?;
+    let profile = exe.ancestors().find(|dir| {
+        matches!(
+            dir.file_name().and_then(|n| n.to_str()),
+            Some("debug" | "release")
+        ) && dir.parent().and_then(|p| p.file_name()) == Some(std::ffi::OsStr::new("target"))
+    });
+    profile
+        .map(|dir| dir.join(LIB))
+        .ok_or_else(|| "target profile folder not found".to_string())
 }
 
-fn dynamic_section(path: &PathBuf) -> String {
+fn dynamic_section(path: &PathBuf) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf runs");
-    assert!(
-        out.status.success(),
-        "readelf -d failed on {}",
-        path.display()
-    );
-    String::from_utf8_lossy(&out.stdout).into_owned()
+        .map_err(|e| format!("readelf runs: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf -d failed on {}", path.display()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 fn needed_names(section: &str) -> Vec<String> {
@@ -58,23 +60,24 @@ fn needed_names(section: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_short_soname() {
-    let lib = built_library();
+fn shared_library_has_short_soname() -> Result<(), String> {
+    let lib = built_library()?;
     assert!(lib.exists(), "missing {}", lib.display());
-    let section = dynamic_section(&lib);
+    let section = dynamic_section(&lib)?;
     assert!(
         section.contains(&format!("Library soname: [{LIB}]")),
         "SONAME is not {LIB}:\n{section}"
     );
+    Ok(())
 }
 
 #[test]
-fn program_linked_by_full_path_needs_short_name() {
-    let lib = built_library();
+fn program_linked_by_full_path_needs_short_name() -> Result<(), String> {
+    let lib = built_library()?;
     assert!(lib.exists(), "missing {}", lib.display());
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let out_dir = std::env::temp_dir().join(format!("soname-{}", std::process::id()));
-    std::fs::create_dir_all(&out_dir).expect("temp folder");
+    std::fs::create_dir_all(&out_dir).map_err(|e| format!("temp folder: {e}"))?;
     let program = out_dir.join("soname-smoke");
     let status = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
@@ -85,9 +88,9 @@ fn program_linked_by_full_path_needs_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&program)
         .status()
-        .expect("cc runs");
+        .map_err(|e| format!("cc runs: {e}"))?;
     assert!(status.success(), "cc failed to link with the full path");
-    let needed = needed_names(&dynamic_section(&program));
+    let needed = needed_names(&dynamic_section(&program)?);
     let _ = std::fs::remove_dir_all(&out_dir);
     assert!(
         needed.iter().any(|name| name == LIB),
@@ -97,4 +100,5 @@ fn program_linked_by_full_path_needs_short_name() {
         needed.iter().all(|name| !name.contains('/')),
         "NEEDED list holds a path: {needed:?}"
     );
+    Ok(())
 }

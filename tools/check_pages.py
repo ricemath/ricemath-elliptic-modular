@@ -6,7 +6,6 @@ import sys
 import tempfile
 
 BASE = "https://github.com/ricemath/ricemath-elliptic-modular/blob/main/"
-UC = "docs/pages/under-construction.md#"
 LINKS = (
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
@@ -18,14 +17,14 @@ LINKS = (
     ("COBOL", "cobol/README.md"),
     ("Java", "java/README.md"),
     ("Ada", "docs/ada.md"),
-    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", "php/README.md"),
+    ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"),
 )
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in LINKS)
 FOOTER = (
@@ -35,6 +34,7 @@ FOOTER = (
     "at your option.\n\n<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BANNED = (
     "factory-progress",
     "dev-0",
@@ -63,6 +63,10 @@ PAGES = (
     "r/README.md",
     "cobol/README.md",
     "fortran/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/*.md",
     "docs/guide/numbers-with-an-uncertainty.md",
     "docs/pages/*.md",
@@ -157,7 +161,7 @@ def check_page(rel: str, text: str, functions: list[str], plain: dict) -> list[s
             f"{rel}: ## Release notes must be there, except in the two shared pages"
         )
     errors += [f"{rel}: banned text {w!r}" for w in BANNED if w in visible]
-    if rel not in NO_FUNCTIONS:
+    if rel not in NO_FUNCTIONS and PREP not in lines:
         errors += check_functions(rel, text, functions, plain)
     return errors
 
@@ -256,6 +260,13 @@ def self_test() -> int:
             good.replace(FOOTER, "## Technical notes\nPLAN.md\n" + FOOTER),
             None,
         ),
+    )
+    prep = good.replace("Not in this language: tau\n\n", "").replace(
+        notes, PREP + "\n\nThe X package is in preparation.\n\n## Release notes\n\n"
+    )
+    cases += (
+        ("in preparation page", prep, None),
+        ("page without the line", prep.replace(PREP + "\n", ""), "no section for"),
     )
     failed = []
     for label, page, expect in cases:

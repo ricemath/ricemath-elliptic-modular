@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the Languages line of each page links to them, and the gate has a step for each language.
 - The C shared library on Linux and macOS no longer names the build folder of its maker. A program that links with it starts on another machine with the library in a standard folder or in an rpath; the release workflow checks the name and runs the library from a new folder. Test: `capi/tests/soname.rs`.
 - The Python source package is built by `tools/python/build_sdist.sh`, in the gate and in the source package job of `wheels.yml`. The script moves the licence files out of `python/` while maturin runs, because maturin stops when `python/` holds copies of them, and puts them back on exit. The source package job copies no licence file itself.
 - NOTICE carries the licence texts of the crates that the compiled packages contain (libm, pyo3 and more). `tools/third_party_notices.py --check` runs in the gate. libm is MIT only, and NOTICE now says so. The wheel, the npm package and the C archive ship NOTICE with the licence files.

@@ -3,3 +3,4 @@
 - 23:27 wrote tools/third_party_notices.py; running --write
 - 23:28 NOTICE libm fixed; gate steps added; python licence copies untracked
 - 23:28 rewrote NOTICE, wheels.yml cp NOTICE; checks run
+- 23:29 CHANGELOG entry added; committing

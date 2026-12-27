@@ -4,11 +4,24 @@ The main page with every function, its inputs, errors and examples is the
 [Excel page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md).
 This page keeps the install steps and the technical text of the native XLL.
 
-## Status
+## Install
 
 The native add-in supports **64-bit Excel for Windows desktop only**. It is
-not signed and not published. Owner decision D55: this XLL is never code-signed.
+not signed and not published. This XLL is never code-signed.
 The C layer calls the Rust library in double precision (`f64`).
+
+1. Copy the built XLL to a trusted folder on the Windows machine running
+   64-bit Excel. Keep that location stable for Excel to load it on later starts.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock** if present, and select **Apply**, then **OK**, before adding it.
+3. In Excel, use **File > Options > Add-ins**, select **Excel Add-ins** in
+   **Manage**, select **Go**, then **Browse**. Choose the XLL and enable it.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. This XLL is
+   never signed; review the file's origin and follow your organization's
+   add-in policy. Unblocking does not sign the file or override that policy.
+
+Do not load the Office.js route at the same time. Uncheck the XLL in the
+Excel Add-ins dialog before changing routes or replacing the binary.
 
 ## Which route
 
@@ -126,37 +139,6 @@ Invalid input (kind 1) and no finite value (kind 3) become `#NUM!`, including
 complex range shape or nonnumeric complex cell also gives `#VALUE!`.
 The XLL returns Excel error cells; it does not attach the Office.js hover text.
 
-## Build
-
-Run from the repository root on a host with mingw-w64, the Rust
-`x86_64-pc-windows-gnu` target, wine and the other gate prerequisites:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate uses `cargo build --offline --locked -j 2 --release --target
-x86_64-pc-windows-gnu -p ricemath-elliptic-modular-capi`, then links the C XLL
-with `x86_64-w64-mingw32-gcc -shared` and that static library. It discovers the
-native static link libraries with `cargo rustc -- --print native-static-libs`.
-The output is `target/xll/ricemath_ellipticmodular.xll` and the harness is
-`target/xll/harness.exe`. There is no signing step or certificate placeholder.
-
-## Install and unblock (owner steps)
-
-1. Copy the built XLL to a trusted folder on the Windows machine running
-   64-bit Excel. Keep that location stable for Excel to load it on later starts.
-2. For a downloaded file, right-click the XLL, select **Properties**, tick
-   **Unblock** if present, and select **Apply**, then **OK**, before adding it.
-3. In Excel, use **File > Options > Add-ins**, select **Excel Add-ins** in
-   **Manage**, select **Go**, then **Browse**. Choose the XLL and enable it.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. This XLL is
-   never signed (D55); review the file's origin and follow your organization's
-   add-in policy. Unblocking does not sign the file or override that policy.
-
-Do not load the Office.js route at the same time. Uncheck the XLL in the
-Excel Add-ins dialog before changing routes or replacing the binary.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains this project's own minimal declarations for
@@ -168,43 +150,6 @@ The compile-time size checks pin 64-bit pointers, two-byte XCHAR, 32-byte
 XLOPER12 and its type field at offset 24. These checks pin the supported layout;
 the wine harness supplies the callback and checks registration and calls, rather
 than claiming to test the Excel application itself.
-
-## Lint and tests
-
-The gate's gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
--Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
--Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion
--Wvla -fanalyzer`, with `-Icapi/include -Iexcel-xll/src`.
-It runs clang-tidy with `excel-xll/.clang-tidy`, target
-`x86_64-w64-mingw32`, C11 and the MinGW system include directory, then cppcheck
-with `--platform=win64 --enable=warning,style,performance,portability
---error-exitcode=1 --inline-suppr --std=c11`.
-
-Lint exceptions use `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>` and are counted in
-`tools/lint/baseline.txt`. The XLL sources hold none now. The gate compiles the
-documentation checks (`excel-xll/tests/docs.c`, declared in `docs.h`) as their
-own translation unit of the harness.
-
-The harness checks all 52 registrations once, export presence, lifecycle,
-errors and exact C result bits. The gate produces native fixture results via
-`fixture_results` and replays every registered f64 fixture row through the XLL;
-f32 and unregistered functions are explicitly skipped. No fixture is changed.
-The documentation check in `excel-xll/tests/docs.c` checks every registered id
-appears once in this table and compares the example with exported UDF results,
-printing the first differing document line. A missing guide also fails.
-
-After the gate has built the binaries and fixture results, run the focused check
-from the repository root:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_ellipticmodular.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The isolated wine prefix is `target/xll/wine`; the DLL overrides disable
-mscoree and mshtml. To check an edited guide copy, append its path after the
-`tests/fixtures` argument. A changed example line must fail and name that line.
-The full gate's final line on success is `GATE GREEN`.
 
 ## Uncertain numbers
 
@@ -247,4 +192,59 @@ ELLIPTIC.ELLIPK(2) = #NUM!
 
 ## Curve functions (not offered yet)
 
-The C library has the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`). The Excel XLL and the Office.js add-in do not offer them yet: no cell function was added in this task. A later task adds the scalar ones. The functions that take a point or a list (`curve_add`, `l_coefficients`, `l_series`) need a cell range or a pair of cells for the input.
+The C library has the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`). The Excel XLL and the Office.js add-in do not offer them yet: no cell function exists for them. The scalar ones are not available yet. The functions that take a point or a list (`curve_add`, `l_coefficients`, `l_series`) need a cell range or a pair of cells for the input.
+
+## Technical notes
+
+### Build
+
+Run from the repository root on a host with mingw-w64, the Rust
+`x86_64-pc-windows-gnu` target, wine and the other gate prerequisites:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate uses `cargo build --offline --locked -j 2 --release --target
+x86_64-pc-windows-gnu -p ricemath-elliptic-modular-capi`, then links the C XLL
+with `x86_64-w64-mingw32-gcc -shared` and that static library. It discovers the
+native static link libraries with `cargo rustc -- --print native-static-libs`.
+The output is `target/xll/ricemath_ellipticmodular.xll` and the harness is
+`target/xll/harness.exe`. There is no signing step or certificate placeholder.
+
+### Lint and tests
+
+The gate's gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
+-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
+-Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion
+-Wvla -fanalyzer`, with `-Icapi/include -Iexcel-xll/src`.
+It runs clang-tidy with `excel-xll/.clang-tidy`, target
+`x86_64-w64-mingw32`, C11 and the MinGW system include directory, then cppcheck
+with `--platform=win64 --enable=warning,style,performance,portability
+--error-exitcode=1 --inline-suppr --std=c11`.
+
+Lint exceptions use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>` and are counted in
+`tools/lint/baseline.txt`. The XLL sources hold none now. The gate compiles the
+documentation checks (`excel-xll/tests/docs.c`, declared in `docs.h`) as their
+own translation unit of the harness.
+
+The harness checks all 52 registrations once, export presence, lifecycle,
+errors and exact C result bits. The gate produces native fixture results via
+`fixture_results` and replays every registered f64 fixture row through the XLL;
+f32 and unregistered functions are explicitly skipped. No fixture is changed.
+The documentation check in `excel-xll/tests/docs.c` checks every registered id
+appears once in this table and compares the example with exported UDF results,
+printing the first differing document line. A missing guide also fails.
+
+After the gate has built the binaries and fixture results, run the focused check
+from the repository root:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_ellipticmodular.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The isolated wine prefix is `target/xll/wine`; the DLL overrides disable
+mscoree and mshtml. To check an edited guide copy, append its path after the
+`tests/fixtures` argument. A changed example line must fail and name that line.
+The full gate's final line on success is `GATE GREEN`.

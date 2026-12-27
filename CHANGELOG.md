@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The WebAssembly crate builds with Rust 1.85 (the `rust-version` of `Cargo.toml`): its argument count no longer uses `_` for a const argument (Rust 1.89). `tools/gate.sh` checks the library with that toolchain when it is installed.
 - Fortran: the 18 curve, Frobenius trace and L-series functions (`curve_add` to `sato_tate_angle`) call the C library; `fortran/test/curve.f90` replays `tests/data/curve.tsv`. Perl, COBOL and the Excel XLL do not have them yet.
 
 - Tests: the gate (step "crates.io package: unpacked outside the repository", `tools/package_test/run.sh`) and `release-ci.yml` (native, Alpine and emulated jobs; `.github/cross.toml`) run `cargo test` on the unpacked crate package, with no python3, node or git for the gate. Tests of the repository itself are left out of the package by `include` in `Cargo.toml` and still run in the gate from the repository: `ada_coverage`, `docs_function_rustdoc`, `docs_overview`, `docs_uncertain_lines`, `fn_docs`, `folder_coverage`, `plain_api_unchanged`, `python_version`, `validation_report_coverage`, `bibliography`, and the new `repo_uncertain_nome_docs`, `repo_doc_links` and `repo_sverif_audit` (moved out of `uncertain_nome`, `doc_examples` and `sverif`; no test lost). They no longer run on the platforms of `release-ci.yml`.

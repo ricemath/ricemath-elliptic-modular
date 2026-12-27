@@ -1,8 +1,7 @@
 """The maturin build configuration and the wheels workflow."""
 
 import re
-import subprocess
-import sys
+import importlib.util
 import tomllib
 import zipfile
 from pathlib import Path
@@ -31,7 +30,9 @@ def assert_wheel_workflow_licences(text: str) -> None:
     free_threaded_job = text.split("  freethreaded:", 1)[1].split("  publish:", 1)[0]
     for job in (wheels_job, free_threaded_job):
         assert "tools/python/check_wheel_licences.py wheelhouse" in job
-        assert job.index("tools/python/check_wheel_licences.py") < job.index("actions/upload-artifact@")
+        check_position = job.index("tools/python/check_wheel_licences.py")
+        upload_position = job.index("actions/upload-artifact@")
+        assert check_position < upload_position
 
 
 def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
@@ -89,22 +90,15 @@ def test_wheel_licence_checker_requires_matching_dist_info_files(tmp_path: Path)
         for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
             contents = (ROOT / name).read_bytes().replace(b"\n", b"\r\n")
             archive.writestr(f"sample-1.0.dist-info/licenses/{name}", contents)
-    result = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools/python/check_wheel_licences.py"), str(wheel_dir)],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
+    spec = importlib.util.spec_from_file_location(
+        "check_wheel_licences", ROOT / "tools/python/check_wheel_licences.py"
     )
-    assert result.returncode == 0, result.stderr
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.check(wheel_dir)
 
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("sample-1.0.dist-info/licenses/LICENSE-MIT", b"changed\n")
-    result = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools/python/check_wheel_licences.py"), str(wheel_dir)],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode != 0
+    with pytest.raises(module.WheelLicenceError, match="differs from root LICENSE-MIT"):
+        module.check(wheel_dir)

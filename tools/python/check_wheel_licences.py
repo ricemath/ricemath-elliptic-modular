@@ -10,15 +10,20 @@ import zipfile
 LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
+class WheelLicenceError(Exception):
+    """Report missing or changed wheel licence content."""
+
+
 def normalized(data: bytes) -> bytes:
     """Normalize platform line endings before comparing licence text."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def check(folder: pathlib.Path) -> None:
+    """Validate licence files in every wheel under folder."""
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
-        raise ValueError(f"no .whl files in {folder}")
+        raise WheelLicenceError(f"no .whl files in {folder}")
     expected = {name: normalized(pathlib.Path(name).read_bytes()) for name in LICENCES}
     for wheel in wheels:
         with zipfile.ZipFile(wheel) as archive:
@@ -31,18 +36,21 @@ def check(folder: pathlib.Path) -> None:
                     and ".dist-info/licenses/" in member
                 ]
                 if not matches:
-                    raise ValueError(f"{wheel.name}: missing .dist-info/licenses/{name}")
+                    raise WheelLicenceError(f"{wheel.name}: missing .dist-info/licenses/{name}")
                 if any(normalized(archive.read(member)) != contents for member in matches):
-                    raise ValueError(f"{wheel.name}: .dist-info/licenses/{name} differs from root {name}")
+                    raise WheelLicenceError(
+                        f"{wheel.name}: .dist-info/licenses/{name} differs from root {name}"
+                    )
 
 
 def main() -> int:
+    """Check command line input and return process status."""
     if len(sys.argv) != 2:
         print(f"usage: {sys.argv[0]} FOLDER", file=sys.stderr)
         return 2
     try:
         check(pathlib.Path(sys.argv[1]))
-    except (OSError, ValueError, zipfile.BadZipFile) as error:
+    except (OSError, WheelLicenceError, zipfile.BadZipFile) as error:
         print(f"wheel licences: {error}", file=sys.stderr)
         return 1
     return 0

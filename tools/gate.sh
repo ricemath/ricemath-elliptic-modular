@@ -262,6 +262,19 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools .github/workflows -name '*.sh' | sort); do bash -n "$f"; done
 
+step "library builds with the minimum Rust version (rust-version in Cargo.toml)"
+msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+[[ -n "$msrv" ]] || fail "Cargo.toml has no rust-version"
+toolchains=$(rustup toolchain list) || fail "cannot list Rust toolchains"
+if printf '%s\n' "$toolchains" | awk '{print $1}' | grep -q "^${msrv}[.-]"; then
+  RUSTUP_TOOLCHAIN="$msrv" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+  printf 'msrv: cargo check ran with Rust %s\n' "$msrv"
+elif [[ "${CI:-}" == "true" ]]; then
+  fail "Rust toolchain $msrv is not installed (rustup toolchain install $msrv)"
+else
+  printf 'msrv: NOT RUN, Rust toolchain %s is not installed\n' "$msrv"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 

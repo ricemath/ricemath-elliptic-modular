@@ -85,7 +85,7 @@ files = json.loads(pathlib.Path("wasm/js/package.json").read_text(encoding="utf-
 if "NOTICE" not in files:
     raise SystemExit("packages: wasm/js/package.json files lacks NOTICE")
 require(pathlib.Path(".github/workflows/c-release.yml").read_text(encoding="utf-8"), r'cp LICENSE-MIT LICENSE-APACHE NOTICE "\$package/"', "c-release.yml does not copy NOTICE")
-require(pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"), r"cp LICENSE-MIT LICENSE-APACHE NOTICE python/", "wheels.yml does not copy NOTICE to python/")
+require(pathlib.Path("tools/python/build_sdist.sh").read_text(encoding="utf-8"), r"for name in LICENSE-MIT LICENSE-APACHE NOTICE", "build_sdist.sh does not move NOTICE out of python/")
 PYNOTICE
 
 step "npm workflow: tag npm-v* publish from environment npm, dry run on manual run, pinned actions"
@@ -226,7 +226,11 @@ PYO3_PYTHON=python3 cargo check $PYO3_ARGS --no-default-features --features free
 step "source package: contents, install with no built C library, replay test"
 SDIST_DIR=$(mktemp -d)
 trap 'rm -rf "$SDIST_DIR"' EXIT
-(cd python && maturin sdist --out "$SDIST_DIR" >/dev/null)
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/build_sdist.sh "$SDIST_DIR" >/dev/null
+for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  [ -f "python/$licence" ] || fail "source package: build_sdist.sh did not put back python/$licence"
+done
 python3 -I - "$SDIST_DIR" <<'PYSDIST'
 import pathlib
 import sys
@@ -237,6 +241,10 @@ if len(archives) != 1:
     raise SystemExit("source package: expected one .tar.gz")
 with tarfile.open(archives[0]) as tar:
     names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    count = sum(1 for name in names if name == licence)
+    if count != 1:
+        raise SystemExit(f"source package: {licence} at the root {count} times, expected 1")
 for banned in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
     found = [name for name in names if name.endswith(banned)]
     if found:
@@ -252,6 +260,24 @@ PYSDIST
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --example fixture_results > target/python/fixture_results.tsv
 bash tools/python/sdist_install_check.sh "$SDIST_DIR" target/python/fixture_results.tsv
+
+step "source package workflow: no job runs maturin sdist directly; the sdist job calls build_sdist.sh"
+python3 -I - <<'PYWORKFLOW'
+import pathlib
+import re
+
+for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+    if re.search(r"maturin\s+sdist", path.read_text(encoding="utf-8")):
+        raise SystemExit(f"{path}: runs maturin sdist directly")
+text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+job = re.search(r"^  sdist:\n(.*?)(?=^  \S|\Z)", text, re.S | re.M)
+if not job:
+    raise SystemExit("wheels.yml: no sdist job")
+if "tools/python/build_sdist.sh" not in job.group(1):
+    raise SystemExit("wheels.yml: the sdist job does not call tools/python/build_sdist.sh")
+if re.search(r"cp\s+LICENSE", job.group(1)):
+    raise SystemExit("wheels.yml: the sdist job copies a licence file before the script")
+PYWORKFLOW
 
 # File guards allow checks for repository content that is not present yet.
 step "lint standard v1"

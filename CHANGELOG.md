@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Python source package is built by `tools/python/build_sdist.sh`, in the gate and in the source package job of `wheels.yml`. The script moves the licence files out of `python/` while maturin runs, because maturin stops when `python/` holds copies of them, and puts them back on exit. The source package job copies no licence file itself.
 - NOTICE carries the licence texts of the crates that the compiled packages contain (libm, pyo3 and more). `tools/third_party_notices.py --check` runs in the gate. libm is MIT only, and NOTICE now says so. The wheel, the npm package and the C archive ship NOTICE with the licence files.
 - The WebAssembly crate builds with Rust 1.85 (the `rust-version` of `Cargo.toml`): its argument count no longer uses `_` for a const argument (Rust 1.89). `tools/gate.sh` checks the library with that toolchain when it is installed.
 - Fortran: the 18 curve, Frobenius trace and L-series functions (`curve_add` to `sato_tate_angle`) call the C library; `fortran/test/curve.f90` replays `tests/data/curve.tsv`. Perl, COBOL and the Excel XLL do not have them yet.

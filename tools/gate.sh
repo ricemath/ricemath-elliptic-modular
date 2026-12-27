@@ -67,6 +67,27 @@ node .github/workflows/gate-prerequisites.mjs --check-runners
 step "wheels workflow: py-v* publish job, trusted publishing, pinned actions"
 node .github/workflows/gate-prerequisites.mjs --check-wheels
 
+step "third-party notices: NOTICE carries the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+
+step "packages carry NOTICE with the licence files (npm, C archive, wheel source)"
+python3 -I - <<'PYNOTICE'
+import json
+import pathlib
+import re
+
+def require(text, pattern, message):
+    if not re.search(pattern, text):
+        raise SystemExit(f"packages: {message}")
+
+require(pathlib.Path("wasm/build-npm.sh").read_text(encoding="utf-8"), r"cp LICENSE-MIT LICENSE-APACHE NOTICE ", "wasm/build-npm.sh does not copy NOTICE")
+files = json.loads(pathlib.Path("wasm/js/package.json").read_text(encoding="utf-8"))["files"]
+if "NOTICE" not in files:
+    raise SystemExit("packages: wasm/js/package.json files lacks NOTICE")
+require(pathlib.Path(".github/workflows/c-release.yml").read_text(encoding="utf-8"), r'cp LICENSE-MIT LICENSE-APACHE NOTICE "\$package/"', "c-release.yml does not copy NOTICE")
+require(pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"), r"cp LICENSE-MIT LICENSE-APACHE NOTICE python/", "wheels.yml does not copy NOTICE to python/")
+PYNOTICE
+
 step "npm workflow: tag npm-v* publish from environment npm, dry run on manual run, pinned actions"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
@@ -564,6 +585,7 @@ cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --exam
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR="$PWD/target/pyo3" RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install in a fresh venv and replay"
 ROOT_DIR=$PWD
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 rm -rf target/wheels target/wheel-venv target/wheel-run
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed (it builds the pyo3 wheel)"
 (
@@ -583,6 +605,12 @@ if not any(n.startswith("pyrmathellipticmodular/_native_pyo3.") and n.endswith((
 missing = {f"pyrmathellipticmodular/{m}.py" for m in ("__init__", "_native", "_functions", "_errors")} - set(members)
 if missing:
   sys.exit(f"{names[0]} lacks the ctypes layer files {sorted(missing)}")
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+  copies = [m for m in members if m == name or m.endswith("/licenses/" + name) or m.endswith("/" + name) and ".dist-info/" in m]
+  if not copies:
+    sys.exit(f"{names[0]} has no {name}: {members}")
+  if any(zipfile.ZipFile(wheels[0]).read(m) != pathlib.Path(name).read_bytes() for m in copies):
+    sys.exit(f"{names[0]}: {name} differs from the root file")
 print(wheels[0])
 PYWHEEL
 )

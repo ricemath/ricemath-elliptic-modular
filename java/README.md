@@ -240,10 +240,6 @@ The L-series value at 1 from the conductor and the root number, as an LValue.
 
 The curve functions have no single precision form: the C library has none. Points are `CurvePoint` records; a uint64 argument is a Java `long` read as unsigned.
 
-## Tests
-
-`tools/gate.sh` compiles the Java code with `-Xlint:all -Werror` and runs `CoverageTest` (each C function has a Java method), `ReplayTest` (the fixture tables of `tests/fixtures`), `ErrorTest` and `ThreadsTest`.
-
 ## Numbers with an uncertainty
 
 See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.
@@ -260,3 +256,9 @@ To add an uncertainty, wrap each input in `Measured(value, stdDev)`, in the orde
 `k.value()` has the bits of the plain result. `k.stdDev()` is the standard deviation, `k.gradient()` the partial derivatives, and `k.warnings()` the `near_limit` warnings (a nominal value within 2 standard deviations of the limit of an input). A warning is also in `toString()` and in one `System.Logger` WARNING. An output that is unavailable gives `isAvailable() == false`; `value()` then throws `EllipticException` with kind `UNAVAILABLE` and the reason. A negative, infinite or NaN `stdDev` throws kind `BAD_STD_DEV` with the field `std_dev`.
 `Elliptic.propagate("jacobi_sn", values, stdDevs, corr)` takes arrays and a correlation matrix (n x n, row-major, or null for the identity).
 The functions that take a Complex number are not in this scope: see `docs/uncertainty-scope.md`.
+
+## Technical notes
+
+### Tests
+
+`tools/gate.sh` compiles the Java code with `-Xlint:all -Werror` and runs `CoverageTest` (each C function has a Java method), `ReplayTest` (the fixture tables of `tests/fixtures`), `ErrorTest` and `ThreadsTest`.

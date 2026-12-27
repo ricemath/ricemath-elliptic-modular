@@ -6,7 +6,6 @@ import sys
 import tempfile
 
 BASE = "https://github.com/ricemath/ricemath-elliptic-modular/blob/main/"
-UC = "docs/pages/under-construction.md#"
 LINKS = (
     ("Rust", "README.md"),
     ("Go", "go/README.md"),

@@ -1,0 +1,2 @@
+- Plan: add pyright --verifytypes gate step, fix public type gaps in python/ package, regenerate generated files via generators, keep names and behaviour.
+- Read AGENTS.md, gate.sh, python/ layout first.

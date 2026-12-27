@@ -4,13 +4,27 @@ from enum import IntEnum
 
 from ._native import LIB, ErrorDetail
 
-Kind = IntEnum(
-    "Kind", "INVALID_INPUT UNSUPPORTED NO_VALUE NO_CONVERGENCE NULL_POINTER PANIC UNKNOWN_ERROR"
-)
+class Kind(IntEnum):
+    """The error kinds of the C status (the low byte of the status), numbered as in the C API."""
+
+    INVALID_INPUT = 1
+    UNSUPPORTED = 2
+    NO_VALUE = 3
+    NO_CONVERGENCE = 4
+    NULL_POINTER = 5
+    PANIC = 6
+    UNKNOWN_ERROR = 7
 
 
 class EllipticModularError(Exception):
     """A C status, argument position and caller-owned detail record."""
+
+    status: int
+    kind: Kind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         self.status, self.kind = status, Kind(status & 255)

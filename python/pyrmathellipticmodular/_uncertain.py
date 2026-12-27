@@ -59,6 +59,10 @@ class NearLimitWarning(UserWarning):
 class UncertainError(ValueError):
     """An error of an uncertain call: bad std_dev, bad correlation or no available output."""
 
+    kind_name: str
+    name: str
+    reason: str
+
     def __init__(self, kind_name: str, name: str, reason: str) -> None:
         self.kind_name, self.name, self.reason = kind_name, name, reason
         super().__init__(f"{kind_name}: {name}: {reason}")

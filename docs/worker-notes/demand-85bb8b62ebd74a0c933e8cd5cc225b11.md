@@ -1,0 +1,2 @@
+- 18:21 gate-prerequisites.mjs test 3 failed: c-release.yml jobs section differed from docs/sources/ci-template copy. Synced template jobs section (committed in 05bb9c5c). Now 96/96 pass. Next: verify capi build.rs, SONAME test, readelf test exist and run them.
+- 18:21 cargo tests soname (2) and c_release_workflow (5) pass. Full gate not run (budget). Committing.

@@ -92,6 +92,7 @@ If a checksum fails, download the archive again before use.
 Extract the archive after the check passes.
 Use its `include/` and `lib/` paths when you compile and link your program.
 Put the shared library on your system library search path when you run the program.
+On Linux and macOS the library names itself by its install name (`@rpath/lib<name>.dylib`) or its SONAME (`lib<name>.so`), not by the build folder, so the program finds it in the standard folders or in an rpath set at link time.
 The Windows import library needs the matching DLL at run time.
 
 ## Quick start

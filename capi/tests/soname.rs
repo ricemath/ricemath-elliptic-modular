@@ -5,10 +5,15 @@ use std::{path::PathBuf, process::Command};
 const LIB: &str = "libricemath_elliptic_modular_capi.so";
 
 fn built_library() -> PathBuf {
-    // The test binary is target/<profile>/deps/<name>; the cdylib is in target/<profile>/.
+    // The test binary is under target/<profile>/; the cdylib is in target/<profile>/.
     let exe = std::env::current_exe().expect("test binary path");
-    let profile = exe.parent().and_then(|deps| deps.parent()).expect("target profile folder");
-    profile.join(LIB)
+    exe.ancestors()
+        .find(|dir| {
+            matches!(dir.file_name().and_then(|n| n.to_str()), Some("debug" | "release"))
+                && dir.parent().and_then(|p| p.file_name()) == Some(std::ffi::OsStr::new("target"))
+        })
+        .expect("target profile folder")
+        .join(LIB)
 }
 
 fn dynamic_section(path: &PathBuf) -> String {

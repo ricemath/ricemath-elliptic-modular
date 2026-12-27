@@ -306,7 +306,7 @@ if (process.argv[2] === '--check-wheels') {
       'clang-tidy': 'clang-tidy', cobc: 'gnucobol', cppcheck: 'cppcheck', dotnet: 'dotnet-sdk-10.0', eslint: 'eslint@', gofumpt: 'gofumpt@',
       gfortran: 'gfortran', fpm: 'fpm', goimports: 'goimports@', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@', mh_lint: 'miss_hit==',
       mh_metric: 'miss_hit==', R: 'r-base-core', Rscript: 'r-base-core', mh_style: 'miss_hit==', mkoctfile: 'octave-dev', octave: 'octave',
-      perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prettier: 'prettier@', ruff: 'ruff==',
+      perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prettier: 'prettier@', pyright: 'pyright==', ruff: 'ruff==',
       staticcheck: 'staticcheck@', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
     };
     const list = readFileSync(gate, 'utf8').match(/for tool in ([\s\S]*?); do/)[1].replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean);

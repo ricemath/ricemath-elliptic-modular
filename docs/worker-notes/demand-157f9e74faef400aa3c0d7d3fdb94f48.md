@@ -1,0 +1,3 @@
+- Goal: make gate-prerequisites test 'setup provides every tool of the gate' pass (pyright has no known provider).
+- Plan: read .github/workflows/gate-prerequisites.mjs near line 302 and the tool provider table; add the missing provider entry for pyright, not weaken the check.
+- Then run only the gate-prerequisites test file, commit.

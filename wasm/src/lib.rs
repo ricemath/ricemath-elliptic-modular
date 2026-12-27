@@ -149,7 +149,11 @@ fn exec<T: Float, const N: usize, const R: usize>(
 // One call of a function with real arguments and one real result.
 macro_rules! scalar {
     ($args:expr, $out:expr, $f:path, [$($n:ident),+]) => {
-        exec::<T, _, 1>($args, &[$(stringify!($n)),+], $out, |[$($n),+]| $f($($n),+).map(|v| [v]))
+        {
+            // The argument count is the number of names; `_` for a const argument needs Rust 1.89.
+            const ARGS: usize = [$(stringify!($n)),+].len();
+            exec::<T, ARGS, 1>($args, &[$(stringify!($n)),+], $out, |[$($n),+]| $f($($n),+).map(|v| [v]))
+        }
     };
 }
 

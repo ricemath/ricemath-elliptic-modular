@@ -1,0 +1,1 @@
+- Lint fix: shortened tools/vulture_whitelist.py docstring line 1 (105>100 E501). Ruff baseline and check_lints both pass.

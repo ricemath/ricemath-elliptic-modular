@@ -1,4 +1,4 @@
-"""Vulture whitelist: public API names that are used by users and by the C status mapping, not dead code.
+"""Vulture whitelist: public API names used by users and by the C status mapping, not dead code.
 
 Each name below is a public member of python/pyrmathellipticmodular/_errors.py that no code in the
 package reads by name. They are kept because removing or renaming them would change the public API.

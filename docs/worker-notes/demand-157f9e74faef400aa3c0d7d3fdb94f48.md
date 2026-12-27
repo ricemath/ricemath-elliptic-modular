@@ -1,0 +1,2 @@
+- Min 1: fixing lint-red in tools/vulture_whitelist.py (B018 bare-name expressions, pyright unresolved import of _errors). Plan: wrap names so they are used without bare expressions; check _errors exists.
+- Min N: rewrote whitelist as module-level tuples (no bare expressions), removed unused noqa; ruff and pyright checked on the file.

@@ -85,7 +85,7 @@ files = json.loads(pathlib.Path("wasm/js/package.json").read_text(encoding="utf-
 if "NOTICE" not in files:
     raise SystemExit("packages: wasm/js/package.json files lacks NOTICE")
 require(pathlib.Path(".github/workflows/c-release.yml").read_text(encoding="utf-8"), r'cp LICENSE-MIT LICENSE-APACHE NOTICE "\$package/"', "c-release.yml does not copy NOTICE")
-require(pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"), r"cp LICENSE-MIT LICENSE-APACHE NOTICE python/", "wheels.yml does not copy NOTICE to python/")
+require(pathlib.Path("tools/python/build_sdist.sh").read_text(encoding="utf-8"), r"for name in LICENSE-MIT LICENSE-APACHE NOTICE", "build_sdist.sh does not move NOTICE out of python/")
 PYNOTICE
 
 step "npm workflow: tag npm-v* publish from environment npm, dry run on manual run, pinned actions"

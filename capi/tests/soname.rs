@@ -1,0 +1,74 @@
+//! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
+#![cfg(all(test, target_os = "linux"))]
+use std::{path::PathBuf, process::Command};
+
+const LIB: &str = "libricemath_elliptic_modular_capi.so";
+
+fn built_library() -> PathBuf {
+    // The test binary is target/<profile>/deps/<name>; the cdylib is in target/<profile>/.
+    let exe = std::env::current_exe().expect("test binary path");
+    let profile = exe.parent().and_then(|deps| deps.parent()).expect("target profile folder");
+    profile.join(LIB)
+}
+
+fn dynamic_section(path: &PathBuf) -> String {
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(path)
+        .output()
+        .expect("readelf runs");
+    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+fn needed_names(section: &str) -> Vec<String> {
+    section
+        .lines()
+        .filter(|line| line.contains("(NEEDED)"))
+        .filter_map(|line| line.split("Shared library: [").nth(1))
+        .filter_map(|rest| rest.split(']').next())
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn shared_library_has_short_soname() {
+    let lib = built_library();
+    assert!(lib.exists(), "missing {}", lib.display());
+    let section = dynamic_section(&lib);
+    assert!(
+        section.contains(&format!("Library soname: [{LIB}]")),
+        "SONAME is not {LIB}:\n{section}"
+    );
+}
+
+#[test]
+fn program_linked_by_full_path_needs_short_name() {
+    let lib = built_library();
+    assert!(lib.exists(), "missing {}", lib.display());
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let out_dir = std::env::temp_dir().join(format!("soname-{}", std::process::id()));
+    std::fs::create_dir_all(&out_dir).expect("temp folder");
+    let program = out_dir.join("soname-smoke");
+    let status = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+        .arg("-I")
+        .arg(root.join("capi/include"))
+        .arg(root.join("capi/tests/smoke.c"))
+        .arg(&lib)
+        .args(["-lm", "-ldl", "-lpthread", "-o"])
+        .arg(&program)
+        .status()
+        .expect("cc runs");
+    assert!(status.success(), "cc failed to link with the full path");
+    let needed = needed_names(&dynamic_section(&program));
+    let _ = std::fs::remove_dir_all(&out_dir);
+    assert!(
+        needed.iter().any(|name| name == LIB),
+        "NEEDED list lacks {LIB}: {needed:?}"
+    );
+    assert!(
+        needed.iter().all(|name| !name.contains('/')),
+        "NEEDED list holds a path: {needed:?}"
+    );
+}

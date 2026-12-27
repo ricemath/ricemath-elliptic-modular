@@ -143,8 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
-          (cd python && python -m maturin sdist --out ../sdist-out)
+          bash tools/python/build_sdist.sh sdist-out
           mkdir -p target
           cargo run --locked --quiet --release -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
           CARGO_NET_OFFLINE=false bash tools/python/sdist_install_check.sh sdist-out target/fixture_results.tsv

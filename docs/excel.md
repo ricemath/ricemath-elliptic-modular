@@ -2176,6 +2176,17 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modula
 
 Questions and faults: open an issue at the [issues page](https://github.com/ricemath/ricemath-elliptic-modular/issues).
 
+## Curves over a prime field
+
+The curve functions `ELLIPTIC.CURVE_*`, `ELLIPTIC.FROBENIUS_TRACE`, `ELLIPTIC.SATO_TATE_ANGLE`, `ELLIPTIC.EULER_FACTOR`, `ELLIPTIC.L_COEFFICIENTS`, `ELLIPTIC.L_SERIES` and `ELLIPTIC.L_VALUE_AT_1` are in this add-in. Each is a section of the list above. They work on the curve y^2 = x^3 + A x + B with whole-number A and B, modulo a prime p with 5 <= p < 2^62.
+
+- A 64-bit whole number keeps every digit only as text. Write it as text of digits; a cell number is read only up to 15 digits. Counts, traces and point coordinates come back as text.
+- A point is text: `"x y"` for the coordinates, or `"inf"` for the point at infinity.
+- A list of traces or coefficients is a range, or one text with numbers split by a space.
+- A function returns a sum and a bound of its rest in two functions: `ELLIPTIC.L_SERIES` and `ELLIPTIC.L_SERIES_TAIL_BOUND`, `ELLIPTIC.L_VALUE_AT_1` and `ELLIPTIC.L_VALUE_AT_1_TAIL_BOUND`. A cell cannot hold an infinite bound, so the bound function shows `#N/A` when none is known.
+- A function that takes the work memory in C does not take it here: the module makes it.
+- These functions are not constant time: do not use them for cryptography.
+
 ## Technical notes
 
 This part is for people who maintain the add-in.
@@ -2348,15 +2359,3 @@ for (const [formula, fn] of rows) console.log(`${formula.padEnd(38)} | ${cell(fn
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Curves over a prime field
-
-The curve functions `ELLIPTIC.CURVE_*`, `ELLIPTIC.FROBENIUS_TRACE`, `ELLIPTIC.SATO_TATE_ANGLE`, `ELLIPTIC.EULER_FACTOR`, `ELLIPTIC.L_COEFFICIENTS`, `ELLIPTIC.L_SERIES` and `ELLIPTIC.L_VALUE_AT_1` are in this add-in. Each is a section of the list above. They work on the curve y^2 = x^3 + A x + B with whole-number A and B, modulo a prime p with 5 <= p < 2^62.
-
-- A 64-bit whole number keeps every digit only as text. Write it as text of digits; a cell number is read only up to 15 digits. Counts, traces and point coordinates come back as text.
-- A point is text: `"x y"` for the coordinates, or `"inf"` for the point at infinity.
-- A list of traces or coefficients is a range, or one text with numbers split by a space.
-- A function returns a sum and a bound of its rest in two functions: `ELLIPTIC.L_SERIES` and `ELLIPTIC.L_SERIES_TAIL_BOUND`, `ELLIPTIC.L_VALUE_AT_1` and `ELLIPTIC.L_VALUE_AT_1_TAIL_BOUND`. A cell cannot hold an infinite bound, so the bound function shows `#N/A` when none is known.
-- A function that takes the work memory in C does not take it here: the module makes it.
-- These functions are not constant time: do not use them for cryptography.
-

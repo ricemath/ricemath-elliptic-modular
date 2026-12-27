@@ -277,47 +277,31 @@ if (process.argv[2] === '--check-wheels') {
     assert.doesNotMatch(source, /\bhave(?:_go)?\s*\(|\bif have(?:_go)?\b|SKIPPED:.*(?:not installed|rust target)/);
     assert.match(source, /step "workflow actions are pinned by full commit hash"/);
   });
-  // Given required XLL checks, when CI provisions the gate, then its tools and Rust target are installed.
-  test('CI provisions XLL prerequisites', () => {
+  // Given the gate job of ci.yml and release-ci.yml, when read, then it runs in the shared image by digest, with a full checkout and safe.directory.
+  test('gate jobs run in the shared image with a full checkout', () => {
+    const image = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+    for (const file of ['ci.yml', 'release-ci.yml']) {
+      const source = readFileSync(`.github/workflows/${file}`, 'utf8');
+      const job = source.slice(source.indexOf('\n  gate:'));
+      assert.match(job, new RegExp(`^    container:\\n      image: ${image.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n`, 'm'), `${file}: gate image digest`);
+      assert.match(job, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/, `${file}: fetch-depth 0`);
+      assert.match(job, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m, `${file}: safe.directory`);
+      assert.match(job, /^      - run: nice -n 10 tools\/gate\.sh$/m, `${file}: gate step`);
+    }
+  });
+  // Given gate-setup.sh, when read, then it installs no tool, language or package manager.
+  test('gate-setup.sh installs no tool', () => {
     const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-    assert.match(source, /sudo apt-get install[^\n]*\bgcc-mingw-w64-x86-64\b/);
-    assert.match(source, /sudo apt-get install[^\n]*\bwine\b/);
-    assert.match(source, /rustup target add[^\n]*\bx86_64-pc-windows-gnu\b/);
+    assert.doesNotMatch(source, /\b(apt-get|apt|npm|pip3?|go install|cargo install|rustup|dotnet|gem|cpanm|sudo|curl|wget)\b/);
   });
   // Given each Cargo.lock of the repository, when the setup is read, then it fetches that lock.
   test('setup fetches every Cargo.lock', () => {
     const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    assert.match(source, /^for lock in \$\(git ls-files '\*Cargo\.lock'\); do$/m);
+    assert.match(source, /^  cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
     const locks = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' }).stdout
       .split('\n').filter(Boolean);
     assert.ok(locks.length > 0, 'no Cargo.lock found');
-    for (const lock of locks) {
-      const dir = dirname(lock);
-      const pattern = dir === '.'
-        ? /^cargo fetch --locked\s*$/m
-        : new RegExp(`^cargo fetch --locked --manifest-path ${dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/Cargo\\.toml\\s*$`, 'm');
-      assert.match(source, pattern, `setup does not fetch ${lock}`);
-    }
-  });
-  // Given a tool in the gate tool list, when the setup does not install it, then the test fails and names the tool.
-  test('setup provides every tool of the gate', () => {
-    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-    const image = new Set(['c++', 'cc', 'g++', 'gcc', 'nm', 'perl', 'prove', 'python3', 'node', 'go', 'cargo', 'rustup']);
-    const provider = {
-      'clang-tidy': 'clang-tidy', cobc: 'gnucobol', cppcheck: 'cppcheck', dotnet: 'dotnet-sdk-10.0', eslint: 'eslint@', gofumpt: 'gofumpt@',
-      gfortran: 'gfortran', fpm: 'fpm', goimports: 'goimports@', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@', mh_lint: 'miss_hit==',
-      mh_metric: 'miss_hit==', R: 'r-base-core', Rscript: 'r-base-core', mh_style: 'miss_hit==', mkoctfile: 'octave-dev', octave: 'octave',
-      perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prettier: 'prettier@', ruff: 'ruff==',
-      staticcheck: 'staticcheck@', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    };
-    const list = readFileSync(gate, 'utf8').match(/for tool in ([\s\S]*?); do/)[1].replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean);
-    for (const tool of list) {
-      if (image.has(tool)) continue;
-      assert.ok(provider[tool], `tool ${tool} has no known provider`);
-      assert.ok(source.includes(provider[tool]), `setup does not install tool ${tool}`);
-    }
-    assert.ok(source.includes('pytest=='), 'setup does not install pytest');
-    assert.ok(source.includes('libtest2-suite-perl'), 'setup does not install Test2::V0');
-    assert.ok(source.includes('r-cran-testthat'), 'setup does not install testthat');
   });
   test('CI provisions and runs the gate directly', () => {
     const source = readFileSync('.github/workflows/release-ci.yml', 'utf8');
@@ -421,12 +405,8 @@ if (!process.argv[2]) {
     assert.match(source, /^concurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: /m);
     assert.match(source, /permissions:\n  contents: read/);
     assert.match(source, /runs-on: ubuntu-24\.04/);
-    assert.match(source, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n/);
-    assert.match(source, /rustup default 1\.100\.1\n/);
-    assert.doesNotMatch(source, /dtolnay\/rust-toolchain/);
-    assert.match(source, /node-version: 22/);
-    assert.match(source, /go-version: '1\.26\.11'/);
-    assert.match(source, /cache: false/);
+    assert.match(source, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}\n/m);
+    assert.doesNotMatch(source, /rustup|dtolnay\/rust-toolchain|setup-node|setup-go/);
     assert.match(source, /run: bash \.github\/workflows\/gate-setup\.sh/);
     assert.match(source, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
     assert.match(source, /run: nice -n 10 tools\/gate\.sh\n/);

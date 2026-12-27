@@ -1,7 +1,7 @@
 """The maturin build configuration and the wheels workflow."""
 
-import re
 import importlib.util
+import re
 import tomllib
 import zipfile
 from pathlib import Path
@@ -22,10 +22,11 @@ PLATFORMS = (
 def assert_wheel_workflow_licences(text: str) -> None:
     """Require staging in every wheel build and validation in both wheel jobs."""
     build_positions = [match.start() for match in re.finditer(r"maturin build", text)]
-    assert len(build_positions) == 3, "expected Linux, native, and free-threaded wheel builds"
+    assert len(build_positions) == 3
     for position in build_positions:
         run_start = text.rfind("run: |", 0, position)
-        assert run_start >= 0 and "tools/python/stage_licences.sh" in text[run_start:position]
+        assert run_start >= 0
+        assert "tools/python/stage_licences.sh" in text[run_start:position]
     wheels_job = text.split("  wheels:", 1)[1].split("  sdist:", 1)[0]
     free_threaded_job = text.split("  freethreaded:", 1)[1].split("  publish:", 1)[0]
     for job in (wheels_job, free_threaded_job):
@@ -82,7 +83,7 @@ def test_wheel_workflow_stages_and_checks_licences() -> None:
 
 
 def test_wheel_licence_checker_requires_matching_dist_info_files(tmp_path: Path) -> None:
-    """Given a wheel, when its licence text matches after newline normalization, then check passes."""
+    """Given a wheel with matching text, then check accepts CRLF-normalized licence files."""
     wheel_dir = tmp_path / "wheelhouse"
     wheel_dir.mkdir()
     wheel = wheel_dir / "sample-1.0-py3-none-any.whl"
@@ -93,7 +94,8 @@ def test_wheel_licence_checker_requires_matching_dist_info_files(tmp_path: Path)
     spec = importlib.util.spec_from_file_location(
         "check_wheel_licences", ROOT / "tools/python/check_wheel_licences.py"
     )
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module.check(wheel_dir)

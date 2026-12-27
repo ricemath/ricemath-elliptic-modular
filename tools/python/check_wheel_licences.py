@@ -13,6 +13,10 @@ LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 class WheelLicenceError(Exception):
     """Report missing or changed wheel licence content."""
 
+    def __init__(self, subject: str, problem: str) -> None:
+        """Create a concise wheel validation error."""
+        super().__init__(f"{subject}: {problem}")
+
 
 def normalized(data: bytes) -> bytes:
     """Normalize platform line endings before comparing licence text."""
@@ -23,7 +27,7 @@ def check(folder: pathlib.Path) -> None:
     """Validate licence files in every wheel under folder."""
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
-        raise WheelLicenceError(f"no .whl files in {folder}")
+        raise WheelLicenceError(str(folder), "no .whl files")
     expected = {name: normalized(pathlib.Path(name).read_bytes()) for name in LICENCES}
     for wheel in wheels:
         with zipfile.ZipFile(wheel) as archive:
@@ -36,11 +40,11 @@ def check(folder: pathlib.Path) -> None:
                     and ".dist-info/licenses/" in member
                 ]
                 if not matches:
-                    raise WheelLicenceError(f"{wheel.name}: missing .dist-info/licenses/{name}")
+                    problem = f"missing .dist-info/licenses/{name}"
+                    raise WheelLicenceError(wheel.name, problem)
                 if any(normalized(archive.read(member)) != contents for member in matches):
-                    raise WheelLicenceError(
-                        f"{wheel.name}: .dist-info/licenses/{name} differs from root {name}"
-                    )
+                    problem = f".dist-info/licenses/{name} differs from root {name}"
+                    raise WheelLicenceError(wheel.name, problem)
 
 
 def main() -> int:

@@ -5,3 +5,5 @@ The wheel workflow has Linux container, native macOS/Windows, and free-threaded 
 The CI template compares only wheel matrix and env, so workflow body changes need no pinned-copy edit.
 Added root-based staging and dist-info archive validation; wired Linux, native, free-threaded, and gate wheel builds.
 Added packaging tests for workflow omission rejection and CRLF-normalized wheel content; now running focused checks.
+Focused pytest passed (4 tests) and workflow prerequisite Node suite passed (96 tests).
+Ruff found style issues in the new checker and test; I am correcting those before final focused rerun.

@@ -7,3 +7,6 @@ Added root-based staging and dist-info archive validation; wired Linux, native, 
 Added packaging tests for workflow omission rejection and CRLF-normalized wheel content; now running focused checks.
 Focused pytest passed (4 tests) and workflow prerequisite Node suite passed (96 tests).
 Ruff found style issues in the new checker and test; I am correcting those before final focused rerun.
+Final focused pytest passed (4 tests), Ruff check and format passed, shell syntax passed, and diff check passed.
+Full tools/gate.sh stayed unrun because session budget explicitly excludes its roughly 20-minute run; focused gate prerequisite Node tests passed.
+Work complete: staging and wheel archive checks cover all three wheel builds, and licence test rejects changed content.

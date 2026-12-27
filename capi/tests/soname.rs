@@ -5,12 +5,29 @@ use std::{path::PathBuf, process::Command};
 const LIB: &str = "libricemath_elliptic_modular_capi.so";
 
 fn built_library() -> PathBuf {
+    // An integration test does not build the cdylib, so build it with the same cargo and profile.
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let mut build = Command::new(cargo);
+    build.args([
+        "build",
+        "--offline",
+        "--lib",
+        "-p",
+        "ricemath-elliptic-modular-capi",
+    ]);
+    if !cfg!(debug_assertions) {
+        build.arg("--release");
+    }
+    let status = build.status().expect("cargo build runs");
+    assert!(status.success(), "cargo build of the C library failed");
     // The test binary is under target/<profile>/; the cdylib is in target/<profile>/.
     let exe = std::env::current_exe().expect("test binary path");
     exe.ancestors()
         .find(|dir| {
-            matches!(dir.file_name().and_then(|n| n.to_str()), Some("debug" | "release"))
-                && dir.parent().and_then(|p| p.file_name()) == Some(std::ffi::OsStr::new("target"))
+            matches!(
+                dir.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            ) && dir.parent().and_then(|p| p.file_name()) == Some(std::ffi::OsStr::new("target"))
         })
         .expect("target profile folder")
         .join(LIB)
@@ -22,7 +39,11 @@ fn dynamic_section(path: &PathBuf) -> String {
         .arg(path)
         .output()
         .expect("readelf runs");
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        path.display()
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 

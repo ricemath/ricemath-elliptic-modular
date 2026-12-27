@@ -611,7 +611,7 @@ cargo run --offline --locked $J --quiet -p ricemath-elliptic-modular-wasm --exam
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR="$PWD/target/pyo3" RICEMATH_ELLIPTIC_MODULAR_LIB="$PWD/target/release/libricemath_elliptic_modular_capi.so" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install in a fresh venv and replay"
 ROOT_DIR=$PWD
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 rm -rf target/wheels target/wheel-venv target/wheel-run
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed (it builds the pyo3 wheel)"
 (
@@ -640,6 +640,7 @@ for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
 print(wheels[0])
 PYWHEEL
 )
+python3 -I tools/python/check_wheel_licences.py target/wheels
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$WHEEL"
 mkdir -p target/wheel-run

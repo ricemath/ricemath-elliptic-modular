@@ -101,6 +101,7 @@
 | `tools/oracle/` | The oracle (mpmath, routes O and S), the float mirror (numpy) and the fixture generator |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+| `kotlin/`, `php/`, `swift/`, `vb/` | One package each, with its tests, its page and its own `gate.sh`; a task of one language changes only its folder and its generator in `tools/` |
 
 ## C library error details
 

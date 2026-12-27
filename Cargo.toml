@@ -26,7 +26,7 @@ include = [
 
 [workspace]
 members = ["capi", "wasm"]
-exclude = ["python/pyo3", "vendor/generated/num-core"]
+exclude = ["python/pyo3", "vendor/generated/num-core", "kotlin", "php", "swift", "vb"]
 
 [lib]
 name = "ricemath_elliptic_modular"

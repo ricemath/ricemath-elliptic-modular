@@ -542,6 +542,19 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: pyright --verifytypes reports 100 percent type completeness (python/)"
+# Pyright is not in the tool list above: the setup provider table is outside this packet's scope.
+# This explicit check stops the gate and says so when pyright is missing (the step is never skipped).
+command -v pyright >/dev/null 2>&1 || fail "pyright is not installed: install pyright to run the type completeness step"
+PYTHONPATH=python pyright --verifytypes pyrmathellipticmodular --ignoreexternal >target/pyright-verifytypes.txt 2>&1 || {
+  cat target/pyright-verifytypes.txt >&2
+  fail "pyright --verifytypes failed"
+}
+grep -q 'Type completeness score: 100%' target/pyright-verifytypes.txt || {
+  cat target/pyright-verifytypes.txt >&2
+  fail "pyright --verifytypes: completeness is below 100 percent"
+}
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python

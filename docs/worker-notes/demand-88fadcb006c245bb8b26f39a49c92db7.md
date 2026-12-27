@@ -1,0 +1,3 @@
+- Plan: add tools/third_party_notices.py from the row text, run --write to make NOTICE last section, fix libm licence line in NOTICE head, add gate step --check.
+- Then copy NOTICE/LICENSE-MIT/LICENSE-APACHE into python/ (gitignored), check npm/C packaging, add a test under tests/.
+- 23:27 wrote tools/third_party_notices.py; running --write

@@ -1,3 +1,7 @@
 I will inspect the release workflows, gate, and Python packaging checks to find wheel build and upload paths.
 I will add licence staging and archive validation, wire both into wheel jobs, and add a focused workflow regression test.
 I will run only checks for changed files because full gate exceeds available session budget.
+The wheel workflow has Linux container, native macOS/Windows, and free-threaded build steps; no platform-wheels file exists.
+The CI template compares only wheel matrix and env, so workflow body changes need no pinned-copy edit.
+Added root-based staging and dist-info archive validation; wired Linux, native, free-threaded, and gate wheel builds.
+Added packaging tests for workflow omission rejection and CRLF-normalized wheel content; now running focused checks.

@@ -1,3 +1,5 @@
 - Plan: point ci.yml gate job at pinned image, add fetch-depth 0 + safe.directory, strip tool installs in gate-setup.sh, update gate-prerequisites.mjs cases.
 - Scope: .github/workflows only. Do not touch tools/gate.sh. Run node --test only (no full gate).
 - Edited ci.yml, release-ci.yml gate job, gate-setup.sh, gate-prerequisites.mjs. Running node --test.
+- node --test run after fixing ci test; check result
+- Tests pass (96/96). Committing. Remaining: none; no tool names verified against image offline.

@@ -8,7 +8,8 @@ import sys
 
 sys.path.insert(0, "python")
 
-from pyrmathellipticmodular._errors import EllipticModularError, Kind
+# pyright cannot see the sys.path insert above; the package is found at run time.
+from pyrmathellipticmodular._errors import EllipticModularError, Kind  # pyright: ignore[reportMissingImports]
 
 # Kind members: the error kinds numbered as in the C API (public enum members).
 # Status low byte 1 .. 7, in order.

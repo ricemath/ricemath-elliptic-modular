@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_kotlin import function_sections, part, root_functions  # shared helpers
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = (
     ROOT / "capi/include/ricemath_elliptic.h",
@@ -19,14 +22,10 @@ HEADERS = (
 )
 SOURCES = ROOT / "swift/Sources/RiceMathEllipticModular"
 README = ROOT / "swift/README.md"
-FUNCTIONS = ROOT / "docs/pages/functions.md"
-LIB_RS = ROOT / "src/lib.rs"
-OMIT = ROOT / "swift/not-in-this-package.tsv"
 BEGIN = "<!-- swift-functions:begin -->"
 END = "<!-- swift-functions:end -->"
 BANNER = "// DO NOT EDIT: written by tools/gen_swift.py from the C headers.\n"
 PREFIX = "rm_elliptic_"
-IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 LABELS = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**")
 SCALARS = {
     "double": "Double",
@@ -49,12 +48,6 @@ HAND = {
 }
 WORK = {"curve_point_count", "curve_point_count_bsgs"}
 ARRAYS = {"l_coefficients", "l_series", "l_value_at_1"}
-PROPAGATE_TYPE = (
-    "(UnsafePointer<Double>?, UnsafePointer<Double>?, UnsafePointer<Double>?, "
-    "UnsafeMutablePointer<Double>?, UnsafeMutablePointer<Double>?, "
-    "UnsafeMutablePointer<Int32>?, UnsafeMutablePointer<Double>?, "
-    "UnsafeMutablePointer<rm_elliptic_error_detail>?) -> Int32"
-)
 # Each entry: Swift name, C name, fields (Swift name, C name, type).
 STRUCTS = (
     ("Complex", "rm_elliptic_complex", (("re", "re", "Double"), ("im", "im", "Double"))),
@@ -198,8 +191,7 @@ class Func(NamedTuple):
 
 def camel(name: str) -> str:
     """Return a lower camel case name for a snake case name."""
-    head, *rest = name.split("_")
-    return head + "".join(w[:1].upper() + w[1:] for w in rest)
+    return re.sub(r"_(.)", lambda m: m.group(1).upper(), name)
 
 
 def base_name(cname: str) -> str:
@@ -250,25 +242,22 @@ def struct_file() -> str:
     """Return the text of the file with the result structs."""
     out = [BANNER, "import CRiceMathEllipticModular\n"]
     for name, cname, fields in STRUCTS:
-        out.append(f"/// The C type `{cname}`.")
-        out.append(f"public struct {name}: Sendable, Equatable {{")
+        out.extend((f"/// The C type `{cname}`.", f"public struct {name}: Sendable, Equatable {{"))
         out += [f"    public var {sw}: {ty}" for sw, _c, ty in fields]
         args = ", ".join(f"{sw}: {ty}" for sw, _c, ty in fields)
         out.append(f"    public init({args}) {{")
         out += [f"        self.{sw} = {sw}" for sw, _c, _ty in fields]
-        out.append("    }")
-        out.append(f"    init(_ raw: {cname}) {{")
-        for sw, cn, ty in fields:
-            value = f"{ty}(raw.{cn})" if ty in STRUCT_NAMES else f"raw.{cn}"
-            out.append(f"        self.{sw} = {value}")
-        out.append("    }")
-        out.append(f"    var cValue: {cname} {{")
-        pairs = []
-        for sw, cn, ty in fields:
-            pairs.append(f"{cn}: {sw}.cValue" if ty in STRUCT_NAMES else f"{cn}: {sw}")
-        out.append(f"        {cname}({', '.join(pairs)})")
-        out.append("    }")
-        out.append("}\n")
+        out.extend(("    }", f"    init(_ raw: {cname}) {{"))
+        out += [
+            f"        self.{sw} = " + (f"{ty}(raw.{cn})" if ty in STRUCT_NAMES else f"raw.{cn}")
+            for sw, cn, ty in fields
+        ]
+        pairs = [
+            f"{cn}: {sw}.cValue" if ty in STRUCT_NAMES else f"{cn}: {sw}"
+            for sw, cn, ty in fields
+        ]
+        out.extend(("    }", f"    var cValue: {cname} {{", f"        {cname}({', '.join(pairs)})"))
+        out.extend(("    }", "}\n"))
     return "\n".join(out)
 
 
@@ -320,8 +309,7 @@ def regular_function(func: Func) -> list[str]:
         lines.append(f"    var out = {out_type}()")
     lines.append("    var detail = rm_elliptic_error_detail()")
     call = ", ".join([*(call_arg(p) for p in inputs), "&out", "&detail"])
-    lines.append(f"    let code = {func.cname}({call})")
-    lines.append("    try checkCode(code, detail)")
+    lines.extend((f"    let code = {func.cname}({call})", "    try checkCode(code, detail)"))
     lines.append("    return out" if out_type in SCALARS else f"    return {result}(out)")
     lines.append("}\n")
     return lines
@@ -420,36 +408,6 @@ def norm(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def function_sections() -> dict[str, list[str]]:
-    """Map the normalised name of each ### header of functions.md to its body lines."""
-    lines = FUNCTIONS.read_text(encoding="utf-8").splitlines()
-    found: dict[str, list[str]] = {}
-    for i, line in enumerate(lines):
-        if not line.startswith("### "):
-            continue
-        head = re.split(r"[(\s]", line[4:].replace("`", "").strip())[0]
-        body = []
-        for later in lines[i + 1 :]:
-            if later.startswith("#"):
-                break
-            body.append(later)
-        found[norm(re.split(r"\.|::", head)[-1])] = body
-    return found
-
-
-def part(body: list[str], label: str) -> list[str]:
-    """Return the lines of one labelled part of a section, without the label."""
-    for i, line in enumerate(body):
-        if line.startswith(label):
-            out = [line[len(label) :].strip()]
-            for later in body[i + 1 :]:
-                if not later.strip() or later.startswith("**"):
-                    break
-                out.append(later.rstrip())
-            return [x for x in out if x]
-    return []
-
-
 def table_cells(body: list[str], func: Func) -> tuple[str, str]:
     """Return the inputs and the result of a function for the table."""
     inputs = [
@@ -462,16 +420,6 @@ def table_cells(body: list[str], func: Func) -> tuple[str, str]:
         inputs = [f"`{camel(p.name)}`" for p in func.params[:-2]]
     first = result.split(". ")[0].rstrip(".")
     return "; ".join(inputs).replace("|", "/"), first.replace("|", "/")
-
-
-def root_functions() -> list[str]:
-    """Return the lower-case names that src/lib.rs re-exports."""
-    text = LIB_RS.read_text(encoding="utf-8")
-    names = set()
-    for block in re.findall(r"^pub use [^;]*;", text, re.MULTILINE):
-        words = re.findall(IDENT, re.sub(IDENT + "::", "", block.split("use", 1)[1]))
-        names |= {w for w in words if w[0].islower()}
-    return sorted(names)
 
 
 def unique_functions(funcs: list[Func]) -> dict[str, Func]:

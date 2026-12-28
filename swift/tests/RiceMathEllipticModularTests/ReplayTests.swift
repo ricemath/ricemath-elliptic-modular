@@ -2,6 +2,8 @@ import Foundation
 import RiceMathEllipticModular
 import XCTest
 
+enum ReplayError: Error { case unknownFunction(String) }
+
 /// Replays the tables that the Java replay reads, with the same tolerances.
 final class ReplayTests: XCTestCase {
     static let replayed: Set<String> = [
@@ -62,7 +64,7 @@ final class ReplayTests: XCTestCase {
         case "eisenstein_e6": return parts(try eisensteinE6(tau: z))
         case "modular_discriminant": return parts(try modularDiscriminant(tau: z))
         case "klein_j": return parts(try kleinJ(tau: z))
-        default: throw EllipticError(kind: .unknownError, field: f, reason: "unknown function")
+        default: throw ReplayError.unknownFunction(f)
         }
     }
 
@@ -95,7 +97,7 @@ final class ReplayTests: XCTestCase {
         case "eisenstein_e6": return parts(try eisensteinE6(tau: z))
         case "modular_discriminant": return parts(try modularDiscriminant(tau: z))
         case "klein_j": return parts(try kleinJ(tau: z))
-        default: throw EllipticError(kind: .unknownError, field: f, reason: "unknown function")
+        default: throw ReplayError.unknownFunction(f)
         }
     }
 

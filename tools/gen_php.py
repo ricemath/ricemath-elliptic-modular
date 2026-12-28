@@ -222,8 +222,12 @@ class Builder:
         if p.name == "n" and not p.ptr and self.first_array:
             self.args.append("$_n")
         elif p.name == "work":
-            self.pre.append("$_wl = $_ffi->rm_elliptic_curve_point_count_work_len($p);")
-            self.pre.append("$_w = $_ffi->new('uint64_t[' . max(1, $_wl) . ']');")
+            self.pre.extend(
+                (
+                    "$_wl = $_ffi->rm_elliptic_curve_point_count_work_len($p);",
+                    "$_w = $_ffi->new('uint64_t[' . max(1, $_wl) . ']');",
+                )
+            )
             self.args.append("$_w")
         elif p.name == "work_len":
             self.args.append("$_wl")
@@ -426,7 +430,7 @@ def doc_sections() -> dict[str, list[list[str]]]:
     found: dict[str, list[list[str]]] = {}
     current: list[list[str]] | None = None
     block: list[str] = []
-    for line in [*FUNCTIONS_PAGE.read_text(encoding="utf-8").splitlines(), "### end"]:
+    for line in (*FUNCTIONS_PAGE.read_text(encoding="utf-8").splitlines(), "### end"):
         if line.startswith(("### ", "## ")):
             if current is not None and block:
                 current.append(block)

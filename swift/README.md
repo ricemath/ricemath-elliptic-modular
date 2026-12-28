@@ -2,6 +2,88 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [COBOL](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/cobol/README.md) | [Java](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/vb/README.md)
 
+This library calculates a group of special math functions. They are called elliptic functions, theta functions and modular functions.
+The Swift package `RiceMathEllipticModular` calls the C library of this project. You give a function a number. It gives back the value, or it throws an `EllipticError` when the input is not valid.
+
+## Install
+
+The package is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release. It is built from the source: there is no package on a package index.
+
+In a copy of this repository, build the C library with cargo:
+
+```sh
+cargo build --release -p ricemath-elliptic-modular-capi
+```
+
+Then add the `swift/` folder of the copy as a path dependency in the `Package.swift` of your program:
+
+```swift
+dependencies: [.package(path: "/path/to/ricemath-elliptic-modular/swift")],
+targets: [
+    .executableTarget(
+        name: "MyProgram",
+        dependencies: [.product(name: "RiceMathEllipticModular", package: "swift")]),
+],
+```
+
+Build and run your program with the folder of the C library on the linker path and on the run path:
+
+```sh
+swift build -Xlinker -L/path/to/ricemath-elliptic-modular/target/release \
+  -Xlinker -rpath -Xlinker /path/to/ricemath-elliptic-modular/target/release
+```
+
+## Quick start
+
+```swift
+import RiceMathEllipticModular
+
+print(try ellipk(m: 0.5))
+let r = try jacobiSnCnDn(u: 0.5, m: 0.3)
+print(r.sn, r.cn, r.dn)
+do {
+    _ = try ellipk(m: 2.0)
+} catch let e as EllipticError {
+    print("\(e.kind) \(e.field): \(e.reason)")
+}
+let k = try ellipk(m: Measured(value: 0.5, stdDev: 0.01))
+print(k.value, k.stdDev, k.note)
+```
+
+The program prints:
+
+```text
+1.8540746773013717
+0.4742156227118206 0.8804087364264624 0.9656789647459512
+invalidInput m: outside the domain of the function
+1.8540746773013717 0.00847213084793979 0
+```
+
+The first line is K(0.5), the complete elliptic integral of the first kind at m = 0.5. The last line is a result with a standard deviation: the value, the standard deviation and the note.
+
+## Precision
+
+A function that takes `Double` values works in double precision. A function that takes `Float` values works in single precision and returns the single precision type of the result, for example `ComplexF32`. Complex numbers are the structs `Complex` and `ComplexF32`, with the fields `re` and `im`. Results with more than one value are structs, for example `SnCnDn`. All result structs are `Sendable`.
+
+## Errors
+
+A call that the library rejects throws one type, `EllipticError`. Its field `kind` is an `ErrorKind`: `invalidInput`, `unsupported`, `noValue`, `noConvergence`, `nullPointer`, `panic`, `unknownError`, `badStdDev`, `badCorrelation` or `unavailable`. Its field `field` is the name of the input that caused the error (for example `m`), `reason` is the reason in words, and `position` is the zero-based place of the input in the call. When the library gives them, `expected`, `found`, `index`, `expectedValue` and `foundValue` have a value. A call that throws gives no result.
+
+## Numbers with a standard deviation
+
+A function that takes `Measured` values (a `value` and a `stdDev`) returns a `MeasuredOut` with the fields `value`, `stdDev` and `note`. A `Float` form takes `MeasuredF32`. Read `note` after each call. A note of 0 means nothing to report. A note of 1 plus 256 times (the input place plus 1) means that the result is valid but one input is near a limit. A note of 2 means that the value and the standard deviation are NaN. The function `noteText(note:)` gives the words of a note. A standard deviation that is negative, infinite or NaN throws `badStdDev`.
+
+The functions with the ending `Propagate` take arrays of values and of standard deviations, and an optional correlation matrix (n by n, row-major). They return `Propagated` with `values`, `stdDevs`, `notes` and, when you ask with `wantGradient: true`, the `gradient`.
+
+## Threads
+
+The library keeps no state. You can call each function from many threads at the same time.
+
+## Units and inputs
+
+- `m` is the parameter m = k squared (no unit). `q` is the nome. `tau` is a point in the upper half plane. An angle `phi` is in radians.
+- The column "Inputs" of the table gives the unit of each input, and the column "Result" gives the unit of the result.
+
 <!-- swift-functions:begin -->
 
 ## Functions
@@ -952,7 +1034,7 @@ Jacobi zeta with a standard deviation. _propagate: arrays in and out; corr (n x 
 
 ## Release notes
 
-No release yet.
+The first release of the Swift package. It has the functions of the C library for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

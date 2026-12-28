@@ -289,8 +289,7 @@ class Builder:
             ]
         else:
             self.ret_type = {"const char *": "string"}.get(f.ret, SCALARS.get(f.ret, "void"))
-            wrap = f"\\FFI::string({call})" if self.ret_type == "string" else call
-            body.append(f"        return {wrap};")
+            body.append(f"        return {call};")
         name = camel(short)
         head = f"{name}({sig}): {self.ret_type}"
         code = (

@@ -1770,21 +1770,21 @@ final class Elliptic
     public static function errorKindName(int $code): string
     {
         $_ffi = Loader::ffi();
-        return \FFI::string($_ffi->rm_elliptic_error_kind_name($code));
+        return $_ffi->rm_elliptic_error_kind_name($code);
     }
 
     /** Call `rm_elliptic_version`. */
     public static function version(): string
     {
         $_ffi = Loader::ffi();
-        return \FFI::string($_ffi->rm_elliptic_version());
+        return $_ffi->rm_elliptic_version();
     }
 
     /** Call `rm_elliptic_note_text`. */
     public static function noteText(int $note): string
     {
         $_ffi = Loader::ffi();
-        return \FFI::string($_ffi->rm_elliptic_note_text($note));
+        return $_ffi->rm_elliptic_note_text($note);
     }
 
     /** Call `rm_elliptic_ellipk_propagate`. */

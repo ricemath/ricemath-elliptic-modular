@@ -53,7 +53,7 @@ use RiceMath\EllipticModular\Measured;
 var_dump(Elliptic::ellipk(0.0));
 
 try {
-    Elliptic::ellipk(1.0);
+    Elliptic::ellipk(2.0);
 } catch (EllipticException $e) {
     echo $e->kind->name, ' at ', $e->field, "\n";
 }
@@ -65,7 +65,9 @@ printf("%.6f %.6f %d\n", $k->value, $k->stdDev, $k->note);
 The program prints:
 
 ```text
-OUTPUT
+float(1.5707963267948966)
+InvalidInput at m
+1.854075 0.008472 0
 ```
 
 ## Precision

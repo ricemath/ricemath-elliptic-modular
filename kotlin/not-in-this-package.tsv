@@ -1,0 +1,29 @@
+# function (without rm_elliptic_), tab, reason
+carlson_rc_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+carlson_rd_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+carlson_rf_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+carlson_rg_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+carlson_rj_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+ellipe_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+ellipe_incomplete_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+ellipf_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+ellipk_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+ellippi_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+ellippi_incomplete_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_am_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_arccn_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_arcdn_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_arcsn_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_cn_any_m_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_cn_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_dn_any_m_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_dn_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_epsilon_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_sn_any_m_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_sn_cn_dn_any_m_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_sn_cn_dn_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_sn_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+jacobi_zeta_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+nome_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+parameter_from_nome_f32_u	The Java package has no single precision form of an uncertain call. Use the double precision call.
+note_text	The Java package gives the notes as the warnings of MeasuredResult and has no call for the note number.

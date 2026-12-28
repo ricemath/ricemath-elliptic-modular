@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/elliptic-modular",
+    "description": "Elliptic, theta and modular functions for PHP, over the C library of the ricemath-elliptic-modular project.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": ["src/autoload.php"]
+    }
+}

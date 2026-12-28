@@ -759,6 +759,33 @@ else
   echo "SKIPPED: ada uncertain"
 fi
 
+step "Ada: docs/ada.md uncertain page builds with its command and prints its output"
+if [ "$ada_have_build" = 1 ]; then
+  ada_page="$(mktemp -d)"
+  ada_root="$PWD"
+  page_cmd='gnatmake -gnat2022 -Iada/src main.adb -largs target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm'
+  if ! grep -qF -- "$page_cmd" docs/ada.md; then
+    echo "FAILED: docs/ada.md has no build command of the uncertain section" >&2
+    exit 1
+  fi
+  # The section "Numbers with an uncertainty" holds the program and its output block.
+  ada_sec="$(awk '/^## Numbers with an uncertainty/{f=1;next} /^## /{f=0} f' docs/ada.md)"
+  printf '%s\n' "$ada_sec" | awk '/^```ada$/{f=1;next} /^```$/{f=0} f' > "$ada_page/main.adb"
+  printf '%s\n' "$ada_sec" | awk '/^```text$/{f=1;next} /^```$/{f=0} f' > "$ada_page/expected.txt"
+  if ! cmp -s "$ada_page/main.adb" ada/examples/uncertain_example.adb; then
+    echo "FAILED: the program of docs/ada.md differs from ada/examples/uncertain_example.adb" >&2
+    exit 1
+  fi
+  cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi
+  # The page command, run in the folder of main.adb; the include and library paths are absolute.
+  (cd "$ada_page" && gnatmake -gnat2022 -I"$ada_root/ada/src" main.adb -largs "$ada_root/target/release/libricemath_elliptic_modular_capi.a" -ldl -lpthread -lm >/dev/null)
+  "$ada_page/main" > "$ada_page/out.txt"
+  diff "$ada_page/expected.txt" "$ada_page/out.txt"
+  rm -rf "$ada_page"
+else
+  echo "SKIPPED: ada uncertain page"
+fi
+
 step "Fortran: C reference program, fpm build and test of a copy of fortran/"
 f_build="$(mktemp -d)"
 cargo build --offline --locked $J --release -p ricemath-elliptic-modular-capi

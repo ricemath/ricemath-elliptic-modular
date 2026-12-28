@@ -12,7 +12,7 @@ $source = file_get_contents(__DIR__ . '/../src/Elliptic.php');
 preg_match_all('/public static function (\w+)\(/', $source, $methods);
 $missing = [];
 foreach ($methods[1] as $method) {
-    if (!str_contains($page, '`' . $method . '`')) {
+    if (!str_contains($page, '`' . $method . '`') && !str_contains($page, '`Elliptic::' . $method . '`')) {
         $missing[] = $method;
     }
 }

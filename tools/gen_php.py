@@ -178,7 +178,9 @@ def struct_class(s: Struct, known: dict[str, Struct]) -> str:
         f"        return new self({', '.join(froms)});\n    }}\n\n"
         f"    /** Make a C struct with this value. */\n"
         f"    public function toC(\\FFI $ffi): \\FFI\\CData\n    {{\n"
-        f"        $c = $ffi->new('{s.cname}');\n" + "\n".join(tos) + "\n        return $c;\n    }\n}\n"
+        f"        $c = $ffi->new('{s.cname}');\n"
+        + "\n".join(tos)
+        + "\n        return $c;\n    }\n}\n"
     )
 
 
@@ -258,7 +260,7 @@ class Builder:
                 self.args.append("$_n")
             else:
                 self.add_param(p)
-        return self.finish(fallible)
+        return self.finish(fallible=fallible)
 
     def has_out_len(self) -> bool:
         """Tell whether the result is an array with a length argument."""
@@ -270,7 +272,7 @@ class Builder:
         self.args.append("$_o")
         self.ret_type, self.ret_expr = "array", "Marshal::list($_o, $_n)"
 
-    def finish(self, fallible: bool) -> Method:
+    def finish(self, *, fallible: bool) -> Method:
         """Assemble the PHP text."""
         f = self.func
         short = f.cname.removeprefix("rm_elliptic_")
@@ -305,15 +307,15 @@ def propagate_method(f: Func) -> Method:
     short = f.cname.removeprefix("rm_elliptic_")
     outputs = 3 if "sn_cn_dn" in short else 1
     name = camel(short)
-    head = f"{name}(array $value, array $stdDev, ?array $corr = null, bool $gradient = false): array"
+    params = "array $value, array $stdDev, ?array $corr = null, bool $gradient = false"
+    head = f"{name}({params}): array"
     lines = [
         "$_ffi = Loader::ffi();",
         "$_n = count($value);",
         f"$_k = {outputs};",
         "$_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');",
         "$_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');",
-        "$_c = $corr === null ? null"
-        " : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');",
+        ("$_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');"),
         "$_ov = $_ffi->new('double[' . $_k . ']');",
         "$_os = $_ffi->new('double[' . $_k . ']');",
         "$_on = $_ffi->new('int32_t[' . $_k . ']');",
@@ -331,7 +333,8 @@ def propagate_method(f: Func) -> Method:
         "];",
     ]
     body = "\n".join(f"        {x}" for x in lines)
-    code = f"    /** Call `{f.cname}`. */\n    public static function {head}\n    {{\n{body}\n    }}\n"
+    doc = f"    /** Call `{f.cname}`. */\n"
+    code = f"{doc}    public static function {head}\n    {{\n{body}\n    }}\n"
     return Method(name, head, code)
 
 
@@ -422,8 +425,8 @@ def doc_sections() -> dict[str, list[list[str]]]:
     found: dict[str, list[list[str]]] = {}
     current: list[list[str]] | None = None
     block: list[str] = []
-    for line in FUNCTIONS_PAGE.read_text(encoding="utf-8").splitlines() + ["### end"]:
-        if line.startswith("### ") or line.startswith("## "):
+    for line in [*FUNCTIONS_PAGE.read_text(encoding="utf-8").splitlines(), "### end"]:
+        if line.startswith(("### ", "## ")):
             if current is not None and block:
                 current.append(block)
             block = []

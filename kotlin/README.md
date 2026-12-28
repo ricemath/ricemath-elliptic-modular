@@ -154,7 +154,7 @@ A plain call returns the result type of the Java package, for example `Complex`.
 | `lValueAt1(coeffs, conductor, rootNumber)` | `coeffs`; `conductor`; `rootNumber` | See the C page |
 
 ### thetaQMax
-Elliptic, theta and modular functions. Each method calls the C library through the Foreign Function and Memory API. A call that the library rejects throws [EllipticException]. The methods keep no state and are safe to call from many threads. A call with an `int` literal picks the single precision form. Write `1.0` for double precision. / public final class Elliptic { private Elliptic() { } /** Gives the largest size of the nome q that the theta functions accept.
+Gives the largest size of the nome q that the theta functions accept.
 
 ### reduceMaxSteps
 Gives the step limit of `reduceTau`.

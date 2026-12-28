@@ -94,7 +94,7 @@ def parse_doc(block: str) -> tuple[str, tuple[tuple[str, str], ...]]:
 def parse_java(text: str) -> list[Method]:
     """Return the public static methods of the Java class in file order."""
     pattern = re.compile(
-        r"/\*\*(.*?)\*/\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL
+        r"/\*\*((?:(?!\*/).)*)\*/\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL
     )
     methods = []
     for match in pattern.finditer(text):

@@ -1795,7 +1795,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -1849,7 +1850,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -1903,7 +1905,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -1957,7 +1960,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2011,7 +2015,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2067,7 +2072,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2123,7 +2129,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2179,7 +2186,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2235,7 +2243,8 @@ final class Elliptic
         $_k = 3;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2291,7 +2300,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2349,7 +2359,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2407,7 +2418,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2463,7 +2475,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2519,7 +2532,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2575,7 +2589,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2635,7 +2650,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2693,7 +2709,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2749,7 +2766,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2807,7 +2825,8 @@ final class Elliptic
         $_k = 3;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2863,7 +2882,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2919,7 +2939,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -2975,7 +2996,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -3031,7 +3053,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -3087,7 +3110,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -3143,7 +3167,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -3199,7 +3224,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');
@@ -3255,7 +3281,8 @@ final class Elliptic
         $_k = 1;
         $_v = Marshal::array($_ffi, 'double', $value, $_n, 'value');
         $_s = Marshal::array($_ffi, 'double', $stdDev, $_n, 'std_dev');
-        $_c = $corr === null ? null : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
+        $_c = $corr === null ? null
+            : Marshal::array($_ffi, 'double', $corr, $_n * $_n, 'corr');
         $_ov = $_ffi->new('double[' . $_k . ']');
         $_os = $_ffi->new('double[' . $_k . ']');
         $_on = $_ffi->new('int32_t[' . $_k . ']');

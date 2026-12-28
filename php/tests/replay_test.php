@@ -196,5 +196,5 @@ $without = array_values(array_filter(
     get_class_methods(Elliptic::class),
     static fn (string $m): bool => !isset($replayed[$m]),
 ));
-echo 'no replay data in the tables (not a failure; the coverage test and the smoke calls above check them): '
+echo 'no replay data in the tables (reason: the fixture tables have no rows for them; not a failure; the coverage test and the smoke calls check them): '
     . implode(', ', $without) . "\n";

@@ -80,6 +80,35 @@ NO_FUNCTIONS = (
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 
 
+FENCE_OPEN = re.compile(r"```[A-Za-z0-9_+.-]+$")
+
+
+def fence_faults(rel: str, text: str) -> list[str]:
+    """Code blocks close on a line of their own, open no fence inside, and end closed."""
+    errors = []
+    start = None
+    for number, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if not s.startswith("```"):
+            continue
+        if start is None:
+            start = number
+        elif s == "```":
+            start = None
+        elif FENCE_OPEN.match(s):
+            errors.append(
+                f"{rel}:{number}: a fence opens inside the block that opened at line {start}"
+            )
+        else:
+            errors.append(
+                f"{rel}:{number}: the closing fence has text after it; put it on a line of its own"
+            )
+            start = None
+    if start is not None:
+        errors.append(f"{rel}:{start}: the code block does not close")
+    return errors
+
+
 def norm(name: str) -> str:
     """Compare names without case and without underscores."""
     return name.replace("_", "").lower()
@@ -197,6 +226,7 @@ def check(root: pathlib.Path) -> list[str]:
     plain = sections((root / FUNCTIONS).read_text(encoding="utf-8"))
     for path in sorted({p for pattern in PAGES for p in root.glob(pattern)}):
         text = path.read_text(encoding="utf-8")
+        errors += fence_faults(path.relative_to(root).as_posix(), text)
         if MARK in text.splitlines():
             errors += check_page(
                 path.relative_to(root).as_posix(), text, functions, plain
@@ -280,6 +310,17 @@ def self_test() -> int:
         make_tree(pathlib.Path(tmp), good, "# t\n")
         if not any("no ### header for tau" in e for e in check(pathlib.Path(tmp))):
             failed.append("functions.md without headers was accepted")
+    fence_good = "# t\n\n```sh\nmake\n```\n\nThe next sentence.\n\n```ada\nnull;\n```\n"
+    fence_bad = (
+        ("fence good page", fence_good, None),
+        ("fence block not closed", fence_good.replace("```ada\nnull;\n```\n", "```ada\nnull;\n"), "does not close"),
+        ("fence text after closing", fence_good.replace("make\n```\n", "make\n``` Add more\n"), "text after it"),
+        ("fence opens inside block", fence_good.replace("make\n```\n", "make\n```ada\n```\n"), "opens inside"),
+    )
+    for label, page, expect in fence_bad:
+        errs = fence_faults("README.md", page)
+        if bool(errs) if expect is None else not any(expect in e for e in errs):
+            failed.append(f"{label}: {errs}")
     sys.stdout.write("\n".join(failed or ["check_pages self-test: ok"]) + "\n")
     return 1 if failed else 0
 

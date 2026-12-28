@@ -45,7 +45,10 @@ fun main() {
 The program prints:
 
 ```text
-OUTPUT
+1.8540746773013717
+0.4742156227118206 0.8804087364264624 0.9656789647459512
+INVALID_INPUT m: outside the domain of the function
+1.8540746773013717 0.00847213084793979
 ```
 
 The first line is K(0.5), the complete elliptic integral of the first kind at m = 0.5.

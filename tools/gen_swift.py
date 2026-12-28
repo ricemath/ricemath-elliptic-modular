@@ -310,8 +310,9 @@ def regular_function(func: Func) -> list[str]:
     lines.append("    var detail = rm_elliptic_error_detail()")
     call = ", ".join([*(call_arg(p) for p in inputs), "&out", "&detail"])
     lines.extend((f"    let code = {func.cname}({call})", "    try checkCode(code, detail)"))
-    lines.append("    return out" if out_type in SCALARS else f"    return {result}(out)")
-    lines.append("}\n")
+    lines.extend(
+        ("    return out" if out_type in SCALARS else f"    return {result}(out)", "}\n")
+    )
     return lines
 
 

@@ -41,10 +41,10 @@ Module Program
         Return If(String.IsNullOrEmpty(d), "tests/fixtures", d)
     End Function
 
-    Private Function Rows(file As String) As List(Of String())
+    Private Function Rows(tsv As String) As List(Of String())
         Dim result As New List(Of String())
         Dim header As Boolean = True
-        For Each line As String In File.ReadAllLines(file)
+        For Each line As String In File.ReadAllLines(tsv)
             If line.Length = 0 OrElse line.StartsWith("#", StringComparison.Ordinal) Then
                 Continue For
             End If
@@ -87,12 +87,12 @@ Module Program
         Return Nothing
     End Function
 
-    Private Function Replay(file As String, f32 As Boolean) As Integer
+    Private Function Replay(tsv As String, f32 As Boolean) As Integer
         Dim eps As Double = Math.ScaleB(1.0R, If(f32, -23, -52))
         Dim count As Integer = 0
-        For Each r As String() In Rows(file)
+        For Each r As String() In Rows(tsv)
             Dim y As Double()
-            Dim label As String = Path.GetFileName(file) & ": " & String.Join(" ", r)
+            Dim label As String = Path.GetFileName(tsv) & ": " & String.Join(" ", r)
             Try
                 If f32 Then
                     y = Call32(r(0), Opt(r(1)), Opt(r(3)))

@@ -152,7 +152,8 @@ def wrapper_file(methods: list[Method]) -> str:
         "/**",
         " * Elliptic, theta and modular functions. Each function calls the Java class of the",
         " * same name, which calls the C library. A call that the library rejects throws",
-        " * [EllipticException]. The functions keep no state and are safe to call from many threads.",
+        " * [EllipticException]. The functions keep no state and are safe to call from many",
+        " * threads.",
         " */",
         "public object Elliptic {",
     ]

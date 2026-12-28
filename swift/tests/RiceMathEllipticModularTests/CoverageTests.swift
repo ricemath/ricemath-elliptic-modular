@@ -2,24 +2,6 @@ import Foundation
 import XCTest
 
 final class CoverageTests: XCTestCase {
-    /// The function names of the C headers, without the prefix `rm_elliptic_`.
-    func headerFunctions() throws -> [String] {
-        let include = repoRoot().appendingPathComponent("capi/include")
-        var names: [String] = []
-        let pattern = try NSRegularExpression(
-            pattern: #"^[a-z_0-9 ]+?[ *]rm_elliptic_(\w+)\("#, options: [.anchorsMatchLines])
-        for file in ["ricemath_elliptic.h", "ricemath_elliptic_uncertain.h"] {
-            let text = try readText(include.appendingPathComponent(file))
-            let range = NSRange(text.startIndex..., in: text)
-            for m in pattern.matches(in: text, range: range) {
-                if let r = Range(m.range(at: 1), in: text), !text[..<r.lowerBound].hasSuffix("typedef ") {
-                    names.append(String(text[r]))
-                }
-            }
-        }
-        return Array(Set(names)).sorted()
-    }
-
     func omitted() throws -> [String: String] {
         let url = repoRoot().appendingPathComponent("swift/not-in-this-package.tsv")
         var table: [String: String] = [:]

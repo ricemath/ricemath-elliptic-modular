@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Ada page closes its gprbuild code block on a line of its own, and the sentence after it is a new paragraph. The page check (`tools/check_pages.py`) fails a code block that does not close, a closing fence with text after it, a fence that opens inside a block, and a page that ends in an open block.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the Languages line of each page links to them, and the gate has a step for each language.
 - The C shared library on Linux and macOS no longer names the build folder of its maker. A program that links with it starts on another machine with the library in a standard folder or in an rpath; the release workflow checks the name and runs the library from a new folder. Test: `capi/tests/soname.rs`.
 - The Python source package is built by `tools/python/build_sdist.sh`, in the gate and in the source package job of `wheels.yml`. The script moves the licence files out of `python/` while maturin runs, because maturin stops when `python/` holds copies of them, and puts them back on exit. The source package job copies no licence file itself.

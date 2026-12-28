@@ -12,7 +12,9 @@ alr build
 Or build with the project file, from the root of the copy:
 ```sh
 gprbuild -p -j2 -P ada/ricemath_elliptic_modular.gpr
-``` Add `with "ada/ricemath_elliptic_modular.gpr";` to your application's GPR file. Adjust that path to the clone. Add the needed Ada child packages with `with`. To build and run the example from the clone (AUnit must be installed), use:
+```
+
+Add `with "ada/ricemath_elliptic_modular.gpr";` to your application's GPR file. Adjust that path to the clone. Add the needed Ada child packages with `with`. To build and run the example from the clone (AUnit must be installed), use:
 ```sh
 gprbuild -p -j2 -P ada/tests/tests.gpr
 ada/tests/obj/tests/quick_start

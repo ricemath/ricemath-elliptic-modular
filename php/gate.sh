@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
-
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 fail() { echo "PHP gate: $*" >&2; exit 1; }
 

@@ -313,9 +313,21 @@ def self_test() -> int:
     fence_good = "# t\n\n```sh\nmake\n```\n\nThe next sentence.\n\n```ada\nnull;\n```\n"
     fence_bad = (
         ("fence good page", fence_good, None),
-        ("fence block not closed", fence_good.replace("```ada\nnull;\n```\n", "```ada\nnull;\n"), "does not close"),
-        ("fence text after closing", fence_good.replace("make\n```\n", "make\n``` Add more\n"), "text after it"),
-        ("fence opens inside block", fence_good.replace("make\n```\n", "make\n```ada\n```\n"), "opens inside"),
+        (
+            "fence block not closed",
+            fence_good.replace("```ada\nnull;\n```\n", "```ada\nnull;\n"),
+            "does not close",
+        ),
+        (
+            "fence text after closing",
+            fence_good.replace("make\n```\n", "make\n``` Add more\n"),
+            "text after it",
+        ),
+        (
+            "fence opens inside block",
+            fence_good.replace("make\n```\n", "make\n```ada\n```\n"),
+            "opens inside",
+        ),
     )
     for label, page, expect in fence_bad:
         errs = fence_faults("README.md", page)

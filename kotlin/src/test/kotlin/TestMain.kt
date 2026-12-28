@@ -203,7 +203,7 @@ private fun reductions(file: File, f32: Boolean): Int {
 
 private fun wrapperNames(): List<java.lang.reflect.Method> =
     Class.forName("com.ricemath.ellipticmodular.kotlin.Elliptic").methods
-        .filter { it.declaringClass.name == "com.ricemath.ellipticmodular.kotlin.Elliptic" }
+        .filter { it.declaringClass.name == "com.ricemath.ellipticmodular.kotlin.Elliptic" && '$' !in it.name }
 
 private fun replay() {
     val dir = File(System.getProperty("ricemath.fixtures", "tests/fixtures"))

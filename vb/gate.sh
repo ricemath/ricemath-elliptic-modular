@@ -36,6 +36,9 @@ Path(sys.argv[2], "Program.vb").write_text(code.group(1), encoding="utf-8")
 Path(sys.argv[2], "expected.txt").write_text(expect.group(1), encoding="utf-8")
 PY
 
+# vb/example/Program.vb is the code of the page, so the example that runs is the example that the page shows.
+diff -u "$out/example/Program.vb" vb/example/Program.vb || fail "vb/example/Program.vb differs from the example of the page"
+
 for project in vb/tests/RiceMath.EllipticModular.Vb.Tests.vbproj vb/example/Example.vbproj; do
   dotnet restore "$project" -p:RestoreSources="$nosrc" -p:RestoreIgnoreFailedSources=false
   dotnet build "$project" --no-restore -c Release -warnaserror

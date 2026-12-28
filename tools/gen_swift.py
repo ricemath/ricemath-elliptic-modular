@@ -389,7 +389,7 @@ def propagate_function(func: Func) -> list[str]:
         "    correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {",
         f"    try propagateCall(outputs: {outputs}, values: values, stdDevs: stdDevs,",
         "        correlation: correlation, wantGradient: wantGradient,",
-        f"        call: {func.cname})",
+        f"        call: {{ {func.cname}($0, $1, $2, $3, $4, $5, $6, $7) }})",
         "}\n",
     ]
 

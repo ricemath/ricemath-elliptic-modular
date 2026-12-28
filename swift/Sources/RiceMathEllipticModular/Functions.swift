@@ -1139,7 +1139,7 @@ public func ellipkPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_ellipk_propagate)
+        call: { rm_elliptic_ellipk_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_ellipk_u`.
@@ -1165,7 +1165,7 @@ public func ellipePropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_ellipe_propagate)
+        call: { rm_elliptic_ellipe_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_ellipe_u`.
@@ -1191,7 +1191,7 @@ public func nomePropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_nome_propagate)
+        call: { rm_elliptic_nome_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_nome_u`.
@@ -1217,7 +1217,7 @@ public func parameterFromNomePropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_parameter_from_nome_propagate)
+        call: { rm_elliptic_parameter_from_nome_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_parameter_from_nome_u`.
@@ -1243,7 +1243,7 @@ public func jacobiSnPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_sn_propagate)
+        call: { rm_elliptic_jacobi_sn_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_sn_u`.
@@ -1269,7 +1269,7 @@ public func jacobiCnPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_cn_propagate)
+        call: { rm_elliptic_jacobi_cn_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_cn_u`.
@@ -1295,7 +1295,7 @@ public func jacobiDnPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_dn_propagate)
+        call: { rm_elliptic_jacobi_dn_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_dn_u`.
@@ -1321,7 +1321,7 @@ public func jacobiAmPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_am_propagate)
+        call: { rm_elliptic_jacobi_am_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_am_u`.
@@ -1347,7 +1347,7 @@ public func jacobiSnCnDnPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 3, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_sn_cn_dn_propagate)
+        call: { rm_elliptic_jacobi_sn_cn_dn_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_sn_cn_dn_u`.
@@ -1373,7 +1373,7 @@ public func carlsonRfPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_carlson_rf_propagate)
+        call: { rm_elliptic_carlson_rf_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_carlson_rf_u`.
@@ -1399,7 +1399,7 @@ public func carlsonRdPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_carlson_rd_propagate)
+        call: { rm_elliptic_carlson_rd_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_carlson_rd_u`.
@@ -1425,7 +1425,7 @@ public func carlsonRcPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_carlson_rc_propagate)
+        call: { rm_elliptic_carlson_rc_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_carlson_rc_u`.
@@ -1451,7 +1451,7 @@ public func ellipfPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_ellipf_propagate)
+        call: { rm_elliptic_ellipf_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_ellipf_u`.
@@ -1477,7 +1477,7 @@ public func ellipeIncompletePropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_ellipe_incomplete_propagate)
+        call: { rm_elliptic_ellipe_incomplete_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_ellipe_incomplete_u`.
@@ -1503,7 +1503,7 @@ public func carlsonRjPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_carlson_rj_propagate)
+        call: { rm_elliptic_carlson_rj_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_carlson_rj_u`.
@@ -1529,7 +1529,7 @@ public func carlsonRgPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_carlson_rg_propagate)
+        call: { rm_elliptic_carlson_rg_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_carlson_rg_u`.
@@ -1555,7 +1555,7 @@ public func ellippiPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_ellippi_propagate)
+        call: { rm_elliptic_ellippi_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_ellippi_u`.
@@ -1581,7 +1581,7 @@ public func ellippiIncompletePropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_ellippi_incomplete_propagate)
+        call: { rm_elliptic_ellippi_incomplete_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_ellippi_incomplete_u`.
@@ -1607,7 +1607,7 @@ public func jacobiSnCnDnAnyMPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 3, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_sn_cn_dn_any_m_propagate)
+        call: { rm_elliptic_jacobi_sn_cn_dn_any_m_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_sn_cn_dn_any_m_u`.
@@ -1633,7 +1633,7 @@ public func jacobiSnAnyMPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_sn_any_m_propagate)
+        call: { rm_elliptic_jacobi_sn_any_m_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_sn_any_m_u`.
@@ -1659,7 +1659,7 @@ public func jacobiCnAnyMPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_cn_any_m_propagate)
+        call: { rm_elliptic_jacobi_cn_any_m_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_cn_any_m_u`.
@@ -1685,7 +1685,7 @@ public func jacobiDnAnyMPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_dn_any_m_propagate)
+        call: { rm_elliptic_jacobi_dn_any_m_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_dn_any_m_u`.
@@ -1711,7 +1711,7 @@ public func jacobiArcsnPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_arcsn_propagate)
+        call: { rm_elliptic_jacobi_arcsn_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_arcsn_u`.
@@ -1737,7 +1737,7 @@ public func jacobiArccnPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_arccn_propagate)
+        call: { rm_elliptic_jacobi_arccn_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_arccn_u`.
@@ -1763,7 +1763,7 @@ public func jacobiArcdnPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_arcdn_propagate)
+        call: { rm_elliptic_jacobi_arcdn_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_arcdn_u`.
@@ -1789,7 +1789,7 @@ public func jacobiEpsilonPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_epsilon_propagate)
+        call: { rm_elliptic_jacobi_epsilon_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_epsilon_u`.
@@ -1815,7 +1815,7 @@ public func jacobiZetaPropagate(values: [Double], stdDevs: [Double],
     correlation: [Double]? = nil, wantGradient: Bool = false) throws -> Propagated {
     try propagateCall(outputs: 1, values: values, stdDevs: stdDevs,
         correlation: correlation, wantGradient: wantGradient,
-        call: rm_elliptic_jacobi_zeta_propagate)
+        call: { rm_elliptic_jacobi_zeta_propagate($0, $1, $2, $3, $4, $5, $6, $7) })
 }
 
 /// The C function `rm_elliptic_jacobi_zeta_u`.

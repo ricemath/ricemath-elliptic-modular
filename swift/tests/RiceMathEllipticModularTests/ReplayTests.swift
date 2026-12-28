@@ -195,12 +195,13 @@ final class ReplayTests: XCTestCase {
         n += try reductions("reduce_f32.tsv", single: true)
         XCTAssertGreaterThanOrEqual(n, 1000, "too few rows replayed")
         print("replayed rows: \(n)")
+        var without: [String] = []
         for name in try headerFunctions() {
             let base = name.replacingOccurrences(of: "_f32", with: "")
                 .replacingOccurrences(of: "_u", with: "")
-            if !ReplayTests.replayed.contains(base) {
-                print("no replay data: \(name): the fixture tables have no row for this function")
-            }
+            if !ReplayTests.replayed.contains(base) { without.append(name) }
         }
+        print("no replay data, because the fixture tables have no row for them: "
+            + without.joined(separator: " "))
     }
 }

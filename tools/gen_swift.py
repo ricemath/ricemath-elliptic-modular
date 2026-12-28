@@ -257,15 +257,15 @@ def struct_file() -> str:
         out.append(f"    public init({args}) {{")
         out += [f"        self.{sw} = {sw}" for sw, _c, _ty in fields]
         out.append("    }")
-        out.append(f"    init(_ c: {cname}) {{")
+        out.append(f"    init(_ raw: {cname}) {{")
         for sw, cn, ty in fields:
-            value = f"{ty}(c.{cn})" if ty in STRUCT_NAMES else f"c.{cn}"
+            value = f"{ty}(raw.{cn})" if ty in STRUCT_NAMES else f"raw.{cn}"
             out.append(f"        self.{sw} = {value}")
         out.append("    }")
-        out.append(f"    var c: {cname} {{")
+        out.append(f"    var cValue: {cname} {{")
         pairs = []
         for sw, cn, ty in fields:
-            pairs.append(f"{cn}: {sw}.c" if ty in STRUCT_NAMES else f"{cn}: {sw}")
+            pairs.append(f"{cn}: {sw}.cValue" if ty in STRUCT_NAMES else f"{cn}: {sw}")
         out.append(f"        {cname}({', '.join(pairs)})")
         out.append("    }")
         out.append("}\n")
@@ -294,7 +294,7 @@ def call_arg(param: Param) -> str:
         return f"&{name}C"
     if param.ctype in SCALARS:
         return name
-    return f"{name}.c"
+    return f"{name}.cValue"
 
 
 def swift_name(func: Func) -> str:
@@ -313,7 +313,7 @@ def regular_function(func: Func) -> list[str]:
         f"public func {swift_name(func)}({args}) throws -> {result} {{",
     ]
     consts = [p for p in inputs if p.ctype.startswith("const ")]
-    lines += [f"    var {camel(p.name)}C = {camel(p.name)}.c" for p in consts]
+    lines += [f"    var {camel(p.name)}C = {camel(p.name)}.cValue" for p in consts]
     if out_type in SCALARS:
         lines.append(f"    var out: {result} = 0")
     else:

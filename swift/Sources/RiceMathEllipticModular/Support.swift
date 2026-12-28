@@ -147,7 +147,7 @@ func propagateCall(
     var outValues = [Double](repeating: 0, count: outputs)
     var outDevs = [Double](repeating: 0, count: outputs)
     var outNotes = [Int32](repeating: 0, count: outputs)
-    var grad = [Double](repeating: 0, count: wantGradient ? outputs * n : 1)
+    var grad = [Double](repeating: 0, count: max(1, outputs * n))
     var detail = rm_elliptic_error_detail()
     let corr = correlation ?? []
     let code = values.withUnsafeBufferPointer { v in
@@ -155,7 +155,7 @@ func propagateCall(
             corr.withUnsafeBufferPointer { c in
                 call(
                     v.baseAddress, s.baseAddress, correlation == nil ? nil : c.baseAddress,
-                    &outValues, &outDevs, &outNotes, wantGradient ? &grad : nil, &detail)
+                    &outValues, &outDevs, &outNotes, &grad, &detail)
             }
         }
     }

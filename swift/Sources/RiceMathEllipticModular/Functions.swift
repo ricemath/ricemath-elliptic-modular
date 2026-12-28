@@ -168,7 +168,7 @@ public func jacobiSnCnDn(u: Float, m: Float) throws -> SnCnDnF32 {
 public func jacobiSnComplex(z: Complex, m: Double) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_complex(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_complex(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -177,7 +177,7 @@ public func jacobiSnComplex(z: Complex, m: Double) throws -> Complex {
 public func jacobiSnComplex(z: ComplexF32, m: Float) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_complex_f32(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_complex_f32(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -186,7 +186,7 @@ public func jacobiSnComplex(z: ComplexF32, m: Float) throws -> ComplexF32 {
 public func jacobiCnComplex(z: Complex, m: Double) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_cn_complex(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_cn_complex(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -195,7 +195,7 @@ public func jacobiCnComplex(z: Complex, m: Double) throws -> Complex {
 public func jacobiCnComplex(z: ComplexF32, m: Float) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_cn_complex_f32(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_cn_complex_f32(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -204,7 +204,7 @@ public func jacobiCnComplex(z: ComplexF32, m: Float) throws -> ComplexF32 {
 public func jacobiDnComplex(z: Complex, m: Double) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_dn_complex(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_dn_complex(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -213,7 +213,7 @@ public func jacobiDnComplex(z: Complex, m: Double) throws -> Complex {
 public func jacobiDnComplex(z: ComplexF32, m: Float) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_dn_complex_f32(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_dn_complex_f32(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -222,7 +222,7 @@ public func jacobiDnComplex(z: ComplexF32, m: Float) throws -> ComplexF32 {
 public func jacobiSnCnDnComplex(z: Complex, m: Double) throws -> SnCnDnComplex {
     var out = rm_elliptic_sn_cn_dn_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_cn_dn_complex(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_cn_dn_complex(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return SnCnDnComplex(out)
 }
@@ -231,7 +231,7 @@ public func jacobiSnCnDnComplex(z: Complex, m: Double) throws -> SnCnDnComplex {
 public func jacobiSnCnDnComplex(z: ComplexF32, m: Float) throws -> SnCnDnComplexF32 {
     var out = rm_elliptic_sn_cn_dn_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_cn_dn_complex_f32(z.c, m, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_cn_dn_complex_f32(z.cValue, m, &out, &detail)
     try checkCode(code, detail)
     return SnCnDnComplexF32(out)
 }
@@ -240,7 +240,7 @@ public func jacobiSnCnDnComplex(z: ComplexF32, m: Float) throws -> SnCnDnComplex
 public func theta1(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta1(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta1(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -249,7 +249,7 @@ public func theta1(z: Complex, q: Complex) throws -> Complex {
 public func theta1(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta1_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta1_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -258,7 +258,7 @@ public func theta1(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func theta2(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta2(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta2(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -267,7 +267,7 @@ public func theta2(z: Complex, q: Complex) throws -> Complex {
 public func theta2(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta2_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta2_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -276,7 +276,7 @@ public func theta2(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func theta3(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta3(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta3(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -285,7 +285,7 @@ public func theta3(z: Complex, q: Complex) throws -> Complex {
 public func theta3(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta3_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta3_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -294,7 +294,7 @@ public func theta3(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func theta4(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta4(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta4(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -303,7 +303,7 @@ public func theta4(z: Complex, q: Complex) throws -> Complex {
 public func theta4(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta4_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta4_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -312,7 +312,7 @@ public func theta4(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func dedekindEta(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_dedekind_eta(tau.c, &out, &detail)
+    let code = rm_elliptic_dedekind_eta(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -321,7 +321,7 @@ public func dedekindEta(tau: Complex) throws -> Complex {
 public func dedekindEta(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_dedekind_eta_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_dedekind_eta_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -330,7 +330,7 @@ public func dedekindEta(tau: ComplexF32) throws -> ComplexF32 {
 public func eisensteinE2(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_eisenstein_e2(tau.c, &out, &detail)
+    let code = rm_elliptic_eisenstein_e2(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -339,7 +339,7 @@ public func eisensteinE2(tau: Complex) throws -> Complex {
 public func eisensteinE2(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_eisenstein_e2_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_eisenstein_e2_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -348,7 +348,7 @@ public func eisensteinE2(tau: ComplexF32) throws -> ComplexF32 {
 public func eisensteinE4(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_eisenstein_e4(tau.c, &out, &detail)
+    let code = rm_elliptic_eisenstein_e4(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -357,7 +357,7 @@ public func eisensteinE4(tau: Complex) throws -> Complex {
 public func eisensteinE4(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_eisenstein_e4_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_eisenstein_e4_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -366,7 +366,7 @@ public func eisensteinE4(tau: ComplexF32) throws -> ComplexF32 {
 public func eisensteinE6(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_eisenstein_e6(tau.c, &out, &detail)
+    let code = rm_elliptic_eisenstein_e6(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -375,7 +375,7 @@ public func eisensteinE6(tau: Complex) throws -> Complex {
 public func eisensteinE6(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_eisenstein_e6_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_eisenstein_e6_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -384,7 +384,7 @@ public func eisensteinE6(tau: ComplexF32) throws -> ComplexF32 {
 public func modularDiscriminant(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_modular_discriminant(tau.c, &out, &detail)
+    let code = rm_elliptic_modular_discriminant(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -393,7 +393,7 @@ public func modularDiscriminant(tau: Complex) throws -> Complex {
 public func modularDiscriminant(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_modular_discriminant_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_modular_discriminant_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -402,7 +402,7 @@ public func modularDiscriminant(tau: ComplexF32) throws -> ComplexF32 {
 public func kleinJ(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_klein_j(tau.c, &out, &detail)
+    let code = rm_elliptic_klein_j(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -411,7 +411,7 @@ public func kleinJ(tau: Complex) throws -> Complex {
 public func kleinJ(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_klein_j_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_klein_j_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -420,7 +420,7 @@ public func kleinJ(tau: ComplexF32) throws -> ComplexF32 {
 public func weierstrassG2(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_g2(tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_g2(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -429,7 +429,7 @@ public func weierstrassG2(tau: Complex) throws -> Complex {
 public func weierstrassG2(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_g2_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_g2_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -438,7 +438,7 @@ public func weierstrassG2(tau: ComplexF32) throws -> ComplexF32 {
 public func weierstrassG3(tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_g3(tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_g3(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -447,7 +447,7 @@ public func weierstrassG3(tau: Complex) throws -> Complex {
 public func weierstrassG3(tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_g3_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_g3_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -456,7 +456,7 @@ public func weierstrassG3(tau: ComplexF32) throws -> ComplexF32 {
 public func weierstrassP(z: Complex, tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_p(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_p(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -465,7 +465,7 @@ public func weierstrassP(z: Complex, tau: Complex) throws -> Complex {
 public func weierstrassP(z: ComplexF32, tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_p_f32(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_p_f32(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -474,7 +474,7 @@ public func weierstrassP(z: ComplexF32, tau: ComplexF32) throws -> ComplexF32 {
 public func weierstrassPPrime(z: Complex, tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_p_prime(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_p_prime(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -483,7 +483,7 @@ public func weierstrassPPrime(z: Complex, tau: Complex) throws -> Complex {
 public func weierstrassPPrime(z: ComplexF32, tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_p_prime_f32(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_p_prime_f32(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -492,7 +492,7 @@ public func weierstrassPPrime(z: ComplexF32, tau: ComplexF32) throws -> ComplexF
 public func reduceTau(tau: Complex) throws -> Reduced {
     var out = rm_elliptic_reduced()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_reduce_tau(tau.c, &out, &detail)
+    let code = rm_elliptic_reduce_tau(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Reduced(out)
 }
@@ -501,27 +501,27 @@ public func reduceTau(tau: Complex) throws -> Reduced {
 public func reduceTau(tau: ComplexF32) throws -> ReducedF32 {
     var out = rm_elliptic_reduced_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_reduce_tau_f32(tau.c, &out, &detail)
+    let code = rm_elliptic_reduce_tau_f32(tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ReducedF32(out)
 }
 
 /// The C function `rm_elliptic_automorphy_factor`.
 public func automorphyFactor(r: Reduced, tau: Complex) throws -> Complex {
-    var rC = r.c
+    var rC = r.cValue
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_automorphy_factor(&rC, tau.c, &out, &detail)
+    let code = rm_elliptic_automorphy_factor(&rC, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
 
 /// The C function `rm_elliptic_automorphy_factor_f32`.
 public func automorphyFactor(r: ReducedF32, tau: ComplexF32) throws -> ComplexF32 {
-    var rC = r.c
+    var rC = r.cValue
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_automorphy_factor_f32(&rC, tau.c, &out, &detail)
+    let code = rm_elliptic_automorphy_factor_f32(&rC, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -854,7 +854,7 @@ public func jacobiZeta(u: Float, m: Float) throws -> Float {
 public func theta1Prime(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta1_prime(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta1_prime(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -863,7 +863,7 @@ public func theta1Prime(z: Complex, q: Complex) throws -> Complex {
 public func theta1Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta1_prime_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta1_prime_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -872,7 +872,7 @@ public func theta1Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func theta2Prime(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta2_prime(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta2_prime(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -881,7 +881,7 @@ public func theta2Prime(z: Complex, q: Complex) throws -> Complex {
 public func theta2Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta2_prime_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta2_prime_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -890,7 +890,7 @@ public func theta2Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func theta3Prime(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta3_prime(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta3_prime(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -899,7 +899,7 @@ public func theta3Prime(z: Complex, q: Complex) throws -> Complex {
 public func theta3Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta3_prime_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta3_prime_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -908,7 +908,7 @@ public func theta3Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func theta4Prime(z: Complex, q: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta4_prime(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta4_prime(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -917,7 +917,7 @@ public func theta4Prime(z: Complex, q: Complex) throws -> Complex {
 public func theta4Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta4_prime_f32(z.c, q.c, &out, &detail)
+    let code = rm_elliptic_theta4_prime_f32(z.cValue, q.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -926,7 +926,7 @@ public func theta4Prime(z: ComplexF32, q: ComplexF32) throws -> ComplexF32 {
 public func thetaTau(z: Complex, tau: Complex) throws -> Theta {
     var out = rm_elliptic_theta()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta_tau(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_theta_tau(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Theta(out)
 }
@@ -935,7 +935,7 @@ public func thetaTau(z: Complex, tau: Complex) throws -> Theta {
 public func thetaTau(z: ComplexF32, tau: ComplexF32) throws -> ThetaF32 {
     var out = rm_elliptic_theta_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_theta_tau_f32(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_theta_tau_f32(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ThetaF32(out)
 }
@@ -944,7 +944,7 @@ public func thetaTau(z: ComplexF32, tau: ComplexF32) throws -> ThetaF32 {
 public func weierstrassZeta(z: Complex, tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_zeta(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_zeta(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -953,7 +953,7 @@ public func weierstrassZeta(z: Complex, tau: Complex) throws -> Complex {
 public func weierstrassZeta(z: ComplexF32, tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_zeta_f32(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_zeta_f32(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -962,7 +962,7 @@ public func weierstrassZeta(z: ComplexF32, tau: ComplexF32) throws -> ComplexF32
 public func weierstrassSigma(z: Complex, tau: Complex) throws -> Complex {
     var out = rm_elliptic_complex()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_sigma(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_sigma(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return Complex(out)
 }
@@ -971,7 +971,7 @@ public func weierstrassSigma(z: Complex, tau: Complex) throws -> Complex {
 public func weierstrassSigma(z: ComplexF32, tau: ComplexF32) throws -> ComplexF32 {
     var out = rm_elliptic_complex_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_weierstrass_sigma_f32(z.c, tau.c, &out, &detail)
+    let code = rm_elliptic_weierstrass_sigma_f32(z.cValue, tau.cValue, &out, &detail)
     try checkCode(code, detail)
     return ComplexF32(out)
 }
@@ -1007,7 +1007,7 @@ public func curveJInvariantFraction(a: Int64, b: Int64) throws -> Fraction {
 public func curveIsOnCurve(a: Int64, b: Int64, p: UInt64, pt: Point) throws -> Int32 {
     var out: Int32 = 0
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_curve_is_on_curve(a, b, p, pt.c, &out, &detail)
+    let code = rm_elliptic_curve_is_on_curve(a, b, p, pt.cValue, &out, &detail)
     try checkCode(code, detail)
     return out
 }
@@ -1016,7 +1016,7 @@ public func curveIsOnCurve(a: Int64, b: Int64, p: UInt64, pt: Point) throws -> I
 public func curveNeg(a: Int64, b: Int64, p: UInt64, pt: Point) throws -> Point {
     var out = rm_elliptic_point()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_curve_neg(a, b, p, pt.c, &out, &detail)
+    let code = rm_elliptic_curve_neg(a, b, p, pt.cValue, &out, &detail)
     try checkCode(code, detail)
     return Point(out)
 }
@@ -1025,7 +1025,7 @@ public func curveNeg(a: Int64, b: Int64, p: UInt64, pt: Point) throws -> Point {
 public func curveAdd(a: Int64, b: Int64, p: UInt64, p1: Point, p2: Point) throws -> Point {
     var out = rm_elliptic_point()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_curve_add(a, b, p, p1.c, p2.c, &out, &detail)
+    let code = rm_elliptic_curve_add(a, b, p, p1.cValue, p2.cValue, &out, &detail)
     try checkCode(code, detail)
     return Point(out)
 }
@@ -1034,7 +1034,7 @@ public func curveAdd(a: Int64, b: Int64, p: UInt64, p1: Point, p2: Point) throws
 public func curveDouble(a: Int64, b: Int64, p: UInt64, pt: Point) throws -> Point {
     var out = rm_elliptic_point()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_curve_double(a, b, p, pt.c, &out, &detail)
+    let code = rm_elliptic_curve_double(a, b, p, pt.cValue, &out, &detail)
     try checkCode(code, detail)
     return Point(out)
 }
@@ -1043,7 +1043,7 @@ public func curveDouble(a: Int64, b: Int64, p: UInt64, pt: Point) throws -> Poin
 public func curveScalarMul(a: Int64, b: Int64, p: UInt64, pt: Point, k: UInt64) throws -> Point {
     var out = rm_elliptic_point()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_curve_scalar_mul(a, b, p, pt.c, k, &out, &detail)
+    let code = rm_elliptic_curve_scalar_mul(a, b, p, pt.cValue, k, &out, &detail)
     try checkCode(code, detail)
     return Point(out)
 }
@@ -1146,7 +1146,7 @@ public func ellipkPropagate(values: [Double], stdDevs: [Double],
 public func ellipk(m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipk_u(m.c, &out, &detail)
+    let code = rm_elliptic_ellipk_u(m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1155,7 +1155,7 @@ public func ellipk(m: Measured) throws -> MeasuredOut {
 public func ellipk(m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipk_f32_u(m.c, &out, &detail)
+    let code = rm_elliptic_ellipk_f32_u(m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1172,7 +1172,7 @@ public func ellipePropagate(values: [Double], stdDevs: [Double],
 public func ellipe(m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipe_u(m.c, &out, &detail)
+    let code = rm_elliptic_ellipe_u(m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1181,7 +1181,7 @@ public func ellipe(m: Measured) throws -> MeasuredOut {
 public func ellipe(m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipe_f32_u(m.c, &out, &detail)
+    let code = rm_elliptic_ellipe_f32_u(m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1198,7 +1198,7 @@ public func nomePropagate(values: [Double], stdDevs: [Double],
 public func nome(m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_nome_u(m.c, &out, &detail)
+    let code = rm_elliptic_nome_u(m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1207,7 +1207,7 @@ public func nome(m: Measured) throws -> MeasuredOut {
 public func nome(m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_nome_f32_u(m.c, &out, &detail)
+    let code = rm_elliptic_nome_f32_u(m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1224,7 +1224,7 @@ public func parameterFromNomePropagate(values: [Double], stdDevs: [Double],
 public func parameterFromNome(q: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_parameter_from_nome_u(q.c, &out, &detail)
+    let code = rm_elliptic_parameter_from_nome_u(q.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1233,7 +1233,7 @@ public func parameterFromNome(q: Measured) throws -> MeasuredOut {
 public func parameterFromNome(q: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_parameter_from_nome_f32_u(q.c, &out, &detail)
+    let code = rm_elliptic_parameter_from_nome_f32_u(q.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1250,7 +1250,7 @@ public func jacobiSnPropagate(values: [Double], stdDevs: [Double],
 public func jacobiSn(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1259,7 +1259,7 @@ public func jacobiSn(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiSn(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1276,7 +1276,7 @@ public func jacobiCnPropagate(values: [Double], stdDevs: [Double],
 public func jacobiCn(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_cn_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_cn_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1285,7 +1285,7 @@ public func jacobiCn(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiCn(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_cn_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_cn_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1302,7 +1302,7 @@ public func jacobiDnPropagate(values: [Double], stdDevs: [Double],
 public func jacobiDn(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_dn_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_dn_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1311,7 +1311,7 @@ public func jacobiDn(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiDn(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_dn_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_dn_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1328,7 +1328,7 @@ public func jacobiAmPropagate(values: [Double], stdDevs: [Double],
 public func jacobiAm(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_am_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_am_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1337,7 +1337,7 @@ public func jacobiAm(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiAm(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_am_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_am_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1354,7 +1354,7 @@ public func jacobiSnCnDnPropagate(values: [Double], stdDevs: [Double],
 public func jacobiSnCnDn(u: Measured, m: Measured) throws -> SnCnDnMeasured {
     var out = rm_elliptic_sn_cn_dn_measured()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_cn_dn_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_cn_dn_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return SnCnDnMeasured(out)
 }
@@ -1363,7 +1363,7 @@ public func jacobiSnCnDn(u: Measured, m: Measured) throws -> SnCnDnMeasured {
 public func jacobiSnCnDn(u: MeasuredF32, m: MeasuredF32) throws -> SnCnDnMeasuredF32 {
     var out = rm_elliptic_sn_cn_dn_measured_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_cn_dn_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_cn_dn_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return SnCnDnMeasuredF32(out)
 }
@@ -1380,7 +1380,7 @@ public func carlsonRfPropagate(values: [Double], stdDevs: [Double],
 public func carlsonRf(x: Measured, y: Measured, z: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rf_u(x.c, y.c, z.c, &out, &detail)
+    let code = rm_elliptic_carlson_rf_u(x.cValue, y.cValue, z.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1389,7 +1389,7 @@ public func carlsonRf(x: Measured, y: Measured, z: Measured) throws -> MeasuredO
 public func carlsonRf(x: MeasuredF32, y: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rf_f32_u(x.c, y.c, z.c, &out, &detail)
+    let code = rm_elliptic_carlson_rf_f32_u(x.cValue, y.cValue, z.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1406,7 +1406,7 @@ public func carlsonRdPropagate(values: [Double], stdDevs: [Double],
 public func carlsonRd(x: Measured, y: Measured, z: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rd_u(x.c, y.c, z.c, &out, &detail)
+    let code = rm_elliptic_carlson_rd_u(x.cValue, y.cValue, z.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1415,7 +1415,7 @@ public func carlsonRd(x: Measured, y: Measured, z: Measured) throws -> MeasuredO
 public func carlsonRd(x: MeasuredF32, y: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rd_f32_u(x.c, y.c, z.c, &out, &detail)
+    let code = rm_elliptic_carlson_rd_f32_u(x.cValue, y.cValue, z.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1432,7 +1432,7 @@ public func carlsonRcPropagate(values: [Double], stdDevs: [Double],
 public func carlsonRc(x: Measured, y: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rc_u(x.c, y.c, &out, &detail)
+    let code = rm_elliptic_carlson_rc_u(x.cValue, y.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1441,7 +1441,7 @@ public func carlsonRc(x: Measured, y: Measured) throws -> MeasuredOut {
 public func carlsonRc(x: MeasuredF32, y: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rc_f32_u(x.c, y.c, &out, &detail)
+    let code = rm_elliptic_carlson_rc_f32_u(x.cValue, y.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1458,7 +1458,7 @@ public func ellipfPropagate(values: [Double], stdDevs: [Double],
 public func ellipf(phi: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipf_u(phi.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellipf_u(phi.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1467,7 +1467,7 @@ public func ellipf(phi: Measured, m: Measured) throws -> MeasuredOut {
 public func ellipf(phi: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipf_f32_u(phi.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellipf_f32_u(phi.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1484,7 +1484,7 @@ public func ellipeIncompletePropagate(values: [Double], stdDevs: [Double],
 public func ellipeIncomplete(phi: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipe_incomplete_u(phi.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellipe_incomplete_u(phi.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1493,7 +1493,7 @@ public func ellipeIncomplete(phi: Measured, m: Measured) throws -> MeasuredOut {
 public func ellipeIncomplete(phi: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellipe_incomplete_f32_u(phi.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellipe_incomplete_f32_u(phi.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1510,7 +1510,7 @@ public func carlsonRjPropagate(values: [Double], stdDevs: [Double],
 public func carlsonRj(x: Measured, y: Measured, z: Measured, p: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rj_u(x.c, y.c, z.c, p.c, &out, &detail)
+    let code = rm_elliptic_carlson_rj_u(x.cValue, y.cValue, z.cValue, p.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1519,7 +1519,7 @@ public func carlsonRj(x: Measured, y: Measured, z: Measured, p: Measured) throws
 public func carlsonRj(x: MeasuredF32, y: MeasuredF32, z: MeasuredF32, p: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rj_f32_u(x.c, y.c, z.c, p.c, &out, &detail)
+    let code = rm_elliptic_carlson_rj_f32_u(x.cValue, y.cValue, z.cValue, p.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1536,7 +1536,7 @@ public func carlsonRgPropagate(values: [Double], stdDevs: [Double],
 public func carlsonRg(x: Measured, y: Measured, z: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rg_u(x.c, y.c, z.c, &out, &detail)
+    let code = rm_elliptic_carlson_rg_u(x.cValue, y.cValue, z.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1545,7 +1545,7 @@ public func carlsonRg(x: Measured, y: Measured, z: Measured) throws -> MeasuredO
 public func carlsonRg(x: MeasuredF32, y: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_carlson_rg_f32_u(x.c, y.c, z.c, &out, &detail)
+    let code = rm_elliptic_carlson_rg_f32_u(x.cValue, y.cValue, z.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1562,7 +1562,7 @@ public func ellippiPropagate(values: [Double], stdDevs: [Double],
 public func ellippi(n: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellippi_u(n.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellippi_u(n.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1571,7 +1571,7 @@ public func ellippi(n: Measured, m: Measured) throws -> MeasuredOut {
 public func ellippi(n: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellippi_f32_u(n.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellippi_f32_u(n.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1588,7 +1588,7 @@ public func ellippiIncompletePropagate(values: [Double], stdDevs: [Double],
 public func ellippiIncomplete(n: Measured, phi: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellippi_incomplete_u(n.c, phi.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellippi_incomplete_u(n.cValue, phi.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1597,7 +1597,7 @@ public func ellippiIncomplete(n: Measured, phi: Measured, m: Measured) throws ->
 public func ellippiIncomplete(n: MeasuredF32, phi: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_ellippi_incomplete_f32_u(n.c, phi.c, m.c, &out, &detail)
+    let code = rm_elliptic_ellippi_incomplete_f32_u(n.cValue, phi.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1614,7 +1614,7 @@ public func jacobiSnCnDnAnyMPropagate(values: [Double], stdDevs: [Double],
 public func jacobiSnCnDnAnyM(u: Measured, m: Measured) throws -> SnCnDnMeasured {
     var out = rm_elliptic_sn_cn_dn_measured()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_cn_dn_any_m_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_cn_dn_any_m_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return SnCnDnMeasured(out)
 }
@@ -1623,7 +1623,7 @@ public func jacobiSnCnDnAnyM(u: Measured, m: Measured) throws -> SnCnDnMeasured 
 public func jacobiSnCnDnAnyM(u: MeasuredF32, m: MeasuredF32) throws -> SnCnDnMeasuredF32 {
     var out = rm_elliptic_sn_cn_dn_measured_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_cn_dn_any_m_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_cn_dn_any_m_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return SnCnDnMeasuredF32(out)
 }
@@ -1640,7 +1640,7 @@ public func jacobiSnAnyMPropagate(values: [Double], stdDevs: [Double],
 public func jacobiSnAnyM(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_any_m_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_any_m_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1649,7 +1649,7 @@ public func jacobiSnAnyM(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiSnAnyM(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_sn_any_m_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_sn_any_m_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1666,7 +1666,7 @@ public func jacobiCnAnyMPropagate(values: [Double], stdDevs: [Double],
 public func jacobiCnAnyM(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_cn_any_m_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_cn_any_m_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1675,7 +1675,7 @@ public func jacobiCnAnyM(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiCnAnyM(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_cn_any_m_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_cn_any_m_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1692,7 +1692,7 @@ public func jacobiDnAnyMPropagate(values: [Double], stdDevs: [Double],
 public func jacobiDnAnyM(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_dn_any_m_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_dn_any_m_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1701,7 +1701,7 @@ public func jacobiDnAnyM(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiDnAnyM(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_dn_any_m_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_dn_any_m_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1718,7 +1718,7 @@ public func jacobiArcsnPropagate(values: [Double], stdDevs: [Double],
 public func jacobiArcsn(x: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_arcsn_u(x.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_arcsn_u(x.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1727,7 +1727,7 @@ public func jacobiArcsn(x: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiArcsn(x: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_arcsn_f32_u(x.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_arcsn_f32_u(x.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1744,7 +1744,7 @@ public func jacobiArccnPropagate(values: [Double], stdDevs: [Double],
 public func jacobiArccn(x: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_arccn_u(x.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_arccn_u(x.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1753,7 +1753,7 @@ public func jacobiArccn(x: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiArccn(x: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_arccn_f32_u(x.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_arccn_f32_u(x.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1770,7 +1770,7 @@ public func jacobiArcdnPropagate(values: [Double], stdDevs: [Double],
 public func jacobiArcdn(x: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_arcdn_u(x.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_arcdn_u(x.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1779,7 +1779,7 @@ public func jacobiArcdn(x: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiArcdn(x: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_arcdn_f32_u(x.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_arcdn_f32_u(x.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1796,7 +1796,7 @@ public func jacobiEpsilonPropagate(values: [Double], stdDevs: [Double],
 public func jacobiEpsilon(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_epsilon_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_epsilon_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1805,7 +1805,7 @@ public func jacobiEpsilon(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiEpsilon(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_epsilon_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_epsilon_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }
@@ -1822,7 +1822,7 @@ public func jacobiZetaPropagate(values: [Double], stdDevs: [Double],
 public func jacobiZeta(u: Measured, m: Measured) throws -> MeasuredOut {
     var out = rm_measured_out()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_zeta_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_zeta_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOut(out)
 }
@@ -1831,7 +1831,7 @@ public func jacobiZeta(u: Measured, m: Measured) throws -> MeasuredOut {
 public func jacobiZeta(u: MeasuredF32, m: MeasuredF32) throws -> MeasuredOutF32 {
     var out = rm_measured_out_f32()
     var detail = rm_elliptic_error_detail()
-    let code = rm_elliptic_jacobi_zeta_f32_u(u.c, m.c, &out, &detail)
+    let code = rm_elliptic_jacobi_zeta_f32_u(u.cValue, m.cValue, &out, &detail)
     try checkCode(code, detail)
     return MeasuredOutF32(out)
 }

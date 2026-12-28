@@ -10,11 +10,11 @@ public struct Complex: Sendable, Equatable {
         self.re = re
         self.im = im
     }
-    init(_ c: rm_elliptic_complex) {
-        self.re = c.re
-        self.im = c.im
+    init(_ raw: rm_elliptic_complex) {
+        self.re = raw.re
+        self.im = raw.im
     }
-    var c: rm_elliptic_complex {
+    var cValue: rm_elliptic_complex {
         rm_elliptic_complex(re: re, im: im)
     }
 }
@@ -27,11 +27,11 @@ public struct ComplexF32: Sendable, Equatable {
         self.re = re
         self.im = im
     }
-    init(_ c: rm_elliptic_complex_f32) {
-        self.re = c.re
-        self.im = c.im
+    init(_ raw: rm_elliptic_complex_f32) {
+        self.re = raw.re
+        self.im = raw.im
     }
-    var c: rm_elliptic_complex_f32 {
+    var cValue: rm_elliptic_complex_f32 {
         rm_elliptic_complex_f32(re: re, im: im)
     }
 }
@@ -46,12 +46,12 @@ public struct SnCnDn: Sendable, Equatable {
         self.cn = cn
         self.dn = dn
     }
-    init(_ c: rm_elliptic_sn_cn_dn) {
-        self.sn = c.sn
-        self.cn = c.cn
-        self.dn = c.dn
+    init(_ raw: rm_elliptic_sn_cn_dn) {
+        self.sn = raw.sn
+        self.cn = raw.cn
+        self.dn = raw.dn
     }
-    var c: rm_elliptic_sn_cn_dn {
+    var cValue: rm_elliptic_sn_cn_dn {
         rm_elliptic_sn_cn_dn(sn: sn, cn: cn, dn: dn)
     }
 }
@@ -66,12 +66,12 @@ public struct SnCnDnF32: Sendable, Equatable {
         self.cn = cn
         self.dn = dn
     }
-    init(_ c: rm_elliptic_sn_cn_dn_f32) {
-        self.sn = c.sn
-        self.cn = c.cn
-        self.dn = c.dn
+    init(_ raw: rm_elliptic_sn_cn_dn_f32) {
+        self.sn = raw.sn
+        self.cn = raw.cn
+        self.dn = raw.dn
     }
-    var c: rm_elliptic_sn_cn_dn_f32 {
+    var cValue: rm_elliptic_sn_cn_dn_f32 {
         rm_elliptic_sn_cn_dn_f32(sn: sn, cn: cn, dn: dn)
     }
 }
@@ -86,13 +86,13 @@ public struct SnCnDnComplex: Sendable, Equatable {
         self.cn = cn
         self.dn = dn
     }
-    init(_ c: rm_elliptic_sn_cn_dn_complex) {
-        self.sn = Complex(c.sn)
-        self.cn = Complex(c.cn)
-        self.dn = Complex(c.dn)
+    init(_ raw: rm_elliptic_sn_cn_dn_complex) {
+        self.sn = Complex(raw.sn)
+        self.cn = Complex(raw.cn)
+        self.dn = Complex(raw.dn)
     }
-    var c: rm_elliptic_sn_cn_dn_complex {
-        rm_elliptic_sn_cn_dn_complex(sn: sn.c, cn: cn.c, dn: dn.c)
+    var cValue: rm_elliptic_sn_cn_dn_complex {
+        rm_elliptic_sn_cn_dn_complex(sn: sn.cValue, cn: cn.cValue, dn: dn.cValue)
     }
 }
 
@@ -106,13 +106,13 @@ public struct SnCnDnComplexF32: Sendable, Equatable {
         self.cn = cn
         self.dn = dn
     }
-    init(_ c: rm_elliptic_sn_cn_dn_complex_f32) {
-        self.sn = ComplexF32(c.sn)
-        self.cn = ComplexF32(c.cn)
-        self.dn = ComplexF32(c.dn)
+    init(_ raw: rm_elliptic_sn_cn_dn_complex_f32) {
+        self.sn = ComplexF32(raw.sn)
+        self.cn = ComplexF32(raw.cn)
+        self.dn = ComplexF32(raw.dn)
     }
-    var c: rm_elliptic_sn_cn_dn_complex_f32 {
-        rm_elliptic_sn_cn_dn_complex_f32(sn: sn.c, cn: cn.c, dn: dn.c)
+    var cValue: rm_elliptic_sn_cn_dn_complex_f32 {
+        rm_elliptic_sn_cn_dn_complex_f32(sn: sn.cValue, cn: cn.cValue, dn: dn.cValue)
     }
 }
 
@@ -128,14 +128,14 @@ public struct Theta: Sendable, Equatable {
         self.theta3 = theta3
         self.theta4 = theta4
     }
-    init(_ c: rm_elliptic_theta) {
-        self.theta1 = Complex(c.theta1)
-        self.theta2 = Complex(c.theta2)
-        self.theta3 = Complex(c.theta3)
-        self.theta4 = Complex(c.theta4)
+    init(_ raw: rm_elliptic_theta) {
+        self.theta1 = Complex(raw.theta1)
+        self.theta2 = Complex(raw.theta2)
+        self.theta3 = Complex(raw.theta3)
+        self.theta4 = Complex(raw.theta4)
     }
-    var c: rm_elliptic_theta {
-        rm_elliptic_theta(theta1: theta1.c, theta2: theta2.c, theta3: theta3.c, theta4: theta4.c)
+    var cValue: rm_elliptic_theta {
+        rm_elliptic_theta(theta1: theta1.cValue, theta2: theta2.cValue, theta3: theta3.cValue, theta4: theta4.cValue)
     }
 }
 
@@ -151,14 +151,14 @@ public struct ThetaF32: Sendable, Equatable {
         self.theta3 = theta3
         self.theta4 = theta4
     }
-    init(_ c: rm_elliptic_theta_f32) {
-        self.theta1 = ComplexF32(c.theta1)
-        self.theta2 = ComplexF32(c.theta2)
-        self.theta3 = ComplexF32(c.theta3)
-        self.theta4 = ComplexF32(c.theta4)
+    init(_ raw: rm_elliptic_theta_f32) {
+        self.theta1 = ComplexF32(raw.theta1)
+        self.theta2 = ComplexF32(raw.theta2)
+        self.theta3 = ComplexF32(raw.theta3)
+        self.theta4 = ComplexF32(raw.theta4)
     }
-    var c: rm_elliptic_theta_f32 {
-        rm_elliptic_theta_f32(theta1: theta1.c, theta2: theta2.c, theta3: theta3.c, theta4: theta4.c)
+    var cValue: rm_elliptic_theta_f32 {
+        rm_elliptic_theta_f32(theta1: theta1.cValue, theta2: theta2.cValue, theta3: theta3.cValue, theta4: theta4.cValue)
     }
 }
 
@@ -178,16 +178,16 @@ public struct Reduced: Sendable, Equatable {
         self.d = d
         self.etaRoot = etaRoot
     }
-    init(_ c: rm_elliptic_reduced) {
-        self.tau = Complex(c.tau)
-        self.a = c.a
-        self.b = c.b
-        self.c = c.c
-        self.d = c.d
-        self.etaRoot = c.eta_root
+    init(_ raw: rm_elliptic_reduced) {
+        self.tau = Complex(raw.tau)
+        self.a = raw.a
+        self.b = raw.b
+        self.c = raw.c
+        self.d = raw.d
+        self.etaRoot = raw.eta_root
     }
-    var c: rm_elliptic_reduced {
-        rm_elliptic_reduced(tau: tau.c, a: a, b: b, c: c, d: d, eta_root: etaRoot)
+    var cValue: rm_elliptic_reduced {
+        rm_elliptic_reduced(tau: tau.cValue, a: a, b: b, c: c, d: d, eta_root: etaRoot)
     }
 }
 
@@ -207,16 +207,16 @@ public struct ReducedF32: Sendable, Equatable {
         self.d = d
         self.etaRoot = etaRoot
     }
-    init(_ c: rm_elliptic_reduced_f32) {
-        self.tau = ComplexF32(c.tau)
-        self.a = c.a
-        self.b = c.b
-        self.c = c.c
-        self.d = c.d
-        self.etaRoot = c.eta_root
+    init(_ raw: rm_elliptic_reduced_f32) {
+        self.tau = ComplexF32(raw.tau)
+        self.a = raw.a
+        self.b = raw.b
+        self.c = raw.c
+        self.d = raw.d
+        self.etaRoot = raw.eta_root
     }
-    var c: rm_elliptic_reduced_f32 {
-        rm_elliptic_reduced_f32(tau: tau.c, a: a, b: b, c: c, d: d, eta_root: etaRoot)
+    var cValue: rm_elliptic_reduced_f32 {
+        rm_elliptic_reduced_f32(tau: tau.cValue, a: a, b: b, c: c, d: d, eta_root: etaRoot)
     }
 }
 
@@ -228,11 +228,11 @@ public struct I128: Sendable, Equatable {
         self.lo = lo
         self.hi = hi
     }
-    init(_ c: rm_elliptic_i128) {
-        self.lo = c.lo
-        self.hi = c.hi
+    init(_ raw: rm_elliptic_i128) {
+        self.lo = raw.lo
+        self.hi = raw.hi
     }
-    var c: rm_elliptic_i128 {
+    var cValue: rm_elliptic_i128 {
         rm_elliptic_i128(lo: lo, hi: hi)
     }
 }
@@ -245,12 +245,12 @@ public struct Fraction: Sendable, Equatable {
         self.num = num
         self.den = den
     }
-    init(_ c: rm_elliptic_fraction) {
-        self.num = I128(c.num)
-        self.den = I128(c.den)
+    init(_ raw: rm_elliptic_fraction) {
+        self.num = I128(raw.num)
+        self.den = I128(raw.den)
     }
-    var c: rm_elliptic_fraction {
-        rm_elliptic_fraction(num: num.c, den: den.c)
+    var cValue: rm_elliptic_fraction {
+        rm_elliptic_fraction(num: num.cValue, den: den.cValue)
     }
 }
 
@@ -264,12 +264,12 @@ public struct Point: Sendable, Equatable {
         self.x = x
         self.y = y
     }
-    init(_ c: rm_elliptic_point) {
-        self.infinity = c.infinity
-        self.x = c.x
-        self.y = c.y
+    init(_ raw: rm_elliptic_point) {
+        self.infinity = raw.infinity
+        self.x = raw.x
+        self.y = raw.y
     }
-    var c: rm_elliptic_point {
+    var cValue: rm_elliptic_point {
         rm_elliptic_point(infinity: infinity, x: x, y: y)
     }
 }
@@ -282,11 +282,11 @@ public struct LValue: Sendable, Equatable {
         self.value = value
         self.tailBound = tailBound
     }
-    init(_ c: rm_elliptic_l_value) {
-        self.value = c.value
-        self.tailBound = c.tail_bound
+    init(_ raw: rm_elliptic_l_value) {
+        self.value = raw.value
+        self.tailBound = raw.tail_bound
     }
-    var c: rm_elliptic_l_value {
+    var cValue: rm_elliptic_l_value {
         rm_elliptic_l_value(value: value, tail_bound: tailBound)
     }
 }
@@ -299,11 +299,11 @@ public struct Measured: Sendable, Equatable {
         self.value = value
         self.stdDev = stdDev
     }
-    init(_ c: rm_measured) {
-        self.value = c.value
-        self.stdDev = c.std_dev
+    init(_ raw: rm_measured) {
+        self.value = raw.value
+        self.stdDev = raw.std_dev
     }
-    var c: rm_measured {
+    var cValue: rm_measured {
         rm_measured(value: value, std_dev: stdDev)
     }
 }
@@ -316,11 +316,11 @@ public struct MeasuredF32: Sendable, Equatable {
         self.value = value
         self.stdDev = stdDev
     }
-    init(_ c: rm_measured_f32) {
-        self.value = c.value
-        self.stdDev = c.std_dev
+    init(_ raw: rm_measured_f32) {
+        self.value = raw.value
+        self.stdDev = raw.std_dev
     }
-    var c: rm_measured_f32 {
+    var cValue: rm_measured_f32 {
         rm_measured_f32(value: value, std_dev: stdDev)
     }
 }
@@ -335,12 +335,12 @@ public struct MeasuredOut: Sendable, Equatable {
         self.stdDev = stdDev
         self.note = note
     }
-    init(_ c: rm_measured_out) {
-        self.value = c.value
-        self.stdDev = c.std_dev
-        self.note = c.note
+    init(_ raw: rm_measured_out) {
+        self.value = raw.value
+        self.stdDev = raw.std_dev
+        self.note = raw.note
     }
-    var c: rm_measured_out {
+    var cValue: rm_measured_out {
         rm_measured_out(value: value, std_dev: stdDev, note: note)
     }
 }
@@ -355,12 +355,12 @@ public struct MeasuredOutF32: Sendable, Equatable {
         self.stdDev = stdDev
         self.note = note
     }
-    init(_ c: rm_measured_out_f32) {
-        self.value = c.value
-        self.stdDev = c.std_dev
-        self.note = c.note
+    init(_ raw: rm_measured_out_f32) {
+        self.value = raw.value
+        self.stdDev = raw.std_dev
+        self.note = raw.note
     }
-    var c: rm_measured_out_f32 {
+    var cValue: rm_measured_out_f32 {
         rm_measured_out_f32(value: value, std_dev: stdDev, note: note)
     }
 }
@@ -375,13 +375,13 @@ public struct SnCnDnMeasured: Sendable, Equatable {
         self.cn = cn
         self.dn = dn
     }
-    init(_ c: rm_elliptic_sn_cn_dn_measured) {
-        self.sn = MeasuredOut(c.sn)
-        self.cn = MeasuredOut(c.cn)
-        self.dn = MeasuredOut(c.dn)
+    init(_ raw: rm_elliptic_sn_cn_dn_measured) {
+        self.sn = MeasuredOut(raw.sn)
+        self.cn = MeasuredOut(raw.cn)
+        self.dn = MeasuredOut(raw.dn)
     }
-    var c: rm_elliptic_sn_cn_dn_measured {
-        rm_elliptic_sn_cn_dn_measured(sn: sn.c, cn: cn.c, dn: dn.c)
+    var cValue: rm_elliptic_sn_cn_dn_measured {
+        rm_elliptic_sn_cn_dn_measured(sn: sn.cValue, cn: cn.cValue, dn: dn.cValue)
     }
 }
 
@@ -395,12 +395,12 @@ public struct SnCnDnMeasuredF32: Sendable, Equatable {
         self.cn = cn
         self.dn = dn
     }
-    init(_ c: rm_elliptic_sn_cn_dn_measured_f32) {
-        self.sn = MeasuredOutF32(c.sn)
-        self.cn = MeasuredOutF32(c.cn)
-        self.dn = MeasuredOutF32(c.dn)
+    init(_ raw: rm_elliptic_sn_cn_dn_measured_f32) {
+        self.sn = MeasuredOutF32(raw.sn)
+        self.cn = MeasuredOutF32(raw.cn)
+        self.dn = MeasuredOutF32(raw.dn)
     }
-    var c: rm_elliptic_sn_cn_dn_measured_f32 {
-        rm_elliptic_sn_cn_dn_measured_f32(sn: sn.c, cn: cn.c, dn: dn.c)
+    var cValue: rm_elliptic_sn_cn_dn_measured_f32 {
+        rm_elliptic_sn_cn_dn_measured_f32(sn: sn.cValue, cn: cn.cValue, dn: dn.cValue)
     }
 }

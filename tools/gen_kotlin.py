@@ -133,7 +133,7 @@ def imports(methods: list[Method]) -> list[str]:
     """Return the import lines for the Java types that the wrappers use."""
     names = set()
     for method in methods:
-        for java in [method.ret, *[p.java for p in method.params]]:
+        for java in (method.ret, *(p.java for p in method.params)):
             base = java.removesuffix("[]")
             if base not in PRIMITIVES and base != "void":
                 names.add(base)
@@ -161,11 +161,13 @@ def wrapper_file(methods: list[Method]) -> str:
         ret = kotlin_type(method.ret)
         args = ", ".join(p.name for p in method.params)
         out += kdoc(method, "    ")
-        out.append(
-            f"    public fun {method.name}({signature(method)}): {ret} ="
-            f" JavaElliptic.{method.name}({args})"
-        )
-        out.append("")
+        out.extend((
+            (
+                f"    public fun {method.name}({signature(method)}): {ret} ="
+                f" JavaElliptic.{method.name}({args})"
+            ),
+            "",
+        ))
     out[-1] = "}"
     return "\n".join(out) + "\n"
 

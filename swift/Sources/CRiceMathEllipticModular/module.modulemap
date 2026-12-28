@@ -1,0 +1,6 @@
+module CRiceMathEllipticModular [system] {
+    header "../../../capi/include/ricemath_elliptic.h"
+    header "../../../capi/include/ricemath_elliptic_uncertain.h"
+    link "ricemath_elliptic_modular_capi"
+    export *
+}

@@ -204,8 +204,7 @@ def camel(name: str) -> str:
 
 def base_name(cname: str) -> str:
     """Return the C name without prefix, precision tag and uncertain tag."""
-    name = cname.removeprefix(PREFIX).removesuffix("_u").removesuffix("_f32")
-    return name
+    return cname.removeprefix(PREFIX).removesuffix("_u").removesuffix("_f32")
 
 
 def parse_params(text: str) -> tuple[Param, ...]:

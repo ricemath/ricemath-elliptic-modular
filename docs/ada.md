@@ -626,7 +626,7 @@ From the root of a checkout, build the C library and then the program `main.adb`
 cargo build --release -p ricemath-elliptic-modular-capi
 gnatmake -gnat2022 -Iada/src main.adb -largs target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm
 ```
-With a project file, add the same link options to the build: `gprbuild -p -j2 -P your.gpr -largs target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm`.
+With a project file that `with`s `ada/ricemath_elliptic_modular.gpr` and sets `-gnat2022` for Ada, add the same link options to the build: `gprbuild -p -j2 -P your.gpr -largs target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm`.
 
 ```ada
 --  Uncertain call of K(m) with m = 0.5 +/- 0.002. The page docs/ada.md

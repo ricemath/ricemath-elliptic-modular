@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.EllipticModular.Vb.Tests</AssemblyName>
+    <RootNamespace>RiceMath.EllipticModular.Vb.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/src/RiceMath.EllipticModular.csproj" />
+  </ItemGroup>
+</Project>

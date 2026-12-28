@@ -152,15 +152,13 @@ if (process.argv[2] === '--check-wheels') {
     checkWheels('.github/workflows/wheels.yml');
   });
 
-  // Given nuget.yml, when read, then only a v* tag publishes, from the environment nuget, and the package carries each built platform.
-  test('nuget workflow publishes on a v tag only, from the environment nuget', () => {
+  // Given nuget.yml, when read, then it builds and tests the package, uploads the artifact nuget-package, and has no publish step and no key.
+  test('nuget workflow builds the package and publishes nothing', () => {
     const source = readFileSync('.github/workflows/nuget.yml', 'utf8');
     assert.match(source, /tags: \['v\*'\]/);
-    assert.match(source, /publish:\n    needs: test\n    if: github\.ref_type == 'tag' && startsWith\(github\.ref_name, 'v'\)/);
-    assert.match(source, /environment: nuget/);
-    assert.equal(source.match(/dotnet nuget push/g)?.length, 1);
-    assert.match(source, /NUGET_API_KEY is not set/);
-    assert.match(source, /already on NuGet/);
+    assert.match(source, /name: nuget-package/);
+    assert.match(source, /bash csharp\/pack\.sh target\/csharp\/native/);
+    assert.doesNotMatch(source, /dotnet nuget push|NUGET_API_KEY|environment:|secrets\.|id-token/);
     assert.doesNotMatch(source, /uses:\s*ricemath\//);
     for (const rid of ['linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64', 'win-x64']) assert.match(source, new RegExp(`rid: ${rid}`));
     checkActions('.github/workflows');

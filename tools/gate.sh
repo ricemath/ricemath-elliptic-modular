@@ -16,9 +16,17 @@ export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cac
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_ada_gprbuild() {
+  command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is not installed; install gprbuild to build and test the Ada package"
+}
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+
+if [[ "${1:-}" == "--check-ada-gprbuild" ]]; then
+  require_ada_gprbuild
+  exit 0
+fi
 require_target() {
   local installed target
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -446,6 +454,7 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH
 fi
 ada_have_build=0
+require_ada_gprbuild
 if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
   ada_have_build=1
   gprbuild -q -p -j2 -P ada/ricemath_elliptic_modular.gpr

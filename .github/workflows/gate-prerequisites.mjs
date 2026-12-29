@@ -91,6 +91,17 @@ if (process.argv[2] === '--check-wheels') {
     process.exitCode = 1;
   }
 } else {
+  // Given a PATH without gprbuild, when the Ada gate preflight runs, then it fails and names gprbuild.
+  test('Ada gate fails when gprbuild is missing', () => {
+    const result = spawnSync('/bin/bash', [gate, '--check-ada-gprbuild'], {
+      encoding: 'utf8',
+      env: { ...process.env, HOME: tmpdir(), PATH: '' },
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(`${result.stdout}${result.stderr}`, /gprbuild/);
+    assert.match(`${result.stdout}${result.stderr}`, /Ada package/);
+  });
+
   // Given the local workflows, when inspected, then all jobs stay local and use portable targets.
   test('platform workflows use local jobs and portable build flags', () => {
     for (const file of readdirSync('.github/workflows').filter((name) => /\.ya?ml$/.test(name))) {

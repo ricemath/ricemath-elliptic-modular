@@ -1,2 +1,0 @@
-- plan: make tools/gate.sh fail (not SKIP) when gprbuild missing; add test for no-gprbuild PATH; changelog line; fix docs/ada.md sentence.
-- HEAD already had gate.sh fail-on-missing-gprbuild + node test (97 pass). Added changelog line. Committing.

@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Gate: missing `gprbuild` now fails the Ada build, AUnit, uncertain replay and uncertain page checks with an installation message. The gate prerequisite regression test confirms the failure when the tool is absent.
 - The Ada page closes its gprbuild code block on a line of its own, and the sentence after it is a new paragraph. The page check (`tools/check_pages.py`) fails a code block that does not close, a closing fence with text after it, a fence that opens inside a block, and a page that ends in an open block.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the Languages line of each page links to them, and the gate has a step for each language.
 - The C shared library on Linux and macOS no longer names the build folder of its maker. A program that links with it starts on another machine with the library in a standard folder or in an rpath; the release workflow checks the name and runs the library from a new folder. Test: `capi/tests/soname.rs`.

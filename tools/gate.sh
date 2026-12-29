@@ -459,7 +459,7 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
   ada_have_build=1
   gprbuild -q -p -j2 -P ada/ricemath_elliptic_modular.gpr
 else
-  echo "SKIPPED: gprbuild"
+  fail "required tool gprbuild (with gnat) is not installed; install the package gprbuild and GNAT to build and test the Ada package"
 fi
 
 step "Ada: gnatformat --check"
@@ -732,7 +732,7 @@ if [ "$ada_have_build" = 1 ]; then
   (cd ada/tests && gprbuild -q -p -j2 -P uncertain.gpr -XADA_OBJ="$ada_u_obj" -XRM_CAPI_LIB="$OLDPWD/target/release/libricemath_elliptic_modular_capi.a")
   "$ada_u_obj/uncertain/uncertain_check" tests/data/uncertain_reference.tsv
 else
-  echo "SKIPPED: ada uncertain"
+  fail "required tool gprbuild is not installed; install the package gprbuild to run the Ada uncertain replay"
 fi
 
 step "Ada: docs/ada.md uncertain page builds with its command and prints its output"
@@ -759,7 +759,7 @@ if [ "$ada_have_build" = 1 ]; then
   diff "$ada_page/expected.txt" "$ada_page/out.txt"
   rm -rf "$ada_page"
 else
-  echo "SKIPPED: ada uncertain page"
+  fail "required tool gprbuild is not installed; install the package gprbuild to build the Ada uncertain page"
 fi
 
 step "Fortran: C reference program, fpm build and test of a copy of fortran/"

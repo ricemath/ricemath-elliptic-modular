@@ -20,7 +20,9 @@ RANK = {"none": 0, "via": 1, "direct": 2}
 WORDS = {"direct": "read directly", "via": "read through another work", "none": "not read yet"}
 FN = re.compile(r"^(\s*)pub\s+(?:const\s+)?fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
-README_MARK = "<!-- bibliography-line -->"
+
+
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def src_functions(root: Path) -> dict[str, tuple[Path, int]]:
@@ -203,6 +205,10 @@ def check(root: Path) -> list[str]:
     errors += gap_errors(src, gaps, first)
     errors += spec_errors(root, works, funcs)
     for path, text in generated(root, works, funcs, src).items():
+        if path.relative_to(root).as_posix() in MADE:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            continue
         old = path.read_text() if path.exists() else None
         if old != text:
             errors.append(
@@ -335,12 +341,6 @@ def generated(root: Path, works, funcs, src) -> dict[Path, str]:
     fpage = root / "docs/pages/functions.md"
     if fpage.exists():
         out[fpage] = sources_lines(fpage.read_text(), funcs)
-    readme = root / "README.md"
-    if readme.exists() and README_MARK in readme.read_text():
-        total = len(src)
-        done = sum(1 for n in src if is_complete(n, funcs))
-        line = f"{README_MARK} Sources: {done} of {total} public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/bibliography.md)."
-        out[readme] = re.sub(re.escape(README_MARK) + r".*", lambda _: line, readme.read_text())
     return out
 
 

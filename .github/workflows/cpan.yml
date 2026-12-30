@@ -11,6 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install test dependency
         run: cpanm --notest Test2::V0
       - name: Build distribution
@@ -50,9 +55,11 @@ jobs:
           tag="${tag#v}"
           archive=(dist/Math-RiceMath-EllipticModular-*.tar.gz)
           test -f "${archive[0]}"
-          tar_version="${archive[0]#dist/Math-RiceMath-EllipticModular-}"
+          tar_name="$(basename "${archive[0]}")"
+          tar_version="${tar_name#Math-RiceMath-EllipticModular-}"
           tar_version="${tar_version%.tar.gz}"
-          test "$tag" = "$tar_version" || { echo "tag version $tag does not match distribution $tar_version" >&2; exit 1; }
+          tar_plain="${tar_version#v}"
+          test "$tag" = "$tar_plain" || { echo "tag version $tag does not match distribution $tar_version" >&2; exit 1; }
           code="$(curl -sS -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-EllipticModular-$tar_version")"
           if [ "$code" = 200 ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -63,6 +70,12 @@ jobs:
             echo "MetaCPAN returned HTTP $code" >&2
             exit 1
           fi
+      - name: Install cpanm
+        if: steps.release.outputs.exists == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         if: steps.release.outputs.exists == 'false'
         run: cpanm --notest CPAN::Uploader

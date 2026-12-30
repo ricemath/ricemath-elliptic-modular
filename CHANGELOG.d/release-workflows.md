@@ -1,0 +1,1 @@
+- Release workflows: cpan.yml installs cpanm with PERL5LIB, compares the tag with the tarball version with or without v; maven.yml uses setup-java; tests/workflows_release.rs checks all workflows. No other fault found in release.yml, npm.yml, wheels.yml, nuget.yml.

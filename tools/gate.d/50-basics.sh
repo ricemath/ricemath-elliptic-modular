@@ -14,7 +14,7 @@ cp target/release/libricemath_elliptic_modular_capi.so "$basics_dir/pkg/lib/"
 python3 -I tools/c_pkg_config.py "$basics_dir/pkg" ricemath_elliptic_modular_capi
 (
   export PKG_CONFIG_PATH="$basics_dir/pkg/lib/pkgconfig"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic $(pkg-config --cflags ricemath_elliptic_modular_capi) "$repo_dir/capi/tests/smoke.c" $(pkg-config --libs ricemath_elliptic_modular_capi) -Wl,-rpath,"$basics_dir/pkg/lib" -o "$basics_dir/smoke"
+  cc -std=c99 -Wall -Wextra -Werror -pedantic $(pkg-config --cflags ricemath_elliptic_modular_capi) "$repo_dir/capi/tests/smoke.c" $(pkg-config --libs ricemath_elliptic_modular_capi) -Wl,-rpath,"$basics_dir/pkg/lib" -lm -o "$basics_dir/smoke"
 )
 "$basics_dir/smoke"
 rm -rf "$basics_dir"

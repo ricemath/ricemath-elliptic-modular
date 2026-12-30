@@ -1,0 +1,1 @@
+- The Java page has the release notes, the footer and the page mark, like the other language pages.

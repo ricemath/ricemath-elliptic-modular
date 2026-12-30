@@ -1,0 +1,1 @@
+- Repository checks: one tool checks files, versions, workflows, links and wording; the release workflows write a parts list (SBOM) and a build proof; the C archives have a pkg-config file; wheels.yml publishes on py-v* tags.

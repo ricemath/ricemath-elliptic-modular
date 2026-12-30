@@ -1,0 +1,2 @@
+- Tests: tests/edge_inputs.rs (special values in each argument), tests/properties.rs (laws with a fixed seed) and tests/api_names.rs (each plain function is pinned, edge-tested and in the validation report or docs/validation-gaps.tsv). libm is pinned to `=0.2.16`.
+- Fix: `jacobi_sn`, `jacobi_cn`, `jacobi_dn`, `jacobi_am`, `jacobi_sn_cn_dn` (a very large `u` gave NaN with no error, now `Error::NoValue`) and the `_any_m` functions (an overflow in the transformed result gave NaN, now `Error::NoValue`). The Go port has the same fixes.

@@ -213,3 +213,5 @@ fn theta_and_modular() {
 // not here: theta_q_max: gives a constant
 // not here: version: gives a text
 // not here: zero: a constructor of Complex
+// not here: double: integer curve method
+// not here: one: a constructor of Complex

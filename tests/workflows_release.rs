@@ -184,11 +184,20 @@ fn every_job_installs_what_it_calls() {
 
 #[test]
 fn job_check_finds_the_faults() {
-    assert!(!check_job("    steps:\n      - run: cpanm --notest X\n").is_empty());
-    assert!(!check_job("    steps:\n      - run: python -m pytest -q\n").is_empty());
-    assert!(!check_job("    steps:\n      - run: mvn -B deploy\n").is_empty());
+    assert_eq!(
+        check_job("    steps:\n      - run: cpanm --notest X\n").len(),
+        2
+    );
+    assert_eq!(
+        check_job("    steps:\n      - run: python -m pytest -q\n").len(),
+        1
+    );
+    assert_eq!(
+        check_job("    steps:\n      - run: mvn -B deploy\n").len(),
+        1
+    );
     let ok = "    steps:\n      - uses: actions/setup-java@abc # v5\n      - run: mvn -B deploy\n";
-    assert!(check_job(ok).is_empty());
+    assert_eq!(check_job(ok), Vec::<String>::new());
 }
 
 fn step_run_text(workflow: &str, step_name: &str) -> String {
@@ -199,8 +208,8 @@ fn step_run_text(workflow: &str, step_name: &str) -> String {
         rest.find("        run: |\n").expect("step has a run block") + "        run: |\n".len();
     let mut out = String::new();
     for line in rest[run..].lines() {
-        if line.starts_with("          ") {
-            out.push_str(&line[10..]);
+        if let Some(body) = line.strip_prefix("          ") {
+            out.push_str(body);
             out.push('\n');
         } else if line.trim().is_empty() {
             out.push('\n');
@@ -237,12 +246,11 @@ fn run_tag_check(script: &str, tag: &str, tarball: &str) -> bool {
         .env("GITHUB_OUTPUT", tmp.join("out"))
         .status();
     let _ = fs::remove_dir_all(&tmp);
-    match status {
-        Ok(s) => s.success(),
-        Err(_) => {
-            eprintln!("bash not found: check skipped");
-            true
-        }
+    if let Ok(s) = status {
+        s.success()
+    } else {
+        eprintln!("bash not found: check skipped");
+        true
     }
 }
 

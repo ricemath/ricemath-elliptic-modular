@@ -18,7 +18,7 @@ def compatible(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 
 def test_probe_in_fresh_process() -> None:
     """Given a fresh process, when the package is imported, then the lock state is allowed."""
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, str(PROBE)], capture_output=True, text=True, check=True
     )
     before, after = json.loads(done.stdout)

@@ -438,7 +438,14 @@ fn print_pinned_data() {
 
 #[test]
 fn libm_version_is_exact() {
-    let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")).unwrap();
-    let line = text.lines().find(|l| l.trim_start().starts_with("libm")).unwrap();
-    assert!(line.contains("\"=0.2.16\""), "libm must be pinned to =0.2.16: {line}");
+    let text =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")).unwrap();
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .unwrap();
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16: {line}"
+    );
 }

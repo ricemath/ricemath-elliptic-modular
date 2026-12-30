@@ -53,7 +53,7 @@
 //! an odd multiple of `K(m)` the value of `cn` is small and the absolute rounding of
 //! `cos(phi)` dominates: the fixture rows of that `m` have a larger factor `k` (measured).
 
-use crate::error::{Error, check_finite, check_range};
+use crate::error::{Error, check_finite, check_range, value};
 use crate::float::Float;
 
 /// The step limit of the descending Landen iteration. The convergence is quadratic, so a
@@ -102,7 +102,9 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
     }
     // `n` is at most 29 here, so the shift to `i32` is exact.
     let shift = i32::try_from(n).map_err(|_| exhausted)?;
-    let mut phi = (u * a_prev).scalbn(shift);
+    let mut phi = crate::error::value((u * a_prev).scalbn(shift)).map_err(|_| Error::NoValue {
+        reason: "the amplitude is above the largest value of the type",
+    })?;
     for (&cj, &aj) in c.iter().zip(a.iter()).take(n + 1).skip(1).rev() {
         phi = (phi + (cj / aj * phi.sin()).asin()) * T::HALF;
     }
@@ -352,12 +354,12 @@ pub fn jacobi_sn_cn_dn_any_m<T: Float>(u: T, m: T) -> Result<(T, T, T), Error> {
     if m > T::ONE {
         let r = m.sqrt();
         let (s, c, d) = jacobi_sn_cn_dn(u * r, T::ONE / m)?;
-        Ok((s / r, d, c))
+        Ok((value(s / r)?, value(d)?, value(c)?))
     } else if m < T::ZERO {
         let n = T::ONE - m;
         let r = n.sqrt();
         let (s, c, d) = jacobi_sn_cn_dn(u * r, -m / n)?;
-        Ok((s / (d * r), c / d, T::ONE / d))
+        Ok((value(s / (d * r))?, value(c / d)?, value(T::ONE / d)?))
     } else {
         jacobi_sn_cn_dn(u, m)
     }

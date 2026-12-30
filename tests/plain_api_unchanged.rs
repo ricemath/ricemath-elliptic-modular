@@ -346,3 +346,106 @@ fn print_pinned_data() {
         println!("PIN {l}");
     }
 }
+
+// Names of public functions that this file does not pin by result bits. The reason is the place that checks them.
+// not here: abs: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: add: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: arg: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: automorphy_factor: a method of the result of reduce_tau; checked by tests/modular_group.rs
+// not here: check_correlation: a helper of the uncertainty code; checked in tests/uncertain_core.rs
+// not here: coefficients: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: conj: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: curve_add: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_discriminant: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_double: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_is_on_curve: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_is_prime: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_j_invariant: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_j_invariant_fraction: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_neg: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_point_count: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_point_count_bsgs: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_point_count_legendre: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_point_count_work_len: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: curve_scalar_mul: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: dedekind_eta: complex result: checked against oracle fixtures in tests/eta.rs
+// not here: discriminant: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: eisenstein_e2: complex result: checked against oracle fixtures in tests/eta.rs
+// not here: eisenstein_e4: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: eisenstein_e6: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: error_kind: gives a text or a constant, no result bits to pin
+// not here: error_kind_name: gives a text or a constant, no result bits to pin
+// not here: euler_factor: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: exp: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: frobenius_trace: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: from_real: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: i: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: is_finite: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: is_on_curve: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: j_invariant: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: j_invariant_fraction: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: jacobi_cn_complex: complex result: checked against oracle fixtures in tests/jacobi_complex.rs
+// not here: jacobi_dn_complex: complex result: checked against oracle fixtures in tests/jacobi_complex.rs
+// not here: jacobi_sn_cn_dn_complex: complex result: checked against oracle fixtures in tests/jacobi_complex.rs
+// not here: jacobi_sn_complex: complex result: checked against oracle fixtures in tests/jacobi_complex.rs
+// not here: klein_j: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: l_coefficients: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: l_series: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: l_value_at_1: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: ln: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: modular_discriminant: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: modulus: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: near_limit: a helper of the uncertainty code; checked in tests/uncertain_core.rs
+// not here: neg: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: norm_sqr: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: note_text: gives a text or a constant, no result bits to pin
+// not here: point_count: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: point_count_bsgs: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: point_count_legendre: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: point_count_work_len: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: propagate_std_dev: a helper of the uncertainty code; checked in tests/uncertain_core.rs
+// not here: reduce_max_steps: gives a text or a constant, no result bits to pin
+// not here: reduce_tau: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: require_slope: a helper of the uncertainty code; checked in tests/uncertain_core.rs
+// not here: round_once: a helper of the uncertainty code; checked in tests/uncertain_core.rs
+// not here: sato_tate_angle: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: scalar_mul: integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+// not here: scale: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: seam: a helper of the uncertainty code; checked in tests/uncertain_core.rs
+// not here: sqrt: a method of Complex; checked by the unit tests in src/complex.rs
+// not here: theta1: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta1_prime: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta1_tau: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta2: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta2_prime: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta2_tau: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta3: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta3_prime: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta3_tau: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta4: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta4_prime: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta4_tau: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: theta_q_max: gives a text or a constant, no result bits to pin
+// not here: theta_tau: complex result: checked against oracle fixtures in tests/theta.rs
+// not here: version: gives a text or a constant, no result bits to pin
+// not here: weierstrass_g2: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: weierstrass_g3: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: weierstrass_p: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: weierstrass_p_prime: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: weierstrass_sigma: complex result: checked against oracle fixtures in tests/modular.rs
+// not here: weierstrass_zeta: complex result: checked against oracle fixtures in tests/eta.rs
+// not here: zero: a method of Complex; checked by the unit tests in src/complex.rs
+
+#[test]
+fn libm_version_is_exact() {
+    let text =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")).unwrap();
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .unwrap();
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16: {line}"
+    );
+}

@@ -1,0 +1,65 @@
+# function	reason (functions that are not in validation-report.json)
+abs	a method of Complex; checked by the unit tests in src/complex.rs
+add	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+arg	a method of Complex; checked by the unit tests in src/complex.rs
+automorphy_factor	a method of the result of reduce_tau; checked by tests/modular_group.rs
+check_correlation	a helper of the uncertainty code; checked in tests/uncertain_core.rs
+coefficients	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+conj	a method of Complex; checked by the unit tests in src/complex.rs
+curve_add	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_discriminant	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_double	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_is_on_curve	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_is_prime	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_j_invariant	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_j_invariant_fraction	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_neg	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_point_count	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_point_count_bsgs	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_point_count_legendre	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_point_count_work_len	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+curve_scalar_mul	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+discriminant	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+double	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+error_kind	gives a text or a constant, no reference rows
+error_kind_name	gives a text or a constant, no reference rows
+euler_factor	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+exp	a method of Complex; checked by the unit tests in src/complex.rs
+frobenius_trace	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+from_real	a method of Complex; checked by the unit tests in src/complex.rs
+i	a method of Complex; checked by the unit tests in src/complex.rs
+is_finite	a method of Complex; checked by the unit tests in src/complex.rs
+is_on_curve	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+j_invariant	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+j_invariant_fraction	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+l_coefficients	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+l_series	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+l_value_at_1	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+ln	a method of Complex; checked by the unit tests in src/complex.rs
+modulus	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+near_limit	a helper of the uncertainty code; checked in tests/uncertain_core.rs
+neg	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+new	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+norm_sqr	a method of Complex; checked by the unit tests in src/complex.rs
+note_text	gives a text or a constant, no reference rows
+one	a method of Complex; checked by the unit tests in src/complex.rs
+point_count	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+point_count_bsgs	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+point_count_legendre	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+point_count_work_len	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+propagate_std_dev	a helper of the uncertainty code; checked in tests/uncertain_core.rs
+reduce_max_steps	gives a text or a constant, no reference rows
+require_slope	a helper of the uncertainty code; checked in tests/uncertain_core.rs
+round_once	a helper of the uncertainty code; checked in tests/uncertain_core.rs
+sato_tate_angle	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+scalar_mul	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+scale	a method of Complex; checked by the unit tests in src/complex.rs
+seam	a helper of the uncertainty code; checked in tests/uncertain_core.rs
+sqrt	a method of Complex; checked by the unit tests in src/complex.rs
+theta1_tau	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+theta2_tau	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+theta3_tau	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+theta4_tau	integer function: exact whole numbers, compared bit for bit in tests/curve.rs
+theta_q_max	gives a text or a constant, no reference rows
+version	gives a text or a constant, no reference rows
+zero	a method of Complex; checked by the unit tests in src/complex.rs

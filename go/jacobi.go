@@ -32,6 +32,9 @@ func jacobiValues[T Float](u, m T) (sn, cn, dn, am T, err error) {
 		a[n] = an
 	}
 	phi := scalbn(u*a[n], int32(n))
+	if !isFinite(phi) {
+		return 0, 0, 0, 0, &NoValueError{Reason: "the amplitude is above the largest value of the type"}
+	}
 	for j := n; j >= 1; j-- {
 		phi = (phi + asin(c[j]/a[j]*sin(phi))) * 0.5
 	}
@@ -91,7 +94,7 @@ func JacobiSnCnDnAnyM[T Float](u, m T) (sn, cn, dn T, err error) {
 		if e != nil {
 			return 0, 0, 0, e
 		}
-		return s / r, d, c, nil
+		return finite3(s/r, d, c)
 	}
 	if m < 0 {
 		n := 1 - m
@@ -100,7 +103,7 @@ func JacobiSnCnDnAnyM[T Float](u, m T) (sn, cn, dn T, err error) {
 		if e != nil {
 			return 0, 0, 0, e
 		}
-		return s / (d * r), c / d, 1 / d, nil
+		return finite3(s/(d*r), c/d, 1/d)
 	}
 	return JacobiSnCnDn(u, m)
 }
@@ -234,4 +237,12 @@ func JacobiZeta[T Float](u, m T) (T, error) {
 	}
 	ratio := em / k
 	return ep - T(u*ratio), nil
+}
+
+// finite3 returns the three values, or NoValueError when one is not finite.
+func finite3[T Float](a, b, c T) (T, T, T, error) {
+	if !isFinite(a) || !isFinite(b) || !isFinite(c) {
+		return 0, 0, 0, &NoValueError{Reason: "the result is not a finite value of the type"}
+	}
+	return a, b, c, nil
 }

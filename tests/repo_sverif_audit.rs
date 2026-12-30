@@ -105,7 +105,7 @@ fn audit_build_constraints() {
     assert_eq!(
         names,
         [
-            "libm = \"0.2\"",
+            "libm = \"=0.2.16\"",
             "num_core = { package = \"ricemath-core\", version = \"0.1.3\", path = \"vendor/generated/num-core\" }"
         ]
     );

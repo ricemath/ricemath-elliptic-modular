@@ -257,6 +257,17 @@ To add an uncertainty, wrap each input in `Measured(value, stdDev)`, in the orde
 `Elliptic.propagate("jacobi_sn", values, stdDevs, corr)` takes arrays and a correlation matrix (n x n, row-major, or null for the identity).
 The functions that take a Complex number are not in this scope: see `docs/uncertainty-scope.md`.
 
+## Release notes
+
+No release yet.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
 ## Technical notes
 
 ### Tests

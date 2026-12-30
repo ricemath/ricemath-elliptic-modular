@@ -1205,7 +1205,7 @@ The [provenance page](https://github.com/ricemath/ricemath-elliptic-modular/blob
 - All 23 functions are at the crate root and in their modules. The crate has the `Float` trait, `Complex`, `Error` and `THETA_Q_MAX`. It works with `f32` and `f64`, needs no allocation, uses `libm` and supports `no_std`.
 - A validation report lists the measured errors of each function.
 
-The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
+The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

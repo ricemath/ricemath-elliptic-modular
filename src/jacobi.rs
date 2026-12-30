@@ -102,7 +102,7 @@ fn sn_cn_dn_am<T: Float>(u: T, m: T) -> Result<(T, T, T, T), Error> {
     }
     // `n` is at most 29 here, so the shift to `i32` is exact.
     let shift = i32::try_from(n).map_err(|_| exhausted)?;
-    let mut phi = crate::error::value((u * a_prev).scalbn(shift)).map_err(|_| Error::NoValue {
+    let mut phi = value((u * a_prev).scalbn(shift)).map_err(|_| Error::NoValue {
         reason: "the amplitude is above the largest value of the type",
     })?;
     for (&cj, &aj) in c.iter().zip(a.iter()).take(n + 1).skip(1).rev() {

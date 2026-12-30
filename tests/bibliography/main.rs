@@ -153,12 +153,13 @@ fn a_missing_heading_fails() {
 }
 
 #[test]
-fn a_stale_generated_file_fails() {
-    // Given a generated file that differs from --write, then the check fails.
+fn a_stale_made_file_is_written_not_compared() {
+    // Given works.bib that differs from --write, then --check writes it and does not fail.
     let root = sample("stale", FUNCS, "", "", SRC);
     run(&root, "--write");
-    fs::write(root.join("docs/bibliography/works.bib"), "stale").unwrap();
+    let path = root.join("docs/bibliography/works.bib");
+    fs::write(&path, "stale").unwrap();
     let (ok, err) = run(&root, "--check");
-    assert!(!ok);
-    assert!(err.contains("works.bib: differs"), "{err}");
+    assert!(ok, "{err}");
+    assert_ne!(fs::read_to_string(&path).unwrap(), "stale");
 }

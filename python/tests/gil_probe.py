@@ -7,13 +7,18 @@ import sys
 GIL_STATE = "_is_gil_enabled"
 
 
-def main() -> None:
-    """Print the two values as JSON."""
+def probe() -> list[bool]:
+    """Return the lock state before and after the import."""
     before = getattr(sys, GIL_STATE)()
     importlib.import_module("pyrmathellipticmodular")
 
     after = getattr(sys, GIL_STATE)()
-    print(json.dumps([before, after]))
+    return [before, after]
+
+
+def main() -> None:
+    """Print the two values as JSON."""
+    print(json.dumps(probe()))
 
 
 if __name__ == "__main__":

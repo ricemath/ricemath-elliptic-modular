@@ -1,12 +1,9 @@
 """The compiled module declares gil_used = false: the import must not turn the lock on."""
 
-import json
-import subprocess
-import sys
+import multiprocessing
 import sysconfig
-from pathlib import Path
 
-PROBE = Path(__file__).with_name("gil_probe.py")
+import gil_probe
 
 
 def compatible(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
@@ -18,10 +15,8 @@ def compatible(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 
 def test_probe_in_fresh_process() -> None:
     """Given a fresh process, when the package is imported, then the lock state is allowed."""
-    done = subprocess.run(
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True
-    )
-    before, after = json.loads(done.stdout)
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        before, after = pool.apply(gil_probe.probe)
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
     assert compatible((before, after), free_threaded=free)
 

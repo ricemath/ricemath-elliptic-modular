@@ -1240,7 +1240,7 @@ Newest first. These are the changes that a Perl user can see.
 - **Unreleased:** This page has one section for each function. The module is on CPAN as version 0.1.2. Install it with `cpanm Math::RiceMath::EllipticModular`.
 - **0.1.2 (the version in the repository):** The module has the functions above, the `Complex` and error classes, and a runnable example. It needs Perl 5.20 or newer.
 
-The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

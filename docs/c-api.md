@@ -3040,7 +3040,7 @@ dF/dphi = 1.12332, dF/dm = 0.0641215
 - **Unreleased documentation:** each C function has its own plain-language section. This page includes checked examples.
 - **0.1.0 (2026-12-07):** the first release of the crate, with 23 functions in `f32` and `f64`.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

@@ -974,7 +974,7 @@ For the functions on this page the largest multiple is 18140 (`jacobi_cn`, `f64`
 - **0.1.1:** the package version is 0.1.1. The public calls work in `double` and `single`.
 - **0.1.0:** the first release of the library (the functions listed above, in Rust).
 
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

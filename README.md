@@ -1182,7 +1182,7 @@ The [platforms page](https://github.com/ricemath/ricemath-elliptic-modular/blob/
 We wrote the code new from the mathematical definitions: the AGM form of the complete elliptic integrals, the descending Landen transformation, the addition formulas of the Jacobi functions, the theta series, the q-series of the Eisenstein series, the eta product and the transformations of the modular group. We did not port code from another library.
 The reference values come from mpmath (BSD-3-Clause) and scipy.special (BSD-3-Clause), used as reference programs only. We did not read their source code.
 The NIST Digital Library of Mathematical Functions names the definitions. We did not read it for this release.
-The [provenance page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/PROVENANCE.md) gives the details, with the table of sources and what was read.
+The [provenance page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/PROVENANCE.d/_frame.md) gives the details, with the table of sources and what was read.
 
 ## Release notes
 
@@ -1205,7 +1205,7 @@ The [provenance page](https://github.com/ricemath/ricemath-elliptic-modular/blob
 - All 23 functions are at the crate root and in their modules. The crate has the `Float` trait, `Complex`, `Error` and `THETA_Q_MAX`. It works with `f32` and `f64`, needs no allocation, uses `libm` and supports `no_std`.
 - A validation report lists the measured errors of each function.
 
-The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
+The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
@@ -1218,4 +1218,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-The [bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/bibliography/README.md) names the source of each function.

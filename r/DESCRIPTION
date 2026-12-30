@@ -1,7 +1,7 @@
 Package: ricemathelliptic
 Type: Package
 Title: Elliptic, Theta and Modular Functions
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@users.noreply.github.com")
 Description: Complete and incomplete elliptic integrals, Carlson integrals, the nome,
     Jacobi elliptic functions, theta functions, modular functions and Weierstrass

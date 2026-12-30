@@ -2170,7 +2170,7 @@ The Excel add-ins have no release of their own yet. Newest first:
 - **Unreleased:** The Office add-in and the XLL are in this repository. They are in no package registry. Build them from a checkout, as the Install section says. This page has a section for each function.
 - **0.1.1 and 0.1.0:** No Excel release. The Rust library that the add-ins call came out in these versions.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

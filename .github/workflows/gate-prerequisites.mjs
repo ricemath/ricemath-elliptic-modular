@@ -462,7 +462,7 @@ if (!process.argv[2]) {
     assert.match(publish, /^    needs: check$/m);
     assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
     assert.match(publish, /^    environment: crates-io$/m);
-    assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n    steps:/m);
+    assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    steps:/m);
     assert.doesNotMatch(check, /tools\/gate\.sh/);
     assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
     assert.match(check, /run: cargo package --locked/);

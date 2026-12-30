@@ -1671,7 +1671,7 @@ Newest first. Only changes that a Python user can see are here.
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-09 on PyPI):** The package is on PyPI. It works in 64-bit and in 32-bit (`_f32` forms). It has a checked example.
 
-Read the [full change log](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md).
+Read the [full change log](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-elliptic-modular/issues).

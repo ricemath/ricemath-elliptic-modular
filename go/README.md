@@ -1984,7 +1984,7 @@ A function that can fail returns a value and an `error`. A good call returns a n
 
 ## Release notes
 
-Newest first. This list holds what a Go user can see. The [full change log](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.md) has the rest.
+Newest first. This list holds what a Go user can see. The [full change log](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/CHANGELOG.d/_frame.md) has the rest.
 
 - Unreleased: This page lists each function in plain words, with its inputs, limits, result, errors and an example.
 - 0.1.2: The Go module is on proxy.golang.org. Install it with `go get ricemath.com/elliptic-modular@v0.1.2`, or build it from a checkout, as the install section says.

@@ -1,0 +1,14 @@
+src/complex.rs
+src/curve/arith.rs
+src/curve/count.rs
+src/curve/fp.rs
+src/curve/mod.rs
+src/error.rs
+src/eta.rs
+src/float.rs
+src/jacobi.rs
+src/jacobi_complex.rs
+src/lib.rs
+src/modular.rs
+src/modular_group.rs
+src/number.rs

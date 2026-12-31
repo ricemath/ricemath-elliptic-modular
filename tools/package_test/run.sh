@@ -31,25 +31,21 @@ done
 cargo_home=${CARGO_HOME:-$HOME/.cargo}
 rustup_home=${RUSTUP_HOME:-$HOME/.rustup}
 # The target folder is shared between runs and the tests bake in CARGO_MANIFEST_DIR: clean this crate first.
-set +e
 (
   renice 10 "$BASHPID" >/dev/null
-  cd "$work"/unpacked/ricemath-elliptic-modular-* &&
+  cd "$work"/unpacked/ricemath-elliptic-modular-* || exit 1
   export RICEMATH_PACKAGE_TEST=1
   export PATH="$work/bin" CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" \
     CARGO_TARGET_DIR="$repo/target/package-test" &&
   { cargo clean --offline -p ricemath-elliptic-modular "${patch_args[@]}" >/dev/null 2>&1 || true; } &&
   cargo test --offline --locked -j 2 --no-fail-fast "${patch_args[@]}" &&
   cargo test --offline --locked -j 2 --no-fail-fast --no-default-features "${patch_args[@]}"
-) >"$work/out.txt" 2>&1
-status=$?
-set -e
-if [[ $status -ne 0 ]]; then
-  grep -E "^(test .* FAILED|failures:|---- |error)|panicked" "$work/out.txt" | head -80 >&2 || true
-  tail -40 "$work/out.txt" >&2
-  fail "cargo test failed in the unpacked package (exit $status)"
-fi
-total=0
-while read -r n; do total=$((total + n)); done < <(sed -n 's/^test result: ok\. \([0-9][0-9]*\) passed.*/\1/p' "$work/out.txt")
-echo "package test: $total tests passed in the unpacked package"
-[[ $total -gt 0 ]] || fail "no test ran"
+) 2>&1 | awk '
+  /^test result: ok\./ { total += $4; print; next }
+  /^(error|failures:|---- |test .* FAILED)/ || /panicked/ { print; next }
+  /^   (Compiling|Doc-tests|Finished|   Running)/ { print }
+  END {
+    printf "package test: %d tests passed in the unpacked package\n", total
+    if (total == 0) exit 1
+  }
+'

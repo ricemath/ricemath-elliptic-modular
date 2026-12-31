@@ -40,8 +40,7 @@ fn built_library() -> Result<Option<PathBuf>, String> {
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let target_dir = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("target"));
+        .map_or_else(|| root.join("target"), PathBuf::from);
     let triple = target_triple(&exe);
     let mut candidates = vec![target_dir.join(profile)];
     if let Some(triple) = &triple {
@@ -57,7 +56,7 @@ fn built_library() -> Result<Option<PathBuf>, String> {
         .zip(host_target().as_deref())
         .is_some_and(|(target, host)| target != host);
     if cfg!(target_env = "musl") || cross_target {
-        println!("soname test skipped: shared C library is unavailable for this target");
+        eprintln!("soname test skipped: shared C library is unavailable for this target");
         return Ok(None);
     }
 

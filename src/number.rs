@@ -37,9 +37,9 @@ macro_rules! integers {
                 Some(Fraction::from_int(self.into()))
             }
             fn to_f64(self) -> Option<f64> {
-                let size = i128::from(self).unsigned_abs();
-                let significant_bits = 128 - size.leading_zeros() - size.trailing_zeros();
-                (significant_bits <= 53).then(|| nearest(Fraction::from_int(self.into())))
+                let value = Fraction::from_int(self.into());
+                let rounded = nearest(value);
+                (Fraction::from_float_exact(rounded) == Some(value)).then_some(rounded)
             }
         }
     )*};

@@ -5,3 +5,4 @@ Existing gate already invokes tools/package_test/run.sh; reproducing that focuse
 Reproduced the package failure: zero tests reported because the runner filters diagnostics. Changed the filter to retain all output; rerunning for the root cause.
 The runner now preserves diagnostics. Checking compiler launcher resolution under the restricted PATH before adding regression coverage.
 Unpacked tests are now executing; the first zero-test exit was not reproducible. Adding a focused regression for diagnostic preservation and nonzero failure propagation instead of claiming the full gate passed.
+Page checks and fmt passed. mw-test needed --full to avoid unsupported Cargo collection options; the new report regression is now running before its implementation.

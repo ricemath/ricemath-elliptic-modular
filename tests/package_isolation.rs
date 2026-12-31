@@ -84,9 +84,17 @@ fn package_report_preserves_diagnostics_and_rejects_failed_or_empty_runs() {
         return;
     }
     for (input, passed, success) in [
-        ("linker diagnostic\ntest result: ok. 3 passed; 0 failed;\n", 3, true),
+        (
+            "linker diagnostic\ntest result: ok. 3 passed; 0 failed;\n",
+            3,
+            true,
+        ),
         ("launcher diagnostic\n", 0, false),
-        ("test result: ok. 2 passed; 0 failed;\ntest result: FAILED. 1 passed; 1 failed;\n", 2, false),
+        (
+            "test result: ok. 2 passed; 0 failed;\ntest result: FAILED. 1 passed; 1 failed;\n",
+            2,
+            false,
+        ),
     ] {
         let mut child = Command::new("awk")
             .args(["-f", "tools/package_test/report.awk"])
@@ -96,11 +104,19 @@ fn package_report_preserves_diagnostics_and_rejects_failed_or_empty_runs() {
             .stderr(Stdio::piped())
             .spawn()
             .expect("awk must run in the repository");
-        child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .unwrap();
         let output = child.wait_with_output().unwrap();
         let text = String::from_utf8(output.stdout).unwrap();
         assert_eq!(output.status.success(), success, "{text}");
         assert!(text.starts_with(input), "diagnostics missing: {text}");
-        assert!(text.contains(&format!("package test: {passed} tests passed")), "{text}");
+        assert!(
+            text.contains(&format!("package test: {passed} tests passed")),
+            "{text}"
+        );
     }
 }

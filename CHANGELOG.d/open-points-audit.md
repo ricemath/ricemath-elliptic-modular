@@ -1,0 +1,1 @@
+- Keep all unpacked-crate test diagnostics, reject empty or failed test reports, and isolate build artifacts for each package test run.

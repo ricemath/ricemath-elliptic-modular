@@ -267,6 +267,9 @@ def root_functions() -> list[str]:
     for block in re.findall(r"^pub use [^;]*;", text, re.MULTILINE):
         words = re.findall(IDENT, re.sub(IDENT + "::", "", block.split("use", 1)[1]))
         names |= {w for w in words if w[0].islower()}
+    # Generated number forms inherit their plain function's documentation and language coverage.
+    for path in ROOT.glob("src/**/generated/*.rs"):
+        names -= set(re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE))
     return sorted(names)
 
 

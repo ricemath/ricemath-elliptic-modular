@@ -1,2 +1,3 @@
 - Generate ratio and integer input forms for complete integrals, Jacobi functions and the nome, and f32 and ratio forms for curve L-series helpers; record supported forms and exclusions for all twelve assigned modules.
 - Preserve plain function signatures and results, export the new forms beside their existing exports, and let generated forms inherit their plain functions' documentation and citations.
+- Exclude declared generated number forms from Kotlin and Swift documentation coverage while retaining checks for handwritten forms.

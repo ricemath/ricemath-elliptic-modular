@@ -4,3 +4,4 @@ Verify strict parsing, shrinking writes, unchanged files, and conflict-free inde
 Run focused checks only; the factory owns the full gate in this run.
 Added temporary-tree regression cases to the existing checker self-test; checking expected failure before implementation.
 Regression failed before implementation as expected. Migrated 1219 gap pairs into 13 files with exact set equality; implemented strict reads and shrinking writes.
+Focused coverage and new self-tests passed. Lint found test complexity and formatting issues; split helpers and strengthened partial-removal, sorted/duplicate rejection, and byte-preservation cases.

@@ -1,15 +1,15 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-jacobi_sn_cn_dn	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_sn	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_cn	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_dn	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_sn_cn_dn_any_m	yes	native	yes	rounded	yes		0.3, 2.0	
-jacobi_sn_any_m	yes	native	yes	rounded	yes		0.3, -2.0	
-jacobi_cn_any_m	yes	native	yes	rounded	yes		0.3, -2.0	
-jacobi_dn_any_m	yes	native	yes	rounded	yes		0.3, -2.0	
-jacobi_am	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_arcsn	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_arccn	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_arcdn	yes	native	yes	rounded	yes		0.9, 0.5	
-jacobi_epsilon	yes	native	yes	rounded	yes		0.3, 0.5	
-jacobi_zeta	yes	native	yes	rounded	yes		0.3, 0.5	
+jacobi_sn_cn_dn	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_sn	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_cn	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_dn	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_sn_cn_dn_any_m	yes	native	yes	rounded	yes		0.3, 2.0	ratio: Jacobi functions are not rational expressions
+jacobi_sn_any_m	yes	native	yes	rounded	yes		0.3, -2.0	ratio: Jacobi functions are not rational expressions
+jacobi_cn_any_m	yes	native	yes	rounded	yes		0.3, -2.0	ratio: Jacobi functions are not rational expressions
+jacobi_dn_any_m	yes	native	yes	rounded	yes		0.3, -2.0	ratio: Jacobi functions are not rational expressions
+jacobi_am	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_arcsn	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_arccn	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_arcdn	yes	native	yes	rounded	yes		0.9, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_epsilon	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
+jacobi_zeta	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions

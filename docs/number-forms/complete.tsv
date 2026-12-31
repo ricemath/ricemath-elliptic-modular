@@ -1,12 +1,12 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ellipk	yes	native	yes	rounded	yes		0.5	
-ellipe	yes	native	yes	rounded	yes		0.5	
-carlson_rf	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	
-carlson_rd	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	
-carlson_rc	yes	native	yes	rounded	yes		1.0, 2.0	
-ellipf	yes	native	yes	rounded	yes		0.5, 0.3	
-ellipe_incomplete	yes	native	yes	rounded	yes		0.5, 0.3	
-carlson_rj	yes	native	yes	rounded	yes		1.0, 2.0, 3.0, 4.0	
-carlson_rg	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	
-ellippi	yes	native	yes	rounded	yes		0.3, 0.5	
-ellippi_incomplete	yes	native	yes	rounded	yes		0.3, 0.5, 0.2	
+ellipk	yes	native	yes	rounded	yes		0.5	ratio: elliptic integrals are not rational expressions
+ellipe	yes	native	yes	rounded	yes		0.5	ratio: elliptic integrals are not rational expressions
+carlson_rf	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	ratio: elliptic integrals are not rational expressions
+carlson_rd	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	ratio: elliptic integrals are not rational expressions
+carlson_rc	yes	native	yes	rounded	yes		1.0, 2.0	ratio: elliptic integrals are not rational expressions
+ellipf	yes	native	yes	rounded	yes		0.5, 0.3	ratio: elliptic integrals are not rational expressions
+ellipe_incomplete	yes	native	yes	rounded	yes		0.5, 0.3	ratio: elliptic integrals are not rational expressions
+carlson_rj	yes	native	yes	rounded	yes		1.0, 2.0, 3.0, 4.0	ratio: elliptic integrals are not rational expressions
+carlson_rg	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	ratio: elliptic integrals are not rational expressions
+ellippi	yes	native	yes	rounded	yes		0.3, 0.5	ratio: elliptic integrals are not rational expressions
+ellippi_incomplete	yes	native	yes	rounded	yes		0.3, 0.5, 0.2	ratio: elliptic integrals are not rational expressions

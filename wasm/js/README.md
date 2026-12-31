@@ -14,7 +14,7 @@ The JavaScript wrapper computes nothing itself. TypeScript types are in the pack
 ## Install
 
 ```sh
-npm install @ricemath/elliptic-modular
+npm install @ricemath/elliptic-modular@0.1.2
 ```
 
 - Version 0.1.1 is on npm (released 2026-12-12).

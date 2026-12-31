@@ -11,8 +11,10 @@ You give the library a number. It gives back the value, or an `EllipticException
 Use .NET 10 or later. Add the package. It holds the C library, so you install nothing else:
 
 ```sh
-dotnet add package RiceMath.EllipticModular
+dotnet add package RiceMath.EllipticModular --version 0.1.2
 ```
+
+If the registry does not have this version, build it from the source:
 
 The package has the C library in `runtimes/<rid>/native/` for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 There is no library for `win-arm64`: the repository does not build the C library for that platform. On it, build the C library yourself and set the variable below.

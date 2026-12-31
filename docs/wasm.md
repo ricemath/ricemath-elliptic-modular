@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (`ricemath-elliptic-modular-wasm`, not published) builds a WebAssembly
+The workspace member `wasm/` (`ricemath-elliptic-modular-wasm`) builds a WebAssembly
 module with a plain C ABI. It has no import and does not use `wasm-bindgen`. It calls the core
 functions of this crate, and it uses the error codes and the detail struct of the C library `capi/`.
 
@@ -16,7 +16,7 @@ functions of this crate, and it uses the error codes and the detail struct of th
 
 ## Install from npm
 
-Install the package from npm:
+Install version 0.1.2 from npm:
 
 ```sh
 npm install @ricemath/elliptic-modular
@@ -24,7 +24,7 @@ npm install @ricemath/elliptic-modular
 
 Use Node 22 or later.
 The npm page is https://www.npmjs.com/package/@ricemath/elliptic-modular.
-The text below tells how to build from source.
+If the registry does not have this version, build it from the source:
 
 ## Build
 
@@ -73,8 +73,8 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_elliptic
 - A panic traps and becomes a `WebAssembly.RuntimeError`; it is not caught as
   an `EllipticModularError`. Normal domain errors provide `status`, `code`,
   `input` and `reason` in `EllipticModularError`.
-- The JavaScript package `@ricemath/elliptic-modular` is on npm. The WebAssembly
-  crate is not published on crates.io.
+- The JavaScript package `@ricemath/elliptic-modular` is available from npm. Build
+  the WebAssembly module from this repository.
 
 ## Module ABI
 

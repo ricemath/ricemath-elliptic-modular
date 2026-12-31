@@ -1,0 +1,1 @@
+- Repository checks: the gate stops with MISSING TOOL: name, for every missing program at once, and no step prints SKIPPED for a missing tool.

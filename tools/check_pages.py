@@ -38,13 +38,37 @@ PREP = "<!-- package: in preparation -->"
 BANNED = (
     "factory-progress",
     "dev-0",
-    "PLAN.md",
+    "plan.md",
     "mutants",
     "lint standard",
     "fixture",
     "route O",
     "route X",
     "not yet published",
+    "not on nuget",
+    "not yet on nuget",
+    "not on maven central",
+    "not yet on maven central",
+    "not on npm",
+    "not yet on npm",
+    "not on cpan",
+    "not yet on cpan",
+    "not on pypi",
+    "not yet on pypi",
+    "not on crates.io",
+    "not yet on crates.io",
+    "not in nuget",
+    "not yet in nuget",
+    "not in maven central",
+    "not yet in maven central",
+    "not in npm",
+    "not yet in npm",
+    "not in cpan",
+    "not yet in cpan",
+    "not in pypi",
+    "not yet in pypi",
+    "not in crates.io",
+    "not yet in crates.io",
     "names no overlap",
 )
 LABELS = (
@@ -189,7 +213,9 @@ def check_page(rel: str, text: str, functions: list[str], plain: dict) -> list[s
         errors.append(
             f"{rel}: ## Release notes must be there, except in the two shared pages"
         )
-    errors += [f"{rel}: banned text {w!r}" for w in BANNED if w in visible]
+    errors += [
+        f"{rel}: banned text {w!r}" for w in BANNED if w in visible.lower()
+    ]
     if rel not in NO_FUNCTIONS and PREP not in lines:
         errors += check_functions(rel, text, functions, plain)
     return errors
@@ -306,6 +332,14 @@ def self_test() -> int:
         found = any(expect in e and e.startswith("README.md") for e in errors)
         if bool(errors) if expect is None else not found:
             failed.append(f"{label}: {errors}")
+    registry_page = "The package is not on NuGet yet."
+    errors = [
+        f"README.md: banned text {word!r}"
+        for word in BANNED
+        if word in registry_page.lower()
+    ]
+    if not any("banned text" in e for e in errors):
+        failed.append("registry absence wording was accepted")
     with tempfile.TemporaryDirectory() as tmp:
         make_tree(pathlib.Path(tmp), good, "# t\n")
         if not any("no ### header for tau" in e for e in check(pathlib.Path(tmp))):
@@ -333,6 +367,15 @@ def self_test() -> int:
         errs = fence_faults("README.md", page)
         if bool(errs) if expect is None else not any(expect in e for e in errs):
             failed.append(f"{label}: {errs}")
+    bad_registry_page = good.replace(
+        "## Release notes",
+        "The package is not on NuGet yet.\n\n## Release notes",
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        make_tree(pathlib.Path(tmp), bad_registry_page, "# t\n")
+        errors = check(pathlib.Path(tmp))
+    if not any("banned text 'not on nuget'" in e and e.startswith("README.md") for e in errors):
+        failed.append(f"registry absence wording was accepted: {errors}")
     sys.stdout.write("\n".join(failed or ["check_pages self-test: ok"]) + "\n")
     return 1 if failed else 0
 

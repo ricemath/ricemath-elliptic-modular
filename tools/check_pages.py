@@ -318,6 +318,12 @@ def self_test() -> int:
         found = any(expect in e and e.startswith("README.md") for e in errors)
         if bool(errors) if expect is None else not found:
             failed.append(f"{label}: {errors}")
+    registry_page = good.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
+    with tempfile.TemporaryDirectory() as tmp:
+        make_tree(pathlib.Path(tmp), registry_page)
+        errors = check(pathlib.Path(tmp))
+    if not any("banned text 'not on nuget'" in e and e.startswith("README.md") for e in errors):
+        failed.append(f"registry absence wording was accepted: {errors}")
     with tempfile.TemporaryDirectory() as tmp:
         make_tree(pathlib.Path(tmp), good, "# t\n")
         if not any("no ### header for tau" in e for e in check(pathlib.Path(tmp))):
@@ -345,9 +351,7 @@ def self_test() -> int:
         errs = fence_faults("README.md", page)
         if bool(errs) if expect is None else not any(expect in e for e in errs):
             failed.append(f"{label}: {errs}")
-    bad_registry_page = good.replace(
-        "A short description.", "The package is not on NuGet yet."
-    )
+    bad_registry_page = good.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
     with tempfile.TemporaryDirectory() as tmp:
         make_tree(pathlib.Path(tmp), bad_registry_page, "# t\n")
         errors = check(pathlib.Path(tmp))

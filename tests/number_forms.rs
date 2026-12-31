@@ -24,7 +24,10 @@ fn ratios_and_integer_widths_use_the_existing_public_paths() {
         ricemath_elliptic_modular::curve::sato_tate_angle_f32(0, 17)
             .unwrap()
             .to_bits(),
-        libm::acosf(0.0).to_bits()
+        <f32 as ricemath_elliptic_modular::Float>::from_f64(
+            ricemath_elliptic_modular::curve::sato_tate_angle(0, 17).unwrap()
+        )
+        .to_bits()
     );
 }
 

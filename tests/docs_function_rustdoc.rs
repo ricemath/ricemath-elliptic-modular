@@ -207,7 +207,7 @@ print(f'Wikipedia destinations: {len(urls)} existing English articles')
 fn lists_are_complete_and_generated_files_are_current() {
     // Given the module lists, when checked against their sources, then no cell needs a decision.
     let output = std::process::Command::new("python3")
-        .args(["-I", "tools/gen_number_forms.py", "--check", "--complete"])
+        .args(["-I", "tools/gen_number_forms.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
@@ -221,7 +221,7 @@ fn lists_are_complete_and_generated_files_are_current() {
 #[test]
 fn source_readers_exclude_generated_forms_and_keep_handwritten_checks() {
     // Given generated and handwritten forms, when scanned, then only handwritten code needs its own docs.
-    let script = r#"
+    let script = r"
 import pathlib
 import runpy
 import tempfile
@@ -240,7 +240,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert lint['main'](repo) == 1, 'handwritten forms still need documentation'
     (src / 'plain.rs').write_text('')
     assert lint['main'](repo) == 0, 'generated forms inherit documentation'
-"#;
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

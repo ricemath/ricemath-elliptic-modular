@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 const script = `
 import importlib.util
 from pathlib import Path
+from dataclasses import make_dataclass
+from math import sin
+from types import ModuleType
 spec = importlib.util.spec_from_file_location('assistant_check', Path('tools/check_assistant.py'))
 checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
@@ -30,6 +33,15 @@ entry['example']['result'] = 2
 assert 'sample: no entry' in checker.check(dict(data, functions=[]), questions, functions)
 assert checker.search([entry], 'next number') == ['sample']
 assert checker.search([entry], 'zzz') == []
+package = ModuleType('sample')
+package.sample = sample
+package.sample_f32 = sample
+package.sin = sin
+assert set(checker.public(package)) == {'sample', 'sin'}
+record = make_dataclass('Record', [('value', float)])
+assert checker.simple(record(2.0)) == {'value': 2.0}
+assert checker.build(list[complex], [{'real': 1, 'imag': 2}]) == [complex(1, 2)]
+assert checker.build(None, {'real': 1, 'imag': 2}) == complex(1, 2)
 assert checker.build(complex, {'real': 0.3, 'imag': 0.1}) == complex(0.3, 0.1)
 assert checker.simple(complex(1, 2)) == {'real': 1, 'imag': 2}
 assert checker.same({'x': [1.0]}, {'x': [1.0 + 1e-14]})

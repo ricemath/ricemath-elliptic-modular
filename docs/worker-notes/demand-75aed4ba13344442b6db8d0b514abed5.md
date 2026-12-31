@@ -14,3 +14,4 @@ Compared generated example results with the existing Python documentation; check
 All 72 generated results match the existing documented examples. Replaced the temporary pytest packaging test with a standalone installed-resource script and a Rust checker test to follow this task’s test-language rule.
 The offline wheel built and explicitly includes assistant.json. mw-test misrouted both Python and Rust selections; running the same focused tests directly and validating the installed wheel resource.
 Installed-wheel resource validation passed. Added native-builtin discovery and complex argument construction for the pyo3 backend, and moved checker rejection coverage to Node so crate package tests need no out-of-package tool.
+The checker now also passes against the installed pyo3 wheel, finding all 72 functions. Extended Node tests cover native builtins, form exclusion, dataclass records, and complex argument objects.

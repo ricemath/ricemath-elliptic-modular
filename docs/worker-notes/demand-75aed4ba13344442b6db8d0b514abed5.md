@@ -10,3 +10,4 @@ The documentation provides input units and runnable examples for all 73 function
 - 2026-12-31T09:59:23Z launcher: no commit for 60 s; 233 s elapsed. Files changed so far: docs/worker-notes/demand-75aed4ba13344442b6db8d0b514abed5.md, python/tests/test_assistant.py, tools/check_assistant.py.
 The resource test failed as expected. Catalog generation now covers documented input tables and examples; resolving bibliography aliases for the curve wrappers.
 All 72 documented examples run, all 39 questions find their target in the first three, and the checker self-test passes. The resource test now passes; next validate an actual installed wheel.
+Compared generated example results with the existing Python documentation; checking any differences before the installed-wheel run. Catalog entries are compact to stay within the task addition limit.

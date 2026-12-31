@@ -357,3 +357,8 @@ pub fn l_value_at_1(coeffs: &[i64], conductor: u64, root_number: i32) -> Result<
         tail_bound: (1.0 + w) * tail,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/lseries.rs"]
+mod forms;
+pub use forms::*;

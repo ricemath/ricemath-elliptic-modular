@@ -8,6 +8,10 @@ use tool_present::tool_present;
 fn sources(dir: &Path, found: &mut Vec<std::path::PathBuf>) {
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
+        // Generated forms inherit the Rustdoc of their plain function.
+        if path.file_name().is_some_and(|name| name == "generated") {
+            continue;
+        }
         if path.is_dir() {
             sources(&path, found);
         } else if path.extension().is_some_and(|ext| ext == "rs") {
@@ -195,6 +199,69 @@ print(f'Wikipedia destinations: {len(urls)} existing English articles')
         output.status.success(),
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn lists_are_complete_and_generated_files_are_current() {
+    // Given the module lists, when checked against their sources, then no cell needs a decision.
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_number_forms.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("without a list: none"));
+}
+
+#[test]
+fn source_readers_exclude_generated_forms_and_keep_handwritten_checks() {
+    // Given generated and handwritten forms, when scanned, then only handwritten code needs its own docs.
+    let script = r"
+import pathlib
+import runpy
+import tempfile
+
+root = pathlib.Path.cwd()
+bibliography = runpy.run_path(str(root / 'tools/bibliography.py'))
+lint = runpy.run_path(str(root / 'tools/lint/check_fn_docs.py'))
+with tempfile.TemporaryDirectory() as folder:
+    repo = pathlib.Path(folder)
+    src = repo / 'src'
+    (src / 'generated').mkdir(parents=True)
+    (src / 'generated/forms.rs').write_text('pub fn generated_ratio() {}\n')
+    (src / 'plain.rs').write_text('pub fn handwritten_ratio() {}\npub fn handwritten_f32() {}\n')
+    found = bibliography['src_functions'](repo)
+    assert set(found) == {'handwritten_ratio', 'handwritten_f32'}, found
+    assert lint['main'](repo) == 1, 'handwritten forms still need documentation'
+    (src / 'plain.rs').write_text('')
+    assert lint['main'](repo) == 0, 'generated forms inherit documentation'
+    nested = src / 'curve/generated'
+    nested.mkdir(parents=True)
+    (nested / 'forms.rs').write_text('pub fn nested_f32() {}\n')
+    (src / 'lib.rs').write_text(
+        'pub use plain::{plain, handwritten_ratio, handwritten_f32, generated_ratio, nested_f32};\n'
+    )
+    expected = ['handwritten_f32', 'handwritten_ratio', 'plain']
+    pages = runpy.run_path(str(root / 'tools/check_pages.py'))
+    assert pages['root_functions'](repo) == expected
+    kotlin = runpy.run_path(str(root / 'tools/gen_kotlin.py'))
+    kotlin['root_functions'].__globals__.update(ROOT=repo, LIB_RS=src / 'lib.rs')
+    assert kotlin['root_functions']() == expected
+";
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
         String::from_utf8_lossy(&output.stderr)
     );
 }

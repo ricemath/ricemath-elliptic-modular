@@ -67,15 +67,20 @@ pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the functions.
-pub use complete::{ellipe, ellipk};
+pub use complete::{ellipe, ellipe_ratio, ellipk, ellipk_ratio};
 pub use eta::dedekind_eta;
-pub use jacobi::{jacobi_am, jacobi_cn, jacobi_dn, jacobi_sn, jacobi_sn_cn_dn};
+pub use jacobi::{
+    jacobi_am, jacobi_am_ratio, jacobi_cn, jacobi_cn_ratio, jacobi_dn, jacobi_dn_ratio, jacobi_sn,
+    jacobi_sn_cn_dn, jacobi_sn_cn_dn_ratio, jacobi_sn_ratio,
+};
 pub use jacobi_complex::{
-    jacobi_cn_complex, jacobi_dn_complex, jacobi_sn_cn_dn_complex, jacobi_sn_complex,
+    jacobi_cn_complex, jacobi_cn_complex_ratio, jacobi_dn_complex, jacobi_dn_complex_ratio,
+    jacobi_sn_cn_dn_complex, jacobi_sn_cn_dn_complex_ratio, jacobi_sn_complex,
+    jacobi_sn_complex_ratio,
 };
 pub use modular::{eisenstein_e4, eisenstein_e6, klein_j, modular_discriminant};
 pub use modular_group::{Reduced, reduce_tau};
-pub use nome::{nome, parameter_from_nome};
+pub use nome::{nome, nome_ratio, parameter_from_nome, parameter_from_nome_ratio};
 pub use theta::{THETA_Q_MAX, theta1, theta2, theta3, theta4};
 
 /// The crate version, from `Cargo.toml`.

@@ -1,0 +1,14 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+theta1	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta2	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta3	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta4	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta1_prime	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta2_prime	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta3_prime	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta4_prime	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta_tau	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta1_tau	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta2_tau	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta3_tau	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+theta4_tau	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported

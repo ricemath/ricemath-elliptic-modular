@@ -527,3 +527,8 @@ pub fn parameter_from_nome_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     pfn_core(v, s, r, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/nome.rs"]
+mod forms;
+pub use forms::*;

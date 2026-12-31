@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+check_correlation	yes	native	-	-	-			ratio: correlation matrices have no scalar exact-number form; uncertain: validates a correlation matrix rather than a measured output
+propagate_std_dev	yes	native	-	-	-			ratio: const-generic arrays and UncertainError are not supported by the generator; uncertain: already propagates standard deviations
+near_limit	yes	native	-	-	-		"m", 0.99_f64, 0.01, 0.0, 1.0	ratio: generated tests cannot compare the nested UncertainError result; uncertain: already checks a nominal value and its standard deviation
+seam	yes	native	-	rounded	yes		"m", 0.001_f64, 1.0	uncertain: already combines a seam step and a standard deviation
+require_slope	yes	native	-	-	-		"m", 0.1_f64, 2.0	ratio: generated tests cannot compare the nested Unavailable result; uncertain: already checks a standard deviation and its slope
+round_once	yes	native	-	rounded	yes		0.1	uncertain: numeric conversion has no independent measured output

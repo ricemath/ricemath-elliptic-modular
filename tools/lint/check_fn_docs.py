@@ -66,6 +66,9 @@ def main(root: Path) -> int:
     """Check all Rust source files and print actionable diagnostics."""
     faults = 0
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit documentation from their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         for line, missing in missing_sections(path.read_text(encoding="utf-8")):
             headings = ", ".join(missing)
             print(f"{path.relative_to(root).as_posix()}:{line}: missing {headings}")

@@ -50,3 +50,6 @@ module-name = "pyrmathellipticmodular._native_pyo3"
 python-source = "."
 features = ["pyo3/extension-module"]
 exclude = ["pyrmathellipticmodular/_lib/**"]
+
+# Assistant search metadata is available through importlib.resources in the installed wheel.
+include = [{ path = "pyrmathellipticmodular/assistant.json", format = ["wheel", "sdist"] }]

@@ -6,6 +6,8 @@
 //! modular discriminant and the Klein j-invariant, with the reduction of `tau` to the
 //! fundamental domain of the modular group.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The functions are generic over the sealed trait [`Float`]; a complex value is a
 //! [`Complex`]. Every function returns a value or an [`Error`]. The parameter of the elliptic
 //! functions is `m = k^2`; the nome is `q = exp(i pi tau)` for the theta functions and
@@ -46,6 +48,7 @@
 mod complex;
 mod error;
 mod float;
+mod number;
 
 pub mod complete;
 pub mod curve;
@@ -61,6 +64,7 @@ pub mod uncertain;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the functions.
 pub use complete::{ellipe, ellipk};

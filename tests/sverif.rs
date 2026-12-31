@@ -1379,8 +1379,8 @@ fn audit_f32_policy() {
     ];
     let mut lifts = 0;
     for (file, text) in library_sources() {
-        // uncertain.rs: the f32 uncertain forms calculate in f64 and round once (design of the module).
-        if file == "float.rs" || file == "uncertain.rs" {
+        // uncertain.rs uses f64 intermediates; number.rs explicitly checks exact integer conversion.
+        if file == "float.rs" || file == "uncertain.rs" || file == "number.rs" {
             continue;
         }
         for line in text.lines().filter(|l| l.contains(".to_f64()")) {

@@ -13,5 +13,8 @@ fn given_2_pow_53_plus_1_when_read_as_f64_then_refused() {
 fn given_pair_1_3_and_fraction_1_3_when_read_then_equal() {
     // Given the pair (1, 3) and the Fraction 1/3, when both are read, then they are equal.
     assert_eq!((1_i64, 3_i64).to_fraction(), Fraction::new(1, 3));
-    assert_eq!((1_i64, 3_i64).to_fraction(), Some(Fraction::new(1, 3).unwrap()));
+    assert_eq!(
+        (1_i64, 3_i64).to_fraction(),
+        Some(Fraction::new(1, 3).unwrap())
+    );
 }

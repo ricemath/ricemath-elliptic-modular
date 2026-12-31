@@ -11,3 +11,5 @@ Final runner uses a fresh temporary target directory, removing the shared-target
 Shell syntax and diff whitespace checks passed; shellcheck is unavailable. Waiting for both isolated package feature modes, with all diagnostics retained.
 Final package run continues without failures. All focused repository checks passed; the full GATE GREEN criterion remains for merge tests by instruction.
 Earlier diagnostic-preserving package run completed successfully: 1003 tests across default and no-default features. Final runner with fresh build artifacts and the added regression is still running.
+The final package default-feature tests and doctests passed; its no-default-feature run is next. No further source changes are needed.
+Final default-feature package run passed; no-default-feature tests have reached uncertainty checks with no failures. Keeping the whole gate deferred to merge tests.

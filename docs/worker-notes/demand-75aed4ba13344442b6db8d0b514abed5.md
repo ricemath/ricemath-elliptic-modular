@@ -8,3 +8,4 @@ Read the public Python wrapper table and documentation; wrote the supplied check
 The local C library built successfully; the checker passes ruff unchanged. The resource test is running against the catalog before it exists to establish the required failure.
 The documentation provides input units and runnable examples for all 73 functions. Adapting result serialization for this package’s dataclass records and complex values.
 - 2026-12-31T09:59:23Z launcher: no commit for 60 s; 233 s elapsed. Files changed so far: docs/worker-notes/demand-75aed4ba13344442b6db8d0b514abed5.md, python/tests/test_assistant.py, tools/check_assistant.py.
+The resource test failed as expected. Catalog generation now covers documented input tables and examples; resolving bibliography aliases for the curve wrappers.

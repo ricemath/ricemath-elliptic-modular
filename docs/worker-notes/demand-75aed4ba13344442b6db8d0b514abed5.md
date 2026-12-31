@@ -11,3 +11,4 @@ The documentation provides input units and runnable examples for all 73 function
 The resource test failed as expected. Catalog generation now covers documented input tables and examples; resolving bibliography aliases for the curve wrappers.
 All 72 documented examples run, all 39 questions find their target in the first three, and the checker self-test passes. The resource test now passes; next validate an actual installed wheel.
 Compared generated example results with the existing Python documentation; checking any differences before the installed-wheel run. Catalog entries are compact to stay within the task addition limit.
+All 72 generated results match the existing documented examples. Replaced the temporary pytest packaging test with a standalone installed-resource script and a Rust checker test to follow this task’s test-language rule.

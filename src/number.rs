@@ -37,15 +37,11 @@ macro_rules! integers {
                 Some(Fraction::from_int(self.into()))
             }
             fn to_f64(self) -> Option<f64> {
-                let value = Fraction::from_int(self.into());
-                let rounded = nearest(value);
+                let rounded = nearest(Fraction::from_int(self.into()));
                 let integer = i128::from(self);
-                let significant_bits = if integer == 0 {
-                    0
-                } else {
-                    128 - integer.unsigned_abs().leading_zeros() - integer.unsigned_abs().trailing_zeros()
-                };
-                (significant_bits <= 53).then_some(rounded)
+                let round_trip = rounded as i128;
+                (round_trip == integer && (integer.unsigned_abs() <= (1_u128 << 53) || rounded.fract() == 0.0))
+                    .then_some(rounded)
             }
         }
     )*};

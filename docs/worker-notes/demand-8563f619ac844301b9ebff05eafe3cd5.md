@@ -6,3 +6,4 @@ Reproduced the package failure: zero tests reported because the runner filters d
 The runner now preserves diagnostics. Checking compiler launcher resolution under the restricted PATH before adding regression coverage.
 Unpacked tests are now executing; the first zero-test exit was not reproducible. Adding a focused regression for diagnostic preservation and nonzero failure propagation instead of claiming the full gate passed.
 Page checks and fmt passed. mw-test needed --full to avoid unsupported Cargo collection options; the new report regression is now running before its implementation.
+Regression failed before report.awk existed, then passed all three package-isolation tests in 0.06 s. Clippy, fmt and page checks passed. Final isolated default/no-default package run is in progress.

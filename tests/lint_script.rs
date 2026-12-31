@@ -11,7 +11,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 const BASIC_TOOLS: [&str; 13] = [
-    "sh", "git", "mktemp", "grep", "sort", "cut", "sed", "dirname", "cat", "touch", "rm", "tee", "env",
+    "sh", "git", "mktemp", "grep", "sort", "cut", "sed", "dirname", "cat", "touch", "rm", "tee",
+    "env",
 ];
 
 fn find_tool(name: &str) -> Option<PathBuf> {
@@ -33,15 +34,27 @@ fn run(dir: &Path, bin: &Path, program: &str, args: &[&str]) -> Output {
 }
 
 fn git(dir: &Path, bin: &Path, args: &[&str]) {
-    let all = [&["-c", "user.name=t", "-c", "user.email=t@example.com"][..], args].concat();
+    let all = [
+        &["-c", "user.name=t", "-c", "user.email=t@example.com"][..],
+        args,
+    ]
+    .concat();
     let out = run(dir, bin, "git", &all);
-    assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 fn lint(dir: &Path, bin: &Path, args: &[&str]) -> (Option<i32>, String) {
     let all = [&["tools/lint.sh"][..], args].concat();
     let out = run(dir, bin, "sh", &all);
-    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     (out.status.code(), text)
 }
 
@@ -59,13 +72,11 @@ fn lint_script_selects_languages_and_reports_findings() {
     fs::create_dir_all(&bin).expect("make bin");
     fs::create_dir_all(repo.join("tools")).expect("make repo");
     for tool in BASIC_TOOLS {
-        match find_tool(tool) {
-            Some(path) => symlink(path, bin.join(tool)).expect("link tool"),
-            None => {
-                eprintln!("lint_script: {tool} is not available; test skipped");
-                return;
-            }
-        }
+        let Some(path) = find_tool(tool) else {
+            eprintln!("lint_script: {tool} is not available; test skipped");
+            return;
+        };
+        symlink(path, bin.join(tool)).expect("link tool");
     }
     fs::copy(&script, repo.join("tools/lint.sh")).expect("copy script");
     for folder in ["wasm", "matlab"] {
@@ -75,7 +86,11 @@ fn lint_script_selects_languages_and_reports_findings() {
     git(&repo, &bin, &["init", "-q"]);
     git(&repo, &bin, &["add", "-A"]);
     git(&repo, &bin, &["commit", "-q", "-m", "start"]);
-    git(&repo, &bin, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(
+        &repo,
+        &bin,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
 
     // Given a clean branch, then no language is named.
     let (code, text) = lint(&repo, &bin, &[]);
@@ -89,7 +104,11 @@ fn lint_script_selects_languages_and_reports_findings() {
     assert!(text.contains("node is not installed"), "{text}");
 
     // Given a new file of one language, then only this language is linted.
-    fs::write(bin.join("node"), "#!/bin/sh\ngrep -q BAD \"$2\" && exit 1\nexit 0\n").expect("fake node");
+    fs::write(
+        bin.join("node"),
+        "#!/bin/sh\ngrep -q BAD \"$2\" && exit 1\nexit 0\n",
+    )
+    .expect("fake node");
     fs::write(bin.join("mh_lint"), "#!/bin/sh\nexit 0\n").expect("fake mh_lint");
     for fake in ["node", "mh_lint"] {
         let path = bin.join(fake);

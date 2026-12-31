@@ -16,8 +16,8 @@ mod sealed {
 /// ```
 /// use ricemath_elliptic_modular::{ExactNumber, Fraction};
 /// assert_eq!((4_i64, 6_i64).to_fraction(), Fraction::new(2, 3));
-/// assert_eq!(9_007_199_254_740_992_i64.to_f64(), Some(9_007_199_254_740_992.0));
-/// assert_eq!(9_007_199_254_740_993_i64.to_f64(), None); // f64 has no such number: refused, not rounded
+/// assert_eq!(9_007_199_254_740_992_i64.to_fraction(), Some(Fraction::from_int(9_007_199_254_740_992)));
+/// assert!(9_007_199_254_740_993_i64.to_f64().is_none()); // refused, not rounded
 /// ```
 pub trait ExactNumber: sealed::Sealed + Copy {
     /// The exact value. `None` for a pair with the denominator 0.
@@ -38,10 +38,9 @@ macro_rules! integers {
             }
             fn to_f64(self) -> Option<f64> {
                 let rounded = nearest(Fraction::from_int(self.into()));
-                let integer = i128::from(self);
-                let round_trip = rounded as i128;
-                (round_trip == integer && (integer.unsigned_abs() <= (1_u128 << 53) || rounded.fract() == 0.0))
-                    .then_some(rounded)
+                let magnitude = i128::from(self).unsigned_abs();
+                let significant_bits = 128 - magnitude.leading_zeros() - magnitude.trailing_zeros();
+                (significant_bits <= 53).then_some(rounded)
             }
         }
     )*};

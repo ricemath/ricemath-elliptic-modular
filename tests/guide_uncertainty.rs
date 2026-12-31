@@ -4,14 +4,24 @@
 use ricemath_elliptic_modular::complete::{ellipk, ellipk_u};
 use ricemath_elliptic_modular::uncertain::Measured;
 
-const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+fn page() -> Option<String> {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    if !directory.is_dir() {
+        eprintln!("guide uncertainty: no docs/guide folder in this package; check skipped");
+        return None;
+    }
+    Some(
+        std::fs::read_to_string(directory.join("numbers-with-an-uncertainty.md"))
+            .expect("uncertainty guide must exist in the repository"),
+    )
+}
 
 /// Return the text blocks that follow the marker `<!-- expected output of NAME -->`.
-fn expected(name: &str) -> String {
+fn expected(page: &str, name: &str) -> String {
     let marker = format!("<!-- expected output of {name} -->\n```text\n");
-    let start = PAGE.find(&marker).expect("marker in page") + marker.len();
-    let end = PAGE[start..].find("\n```").expect("end of block");
-    PAGE[start..start + end].to_string()
+    let start = page.find(&marker).expect("marker in page") + marker.len();
+    let end = page[start..].find("\n```").expect("end of block");
+    page[start..start + end].to_string()
 }
 
 fn run_rust() -> String {
@@ -29,12 +39,14 @@ fn run_rust() -> String {
 
 #[test]
 fn rust_examples_match_the_page() {
-    assert_eq!(run_rust(), expected("rust"));
+    let Some(page) = page() else { return };
+    assert_eq!(run_rust(), expected(&page, "rust"));
 }
 
 #[test]
 fn every_language_prints_the_same_numbers() {
-    let rust = expected("rust");
+    let Some(page) = page() else { return };
+    let rust = expected(&page, "rust");
     let mut lines = rust.lines();
     let plain = lines.next().unwrap();
     let uncertain = lines.next().unwrap();
@@ -58,7 +70,7 @@ fn every_language_prints_the_same_numbers() {
         "c",
         "excel",
     ] {
-        let text = expected(lang);
+        let text = expected(&page, lang);
         assert!(text.contains(value8), "{lang}: value");
         assert!(text.contains(std8), "{lang}: std_dev");
     }
@@ -66,7 +78,8 @@ fn every_language_prints_the_same_numbers() {
 
 #[test]
 fn page_has_the_required_sections() {
-    let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
+    let Some(page) = page() else { return };
+    let heads: Vec<&str> = page.lines().filter(|l| l.starts_with("## ")).collect();
     assert_eq!(heads[1], "## Without uncertainty nothing changes");
     for need in [
         "near_limit",
@@ -75,6 +88,6 @@ fn page_has_the_required_sections() {
         "Correlated inputs",
         "first order",
     ] {
-        assert!(PAGE.contains(need), "{need}");
+        assert!(page.contains(need), "{need}");
     }
 }

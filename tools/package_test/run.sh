@@ -35,6 +35,7 @@ set +e
 (
   renice 10 "$BASHPID" >/dev/null
   cd "$work"/unpacked/ricemath-elliptic-modular-* &&
+  export RICEMATH_PACKAGE_TEST=1
   export PATH="$work/bin" CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" \
     CARGO_TARGET_DIR="$repo/target/package-test" &&
   { cargo clean --offline -p ricemath-elliptic-modular "${patch_args[@]}" >/dev/null 2>&1 || true; } &&

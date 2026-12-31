@@ -16,12 +16,30 @@ fn archive_excludes_repository_only_folders() {
         .current_dir(root)
         .output()
         .expect("cargo must run in the repository");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let files = String::from_utf8(output.stdout).expect("UTF-8 package list");
-    for folder in [".github/", "tools/", "docs/guide/", "python/", "capi/", "wasm/"] {
-        assert!(!files.lines().any(|path| path.starts_with(folder)), "package includes {folder}");
+    for folder in [
+        ".github/",
+        "tools/",
+        "docs/guide/",
+        "python/",
+        "capi/",
+        "wasm/",
+    ] {
+        assert!(
+            !files.lines().any(|path| path.starts_with(folder)),
+            "package includes {folder}"
+        );
     }
-    assert!(files.lines().any(|path| path == "tests/package_isolation.rs"));
+    assert!(
+        files
+            .lines()
+            .any(|path| path == "tests/package_isolation.rs")
+    );
 }
 
 #[test]
@@ -32,12 +50,23 @@ fn unpacked_archive_has_no_repository_tools() {
         return;
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for folder in [".github", "tools", "docs/guide", "python", "capi", "wasm", "vendor"] {
+    for folder in [
+        ".github",
+        "tools",
+        "docs/guide",
+        "python",
+        "capi",
+        "wasm",
+        "vendor",
+    ] {
         assert!(!root.join(folder).exists(), "archive has {folder}");
     }
     for program in ["python3", "node", "git"] {
         assert!(
-            !Command::new(program).arg("--version").output().is_ok_and(|out| out.status.success()),
+            !Command::new(program)
+                .arg("--version")
+                .output()
+                .is_ok_and(|out| out.status.success()),
             "{program} is available in the archive test"
         );
     }

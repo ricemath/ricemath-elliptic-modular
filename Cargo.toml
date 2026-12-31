@@ -14,7 +14,7 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Read by the tests that run in the package (see docs/release-checklist-0.1.md, section crates.io package).
-    "/PLAN.md", "/spec/*.yaml", "/docs/guide/**",
+    "/PLAN.md", "/spec/*.yaml",
     # Tests of the repository itself (documents, other languages, other programs) stay out of the
     # package: tools/gate.sh runs them from the repository.
     "!/tests/ada_coverage.rs", "!/tests/curve_language_coverage.rs", "!/tests/docs_function_rustdoc.rs", "!/tests/docs_overview.rs",

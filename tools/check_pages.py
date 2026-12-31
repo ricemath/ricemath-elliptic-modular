@@ -45,6 +45,18 @@ BANNED = (
     "route O",
     "route X",
     "not yet published",
+    "not on nuget",
+    "not on maven central",
+    "not on npm",
+    "not on cpan",
+    "not on pypi",
+    "not on crates.io",
+    "not in nuget",
+    "not in maven central",
+    "not in npm",
+    "not in cpan",
+    "not in pypi",
+    "not in crates.io",
     "names no overlap",
 )
 LABELS = (
@@ -333,6 +345,14 @@ def self_test() -> int:
         errs = fence_faults("README.md", page)
         if bool(errs) if expect is None else not any(expect in e for e in errs):
             failed.append(f"{label}: {errs}")
+    bad_registry_page = good.replace(
+        "A short description.", "The package is not on NuGet yet."
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        make_tree(pathlib.Path(tmp), bad_registry_page, "# t\n")
+        errors = check(pathlib.Path(tmp))
+    if not any("banned text 'not on nuget'" in e and e.startswith("README.md") for e in errors):
+        failed.append(f"registry absence wording was accepted: {errors}")
     sys.stdout.write("\n".join(failed or ["check_pages self-test: ok"]) + "\n")
     return 1 if failed else 0
 

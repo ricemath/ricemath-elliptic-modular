@@ -216,6 +216,7 @@ fn lists_are_complete_and_generated_files_are_current() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("without a list: none"));
 }
 
 #[test]

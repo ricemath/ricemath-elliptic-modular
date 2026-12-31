@@ -241,6 +241,18 @@ with tempfile.TemporaryDirectory() as folder:
     assert lint['main'](repo) == 1, 'handwritten forms still need documentation'
     (src / 'plain.rs').write_text('')
     assert lint['main'](repo) == 0, 'generated forms inherit documentation'
+    nested = src / 'curve/generated'
+    nested.mkdir(parents=True)
+    (nested / 'forms.rs').write_text('pub fn nested_f32() {}\n')
+    (src / 'lib.rs').write_text(
+        'pub use plain::{plain, handwritten_ratio, handwritten_f32, generated_ratio, nested_f32};\n'
+    )
+    expected = ['handwritten_f32', 'handwritten_ratio', 'plain']
+    pages = runpy.run_path(str(root / 'tools/check_pages.py'))
+    assert pages['root_functions'](repo) == expected
+    kotlin = runpy.run_path(str(root / 'tools/gen_kotlin.py'))
+    kotlin['root_functions'].__globals__.update(ROOT=repo, LIB_RS=src / 'lib.rs')
+    assert kotlin['root_functions']() == expected
 ";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])

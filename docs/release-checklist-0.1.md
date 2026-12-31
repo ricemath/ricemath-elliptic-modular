@@ -1,6 +1,6 @@
 # Release 0.1 owner checklist
 
-Release 0.1.0 is prepared but not published. Only the owner performs the first publish.
+Release 0.1.0 is prepared. Only the owner performs the first publish.
 The repository still has `publish = false`; no publish command or tag was run for this preparation.
 
 1. Review the package inventory below and decide whether to retain `tests/fixtures/`
@@ -63,7 +63,7 @@ Owner steps for trusted publishing, after the first publish by hand:
    `ricemath/ricemath-elliptic-modular-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
 3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks the tag
-   against `Cargo.toml`, and publishes only a version that is not on crates.io.
+  against `Cargo.toml`, and publishes the version.
 
 Proof, run once (not a gate step):
 

@@ -9,7 +9,23 @@ You give the library a number. It gives back the value, or an `EllipticException
 
 ## Install
 
-Java 25 or later is needed. The package is not on Maven Central yet. Until then, build it from the source. In a copy of this repository, run:
+Java 25 or later is needed. Install version 0.1.2 with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-elliptic-modular</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-elliptic-modular:0.1.2'
+```
+
+If the registry does not have this version, build it from the source. In a copy of this repository, run:
 
 ```sh
 cargo build --release -p ricemath-elliptic-modular-capi
@@ -23,24 +39,6 @@ Put the jar on the class path of your program. Start the JVM with the system pro
 ```sh
 java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-elliptic-modular.jar:. \
   -Dricemath.elliptic-modular.lib=<path of the copy>/target/release/libricemath_elliptic_modular_capi.so Example
-```
-
-When the package is on Maven Central, this command installs it:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-elliptic-modular</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-elliptic-modular:0.1.2'
 ```
 
 The jar will hold the C library for each platform: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64 and Windows x86_64. On another platform the loader throws an error that names the platform and the property `ricemath.elliptic-modular.lib`. Set that property to a C library that you built to use it there.

@@ -10,7 +10,13 @@ This page is for VB.NET with .NET 10 or newer. VBA in Office is not covered: for
 
 ## Install
 
-The package is not on a package index yet. Build the C library, and add a project reference to the assembly:
+Install version 0.1.2 with NuGet:
+
+```sh
+dotnet add package RiceMath.EllipticModular --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Build the C library, and add a project reference to the assembly:
 
 ```sh
 cargo build --release -p ricemath-elliptic-modular-capi
@@ -1275,7 +1281,7 @@ The version text of the C library.
 
 ## Release notes
 
-No release yet. The Visual Basic package is built from this repository and is not on a package index.
+The Visual Basic package is built from this repository.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -18,7 +18,7 @@ It has no runtime dependency outside the Perl core.
 Install the module from CPAN with this command:
 
 ```sh
-cpanm Math::RiceMath::EllipticModular
+cpanm Math::RiceMath::EllipticModular@0.1.2
 ```
 
 See the [CPAN page](https://metacpan.org/pod/Math::RiceMath::EllipticModular) for details.

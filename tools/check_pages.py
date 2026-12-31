@@ -353,7 +353,10 @@ def self_test() -> int:
         errs = fence_faults("README.md", page)
         if bool(errs) if expect is None else not any(expect in e for e in errs):
             failed.append(f"{label}: {errs}")
-    bad_registry_page = good.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
+    bad_registry_page = good.replace(
+        "## Release notes",
+        "The package is not on NuGet yet.\n\n## Release notes",
+    )
     with tempfile.TemporaryDirectory() as tmp:
         make_tree(pathlib.Path(tmp), bad_registry_page, "# t\n")
         errors = check(pathlib.Path(tmp))

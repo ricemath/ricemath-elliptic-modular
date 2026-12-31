@@ -8,7 +8,7 @@ You give the library a number. It gives back the value, or an `EllipticException
 
 ## Install
 
-The package is for the desktop and server JVM, Java 22 or later. It is not for Android. It is built from the source: there is no package on a package index.
+The package is for the desktop and server JVM, Java 22 or later. It is not for Android. Install the Java package with Maven or Gradle using the commands in the [Java install instructions](../java/README.md#install). If the registry does not have this version, build it from the source:
 
 In a copy of this repository, with `javac` (Java 22 or later) and `kotlinc` installed, run:
 

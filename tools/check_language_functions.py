@@ -208,14 +208,19 @@ def self_test_gap_writes(path: Path) -> dict[str, bytes]:
     assert {p.name for p in path.iterdir()} == {"ada.txt", "go.txt"}
     assert read_gaps(path) == pairs
     assert (path / "ada.txt").read_text().splitlines() == [
-        GAP_HEADER.rstrip(), "ellipe", "ellipk",
+        GAP_HEADER.rstrip(),
+        "ellipe",
+        "ellipk",
     ]
     # A preserved comment also detects an unnecessary rewrite of the other language.
     with (path / "ada.txt").open("a") as handle:
         handle.write("# Keep this file unchanged.\n")
     original = {p.name: p.read_bytes() for p in path.iterdir()}
     stamp = (path / "ada.txt").stat().st_mtime_ns
-    lost = pairs - {("go", "ellipk")}
+    root = path.parent.parent
+    (root / "go").mkdir()
+    (root / "go/functions.go").write_text("package elliptic\nfunc Ellipk() {}\n")
+    lost = absent(["ellipe", "ellipk"], {"go": names(root, "go"), "ada": set()})
     assert "go: ellipk is there: run --write" in check(lost, [], read_gaps(path))
     write_gaps(path, lost, [])
     assert (path / "go.txt").read_text() == GAP_HEADER + "ellipe\n"
@@ -247,8 +252,10 @@ def gap_error(path: Path, *, write: bool = False) -> str:
 def self_test_gap_errors(path: Path) -> None:
     """Given invalid or legacy files, both reads and writes reject them."""
     cases = [
-        ("unknown.txt", "ellipk\n"), ("go.md", "ellipk\n"),
-        ("go.txt", "ellipk: go\n"), ("go.txt", "ellipk\nellipe\n"),
+        ("unknown.txt", "ellipk\n"),
+        ("go.md", "ellipk\n"),
+        ("go.txt", "ellipk: go\n"),
+        ("go.txt", "ellipk\nellipe\n"),
         ("go.txt", "ellipk\nellipk\n"),
     ]
     for filename, text in cases:
@@ -280,7 +287,9 @@ def self_test_gap_merge(root: Path, original: dict[str, bytes]) -> None:
         theirs.write_bytes(shorter if language == "ada" else base.read_bytes())
         merged = subprocess.run(
             ["/usr/bin/env", "git", "merge-file", "-p", "ours", "base", "theirs"],
-            cwd=root, capture_output=True, check=True,
+            cwd=root,
+            capture_output=True,
+            check=True,
         )
         assert merged.stdout == shorter, "independent language removals must merge"
     print("gap merge self-test: Git three-way merge passed for both languages")

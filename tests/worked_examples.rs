@@ -26,8 +26,8 @@ fn shown(index: usize) -> &'static str {
 fn rust_examples_run_and_match_printed_results() {
     let length_m = 1.0_f64;
     let gravity_m_s2 = 9.80665_f64;
-    let period_s = 4.0 * (length_m / gravity_m_s2).sqrt()
-        * ricemath_elliptic_modular::ellipk(0.5).unwrap();
+    let period_s =
+        4.0 * (length_m / gravity_m_s2).sqrt() * ricemath_elliptic_modular::ellipk(0.5).unwrap();
     assert_eq!(format!("period = {period_s:.4} s"), shown(0));
 
     let m = 0.5_f64;
@@ -50,9 +50,9 @@ fn each_python_example_matches_its_rust_inputs_and_output() {
     assert!(python.contains("ellipk(m)"));
     let length_m = 1.0_f64;
     let gravity_m_s2 = 9.80665_f64;
-    let period_s = 4.0 * (length_m / gravity_m_s2).sqrt()
-        * ricemath_elliptic_modular::ellipk(0.5).unwrap();
-    let python_period = format!("period = {:.4} s", period_s);
+    let period_s =
+        4.0 * (length_m / gravity_m_s2).sqrt() * ricemath_elliptic_modular::ellipk(0.5).unwrap();
+    let python_period = format!("period = {period_s:.4} s");
     assert_eq!(python_period, shown(0));
 
     let rust = block(PAGE, "rust", 1);

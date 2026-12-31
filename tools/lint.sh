@@ -8,6 +8,8 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 export PATH LC_ALL=C.UTF-8
+JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
+PATH="$PATH:$JS/.bin"
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
@@ -56,9 +58,8 @@ lint_go() {
 lint_ada() {
     need gnatcheck || return 1
     test -f ada/gnatcheck.rules || { echo "lint: ada/gnatcheck.rules is missing" >&2; return 1; }
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -q -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    # The test projects need the AUnit library, so only the library project is checked.
+    gnatcheck -q -P ada/ricemath_elliptic_modular.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 }
 
 lint_r() {
@@ -118,9 +119,9 @@ lint_matlab() {
 }
 
 lint_excel() {
-    need tsc eslint || return 1
+    need tsc node || return 1
     tsc -p excel/tsconfig.json --noEmit || return 1
-    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+    node "$JS/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 }
 
 case "${1-}" in

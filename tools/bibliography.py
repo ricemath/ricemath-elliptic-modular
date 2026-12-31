@@ -29,6 +29,9 @@ def src_functions(root: Path) -> dict[str, tuple[Path, int]]:
     """Public functions of src/: name -> (file, 0-based line). Methods are `Type::name`."""
     found: dict[str, tuple[Path, int]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the citation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         owner = None
         for number, line in enumerate(path.read_text().split("\n")):
             if line.startswith("#[cfg(test)]"):

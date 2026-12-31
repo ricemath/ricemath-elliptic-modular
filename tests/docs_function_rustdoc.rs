@@ -8,6 +8,10 @@ use tool_present::tool_present;
 fn sources(dir: &Path, found: &mut Vec<std::path::PathBuf>) {
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
+        // Generated forms inherit the Rustdoc of their plain function.
+        if path.file_name().is_some_and(|name| name == "generated") {
+            continue;
+        }
         if path.is_dir() {
             sources(&path, found);
         } else if path.extension().is_some_and(|ext| ext == "rs") {

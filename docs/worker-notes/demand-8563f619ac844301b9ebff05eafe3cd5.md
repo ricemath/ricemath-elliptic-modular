@@ -1,3 +1,5 @@
 Check the existing package-test gate step and reproduce its failure.
 Fix package isolation without weakening repository checks.
 Run focused package tests, formatting, clippy and page checks; leave the whole gate to merge tests.
+Existing gate already invokes tools/package_test/run.sh; reproducing that focused step to find the missing evidence.
+Reproduced the package failure: zero tests reported because the runner filters diagnostics. Changed the filter to retain all output; rerunning for the root cause.

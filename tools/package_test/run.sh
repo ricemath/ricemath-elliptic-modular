@@ -42,8 +42,7 @@ rustup_home=${RUSTUP_HOME:-$HOME/.rustup}
   cargo test --offline --locked -j 2 --no-fail-fast --no-default-features "${patch_args[@]}"
 ) 2>&1 | awk '
   /^test result: ok\./ { total += $4; print; next }
-  /^(error|failures:|---- |test .* FAILED)/ || /panicked/ { print; next }
-  /^   (Compiling|Doc-tests|Finished|   Running)/ { print }
+  { print }
   END {
     printf "package test: %d tests passed in the unpacked package\n", total
     if (total == 0) exit 1

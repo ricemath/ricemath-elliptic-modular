@@ -85,6 +85,10 @@ Each term with a suitable article links to English Wikipedia. Read the article o
 - **Alternatives.** Use `jacobi_sn_cn_dn` when you need all three values. Use [`jacobi_sn`](#jacobi_sn), [`jacobi_cn`](#jacobi_cn) or [`jacobi_dn`](#jacobi_dn) when you need one. Use the `_any_m` forms when `m` is outside 0 to 1. Use the `_complex` forms for complex input.
 - **Additional paths.** Use [`ellipe_incomplete`](#ellipe_incomplete) for an arc ending at a supplied angle. Use [`carlson_rf`](#carlson_rf) or [`carlson_rd`](#carlson_rd) for symmetric integral inputs. Use [`weierstrass_p`](#weierstrass_p) with `z` and `tau` for a lattice function.
 
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds the result one time. Where `docs/number-forms.tsv` says `native` for `f32`, the function already takes `f32`, as in `ellipk(0.5_f32)`, which gives `Ok(1.8540746)`. The form `name_u` takes measured numbers, a value with its standard deviation. The form `name_ratio` takes integers and exact ratios: a whole number of 32 or 64 bits, or a pair `(numerator, denominator)` of 64-bit integers. For example, `ellipk_ratio((1_i64, 2_i64))` gives `Ok(1.8540746773013717)`, the same as `ellipk(0.5_f64)`.
+
+The ratio input is exact. The result is rounded one time to `f64`, so it is exact only when the true value is itself an `f64` number. A 64-bit integer that `f64` cannot hold, such as 9007199254740993, is an error: `ellipk_ratio(9_007_199_254_740_993_i64)` gives `Err(InvalidInput { .. })`, not a rounded number. The file `docs/number-forms.tsv` lists which forms each function has.
+
 ## Uncertain form of each function
 
 A number with an uncertainty is a value and a standard deviation (`std_dev`). The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows how to use it. The plain call never changes. Each line below gives the uncertain form, where it gives the warning `near_limit` or a corner, and where an output is unavailable (a jump).

@@ -1157,6 +1157,15 @@ The `Float` trait supports only `f32` and `f64`.
 The default `std` feature is on. When you turn it off, the crate builds as `no_std`.
 The crate allocates no memory and forbids unsafe code.
 
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds the result one time.
+Where `docs/number-forms.tsv` says `native` for `f32`, the function already takes `f32`, as in `ellipk(0.5_f32)`, which gives `Ok(1.8540746)`.
+The form `name_u` takes measured numbers, a value with its standard deviation.
+The form `name_ratio` takes integers and exact ratios: a whole number of 32 or 64 bits, or a pair `(numerator, denominator)` of 64-bit integers.
+For example, `ellipk_ratio((1_i64, 2_i64))` gives `Ok(1.8540746773013717)`, the same as `ellipk(0.5_f64)`.
+The ratio input is exact. The result is rounded one time to `f64`, so it is exact only when the true value is itself an `f64` number.
+A 64-bit integer that `f64` cannot hold, such as 9007199254740993, is an error: `ellipk_ratio(9_007_199_254_740_993_i64)` gives `Err(InvalidInput { .. })`, not a rounded number.
+The file `docs/number-forms.tsv` lists which forms each function has.
+
 ## Numbers with an uncertainty
 
 You do not need this section to use the library. The calls above stay as they are.

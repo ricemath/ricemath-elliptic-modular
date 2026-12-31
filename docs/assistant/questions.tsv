@@ -1,0 +1,39 @@
+How do I find the period factor for a pendulum with a large swing?	ellipk
+What is the scaled quarter arc length of an ellipse?	ellipe
+What is the ellipse arc length up to an angle?	ellipe_incomplete
+What is the third kind complete elliptic integral?	ellippi
+How do I evaluate the symmetric integral with two equal arguments?	carlson_rc
+What is the symmetric first kind integral for three nonnegative numbers?	carlson_rf
+How do I turn an elliptic parameter into a theta series input?	nome
+How do I get the elliptic parameter back from the nome?	parameter_from_nome
+How do I get all three real elliptic wave values at once?	jacobi_sn_cn_dn
+What is the elliptic cosine of a real argument?	jacobi_cn
+What is the amplitude angle of an elliptic wave?	jacobi_am
+What argument has this elliptic sine value?	jacobi_arcsn
+What is the elliptic sine for a negative parameter?	jacobi_sn_any_m
+How do I evaluate the elliptic cosine at a complex argument?	jacobi_cn_complex
+How do I get three complex elliptic wave values together?	jacobi_sn_cn_dn_complex
+What is the first kind Jacobi theta value?	theta1
+What is the slope of the third theta function?	theta3_prime
+How do I get all four theta values from a lattice period ratio?	theta_tau
+What is the eta product for a lattice?	dedekind_eta
+What is the weight four modular series?	eisenstein_e4
+What is the weight two modular series?	eisenstein_e2
+What is the weight twelve cusp form?	modular_discriminant
+How do I get the shape invariant normalized to 1728 for a square lattice?	klein_j
+How do I reduce a lattice ratio to the fundamental domain and get its matrix?	reduce_tau
+What is the first invariant of a lattice with period one?	weierstrass_g2
+What is the doubly periodic elliptic value at a point?	weierstrass_p
+What is the slope of the doubly periodic elliptic function?	weierstrass_p_prime
+What is the exact discriminant used to check cubic curve smoothness?	curve_discriminant
+How do I get the exact fraction for a cubic curve shape invariant?	curve_j_invariant_fraction
+How do I check point membership on a cubic curve?	curve_is_on_curve
+What is the sum of two points on a cubic curve?	curve_add
+How many points does a curve have over a prime field including infinity?	curve_point_count
+How do I test whether a whole number is prime?	curve_is_prime
+What is prime plus one minus the curve point count?	frobenius_trace
+What angle has cosine equal to the normalized trace?	sato_tate_angle
+What is the local factor of the curve L series at a prime?	euler_factor
+How do I build Dirichlet coefficients from prime traces?	l_coefficients
+What is the finite Dirichlet sum and its tail bound?	l_series
+How do I find the central L value using the conductor and root number?	l_value_at_1

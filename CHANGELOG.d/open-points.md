@@ -1,0 +1,1 @@
+- Test the unpacked Rust crate with locked, CPU-limited builds in both feature modes, without repository dependency sources or optional tools. Keep guide checks in the repository and omit guides from the crate archive.

@@ -5,3 +5,5 @@ The factory will run the full gate, as required by the session instructions.
 - 2026-12-31T09:57:01Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-75aed4ba13344442b6db8d0b514abed5.md.
 
 Read the public Python wrapper table and documentation; wrote the supplied checker and a resource test first. Next: build the local C library and populate documented entries.
+The local C library built successfully; the checker passes ruff unchanged. The resource test is running against the catalog before it exists to establish the required failure.
+The documentation provides input units and runnable examples for all 73 functions. Adapting result serialization for this package’s dataclass records and complex values.

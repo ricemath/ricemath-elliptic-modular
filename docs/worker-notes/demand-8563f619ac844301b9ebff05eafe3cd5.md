@@ -4,3 +4,4 @@ Run focused package tests, formatting, clippy and page checks; leave the whole g
 Existing gate already invokes tools/package_test/run.sh; reproducing that focused step to find the missing evidence.
 Reproduced the package failure: zero tests reported because the runner filters diagnostics. Changed the filter to retain all output; rerunning for the root cause.
 The runner now preserves diagnostics. Checking compiler launcher resolution under the restricted PATH before adding regression coverage.
+Unpacked tests are now executing; the first zero-test exit was not reproducible. Adding a focused regression for diagnostic preservation and nonzero failure propagation instead of claiming the full gate passed.

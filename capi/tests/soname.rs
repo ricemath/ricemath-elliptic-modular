@@ -48,11 +48,7 @@ fn built_library() -> Result<Option<PathBuf>, String> {
         candidates.push(target_dir.join(triple).join(profile));
     }
     candidates.push(root.join("release"));
-    if let Some(path) = candidates
-        .into_iter()
-        .map(|dir| dir.join(LIB))
-        .find(|path| path.is_file())
-    {
+    if let Some(path) = find_library(&candidates) {
         return Ok(Some(path));
     }
 
@@ -64,10 +60,39 @@ fn built_library() -> Result<Option<PathBuf>, String> {
         println!("soname test skipped: shared C library is unavailable for this target");
         return Ok(None);
     }
+
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let mut build = Command::new(cargo);
+    build.args([
+        "build",
+        "--offline",
+        "--lib",
+        "-p",
+        "ricemath-elliptic-modular-capi",
+    ]);
+    if profile == "release" {
+        build.arg("--release");
+    }
+    let status = build
+        .status()
+        .map_err(|error| format!("cargo build runs: {error}"))?;
+    if !status.success() {
+        return Err("cargo build of the C library failed".to_owned());
+    }
+    if let Some(path) = find_library(&candidates) {
+        return Ok(Some(path));
+    }
     Err(format!(
         "missing shared library {}",
         candidates_description(&target_dir, profile, triple.as_deref())
     ))
+}
+
+fn find_library(directories: &[PathBuf]) -> Option<PathBuf> {
+    directories
+        .iter()
+        .map(|directory| directory.join(LIB))
+        .find(|path| path.is_file())
 }
 
 fn candidates_description(

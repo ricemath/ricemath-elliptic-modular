@@ -11,6 +11,8 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 import re
 import subprocess
 import sys
+import shutil
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
@@ -168,6 +170,79 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+def self_test_gaps() -> None:
+    """Check independent gap files, shrinking writes, and Git's three-way merge."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        path = root / "tools/language_gaps"
+        pairs = {("go", "ellipk"), ("ada", "ellipk"), ("ada", "ellipe")}
+        write_gaps(path, pairs, [])
+        assert {p.name for p in path.iterdir()} == {"ada.txt", "go.txt"}
+        assert read_gaps(path) == pairs
+        assert (path / "ada.txt").read_text().splitlines()[1:] == ["ellipe", "ellipk"]
+        original = {p.name: p.read_bytes() for p in path.iterdir()}
+        stamp = (path / "ada.txt").stat().st_mtime_ns
+        lost = pairs - {("go", "ellipk")}
+        assert "go: ellipk is there: run --write" in check(lost, [], read_gaps(path))
+        write_gaps(path, lost, [])
+        assert not (path / "go.txt").exists()
+        assert (path / "ada.txt").read_bytes() == original["ada.txt"]
+        assert (path / "ada.txt").stat().st_mtime_ns == stamp
+        write_gaps(path, pairs | {("ada", "nome"), ("java", "ellipk")}, [])
+        assert read_gaps(path) == lost, "--write must not add a gap or language"
+        write_gaps(path, lost, [("ada", "ellipe", "technical limit")])
+        assert read_gaps(path) == {("ada", "ellipk")}
+        write_gaps(path, set(), [])
+        assert not list(path.iterdir()), "an empty list must have no file"
+        invalid = path / "unknown.txt"
+        invalid.write_text("ellipk\n")
+        try:
+            read_gaps(path)
+        except ValueError as error:
+            assert "unknown.txt" in str(error)
+        else:
+            raise AssertionError("unknown gap language was accepted")
+        invalid.unlink()
+        legacy = path.with_suffix(".txt")
+        legacy.write_text("ellipk: go\n")
+        for operation in (lambda: read_gaps(path), lambda: write_gaps(path, pairs, [])):
+            try:
+                operation()
+            except ValueError as error:
+                assert "git rm tools/language_gaps.txt" in str(error)
+                assert "python3 -I tools/check_language_functions.py --write" in str(error)
+            else:
+                raise AssertionError("the old shared gap file was accepted")
+        legacy.unlink()
+        for filename in ("go.md", "go.txt"):
+            invalid = path / filename
+            invalid.write_text("ellipk: go\n")
+            try:
+                read_gaps(path)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("invalid gap file was accepted")
+            invalid.unlink()
+        if shutil.which("git") is None:
+            print("gap merge self-test: skipped (git is absent)")
+            return
+        # Branch snapshots use Git's merge engine without writing repository metadata.
+        for language in ("go", "ada"):
+            base = root / "base"
+            ours = root / "ours"
+            theirs = root / "theirs"
+            base.write_bytes(original[language + ".txt"])
+            ours.write_bytes(b"" if language == "go" else base.read_bytes())
+            theirs.write_bytes(b"" if language == "ada" else base.read_bytes())
+            merged = subprocess.run(
+                ["git", "merge-file", "-p", str(ours), str(base), str(theirs)],
+                capture_output=True, check=True,
+            )
+            assert merged.stdout == b"", "independent language deletions must merge"
+    print("gap self-test: independent files, shrinking writes, strict errors, Git merge passed")
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
     with Path(library).open("rb") as handle:
@@ -194,6 +269,7 @@ def main() -> None:
     if mode == "--exports":
         errors = exports(ROOT, sys.argv[2])
     elif mode == "--self-test":
+        self_test_gaps()
         errors = self_test(all_names, have)
     else:
         lost = absent(all_names, have)

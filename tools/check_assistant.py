@@ -54,13 +54,19 @@ def words(value: object) -> list[str]:
 
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
-    every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_"}
+    every = {
+        n: f
+        for n, f in vars(package).items()
+        if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
+    }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
 
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
+    if isinstance(value, dict) and set(value) == {"real", "imag"}:
+        return complex(**value)
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):

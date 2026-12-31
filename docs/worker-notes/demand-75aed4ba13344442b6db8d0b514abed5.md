@@ -13,3 +13,4 @@ All 72 documented examples run, all 39 questions find their target in the first 
 Compared generated example results with the existing Python documentation; checking any differences before the installed-wheel run. Catalog entries are compact to stay within the task addition limit.
 All 72 generated results match the existing documented examples. Replaced the temporary pytest packaging test with a standalone installed-resource script and a Rust checker test to follow this task’s test-language rule.
 The offline wheel built and explicitly includes assistant.json. mw-test misrouted both Python and Rust selections; running the same focused tests directly and validating the installed wheel resource.
+Installed-wheel resource validation passed. Added native-builtin discovery and complex argument construction for the pyo3 backend, and moved checker rejection coverage to Node so crate package tests need no out-of-package tool.

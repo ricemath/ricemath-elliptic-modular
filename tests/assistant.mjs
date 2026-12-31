@@ -1,12 +1,10 @@
-//! Assistant checker rejection cases, independent of a compiled Python extension.
+// Assistant checker rejection cases, independent of a compiled Python extension.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-use std::process::Command;
-
-#[test]
-fn checker_rejects_missing_entries_wrong_examples_and_unmatched_questions() {
-    let script = r#"
+const script = `
 import importlib.util
-import inspect
 from pathlib import Path
 spec = importlib.util.spec_from_file_location('assistant_check', Path('tools/check_assistant.py'))
 checker = importlib.util.module_from_spec(spec)
@@ -36,16 +34,12 @@ assert checker.build(complex, {'real': 0.3, 'imag': 0.1}) == complex(0.3, 0.1)
 assert checker.simple(complex(1, 2)) == {'real': 1, 'imag': 2}
 assert checker.same({'x': [1.0]}, {'x': [1.0 + 1e-14]})
 assert not checker.same({'x': [1.0]}, {'x': [2.0]})
-"#;
-    let output = Command::new("python3")
-        .args(["-I", "-c", script])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .expect("run the assistant checker rejection tests");
-    assert!(
-        output.status.success(),
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
+`;
+const result = spawnSync("python3", ["-I", "-c", script], {
+  cwd: fileURLToPath(new URL("..", import.meta.url)),
+  encoding: "utf8",
+  timeout: 10000,
+});
+assert.equal(result.error, undefined);
+assert.equal(result.status, 0, result.stdout + result.stderr);
+console.log("assistant checker rejection tests: good");

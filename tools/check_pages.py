@@ -318,11 +318,15 @@ def self_test() -> int:
         found = any(expect in e and e.startswith("README.md") for e in errors)
         if bool(errors) if expect is None else not found:
             failed.append(f"{label}: {errors}")
-    registry_page = good.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
+    registry_page = good.replace(
+        "## Release notes", "The package is not on NuGet yet.\n\n## Release notes"
+    )
     with tempfile.TemporaryDirectory() as tmp:
-        make_tree(pathlib.Path(tmp), registry_page)
+        make_tree(pathlib.Path(tmp), registry_page, f"# t\n\n{LANGUAGES}\n\n{body}{FOOTER}\n")
         errors = check(pathlib.Path(tmp))
-    if not any("banned text 'not on nuget'" in e and e.startswith("README.md") for e in errors):
+    if not any(
+        "banned text 'not on nuget'" in e and e.startswith("README.md") for e in errors
+    ):
         failed.append(f"registry absence wording was accepted: {errors}")
     with tempfile.TemporaryDirectory() as tmp:
         make_tree(pathlib.Path(tmp), good, "# t\n")

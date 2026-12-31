@@ -41,6 +41,8 @@ Import the functions from the crate root, for example `use ricemath_elliptic_mod
 
 The Languages line at the top of this page links the pages for the other languages. Install the Perl module with `cpanm Math::RiceMath::EllipticModular`. See the [Perl page](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) for details. The Go module is on proxy.golang.org: install it with `go get ricemath.com/elliptic-modular@v0.1.2`. The C library, the MATLAB and Octave package and the Excel add-ins are in the repository and in no package registry. Build them from a checkout, as the page of each language says.
 
+See [Worked examples](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/pages/examples.md) for practical examples across function groups.
+
 ## Quick start
 
 This program gets a result. It calculates K and E at the parameter `m = 1/2`. Then it checks the Legendre relation.

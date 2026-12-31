@@ -123,9 +123,7 @@ def literal_errors(source: str, path: str, line: int) -> list[str]:
         literal = match.group()
         value = decimal_value(literal)
         if value is not None and value.denominator & (value.denominator - 1):
-            errors.append(
-                f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
-            )
+            errors.append(f"{path}:{line}: literal {literal} is not exact; use a fraction or mark")
     return errors
 
 
@@ -159,6 +157,7 @@ def passing_cases() -> tuple[str, ...]:
         "'0'; '.'; '\\''; '\\x30'; '\\u{30}'; b'0'; 7usize; 1..=2",
         'r###"0.1 " still raw 0.2"###; "escaped \\" 0.1"',
         "/*\n#[cfg(test)]\n*/ 1.0",
+        "1. + 2.0e+1 + 4E3 + 0xFF_u8 + 0o7_u16 + 0b1_i32",
     )
 
 
@@ -176,6 +175,8 @@ def failing_cases() -> tuple[str, ...]:
         "0.1; // cited:",
         "0.1; // exact-ok:",
         "// cited-begin:",
+        "2.0; // cited:",
+        "2.0; // exact-ok:",
         "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
         "// exact-ok-begin:",

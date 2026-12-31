@@ -47,11 +47,30 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
+# The gnatcheck tool is installed in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+# One check for all programs: it names every missing one at once and ends with exit code 1.
+require_tools() {
+  local tool missing=()
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+  done
+  if [ "${#missing[@]}" -gt 0 ]; then
+    for tool in "${missing[@]}"; do printf 'MISSING TOOL: %s\n' "$tool" >&2; done
+    fail "required tool ${missing[0]} is not installed (${#missing[@]} missing: ${missing[*]})"
+  fi
+}
+GATE_TOOLS=(c++ cargo cc clang-tidy cobc cppcheck dotnet eslint g++ gcc gfortran fpm gnat gnatcheck gnatformat gnatprove go gofumpt \
+  goimports golangci-lint gprbuild gprls maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
+  prettier prove pyright python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc)
+if [[ "${1:-}" == "--check-tools" ]]; then
+  shift
+  require_tools "${@:-${GATE_TOOLS[@]}}"
+  exit 0
+fi
+require_tools "${GATE_TOOLS[@]}"
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu

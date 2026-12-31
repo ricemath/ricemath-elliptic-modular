@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const script = `
 import importlib.util
+from collections import namedtuple
 from pathlib import Path
 from dataclasses import make_dataclass
 from math import sin
@@ -40,6 +41,8 @@ package.sin = sin
 assert set(checker.public(package)) == {'sample', 'sin'}
 record = make_dataclass('Record', [('value', float)])
 assert checker.simple(record(2.0)) == {'value': 2.0}
+tuple_record = namedtuple('TupleRecord', ['value'])
+assert checker.simple(tuple_record(record(2.0))) == {'value': {'value': 2.0}}
 assert checker.build(list[complex], [{'real': 1, 'imag': 2}]) == [complex(1, 2)]
 assert checker.build(None, {'real': 1, 'imag': 2}) == complex(1, 2)
 assert checker.build(complex, {'real': 0.3, 'imag': 0.1}) == complex(0.3, 0.1)

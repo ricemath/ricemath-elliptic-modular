@@ -9,3 +9,5 @@ Page checks and fmt passed. mw-test needed --full to avoid unsupported Cargo col
 Regression failed before report.awk existed, then passed all three package-isolation tests in 0.06 s. Clippy, fmt and page checks passed. Final isolated default/no-default package run is in progress.
 Final runner uses a fresh temporary target directory, removing the shared-target cleanup that suppressed errors. Package exclusions remain intact; no library, fixture or mathematical changes.
 Shell syntax and diff whitespace checks passed; shellcheck is unavailable. Waiting for both isolated package feature modes, with all diagnostics retained.
+Final package run continues without failures. All focused repository checks passed; the full GATE GREEN criterion remains for merge tests by instruction.
+Earlier diagnostic-preserving package run completed successfully: 1003 tests across default and no-default features. Final runner with fresh build artifacts and the added regression is still running.

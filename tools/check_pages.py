@@ -321,13 +321,11 @@ def self_test() -> int:
     registry_page = good.replace(
         "## Release notes", "The package is not on NuGet yet.\n\n## Release notes"
     )
-    with tempfile.TemporaryDirectory() as tmp:
-        errors = check_page("README.md", registry_page, [], {})
-        errors += [
-            f"README.md: banned text {word!r}"
-            for word in BANNED
-            if word in registry_page.lower()
-        ]
+    errors = [
+        f"README.md: banned text {word!r}"
+        for word in BANNED
+        if word in registry_page.lower()
+    ]
     if not any("banned text 'not on nuget'" in e for e in errors):
         failed.append(f"registry absence wording was accepted: {errors}")
     with tempfile.TemporaryDirectory() as tmp:

@@ -13,3 +13,5 @@ Final package run continues without failures. All focused repository checks pass
 Earlier diagnostic-preserving package run completed successfully: 1003 tests across default and no-default features. Final runner with fresh build artifacts and the added regression is still running.
 The final package default-feature tests and doctests passed; its no-default-feature run is next. No further source changes are needed.
 Final default-feature package run passed; no-default-feature tests have reached uncertainty checks with no failures. Keeping the whole gate deferred to merge tests.
+No-default-feature package tests are still running; no errors reported. All implementation and regression work is complete.
+Finished: final bash tools/package_test/run.sh exited 0 with 1005 tests passed across default and no-default features, including the changed Rust test in the unpacked crate. Repository regression: 3 passed in 0.06 s; fmt, clippy, page checks, bash syntax and whitespace checks passed. Full gate intentionally reserved for merge tests.

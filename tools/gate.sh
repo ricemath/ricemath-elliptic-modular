@@ -47,11 +47,30 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet eslint g++ gcc gfortran fpm go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  prettier python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
+# The gnatcheck tool is installed in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+# One check for all programs: it names every missing one at once and ends with exit code 1.
+require_tools() {
+  local tool missing=()
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+  done
+  if [ "${#missing[@]}" -gt 0 ]; then
+    for tool in "${missing[@]}"; do printf 'MISSING TOOL: %s\n' "$tool" >&2; done
+    fail "required tool ${missing[0]} is not installed (${#missing[@]} missing: ${missing[*]})"
+  fi
+}
+GATE_TOOLS=(c++ cargo cc clang-tidy cobc cppcheck dotnet eslint g++ gcc gfortran fpm gnat gnatcheck gnatformat gnatprove go gofumpt \
+  goimports golangci-lint gprbuild gprls maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
+  prettier prove pyright python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc)
+if [[ "${1:-}" == "--check-tools" ]]; then
+  shift
+  require_tools "${@:-${GATE_TOOLS[@]}}"
+  exit 0
+fi
+require_tools "${GATE_TOOLS[@]}"
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu
@@ -307,7 +326,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -338,10 +357,9 @@ toolchains=$(rustup toolchain list) || fail "cannot list Rust toolchains"
 if printf '%s\n' "$toolchains" | awk '{print $1}' | grep -q "^${msrv}[.-]"; then
   RUSTUP_TOOLCHAIN="$msrv" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
   printf 'msrv: cargo check ran with Rust %s\n' "$msrv"
-elif [[ "${CI:-}" == "true" ]]; then
-  fail "Rust toolchain $msrv is not installed (rustup toolchain install $msrv)"
 else
-  printf 'msrv: NOT RUN, Rust toolchain %s is not installed\n' "$msrv"
+  printf 'MISSING TOOL: Rust toolchain %s\n' "$msrv" >&2
+  fail "Rust toolchain $msrv is not installed (rustup toolchain install $msrv)"
 fi
 
 step "cargo test"
@@ -462,30 +480,20 @@ fi
 step "Ada: build with warnings as errors (ada/)"
 ADA_OBJ="$PWD/target/ada"
 export ADA_OBJ
-# The gnatcheck tool is installed in a folder that is not on the default PATH.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-  export PATH
-fi
 ada_have_build=0
 require_ada_gprbuild
-if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
-  ada_have_build=1
-  gprbuild -q -p -j2 -P ada/ricemath_elliptic_modular.gpr
-else
-  fail "required tool gprbuild (with gnat) is not installed; install the package gprbuild and GNAT to build and test the Ada package"
-fi
+require_tools gprbuild gnat
+ada_have_build=1
+gprbuild -q -p -j2 -P ada/ricemath_elliptic_modular.gpr
 
 step "Ada: gnatformat --check"
-if [ "$ada_have_build" = 1 ] && command -v gnatformat >/dev/null 2>&1; then
+if true; then
   gnatformat --check -U -P ada/ricemath_elliptic_modular.gpr
   gnatformat --no-project --check ada/tests/*.adb
-else
-  echo "SKIPPED: gnatformat"
 fi
 
 step "Ada: gnatcheck"
-if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
+if true; then
   mkdir -p target/ada
   # Remove an old findings file first, so that this run cannot print findings of an earlier run.
   gc_out="$ADA_OBJ/lib/gnatcheck.out"
@@ -517,19 +525,15 @@ if [ "$ada_have_build" = 1 ] && command -v gnatcheck >/dev/null 2>&1; then
     echo "FAILED: gnatcheck (exit $gc_rc)" >&2
     exit 1
   fi
-else
-  echo "SKIPPED: gnatcheck"
 fi
 
 step "Ada: gnatprove level 2, silver"
-if [ "$ada_have_build" = 1 ] && command -v gnatprove >/dev/null 2>&1; then
+if true; then
   gnatprove -P ada/ricemath_elliptic_modular.gpr --level=2 --mode=silver --warnings=error
-else
-  echo "SKIPPED: gnatprove"
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if [ "$ada_have_build" = 1 ]; then
+if true; then
   if ! GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
     echo "FAILED: AUnit is missing or ada/tests/tests.gpr cannot be loaded (gprbuild is installed, so the Ada tests must run)" >&2
     GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprls -P ada/tests/tests.gpr >&2 || true
@@ -537,8 +541,6 @@ if [ "$ada_have_build" = 1 ]; then
   fi
   GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -q -p -j2 -P ada/tests/tests.gpr
   "$ADA_OBJ/tests/test_runner"
-else
-  echo "SKIPPED: aunit"
 fi
 
 step "Perl: perl -c and podchecker (perl/)"
@@ -819,7 +821,7 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: no Excel add-in tooling; functions.json check"
+  echo "no Excel add-in tooling in this repository; functions.json check not needed"
 fi
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
@@ -834,7 +836,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: no Excel manifest or add-in tooling; manifest check"
+  echo "no Excel manifest in this repository; manifest check not needed"
 fi
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_ELLIPTIC_MODULAR_WASM="$PWD/target/wasm/elliptic-modular.wasm" RICEMATH_ELLIPTIC_MODULAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
@@ -842,7 +844,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: no Excel add-in tooling; add-in build"
+  echo "no Excel add-in tooling in this repository; add-in build not needed"
 fi
 
 XLL_CC=x86_64-w64-mingw32-gcc

@@ -25,7 +25,7 @@ Or with Gradle:
 implementation 'com.ricemath:ricemath-elliptic-modular:0.1.2'
 ```
 
-If the registry does not have this version, build it from the source: In a copy of this repository, run:
+If the registry does not have this version, build it from the source. In a copy of this repository, run:
 
 ```sh
 cargo build --release -p ricemath-elliptic-modular-capi

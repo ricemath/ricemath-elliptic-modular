@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-reduce_tau	yes	native	-	-	-			?
+reduce_tau	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported

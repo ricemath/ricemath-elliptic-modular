@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-dedekind_eta	yes	native	-	-	-			?
-eisenstein_e2	yes	native	-	-	-			?
+dedekind_eta	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+eisenstein_e2	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported

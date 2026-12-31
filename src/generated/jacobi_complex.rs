@@ -54,29 +54,29 @@ mod tests {
 
     #[test]
     fn jacobi_sn_cn_dn_complex_forms() {
-        assert_eq!(jacobi_sn_cn_dn_complex_ratio(Complex::new(0.0_f64, 0.0), (3, 10)), super::super::jacobi_sn_cn_dn_complex(Complex::new(0.0_f64, 0.0), 0.3));
-        let big = jacobi_sn_cn_dn_complex_ratio(Complex::new(0.0_f64, 0.0), 9_007_199_254_740_993_i64);
+        assert_eq!(jacobi_sn_cn_dn_complex_ratio(Complex::new(0.2_f64, 0.1), (3, 10)), super::super::jacobi_sn_cn_dn_complex(Complex::new(0.2_f64, 0.1), 0.3));
+        let big = jacobi_sn_cn_dn_complex_ratio(Complex::new(0.2_f64, 0.1), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("m")));
     }
 
     #[test]
     fn jacobi_sn_complex_forms() {
-        assert_eq!(jacobi_sn_complex_ratio(Complex::new(0.0_f64, 0.0), (3, 10)), super::super::jacobi_sn_complex(Complex::new(0.0_f64, 0.0), 0.3));
-        let big = jacobi_sn_complex_ratio(Complex::new(0.0_f64, 0.0), 9_007_199_254_740_993_i64);
+        assert_eq!(jacobi_sn_complex_ratio(Complex::new(0.2_f64, 0.1), (3, 10)), super::super::jacobi_sn_complex(Complex::new(0.2_f64, 0.1), 0.3));
+        let big = jacobi_sn_complex_ratio(Complex::new(0.2_f64, 0.1), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("m")));
     }
 
     #[test]
     fn jacobi_cn_complex_forms() {
-        assert_eq!(jacobi_cn_complex_ratio(Complex::new(0.0_f64, 0.0), (3, 10)), super::super::jacobi_cn_complex(Complex::new(0.0_f64, 0.0), 0.3));
-        let big = jacobi_cn_complex_ratio(Complex::new(0.0_f64, 0.0), 9_007_199_254_740_993_i64);
+        assert_eq!(jacobi_cn_complex_ratio(Complex::new(0.2_f64, 0.1), (3, 10)), super::super::jacobi_cn_complex(Complex::new(0.2_f64, 0.1), 0.3));
+        let big = jacobi_cn_complex_ratio(Complex::new(0.2_f64, 0.1), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("m")));
     }
 
     #[test]
     fn jacobi_dn_complex_forms() {
-        assert_eq!(jacobi_dn_complex_ratio(Complex::new(0.0_f64, 0.0), (3, 10)), super::super::jacobi_dn_complex(Complex::new(0.0_f64, 0.0), 0.3));
-        let big = jacobi_dn_complex_ratio(Complex::new(0.0_f64, 0.0), 9_007_199_254_740_993_i64);
+        assert_eq!(jacobi_dn_complex_ratio(Complex::new(0.2_f64, 0.1), (3, 10)), super::super::jacobi_dn_complex(Complex::new(0.2_f64, 0.1), 0.3));
+        let big = jacobi_dn_complex_ratio(Complex::new(0.2_f64, 0.1), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("m")));
     }
 }

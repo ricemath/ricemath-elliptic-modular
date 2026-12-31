@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-eisenstein_e4	yes	native	-	-	-			?
-eisenstein_e6	yes	native	-	-	-			?
-modular_discriminant	yes	native	-	-	-			?
-klein_j	yes	native	-	-	-			?
-weierstrass_g2	yes	native	-	-	-			?
-weierstrass_g3	yes	native	-	-	-			?
-weierstrass_p	yes	native	-	-	-			?
-weierstrass_p_prime	yes	native	-	-	-			?
-weierstrass_zeta	yes	native	-	-	-			?
-weierstrass_sigma	yes	native	-	-	-			?
+eisenstein_e4	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+eisenstein_e6	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+modular_discriminant	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+klein_j	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+weierstrass_g2	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+weierstrass_g3	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+weierstrass_p	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+weierstrass_p_prime	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+weierstrass_zeta	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
+weierstrass_sigma	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported

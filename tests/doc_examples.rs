@@ -326,10 +326,36 @@ fn indented(body: &str) -> String {
     text
 }
 
+// Generated forms inherit the README section of their plain function.
+fn generated_form_names(directory: &std::path::Path) -> std::collections::BTreeSet<String> {
+    let mut names = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            names.extend(generated_form_names(&path));
+        } else if directory
+            .file_name()
+            .is_some_and(|name| name == "generated")
+            && path.extension().is_some_and(|extension| extension == "rs")
+        {
+            let source = std::fs::read_to_string(path).unwrap();
+            names.extend(source.lines().filter_map(|line| {
+                line.strip_prefix("pub fn ")?
+                    .split('(')
+                    .next()
+                    .map(str::to_string)
+            }));
+        }
+    }
+    names
+}
+
 #[test]
 fn readme_function_index_matches_root_exports() {
     // Given the root exports, when reading the index, then every function has one row with a link.
     let source = include_str!("../src/lib.rs");
+    let generated =
+        generated_form_names(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"));
     let index = README
         .split("\n## Functions\n")
         .nth(1)
@@ -345,7 +371,7 @@ fn readme_function_index_matches_root_exports() {
         };
         for name in names.split([',', '{', '}', '\n']) {
             let name = name.trim();
-            if name.starts_with(char::is_lowercase) {
+            if name.starts_with(char::is_lowercase) && !generated.contains(name) {
                 expected.push(name);
             }
         }

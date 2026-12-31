@@ -202,3 +202,53 @@ print(f'Wikipedia destinations: {len(urls)} existing English articles')
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn lists_are_complete_and_generated_files_are_current() {
+    // Given the module lists, when checked against their sources, then no cell needs a decision.
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_number_forms.py", "--check", "--complete"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn source_readers_exclude_generated_forms_and_keep_handwritten_checks() {
+    // Given generated and handwritten forms, when scanned, then only handwritten code needs its own docs.
+    let script = r#"
+import pathlib
+import runpy
+import tempfile
+
+root = pathlib.Path.cwd()
+bibliography = runpy.run_path(str(root / 'tools/bibliography.py'))
+lint = runpy.run_path(str(root / 'tools/lint/check_fn_docs.py'))
+with tempfile.TemporaryDirectory() as folder:
+    repo = pathlib.Path(folder)
+    src = repo / 'src'
+    (src / 'generated').mkdir(parents=True)
+    (src / 'generated/forms.rs').write_text('pub fn generated_ratio() {}\n')
+    (src / 'plain.rs').write_text('pub fn handwritten_ratio() {}\npub fn handwritten_f32() {}\n')
+    found = bibliography['src_functions'](repo)
+    assert set(found) == {'handwritten_ratio', 'handwritten_f32'}, found
+    assert lint['main'](repo) == 1, 'handwritten forms still need documentation'
+    (src / 'plain.rs').write_text('')
+    assert lint['main'](repo) == 0, 'generated forms inherit documentation'
+"#;
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

@@ -1,0 +1,1 @@
+- Repository checks: a tool compares the functions of the C header with each language folder and with the C library; `docs/language-coverage.md` has the exceptions with their reasons and `tools/language_gaps.txt` the functions that are not written yet.

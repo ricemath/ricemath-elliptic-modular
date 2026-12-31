@@ -1,5 +1,6 @@
 //! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
 #![cfg(all(test, target_os = "linux"))]
+use std::io::Write;
 use std::{path::PathBuf, process::Command};
 
 const LIB: &str = "libricemath_elliptic_modular_capi.so";
@@ -39,8 +40,8 @@ fn built_library() -> Result<Option<PathBuf>, String> {
         "release"
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let target_dir = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| root.join("target"), PathBuf::from);
+    let target_dir =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
     let triple = target_triple(&exe);
     let mut candidates = vec![target_dir.join(profile)];
     if let Some(triple) = &triple {
@@ -56,7 +57,9 @@ fn built_library() -> Result<Option<PathBuf>, String> {
         .zip(host_target().as_deref())
         .is_some_and(|(target, host)| target != host);
     if cfg!(target_env = "musl") || cross_target {
-        eprintln!("soname test skipped: shared C library is unavailable for this target");
+        let _ = std::io::stdout()
+            .lock()
+            .write_all(b"soname test skipped: shared C library is unavailable for this target\n");
         return Ok(None);
     }
 

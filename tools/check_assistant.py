@@ -13,6 +13,7 @@ import re
 import sys
 import typing
 from collections.abc import Callable
+from dataclasses import fields, is_dataclass
 from pathlib import Path
 from types import ModuleType
 
@@ -69,6 +70,10 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    if is_dataclass(value) and not isinstance(value, type):
+        return {f.name: simple(getattr(value, f.name)) for f in fields(value)}
+    if isinstance(value, complex):
+        return {"real": value.real, "imag": value.imag}
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -89,7 +94,8 @@ def same(a: object, b: object) -> bool:
 
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
-    kinds = typing.get_type_hints(function)
+    kinds = {k: v.annotation for k, v in inspect.signature(function).parameters.items()}
+    kinds.update(typing.get_type_hints(function))
     arguments = entry["example"]["arguments"]
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 

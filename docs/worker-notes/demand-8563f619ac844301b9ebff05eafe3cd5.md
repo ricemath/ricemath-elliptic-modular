@@ -7,3 +7,5 @@ The runner now preserves diagnostics. Checking compiler launcher resolution unde
 Unpacked tests are now executing; the first zero-test exit was not reproducible. Adding a focused regression for diagnostic preservation and nonzero failure propagation instead of claiming the full gate passed.
 Page checks and fmt passed. mw-test needed --full to avoid unsupported Cargo collection options; the new report regression is now running before its implementation.
 Regression failed before report.awk existed, then passed all three package-isolation tests in 0.06 s. Clippy, fmt and page checks passed. Final isolated default/no-default package run is in progress.
+Final runner uses a fresh temporary target directory, removing the shared-target cleanup that suppressed errors. Package exclusions remain intact; no library, fixture or mathematical changes.
+Shell syntax and diff whitespace checks passed; shellcheck is unavailable. Waiting for both isolated package feature modes, with all diagnostics retained.

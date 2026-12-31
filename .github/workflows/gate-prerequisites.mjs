@@ -139,12 +139,14 @@ if (process.argv[2] === '--check-wheels') {
         run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test soname
 `;
     const muslSoname = '              cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test soname\n';
-    const emulatedSoname = `
-      - name: Build and check the C library SONAME
-        run: |
-          cross build --release --locked -p "$LIB_CAPI_PACKAGE" --target ${{ matrix.target }}
-          cross test --release --locked -p "$LIB_CAPI_PACKAGE" --test soname --target ${{ matrix.target }}
-`;
+    const emulatedSoname = [
+      '',
+      '      - name: Build and check the C library SONAME',
+      '        run: |',
+      '          cross build --release --locked -p "$LIB_CAPI_PACKAGE" --target ${{ matrix.target }}',
+      '          cross test --release --locked -p "$LIB_CAPI_PACKAGE" --test soname --target ${{ matrix.target }}',
+      '',
+    ].join('\n');
     assert.ok(release.includes(nativeSoname), 'native soname test is missing');
     assert.ok(release.includes(muslSoname), 'musl soname test is missing');
     assert.ok(release.includes(emulatedSoname), 'emulated soname test is missing');

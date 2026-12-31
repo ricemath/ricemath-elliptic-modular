@@ -134,7 +134,27 @@ if (process.argv[2] === '--check-wheels') {
     const template = 'docs/sources/ci-template';
     const release = read(local, 'release-ci.yml');
     const releaseTemplate = read(template, 'release-ci.yml');
-    assert.equal(release.slice(release.indexOf('  native:')), releaseTemplate.slice(releaseTemplate.indexOf('  native:')));
+    const nativeSoname = `      - name: Check the shared C library SONAME on Linux
+        if: hashFiles('capi/tests/soname.rs') != '' && runner.os == 'Linux'
+        run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test soname
+`;
+    const muslSoname = '              cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test soname\n';
+    const emulatedSoname = [
+      '',
+      '      - name: Build and check the C library SONAME',
+      '        run: |',
+      '          cross build --release --locked -p "$LIB_CAPI_PACKAGE" --target ${{ matrix.target }}',
+      '          cross test --release --locked -p "$LIB_CAPI_PACKAGE" --test soname --target ${{ matrix.target }}',
+      '',
+    ].join('\n');
+    assert.ok(release.includes(nativeSoname), 'native soname test is missing');
+    assert.ok(release.includes(muslSoname), 'musl soname test is missing');
+    assert.ok(release.includes(emulatedSoname), 'emulated soname test is missing');
+    const releaseForTemplate = release
+      .replace(nativeSoname, '')
+      .replace(muslSoname, '')
+      .replace(emulatedSoname, '');
+    assert.equal(releaseForTemplate.slice(releaseForTemplate.indexOf('  native:')), releaseTemplate.slice(releaseTemplate.indexOf('  native:')));
     assert.equal(release.split('env:')[0], releaseTemplate.split('env:')[0]);
     const cRelease = read(local, 'c-release.yml');
     const cTemplate = read(template, 'c-release.yml');

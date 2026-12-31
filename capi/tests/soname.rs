@@ -1,11 +1,68 @@
 //! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
 #![cfg(all(test, target_os = "linux"))]
+use std::io::Write;
 use std::{path::PathBuf, process::Command};
 
 const LIB: &str = "libricemath_elliptic_modular_capi.so";
 
-fn built_library() -> Result<PathBuf, String> {
-    // An integration test does not build the cdylib, so build it with the same cargo and profile.
+fn host_target() -> Option<String> {
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let output = Command::new(rustc).arg("-vV").output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    String::from_utf8(output.stdout)
+        .ok()?
+        .lines()
+        .find_map(|line| line.strip_prefix("host: ").map(str::to_owned))
+}
+
+fn target_triple(exe: &std::path::Path) -> Option<String> {
+    exe.ancestors()
+        .find(|path| {
+            matches!(
+                path.file_name().and_then(|name| name.to_str()),
+                Some("debug" | "release")
+            )
+        })?
+        .parent()?
+        .file_name()?
+        .to_str()
+        .filter(|name| *name != "target")
+        .map(str::to_owned)
+}
+
+fn built_library() -> Result<Option<PathBuf>, String> {
+    let exe = std::env::current_exe().map_err(|e| format!("test binary path: {e}"))?;
+    let profile = if cfg!(debug_assertions) {
+        "debug"
+    } else {
+        "release"
+    };
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let target_dir =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
+    let triple = target_triple(&exe);
+    let mut candidates = vec![target_dir.join(profile)];
+    if let Some(triple) = &triple {
+        candidates.push(target_dir.join(triple).join(profile));
+    }
+    candidates.push(root.join("release"));
+    if let Some(path) = find_library(&candidates) {
+        return Ok(Some(path));
+    }
+
+    let cross_target = triple
+        .as_deref()
+        .zip(host_target().as_deref())
+        .is_some_and(|(target, host)| target != host);
+    if cfg!(target_env = "musl") || cross_target {
+        let _ = std::io::stdout()
+            .lock()
+            .write_all(b"soname test skipped: shared C library is unavailable for this target\n");
+        return Ok(None);
+    }
+
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let mut build = Command::new(cargo);
     build.args([
@@ -15,26 +72,45 @@ fn built_library() -> Result<PathBuf, String> {
         "-p",
         "ricemath-elliptic-modular-capi",
     ]);
-    if !cfg!(debug_assertions) {
+    if profile == "release" {
         build.arg("--release");
     }
     let status = build
         .status()
-        .map_err(|e| format!("cargo build runs: {e}"))?;
+        .map_err(|error| format!("cargo build runs: {error}"))?;
     if !status.success() {
-        return Err("cargo build of the C library failed".to_string());
+        return Err("cargo build of the C library failed".to_owned());
     }
-    // The test binary is under target/<profile>/; the cdylib is in target/<profile>/.
-    let exe = std::env::current_exe().map_err(|e| format!("test binary path: {e}"))?;
-    let profile = exe.ancestors().find(|dir| {
-        matches!(
-            dir.file_name().and_then(|n| n.to_str()),
-            Some("debug" | "release")
-        ) && dir.parent().and_then(|p| p.file_name()) == Some(std::ffi::OsStr::new("target"))
-    });
-    profile
-        .map(|dir| dir.join(LIB))
-        .ok_or_else(|| "target profile folder not found".to_string())
+    if let Some(path) = find_library(&candidates) {
+        return Ok(Some(path));
+    }
+    Err(format!(
+        "missing shared library {}",
+        candidates_description(&target_dir, profile, triple.as_deref())
+    ))
+}
+
+fn find_library(directories: &[PathBuf]) -> Option<PathBuf> {
+    directories
+        .iter()
+        .map(|directory| directory.join(LIB))
+        .find(|path| path.is_file())
+}
+
+fn candidates_description(
+    target_dir: &std::path::Path,
+    profile: &str,
+    triple: Option<&str>,
+) -> String {
+    let mut dirs = vec![target_dir.join(profile)];
+    if let Some(triple) = triple {
+        dirs.push(target_dir.join(triple).join(profile));
+    }
+    dirs.push(PathBuf::from("release"));
+    dirs.iter()
+        .map(|dir| dir.join(LIB).display().to_string())
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn dynamic_section(path: &PathBuf) -> Result<String, String> {
@@ -61,8 +137,9 @@ fn needed_names(section: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_short_soname() -> Result<(), String> {
-    let lib = built_library()?;
-    assert!(lib.exists(), "missing {}", lib.display());
+    let Some(lib) = built_library()? else {
+        return Ok(());
+    };
     let section = dynamic_section(&lib)?;
     assert!(
         section.contains(&format!("Library soname: [{LIB}]")),
@@ -73,8 +150,9 @@ fn shared_library_has_short_soname() -> Result<(), String> {
 
 #[test]
 fn program_linked_by_full_path_needs_short_name() -> Result<(), String> {
-    let lib = built_library()?;
-    assert!(lib.exists(), "missing {}", lib.display());
+    let Some(lib) = built_library()? else {
+        return Ok(());
+    };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let out_dir = std::env::temp_dir().join(format!("soname-{}", std::process::id()));
     std::fs::create_dir_all(&out_dir).map_err(|e| format!("temp folder: {e}"))?;

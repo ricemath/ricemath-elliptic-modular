@@ -13,7 +13,7 @@ This page is for MATLAB and Octave. Every call is `ricemath.ellipticmodular.<fun
 
 ## Install
 
-The package is in this repository only. It is in no package registry, and it is not on File Exchange. You build it from a checkout of the repository.
+Build from a checkout of this repository; MATLAB and Octave use the source files directly.
 
 - **Version:** 0.1.2 (it matches `Cargo.toml`).
 - **Octave:** 8 or newer. It is built and tested on Linux.

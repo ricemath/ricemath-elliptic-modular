@@ -8,7 +8,7 @@ It needs no module outside the Perl core.
 
 ## Install
 
-    cpanm Math::RiceMath::EllipticModular
+    cpanm Math::RiceMath::EllipticModular@0.1.2
 
 ## Example
 

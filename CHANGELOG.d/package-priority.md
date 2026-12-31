@@ -1,0 +1,1 @@
+- The unpacked crate tests lower each cargo process priority with `nice`, preserving a lower inherited priority without requesting permission to raise it. A regression checks the inherited-priority case and propagation of cargo failures.

@@ -4,7 +4,7 @@
 set -euo pipefail
 repo=$PWD
 fail() { echo "package test: $*" >&2; exit 1; }
-for tool in cargo rustc rustdoc cc gcc ld as ar; do
+for tool in cargo rustc rustdoc cc gcc ld as ar nice; do
   command -v "$tool" >/dev/null 2>&1 || fail "tool $tool not found"
 done
 work=$(mktemp -d "${TMPDIR:-/tmp}/package-test.XXXXXX")
@@ -21,7 +21,7 @@ crates=("$work"/build/package/ricemath-elliptic-modular-*.crate)
 if [[ ${#crates[@]} -ne 1 || ! -f ${crates[0]} ]]; then fail "expected exactly one .crate file"; fi
 python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' \
   "${crates[0]}" "$work/unpacked"
-for tool in cargo rustc rustdoc cc gcc ld as ar; do
+for tool in cargo rustc rustdoc cc gcc ld as ar nice; do
   ln -s "$(command -v "$tool")" "$work/bin/$tool"
 done
 for tool in python3 node git; do
@@ -31,12 +31,12 @@ done
 cargo_home=${CARGO_HOME:-$HOME/.cargo}
 rustup_home=${RUSTUP_HOME:-$HOME/.rustup}
 # Keep build artifacts local to this unpacking: tests bake in CARGO_MANIFEST_DIR.
+# Lower each cargo process priority relative to the inherited value; never request a raise.
 (
-  renice 10 "$BASHPID" >/dev/null
   cd "$work"/unpacked/ricemath-elliptic-modular-* || exit 1
   export RICEMATH_PACKAGE_TEST=1
   export PATH="$work/bin" CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" \
     CARGO_TARGET_DIR="$work/test-build"
-  cargo test --offline --locked -j 2 --no-fail-fast "${patch_args[@]}" &&
-  cargo test --offline --locked -j 2 --no-fail-fast --no-default-features "${patch_args[@]}"
+  nice -n 10 cargo test --offline --locked -j 2 --no-fail-fast "${patch_args[@]}" &&
+  nice -n 10 cargo test --offline --locked -j 2 --no-fail-fast --no-default-features "${patch_args[@]}"
 ) 2>&1 | awk -f tools/package_test/report.awk

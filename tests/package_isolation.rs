@@ -120,3 +120,24 @@ fn package_report_preserves_diagnostics_and_rejects_failed_or_empty_runs() {
         );
     }
 }
+
+#[test]
+fn package_runner_preserves_inherited_priority_and_cargo_failures() {
+    // Given a lower inherited priority, when the package runner starts, then tests still run and cargo failures propagate.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        eprintln!("package isolation: no tools folder; priority check skipped");
+        return;
+    }
+    let output = Command::new("bash")
+        .arg("tools/package_test/check_priority.sh")
+        .current_dir(root)
+        .output()
+        .expect("package runner priority regression must run");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

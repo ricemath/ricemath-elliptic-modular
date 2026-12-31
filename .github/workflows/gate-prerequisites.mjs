@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'dotnet', 'eslint', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
+const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'dotnet', 'eslint', 'fpm', 'g++', 'gcc', 'gfortran', 'gnat', 'gnatcheck', 'gnatformat', 'gnatprove', 'go',
+  'gofumpt', 'goimports', 'golangci-lint', 'gprbuild', 'gprls', 'maturin', 'pyright', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
   'prettier', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
@@ -280,6 +280,20 @@ if (process.argv[2] === '--check-wheels') {
     writeFileSync(join(folder, 'wheels.yml'), '      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n');
     const result = spawnSync(process.execPath, [import.meta.filename, '--check-actions', folder], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+  // Given a PATH without one tool, when the check function runs, then it fails and prints MISSING TOOL with the name.
+  test('check function names every missing tool at once', () => {
+    const result = spawnSync('/bin/bash', [gate, '--check-tools', 'bash', 'no-such-tool-a', 'no-such-tool-b'], { encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes('MISSING TOOL: no-such-tool-a'), result.stderr);
+    assert.ok(result.stderr.includes('MISSING TOOL: no-such-tool-b'), result.stderr);
+    assert.ok(!result.stderr.includes('MISSING TOOL: bash'), result.stderr);
+  });
+  // Given the gate scripts, when searched for SKIPPED, then no line is about a missing tool.
+  test('no SKIPPED line remains in the gate scripts', () => {
+    for (const file of [gate, ...readdirSync('tools/gate.d').map((name) => `tools/gate.d/${name}`), 'tools/lint.sh']) {
+      assert.doesNotMatch(readFileSync(file, 'utf8'), /SKIPPED/, file);
+    }
   });
   test('tool and target skip paths are removed', () => {
     const source = readFileSync(gate, 'utf8');

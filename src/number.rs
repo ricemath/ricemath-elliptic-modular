@@ -72,7 +72,7 @@ pub(crate) fn refused(input: &'static str) -> Error {
 }
 
 pub(crate) fn real<T: ExactNumber>(x: T, input: &'static str) -> Result<f64, Error> {
-    x.to_fraction().map(nearest).ok_or(refused(input))
+    x.to_f64().ok_or(refused(input))
 }
 
 pub(crate) fn ratio<T: ExactNumber>(x: T, input: &'static str) -> Result<Fraction, Error> {

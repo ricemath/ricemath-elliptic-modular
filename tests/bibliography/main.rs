@@ -33,7 +33,10 @@ fn tools_available() -> bool {
         println!("bibliography tests skipped: tools/ is unavailable in the unpacked crate");
         return false;
     }
-    assert!(tools.join("bibliography.py").is_file(), "tools/ exists but tools/bibliography.py is missing");
+    assert!(
+        tools.join("bibliography.py").is_file(),
+        "tools/ exists but tools/bibliography.py is missing"
+    );
     true
 }
 
@@ -54,7 +57,9 @@ fn run(root: &PathBuf, flag: &str) -> (bool, String) {
 }
 
 fn failing(name: &str, funcs: &str, gaps: &str, first: &str, src: &str, expect: &str) {
-    if !tools_available() { return; }
+    if !tools_available() {
+        return;
+    }
     let root = sample(name, funcs, gaps, first, src);
     run(&root, "--write");
     let (ok, err) = run(&root, "--check");
@@ -66,7 +71,9 @@ const SRC: &str = "pub fn alpha() {}\n";
 
 #[test]
 fn a_good_sample_passes() {
-    if !tools_available() { return; }
+    if !tools_available() {
+        return;
+    }
     // Given a complete register, when the check runs after --write, then it passes.
     let root = sample("good", FUNCS, "", "", SRC);
     run(&root, "--write");
@@ -166,7 +173,9 @@ fn a_missing_heading_fails() {
 
 #[test]
 fn a_stale_made_file_is_written_not_compared() {
-    if !tools_available() { return; }
+    if !tools_available() {
+        return;
+    }
     // Given works.bib that differs from --write, then --check writes it and does not fail.
     let root = sample("stale", FUNCS, "", "", SRC);
     run(&root, "--write");

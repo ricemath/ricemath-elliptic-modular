@@ -38,7 +38,7 @@ PREP = "<!-- package: in preparation -->"
 BANNED = (
     "factory-progress",
     "dev-0",
-    "PLAN.md",
+    "plan.md",
     "mutants",
     "lint standard",
     "fixture",
@@ -213,7 +213,9 @@ def check_page(rel: str, text: str, functions: list[str], plain: dict) -> list[s
         errors.append(
             f"{rel}: ## Release notes must be there, except in the two shared pages"
         )
-    errors += [f"{rel}: banned text {w!r}" for w in BANNED if w in visible]
+    errors += [
+        f"{rel}: banned text {w!r}" for w in BANNED if w in visible.lower()
+    ]
     if rel not in NO_FUNCTIONS and PREP not in lines:
         errors += check_functions(rel, text, functions, plain)
     return errors

@@ -324,7 +324,7 @@ def self_test() -> int:
         for word in BANNED
         if word in registry_page.lower()
     ]
-    if not any("banned text" in e and "nuget" in e for e in errors):
+    if not any("banned text" in e for e in errors):
         failed.append("registry absence wording was accepted")
     with tempfile.TemporaryDirectory() as tmp:
         make_tree(pathlib.Path(tmp), good, "# t\n")

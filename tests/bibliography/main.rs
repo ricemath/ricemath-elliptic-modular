@@ -1,6 +1,6 @@
 //! Tests of `tools/bibliography.py --check`: each failure rule on a small sample repository.
 
-use std::{fs, path::PathBuf, process::Command};
+use std::{fs, path::PathBuf, process::Command, sync::OnceLock};
 
 const WORKS: &str =
     "[w1]\nkind = \"paper\"\nauthors = [\"A, B.\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n";
@@ -28,16 +28,19 @@ fn sample(name: &str, funcs: &str, gaps: &str, first: &str, src: &str) -> PathBu
 }
 
 fn tools_available() -> bool {
-    let tools = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools");
-    if !tools.exists() {
-        println!("bibliography tests skipped: tools/ is unavailable in the unpacked crate");
-        return false;
-    }
-    assert!(
-        tools.join("bibliography.py").is_file(),
-        "tools/ exists but tools/bibliography.py is missing"
-    );
-    true
+    static AVAILABLE: OnceLock<bool> = OnceLock::new();
+    *AVAILABLE.get_or_init(|| {
+        let tools = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools");
+        if !tools.exists() {
+            println!("bibliography tests skipped: tools/ is unavailable in the unpacked crate");
+            return false;
+        }
+        assert!(
+            tools.join("bibliography.py").is_file(),
+            "tools/ exists but tools/bibliography.py is missing"
+        );
+        true
+    })
 }
 
 fn run(root: &PathBuf, flag: &str) -> (bool, String) {

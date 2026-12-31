@@ -127,98 +127,98 @@ mod tests {
 
     #[test]
     fn jacobi_sn_cn_dn_forms() {
-        assert_eq!(jacobi_sn_cn_dn_ratio(0_i64, (3, 10)), super::super::jacobi_sn_cn_dn(0.0, 0.3));
-        let big = jacobi_sn_cn_dn_ratio(9_007_199_254_740_993_i64, (3, 10));
+        assert_eq!(jacobi_sn_cn_dn_ratio((3, 10), (1, 2)), super::super::jacobi_sn_cn_dn(0.3, 0.5));
+        let big = jacobi_sn_cn_dn_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_sn_forms() {
-        assert_eq!(jacobi_sn_ratio(0_i64, (1, 2)), super::super::jacobi_sn(0.0, 0.5));
+        assert_eq!(jacobi_sn_ratio((3, 10), (1, 2)), super::super::jacobi_sn(0.3, 0.5));
         let big = jacobi_sn_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_cn_forms() {
-        assert_eq!(jacobi_cn_ratio(0_i64, (1, 2)), super::super::jacobi_cn(0.0, 0.5));
+        assert_eq!(jacobi_cn_ratio((3, 10), (1, 2)), super::super::jacobi_cn(0.3, 0.5));
         let big = jacobi_cn_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_dn_forms() {
-        assert_eq!(jacobi_dn_ratio((5, 4), 0_i64), super::super::jacobi_dn(1.25, 0.0));
-        let big = jacobi_dn_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(jacobi_dn_ratio((3, 10), (1, 2)), super::super::jacobi_dn(0.3, 0.5));
+        let big = jacobi_dn_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_sn_cn_dn_any_m_forms() {
-        assert_eq!(jacobi_sn_cn_dn_any_m_ratio(0_i64, 2_i64), super::super::jacobi_sn_cn_dn_any_m(0.0, 2.0));
+        assert_eq!(jacobi_sn_cn_dn_any_m_ratio((3, 10), 2_i64), super::super::jacobi_sn_cn_dn_any_m(0.3, 2.0));
         let big = jacobi_sn_cn_dn_any_m_ratio(9_007_199_254_740_993_i64, 2_i64);
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_sn_any_m_forms() {
-        assert_eq!(jacobi_sn_any_m_ratio(0_i64, -2_i64), super::super::jacobi_sn_any_m(0.0, -2.0));
+        assert_eq!(jacobi_sn_any_m_ratio((3, 10), -2_i64), super::super::jacobi_sn_any_m(0.3, -2.0));
         let big = jacobi_sn_any_m_ratio(9_007_199_254_740_993_i64, -2_i64);
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_cn_any_m_forms() {
-        assert_eq!(jacobi_cn_any_m_ratio(0_i64, -2_i64), super::super::jacobi_cn_any_m(0.0, -2.0));
+        assert_eq!(jacobi_cn_any_m_ratio((3, 10), -2_i64), super::super::jacobi_cn_any_m(0.3, -2.0));
         let big = jacobi_cn_any_m_ratio(9_007_199_254_740_993_i64, -2_i64);
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_dn_any_m_forms() {
-        assert_eq!(jacobi_dn_any_m_ratio(0_i64, -2_i64), super::super::jacobi_dn_any_m(0.0, -2.0));
+        assert_eq!(jacobi_dn_any_m_ratio((3, 10), -2_i64), super::super::jacobi_dn_any_m(0.3, -2.0));
         let big = jacobi_dn_any_m_ratio(9_007_199_254_740_993_i64, -2_i64);
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_am_forms() {
-        assert_eq!(jacobi_am_ratio((3, 10), 0_i64), super::super::jacobi_am(0.3, 0.0));
-        let big = jacobi_am_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(jacobi_am_ratio((3, 10), (1, 2)), super::super::jacobi_am(0.3, 0.5));
+        let big = jacobi_am_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_arcsn_forms() {
-        assert_eq!(jacobi_arcsn_ratio(0_i64, (1, 2)), super::super::jacobi_arcsn(0.0, 0.5));
+        assert_eq!(jacobi_arcsn_ratio((3, 10), (1, 2)), super::super::jacobi_arcsn(0.3, 0.5));
         let big = jacobi_arcsn_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn jacobi_arccn_forms() {
-        assert_eq!(jacobi_arccn_ratio(1_i64, (1, 2)), super::super::jacobi_arccn(1.0, 0.5));
+        assert_eq!(jacobi_arccn_ratio((3, 10), (1, 2)), super::super::jacobi_arccn(0.3, 0.5));
         let big = jacobi_arccn_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn jacobi_arcdn_forms() {
-        assert_eq!(jacobi_arcdn_ratio(1_i64, (1, 2)), super::super::jacobi_arcdn(1.0, 0.5));
+        assert_eq!(jacobi_arcdn_ratio((9, 10), (1, 2)), super::super::jacobi_arcdn(0.9, 0.5));
         let big = jacobi_arcdn_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn jacobi_epsilon_forms() {
-        assert_eq!(jacobi_epsilon_ratio(0_i64, (1, 2)), super::super::jacobi_epsilon(0.0, 0.5));
+        assert_eq!(jacobi_epsilon_ratio((3, 10), (1, 2)), super::super::jacobi_epsilon(0.3, 0.5));
         let big = jacobi_epsilon_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("u")));
     }
 
     #[test]
     fn jacobi_zeta_forms() {
-        assert_eq!(jacobi_zeta_ratio(0_i64, (1, 2)), super::super::jacobi_zeta(0.0, 0.5));
+        assert_eq!(jacobi_zeta_ratio((3, 10), (1, 2)), super::super::jacobi_zeta(0.3, 0.5));
         let big = jacobi_zeta_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("u")));
     }

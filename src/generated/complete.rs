@@ -118,78 +118,78 @@ mod tests {
 
     #[test]
     fn ellipk_forms() {
-        assert_eq!(ellipk_ratio(0_i64), super::super::ellipk(0.0));
+        assert_eq!(ellipk_ratio((1, 2)), super::super::ellipk(0.5));
         let big = ellipk_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("m")));
     }
 
     #[test]
     fn ellipe_forms() {
-        assert_eq!(ellipe_ratio(1_i64), super::super::ellipe(1.0));
+        assert_eq!(ellipe_ratio((1, 2)), super::super::ellipe(0.5));
         let big = ellipe_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("m")));
     }
 
     #[test]
     fn carlson_rf_forms() {
-        assert_eq!(carlson_rf_ratio(1_i64, 1_i64, 1_i64), super::super::carlson_rf(1.0, 1.0, 1.0));
-        let big = carlson_rf_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64);
+        assert_eq!(carlson_rf_ratio(1_i64, 2_i64, 3_i64), super::super::carlson_rf(1.0, 2.0, 3.0));
+        let big = carlson_rf_ratio(9_007_199_254_740_993_i64, 2_i64, 3_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn carlson_rd_forms() {
-        assert_eq!(carlson_rd_ratio(1_i64, 1_i64, 1_i64), super::super::carlson_rd(1.0, 1.0, 1.0));
-        let big = carlson_rd_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64);
+        assert_eq!(carlson_rd_ratio(1_i64, 2_i64, 3_i64), super::super::carlson_rd(1.0, 2.0, 3.0));
+        let big = carlson_rd_ratio(9_007_199_254_740_993_i64, 2_i64, 3_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn carlson_rc_forms() {
-        assert_eq!(carlson_rc_ratio(1_i64, 1_i64), super::super::carlson_rc(1.0, 1.0));
-        let big = carlson_rc_ratio(9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(carlson_rc_ratio(1_i64, 2_i64), super::super::carlson_rc(1.0, 2.0));
+        let big = carlson_rc_ratio(9_007_199_254_740_993_i64, 2_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn ellipf_forms() {
-        assert_eq!(ellipf_ratio((1, 2), 0_i64), super::super::ellipf(0.5, 0.0));
-        let big = ellipf_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(ellipf_ratio((1, 2), (3, 10)), super::super::ellipf(0.5, 0.3));
+        let big = ellipf_ratio(9_007_199_254_740_993_i64, (3, 10));
         assert_eq!(big.err(), Some(number::refused("phi")));
     }
 
     #[test]
     fn ellipe_incomplete_forms() {
-        assert_eq!(ellipe_incomplete_ratio((1, 2), 0_i64), super::super::ellipe_incomplete(0.5, 0.0));
-        let big = ellipe_incomplete_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(ellipe_incomplete_ratio((1, 2), (3, 10)), super::super::ellipe_incomplete(0.5, 0.3));
+        let big = ellipe_incomplete_ratio(9_007_199_254_740_993_i64, (3, 10));
         assert_eq!(big.err(), Some(number::refused("phi")));
     }
 
     #[test]
     fn carlson_rj_forms() {
-        assert_eq!(carlson_rj_ratio(1_i64, 1_i64, 1_i64, 1_i64), super::super::carlson_rj(1.0, 1.0, 1.0, 1.0));
-        let big = carlson_rj_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64);
+        assert_eq!(carlson_rj_ratio(1_i64, 2_i64, 3_i64, 4_i64), super::super::carlson_rj(1.0, 2.0, 3.0, 4.0));
+        let big = carlson_rj_ratio(9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn carlson_rg_forms() {
-        assert_eq!(carlson_rg_ratio(1_i64, 1_i64, 1_i64), super::super::carlson_rg(1.0, 1.0, 1.0));
-        let big = carlson_rg_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64);
+        assert_eq!(carlson_rg_ratio(1_i64, 2_i64, 3_i64), super::super::carlson_rg(1.0, 2.0, 3.0));
+        let big = carlson_rg_ratio(9_007_199_254_740_993_i64, 2_i64, 3_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn ellippi_forms() {
-        assert_eq!(ellippi_ratio((1, 2), (1, 2)), super::super::ellippi(0.5, 0.5));
+        assert_eq!(ellippi_ratio((3, 10), (1, 2)), super::super::ellippi(0.3, 0.5));
         let big = ellippi_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("n")));
     }
 
     #[test]
     fn ellippi_incomplete_forms() {
-        assert_eq!(ellippi_incomplete_ratio((1, 2), (1, 5), (1, 2)), super::super::ellippi_incomplete(0.5, 0.2, 0.5));
-        let big = ellippi_incomplete_ratio(9_007_199_254_740_993_i64, (1, 5), (1, 2));
+        assert_eq!(ellippi_incomplete_ratio((3, 10), (1, 2), (1, 5)), super::super::ellippi_incomplete(0.3, 0.5, 0.2));
+        let big = ellippi_incomplete_ratio(9_007_199_254_740_993_i64, (1, 2), (1, 5));
         assert_eq!(big.err(), Some(number::refused("n")));
     }
 }

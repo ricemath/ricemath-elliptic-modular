@@ -1,12 +1,12 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ellipk	yes	native	yes	rounded	yes		0.0_f64	
-ellipe	yes	native	yes	rounded	yes		1.0_f64	
-carlson_rf	yes	native	yes	rounded	yes		1.0, 1.0, 1.0	
-carlson_rd	yes	native	yes	rounded	yes		1.0, 1.0, 1.0	
-carlson_rc	yes	native	yes	rounded	yes		1.0, 1.0	
-ellipf	yes	native	yes	rounded	yes		0.5, 0.0	
-ellipe_incomplete	yes	native	yes	rounded	yes		0.5, 0.0	
-carlson_rj	yes	native	yes	rounded	yes		1.0, 1.0, 1.0, 1.0	
-carlson_rg	yes	native	yes	rounded	yes		1.0, 1.0, 1.0	
-ellippi	yes	native	yes	rounded	yes		0.5, 0.5	
-ellippi_incomplete	yes	native	yes	rounded	yes		0.5, 0.2, 0.5	
+ellipk	yes	native	yes	rounded	yes		0.5	
+ellipe	yes	native	yes	rounded	yes		0.5	
+carlson_rf	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	
+carlson_rd	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	
+carlson_rc	yes	native	yes	rounded	yes		1.0, 2.0	
+ellipf	yes	native	yes	rounded	yes		0.5, 0.3	
+ellipe_incomplete	yes	native	yes	rounded	yes		0.5, 0.3	
+carlson_rj	yes	native	yes	rounded	yes		1.0, 2.0, 3.0, 4.0	
+carlson_rg	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	
+ellippi	yes	native	yes	rounded	yes		0.3, 0.5	
+ellippi_incomplete	yes	native	yes	rounded	yes		0.3, 0.5, 0.2	

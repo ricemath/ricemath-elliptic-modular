@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+check_correlation	yes	native	-	-	-			?
+propagate_std_dev	yes	native	-	-	-			?
+near_limit	yes	native	-	rounded	yes		"m", 0.99_f64, 0.01, 0.0, 1.0	?
+seam	yes	native	-	rounded	yes		"m", 0.001_f64, 1.0	?
+require_slope	yes	native	-	rounded	yes		"m", 0.1_f64, 2.0	?
+round_once	yes	native	-	rounded	yes		?	?

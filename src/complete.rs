@@ -2321,6 +2321,11 @@ pub fn carlson_rg_propagate<T: Float>(
     carlson_rg_core(v, s, r, strict)
 }
 
+#[rustfmt::skip]
+#[path = "generated/complete.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{Error, agm, ellipe, ellipk};

@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+eisenstein_e4	yes	native	-	-	-			?
+eisenstein_e6	yes	native	-	-	-			?
+modular_discriminant	yes	native	-	-	-			?
+klein_j	yes	native	-	-	-			?
+weierstrass_g2	yes	native	-	-	-			?
+weierstrass_g3	yes	native	-	-	-			?
+weierstrass_p	yes	native	-	-	-			?
+weierstrass_p_prime	yes	native	-	-	-			?
+weierstrass_zeta	yes	native	-	-	-			?
+weierstrass_sigma	yes	native	-	-	-			?

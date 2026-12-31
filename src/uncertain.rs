@@ -446,3 +446,8 @@ pub fn round_once<T: Float>(v: f64) -> T {
 pub(crate) fn as_f64<T: Float>(v: T) -> f64 {
     v.to_f64()
 }
+
+#[rustfmt::skip]
+#[path = "generated/uncertain.rs"]
+mod forms;
+pub use forms::*;

@@ -248,3 +248,8 @@ pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
     let (_, _, dn) = jacobi_sn_cn_dn_complex(z, m)?;
     Ok(dn)
 }
+
+#[rustfmt::skip]
+#[path = "generated/jacobi_complex.rs"]
+mod forms;
+pub use forms::*;

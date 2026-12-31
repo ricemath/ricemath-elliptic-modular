@@ -1,0 +1,14 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+theta1	yes	native	-	-	-			?
+theta2	yes	native	-	-	-			?
+theta3	yes	native	-	-	-			?
+theta4	yes	native	-	-	-			?
+theta1_prime	yes	native	-	-	-			?
+theta2_prime	yes	native	-	-	-			?
+theta3_prime	yes	native	-	-	-			?
+theta4_prime	yes	native	-	-	-			?
+theta_tau	yes	native	-	-	-			?
+theta1_tau	yes	native	-	-	-			?
+theta2_tau	yes	native	-	-	-			?
+theta3_tau	yes	native	-	-	-			?
+theta4_tau	yes	native	-	-	-			?

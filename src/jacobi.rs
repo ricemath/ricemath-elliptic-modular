@@ -2192,3 +2192,8 @@ pub fn jacobi_arcdn_propagate<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     arc_core(v, s, r, true, 2, jacobi_arcdn)
 }
+
+#[rustfmt::skip]
+#[path = "generated/jacobi.rs"]
+mod forms;
+pub use forms::*;

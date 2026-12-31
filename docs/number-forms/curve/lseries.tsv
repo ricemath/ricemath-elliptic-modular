@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+frobenius_trace	-	-	-	-	-			no real number
+sato_tate_angle	yes	rounded	-	-	-		0, 17	no real parameter
+euler_factor	yes	rounded	-	rounded	yes		-2, 5, true, 2.0	?
+l_coefficients	-	-	-	-	-			no real number
+l_series	yes	rounded	-	rounded	yes		&[1, -2, -1, 2], 3.0	?
+l_value_at_1	-	-	-	-	-			no real number

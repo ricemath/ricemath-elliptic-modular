@@ -14,3 +14,6 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | automorphy_factor | The Office.js add-in calls the WebAssembly wrapper, whose automorphyFactor entry is reserved and returns BAD_CALL; it accepts no reduced-record argument. |
+| excel | reduce_max_steps | The Office.js add-in calls the WebAssembly wrapper, which exposes no reduction-step limit accessor or constant; the C size_t accessor is not exported by that ABI. |
+| excel | theta_q_max | The Office.js add-in calls the WebAssembly wrapper, which exposes no theta nome limit accessor or constant; the C double accessor is not exported by that ABI. |

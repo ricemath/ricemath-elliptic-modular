@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-jacobi_sn_cn_dn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
-jacobi_sn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
-jacobi_cn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
-jacobi_dn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
+jacobi_sn_cn_dn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: available as jacobi_sn_cn_dn_complex_u
+jacobi_sn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: available as jacobi_sn_complex_u
+jacobi_cn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: available as jacobi_cn_complex_u
+jacobi_dn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: available as jacobi_dn_complex_u

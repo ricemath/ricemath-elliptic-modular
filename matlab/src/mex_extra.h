@@ -85,7 +85,7 @@ static mxArray *integer_vector(const mxArray *a, int flags) {
     shape(a, dims, &narrow);
     const mwSize nd = mxGetNumberOfDimensions(a);
     const mwSize *ad = mxGetDimensions(a);
-    const mwSize count = mxGetNumberOfElements(a);
+    const mwSize count = (mwSize)mxGetNumberOfElements(a);
     mxArray *result = flags ? make_uint8_t(nd, ad) : make_int64_t(nd, ad);
     for (mwSize i = 0; i < count; ++i) {
         if (flags) { put_uint8_t(result, i, read_uint8_t(a, i, nd, ad)); }

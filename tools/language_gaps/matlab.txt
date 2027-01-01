@@ -20,10 +20,6 @@ carlson_rj_f32
 carlson_rj_f32_u
 carlson_rj_propagate
 carlson_rj_u
-curve_is_prime
-curve_point_count
-curve_point_count_bsgs
-curve_point_count_work_len
 dedekind_eta_f32
 eisenstein_e2_f32
 eisenstein_e4_f32
@@ -113,9 +109,6 @@ jacobi_zeta_f32_u
 jacobi_zeta_propagate
 jacobi_zeta_u
 klein_j_f32
-l_coefficients
-l_series
-l_value_at_1
 modular_discriminant_f32
 nome_f32
 nome_f32_u
@@ -125,7 +118,6 @@ parameter_from_nome_f32
 parameter_from_nome_f32_u
 parameter_from_nome_propagate
 parameter_from_nome_u
-reduce_max_steps
 reduce_tau_f32
 theta1_f32
 theta1_prime_f32
@@ -135,7 +127,6 @@ theta3_f32
 theta3_prime_f32
 theta4_f32
 theta4_prime_f32
-theta_q_max
 theta_tau_f32
 weierstrass_g2_f32
 weierstrass_g3_f32

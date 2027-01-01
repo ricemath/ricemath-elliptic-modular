@@ -1,0 +1,1 @@
+- Add `euler_factor_u` for a measured exponent and four complex Jacobi `_u` forms with marginal real-field standard deviations; preserve the plain result bits.

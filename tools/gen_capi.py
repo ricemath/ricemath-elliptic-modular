@@ -7,6 +7,7 @@ import subprocess
 import sys
 from functools import partial
 from pathlib import Path
+from typing import cast
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMS_RS = ROOT / "capi/src/forms.rs"
@@ -369,8 +370,8 @@ def form_rust(spec: dict[str, object], form: str) -> str:
     """The Rust text of one form."""
     name, rust, _c = form_signature(spec, form)
     out_rust = form_out(spec, form)[0]
-    parameters = spec["params"]
-    names = [f'"{p}"' for p, _ in parameters] + ['"out"']  # type: ignore[attr-defined]
+    parameters = cast("list[tuple[str, str]]", spec["params"])
+    names = [f'"{p}"' for p, _ in parameters] + ['"out"']
     path = str(spec["path"])
     function = path.split("::")[-1]
     module = path.split("::")[0]
@@ -379,7 +380,7 @@ def form_rust(spec: dict[str, object], form: str) -> str:
     if form == "f32":
         core = f"curve::{function}_f32"
     prelude = "".join(f'        whole({arg}, "{arg}")?;\n'
-                      for arg, kind in parameters if form == "ratio" and kind == "real")  # type: ignore[attr-defined]
+                      for arg, kind in parameters if form == "ratio" and kind == "real")
     conversion = "value.into()" if spec["out"] in ("triple", "complex", "complex_triple") else "value"
     if spec["out"] == "l_value":
         conversion = "RmEllipticLValue { value: value.value, tail_bound: value.tail_bound }"

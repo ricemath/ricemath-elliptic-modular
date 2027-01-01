@@ -318,7 +318,10 @@ def main() -> None:
     """Write the file to standard output."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-    up, upv = load_upstream(ap.parse_args().upstream_src)
+    ap.add_argument("--extra-seed", type=int, default=None,
+                    help="append another independently generated real-input batch")
+    args = ap.parse_args()
+    up, upv = load_upstream(args.upstream_src)
     today = dt.datetime.now(dt.UTC).date().isoformat()
     head = f"# generator: tools/sverif/fresh_points.py {today} mpmath {mpmath.__version__}"
     out = [
@@ -332,6 +335,16 @@ def main() -> None:
         *[r + "\t-" * 5 for r in added_complex_rows() + modular_and_jacobi_rows()],
         *reduction_rows(),
     ]
+    if args.extra_seed is not None:
+        rng.state = args.extra_seed
+        extra = real_rows(up)
+        keys = {tuple(row.split("\t")[:4]) for row in out if not row.startswith("#")}
+        for row in extra:
+            key = tuple(row.split("\t")[:4])
+            if key not in keys:
+                out.append(row)
+                keys.add(key)
+        out.insert(1, f"# additional real-input seed: {args.extra_seed}")
     sys.stdout.write("\n".join(out) + "\n")
 
 

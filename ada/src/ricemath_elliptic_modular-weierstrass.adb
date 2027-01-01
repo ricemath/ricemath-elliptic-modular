@@ -103,7 +103,8 @@ is
    function Sigma (Z, Tau : Complex) return Result
    is (Zeta_Sigma (Z, Tau, True));
 
-   function P_Prime (Z, Tau : Complex) return Result is
+   function P_Or_Prime (Z, Tau : Complex; Derivative : Boolean) return Result
+   is
       Reduced : constant Et.Group.Reduce_Result :=
         Et.Group.Reduce_Tau (To_Eta (Tau));
       Zc      : constant Th.Cx.Complex_Result := Th.Cx.Check_Finite_C ("z", Z);
@@ -171,6 +172,24 @@ is
                   return D;
                end if;
 
+               if not Derivative then
+                  declare
+                     Ratio : constant Complex :=
+                       T2.Value * T3.Value * D.Value / A.Value;
+                     T22   : constant Complex := T2.Value * T2.Value;
+                     T32   : constant Complex := T3.Value * T3.Value;
+                  begin
+                     return
+                       Th.Cx.Value_C
+                         (Th.Cx.Scale
+                            (Ratio
+                             * Ratio
+                             - Th.Cx.Scale (T22 * T22 + T32 * T32, 1.0 / 3.0),
+                             Pi * Pi)
+                          / (S * S));
+                  end;
+               end if;
+
                declare
                   Product : constant Complex :=
                     T2.Value * T3.Value * T4z.Value;
@@ -189,6 +208,12 @@ is
             end;
          end;
       end;
-   end P_Prime;
+   end P_Or_Prime;
+
+   function P (Z, Tau : Complex) return Result
+   is (P_Or_Prime (Z, Tau, False));
+
+   function P_Prime (Z, Tau : Complex) return Result
+   is (P_Or_Prime (Z, Tau, True));
 
 end Ricemath_Elliptic_Modular.Weierstrass;

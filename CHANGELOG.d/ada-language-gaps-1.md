@@ -1,0 +1,1 @@
+- Ada: `Weierstrass.P` is new, with a replay test of the `weierstrass_p` rows. The other 15 names of the gap list (`Curve.*`, `Weierstrass.Zeta`, `Weierstrass.Sigma`) were there under their package names and have rows in `docs/language-coverage.md`; the 16 names left `tools/language_gaps/ada.txt`.

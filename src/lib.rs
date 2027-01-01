@@ -49,6 +49,7 @@ mod complex;
 mod error;
 mod float;
 mod number;
+mod numeric_slope;
 
 pub mod batch;
 pub mod complete;

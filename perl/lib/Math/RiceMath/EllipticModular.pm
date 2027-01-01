@@ -26,8 +26,14 @@ use Math::RiceMath::EllipticModular::Modular
     qw(eisenstein_e4 eisenstein_e6 modular_discriminant klein_j
     weierstrass_g2 weierstrass_g3 weierstrass_p weierstrass_p_prime weierstrass_zeta weierstrass_sigma);
 
-our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(eisenstein_e4 eisenstein_e6 modular_discriminant klein_j
+use Math::RiceMath::EllipticModular::Curve
+    qw(curve_discriminant curve_j_invariant curve_j_invariant_fraction curve_is_prime curve_is_on_curve curve_neg curve_add curve_double curve_scalar_mul curve_point_count curve_point_count_legendre curve_point_count_bsgs curve_point_count_work_len);
+use Math::RiceMath::EllipticModular::LSeries
+    qw(frobenius_trace sato_tate_angle euler_factor l_coefficients l_series l_value_at_1);
+
+our $VERSION = 'v0.1.2';
+our @EXPORT_OK
+    = qw(curve_discriminant curve_j_invariant curve_j_invariant_fraction curve_is_prime curve_is_on_curve curve_neg curve_add curve_double curve_scalar_mul curve_point_count curve_point_count_legendre curve_point_count_bsgs curve_point_count_work_len frobenius_trace sato_tate_angle euler_factor l_coefficients l_series l_value_at_1 reduce_max_steps eisenstein_e4 eisenstein_e6 modular_discriminant klein_j
     weierstrass_g2 weierstrass_g3 weierstrass_p weierstrass_p_prime weierstrass_zeta weierstrass_sigma
     Error Complex Complete ellipk ellipe carlson_rf carlson_rd carlson_rc
     ellipf ellipe_incomplete carlson_rj carlson_rg ellippi ellippi_incomplete
@@ -37,6 +43,8 @@ our @EXPORT_OK = qw(eisenstein_e4 eisenstein_e6 modular_discriminant klein_j
     jacobi_sn_cn_dn_complex jacobi_sn_complex jacobi_cn_complex jacobi_dn_complex
     reduce_tau dedekind_eta eisenstein_e2 nome parameter_from_nome
     theta1 theta2 theta3 theta4 theta1_prime theta2_prime theta3_prime theta4_prime theta_tau);
+
+sub reduce_max_steps { return Math::RiceMath::EllipticModular::ModularGroup::reduce_max_steps() }
 
 sub Error    { return 'Math::RiceMath::EllipticModular::Error' }
 sub Complex  { return 'Math::RiceMath::EllipticModular::Complex' }

@@ -9,10 +9,12 @@ examples/example.pl
 lib/Math/RiceMath/EllipticModular.pm
 lib/Math/RiceMath/EllipticModular/Complete.pm
 lib/Math/RiceMath/EllipticModular/Complex.pm
+lib/Math/RiceMath/EllipticModular/Curve.pm
 lib/Math/RiceMath/EllipticModular/Error.pm
 lib/Math/RiceMath/EllipticModular/Eta.pm
 lib/Math/RiceMath/EllipticModular/Jacobi.pm
 lib/Math/RiceMath/EllipticModular/JacobiComplex.pm
+lib/Math/RiceMath/EllipticModular/LSeries.pm
 lib/Math/RiceMath/EllipticModular/Modular.pm
 lib/Math/RiceMath/EllipticModular/ModularGroup.pm
 lib/Math/RiceMath/EllipticModular/Nome.pm
@@ -26,9 +28,11 @@ t/15-jacobi_complex.t
 t/16-nome.t
 t/17-modular.t
 t/18-uncertain.t
+t/19-curve.t
 t/20-docs.t
 t/21-dist.t
 t/22-pod.t
+t/fixtures/curve.tsv
 t/fixtures/e2.tsv
 t/fixtures/e2_f32.tsv
 t/fixtures/incomplete.tsv

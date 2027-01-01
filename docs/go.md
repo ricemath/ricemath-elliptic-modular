@@ -404,7 +404,7 @@ bound and their mutual bound of twice that tolerance.
 ## Forms with uncertainty that are not in this language yet
 
 These Rust forms return marginal real-field deviations or measure the Euler exponent.
-The C interface and its language bindings need a separate representation for these results.
+The C interface and its language bindings expose these forms in a separate update.
 
 | Rust name | Reason |
 | --- | --- |

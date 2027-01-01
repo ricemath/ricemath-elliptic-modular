@@ -1,0 +1,1 @@
+- Recheck the independent verification evidence; close the public-module API finding and retain grade B for unproved coverage and the historical scope contradiction. Add a final-grade regression check.

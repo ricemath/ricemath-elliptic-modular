@@ -67,7 +67,11 @@ const EXCEPTIONS: &[(&str, &str)] = &[
     ),
 ];
 
-/// Names of the double-precision functions in the C header, without the `rm_elliptic_` prefix.
+const NUMBER_FORMS: [&str; 3] = ["_f32", "_ratio", "_i64"];
+
+/// Names of the plain functions in the C header, without the `rm_elliptic_` prefix.
+/// Number forms belong to each language's own task, as documented in the coverage table.
+/// A suffix alone does not make a function a form: its plain function must exist.
 fn header_names(header: &str) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for line in header.lines() {
@@ -80,11 +84,20 @@ fn header_names(header: &str) -> BTreeSet<String> {
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
             .collect();
         let after = &rest[name.len()..];
-        if after.starts_with('(') && !name.ends_with("_f32") && !name.is_empty() {
+        if after.starts_with('(') && !name.is_empty() {
             names.insert(name);
         }
     }
     names
+        .iter()
+        .filter(|name| {
+            !NUMBER_FORMS.iter().any(|ending| {
+                name.strip_suffix(ending)
+                    .is_some_and(|plain| names.contains(plain))
+            })
+        })
+        .cloned()
+        .collect()
 }
 
 /// Names of the Excel functions: `export function NAME(`.
@@ -284,4 +297,36 @@ fn batch_simd_decisions_cover_selected_functions() {
         );
     }
     assert!(page.contains("No batch speed was measured in this run."));
+}
+/// Given form-like suffixes, only names with a declared plain function are deferred.
+#[test]
+fn number_forms_require_a_plain_header_function() {
+    let header = "int32_t rm_elliptic_example(double x);\n\
+                  int32_t rm_elliptic_example_f32(float x);\n\
+                  int32_t rm_elliptic_example_ratio(rm_ratio x);\n\
+                  int32_t rm_elliptic_example_i64(int64_t x);\n\
+                  int32_t rm_elliptic_orphan_f32(float x);\n\
+                  int32_t rm_elliptic_orphan_ratio(rm_ratio x);\n\
+                  int32_t rm_elliptic_orphan_i64(int64_t x);";
+    let expected: BTreeSet<String> = ["example", "orphan_f32", "orphan_ratio", "orphan_i64"]
+        .into_iter()
+        .map(str::to_string)
+        .collect();
+    assert_eq!(header_names(header), expected);
+}
+
+/// Given deferred number forms, both worksheet bindings explain their absence to users.
+#[test]
+fn deferred_number_forms_have_a_documented_reason() {
+    let coverage = read("docs/language-coverage.md");
+    for language in ["excel", "excel-xll"] {
+        for ending in ["_ratio", "_i64"] {
+            let prefix = format!("| {language} | *{ending} | ");
+            let row = coverage
+                .lines()
+                .find(|line| line.starts_with(&prefix))
+                .unwrap_or_else(|| panic!("{language} needs a reason for {ending}"));
+            assert!(row.contains("The forms of this language come with its own task."));
+        }
+    }
 }

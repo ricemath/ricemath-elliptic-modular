@@ -1,0 +1,1 @@
+- Added `curve::l_series_u` for a measured real exponent, using analytic first-order propagation and retaining the nominal truncation bound separately; resolved both remaining L-series uncertainty marks.

@@ -32,6 +32,50 @@ lines of finished functions.
 | perl | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | r | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | wasm | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| ada | *_i64 | The forms of this language come with its own task. |
+| ada | *_ratio | The forms of this language come with its own task. |
+| ada | euler_factor_f32 | The forms of this language come with its own task. |
+| ada | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| cobol | *_i64 | The forms of this language come with its own task. |
+| cobol | *_ratio | The forms of this language come with its own task. |
+| cobol | euler_factor_f32 | The forms of this language come with its own task. |
+| cobol | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| csharp | *_i64 | The forms of this language come with its own task. |
+| csharp | *_ratio | The forms of this language come with its own task. |
+| csharp | euler_factor_f32 | The forms of this language come with its own task. |
+| csharp | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| excel | *_i64 | The forms of this language come with its own task. |
+| excel | *_ratio | The forms of this language come with its own task. |
+| excel | euler_factor_f32 | The forms of this language come with its own task. |
+| excel | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| excel-xll | *_i64 | The forms of this language come with its own task. |
+| excel-xll | *_ratio | The forms of this language come with its own task. |
+| excel-xll | euler_factor_f32 | The forms of this language come with its own task. |
+| excel-xll | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| fortran | *_i64 | The forms of this language come with its own task. |
+| fortran | *_ratio | The forms of this language come with its own task. |
+| fortran | euler_factor_f32 | The forms of this language come with its own task. |
+| fortran | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| go | *_i64 | The forms of this language come with its own task. |
+| go | *_ratio | The forms of this language come with its own task. |
+| go | euler_factor_f32 | The forms of this language come with its own task. |
+| go | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| java | *_i64 | The forms of this language come with its own task. |
+| java | *_ratio | The forms of this language come with its own task. |
+| java | euler_factor_f32 | The forms of this language come with its own task. |
+| java | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| matlab | *_i64 | The forms of this language come with its own task. |
+| matlab | *_ratio | The forms of this language come with its own task. |
+| matlab | euler_factor_f32 | The forms of this language come with its own task. |
+| matlab | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| perl | *_i64 | The forms of this language come with its own task. |
+| perl | *_ratio | The forms of this language come with its own task. |
+| perl | euler_factor_f32 | The forms of this language come with its own task. |
+| perl | sato_tate_angle_f32 | The forms of this language come with its own task. |
+| r | *_i64 | The forms of this language come with its own task. |
+| r | *_ratio | The forms of this language come with its own task. |
+| r | euler_factor_f32 | The forms of this language come with its own task. |
+| r | sato_tate_angle_f32 | The forms of this language come with its own task. |
 | ada | curve_add | the name is Curve.Add |
 | ada | curve_discriminant | the name is Curve.Discriminant |
 | ada | curve_double | the name is Curve.Double |

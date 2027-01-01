@@ -2656,6 +2656,7 @@ printf("%d %lld\n", (int)code, (long long)t);
 
 **In plain words:** Gives the angle whose cosine is a_p / (2 sqrt(p)), in radians. Over many primes these angles follow the Sato-Tate law.
 - **Call:** `int32_t rm_elliptic_sato_tate_angle(int64_t a_p, uint64_t p, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_sato_tate_angle_f32(int64_t a_p, uint64_t p, float *out, rm_elliptic_error_detail *detail);`
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2683,6 +2684,7 @@ printf("%d %.17g\n", (int)code, a);
 
 **In plain words:** Gives the local factor of the L-series at the prime p and the real number s. Give good = 1 for a prime of good reduction and 0 for a bad prime.
 - **Call:** `int32_t rm_elliptic_euler_factor(int64_t a_p, uint64_t p, int32_t good, double s, double *out, rm_elliptic_error_detail *detail);`
+  Single precision: `int32_t rm_elliptic_euler_factor_f32(int64_t a_p, uint64_t p, int32_t good, float s, float *out, rm_elliptic_error_detail *detail);`
 - **Inputs:** the pointer `out` must be valid. The library does not keep any pointer, and you own all the memory.
 
 | Name | Type | Unit | Meaning | Limits |
@@ -3031,6 +3033,28 @@ have no `detail` argument.
 - The result structs are `rm_elliptic_sn_cn_dn`, `rm_elliptic_sn_cn_dn_complex`, `rm_elliptic_theta` and `rm_elliptic_reduced`. Each has an `_f32` counterpart. The matrix integers are `int64_t` and `eta_root` is `uint8_t` in both precisions.
 - Pointers: a required pointer must not be null. The optional `detail` pointer may be null. You own all the memory. The library keeps no pointer after the call. The texts that the library returns (`rm_elliptic_error_kind_name`, `rm_elliptic_version`) are static: do not free them.
 - Each call is thread safe. The library has no stored state.
+- **Forms for whole numbers and ratios.** Most functions with a real input also have an `_ratio` form and an `_i64` form. `rm_ratio` holds `int64_t num` and `int64_t den`. The `_ratio` form takes an `rm_ratio` for each real input, and the `_i64` form takes an `int64_t` for each real input. Both give the result of the plain function as `double`. A ratio is rounded one time to `double`. A whole number that `double` cannot hold (above 2^53) is an error with the kind `invalid_input`; it is not rounded. A denominator of 0 is also `invalid_input`. You need the `_i64` form because C changes an `int64_t` to `double` with no message, also above 2^53. An `int32_t` goes into the `_i64` form with no loss. The function `l_series` has `_ratio` and `_i64` forms but no `_f32` form, because its result struct has only a double form. The functions with no real input (for example `l_coefficients`, `l_value_at_1`, `frobenius_trace`, `is_prime` and the point functions) have no such forms. The list of each form of each function is in `docs/number-forms.tsv`.
+
+```c
+float small;
+int32_t code = rm_elliptic_ellipk_f32(0.5f, &small, NULL);
+printf("%d %.9g\n", (int)code, (double)small);
+double k;
+rm_ratio third = {1, 3};
+code = rm_elliptic_ellipk_ratio(third, &k, NULL);
+printf("%d %.17g\n", (int)code, k);
+code = rm_elliptic_ellipk_i64(0, &k, NULL);
+printf("%d %.17g\n", (int)code, k);
+rm_ratio big = {9007199254740993LL, 1};
+code = rm_elliptic_ellipk_ratio(big, &k, NULL);
+printf("%d %s\n", (int)code, rm_elliptic_error_kind_name(rm_elliptic_error_kind(code)));
+```
+```text
+0 1.8540746
+0 1.7339168852579347
+0 1.5707963267948966
+257 invalid_input
+```
 
 The parameter convention is `m = k^2`. Theta uses `q = exp(i pi tau)`, with the
 principal fourth root for theta1 and theta2; the modular q-series use
@@ -3185,6 +3209,20 @@ int main(void)
 F = 0.7287703057, std_dev = 0.0119262, note = 0
 dF/dphi = 1.12332, dF/dm = 0.0641215
 ```
+
+## Forms with uncertainty that are not in this language yet
+
+These Rust forms return marginal real-field deviations or measure the Euler exponent.
+The C interface and its language bindings expose these forms in a separate update.
+
+| Rust name | Reason |
+| --- | --- |
+| `euler_factor_u` | not exported, the C form comes with its own task. |
+| `l_series_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |
 
 ## Release notes
 
@@ -3364,18 +3402,6 @@ theta3 error: code=514 kind=2 name=unsupported position=1 field=q reason=modulus
 ellipk error: code=3 kind=3 name=no_value
 ```
 
-## Forms with uncertainty that are not in this language yet
-
-These Rust forms return marginal real-field deviations or measure the Euler exponent.
-The C interface and its language bindings expose these forms in a separate update.
-
-| Rust name | Reason |
-| --- | --- |
-| `euler_factor_u` | not exported, the C form comes with its own task. |
-| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
-| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
-| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
-| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

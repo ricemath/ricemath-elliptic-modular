@@ -103,7 +103,7 @@ pub fn ellipe_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
     apply(input, output, crate::ellipe)
 }
 
-/// Evaluate [`crate::nome`] for a table of doubles. Use it to fill a table in one call.
+/// Evaluate [`fn@crate::nome`] for a table of doubles. Use it to fill a table in one call.
 ///
 /// # Usage
 /// Pass equally sized input and caller-owned output slices. All elements are processed.
@@ -121,7 +121,7 @@ pub fn ellipe_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
 /// ```
 ///
 /// # See also
-/// [`crate::nome`] defines the domain and computation.
+/// [`fn@crate::nome`] defines the domain and computation.
 /// Reading aid: [array programming](https://en.wikipedia.org/wiki/Array_programming).
 ///
 /// # References

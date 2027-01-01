@@ -1581,13 +1581,52 @@ lib.f64.ellipk({value: 0.5, stdDev: 0.01});   // {value, stdDev, gradient, warni
 
 ## Number types
 
-- All arguments and results are JavaScript numbers, except the curve functions: a 64-bit whole number is a `BigInt` there.
-- A complex input uses two arguments: the real part, then the imaginary part.
-- A complex result is a frozen object `{re, im}`.
-- Angles `phi` are in radians.
-- `f64` computes in double precision.
-- `f32` rounds each input to single precision, computes in single precision and widens the result.
-- Use one module instance for each thread.
+Plain calls take JavaScript numbers and return double precision results through `m.f64`.
+The existing `m.f32` calls use single precision. Both objects also expose names ending in
+`F32`, `Ratio` and `I64` where the number-form list supports them.
+
+`F32` rounds real inputs with `Math.fround` and returns single precision results.
+Complex inputs and outputs round each component. Integer parameters keep their exact values.
+A finite input that rounds to infinity is rejected by the underlying function.
+
+```js
+console.log(m.f64.ellipe(1));
+// > 1
+console.log(m.f64.ellipeF32(1));
+// > 1
+```
+
+`Ratio` takes a `bigint` or an object with `bigint` fields `num` and `den` for each real
+parameter. These can be mixed in one call. Each part must fit a signed 64-bit integer;
+a zero denominator is an error. The current functions have rounded ratio results, returned
+as numbers (or the usual result fields). The conversion rounds once to double precision.
+A whole input with magnitude above 2^53 is an error, including 2^53 + 1.
+`I64` is the integer-only form of the same conversion and takes `bigint` real parameters.
+These forms use double precision even when called through `m.f32`.
+
+```js
+console.log(m.f64.ellipeRatio({num: 1n, den: 1n}));
+// > 1
+console.log(m.f64.ellipeRatio(1n));
+// > 1
+console.log(m.f64.ellipeI64(1n));
+// > 1
+```
+
+For the complex Jacobi functions, only the real parameter `m` takes a ratio or integer;
+the real and imaginary parts of `z` remain numbers. Complex-only functions have no ratio
+or integer form, as recorded by `-` in the list. Existing curve integer inputs keep their
+`bigint` or safe-number interface, and `curveJInvariantFraction` returns an exact
+`{num, den}` with `bigint` parts. `lSeries` accepts an existing coefficient array and a
+ratio or integer for `s`; its array is passed by the present binding without a new library
+allocation. `lSeriesF32` rounds the double result fields. No new result buffer is needed.
+
+The following listed functions have no number forms here because the numbered WASM ABI
+has no entry for them: `theta1_tau`, `theta2_tau`, `theta3_tau`, `theta4_tau`,
+`check_correlation`, `propagate_std_dev`, `near_limit`, `seam`, `require_slope`, `round_once`.
+Use `thetaTauF32` for all four theta values together. The uncertainty helpers take records,
+matrices or callbacks that the present scalar ABI cannot carry. `automorphyFactor` remains
+reserved and has no number forms.
 
 ## Accuracy
 

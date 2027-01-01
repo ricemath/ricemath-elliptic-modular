@@ -1,0 +1,2 @@
+- Keep Java, C# and R coverage checks strict for plain functions while documenting C number forms assigned to each language task.
+- Preserve the C form deferrals and Ada API name mappings in the language coverage table.

@@ -1,0 +1,1 @@
+- JavaScript: generate F32, Ratio and I64 forms from the number-form table, with bigint validation, single rounding and declarations.

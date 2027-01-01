@@ -14,11 +14,15 @@ internal static class Program
         }
 
         var failures = new List<string>();
-        int rows = ReplayTest.Run(failures);
+        bool coverageOnly = args.Length > 0 && args[0] == "--coverage";
+        int rows = coverageOnly ? 0 : ReplayTest.Run(failures);
         CoverageTest.Run(failures);
-        ErrorTest.Run(failures);
-        ThreadsTest.Run(failures);
-        UncertainTest.Run(failures);
+        if (!coverageOnly)
+        {
+            ErrorTest.Run(failures);
+            ThreadsTest.Run(failures);
+            UncertainTest.Run(failures);
+        }
         if (failures.Count > 0)
         {
             foreach (string f in failures.GetRange(0, Math.Min(failures.Count, 30)))

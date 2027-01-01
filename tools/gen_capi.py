@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -494,8 +495,10 @@ def forms_test(source: str) -> str:
         def call(fn: str, args: list[str], target: str) -> str:
             return f"ffi!({fn}({', '.join(args + [target, 'ptr::null_mut()'])}))"
         body = [f"#[test]", f"fn {name}_forms() {{",
-                f"    let mut want = {zero};", f"    let mut got = {zero};",
+                f"    let mut want = {zero};",
                 f"    assert_eq!({call(plain, cases['plain'], '&mut want')}, 0);"]
+        if "ratio" in forms or "i64" in forms:
+            body += [f"    let mut got = {zero};"]
         if "ratio" in forms:
             body += [f"    assert_eq!({call(plain + '_ratio', cases['ratio'], '&mut got')}, 0);",
                      "    assert_eq!(got, want);"]
@@ -530,6 +533,15 @@ def forms_test(source: str) -> str:
     return "\n".join(out)
 
 
+def formatted(text: str) -> str:
+    """The text as rustfmt writes it, with the settings of the repository."""
+    done = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text,
+                          capture_output=True, text=True, cwd=ROOT, check=False)
+    if done.returncode != 0:
+        sys.exit(f"rustfmt failed: {done.stderr}")
+    return done.stdout
+
+
 def generate(source: str) -> str:
     """Build the header deterministically from the production Rust source."""
     constants: list[str] = []
@@ -554,8 +566,8 @@ def main() -> None:
         sys.exit("usage: python3 -I tools/gen_capi.py [--check]")
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
     header = generate(source)
-    forms = forms_rust(source)
-    calls = forms_test(source)
+    forms = formatted(forms_rust(source))
+    calls = formatted(forms_test(source))
     if sys.argv[1:]:
         if not CALLS_RS.exists() or CALLS_RS.read_text(encoding="utf-8") != calls:
             sys.exit("stale: capi/tests/number_forms_calls.rs")

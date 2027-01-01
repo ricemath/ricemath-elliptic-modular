@@ -551,7 +551,6 @@ fn whole(r: RmRatio, name: &'static str) -> Result<(), Fail> {
     }
 }
 
-#[rustfmt::skip]
 mod forms;
 pub use forms::*;
 

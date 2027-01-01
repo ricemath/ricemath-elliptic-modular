@@ -7,11 +7,11 @@ See the [Excel guide](../docs/excel.md) for installation, formulas and examples.
 
 These C functions cannot be called through the current WebAssembly boundary:
 
-| C function | Technical reason |
-| --- | --- |
-| `automorphy_factor` | The wrapper's `automorphyFactor` entry is reserved, accepts no reduced-record argument and returns `BAD_CALL` (100). |
-| `reduce_max_steps` | The WebAssembly ABI and wrapper expose no reduction-step limit accessor or constant. The C `size_t` accessor cannot be called from Office.js. |
-| `theta_q_max` | The WebAssembly ABI and wrapper expose no theta nome limit accessor or constant. The C `double` accessor cannot be called from Office.js. |
+| C function          | Technical reason                                                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `automorphy_factor` | The wrapper's `automorphyFactor` entry is reserved, accepts no reduced-record argument and returns `BAD_CALL` (100).                          |
+| `reduce_max_steps`  | The WebAssembly ABI and wrapper expose no reduction-step limit accessor or constant. The C `size_t` accessor cannot be called from Office.js. |
+| `theta_q_max`       | The WebAssembly ABI and wrapper expose no theta nome limit accessor or constant. The C `double` accessor cannot be called from Office.js.     |
 
 The [language coverage table](../docs/language-coverage.md) records these reasons.
 `REDUCE_TAU` still returns its seven numeric values as a row of cells.

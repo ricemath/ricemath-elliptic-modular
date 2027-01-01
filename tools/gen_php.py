@@ -476,19 +476,30 @@ def replace_block(text: str, tag: str, content: str) -> str:
     return text[: start + len(begin)] + content + text[stop:]
 
 
+LATER_F32 = {"rm_elliptic_euler_factor_f32", "rm_elliptic_sato_tate_angle_f32"}
+
+
+def later_form(cname: str) -> bool:
+    """True for a C form that PHP gets with its own task: `_ratio`, `_i64` and the new `_f32`."""
+    return cname.endswith(("_ratio", "_i64")) or cname in LATER_F32
+
+
 def build_outputs() -> dict[Path, str]:
     """Return the text of each generated file."""
     texts = [h.read_text(encoding="utf-8") for h in HEADERS]
     structs, funcs = parse_headers(texts)
     known = {s.cname: s for s in structs}
+    declared = funcs
+    # The forms of this language come with its own task: no wrapper for the new C forms yet.
+    funcs = [f for f in funcs if not later_form(f.cname)]
     methods = [make_method(f, known) for f in funcs]
     readme = PHP_DIR / "README.md"
     page = readme.read_text(encoding="utf-8")
     page = replace_block(page, "table", table(funcs, methods))
     page = replace_block(page, "sections", sections(funcs, methods))
     return {
-        PHP_DIR / "src/declarations.h": declarations(structs, funcs),
-        PHP_DIR / "src/Types.php": types_php(structs),
+        PHP_DIR / "src/declarations.h": declarations(structs, declared),
+        PHP_DIR / "src/Types.php": types_php([s for s in structs if s.cname != "rm_ratio"]),
         PHP_DIR / "src/Elliptic.php": elliptic_php(methods),
         readme: page,
     }

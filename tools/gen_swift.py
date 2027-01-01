@@ -214,6 +214,14 @@ def parse_params(text: str) -> tuple[Param, ...]:
     return tuple(out)
 
 
+def later_form(cname: str) -> bool:
+    """True for a C form that Swift gets with its own task: `_ratio`, `_i64` and the new `_f32`."""
+    return cname.endswith(("_ratio", "_i64")) or cname in {
+        "rm_elliptic_euler_factor_f32",
+        "rm_elliptic_sato_tate_angle_f32",
+    }
+
+
 def parse_headers() -> list[Func]:
     """Return the functions of the two headers, in order."""
     funcs = []
@@ -226,6 +234,8 @@ def parse_headers() -> list[Func]:
                 continue
             decl = re.match(rf"([a-z_0-9 ]+?\**) ?\*?({PREFIX}\w+)\((.*)\);$", line)
             if decl and "typedef" not in line:
+                if later_form(decl.group(2)):
+                    continue  # the forms of this language come with its own task
                 ret = decl.group(1).strip()
                 funcs.append(Func(decl.group(2), ret, parse_params(decl.group(3)), doc))
     return funcs

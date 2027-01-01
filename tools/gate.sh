@@ -673,7 +673,7 @@ mkdir -p target/wheel-run
   cd target/wheel-run
   unset PYTHONPATH RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR
   VENV_PY="$ROOT_DIR/target/wheel-venv/bin/python"
-  "$VENV_PY" -I -c 'import pathlib, sys, pyrmathellipticmodular as m; b = m._backend; p = pathlib.Path(b.__file__) if b else None; sys.exit(0 if b is not None and b.__name__ == "pyrmathellipticmodular._native_pyo3" and "wheel-venv" in str(p) and p.suffix in (".so", ".pyd") else f"the compiled module from the wheel is not in use: {b}")'
+  "$VENV_PY" -I -c 'import pathlib, struct, sys, sysconfig, pyrmathellipticmodular as m; b = m._backend; p = pathlib.Path(b.__file__).resolve() if b else None; site = pathlib.Path(sysconfig.get_path("platlib")).resolve(); sys.exit(0 if b is not None and b.__name__ == "pyrmathellipticmodular._native_pyo3" and p.is_relative_to(site) and p.suffix in (".so", ".pyd") and struct.pack("d", m.ellipk(0.5)) == struct.pack("d", b.ellipk(0.5)) else f"the compiled module from the wheel is not in use: {b}")'
   # The C library is not in the wheel; the replay also runs the ctypes layer over the gate build.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_ELLIPTIC_MODULAR_REQUIRE_PYO3=wheel \
     RICEMATH_ELLIPTIC_MODULAR_LIB="$ROOT_DIR/target/release/libricemath_elliptic_modular_capi.so" \
@@ -720,9 +720,11 @@ jar_listing="$jar_dir/jar-listing.txt"
 jar tf "$jar_dir/ricemath-elliptic-modular.jar" > "$jar_listing"
 grep -q "native/linux-$jar_arch/libricemath_elliptic_modular_capi.so" "$jar_listing"
 find java/src/test -name '*.java' -print0 | xargs -0 javac -Xlint:all -Werror -cp "$jar_dir/ricemath-elliptic-modular.jar" -d "$jar_dir/test"
-# ErrorTest runs above on the classes with no jar library: its failed load names the platform and the property.
-env -u RICEMATH_ELLIPTIC_MODULAR_LIB -u LD_LIBRARY_PATH \
-  java --enable-native-access=ALL-UNNAMED -cp "$jar_dir/ricemath-elliptic-modular.jar:$jar_dir/test" com.ricemath.ellipticmodular.ReplayTest
+# ErrorTest checks the failed load on classes above and the fallback to the jar library here.
+for java_test in ReplayTest ErrorTest; do
+  env -u RICEMATH_ELLIPTIC_MODULAR_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    java --enable-native-access=ALL-UNNAMED -cp "$jar_dir/ricemath-elliptic-modular.jar:$jar_dir/test" "com.ricemath.ellipticmodular.$java_test"
+done
 
 step "R package r/: C reference program, R CMD INSTALL of a copy, testthat"
 r_build="$(mktemp -d)"

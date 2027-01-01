@@ -1,0 +1,1 @@
+- Add generated Python number-type dispatch: checked integers and fractions, automatic numpy.float32 selection without importing numpy, table-driven examples and public input type hints.

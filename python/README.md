@@ -1631,12 +1631,50 @@ True
 The [Python guide](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/python.md) explains how the package finds its compiled core.
 
 ## Number types
-- Real arguments are Python `float`. An `int` is also accepted.
-- Complex arguments are Python `complex`. A real value is also accepted.
-- Positional and named arguments both work.
-- The result classes `SnCnDn`, `SnCnDnComplex`, `Theta` and `Reduced` are frozen.
-- The `float` result is the 64-bit value of the core, with the sign of zero. The `_f32` result is a 32-bit value, widened to a Python `float` without change.
-- `em.__version__` gives the version of the compiled core.
+
+Keep the same function name. Plain `float` arguments retain the original 64-bit
+calculation. An `int` or `fractions.Fraction` uses the rounded ratio form;
+fractions round once to a float before the compiled calculation. Whole values
+above `2**53` raise `ValueError`, including when mixed with a float. A `bool`
+is refused in a real argument. Integer flags such as `good` keep their meaning.
+All ratio forms in the current table are rounded, so none returns an exact
+fraction. A future exact form returns `fractions.Fraction`.
+
+```python
+from fractions import Fraction
+import pyrmathellipticmodular as em
+
+print(em.ellipk(0.5))  # 1.8540746773013717
+print(em.ellipk(0))  # 1.5707963267948966
+print(em.ellipk(Fraction(1, 2)))  # 1.8540746773013717
+```
+```text
+1.8540746773013717
+1.5707963267948966
+1.8540746773013717
+```
+
+When every real argument is `numpy.float32`, the same name selects the 32-bit
+calculation. The package never imports numpy. Existing explicit `_f32` names
+remain available and return Python floats, complex numbers or records.
+For example, after `import numpy as np`, `em.ellipk(np.float32(0.5))` returns
+`1.8540745973587036`. Values outside the finite f32 range raise an error.
+A mixture of float32 and ordinary floats uses 64-bit arithmetic.
+
+Complex-only functions have no ratio form: complex values are not scalar ratios.
+For complex Jacobi functions, only the real parameter `m` selects a number form.
+`l_series` retains its caller-provided list and its `(value, tail_bound)` result;
+its ratio form applies only to `s`. It has no f32 form because the present C
+binding exposes only the double-valued record. `sato_tate_angle` has only integer
+inputs, so its name cannot select f32 by a real argument type. Use its ordinary
+float result. `euler_factor` selects f32 from `s` and keeps its integer flags.
+
+The present binding has no separate `theta1_tau`, `theta2_tau`, `theta3_tau` or
+`theta4_tau` entry: `theta_tau` returns all four values as a record instead.
+The Rust helpers `check_correlation`, `propagate_std_dev`, `near_limit`, `seam`,
+`require_slope` and `round_once` have no public Python scalar entry. Correlation
+matrices and propagation arrays stay in the existing measured-number binding;
+these helpers do not introduce new number forms here.
 
 ## Uncertain numbers
 

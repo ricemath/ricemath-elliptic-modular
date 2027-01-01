@@ -5,8 +5,10 @@ ctypes layer over the C library. Both have the same names, signatures and error 
 """
 
 import importlib
+from collections.abc import Callable
 
 from . import _batch, _curve, _records, _table, _uncertain
+from ._number_forms import _install
 
 _RECORDS = {
     "SnCnDn": _records.SnCnDn,
@@ -21,6 +23,7 @@ _RECORDS = {
     "UnavailableError": _uncertain.UnavailableError,
 }
 __all__: list[str]
+_exports: dict[str, Callable]
 try:
     _backend = importlib.import_module("._native_pyo3", __name__)
 except ImportError:
@@ -62,10 +65,11 @@ else:
         | {e.__name__: e for e in _errors.ERRORS}
         | _functions.EXPORTED
     )
+_exports = _exports | {name: getattr(_curve, name) for name in _curve.__all__}
+_install(_exports)
 for _name in _uncertain.SCOPE:  # the uncertain path runs only after the plain call raised TypeError
     for _suffix in ("",):
         _exports[_name] = _uncertain.wrap(_name, _exports[_name], _table.FUNCTIONS[_name].split())
 
-_exports = _exports | {name: getattr(_curve, name) for name in _curve.__all__}
 _exports |= {name: getattr(_batch, name) for name in _batch.__all__}
 globals().update(_exports, __all__=list(_exports))

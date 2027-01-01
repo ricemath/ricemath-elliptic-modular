@@ -1,7 +1,6 @@
 package com.ricemath.ellipticmodular;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -79,7 +78,9 @@ public final class ErrorTest {
         check(!Elliptic.version().isEmpty(), "version");
         check(Elliptic.thetaQMax() > 0.5 && Elliptic.reduceMaxSteps() > 0, "limits");
 
-        // A load that cannot work names the property and the file.
+        // An invalid property falls back to a packed library, or reports the failed load.
+        String resource = "/native/" + Native.platform() + "/" + Native.fileName();
+        boolean packed = Native.class.getResource(resource) != null;
         String java = Path0.javaBin();
         ProcessBuilder pb = new ProcessBuilder(List.of(java, "--enable-native-access=ALL-UNNAMED",
                 "-Dricemath.elliptic-modular.lib=/nonexistent/none.so", "-cp", System.getProperty("java.class.path"),
@@ -87,14 +88,17 @@ public final class ErrorTest {
         Map<String, String> env = pb.environment();
         env.remove("RICEMATH_ELLIPTIC_MODULAR_LIB");
         env.remove("LD_LIBRARY_PATH");
+        env.remove("DYLD_LIBRARY_PATH");
         pb.redirectErrorStream(true);
         Process p = pb.start();
         String out = new String(p.getInputStream().readAllBytes());
-        p.waitFor();
-        List<String> need = new ArrayList<>(List.of("ricemath.elliptic-modular.lib", "RICEMATH_ELLIPTIC_MODULAR_LIB",
-                System.mapLibraryName("ricemath_elliptic_modular_capi"), Native.platform()));
-        for (String s : need) {
-            check(out.contains(s), "load message lacks " + s + ": " + out);
+        check(p.waitFor() == 0, "probe failed: " + out);
+        if (packed) {
+            check(out.lines().anyMatch("LOADED"::equals), "jar library did not load: " + out);
+        } else {
+            for (String s : List.of(Native.PROPERTY, Native.ENVIRONMENT, Native.fileName(), Native.platform())) {
+                check(out.contains(s), "load message lacks " + s + ": " + out);
+            }
         }
         System.out.println("ErrorTest ok");
     }

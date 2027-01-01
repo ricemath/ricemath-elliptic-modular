@@ -45,7 +45,7 @@ The jar will hold the C library for each platform: Linux x86_64, Linux aarch64, 
 
 The loader copies the library from `native/<os>-<arch>/` in the jar to a private temporary folder of the process, loads it, and removes it when the process ends.
 
-The package finds the C library in this order: the system property `ricemath.elliptic-modular.lib`, the environment variable `RICEMATH_ELLIPTIC_MODULAR_LIB`, then the platform library path. Start the JVM with `--enable-native-access=ALL-UNNAMED`.
+The package finds the C library in this order: the system property `ricemath.elliptic-modular.lib`, the environment variable `RICEMATH_ELLIPTIC_MODULAR_LIB`, the library for the platform in the jar, then the system library path. If an attempt fails, the loader tries the next location. Start the JVM with `--enable-native-access=ALL-UNNAMED`.
 
 ## Quick start
 

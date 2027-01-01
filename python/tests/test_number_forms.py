@@ -113,22 +113,16 @@ def test_euler_single() -> None:
 def _example(name: str) -> tuple:
     text = FORMS[name]["example"]
     if not text:
-        return (
-            (0.2j, 0.1 + 0j)
-            if name.startswith("theta") and name != "theta_tau"
-            else (
-                (0.2j, 1j)
-                if name
-                in {
-                    "theta_tau",
-                    "weierstrass_p",
-                    "weierstrass_p_prime",
-                    "weierstrass_zeta",
-                    "weierstrass_sigma",
-                }
-                else (1j,)
-            )
-        )
+        if name.startswith("theta") and name != "theta_tau":
+            return (0.2j, 0.1 + 0j)
+        pairs = {
+            "theta_tau",
+            "weierstrass_p",
+            "weierstrass_p_prime",
+            "weierstrass_zeta",
+            "weierstrass_sigma",
+        }
+        return (0.2j, 1j) if name in pairs else (1j,)
     text = re.sub(r"Complex::new\(([^,]+), ([^)]+)\)", r"complex(\1, \2)", text)
     text = text.replace("_f64", "").replace("&[", "[").replace("true", "1")
     # Complex construction is the sole non-literal syntax in the source examples.
@@ -142,36 +136,58 @@ def _example(name: str) -> tuple:
 
 @pytest.mark.parametrize("name", list(FORMS))
 def test_each_table_example(name: str) -> None:
-    """Given each table example, when called in its forms, then native results agree."""
-    form = FORMS[name]
-    args = _example(name)
+    """Given each plain example, when dispatched, then the original binding result agrees."""
     function = getattr(em, name)
-    signature = inspect.signature(function)
-    bound = signature.bind(*args)
-    plain = function(*args)
-    if form["ratio"] != "-":
-        for parameter in form["real"]:
-            bound.arguments[parameter] = Fraction(bound.arguments[parameter])
-        assert function(*bound.args, **bound.kwargs) == plain
-        for parameter in form["real"]:
-            bound.arguments[parameter] = int(bound.arguments[parameter])
-        floats = {k: float(v) if k in form["real"] else v for k, v in bound.arguments.items()}
-        try:
-            expected = function(**floats)
-        except em.EllipticModularError as error:
-            with pytest.raises(type(error)):
-                function(*bound.args, **bound.kwargs)
-        else:
-            assert function(*bound.args, **bound.kwargs) == expected
-    if form["f32"] != "-" and name + "_f32" in em.__all__:
-        bound = signature.bind(*args)
-        if importlib.util.find_spec("numpy") is None:
-            getattr(em, name + "_f32")(*bound.args, **bound.kwargs)
-            return
-        np = importlib.import_module("numpy")
-        for parameter in form["real"]:
-            bound.arguments[parameter] = np.float32(bound.arguments[parameter])
-        single = getattr(em, name + "_f32")(*bound.args, **bound.kwargs)
-        if form["real"]:
-            assert function(*bound.args, **bound.kwargs) == single
+    args = _example(name)
+    assert function(*args) == inspect.unwrap(function)(*args)
+
+
+@pytest.mark.parametrize("name", [n for n, f in FORMS.items() if f["ratio"] != "-"])
+def test_each_fraction_example(name: str) -> None:
+    """Given a table example, when its real inputs are fractions, then plain results agree."""
+    function = getattr(em, name)
+    args = _example(name)
+    bound = inspect.signature(function).bind(*args)
+    for parameter in FORMS[name]["real"]:
+        bound.arguments[parameter] = Fraction(bound.arguments[parameter])
+    assert function(*bound.args, **bound.kwargs) == function(*args)
+
+
+@pytest.mark.parametrize("name", [n for n, f in FORMS.items() if f["ratio"] != "-"])
+def test_each_integer_example(name: str) -> None:
+    """Given integer real inputs, when dispatched, then plain values or errors agree."""
+    function = getattr(em, name)
+    bound = inspect.signature(function).bind(*_example(name))
+    for parameter in FORMS[name]["real"]:
+        bound.arguments[parameter] = int(bound.arguments[parameter])
+    floats = {k: float(v) if k in FORMS[name]["real"] else v for k, v in bound.arguments.items()}
+    try:
+        expected = function(**floats)
+    except em.EllipticModularError as error:
+        with pytest.raises(type(error)):
+            function(*bound.args, **bound.kwargs)
+    else:
+        assert function(*bound.args, **bound.kwargs) == expected
+
+
+@pytest.mark.parametrize("name", [n for n, f in FORMS.items() if f["f32"] != "-"])
+def test_each_float32_example(name: str) -> None:
+    """Given a table example in float32, when dispatched, then native f32 results agree."""
+    if name + "_f32" not in em.__all__:
+        return  # The page documents names without an explicit f32 binding.
+    function = getattr(em, name)
+    bound = inspect.signature(function).bind(*_example(name))
+    if importlib.util.find_spec("numpy") is None:
+        getattr(em, name + "_f32")(*bound.args, **bound.kwargs)
+        return
+    np = importlib.import_module("numpy")
+    for parameter in FORMS[name]["real"]:
+        bound.arguments[parameter] = np.float32(bound.arguments[parameter])
+    single = getattr(em, name + "_f32")(*bound.args, **bound.kwargs)
+    if FORMS[name]["real"]:
+        assert function(*bound.args, **bound.kwargs) == single
+
+
+def test_exports_keep_existing_names() -> None:
+    """Given type dispatch, when exports are read, then no ratio or integer name is added."""
     assert not any(n.endswith(("_ratio", "_i64")) for n in em.__all__)

@@ -14,6 +14,8 @@ const bound: Readonly<Record<string, (...args: never[]) => unknown>> = functions
 function requireBindings(members: readonly string[], bindings: typeof bound): void {
   for (const member of members) {
     if (member === "call" || member === "automorphyFactor") continue;
+    // Office.js cells cannot carry bigint ratio records; F32 has no separate worksheet precision type.
+    if (/(F32|Ratio|I64)$/.test(member)) continue;
     const name = member
       .replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
       .replace("at1", "at_1");

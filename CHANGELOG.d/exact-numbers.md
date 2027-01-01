@@ -1,0 +1,2 @@
+- Add a standard-library exact-number checker with in-memory self-tests and a gate step for 14 existing handwritten Rust files; leave five files with 18 refused literals outside the scope.
+- Document exact-number arithmetic, citation and limit marks, and the requirement to add new source files with new functions to the checked scope.

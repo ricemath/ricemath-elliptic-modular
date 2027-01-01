@@ -2,3 +2,4 @@ I will read the repository plan and the named function sources before writing th
 I will preserve the requested checker and connect it through the gate parts.
 I will run focused documentation checks; the factory owns the full gate run.
 I will keep source changes limited to what the task requires.
+The supplied checker fails on exactly the six requested names before the explanations exist; no deferred list is needed.

@@ -720,9 +720,11 @@ jar_listing="$jar_dir/jar-listing.txt"
 jar tf "$jar_dir/ricemath-elliptic-modular.jar" > "$jar_listing"
 grep -q "native/linux-$jar_arch/libricemath_elliptic_modular_capi.so" "$jar_listing"
 find java/src/test -name '*.java' -print0 | xargs -0 javac -Xlint:all -Werror -cp "$jar_dir/ricemath-elliptic-modular.jar" -d "$jar_dir/test"
-# ErrorTest runs above on the classes with no jar library: its failed load names the platform and the property.
-env -u RICEMATH_ELLIPTIC_MODULAR_LIB -u LD_LIBRARY_PATH \
-  java --enable-native-access=ALL-UNNAMED -cp "$jar_dir/ricemath-elliptic-modular.jar:$jar_dir/test" com.ricemath.ellipticmodular.ReplayTest
+# ErrorTest checks the failed load on classes above and the fallback to the jar library here.
+for java_test in ReplayTest ErrorTest; do
+  env -u RICEMATH_ELLIPTIC_MODULAR_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    java --enable-native-access=ALL-UNNAMED -cp "$jar_dir/ricemath-elliptic-modular.jar:$jar_dir/test" "com.ricemath.ellipticmodular.$java_test"
+done
 
 step "R package r/: C reference program, R CMD INSTALL of a copy, testthat"
 r_build="$(mktemp -d)"

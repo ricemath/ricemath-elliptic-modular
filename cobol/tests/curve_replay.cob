@@ -37,7 +37,7 @@ copy RMELLIPT.
 01 ws-real comp-2.
 01 ws-s comp-2.
 01 ws-expected comp-2.
-01 ws-tolerance comp-2 value 1e-12.
+01 ws-tolerance comp-2 value 1.0E-12.
 01 ws-kind pic x(20).
 01 ws-fields.
     05 ws-field pic x(80) occurs 12 times.

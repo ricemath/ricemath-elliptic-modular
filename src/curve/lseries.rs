@@ -191,10 +191,18 @@ pub fn euler_factor_u(
     let value = euler_factor(a_p, p, good, s.value())?;
     let lp = libm::log(u64_to_f64(p));
     let t = i64_to_f64(a_p) * libm::exp(-s.value() * lp);
-    let q = if good { libm::exp((1.0 - 2.0 * s.value()) * lp) } else { 0.0 };
+    let q = if good {
+        libm::exp((1.0 - 2.0 * s.value()) * lp)
+    } else {
+        0.0
+    };
     let gradient = -lp * (t - 2.0 * q) * value * value;
     let std_dev = propagate_std_dev(&[gradient], &[s.std_dev()], None)?;
-    Ok(Uncertain { value, std_dev, warning: None })
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
 }
 
 /// The smallest prime factor of `n >= 2`.

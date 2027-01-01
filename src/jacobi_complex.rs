@@ -287,13 +287,23 @@ pub fn jacobi_sn_cn_dn_complex_u<T: Float>(
     m: crate::uncertain::Measured<T>,
 ) -> Result<[crate::uncertain::Uncertain<T>; 6], crate::uncertain::UncertainError> {
     use crate::uncertain::Uncertain;
-    let (sn, cn, dn) = jacobi_sn_cn_dn_complex(Complex::new(z_re.value(), z_im.value()), m.value())?;
-    let x = [z_re.value().to_f64(), z_im.value().to_f64(), m.value().to_f64()];
-    let u = [z_re.std_dev().to_f64(), z_im.std_dev().to_f64(), m.std_dev().to_f64()];
+    let (sn, cn, dn) =
+        jacobi_sn_cn_dn_complex(Complex::new(z_re.value(), z_im.value()), m.value())?;
+    let x = [
+        z_re.value().to_f64(),
+        z_im.value().to_f64(),
+        m.value().to_f64(),
+    ];
+    let u = [
+        z_re.std_dev().to_f64(),
+        z_im.std_dev().to_f64(),
+        m.std_dev().to_f64(),
+    ];
     let f = |x: &[f64; 3]| {
         let [re, im, m] = *x;
         jacobi_sn_cn_dn_complex(Complex::new(re, im), m)
-            .ok().map(|(sn, cn, dn)| [sn.re, sn.im, cn.re, cn.im, dn.re, dn.im])
+            .ok()
+            .map(|(sn, cn, dn)| [sn.re, sn.im, cn.re, cn.im, dn.re, dn.im])
     };
     let (std_dev, warning) = crate::numeric_slope::std_devs(f, &["z.re", "z.im", "m"], &x, &u)?;
     let values = [sn.re, sn.im, cn.re, cn.im, dn.re, dn.im];

@@ -17,7 +17,11 @@ BATCH_SECTION = (
     "double buffers, lengths and a first-error index. Their C# methods are deferred:\n\n"
     "| Method | Reason |\n| --- | --- |\n"
     + "\n".join(
-        "| `" + "".join(part.capitalize() for part in name.split("_")) + "` | " + BATCH_REASON + " |"
+        "| `"
+        + "".join(part.capitalize() for part in name.split("_"))
+        + "` | "
+        + BATCH_REASON
+        + " |"
         for name in BATCH_NAMES
     )
 )
@@ -39,9 +43,7 @@ if sys.argv[1:] == ["--batch-only"]:
     sys.exit(0)
 
 ROOT = pathlib.Path()
-HEADER = (
-    (ROOT / "capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
-)
+HEADER = (ROOT / "capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
 FUNCS = (ROOT / cp.FUNCTIONS).read_text(encoding="utf-8").split("\n")
 URL = "https://github.com/ricemath/ricemath-elliptic-modular/tree/main/csharp"
 
@@ -64,9 +66,7 @@ for ln in HEADER:
     m = re.match(r"^[\w ]+\*? ?rm_elliptic_(\w+)\(", ln)
     if m and not m.group(1).endswith("_f32"):
         names.append(m.group(1))
-        if pend and not m.group(1).startswith(
-            ("theta_q", "reduce_max", "error_", "version")
-        ):
+        if pend and not m.group(1).startswith(("theta_q", "reduce_max", "error_", "version")):
             comments[m.group(1)] = pend
 
 # sections of functions.md by normalised name
@@ -181,9 +181,7 @@ w("0.4742156227118206 0.8804087364264624 0.9656789647459512")
 w("0.1.2")
 w("```")
 w("")
-w(
-    "The first line is K(0.5), the complete elliptic integral of the first kind at m = 0.5."
-)
+w("The first line is K(0.5), the complete elliptic integral of the first kind at m = 0.5.")
 w("")
 w("## Precision")
 w("")
@@ -324,7 +322,7 @@ w("Uncertain call (`Measured.Exact(x)` is an exact input):")
 w("")
 w("```csharp")
 w("Uncertain k = Elliptic.Ellipk(new Measured(0.5, 0.01));")
-w("Console.WriteLine(k.Value + \" +/- \" + k.StdDev);")
+w('Console.WriteLine(k.Value + " +/- " + k.StdDev);')
 w("```")
 w("")
 w(

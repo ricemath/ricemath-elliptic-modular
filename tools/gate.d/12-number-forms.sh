@@ -3,4 +3,4 @@ python3 -I tools/gen_number_forms.py --check --complete
 
 step "JavaScript number forms: generated files and coverage"
 python3 -I tools/gen_wasm_number_forms.py --check
-# The WASM build and native fixture replay run later in the gate.
+node wasm/tests/number-forms.mjs target/wasm/elliptic-modular.wasm

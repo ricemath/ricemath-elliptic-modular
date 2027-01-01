@@ -19,6 +19,26 @@ deferred_form <- function(name, declared) {
   eligible && base %in% declared
 }
 
+# These four buffer adapters are separate from R's scalar API.
+deferred_batches <- c("ellipe_batch", "ellipk_batch", "nome_batch", "parameter_from_nome_batch")
+batch_reason <- "the other languages get the batch calls with a later task"
+deferred_batch <- function(name, declared) {
+  name %in% deferred_batches && sub("_batch$", "", name) %in% declared
+}
+
+test_that("batch exclusions name their scalar functions and documented reasons", {
+  declared <- c("ellipe", "ellipk", "nome", "parameter_from_nome")
+  page <- readLines(file.path(root, "r", "README.md"))
+  for (name in deferred_batches) {
+    expect_true(deferred_batch(name, declared), label = name)
+    expect_false(deferred_batch(name, character()), label = name)
+    expect_true(any(page == paste0("| `", name, "` | ", batch_reason, " |")), label = name)
+  }
+  for (name in c("ellipk", "ellipk_f32", "unknown_batch", "ellipk_batch_extra")) {
+    expect_false(deferred_batch(name, declared), label = name)
+  }
+})
+
 test_that("number form exclusions require their plain function", {
   declared <- c("ellipk", "euler_factor", "sato_tate_angle")
   for (name in c("ellipk_ratio", "ellipk_i64", "euler_factor_f32", "sato_tate_angle_f32")) {
@@ -34,7 +54,8 @@ test_that("each function of the header has an R function and a C result", {
   header <- readLines(file.path(root, "capi", "include", "ricemath_elliptic.h"))
   pattern <- "^[A-Za-z0-9_ ]+[ *]rm_elliptic_([a-z0-9_]+)\\(.*"
   names <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
-  deferred <- vapply(names, deferred_form, logical(1), declared = names)
+  deferred <- vapply(names, deferred_form, logical(1), declared = names) |
+    vapply(names, deferred_batch, logical(1), declared = names)
   coverage <- readLines(file.path(root, "docs", "language-coverage.md"))
   for (entry in c("*_ratio", "*_i64", "euler_factor_f32", "sato_tate_angle_f32")) {
     expect_true(any(coverage == paste0("| r | ", entry,

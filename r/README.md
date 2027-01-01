@@ -1158,3 +1158,15 @@ The source folder is https://github.com/ricemath/ricemath-elliptic-modular/tree/
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Batch calls
+
+The C batch functions take caller-owned double buffers, lengths and a first-error index.
+The R interface currently exposes their scalar functions:
+
+| Function | Reason |
+| --- | --- |
+| `ellipe_batch` | the other languages get the batch calls with a later task |
+| `ellipk_batch` | the other languages get the batch calls with a later task |
+| `nome_batch` | the other languages get the batch calls with a later task |
+| `parameter_from_nome_batch` | the other languages get the batch calls with a later task |

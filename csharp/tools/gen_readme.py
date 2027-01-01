@@ -10,6 +10,34 @@ import sys
 sys.path.insert(0, "tools")
 import check_pages as cp
 
+BATCH_NAMES = ("ellipe_batch", "ellipk_batch", "nome_batch", "parameter_from_nome_batch")
+BATCH_REASON = "the other languages get the batch calls with a later task"
+BATCH_SECTION = (
+    "C# methods evaluate one set of numbers per call. The C batch functions take caller-owned "
+    "double buffers, lengths and a first-error index. Their C# methods are deferred:\n\n"
+    "| Method | Reason |\n| --- | --- |\n"
+    + "\n".join(
+        "| `" + "".join(part.capitalize() for part in name.split("_")) + "` | " + BATCH_REASON + " |"
+        for name in BATCH_NAMES
+    )
+)
+
+# Update the batch section alone on a page whose other sections are maintained separately.
+if sys.argv[1:] == ["--batch-only"]:
+    page = pathlib.Path("csharp/README.md")
+    text = page.read_text(encoding="utf-8")
+    text, count = re.subn(
+        r"(?:The C header has no function that takes a slice|C# methods evaluate one set of numbers).*?(?=\n\n## F# example)",
+        lambda _: BATCH_SECTION,
+        text,
+        count=1,
+        flags=re.DOTALL,
+    )
+    if count != 1:
+        sys.exit("csharp/README.md: batch section not found")
+    page.write_text(text, encoding="utf-8")
+    sys.exit(0)
+
 ROOT = pathlib.Path()
 HEADER = (
     (ROOT / "capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
@@ -208,11 +236,7 @@ w(
     "no text lookup is needed."
 )
 w("")
-w(
-    "The C header has no function that takes a slice and no function that takes a callback, "
-    "so no method takes a `ReadOnlySpan` or a delegate. A call is one set of numbers in "
-    "and one result out."
-)
+w(BATCH_SECTION)
 w("")
 w("## F# example")
 w("")
@@ -272,7 +296,7 @@ w(
 )
 w("")
 for n in names:
-    if n.startswith("error_kind"):
+    if n.startswith("error_kind") or n in BATCH_NAMES:
         continue
     key = cp.norm(n)
     w("### " + pascal_name(n))

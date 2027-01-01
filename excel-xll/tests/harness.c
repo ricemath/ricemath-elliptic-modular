@@ -21,9 +21,9 @@
 #define TYPES_U3 "QBBBBBB$"
 #define TYPES_U4 "QBBBBBBBB$"
 static unsigned registrations, frees, failures;
-static int seen[80];
-#define PLAIN_COUNT 53u
-#define TOTAL_COUNT 80u
+static int seen[83];
+#define PLAIN_COUNT 56u
+#define TOTAL_COUNT 83u
 static const char *const names[] = {
 #define UDF(name, id, shape, help, units) #id,
 #include "udf_list.h"
@@ -58,6 +58,9 @@ const char *xll_replay_types(size_t index);
 int xll_check_result(HMODULE module, const char *name, const char *types,
                      const double *args, const double *expected, size_t count);
 /* Shape metadata mirrors the ABI, not the registration coverage list. */
+#define TYPES_LIMIT "Q$"
+#define TYPES_STEPS "Q$"
+#define TYPES_VERSION "Q$"
 #define TYPES_ONE "QB$"
 #define TYPES_TWO "QBB$"
 #define TYPES_THREE "QBBB$"
@@ -157,6 +160,25 @@ static void test_three(HMODULE module, const char *name,
 #define S_REDUCE(name) SMOKE(name, REDUCE, rm_elliptic_reduced, (z, &v, NULL), v.tau.re, v.tau.im, (double)v.a, (double)v.b, (double)v.c, (double)v.d, v.eta_root)
 #define S_CPAIR(name) SMOKE(name, CPAIR, rm_elliptic_complex, (z, q, &v, NULL), v.re, v.im)
 #define S_THETA(name) SMOKE(name, THETA, rm_elliptic_theta, (z, q, &v, NULL), v.theta1.re, v.theta1.im, v.theta2.re, v.theta2.im, v.theta3.re, v.theta3.im, v.theta4.re, v.theta4.im)
+/* Given metadata getters, their worksheet calls preserve the C numbers and text. */
+#define S_LIMIT(name) \
+    static void smoke_##name(HMODULE module) { \
+        XLOPER12 *(*call)(void) = NULL; FARPROC address = symbol(module, "xll_" #name); \
+        memcpy((void *)&call, (const void *)&address, sizeof(call)); \
+        if (call != NULL) { const XLOPER12 *value = call(); \
+            check(value != NULL && value->xltype == xltypeNum && same_bits(value->val.num, rm_elliptic_##name()), "metadata: " #name); } }
+#define S_STEPS(name) \
+    static void smoke_##name(HMODULE module) { \
+        XLOPER12 *(*call)(void) = NULL; FARPROC address = symbol(module, "xll_" #name); \
+        memcpy((void *)&call, (const void *)&address, sizeof(call)); \
+        if (call != NULL) { const XLOPER12 *value = call(); \
+            check(value != NULL && value->xltype == xltypeNum && value->val.num == (double)rm_elliptic_##name(), "metadata: " #name); } }
+#define S_VERSION(name) \
+    static void smoke_##name(HMODULE module) { \
+        XLOPER12 *(*call)(void) = NULL; FARPROC address = symbol(module, "xll_" #name); \
+        memcpy((void *)&call, (const void *)&address, sizeof(call)); \
+        if (call != NULL) { const XLOPER12 *value = call(); \
+            check(value != NULL && equal_text(value, rm_elliptic_##name()), "metadata: " #name); } }
 #define UDF(name, id, shape, help, units) S_##shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -284,6 +306,6 @@ int main(int argc, char **argv) {
     test_uncertain_errors(module);
     test_lifecycle(module);
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 80 registrations, uncertain reference rows, fixture bit comparisons, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 83 registrations, uncertain reference rows, fixture bit comparisons, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

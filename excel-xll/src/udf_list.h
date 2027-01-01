@@ -52,3 +52,6 @@ UDF(theta4_prime, THETA4_PRIME, CPAIR, "theta4_prime(z, q).", "z in radians for 
 UDF(theta_tau, THETA_TAU, THETA, "theta_tau(z, tau).", "z in radians for theta; periods 1 and tau for Weierstrass; dimensionless.")
 UDF(weierstrass_zeta, WEIERSTRASS_ZETA, CPAIR, "weierstrass_zeta(z, tau).", "z in radians for theta; periods 1 and tau for Weierstrass; dimensionless.")
 UDF(weierstrass_sigma, WEIERSTRASS_SIGMA, CPAIR, "weierstrass_sigma(z, tau).", "z in radians for theta; periods 1 and tau for Weierstrass; dimensionless.")
+UDF(theta_q_max, THETA_Q_MAX, LIMIT, "Maximum supported nome modulus for the direct theta series.", "Dimensionless.")
+UDF(reduce_max_steps, REDUCE_MAX_STEPS, STEPS, "Maximum number of modular reduction steps.", "Count.")
+UDF(version, VERSION, VERSION, "C library version string.", "Text.")

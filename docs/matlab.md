@@ -174,11 +174,33 @@ The first table is the index of all public calls. Each function of the root of t
 | `rm_elliptic_sato_tate_angle` | `ricemath.ellipticmodular.sato_tate_angle(a_p, p)` | `a_p` integer array, `p` integer array | Real array |
 | `rm_elliptic_euler_factor` | `ricemath.ellipticmodular.euler_factor(a_p, p, good, s)` | `a_p` integer array, `p` integer array, `good` integer array, `s` real array | Real array |
 
+
+| `rm_elliptic_curve_is_prime` | `ricemath.ellipticmodular.curve_is_prime(n)` | Unsigned integer array | `int32` array: 1 for prime, 0 otherwise |
+| `rm_elliptic_curve_point_count` | `ricemath.ellipticmodular.curve_point_count(a, b, p)` | Signed `a, b`, unsigned `p`; broadcast arrays | `uint64` counts, scratch allocated internally |
+| `rm_elliptic_curve_point_count_bsgs` | `ricemath.ellipticmodular.curve_point_count_bsgs(a, b, p)` | Signed `a, b`, unsigned `p`; broadcast arrays | `uint64` counts, scratch allocated internally |
+| `rm_elliptic_curve_point_count_work_len` | `ricemath.ellipticmodular.curve_point_count_work_len(p)` | Unsigned integer array | `uint64` number of scratch values |
+| `rm_elliptic_l_coefficients` | `ricemath.ellipticmodular.l_coefficients(ap, bad)` | Equal-length integer vectors; `bad` flags are 0 or 1 | `int64` coefficients, same shape as `ap` |
+| `rm_elliptic_l_series` | `ricemath.ellipticmodular.l_series(coeffs, s)` | Integer coefficient vector, real scalar `s` | Double struct: `value, tail_bound` |
+| `rm_elliptic_l_value_at_1` | `ricemath.ellipticmodular.l_value_at_1(coeffs, conductor, root_number)` | Integer coefficient vector, unsigned scalar conductor, root number +1 or -1 | Double struct: `value, tail_bound` |
+| `rm_elliptic_reduce_max_steps` | `ricemath.ellipticmodular.reduce_max_steps()` | None | `uint64` reduction step limit |
+| `rm_elliptic_theta_q_max` | `ricemath.ellipticmodular.theta_q_max()` | None | Double maximum theta nome modulus |
+
 `version()` maps to the C string export and has no precision variant.
-C helpers `rm_elliptic_error_kind`, `rm_elliptic_error_kind_name`,
-`rm_elliptic_theta_q_max` and `rm_elliptic_reduce_max_steps` have no public wrappers.
+C helpers `rm_elliptic_error_kind` and `rm_elliptic_error_kind_name` have no public wrappers.
 The gateway uses the error helpers internally; its `functions` command is
 introspection, not a numerical wrapper.
+
+Use `int64` for signed integer inputs and `uint64` for unsigned integer inputs
+that exceed the exact range of double. Double and single integer inputs must be
+finite exact integers within the supported conversion range. Unsigned arguments
+reject negative inputs. These nine calls have no f32 variant.
+
+The three `l_` calls consume vectors as sequences; they do not broadcast them.
+The vector length supplies the C length arguments. `l_coefficients` uses index
+`p` for the trace at prime `p`; entries at composite indices are ignored, and
+`bad(p)` marks bad reduction. Its output has one coefficient per input entry.
+`l_series` and `l_value_at_1` return scalar structs, with the C tail bound.
+Point-count calls allocate and free their own work buffers for each curve.
 
 Sections of the main functions:
 

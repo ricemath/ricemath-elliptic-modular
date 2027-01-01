@@ -1,5 +1,15 @@
 # ricemath-elliptic-modular
 
+`ELLIPTIC.THETA_Q_MAX()` returns the direct theta-series nome modulus limit.
+`ELLIPTIC.REDUCE_MAX_STEPS()` returns the modular reduction iteration limit.
+`ELLIPTIC.VERSION()` returns the C library version as text.
+
+Curve functions require exact 64-bit integer inputs that binary64 worksheet
+number cells cannot preserve across the full C domain. The XLL has no exact
+integer text encoding; exact discriminants and fractions also need 128-bit
+results. See [language coverage](../language-coverage.md) for the individual
+exclusions and [the XLL README](../../excel-xll/README.md) for available calls.
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/perl.md) | [COBOL](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/cobol/README.md) | [Java](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/vb/README.md)
 
 ## In plain words
@@ -638,7 +648,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 ### Reduced::automorphy_factor
 
-**Not in Excel or the XLL:** These add-ins do not offer this function. It needs a `Reduced` value from `reduce_tau`, which a cell cannot hold. The Excel page gives the substitute.
+**Excel Office.js:** The WebAssembly wrapper reserves `automorphyFactor`, accepts no reduced-record argument and returns `BAD_CALL` (100). See the [Excel coverage limits](../../excel/README.md#c-api-coverage-limits). The XLL also does not offer this function because its cell interface does not accept a `Reduced` record. The Excel page gives the substitute.
 
 **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
 
@@ -712,6 +722,13 @@ The Carlson functions have no seam where the value jumps. Where a slope is infin
 This part computes with the curves y^2 = x^3 + A x + B. It gives the exact discriminant and j-invariant, adds points on the curve modulo a prime, counts the points, and turns the counts into the numbers a_p, the angles and the L-series sums. Teachers and people who plot Sato-Tate histograms use it. It lives in the module `curve` and uses whole numbers, not the real-number types of the other parts.
 
 **Languages:** The functions of this part are in Rust, Go (package `ellipticmodular`, see `docs/go.md`), Ada (`Ricemath_Elliptic_Modular.Curve`, see `docs/ada.md`), WebAssembly and JavaScript (the members `curveDiscriminant`, `curvePointCount`, `frobeniusTrace`, `lSeries` and others, with `BigInt` for 64-bit whole numbers; see `docs/wasm.md` and `wasm/js/README.md`) and Excel (`ELLIPTIC.CURVE_DISCRIMINANT`, `ELLIPTIC.CURVE_POINT_COUNT`, `ELLIPTIC.FROBENIUS_TRACE`, `ELLIPTIC.L_SERIES` and others, with text for numbers of more than 15 digits; see `docs/excel.md`). The Excel function `ELLIPTIC.L_SERIES` gives the sum and `ELLIPTIC.L_SERIES_TAIL_BOUND` gives the bound of its rest, because one cell cannot hold an infinite bound. The page of each language has the call and an example.
+
+Go names the exact operations `Curve.Discriminant`, `Curve.JInvariant` and
+`Curve.JInvariantFraction`. Its field operations are `CurveFp.IsOnCurve`, `CurveFp.Add`,
+`CurveFp.Double`, `CurveFp.Neg` and `CurveFp.ScalarMul`. Counting uses `CurveFp.PointCount`,
+`CurveFp.PointCountBSGS`, `CurveFp.PointCountLegendre` and the package function
+`PointCountWorkLen`; the primality test is `IsPrime`.
+See the [Go curve API table](../../go/README.md#curves) for the C-to-Go name mapping and input requirements.
 
 ### Curve::new
 
@@ -1839,3 +1856,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
 
+
+The [Perl curve and L-series API](../perl.md#curve-and-l-series-functions)
+exports the curve functions listed here, plus `curve_point_count_work_len` and
+`reduce_max_steps`. Perl uses array references for points (`undef` for infinity),
+Math::BigInt for exact invariants, and hash references for L-series values and tails.

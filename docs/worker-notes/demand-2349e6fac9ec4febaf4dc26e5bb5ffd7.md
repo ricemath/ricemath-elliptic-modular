@@ -3,3 +3,5 @@ I will read the repository rules and focused tests before editing the affected d
 I will preserve the batch implementation and run focused checks through the available test runner.
 The full gate is reserved for merge tests and will not be started in this session.
 The retained batch documentation is already present in both Python pages; the first mw-test call selected Cargo and rejected Python paths. I will select the Python runner explicitly and verify before changing existing content.
+Running mw-test from python/ selects the Python runner. The C shared library is building offline with two jobs so the existing documentation tests can import the package.
+The shared C library built successfully. mw-test is configured for Cargo even for Python paths; I used its bounded subprocess runner directly with an explicit focused pytest command. I am checking the retained Java coverage finding while the Python checks finish.

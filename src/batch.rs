@@ -23,11 +23,16 @@ pub enum BatchError {
     },
 }
 
-fn apply(input: &[f64], output: &mut [f64], scalar: fn(f64) -> Result<f64, Error>)
-    -> Result<(), BatchError>
-{
+fn apply(
+    input: &[f64],
+    output: &mut [f64],
+    scalar: fn(f64) -> Result<f64, Error>,
+) -> Result<(), BatchError> {
     if input.len() != output.len() {
-        return Err(BatchError::Length { expected: input.len(), found: output.len() });
+        return Err(BatchError::Length {
+            expected: input.len(),
+            found: output.len(),
+        });
     }
     let mut first = None;
     for (index, (&x, y)) in input.iter().zip(output).enumerate() {
@@ -61,6 +66,10 @@ fn apply(input: &[f64], output: &mut [f64], scalar: fn(f64) -> Result<f64, Error
 ///
 /// # See also
 /// [`crate::ellipk`] defines the domain and computation.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#ellipk_batch`
 pub fn ellipk_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError> {
     apply(input, output, crate::ellipk)
 }
@@ -84,6 +93,10 @@ pub fn ellipk_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
 ///
 /// # See also
 /// [`crate::ellipe`] defines the domain and computation.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#ellipe_batch`
 pub fn ellipe_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError> {
     apply(input, output, crate::ellipe)
 }
@@ -107,6 +120,10 @@ pub fn ellipe_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
 ///
 /// # See also
 /// [`crate::nome`] defines the domain and computation.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#nome_batch`
 pub fn nome_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError> {
     apply(input, output, crate::nome)
 }
@@ -130,6 +147,10 @@ pub fn nome_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError> {
 ///
 /// # See also
 /// [`crate::parameter_from_nome`] defines the domain and computation.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#parameter_from_nome_batch`
 pub fn parameter_from_nome_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError> {
     apply(input, output, crate::parameter_from_nome)
 }

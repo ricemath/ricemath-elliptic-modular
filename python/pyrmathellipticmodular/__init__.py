@@ -6,7 +6,7 @@ ctypes layer over the C library. Both have the same names, signatures and error 
 
 import importlib
 
-from . import _curve, _records, _table, _uncertain
+from . import _batch, _curve, _records, _table, _uncertain
 
 _RECORDS = {
     "SnCnDn": _records.SnCnDn,
@@ -67,4 +67,5 @@ for _name in _uncertain.SCOPE:  # the uncertain path runs only after the plain c
         _exports[_name] = _uncertain.wrap(_name, _exports[_name], _table.FUNCTIONS[_name].split())
 
 _exports = _exports | {name: getattr(_curve, name) for name in _curve.__all__}
+_exports |= {name: getattr(_batch, name) for name in _batch.__all__}
 globals().update(_exports, __all__=list(_exports))

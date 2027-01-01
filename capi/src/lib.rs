@@ -469,42 +469,61 @@ macro_rules! batch_call {
         /// Outputs and detail do not overlap any other argument.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            input: *const f64, len: usize, out: *mut f64, out_len: usize,
-            first_error: *mut usize, detail: *mut RmEllipticErrorDetail,
+            input: *const f64,
+            len: usize,
+            out: *mut f64,
+            out_len: usize,
+            first_error: *mut usize,
+            detail: *mut RmEllipticErrorDetail,
         ) -> i32 {
-            finish(guard(&[$param, "len", "out", "out_len", "first_error"], || {
-                if len != 0 { not_null(input, $param)?; }
-                if out_len != 0 { not_null(out, "out")?; }
-                not_null(first_error, "first_error")?;
-                if len != out_len || len > isize::MAX as usize / core::mem::size_of::<f64>() {
-                    return Err(Fail::Kind(RM_ELLIPTIC_INVALID_INPUT, "out_len",
-                        "out_len", "input and output lengths must match and fit in isize"));
-                }
-                let mut first = None;
-                for index in 0..len {
-                    // SAFETY: The caller provides len readable doubles and index is below len.
-                    let x = unsafe { input.add(index).read() };
-                    let y = match $scalar(x) {
-                        Ok(value) => value,
-                        Err(error) => {
-                            first.get_or_insert((index, error));
-                            f64::NAN
+            finish(
+                guard(&[$param, "len", "out", "out_len", "first_error"], || {
+                    if len != 0 {
+                        not_null(input, $param)?;
+                    }
+                    if out_len != 0 {
+                        not_null(out, "out")?;
+                    }
+                    not_null(first_error, "first_error")?;
+                    if len != out_len || len > isize::MAX as usize / core::mem::size_of::<f64>() {
+                        return Err(Fail::Kind(
+                            RM_ELLIPTIC_INVALID_INPUT,
+                            "out_len",
+                            "out_len",
+                            "input and output lengths must match and fit in isize",
+                        ));
+                    }
+                    let mut first = None;
+                    for index in 0..len {
+                        // SAFETY: The caller provides len readable doubles and index is below len.
+                        let x = unsafe { input.add(index).read() };
+                        let y = match $scalar(x) {
+                            Ok(value) => value,
+                            Err(error) => {
+                                first.get_or_insert((index, error));
+                                f64::NAN
+                            }
+                        };
+                        // SAFETY: The caller provides len writable doubles and index is below len.
+                        unsafe {
+                            out.add(index).write(y);
                         }
-                    };
-                    // SAFETY: The caller provides len writable doubles and index is below len.
-                    unsafe { out.add(index).write(y); }
-                }
-                // SAFETY: The caller provides one writable usize; null was checked above.
-                unsafe { first_error.write(first.map_or(usize::MAX, |(index, _)| index)); }
-                first.map_or(Ok(()), |(_, error)| Err(Fail::Core(error)))
-            }), detail)
+                    }
+                    // SAFETY: The caller provides one writable usize; null was checked above.
+                    unsafe {
+                        first_error.write(first.map_or(usize::MAX, |(index, _)| index));
+                    }
+                    first.map_or(Ok(()), |(_, error)| Err(Fail::Core(error)))
+                }),
+                detail,
+            )
         }
     };
 }
 
 batch_call! { rm_elliptic_ellipk_batch, complete::ellipk, "m" }
 batch_call! { rm_elliptic_ellipe_batch, complete::ellipe, "m" }
-batch_call! { rm_elliptic_nome_batch, nome::nome, "m" }
+batch_call! { rm_elliptic_nome_batch, nome, "m" }
 batch_call! { rm_elliptic_parameter_from_nome_batch, nome::parameter_from_nome, "q" }
 
 macro_rules! reduced_call {

@@ -111,12 +111,10 @@ package body Weierstrass_Tests is
                   begin
                      Assert (R.Success, "p value");
                      Assert
-                       (abs (Long_Float (R.Value.Re) - Num (Row (6)))
-                        <= Bound,
+                       (abs (Long_Float (R.Value.Re) - Num (Row (6))) <= Bound,
                         "p bound re");
                      Assert
-                       (abs (Long_Float (R.Value.Im) - Num (Row (7)))
-                        <= Bound,
+                       (abs (Long_Float (R.Value.Im) - Num (Row (7))) <= Bound,
                         "p bound im");
                   end;
                end if;

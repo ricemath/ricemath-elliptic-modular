@@ -517,7 +517,7 @@ printf("%d %.17g\n", (int)code, out);
 | `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
-- **Result:** `double`, no unit. Written to `*out`. The unit is radians. The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Result:** `double`, radians. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.

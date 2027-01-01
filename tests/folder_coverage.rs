@@ -13,7 +13,7 @@ const EXCEL_SOURCE: &str = "excel/src/functions.ts";
 const XLL_LIST: &str = "excel-xll/src/udf_list.h";
 
 /// Functions that a folder does not offer, with the reason. Each reason is on the function page.
-const CURVE_NOTE: &str = "curve function, not yet offered in the Excel XLL (a later task); the Office.js add-in offers it";
+const CURVE_NOTE: &str = "requires exact 64-bit integer inputs, which binary64 worksheet numbers cannot preserve over the full C domain";
 
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
@@ -119,11 +119,17 @@ fn missing(header: &BTreeSet<String>, folder: &BTreeSet<String>) -> Vec<String> 
 
 /// Returns the exceptions that the folder already offers, so that they are not stale.
 ///
-/// The curve functions are an exception of the XLL only; the Office.js folder offers them.
+/// Curve exceptions apply only to the XLL; metadata exceptions apply only to Office.js.
 fn stale_exceptions(folder: &BTreeSet<String>, office_js: bool) -> Vec<String> {
     EXCEPTIONS
         .iter()
-        .filter(|(_, reason)| !(office_js && *reason == CURVE_NOTE))
+        .filter(|(name, reason)| {
+            if office_js {
+                *reason != CURVE_NOTE
+            } else {
+                !matches!(*name, "theta_q_max" | "reduce_max_steps" | "version")
+            }
+        })
         .filter(|(name, _)| folder.contains(*name))
         .map(|(name, _)| (*name).to_string())
         .collect()
@@ -176,5 +182,29 @@ fn copy_without_a_function_fails_and_names_it() {
 fn every_exception_has_a_reason() {
     for (name, reason) in EXCEPTIONS {
         assert!(!reason.trim().is_empty(), "exception {name} has no reason");
+    }
+}
+
+/// Given XLL ABI exclusions, the coverage table names each absent public function.
+#[test]
+fn xll_technical_exclusions_are_documented() {
+    let folder = xll_names(&read(XLL_LIST));
+    let coverage = read("docs/language-coverage.md");
+    for (name, _) in EXCEPTIONS {
+        if folder.contains(*name) || matches!(*name, "error_kind" | "error_kind_name") {
+            continue;
+        }
+        let prefix = format!("| excel-xll | {name} | ");
+        let row = coverage
+            .lines()
+            .find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("XLL exclusion {name} needs a coverage row"));
+        assert!(
+            row.contains("record") || row.contains("64-bit integer"),
+            "XLL exclusion {name} needs its ABI reason"
+        );
+    }
+    for name in ["theta_q_max", "reduce_max_steps", "version"] {
+        assert!(folder.contains(name), "XLL metadata call {name} is absent");
     }
 }

@@ -68,6 +68,18 @@ int32_t rmc_within(const double *got, const double *want, const double *k, const
                    const double *scale);
 void rmc_kind_name(int32_t code, char *field, int32_t size);
 
+/* Point structs are passed by reference from COBOL. */
+int32_t rmc_curve_is_on_curve(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt,
+    int32_t *out, rm_elliptic_error_detail *detail);
+int32_t rmc_curve_neg(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+int32_t rmc_curve_double(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+int32_t rmc_curve_add(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt, const rm_elliptic_point *other,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+int32_t rmc_curve_scalar_mul(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt, uint64_t k,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail);
+
 /* Numbers with an uncertainty (copybook RMELLIPT-U). */
 void rmc_note_text(int32_t note, char *field, int32_t size);
 /* Call rm_elliptic_<name>_propagate (name space padded, size 32); the identity matrix is used.

@@ -373,6 +373,7 @@ pub struct UncertainLValue {
 }
 
 /// Computes an L-series partial sum with the standard deviation of its exponent.
+/// Use it to evaluate a finite series at a measured real exponent.
 ///
 /// # Usage
 ///
@@ -402,7 +403,8 @@ pub struct UncertainLValue {
 ///
 /// # See also
 ///
-/// [`l_series`], [`euler_factor_u`].
+/// [`l_series`], [`euler_factor_u`];
+/// [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # References
 ///

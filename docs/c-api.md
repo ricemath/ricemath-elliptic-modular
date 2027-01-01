@@ -3034,6 +3034,20 @@ F = 0.7287703057, std_dev = 0.0119262, note = 0
 dF/dphi = 1.12332, dF/dm = 0.0641215
 ```
 
+## Forms with uncertainty that are not in this language yet
+
+These Rust forms return marginal real-field deviations or measure the Euler exponent.
+The C interface and its language bindings expose these forms in a separate update.
+
+| Rust name | Reason |
+| --- | --- |
+| `euler_factor_u` | not exported, the C form comes with its own task. |
+| `l_series_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |
+
 ## Release notes
 
 - **Unreleased:** the C library is in this repository. It is in no package registry. Build it from a checkout, as the Install section says.
@@ -3212,19 +3226,6 @@ theta3 error: code=514 kind=2 name=unsupported position=1 field=q reason=modulus
 ellipk error: code=3 kind=3 name=no_value
 ```
 
-## Forms with uncertainty that are not in this language yet
-
-These Rust forms return marginal real-field deviations or measure the Euler exponent.
-The C interface and its language bindings expose these forms in a separate update.
-
-| Rust name | Reason |
-| --- | --- |
-| `euler_factor_u` | not exported, the C form comes with its own task. |
-| `l_series_u` | not exported, the C form comes with its own task. |
-| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
-| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
-| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
-| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

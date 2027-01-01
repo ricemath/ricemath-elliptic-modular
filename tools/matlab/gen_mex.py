@@ -22,6 +22,25 @@ EXTRA = {
 }
 
 
+def add_extra(source: str, code: list[str], outputs: dict[str, str], names: list[str]) -> None:
+    """Register direct-return and buffer adapters and render their package wrappers."""
+    for name, (inputs, description) in EXTRA.items():
+        if f"rm_elliptic_{name}(" not in source:
+            sys.exit(f"missing C export: {name}")
+        names.append(name)
+        count = len(inputs.split(", ")) if inputs else 0
+        code += [f'    {{"{name}", {count}, call_{name}}},']
+        call = f"'{name}', {inputs}" if inputs else f"'{name}'"
+        outputs[f"+ricemath/+ellipticmodular/{name}.m"] = (
+            f"function result = {name}({inputs})\n% {name.upper()} C library {name}.\n"
+            f"% Usage: result = ricemath.ellipticmodular.{name}({inputs})\n"
+            "% Inputs: exact integer arrays; L-series vectors and scalar parameters.\n"
+            f"% Output: {description}. No f32 variant.\n"
+            "% Errors: ricemath:ellipticmodular:<C kind>, with C field and reason.\n"
+            f"% {COPYRIGHT}\n"
+            f"    result = ricemath_ellipticmodular_call({call});\nend\n")
+
+
 def generate() -> tuple[dict[str, str], list[str]]:
     """Render all outputs, rejecting declarations outside the supported ABI."""
     source = (ROOT / "capi/include/ricemath_elliptic.h").read_text(encoding="utf-8")
@@ -111,21 +130,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
             f"% {COPYRIGHT}\n"
             f"    result = ricemath_ellipticmodular_call('{name}', {inputs});\nend\n")
     code += ['#include "mex_extra.h"', "static const Entry entries[] = {"]
-    for name, (inputs, description) in EXTRA.items():
-        if f"rm_elliptic_{name}(" not in source:
-            sys.exit(f"missing C export: {name}")
-        names.append(name)
-        count = len(inputs.split(", ")) if inputs else 0
-        code += [f'    {{"{name}", {count}, call_{name}}},']
-        call = f"'{name}', {inputs}" if inputs else f"'{name}'"
-        outputs[f"+ricemath/+ellipticmodular/{name}.m"] = (
-            f"function result = {name}({inputs})\n% {name.upper()} C library {name}.\n"
-            f"% Usage: result = ricemath.ellipticmodular.{name}({inputs})\n"
-            "% Inputs: exact integer arrays; L-series vectors and scalar parameters.\n"
-            f"% Output: {description}. No f32 variant.\n"
-            "% Errors: ricemath:ellipticmodular:<C kind>, with C field and reason.\n"
-            f"% {COPYRIGHT}\n"
-            f"    result = ricemath_ellipticmodular_call({call});\nend\n")
+    add_extra(source, code, outputs, names)
     code += [f'    {{"{name}", {len(args) - 2}, call_{name}}},' for name, args in functions]
     code += ["};", ""]
     outputs["ricemath_ellipticmodular_mex_table.h"] = "\n".join(code)

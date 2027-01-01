@@ -546,7 +546,11 @@ FORMS = json.loads(
 OMITTED = json.loads(
     """{
     "check_correlation": "The present binding has no scalar entry for this helper.",
+    "ellipe_batch": "The present binding has no scalar entry for this helper.",
+    "ellipk_batch": "The present binding has no scalar entry for this helper.",
     "near_limit": "The present binding has no scalar entry for this helper.",
+    "nome_batch": "The present binding has no scalar entry for this helper.",
+    "parameter_from_nome_batch": "The present binding has no scalar entry for this helper.",
     "propagate_std_dev": "The present binding has no scalar entry for this helper.",
     "require_slope": "The present binding has no scalar entry for this helper.",
     "round_once": "The present binding has no scalar entry for this helper.",

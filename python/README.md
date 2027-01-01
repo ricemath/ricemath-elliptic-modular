@@ -768,7 +768,7 @@ em.ellipe_batch(array("d", [0.5]), out)
 print(out[0])
 ```
 ```text
-1.3506438810476755
+1.3506438810476753
 ```
 - **Method:** The same as `ellipe`, for each element.
 ### `nome_batch`
@@ -818,7 +818,7 @@ em.parameter_from_nome_batch(array("d", [0.04321391826377225]), out)
 print(out[0])
 ```
 ```text
-0.5
+0.49999999999999967
 ```
 - **Method:** The same as `parameter_from_nome`, for each element.
 ### `theta1`

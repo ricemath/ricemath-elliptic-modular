@@ -35,3 +35,13 @@ TEXT: Findings F2 (D1.3, D1.6, D1.9, D1.11, D1.17-D1.21, D2.x, D3.13-D3.18, D4.1
 CRITERIA:
 1. Given the owner answer, when docs/sverif/report.md is read, then F2 and F4 are closed with the decision, or open with the owner question quoted.
 2. Given the head, when src/ and PLAN.md are compared with the base, then no line is changed.
+
+## Status of the findings (SVERIF-FIX-OPEN-FINDINGS)
+
+- F3 / D1.23 (Float sealing): repaired. The doctest in `src/float.rs` (`compile_fail`, run by `cargo test --offline --doc float`) shows that a type outside the crate cannot implement `Float`; the compiler names `private::Sealed` as not satisfied. Without the seal the probe would compile and the doctest would fail.
+- F3 / D3.9 (NoConvergence witness): cannot be closed as a witness. `agm` is `pub(crate)` and its only failing input (`b = 0`) is rejected earlier by the exported functions with `InvalidInput`; no exported input was found that returns `NoConvergence`. The `agm_values_and_limit` unit test in `src/complete.rs` covers the variant inside the crate.
+- F3 / D1.24, D1.25, D2.23 (document and source reads): not closed here. They need reads with commands and outputs that this 40-minute offline run did not do; the next row R4-2 keeps them.
+- F3 / D5.12, D6.1, D6.3, D6.4 (Go chain, binding docs, examples): not closed here. They need Go, Node and Python runs that were not done in this run; the next row R4-3 keeps them.
+- F3 / D3.13-D3.18, D4.11-D4.19 and F2, F4: cannot be closed in this repository. They need an owner decision on the scope (export or remove the later modules; the later list of PLAN.md). No change to `src/` or `PLAN.md` was made for them.
+- New fresh points: none. `python3 -I -c 'import mpmath'` is not available offline, so no value was made by hand.
+- `#[ignore]`: `tests/sverif.rs` has none; the two ignored tests elsewhere need the network or only print data, so they do not turn on.

@@ -1,0 +1,1 @@
+- Tests: a compile-fail doctest proves that a type outside the crate cannot implement Float (the seal), and the followups file records the status of each open finding.

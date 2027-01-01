@@ -22,7 +22,10 @@ fn every_public_c_function_has_a_complete_section() {
         if short.ends_with("_ratio") || short.ends_with("_i64") {
             // The forms for whole numbers and ratios are in the section "Number types".
             let plain = short.rsplit_once('_').unwrap().0;
-            assert!(HEADER.contains(&format!("int32_t rm_elliptic_{plain}(")), "{name}");
+            assert!(
+                HEADER.contains(&format!("int32_t rm_elliptic_{plain}(")),
+                "{name}"
+            );
             assert!(PAGE.contains("## Number types"));
             continue;
         }

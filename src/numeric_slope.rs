@@ -3,8 +3,6 @@
 //! The first-order rule is `s^2 = sum (df/dx_i s_i)^2` for independent inputs.
 //! Slopes from both sides and two step widths must agree; a domain edge uses one side.
 
-#[cfg(not(feature = "std"))]
-use crate::float::Float;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest step as a part of the input or its standard deviation.
@@ -124,14 +122,13 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::slope;
-    #[cfg(not(feature = "std"))]
     use crate::Float;
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
             assert!(
-                a.is_some_and(|v| (v - b).abs() <= 1e-8 * b.abs().max(1.0)),
+                a.is_some_and(|v| Float::abs(v - b) <= 1e-8 * Float::abs(b).max(1.0)),
                 "{a:?} {b}"
             );
         };
@@ -142,20 +139,20 @@ mod tests {
             slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
             3.0,
         );
-        near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
+        near(slope(&|x: f64| Some(Float::abs(x - 1.0)), 1.0001, 0.1), 1.0);
     }
 
     #[test]
     fn an_edge_of_the_domain_uses_one_side() {
         let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1);
-        assert!(s.is_some_and(|v| (v - 1.0).abs() < 1e-7));
+        assert!(s.is_some_and(|v| Float::abs(v - 1.0) < 1e-7));
         let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1);
-        assert!(s.is_some_and(|v| (v - 4.0).abs() < 1e-7));
+        assert!(s.is_some_and(|v| Float::abs(v - 4.0) < 1e-7));
     }
 
     #[test]
     fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
-        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1), None);
+        assert_eq!(slope(&|x: f64| Some(Float::abs(x)), 0.0, 0.1), None);
         assert_eq!(
             slope(
                 &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),

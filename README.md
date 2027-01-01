@@ -1235,7 +1235,7 @@ The [bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/ma
 
 These Rust forms take independent `Measured` inputs and return marginal `Uncertain`
 outputs. Values retain the plain result bits. See
-[the method notes](docs/methods/uncertain_rest.md) for precision and correlation limits.
+[the method notes](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/uncertain_rest.md) for precision and correlation limits.
 
 | Function | Measured inputs | Output order and units |
 | --- | --- | --- |

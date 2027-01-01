@@ -1,3 +1,4 @@
+//! Batch scalar-bit equivalence, error isolation and length validation.
 use ricemath_elliptic_modular::{Error, batch::{self, BatchError}};
 
 type Scalar = fn(f64) -> Result<f64, Error>;

@@ -12,3 +12,4 @@ src/lib.rs
 src/modular.rs
 src/modular_group.rs
 src/number.rs
+src/batch.rs

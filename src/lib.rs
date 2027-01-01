@@ -50,6 +50,7 @@ mod error;
 mod float;
 mod number;
 
+pub mod batch;
 pub mod complete;
 pub mod curve;
 pub mod eta;

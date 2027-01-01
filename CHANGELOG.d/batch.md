@@ -1,0 +1,1 @@
+- Add allocation-free f64 table calls for complete elliptic integrals and nome conversion, with C and Python buffer interfaces and SIMD candidate notes.

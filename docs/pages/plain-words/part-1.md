@@ -9,7 +9,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### is_prime
 
-**In plain words:** Answers whether a whole number is prime. Use it when choosing numbers for a calculation with points on a curve.
+**In plain words:** Answers whether a whole number is prime, so it cannot be built by multiplying smaller whole numbers. Use it when choosing numbers for a calculation with points on a curve.
 
 ### theta1_tau
 

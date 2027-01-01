@@ -39,7 +39,7 @@ def test_scalar_bits_and_bad_elements() -> None:
                 saved = source[index]
                 source[index] = bad
                 raised = _failure(em.InvalidInputError, batch, source, output)
-                assert raised.index == index
+                assert getattr(raised, "index") == index
                 assert math.isnan(output[index])
                 for i, x in enumerate(source):
                     if i != index:
@@ -72,7 +72,7 @@ def test_lengths_buffers_and_aliases() -> None:
         raised = _failure(
             em.InvalidInputError, batch, array("d", [0.25, math.nan, 2.0, 0.5]), output
         )
-        assert raised.index == 1
+        assert getattr(raised, "index") == 1
         assert math.isnan(output[1])
         assert math.isnan(output[2])
         assert output[3] == scalar(0.5)

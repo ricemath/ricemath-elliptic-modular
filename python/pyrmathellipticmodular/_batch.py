@@ -30,7 +30,8 @@ for _name in __all__:
 
 
 def _view(buffer: object, *, writable: bool = False) -> memoryview[float]:
-    view = memoryview(cast("ReadableBuffer", buffer))
+    readable: ReadableBuffer = cast("ReadableBuffer", buffer)
+    view = memoryview(readable)
     if (
         view.ndim != 1
         or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d")

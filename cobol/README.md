@@ -25,7 +25,7 @@ cobc -x -free -I cobol/copybooks -o pendulum cobol/examples/pendulum.cob rm_cobo
 ```
 
 The folder `cobol/copybooks` holds `RMELLIPT.cpy`. Put `COPY RMELLIPT.` in the WORKING-STORAGE SECTION of your program. It gives you the status codes and the record layouts of the C library.
-The file `cobol/shim/rm_cobol.c` holds a few small C functions. You need it only for the functions that take a complex number (see Inputs and results).
+The file `cobol/shim/rm_cobol.c` holds a few small C functions. You need it for functions that take a complex number or a curve point by value (see Inputs and results).
 
 ## Example
 
@@ -104,7 +104,7 @@ The last input of each function is the error record `RM-ERROR-DETAIL`. You can g
 
 ## Inputs and results
 
-- Each input is one number. To use a list of numbers, call the function in a loop.
+- Most functions take scalar inputs. The L-series functions also take arrays, as shown below.
 - A `double` is a `COMP-2` item. A `float` is a `COMP-1` item. An integer has the width of the C type: `BINARY-LONG` for 32 bits, `BINARY-DOUBLE` for 64 bits.
 - A real number goes `BY VALUE`. A result and the error record go `BY REFERENCE`. Take the status with `RETURNING`.
 - A complex number is two `COMP-2` items, real part first (`RM-COMPLEX` in the copybook). COBOL cannot pass a C struct by value. For these functions, CALL the function of the same name with the prefix `rmc_` instead of `rm_elliptic_`, for example `rmc_theta3`. It takes the complex inputs `BY REFERENCE`. These wrappers are in `cobol/shim/rm_cobol.c`. They exist for `dedekind_eta`, `eisenstein_e2`, `eisenstein_e4`, `eisenstein_e6`, `modular_discriminant`, `klein_j`, `weierstrass_g2`, `weierstrass_g3`, `weierstrass_p`, `weierstrass_p_prime`, `weierstrass_zeta`, `weierstrass_sigma`, `theta1` to `theta4`, `theta1_prime` to `theta4_prime`, `theta_tau`, `jacobi_sn_complex`, `jacobi_cn_complex`, `jacobi_dn_complex`, `jacobi_sn_cn_dn_complex`, `reduce_tau` and `automorphy_factor`.

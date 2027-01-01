@@ -1152,9 +1152,6 @@ ellipk(uncertain_m)        # uncertain call, same name; uncertain_m is an object
 
 The source folder is https://github.com/ricemath/ricemath-elliptic-modular/tree/main/r
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 ## Batch calls
 
 The C batch functions take caller-owned double buffers, lengths and a first-error index.
@@ -1166,6 +1163,10 @@ The R interface currently exposes their scalar functions:
 | `ellipk_batch` | the other languages get the batch calls with a later task |
 | `nome_batch` | the other languages get the batch calls with a later task |
 | `parameter_from_nome_batch` | the other languages get the batch calls with a later task |
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.

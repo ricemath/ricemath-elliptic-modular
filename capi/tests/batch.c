@@ -97,7 +97,7 @@ static void check_first_error(scalar_call scalar, batch_call batch) {
 static void check_call(scalar_call scalar, batch_call batch) {
     const size_t lengths[] = {0, 1, 63, 64, 65, 200};
     const double bad[] = {NAN, INFINITY, 2.0};
-    double input[200];
+    double input[200] = {0};
     double output[201];
     for (size_t row = 0; row < sizeof lengths / sizeof lengths[0]; ++row) {
         const size_t n = lengths[row];

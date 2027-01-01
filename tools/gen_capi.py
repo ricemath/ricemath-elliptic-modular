@@ -500,19 +500,20 @@ def forms_test(source: str) -> str:
         plain = f"rm_elliptic_{name}"
         def call(fn: str, args: list[str], target: str) -> str:
             return f"ffi!({fn}({', '.join(args + [target, 'ptr::null_mut()'])}))"
-        body = [f"#[test]", f"fn {name}_forms() {{",
-                f"    let mut want = {zero};",
-                f"    assert_eq!({call(plain, cases['plain'], '&mut want')}, 0);"]
-        if "ratio" in forms or "i64" in forms:
-            body += [f"    let mut got = {zero};"]
+        def head(suffix: str, extra: str = "") -> list[str]:
+            return ["#[test]", f"fn {name}_{suffix}() {{", f"    let mut want = {zero};",
+                    f"    assert_eq!({call(plain, cases['plain'], '&raw mut want')}, 0);", extra]
+
+        body: list[str] = []
         if "ratio" in forms:
-            body += [f"    assert_eq!({call(plain + '_ratio', cases['ratio'], '&mut got')}, 0);",
-                     "    assert_eq!(got, want);"]
+            body += head("ratio", f"    let mut got = {zero};")
+            body += [f"    assert_eq!({call(plain + '_ratio', cases['ratio'], '&raw mut got')}, 0);",
+                     "    assert_eq!(got, want);", "}", ""]
         if "i64" in forms:
-            body += [f"    let (mut a, mut b) = ({zero}, {zero});",
-                     f"    let plain_code = {call(plain, cases['whole'], '&mut a')};",
-                     f"    assert_eq!({call(plain + '_i64', cases['i64'], '&mut b')}, plain_code);",
-                     "    assert_eq!(a, b);"]
+            body += ["#[test]", f"fn {name}_i64() {{", f"    let (mut a, mut b) = ({zero}, {zero});",
+                     f"    let plain_code = {call(plain, cases['whole'], '&raw mut a')};",
+                     f"    assert_eq!({call(plain + '_i64', cases['i64'], '&raw mut b')}, plain_code);",
+                     "    assert_eq!(a, b);", "}", ""]
         real = [i for i, k in enumerate(parameters) if k == "real"]
         if "ratio" in forms and real:
             first = [i for i, k in enumerate(k for k in parameters if k != "size") if k == "real"][0]
@@ -522,19 +523,20 @@ def forms_test(source: str) -> str:
             big[first] = "RmRatio { num: 9_007_199_254_740_993, den: 1 }"
             big_i = list(cases["i64"])
             big_i[first] = "9_007_199_254_740_993"
-            body += [f"    let code = {call(plain + '_ratio', zero_den, '&mut got')};",
+            body += ["#[test]", f"fn {name}_edges() {{", f"    let mut got = {zero};",
+                     f"    let code = {call(plain + '_ratio', zero_den, '&raw mut got')};",
                      "    assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);",
-                     f"    let code = {call(plain + '_ratio', big, '&mut got')};",
+                     f"    let code = {call(plain + '_ratio', big, '&raw mut got')};",
                      "    assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);"]
             if "i64" in forms:
-                body += [f"    let code = {call(plain + '_i64', big_i, '&mut got')};",
+                body += [f"    let code = {call(plain + '_i64', big_i, '&raw mut got')};",
                          "    assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);"]
+            body += ["}", ""]
         if "f32" in forms:
-            cases32 = [c for c in cases["plain"]]
-            body += [f"    let mut single = 0.0_f32;",
-                     f"    assert_eq!({call(plain + '_f32', cases32, '&mut single')}, 0);",
-                     "    assert!((f64::from(single) - want).abs() <= 1e-5 * want.abs().max(1.0));"]
-        body += ["}", ""]
+            body += head("f32", "    let mut single = 0.0_f32;")
+            body += [f"    assert_eq!({call(plain + '_f32', list(cases['plain']), '&raw mut single')}, 0);",
+                     "    assert!((f64::from(single) - want).abs() <= 1e-5 * want.abs().max(1.0));",
+                     "}", ""]
         out += body
     return "\n".join(out)
 

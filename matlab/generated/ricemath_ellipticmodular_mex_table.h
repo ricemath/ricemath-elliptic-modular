@@ -1887,7 +1887,19 @@ static mxArray *call_frobenius_trace(const mxArray *const *args, int narrow, mwS
     return result; }
 static mxArray *call_sato_tate_angle(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    (void)narrow; {
+    if (narrow) {
+        result = make_float(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            uint64_t a1 = read_uint64_t(args[1], i, nd, dims);
+            float value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_sato_tate_angle_f32(a0, a1, &value, &detail), &detail);
+            put_float(result, i, value);
+        }    }
+    else {
         result = make_double(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
@@ -1902,7 +1914,21 @@ static mxArray *call_sato_tate_angle(const mxArray *const *args, int narrow, mwS
     return result; }
 static mxArray *call_euler_factor(const mxArray *const *args, int narrow, mwSize nd, const mwSize *dims) {
     mxArray *result;
-    (void)narrow; {
+    if (narrow) {
+        result = make_float(nd, dims);
+        mwSize count = 1;
+        for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }
+        for (mwSize i = 0; i < count; ++i) {
+            int64_t a0 = read_int64_t(args[0], i, nd, dims);
+            uint64_t a1 = read_uint64_t(args[1], i, nd, dims);
+            int32_t a2 = read_int32_t(args[2], i, nd, dims);
+            float a3 = read_float(args[3], i, nd, dims);
+            float value;
+            rm_elliptic_error_detail detail;
+            check(rm_elliptic_euler_factor_f32(a0, a1, a2, a3, &value, &detail), &detail);
+            put_float(result, i, value);
+        }    }
+    else {
         result = make_double(nd, dims);
         mwSize count = 1;
         for (mwSize d = 0; d < nd; ++d) { count *= dims[d]; }

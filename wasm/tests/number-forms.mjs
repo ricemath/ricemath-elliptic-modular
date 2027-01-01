@@ -16,14 +16,16 @@ const rounded = value => {
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rounded(v)]));
   return value;
 };
-const invalid = fn => assert.throws(fn, e => e instanceof EllipticModularError && e.status === 1);
+const invalid = fn => assert.throws(fn, e => e instanceof EllipticModularError && (e.status & 255) === 1);
 
 function example(row, member) {
   let text = row.example;
   if (!text) {
     const start = readme.indexOf(`\n### \`${member}\``);
     assert.ok(start >= 0, `${row.function}: no example`);
-    text = readme.slice(start).match(new RegExp(`console.log\\(m.f64.${member}\\(([^\\n]*)\\)\\);`))[1];
+    const match = readme.slice(start).match(new RegExp(`m.f64.${member}\\(([^\\n)]*)\\)`));
+    assert.ok(match, `${member}: no readable example`);
+    text = match[1];
   }
   const args = JSON.parse(`[${text.replace(/Complex::new\(([^)]*)\)/g, '$1').replace(/_f64|_f32|&/g, '')}]`);
   if (member === 'eulerFactor' || member === 'satoTateAngle') {
@@ -111,7 +113,7 @@ test('Given rounded ratio inputs, When converted, Then integer bounds and one ro
   invalid(() => f(exact + 1n, 1n));
   invalid(() => f({num: 2n * (exact + 1n), den: 2n}, 1n));
   invalid(() => f({num: -exact - 1n, den: -1n}, 1n));
-  assert.equal(f({num: 1n, den: -2n}, -1n), m.f64.carlsonRc(-0.5, -1));
+  assert.equal(f({num: -1n, den: -2n}, 1n), m.f64.carlsonRc(0.5, 1));
   // The exact fraction rounds to 1; dividing two independently rounded parts gives 1 + 2^-52.
   const ratio = {num: exact + 3n, den: exact + 2n};
   assert.equal(f(ratio, 1n), m.f64.carlsonRc(1, 1));

@@ -330,9 +330,11 @@ def self_test() -> int:
             errors.append(f"{lang}: an unrelated language step remains")
         if "rust" in langs and 'step "cargo test"' not in short:
             errors.append("rust: the Rust tests are left out")
-        for title in repository_titles:
-            if title in left_out:
-                errors.append(f"{lang}: a repository check is left out: {title}")
+        errors.extend(
+            f"{lang}: a repository check is left out: {title}"
+            for title in repository_titles
+            if title in left_out
+        )
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")

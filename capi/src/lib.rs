@@ -536,6 +536,21 @@ pub struct RmRatio {
     pub den: i64,
 }
 
+/// A whole `rm_ratio` (denominator 1) above 2^53 is refused, as an `int64_t` is: it is not rounded.
+fn whole(r: RmRatio, name: &'static str) -> Result<(), Fail> {
+    use ricemath_elliptic_modular::ExactNumber;
+    if r.den == 1 && r.num.to_f64().is_none() {
+        Err(Fail::Kind(
+            RM_ELLIPTIC_INVALID_INPUT,
+            name,
+            name,
+            "the whole number is not exact in a double",
+        ))
+    } else {
+        Ok(())
+    }
+}
+
 #[rustfmt::skip]
 mod forms;
 pub use forms::*;

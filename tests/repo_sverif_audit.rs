@@ -33,8 +33,8 @@ fn library_sources() -> Vec<(String, String)> {
         .collect()
 }
 
-/// D6.5: the specs of the PLAN.md later list are not exported; the later list names bindings
-/// (Python package, other languages) that exist on this base: a stale exclusion, reported.
+/// D6.5: the historical later list has no root re-exports; public modules still expose extensions.
+/// The list also names bindings that already exist, a stale exclusion recorded in the report.
 #[test]
 fn audit_later_list() {
     let plan = repo_text("PLAN.md");
@@ -175,4 +175,18 @@ fn audit_float_seal_contract() {
     );
     assert!(source.contains("```compile_fail"));
     assert!(source.contains("impl Float for Mine {}"));
+}
+
+/// Given an amplitude result, when reading the C result contract, then its unit is radians.
+#[test]
+fn audit_c_amplitude_result_unit() {
+    let page = repo_text("docs/c-api.md");
+    let amplitude = page.split("### `jacobi_am`").nth(1).unwrap();
+    let amplitude = amplitude.split("\n### ").next().unwrap();
+    let result = amplitude
+        .lines()
+        .find(|line| line.starts_with("- **Result:**"))
+        .unwrap();
+    assert!(result.contains("`double`, radians."));
+    assert!(!result.contains("no unit"));
 }

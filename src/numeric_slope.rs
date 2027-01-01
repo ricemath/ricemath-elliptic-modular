@@ -8,7 +8,7 @@ use crate::float::Float;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest step as a part of the input or its standard deviation.
-const STEP: f64 = 1e-3;
+const STEP: f64 = 1e-3; // exact-ok: prescribed relative finite-difference step
 /// Number of step widths, each a quarter of the one before.
 const TRIES: usize = 8;
 
@@ -32,7 +32,9 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     let narrow = (right2 - left2) / h;
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
+    // exact-ok-begin: prescribed slope agreement tolerances
     let limit = 1e-4 * (right.abs() + left.abs()) + 1e-3 * bend + noise(h, [f0, right1, left1]);
+    // exact-ok-end
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }
@@ -47,7 +49,9 @@ fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64)
     let wide = (4.0 * b - 3.0 * f0 - a) / h;
     let narrow = (4.0 * c - 3.0 * f0 - b) / (0.5 * h);
     let slope = side * (4.0 * narrow - wide) / 3.0;
+    // exact-ok-begin: prescribed one-sided agreement tolerance
     let limit = 1e-3 * narrow.abs() + noise(h, [f0, a, b]);
+    // exact-ok-end
     ((wide - narrow).abs() <= limit && slope.is_finite()).then_some(slope)
 }
 

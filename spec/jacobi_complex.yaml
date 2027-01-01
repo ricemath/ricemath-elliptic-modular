@@ -3,7 +3,7 @@ name: jacobi_complex
 module: jacobi_complex
 status: implemented
 row: JACOBI-COMPLEX
-functions: [jacobi_sn_cn_dn_complex, jacobi_sn_complex, jacobi_cn_complex, jacobi_dn_complex]
+functions: [jacobi_sn_cn_dn_complex, jacobi_sn_complex, jacobi_cn_complex, jacobi_dn_complex, jacobi_sn_cn_dn_complex_u, jacobi_sn_complex_u, jacobi_cn_complex_u, jacobi_dn_complex_u]
 signatures: |
   pub fn jacobi_sn_cn_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<(Complex<T>, Complex<T>, Complex<T>), Error>
   pub fn jacobi_sn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Error>
@@ -30,4 +30,7 @@ validation:
   - route: P
     what: "sn^2 + cn^2 = 1 and dn^2 + m sn^2 = 1 for complex z; a real z gives the real functions; the conjugate symmetry"
     test: tests/jacobi_complex.rs
+  - route: P
+    what: "Measured forms retain the plain value bits; analytic derivatives and fixed-seed sampling check independent first-order deviations, including exact inputs and parameter endpoints"
+    test: tests/uncertain_rest.rs
 types: [f32, f64]

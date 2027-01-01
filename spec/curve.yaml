@@ -3,7 +3,7 @@ name: curve
 module: curve
 status: implemented
 row: ELLIPTIC-CURVES-OVER-PRIME-FIELDS-RS
-functions: [is_prime, point_count_work_len, frobenius_trace, sato_tate_angle, euler_factor, l_coefficients, l_series, l_value_at_1]
+functions: [is_prime, point_count_work_len, frobenius_trace, sato_tate_angle, euler_factor, l_coefficients, l_series, l_value_at_1, euler_factor_u]
 signatures: |
   pub fn is_prime(n: u64) -> bool
   pub fn point_count_work_len(p: u64) -> usize
@@ -42,4 +42,7 @@ validation:
   - route: P
     what: "group law: k P rows, P + (-P) = O, 2P = P + P; N P = O for independent points at p near 2^62; Hasse bound; the two counts of a curve and its twist add to 2 p + 2"
     test: tests/curve.rs
+  - route: P
+    what: "Measured forms retain the plain value bits; analytic derivatives and fixed-seed sampling check independent first-order deviations, including exact inputs and parameter endpoints"
+    test: tests/uncertain_rest.rs
 types: [f64]

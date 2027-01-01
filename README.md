@@ -1230,3 +1230,17 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 The [bibliography](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/bibliography/README.md) names the source of each function.
+
+## Additional measured forms
+
+These Rust forms take independent `Measured` inputs and return marginal `Uncertain`
+outputs. Values retain the plain result bits. See
+[the method notes](docs/methods/uncertain_rest.md) for precision and correlation limits.
+
+| Function | Measured inputs | Output order and units |
+| --- | --- | --- |
+| `curve::euler_factor_u` | `s` | Euler factor, dimensionless |
+| `jacobi_complex::jacobi_sn_cn_dn_complex_u` | `z.re`, `z.im`, `m` | sn.re, sn.im, cn.re, cn.im, dn.re, dn.im; dimensionless |
+| `jacobi_complex::jacobi_sn_complex_u` | `z.re`, `z.im`, `m` | re, im; dimensionless |
+| `jacobi_complex::jacobi_cn_complex_u` | `z.re`, `z.im`, `m` | re, im; dimensionless |
+| `jacobi_complex::jacobi_dn_complex_u` | `z.re`, `z.im`, `m` | re, im; dimensionless |

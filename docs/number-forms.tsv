@@ -13,7 +13,7 @@ complete	ellippi_incomplete	yes	native	yes	rounded	yes		0.3, 0.5, 0.2	ratio: ell
 curve/count	point_count_work_len	-	-	-	-	-			no real number
 curve/lseries	frobenius_trace	-	-	-	-	-			no real number
 curve/lseries	sato_tate_angle	yes	rounded	-	-	-		0, 17	no real parameter
-curve/lseries	euler_factor	yes	rounded	-	rounded	yes		-2, 5, true, 2.0	uncertain: to do
+curve/lseries	euler_factor	yes	rounded	yes	rounded	yes		-2, 5, true, 2.0	
 curve/lseries	l_coefficients	-	-	-	-	-			no real number
 curve/lseries	l_series	yes	rounded	-	rounded	yes		&[1, -2, -1, 2], 3.0	uncertain: to do
 curve/lseries	l_value_at_1	-	-	-	-	-			no real number
@@ -34,10 +34,10 @@ jacobi	jacobi_arccn	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions
 jacobi	jacobi_arcdn	yes	native	yes	rounded	yes		0.9, 0.5	ratio: Jacobi functions are not rational expressions
 jacobi	jacobi_epsilon	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
 jacobi	jacobi_zeta	yes	native	yes	rounded	yes		0.3, 0.5	ratio: Jacobi functions are not rational expressions
-jacobi_complex	jacobi_sn_cn_dn_complex	yes	native	-	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: complex uncertainty is not supported
-jacobi_complex	jacobi_sn_complex	yes	native	-	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: complex uncertainty is not supported
-jacobi_complex	jacobi_cn_complex	yes	native	-	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: complex uncertainty is not supported
-jacobi_complex	jacobi_dn_complex	yes	native	-	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	uncertain: complex uncertainty is not supported
+jacobi_complex	jacobi_sn_cn_dn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
+jacobi_complex	jacobi_sn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
+jacobi_complex	jacobi_cn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
+jacobi_complex	jacobi_dn_complex	yes	native	yes	rounded	yes		Complex::new(0.2_f64, 0.1), 0.3	
 modular	eisenstein_e4	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
 modular	eisenstein_e6	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported
 modular	modular_discriminant	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported

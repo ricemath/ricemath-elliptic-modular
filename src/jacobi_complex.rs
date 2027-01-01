@@ -280,7 +280,7 @@ pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
 ///
 /// # References
 ///
-/// - Method: `docs/methods/uncertain_rest.md#jacobi_sn_cn_dn_complex_u`
+/// - Same method as [`jacobi_sn_cn_dn_complex`]; see its references.
 pub fn jacobi_sn_cn_dn_complex_u<T: Float>(
     z_re: crate::uncertain::Measured<T>,
     z_im: crate::uncertain::Measured<T>,
@@ -343,7 +343,7 @@ pub fn jacobi_sn_cn_dn_complex_u<T: Float>(
 ///
 /// # References
 ///
-/// - Method: `docs/methods/uncertain_rest.md#jacobi_sn_complex_u`
+/// - Same method as [`jacobi_sn_complex`]; see its references.
 pub fn jacobi_sn_complex_u<T: Float>(
     z_re: crate::uncertain::Measured<T>,
     z_im: crate::uncertain::Measured<T>,
@@ -382,7 +382,7 @@ pub fn jacobi_sn_complex_u<T: Float>(
 ///
 /// # References
 ///
-/// - Method: `docs/methods/uncertain_rest.md#jacobi_cn_complex_u`
+/// - Same method as [`jacobi_cn_complex`]; see its references.
 pub fn jacobi_cn_complex_u<T: Float>(
     z_re: crate::uncertain::Measured<T>,
     z_im: crate::uncertain::Measured<T>,
@@ -421,7 +421,7 @@ pub fn jacobi_cn_complex_u<T: Float>(
 ///
 /// # References
 ///
-/// - Method: `docs/methods/uncertain_rest.md#jacobi_dn_complex_u`
+/// - Same method as [`jacobi_dn_complex`]; see its references.
 pub fn jacobi_dn_complex_u<T: Float>(
     z_re: crate::uncertain::Measured<T>,
     z_im: crate::uncertain::Measured<T>,

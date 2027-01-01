@@ -180,7 +180,7 @@ pub fn euler_factor(a_p: i64, p: u64, good: bool, s: f64) -> Result<f64, Error> 
 ///
 /// # References
 ///
-/// - Method: `docs/methods/uncertain_rest.md#euler_factor_u`
+/// - Same method as [`euler_factor`]; see its references.
 pub fn euler_factor_u(
     a_p: i64,
     p: u64,

@@ -257,3 +257,31 @@ fn batch_buffer_exclusions_are_documented_and_have_scalar_calls() {
         }
     }
 }
+
+/// Given the selected table calls, the benchmark page states each SIMD decision and reason.
+#[test]
+fn batch_simd_decisions_cover_selected_functions() {
+    let page = read("docs/benchmarks.md");
+    for name in ["ellipk", "ellipe", "nome", "parameter_from_nome"] {
+        let prefix = format!("| `{name}` | ");
+        let rows: Vec<_> = page
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
+        let decisions: Vec<_> = rows
+            .iter()
+            .filter_map(|line| {
+                let columns: Vec<_> = line.split('|').map(str::trim).collect();
+                (columns.len() == 5).then_some(columns)
+            })
+            .collect();
+        assert_eq!(decisions.len(), 1, "{name} needs one SIMD decision row");
+        let row = &decisions[0];
+        assert!(matches!(row[2], "Conditional" | "No for the full domain"));
+        assert!(
+            !row[3].is_empty(),
+            "{name} needs its operation-based reason"
+        );
+    }
+    assert!(page.contains("No batch speed was measured in this run."));
+}

@@ -1,1 +1,2 @@
 - Add allocation-free f64 table calls for complete elliptic integrals and nome conversion, with C and Python buffer interfaces and SIMD candidate notes.
+- Reconcile the worksheet coverage checks with the documented C buffer adapter exclusions; check each adapter's scalar counterpart, technical reason and benchmark SIMD decision.

@@ -12,6 +12,7 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -72,40 +73,42 @@ END = re.compile(
 )
 
 
+def writer_owner(name: str) -> str | None:
+    """Match complete language names in writer names, including composite XLL names."""
+    filename = name.removeprefix("tools/")
+    found = set()
+    stems = sorted(
+        ((stem, lang) for lang, (_, _, stems) in LANGUAGES.items() for stem in stems),
+        key=lambda pair: len(pair[0]),
+        reverse=True,
+    )
+    for stem, lang in stems:
+        pattern = rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])"
+        if re.search(pattern, filename):
+            found.add(lang)
+            filename = re.sub(pattern, " ", filename)
+    return found.pop() if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    """Return the language of a changed file, "" for a neutral file and None otherwise."""
     if name.startswith("tests/"):
         return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
-        if name.startswith(folders):
+        if name.startswith(folders) or any(
+            re.fullmatch(
+                rf"docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+",
+                name,
+            )
+            for stem in stems
+        ):
             return lang
-        for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
-                return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        # Match complete language names in writer names, never e.g. R inside "frame".
-        filename = name.removeprefix("tools/")
-        found = set()
-        stems = sorted(
-            (
-                (stem, lang)
-                for lang, (_, _, stems) in LANGUAGES.items()
-                for stem in stems
-            ),
-            key=lambda pair: len(pair[0]),
-            reverse=True,
-        )
-        for stem, lang in stems:
-            pattern = rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])"
-            if re.search(pattern, filename):
-                found.add(lang)
-                filename = re.sub(pattern, " ", filename)
-        return found.pop() if len(found) == 1 else None
-    if name in {"AGENTS.md", "README.md"} or (
-        name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}
+        return writer_owner(name)
+    if (
+        name.startswith(NEUTRAL)
+        or name in {"AGENTS.md", "README.md"}
+        or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"})
     ):
         return ""
     return None
@@ -162,12 +165,26 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+    while at > 1 and setup_line(lines[at - 1]):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
         return [(title, step), ("", setup)]
     return [(title, body)]
+
+
+def setup_line(line: str) -> bool:
+    """Recognize assignments, never a command prefixed by environment assignments."""
+    if not SETUP.fullmatch(line):
+        return False
+    try:
+        words = shlex.split(line, comments=True)
+    except ValueError:
+        return False
+    if words[:1] == ["export"]:
+        words = words[1:]
+        return all(re.match(r"^[A-Za-z_]\w*(=|$)", word) for word in words)
+    return all(re.match(r"^[A-Za-z_]\w*=", word) for word in words)
 
 
 def names(body: str) -> set[str]:
@@ -201,7 +218,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     parts = sections(text)
     out = {
         i
-        for i, (title, _) in enumerate(parts[:-1])
+        for i, (title, _) in enumerate(parts)
         if title
         and (
             language(title) not in {None, *langs}

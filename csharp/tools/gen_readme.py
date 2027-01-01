@@ -1,6 +1,7 @@
 """Writes csharp/README.md. The function sections copy the plain words of docs/pages/functions.md.
 
 Run from the repository root: python3 -I csharp/tools/gen_readme.py
+Use --batch-only to update only the batch deferral table of the maintained page.
 """
 
 import pathlib
@@ -31,7 +32,9 @@ if sys.argv[1:] == ["--batch-only"]:
     page = pathlib.Path("csharp/README.md")
     text = page.read_text(encoding="utf-8")
     text, count = re.subn(
-        r"(?:The C header has no function that takes a slice|C# methods evaluate one set of numbers).*?(?=\n\n## F# example)",
+        r"(?:The C header has no function that takes a slice|"
+        r"C# methods evaluate one set of numbers)"
+        r".*?(?=\n\n## F# example)",
         lambda _: BATCH_SECTION,
         text,
         count=1,
@@ -327,7 +330,8 @@ w("```")
 w("")
 w(
     "A value within 2 standard deviations of the end of its range gives the full result and a "
-    "warning, which `ToString` shows: `3.6956373629898738 +/- 0.49446321787642633 (warning: near_limit: m)`. "
+    "warning, which `ToString` shows: `3.6956373629898738 +/- "
+    "0.49446321787642633 (warning: near_limit: m)`. "
     "A result that is unavailable has `IsAvailable` false, and reading `Value` throws an "
     "`EllipticException` with the reason. The method with the ending `Propagate` takes "
     "spans and a correlation matrix. The scope is in docs/uncertainty-scope.md "

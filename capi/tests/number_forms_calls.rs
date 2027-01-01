@@ -19,639 +19,2123 @@ macro_rules! ffi {
 #[test]
 fn ellipk_forms() {
     let mut want = 0.0;
-    let mut got = 0.0;
     assert_eq!(ffi!(rm_elliptic_ellipk(0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_ellipk_ratio(RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    let mut got = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_ellipk_ratio(
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_ellipk(0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_ellipk_i64(0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_ellipk_i64(0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_ellipk_ratio(RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipk_ratio(
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipk_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipk_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipk_i64(9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipk_i64(
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn ellipe_forms() {
     let mut want = 0.0;
-    let mut got = 0.0;
     assert_eq!(ffi!(rm_elliptic_ellipe(0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_ellipe_ratio(RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    let mut got = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_ellipe_ratio(
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_ellipe(0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_ellipe_i64(0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_ellipe_i64(0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_ellipe_ratio(RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipe_ratio(
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipe_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipe_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipe_i64(9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipe_i64(
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn nome_forms() {
     let mut want = 0.0;
-    let mut got = 0.0;
     assert_eq!(ffi!(rm_elliptic_nome(0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_nome_ratio(RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    let mut got = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_nome_ratio(
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_nome(0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_nome_i64(0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_nome_i64(0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_nome_ratio(RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_nome_ratio(
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_nome_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_nome_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_nome_i64(9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_nome_i64(
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn parameter_from_nome_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_parameter_from_nome(
+            0.95,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_parameter_from_nome(0.95, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_parameter_from_nome_ratio(RmRatio { num: 19, den: 20 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_parameter_from_nome_ratio(
+            RmRatio { num: 19, den: 20 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_parameter_from_nome(0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_parameter_from_nome_i64(0, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_parameter_from_nome(
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_parameter_from_nome_i64(
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_parameter_from_nome_ratio(RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_parameter_from_nome_ratio(
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_parameter_from_nome_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_parameter_from_nome_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_parameter_from_nome_i64(9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_parameter_from_nome_i64(
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_sn_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn(0.3, 0.5, &mut want, ptr::null_mut())),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_sn(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_sn_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_cn_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn(0.3, 0.5, &mut want, ptr::null_mut())),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_cn(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_cn_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_cn_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_cn_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_dn_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn(0.3, 0.5, &mut want, ptr::null_mut())),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_dn(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_dn_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_dn_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_dn_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_am_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_am(0.3, 0.5, &mut want, ptr::null_mut())),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_am(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_am_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_am_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_am(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_am_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_am_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_am_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_am_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_am_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_am_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_am_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_am_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_sn_cn_dn_forms() {
-    let mut want = RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 };
-    let mut got = RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 };
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    let mut want = RmEllipticSnCnDn {
+        sn: 0.0,
+        cn: 0.0,
+        dn: 0.0,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn(
+            0.3,
+            0.5,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
+    let mut got = RmEllipticSnCnDn {
+        sn: 0.0,
+        cn: 0.0,
+        dn: 0.0,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
-    let (mut a, mut b) = (RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 }, RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 });
-    let plain_code = ffi!(rm_elliptic_jacobi_sn_cn_dn(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    let (mut a, mut b) = (
+        RmEllipticSnCnDn {
+            sn: 0.0,
+            cn: 0.0,
+            dn: 0.0,
+        },
+        RmEllipticSnCnDn {
+            sn: 0.0,
+            cn: 0.0,
+            dn: 0.0,
+        },
+    );
+    let plain_code = ffi!(rm_elliptic_jacobi_sn_cn_dn(
+        0.0,
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_i64(
+            0,
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_sn_complex_forms() {
     let mut want = RmEllipticComplex { re: 0.0, im: 0.0 };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_complex(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0.3,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = RmEllipticComplex { re: 0.0, im: 0.0 };
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.3, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_complex_ratio(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            RmRatio { num: 3, den: 10 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
-    let (mut a, mut b) = (RmEllipticComplex { re: 0.0, im: 0.0 }, RmEllipticComplex { re: 0.0, im: 0.0 });
-    let plain_code = ffi!(rm_elliptic_jacobi_sn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 0, &mut b, ptr::null_mut())), plain_code);
+    let (mut a, mut b) = (
+        RmEllipticComplex { re: 0.0, im: 0.0 },
+        RmEllipticComplex { re: 0.0, im: 0.0 },
+    );
+    let plain_code = ffi!(rm_elliptic_jacobi_sn_complex(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_complex_i64(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_sn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_complex_i64(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_cn_complex_forms() {
     let mut want = RmEllipticComplex { re: 0.0, im: 0.0 };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_complex(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0.3,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = RmEllipticComplex { re: 0.0, im: 0.0 };
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.3, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_complex_ratio(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            RmRatio { num: 3, den: 10 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
-    let (mut a, mut b) = (RmEllipticComplex { re: 0.0, im: 0.0 }, RmEllipticComplex { re: 0.0, im: 0.0 });
-    let plain_code = ffi!(rm_elliptic_jacobi_cn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 0, &mut b, ptr::null_mut())), plain_code);
+    let (mut a, mut b) = (
+        RmEllipticComplex { re: 0.0, im: 0.0 },
+        RmEllipticComplex { re: 0.0, im: 0.0 },
+    );
+    let plain_code = ffi!(rm_elliptic_jacobi_cn_complex(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_complex_i64(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_cn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_cn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_cn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_complex_i64(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_dn_complex_forms() {
     let mut want = RmEllipticComplex { re: 0.0, im: 0.0 };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_complex(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0.3,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = RmEllipticComplex { re: 0.0, im: 0.0 };
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.3, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_complex_ratio(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            RmRatio { num: 3, den: 10 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
-    let (mut a, mut b) = (RmEllipticComplex { re: 0.0, im: 0.0 }, RmEllipticComplex { re: 0.0, im: 0.0 });
-    let plain_code = ffi!(rm_elliptic_jacobi_dn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 0, &mut b, ptr::null_mut())), plain_code);
+    let (mut a, mut b) = (
+        RmEllipticComplex { re: 0.0, im: 0.0 },
+        RmEllipticComplex { re: 0.0, im: 0.0 },
+    );
+    let plain_code = ffi!(rm_elliptic_jacobi_dn_complex(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_complex_i64(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_dn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_dn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_dn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_complex_i64(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_sn_cn_dn_complex_forms() {
-    let mut want = RmEllipticSnCnDnComplex { sn: CZ, cn: CZ, dn: CZ };
-    let mut got = RmEllipticSnCnDnComplex { sn: CZ, cn: CZ, dn: CZ };
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.3, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut())), 0);
+    let mut want = RmEllipticSnCnDnComplex {
+        sn: CZ,
+        cn: CZ,
+        dn: CZ,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_complex(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0.3,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
+    let mut got = RmEllipticSnCnDnComplex {
+        sn: CZ,
+        cn: CZ,
+        dn: CZ,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_ratio(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            RmRatio { num: 3, den: 10 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
-    let (mut a, mut b) = (RmEllipticSnCnDnComplex { sn: CZ, cn: CZ, dn: CZ }, RmEllipticSnCnDnComplex { sn: CZ, cn: CZ, dn: CZ });
-    let plain_code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex(RmEllipticComplex { re: 0.2, im: 0.1 }, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 0, &mut b, ptr::null_mut())), plain_code);
+    let (mut a, mut b) = (
+        RmEllipticSnCnDnComplex {
+            sn: CZ,
+            cn: CZ,
+            dn: CZ,
+        },
+        RmEllipticSnCnDnComplex {
+            sn: CZ,
+            cn: CZ,
+            dn: CZ,
+        },
+    );
+    let plain_code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_i64(
+            RmEllipticComplex { re: 0.2, im: 0.1 },
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_ratio(RmEllipticComplex { re: 0.2, im: 0.1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_ratio(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_i64(RmEllipticComplex { re: 0.2, im: 0.1 }, 9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_complex_i64(
+        RmEllipticComplex { re: 0.2, im: 0.1 },
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn carlson_rf_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rf(
+            1.0,
+            2.0,
+            3.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_carlson_rf(1.0, 2.0, 3.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_carlson_rf_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rf_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_carlson_rf(1.0, 2.0, 3.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_carlson_rf_i64(1, 2, 3, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_carlson_rf(
+        1.0,
+        2.0,
+        3.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rf_i64(1, 2, 3, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_carlson_rf_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rf_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rf_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rf_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rf_i64(9_007_199_254_740_993, 2, 3, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rf_i64(
+        9_007_199_254_740_993,
+        2,
+        3,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn carlson_rd_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rd(
+            1.0,
+            2.0,
+            3.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_carlson_rd(1.0, 2.0, 3.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_carlson_rd_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rd_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_carlson_rd(1.0, 2.0, 3.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_carlson_rd_i64(1, 2, 3, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_carlson_rd(
+        1.0,
+        2.0,
+        3.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rd_i64(1, 2, 3, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_carlson_rd_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rd_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rd_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rd_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rd_i64(9_007_199_254_740_993, 2, 3, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rd_i64(
+        9_007_199_254_740_993,
+        2,
+        3,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn carlson_rc_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rc(1.0, 2.0, &mut want, ptr::null_mut())),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_carlson_rc(1.0, 2.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_carlson_rc_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rc_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_carlson_rc(1.0, 2.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_carlson_rc_i64(1, 2, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rc_i64(1, 2, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_carlson_rc_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rc_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rc_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rc_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rc_i64(9_007_199_254_740_993, 2, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rc_i64(
+        9_007_199_254_740_993,
+        2,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn ellipf_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_ellipf(0.5, 0.3, &mut want, ptr::null_mut())),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_ellipf(0.5, 0.3, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_ellipf_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_ellipf_ratio(
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 3, den: 10 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_ellipf(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_ellipf_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_ellipf_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_ellipf_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipf_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 3, den: 10 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipf_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipf_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 3, den: 10 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipf_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipf_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn ellipe_incomplete_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_ellipe_incomplete(
+            0.5,
+            0.3,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_ellipe_incomplete(0.5, 0.3, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_ellipe_incomplete_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_ellipe_incomplete_ratio(
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 3, den: 10 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_ellipe_incomplete(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_ellipe_incomplete_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_ellipe_incomplete(
+        0.0,
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_ellipe_incomplete_i64(
+            0,
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_ellipe_incomplete_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipe_incomplete_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 3, den: 10 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipe_incomplete_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipe_incomplete_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 3, den: 10 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellipe_incomplete_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellipe_incomplete_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn carlson_rj_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rj(
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_carlson_rj(1.0, 2.0, 3.0, 4.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_carlson_rj_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 4, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rj_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_carlson_rj(1.0, 2.0, 3.0, 4.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_carlson_rj_i64(1, 2, 3, 4, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_carlson_rj(
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rj_i64(
+            1,
+            2,
+            3,
+            4,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_carlson_rj_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 4, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rj_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        RmRatio { num: 4, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rj_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 4, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rj_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        RmRatio { num: 4, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rj_i64(9_007_199_254_740_993, 2, 3, 4, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rj_i64(
+        9_007_199_254_740_993,
+        2,
+        3,
+        4,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn carlson_rg_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rg(
+            1.0,
+            2.0,
+            3.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_carlson_rg(1.0, 2.0, 3.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_carlson_rg_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rg_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_carlson_rg(1.0, 2.0, 3.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_carlson_rg_i64(1, 2, 3, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_carlson_rg(
+        1.0,
+        2.0,
+        3.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_carlson_rg_i64(1, 2, 3, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_carlson_rg_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rg_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rg_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rg_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 3, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_carlson_rg_i64(9_007_199_254_740_993, 2, 3, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_carlson_rg_i64(
+        9_007_199_254_740_993,
+        2,
+        3,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn ellippi_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_ellippi(0.3, 0.5, &mut want, ptr::null_mut())),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_ellippi(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_ellippi_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_ellippi_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_ellippi(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_ellippi_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_ellippi_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_ellippi_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellippi_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellippi_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellippi_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellippi_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellippi_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn ellippi_incomplete_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_ellippi_incomplete(
+            0.3,
+            0.5,
+            0.2,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_ellippi_incomplete(0.3, 0.5, 0.2, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_ellippi_incomplete_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 5 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_ellippi_incomplete_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 1, den: 5 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_ellippi_incomplete(0.0, 0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_ellippi_incomplete_i64(0, 0, 0, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_ellippi_incomplete(
+        0.0,
+        0.0,
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_ellippi_incomplete_i64(
+            0,
+            0,
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_ellippi_incomplete_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 5 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellippi_incomplete_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        RmRatio { num: 1, den: 5 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellippi_incomplete_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 5 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellippi_incomplete_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        RmRatio { num: 1, den: 5 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_ellippi_incomplete_i64(9_007_199_254_740_993, 0, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_ellippi_incomplete_i64(
+        9_007_199_254_740_993,
+        0,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_sn_cn_dn_any_m_forms() {
-    let mut want = RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 };
-    let mut got = RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 };
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m(0.3, 2.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 1 }, &mut got, ptr::null_mut())), 0);
+    let mut want = RmEllipticSnCnDn {
+        sn: 0.0,
+        cn: 0.0,
+        dn: 0.0,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m(
+            0.3,
+            2.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
+    let mut got = RmEllipticSnCnDn {
+        sn: 0.0,
+        cn: 0.0,
+        dn: 0.0,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 2, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
-    let (mut a, mut b) = (RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 }, RmEllipticSnCnDn { sn: 0.0, cn: 0.0, dn: 0.0 });
-    let plain_code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m(0.0, 2.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_i64(0, 2, &mut b, ptr::null_mut())), plain_code);
+    let (mut a, mut b) = (
+        RmEllipticSnCnDn {
+            sn: 0.0,
+            cn: 0.0,
+            dn: 0.0,
+        },
+        RmEllipticSnCnDn {
+            sn: 0.0,
+            cn: 0.0,
+            dn: 0.0,
+        },
+    );
+    let plain_code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m(
+        0.0,
+        2.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_i64(
+            0,
+            2,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_i64(9_007_199_254_740_993, 2, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_cn_dn_any_m_i64(
+        9_007_199_254_740_993,
+        2,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_sn_any_m_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_any_m(
+            0.3,
+            -2.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_any_m(0.3, -2.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_any_m_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_any_m_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: -2, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_jacobi_sn_any_m(0.0, -2.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_sn_any_m_i64(0, -2, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_jacobi_sn_any_m(
+        0.0,
+        -2.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_sn_any_m_i64(
+            0,
+            -2,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_sn_any_m_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_any_m_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: -2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_any_m_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_any_m_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: -2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_sn_any_m_i64(9_007_199_254_740_993, -2, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_sn_any_m_i64(
+        9_007_199_254_740_993,
+        -2,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_cn_any_m_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_any_m(
+            0.3,
+            -2.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_any_m(0.3, -2.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_any_m_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_any_m_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: -2, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_jacobi_cn_any_m(0.0, -2.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_cn_any_m_i64(0, -2, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_jacobi_cn_any_m(
+        0.0,
+        -2.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_cn_any_m_i64(
+            0,
+            -2,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_cn_any_m_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_any_m_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: -2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_cn_any_m_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_any_m_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: -2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_cn_any_m_i64(9_007_199_254_740_993, -2, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_cn_any_m_i64(
+        9_007_199_254_740_993,
+        -2,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_dn_any_m_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_any_m(
+            0.3,
+            -2.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_any_m(0.3, -2.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_any_m_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_any_m_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: -2, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_jacobi_dn_any_m(0.0, -2.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_dn_any_m_i64(0, -2, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_jacobi_dn_any_m(
+        0.0,
+        -2.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_dn_any_m_i64(
+            0,
+            -2,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_dn_any_m_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_any_m_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: -2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_dn_any_m_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_any_m_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: -2, den: 1 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_dn_any_m_i64(9_007_199_254_740_993, -2, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_dn_any_m_i64(
+        9_007_199_254_740_993,
+        -2,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_arcsn_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arcsn(
+            0.3,
+            0.5,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_arcsn(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_arcsn_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arcsn_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_arcsn(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_arcsn_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arcsn_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_arcsn_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arcsn_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_arcsn_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arcsn_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_arcsn_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arcsn_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_arccn_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arccn(
+            0.3,
+            0.5,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_arccn(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_arccn_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arccn_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_arccn(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_arccn_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arccn_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_arccn_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arccn_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_arccn_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arccn_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_arccn_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arccn_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_arcdn_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arcdn(
+            0.9,
+            0.5,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_arcdn(0.9, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_arcdn_ratio(RmRatio { num: 9, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arcdn_ratio(
+            RmRatio { num: 9, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_arcdn(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_arcdn_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_arcdn_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_arcdn_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arcdn_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_arcdn_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arcdn_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_arcdn_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_arcdn_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_epsilon_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_epsilon(
+            0.3,
+            0.5,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_epsilon(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_epsilon_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_epsilon_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_jacobi_epsilon(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_epsilon_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_jacobi_epsilon(
+        0.0,
+        0.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_epsilon_i64(
+            0,
+            0,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_epsilon_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_epsilon_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_epsilon_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_epsilon_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_epsilon_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_epsilon_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn jacobi_zeta_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_zeta(
+            0.3,
+            0.5,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_jacobi_zeta(0.3, 0.5, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_jacobi_zeta_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_zeta_ratio(
+            RmRatio { num: 3, den: 10 },
+            RmRatio { num: 1, den: 2 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
     let plain_code = ffi!(rm_elliptic_jacobi_zeta(0.0, 0.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_jacobi_zeta_i64(0, 0, &mut b, ptr::null_mut())), plain_code);
+    assert_eq!(
+        ffi!(rm_elliptic_jacobi_zeta_i64(0, 0, &mut b, ptr::null_mut())),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_jacobi_zeta_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_zeta_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_zeta_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_zeta_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        RmRatio { num: 1, den: 2 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_jacobi_zeta_i64(9_007_199_254_740_993, 0, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_jacobi_zeta_i64(
+        9_007_199_254_740_993,
+        0,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }
 
 #[test]
 fn euler_factor_forms() {
     let mut want = 0.0;
+    assert_eq!(
+        ffi!(rm_elliptic_euler_factor(
+            -2,
+            5,
+            1,
+            2.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_euler_factor(-2, 5, 1, 2.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_euler_factor_ratio(-2, 5, 1, RmRatio { num: 2, den: 1 }, &mut got, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_euler_factor_ratio(
+            -2,
+            5,
+            1,
+            RmRatio { num: 2, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
     let (mut a, mut b) = (0.0, 0.0);
-    let plain_code = ffi!(rm_elliptic_euler_factor(-2, 5, 1, 2.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_euler_factor_i64(-2, 5, 1, 2, &mut b, ptr::null_mut())), plain_code);
+    let plain_code = ffi!(rm_elliptic_euler_factor(
+        -2,
+        5,
+        1,
+        2.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_euler_factor_i64(
+            -2,
+            5,
+            1,
+            2,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_euler_factor_ratio(-2, 5, 1, RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_euler_factor_ratio(
+        -2,
+        5,
+        1,
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_euler_factor_ratio(-2, 5, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_euler_factor_ratio(
+        -2,
+        5,
+        1,
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_euler_factor_i64(-2, 5, 1, 9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_euler_factor_i64(
+        -2,
+        5,
+        1,
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
     let mut single = 0.0_f32;
-    assert_eq!(ffi!(rm_elliptic_euler_factor_f32(-2, 5, 1, 2.0, &mut single, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_euler_factor_f32(
+            -2,
+            5,
+            1,
+            2.0,
+            &mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert!((f64::from(single) - want).abs() <= 1e-5 * want.abs().max(1.0));
 }
 
 #[test]
 fn sato_tate_angle_forms() {
     let mut want = 0.0;
-    let mut got = 0.0;
-    assert_eq!(ffi!(rm_elliptic_sato_tate_angle(0, 17, &mut want, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_sato_tate_angle(
+            0,
+            17,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
     let mut single = 0.0_f32;
-    assert_eq!(ffi!(rm_elliptic_sato_tate_angle_f32(0, 17, &mut single, ptr::null_mut())), 0);
+    assert_eq!(
+        ffi!(rm_elliptic_sato_tate_angle_f32(
+            0,
+            17,
+            &mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert!((f64::from(single) - want).abs() <= 1e-5 * want.abs().max(1.0));
 }
 
 #[test]
 fn l_series_forms() {
-    let mut want = RmEllipticLValue { value: 0.0, tail_bound: 0.0 };
-    let mut got = RmEllipticLValue { value: 0.0, tail_bound: 0.0 };
-    assert_eq!(ffi!(rm_elliptic_l_series(COEFFS.as_ptr(), COEFFS.len(), 3.0, &mut want, ptr::null_mut())), 0);
-    assert_eq!(ffi!(rm_elliptic_l_series_ratio(COEFFS.as_ptr(), COEFFS.len(), RmRatio { num: 3, den: 1 }, &mut got, ptr::null_mut())), 0);
+    let mut want = RmEllipticLValue {
+        value: 0.0,
+        tail_bound: 0.0,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_l_series(
+            COEFFS.as_ptr(),
+            COEFFS.len(),
+            3.0,
+            &mut want,
+            ptr::null_mut()
+        )),
+        0
+    );
+    let mut got = RmEllipticLValue {
+        value: 0.0,
+        tail_bound: 0.0,
+    };
+    assert_eq!(
+        ffi!(rm_elliptic_l_series_ratio(
+            COEFFS.as_ptr(),
+            COEFFS.len(),
+            RmRatio { num: 3, den: 1 },
+            &mut got,
+            ptr::null_mut()
+        )),
+        0
+    );
     assert_eq!(got, want);
-    let (mut a, mut b) = (RmEllipticLValue { value: 0.0, tail_bound: 0.0 }, RmEllipticLValue { value: 0.0, tail_bound: 0.0 });
-    let plain_code = ffi!(rm_elliptic_l_series(COEFFS.as_ptr(), COEFFS.len(), 3.0, &mut a, ptr::null_mut()));
-    assert_eq!(ffi!(rm_elliptic_l_series_i64(COEFFS.as_ptr(), COEFFS.len(), 3, &mut b, ptr::null_mut())), plain_code);
+    let (mut a, mut b) = (
+        RmEllipticLValue {
+            value: 0.0,
+            tail_bound: 0.0,
+        },
+        RmEllipticLValue {
+            value: 0.0,
+            tail_bound: 0.0,
+        },
+    );
+    let plain_code = ffi!(rm_elliptic_l_series(
+        COEFFS.as_ptr(),
+        COEFFS.len(),
+        3.0,
+        &mut a,
+        ptr::null_mut()
+    ));
+    assert_eq!(
+        ffi!(rm_elliptic_l_series_i64(
+            COEFFS.as_ptr(),
+            COEFFS.len(),
+            3,
+            &mut b,
+            ptr::null_mut()
+        )),
+        plain_code
+    );
     assert_eq!(a, b);
-    let code = ffi!(rm_elliptic_l_series_ratio(COEFFS.as_ptr(), COEFFS.len(), RmRatio { num: 1, den: 0 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_l_series_ratio(
+        COEFFS.as_ptr(),
+        COEFFS.len(),
+        RmRatio { num: 1, den: 0 },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_l_series_ratio(COEFFS.as_ptr(), COEFFS.len(), RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_l_series_ratio(
+        COEFFS.as_ptr(),
+        COEFFS.len(),
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1
+        },
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
-    let code = ffi!(rm_elliptic_l_series_i64(COEFFS.as_ptr(), COEFFS.len(), 9_007_199_254_740_993, &mut got, ptr::null_mut()));
+    let code = ffi!(rm_elliptic_l_series_i64(
+        COEFFS.as_ptr(),
+        COEFFS.len(),
+        9_007_199_254_740_993,
+        &mut got,
+        ptr::null_mut()
+    ));
     assert_eq!(code % 256, RM_ELLIPTIC_INVALID_INPUT);
 }

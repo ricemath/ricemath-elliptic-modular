@@ -5,9 +5,7 @@ use super::{
     RmEllipticComplex, RmEllipticErrorDetail, RmEllipticLValue, RmEllipticSnCnDn,
     RmEllipticSnCnDnComplex, RmRatio, finish, guard, input, not_null, put, whole,
 };
-use ricemath_elliptic_modular::{
-    Complex, complete, curve, jacobi, jacobi_complex, nome,
-};
+use ricemath_elliptic_modular::{Complex, complete, curve, jacobi, jacobi_complex, nome};
 
 /// The complete elliptic integral of the first kind K(m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
@@ -16,14 +14,21 @@ use ricemath_elliptic_modular::{
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipk_ratio(m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["m", "out"], || {
-        not_null(out, "out")?;
-        whole(m, "m")?;
-        let value = complete::ellipk_ratio((m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipk_ratio(
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["m", "out"], || {
+            not_null(out, "out")?;
+            whole(m, "m")?;
+            let value = complete::ellipk_ratio((m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The complete elliptic integral of the first kind K(m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -33,13 +38,20 @@ pub unsafe extern "C" fn rm_elliptic_ellipk_ratio(m: RmRatio, out: *mut f64, det
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipk_i64(m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["m", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::ellipk_ratio(m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipk_i64(
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["m", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::ellipk_ratio(m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The complete elliptic integral of the second kind E(m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -49,14 +61,21 @@ pub unsafe extern "C" fn rm_elliptic_ellipk_i64(m: i64, out: *mut f64, detail: *
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipe_ratio(m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["m", "out"], || {
-        not_null(out, "out")?;
-        whole(m, "m")?;
-        let value = complete::ellipe_ratio((m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipe_ratio(
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["m", "out"], || {
+            not_null(out, "out")?;
+            whole(m, "m")?;
+            let value = complete::ellipe_ratio((m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The complete elliptic integral of the second kind E(m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -66,13 +85,20 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_ratio(m: RmRatio, out: *mut f64, det
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipe_i64(m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["m", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::ellipe_ratio(m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipe_i64(
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["m", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::ellipe_ratio(m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The elliptic nome q(m) = exp(-pi K(1 - m) / K(m)), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -82,14 +108,21 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_i64(m: i64, out: *mut f64, detail: *
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_nome_ratio(m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["m", "out"], || {
-        not_null(out, "out")?;
-        whole(m, "m")?;
-        let value = nome::nome_ratio((m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_nome_ratio(
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["m", "out"], || {
+            not_null(out, "out")?;
+            whole(m, "m")?;
+            let value = nome::nome_ratio((m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The elliptic nome q(m) = exp(-pi K(1 - m) / K(m)), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -99,13 +132,20 @@ pub unsafe extern "C" fn rm_elliptic_nome_ratio(m: RmRatio, out: *mut f64, detai
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_nome_i64(m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["m", "out"], || {
-        not_null(out, "out")?;
-        let value = nome::nome_ratio(m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_nome_i64(
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["m", "out"], || {
+            not_null(out, "out")?;
+            let value = nome::nome_ratio(m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The parameter m(q) = (theta2(0, q) / theta3(0, q))^4 of an elliptic nome, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -115,14 +155,21 @@ pub unsafe extern "C" fn rm_elliptic_nome_i64(m: i64, out: *mut f64, detail: *mu
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_ratio(q: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["q", "out"], || {
-        not_null(out, "out")?;
-        whole(q, "q")?;
-        let value = nome::parameter_from_nome_ratio((q.num, q.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_ratio(
+    q: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["q", "out"], || {
+            not_null(out, "out")?;
+            whole(q, "q")?;
+            let value = nome::parameter_from_nome_ratio((q.num, q.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The parameter m(q) = (theta2(0, q) / theta3(0, q))^4 of an elliptic nome, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -132,13 +179,20 @@ pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_ratio(q: RmRatio, out: 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_i64(q: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["q", "out"], || {
-        not_null(out, "out")?;
-        let value = nome::parameter_from_nome_ratio(q)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_i64(
+    q: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["q", "out"], || {
+            not_null(out, "out")?;
+            let value = nome::parameter_from_nome_ratio(q)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic function sn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -148,15 +202,23 @@ pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_i64(q: i64, out: *mut f
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_sn_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_sn_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic function sn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -166,13 +228,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_ratio(u: RmRatio, m: RmRatio, out
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_sn_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_sn_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic function cn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -182,15 +252,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_i64(u: i64, m: i64, out: *mut f64
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_cn_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_cn_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_cn_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_cn_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic function cn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -200,13 +278,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_ratio(u: RmRatio, m: RmRatio, out
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_cn_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_cn_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_cn_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_cn_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic function dn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -216,15 +302,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_i64(u: i64, m: i64, out: *mut f64
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_dn_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_dn_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_dn_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_dn_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic function dn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -234,13 +328,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_ratio(u: RmRatio, m: RmRatio, out
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_dn_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_dn_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_dn_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_dn_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi amplitude am(u | m), continuous in u (am(u + 2 K(m)) = am(u) + pi), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -250,15 +352,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_i64(u: i64, m: i64, out: *mut f64
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_am_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_am_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_am_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_am_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi amplitude am(u | m), continuous in u (am(u + 2 K(m)) = am(u) + pi), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -268,13 +378,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_am_ratio(u: RmRatio, m: RmRatio, out
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_am_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_am_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_am_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_am_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic functions sn(u | m), cn(u | m) and dn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -284,15 +402,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_am_i64(u: i64, m: i64, out: *mut f64
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_ratio(u: RmRatio, m: RmRatio, out: *mut RmEllipticSnCnDn<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_sn_cn_dn_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut RmEllipticSnCnDn<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_sn_cn_dn_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Jacobi elliptic functions sn(u | m), cn(u | m) and dn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -302,13 +428,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_ratio(u: RmRatio, m: RmRati
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_i64(u: i64, m: i64, out: *mut RmEllipticSnCnDn<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_sn_cn_dn_ratio(u, m)?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_i64(
+    u: i64,
+    m: i64,
+    out: *mut RmEllipticSnCnDn<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_sn_cn_dn_ratio(u, m)?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi sn(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -318,14 +452,22 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_i64(u: i64, m: i64, out: *m
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_ratio(z: RmEllipticComplex<f64>, m: RmRatio, out: *mut RmEllipticComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(m, "m")?;
-        let value = jacobi_complex::jacobi_sn_complex_ratio(Complex::from(z), (m.num, m.den))?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_ratio(
+    z: RmEllipticComplex<f64>,
+    m: RmRatio,
+    out: *mut RmEllipticComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(m, "m")?;
+            let value = jacobi_complex::jacobi_sn_complex_ratio(Complex::from(z), (m.num, m.den))?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi sn(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -335,13 +477,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_ratio(z: RmEllipticComple
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_i64(z: RmEllipticComplex<f64>, m: i64, out: *mut RmEllipticComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi_complex::jacobi_sn_complex_ratio(Complex::from(z), m)?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_i64(
+    z: RmEllipticComplex<f64>,
+    m: i64,
+    out: *mut RmEllipticComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi_complex::jacobi_sn_complex_ratio(Complex::from(z), m)?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi cn(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -351,14 +501,22 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_i64(z: RmEllipticComplex<
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_ratio(z: RmEllipticComplex<f64>, m: RmRatio, out: *mut RmEllipticComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(m, "m")?;
-        let value = jacobi_complex::jacobi_cn_complex_ratio(Complex::from(z), (m.num, m.den))?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_ratio(
+    z: RmEllipticComplex<f64>,
+    m: RmRatio,
+    out: *mut RmEllipticComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(m, "m")?;
+            let value = jacobi_complex::jacobi_cn_complex_ratio(Complex::from(z), (m.num, m.den))?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi cn(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -368,13 +526,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_ratio(z: RmEllipticComple
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_i64(z: RmEllipticComplex<f64>, m: i64, out: *mut RmEllipticComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi_complex::jacobi_cn_complex_ratio(Complex::from(z), m)?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_i64(
+    z: RmEllipticComplex<f64>,
+    m: i64,
+    out: *mut RmEllipticComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi_complex::jacobi_cn_complex_ratio(Complex::from(z), m)?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi dn(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -384,14 +550,22 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_i64(z: RmEllipticComplex<
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_ratio(z: RmEllipticComplex<f64>, m: RmRatio, out: *mut RmEllipticComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(m, "m")?;
-        let value = jacobi_complex::jacobi_dn_complex_ratio(Complex::from(z), (m.num, m.den))?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_ratio(
+    z: RmEllipticComplex<f64>,
+    m: RmRatio,
+    out: *mut RmEllipticComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(m, "m")?;
+            let value = jacobi_complex::jacobi_dn_complex_ratio(Complex::from(z), (m.num, m.den))?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi dn(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -401,13 +575,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_ratio(z: RmEllipticComple
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_i64(z: RmEllipticComplex<f64>, m: i64, out: *mut RmEllipticComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi_complex::jacobi_dn_complex_ratio(Complex::from(z), m)?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_i64(
+    z: RmEllipticComplex<f64>,
+    m: i64,
+    out: *mut RmEllipticComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi_complex::jacobi_dn_complex_ratio(Complex::from(z), m)?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi (sn, cn, dn)(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -417,14 +599,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_i64(z: RmEllipticComplex<
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_ratio(z: RmEllipticComplex<f64>, m: RmRatio, out: *mut RmEllipticSnCnDnComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(m, "m")?;
-        let value = jacobi_complex::jacobi_sn_cn_dn_complex_ratio(Complex::from(z), (m.num, m.den))?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_ratio(
+    z: RmEllipticComplex<f64>,
+    m: RmRatio,
+    out: *mut RmEllipticSnCnDnComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(m, "m")?;
+            let value =
+                jacobi_complex::jacobi_sn_cn_dn_complex_ratio(Complex::from(z), (m.num, m.den))?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Complex Jacobi (sn, cn, dn)(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -434,13 +625,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_ratio(z: RmElliptic
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_i64(z: RmEllipticComplex<f64>, m: i64, out: *mut RmEllipticSnCnDnComplex<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["z", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi_complex::jacobi_sn_cn_dn_complex_ratio(Complex::from(z), m)?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_i64(
+    z: RmEllipticComplex<f64>,
+    m: i64,
+    out: *mut RmEllipticSnCnDnComplex<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["z", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi_complex::jacobi_sn_cn_dn_complex_ratio(Complex::from(z), m)?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric first-kind integral RF(x, y, z), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -450,16 +649,25 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_i64(z: RmEllipticCo
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rf_ratio(x: RmRatio, y: RmRatio, z: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(y, "y")?;
-        whole(z, "z")?;
-        let value = complete::carlson_rf_ratio((x.num, x.den), (y.num, y.den), (z.num, z.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rf_ratio(
+    x: RmRatio,
+    y: RmRatio,
+    z: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(y, "y")?;
+            whole(z, "z")?;
+            let value = complete::carlson_rf_ratio((x.num, x.den), (y.num, y.den), (z.num, z.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric first-kind integral RF(x, y, z), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -469,13 +677,22 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rf_ratio(x: RmRatio, y: RmRatio, z:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rf_i64(x: i64, y: i64, z: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::carlson_rf_ratio(x, y, z)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rf_i64(
+    x: i64,
+    y: i64,
+    z: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::carlson_rf_ratio(x, y, z)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric second-kind integral RD(x, y, z), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -485,16 +702,25 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rf_i64(x: i64, y: i64, z: i64, out:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rd_ratio(x: RmRatio, y: RmRatio, z: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(y, "y")?;
-        whole(z, "z")?;
-        let value = complete::carlson_rd_ratio((x.num, x.den), (y.num, y.den), (z.num, z.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rd_ratio(
+    x: RmRatio,
+    y: RmRatio,
+    z: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(y, "y")?;
+            whole(z, "z")?;
+            let value = complete::carlson_rd_ratio((x.num, x.den), (y.num, y.den), (z.num, z.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric second-kind integral RD(x, y, z), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -504,13 +730,22 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rd_ratio(x: RmRatio, y: RmRatio, z:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rd_i64(x: i64, y: i64, z: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::carlson_rd_ratio(x, y, z)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rd_i64(
+    x: i64,
+    y: i64,
+    z: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::carlson_rd_ratio(x, y, z)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson degenerate integral RC(x, y), with the principal value for negative y, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -520,15 +755,23 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rd_i64(x: i64, y: i64, z: i64, out:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rc_ratio(x: RmRatio, y: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(y, "y")?;
-        let value = complete::carlson_rc_ratio((x.num, x.den), (y.num, y.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rc_ratio(
+    x: RmRatio,
+    y: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(y, "y")?;
+            let value = complete::carlson_rc_ratio((x.num, x.den), (y.num, y.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson degenerate integral RC(x, y), with the principal value for negative y, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -538,13 +781,21 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rc_ratio(x: RmRatio, y: RmRatio, ou
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rc_i64(x: i64, y: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::carlson_rc_ratio(x, y)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rc_i64(
+    x: i64,
+    y: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::carlson_rc_ratio(x, y)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The incomplete elliptic integral of the first kind F(phi | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -554,15 +805,23 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rc_i64(x: i64, y: i64, out: *mut f6
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipf_ratio(phi: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["phi", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(phi, "phi")?;
-        whole(m, "m")?;
-        let value = complete::ellipf_ratio((phi.num, phi.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipf_ratio(
+    phi: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["phi", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(phi, "phi")?;
+            whole(m, "m")?;
+            let value = complete::ellipf_ratio((phi.num, phi.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The incomplete elliptic integral of the first kind F(phi | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -572,13 +831,21 @@ pub unsafe extern "C" fn rm_elliptic_ellipf_ratio(phi: RmRatio, m: RmRatio, out:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipf_i64(phi: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["phi", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::ellipf_ratio(phi, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipf_i64(
+    phi: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["phi", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::ellipf_ratio(phi, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The incomplete elliptic integral of the second kind E(phi | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -588,15 +855,23 @@ pub unsafe extern "C" fn rm_elliptic_ellipf_i64(phi: i64, m: i64, out: *mut f64,
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_ratio(phi: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["phi", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(phi, "phi")?;
-        whole(m, "m")?;
-        let value = complete::ellipe_incomplete_ratio((phi.num, phi.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_ratio(
+    phi: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["phi", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(phi, "phi")?;
+            whole(m, "m")?;
+            let value = complete::ellipe_incomplete_ratio((phi.num, phi.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The incomplete elliptic integral of the second kind E(phi | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -606,13 +881,21 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_ratio(phi: RmRatio, m: Rm
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_i64(phi: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["phi", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::ellipe_incomplete_ratio(phi, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_i64(
+    phi: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["phi", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::ellipe_incomplete_ratio(phi, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric third-kind integral RJ(x, y, z, p), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -622,17 +905,32 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_i64(phi: i64, m: i64, out
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rj_ratio(x: RmRatio, y: RmRatio, z: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "p", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(y, "y")?;
-        whole(z, "z")?;
-        whole(p, "p")?;
-        let value = complete::carlson_rj_ratio((x.num, x.den), (y.num, y.den), (z.num, z.den), (p.num, p.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rj_ratio(
+    x: RmRatio,
+    y: RmRatio,
+    z: RmRatio,
+    p: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "p", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(y, "y")?;
+            whole(z, "z")?;
+            whole(p, "p")?;
+            let value = complete::carlson_rj_ratio(
+                (x.num, x.den),
+                (y.num, y.den),
+                (z.num, z.den),
+                (p.num, p.den),
+            )?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric third-kind integral RJ(x, y, z, p), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -642,13 +940,23 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rj_ratio(x: RmRatio, y: RmRatio, z:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rj_i64(x: i64, y: i64, z: i64, p: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "p", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::carlson_rj_ratio(x, y, z, p)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rj_i64(
+    x: i64,
+    y: i64,
+    z: i64,
+    p: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "p", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::carlson_rj_ratio(x, y, z, p)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric integral RG(x, y, z), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -658,16 +966,25 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rj_i64(x: i64, y: i64, z: i64, p: i
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rg_ratio(x: RmRatio, y: RmRatio, z: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(y, "y")?;
-        whole(z, "z")?;
-        let value = complete::carlson_rg_ratio((x.num, x.den), (y.num, y.den), (z.num, z.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rg_ratio(
+    x: RmRatio,
+    y: RmRatio,
+    z: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(y, "y")?;
+            whole(z, "z")?;
+            let value = complete::carlson_rg_ratio((x.num, x.den), (y.num, y.den), (z.num, z.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Carlson symmetric integral RG(x, y, z), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -677,13 +994,22 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rg_ratio(x: RmRatio, y: RmRatio, z:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_carlson_rg_i64(x: i64, y: i64, z: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "y", "z", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::carlson_rg_ratio(x, y, z)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_carlson_rg_i64(
+    x: i64,
+    y: i64,
+    z: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "y", "z", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::carlson_rg_ratio(x, y, z)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The complete elliptic integral of the third kind Pi(n | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -693,15 +1019,23 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rg_i64(x: i64, y: i64, z: i64, out:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellippi_ratio(n: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["n", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(n, "n")?;
-        whole(m, "m")?;
-        let value = complete::ellippi_ratio((n.num, n.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellippi_ratio(
+    n: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["n", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(n, "n")?;
+            whole(m, "m")?;
+            let value = complete::ellippi_ratio((n.num, n.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The complete elliptic integral of the third kind Pi(n | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -711,13 +1045,21 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_ratio(n: RmRatio, m: RmRatio, out: 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellippi_i64(n: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["n", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::ellippi_ratio(n, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellippi_i64(
+    n: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["n", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::ellippi_ratio(n, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The incomplete elliptic integral of the third kind Pi(n; phi | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -727,16 +1069,29 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_i64(n: i64, m: i64, out: *mut f64, 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_ratio(n: RmRatio, phi: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["n", "phi", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(n, "n")?;
-        whole(phi, "phi")?;
-        whole(m, "m")?;
-        let value = complete::ellippi_incomplete_ratio((n.num, n.den), (phi.num, phi.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_ratio(
+    n: RmRatio,
+    phi: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["n", "phi", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(n, "n")?;
+            whole(phi, "phi")?;
+            whole(m, "m")?;
+            let value = complete::ellippi_incomplete_ratio(
+                (n.num, n.den),
+                (phi.num, phi.den),
+                (m.num, m.den),
+            )?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The incomplete elliptic integral of the third kind Pi(n; phi | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -746,13 +1101,22 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_ratio(n: RmRatio, phi: R
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_i64(n: i64, phi: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["n", "phi", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = complete::ellippi_incomplete_ratio(n, phi, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_i64(
+    n: i64,
+    phi: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["n", "phi", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = complete::ellippi_incomplete_ratio(n, phi, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi sn, cn, dn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -762,15 +1126,23 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_i64(n: i64, phi: i64, m:
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(u: RmRatio, m: RmRatio, out: *mut RmEllipticSnCnDn<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_sn_cn_dn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut RmEllipticSnCnDn<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_sn_cn_dn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi sn, cn, dn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -780,13 +1152,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(u: RmRatio, m: 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_i64(u: i64, m: i64, out: *mut RmEllipticSnCnDn<f64>, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_sn_cn_dn_any_m_ratio(u, m)?;
-        put(out, value.into());
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_i64(
+    u: i64,
+    m: i64,
+    out: *mut RmEllipticSnCnDn<f64>,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_sn_cn_dn_any_m_ratio(u, m)?;
+            put(out, value.into());
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi sn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -796,15 +1176,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_i64(u: i64, m: i64, o
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_sn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_sn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi sn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -814,13 +1202,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_ratio(u: RmRatio, m: RmRati
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_sn_any_m_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_sn_any_m_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi cn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -830,15 +1226,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_i64(u: i64, m: i64, out: *m
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_cn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_cn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi cn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -848,13 +1252,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_ratio(u: RmRatio, m: RmRati
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_cn_any_m_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_cn_any_m_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi dn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -864,15 +1276,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_i64(u: i64, m: i64, out: *m
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_dn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_dn_any_m_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi dn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -882,13 +1302,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_ratio(u: RmRatio, m: RmRati
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_dn_any_m_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_dn_any_m_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Principal inverse Jacobi sn, in [-K, K], each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -898,15 +1326,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_i64(u: i64, m: i64, out: *m
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_ratio(x: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_arcsn_ratio((x.num, x.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_ratio(
+    x: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_arcsn_ratio((x.num, x.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Principal inverse Jacobi sn, in [-K, K], each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -916,13 +1352,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_ratio(x: RmRatio, m: RmRatio, 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_i64(x: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_arcsn_ratio(x, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_i64(
+    x: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_arcsn_ratio(x, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Principal inverse Jacobi cn, in [0, 2K], each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -932,15 +1376,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_i64(x: i64, m: i64, out: *mut 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_ratio(x: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_arccn_ratio((x.num, x.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_ratio(
+    x: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_arccn_ratio((x.num, x.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Principal inverse Jacobi cn, in [0, 2K], each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -950,13 +1402,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_ratio(x: RmRatio, m: RmRatio, 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_i64(x: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_arccn_ratio(x, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_i64(
+    x: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_arccn_ratio(x, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Principal inverse Jacobi dn, in [0, K], each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -966,15 +1426,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_i64(x: i64, m: i64, out: *mut 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_ratio(x: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(x, "x")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_arcdn_ratio((x.num, x.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_ratio(
+    x: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(x, "x")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_arcdn_ratio((x.num, x.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Principal inverse Jacobi dn, in [0, K], each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -984,13 +1452,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_ratio(x: RmRatio, m: RmRatio, 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_i64(x: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["x", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_arcdn_ratio(x, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_i64(
+    x: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["x", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_arcdn_ratio(x, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi epsilon E(am(u | m) | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -1000,15 +1476,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_i64(x: i64, m: i64, out: *mut 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_epsilon_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_epsilon_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi epsilon E(am(u | m) | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -1018,13 +1502,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_ratio(u: RmRatio, m: RmRatio
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_epsilon_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_epsilon_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi zeta: epsilon minus u E(m)/K(m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -1034,15 +1526,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_i64(u: i64, m: i64, out: *mu
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_ratio(u: RmRatio, m: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        whole(u, "u")?;
-        whole(m, "m")?;
-        let value = jacobi::jacobi_zeta_ratio((u.num, u.den), (m.num, m.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_ratio(
+    u: RmRatio,
+    m: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            whole(u, "u")?;
+            whole(m, "m")?;
+            let value = jacobi::jacobi_zeta_ratio((u.num, u.den), (m.num, m.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// Jacobi zeta: epsilon minus u E(m)/K(m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -1052,13 +1552,21 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_ratio(u: RmRatio, m: RmRatio, o
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_i64(u: i64, m: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["u", "m", "out"], || {
-        not_null(out, "out")?;
-        let value = jacobi::jacobi_zeta_ratio(u, m)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_i64(
+    u: i64,
+    m: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["u", "m", "out"], || {
+            not_null(out, "out")?;
+            let value = jacobi::jacobi_zeta_ratio(u, m)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Euler factor of the L-series at s; good is 0 or 1, single precision.
@@ -1068,13 +1576,23 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_i64(u: i64, m: i64, out: *mut f
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_euler_factor_f32(a_p: i64, p: u64, good: i32, s: f32, out: *mut f32, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["a_p", "p", "good", "s", "out"], || {
-        not_null(out, "out")?;
-        let value = curve::euler_factor_f32(a_p, p, good != 0, s)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_euler_factor_f32(
+    a_p: i64,
+    p: u64,
+    good: i32,
+    s: f32,
+    out: *mut f32,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["a_p", "p", "good", "s", "out"], || {
+            not_null(out, "out")?;
+            let value = curve::euler_factor_f32(a_p, p, good != 0, s)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Euler factor of the L-series at s; good is 0 or 1, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -1084,14 +1602,24 @@ pub unsafe extern "C" fn rm_elliptic_euler_factor_f32(a_p: i64, p: u64, good: i3
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_euler_factor_ratio(a_p: i64, p: u64, good: i32, s: RmRatio, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["a_p", "p", "good", "s", "out"], || {
-        not_null(out, "out")?;
-        whole(s, "s")?;
-        let value = curve::euler_factor_ratio(a_p, p, good != 0, (s.num, s.den))?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_euler_factor_ratio(
+    a_p: i64,
+    p: u64,
+    good: i32,
+    s: RmRatio,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["a_p", "p", "good", "s", "out"], || {
+            not_null(out, "out")?;
+            whole(s, "s")?;
+            let value = curve::euler_factor_ratio(a_p, p, good != 0, (s.num, s.den))?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Euler factor of the L-series at s; good is 0 or 1, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -1101,13 +1629,23 @@ pub unsafe extern "C" fn rm_elliptic_euler_factor_ratio(a_p: i64, p: u64, good: 
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_euler_factor_i64(a_p: i64, p: u64, good: i32, s: i64, out: *mut f64, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["a_p", "p", "good", "s", "out"], || {
-        not_null(out, "out")?;
-        let value = curve::euler_factor_ratio(a_p, p, good != 0, s)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_euler_factor_i64(
+    a_p: i64,
+    p: u64,
+    good: i32,
+    s: i64,
+    out: *mut f64,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["a_p", "p", "good", "s", "out"], || {
+            not_null(out, "out")?;
+            let value = curve::euler_factor_ratio(a_p, p, good != 0, s)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The Sato-Tate angle acos(a_p / (2 sqrt p)), single precision.
@@ -1117,13 +1655,21 @@ pub unsafe extern "C" fn rm_elliptic_euler_factor_i64(a_p: i64, p: u64, good: i3
 /// A non-null `out` must be aligned and writable for one output value.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_sato_tate_angle_f32(a_p: i64, p: u64, out: *mut f32, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["a_p", "p", "out"], || {
-        not_null(out, "out")?;
-        let value = curve::sato_tate_angle_f32(a_p, p)?;
-        put(out, value);
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_sato_tate_angle_f32(
+    a_p: i64,
+    p: u64,
+    out: *mut f32,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["a_p", "p", "out"], || {
+            not_null(out, "out")?;
+            let value = curve::sato_tate_angle_f32(a_p, p)?;
+            put(out, value);
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The sum of a_n n^-s over n coefficients, with a bound of the rest, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
@@ -1133,14 +1679,29 @@ pub unsafe extern "C" fn rm_elliptic_sato_tate_angle_f32(a_p: i64, p: u64, out: 
 /// A non-null `out` must be aligned and writable for one output value. `coeffs` is readable for `n` values.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_l_series_ratio(coeffs: *const i64, n: usize, s: RmRatio, out: *mut RmEllipticLValue, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["coeffs", "n", "s", "out"], || {
-        not_null(out, "out")?;
-        whole(s, "s")?;
-        let value = curve::l_series_ratio(input(coeffs, n, "coeffs")?, (s.num, s.den))?;
-        put(out, RmEllipticLValue { value: value.value, tail_bound: value.tail_bound });
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_l_series_ratio(
+    coeffs: *const i64,
+    n: usize,
+    s: RmRatio,
+    out: *mut RmEllipticLValue,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["coeffs", "n", "s", "out"], || {
+            not_null(out, "out")?;
+            whole(s, "s")?;
+            let value = curve::l_series_ratio(input(coeffs, n, "coeffs")?, (s.num, s.den))?;
+            put(
+                out,
+                RmEllipticLValue {
+                    value: value.value,
+                    tail_bound: value.tail_bound,
+                },
+            );
+            Ok(())
+        }),
+        detail,
+    )
 }
 
 /// The sum of a_n n^-s over n coefficients, with a bound of the rest, each real input is an int64_t; a value above 2^53 is an error, not rounded.
@@ -1150,11 +1711,26 @@ pub unsafe extern "C" fn rm_elliptic_l_series_ratio(coeffs: *const i64, n: usize
 /// A non-null `out` must be aligned and writable for one output value. `coeffs` is readable for `n` values.
 /// `detail` is null, or aligned and writable for one struct, with no overlap of another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_elliptic_l_series_i64(coeffs: *const i64, n: usize, s: i64, out: *mut RmEllipticLValue, detail: *mut RmEllipticErrorDetail) -> i32 {
-    finish(guard(&["coeffs", "n", "s", "out"], || {
-        not_null(out, "out")?;
-        let value = curve::l_series_ratio(input(coeffs, n, "coeffs")?, s)?;
-        put(out, RmEllipticLValue { value: value.value, tail_bound: value.tail_bound });
-        Ok(())
-    }), detail)
+pub unsafe extern "C" fn rm_elliptic_l_series_i64(
+    coeffs: *const i64,
+    n: usize,
+    s: i64,
+    out: *mut RmEllipticLValue,
+    detail: *mut RmEllipticErrorDetail,
+) -> i32 {
+    finish(
+        guard(&["coeffs", "n", "s", "out"], || {
+            not_null(out, "out")?;
+            let value = curve::l_series_ratio(input(coeffs, n, "coeffs")?, s)?;
+            put(
+                out,
+                RmEllipticLValue {
+                    value: value.value,
+                    tail_bound: value.tail_bound,
+                },
+            );
+            Ok(())
+        }),
+        detail,
+    )
 }

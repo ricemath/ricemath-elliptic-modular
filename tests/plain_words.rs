@@ -66,14 +66,18 @@ fn given_function_pages_when_checked_then_missing_empty_copied_and_repeated_text
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    assert!(String::from_utf8(output.stdout).unwrap().starts_with("check_plain_words: ok, "));
+    assert!(String::from_utf8(output.stdout)
+        .unwrap()
+        .starts_with("check_plain_words: ok, "));
 }
 
 #[test]
 fn given_gate_parts_when_loaded_then_the_plain_words_checker_is_registered() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let part = fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh")).unwrap();
-    assert!(part.lines().any(|line| line == "python3 -I tools/check_plain_words.py"));
+    assert!(part
+        .lines()
+        .any(|line| line == "python3 -I tools/check_plain_words.py"));
     let gate = fs::read_to_string(root.join("tools/gate.sh")).unwrap();
     assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
     assert!(gate.contains("(. \"./$part\")"));

@@ -228,7 +228,8 @@ def batch_functions(source: str) -> list[str]:
             " * first_error receives its index or SIZE_MAX on success.",
             " * Length/null errors write no output. Empty input/output may be null.",
             " * Nonempty buffers must be valid, aligned and disjoint.",
-            " * first_error is required. detail is optional; neither may overlap another argument. */",
+            " * first_error is required. detail is optional; neither may overlap another argument.",
+            " */",
             (f"int32_t {name}(const double *input, size_t len, double *out, size_t out_len, "
              "size_t *first_error, rm_elliptic_error_detail *detail);"),
         ]

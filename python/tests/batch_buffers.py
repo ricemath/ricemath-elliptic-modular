@@ -1,12 +1,12 @@
 """Standalone standard-library checks of the double-buffer table interface."""
 
+import ctypes as ct
 import math
 import struct
 from array import array
 from collections.abc import Callable
 
 import pyrmathellipticmodular as em
-from pyrmathellipticmodular._errors import InvalidInputError
 
 NAMES = ("ellipk", "ellipe", "nome", "parameter_from_nome")
 
@@ -36,7 +36,7 @@ def test_scalar_bits_and_bad_elements() -> None:
                 index = length // 2
                 saved = source[index]
                 source[index] = bad
-                raised = _failure(InvalidInputError, batch, source, output)
+                raised = _failure(em.InvalidInputError, batch, source, output)
                 assert raised.index == index
                 assert math.isnan(output[index])
                 for i, x in enumerate(source):
@@ -56,13 +56,19 @@ def test_lengths_buffers_and_aliases() -> None:
         for bad in (array("f", [0.25]), [0.25], b"bad"):
             _failure(TypeError, batch, bad, array("d", [0.0]))
         _failure(TypeError, batch, array("d", [0.25]), memoryview(array("d", [0.0])).toreadonly())
+        c_source = (ct.c_double * 2)(0.25, 0.5)
+        c_output = (ct.c_double * 2)()
+        batch(c_source, c_output)
+        assert bytes(c_output) == array("d", (scalar(x) for x in c_source)).tobytes()
         source = array("d", [0.0, -7.0, 0.25, -7.0, 0.5, -7.0])
         expected = array("d", (scalar(x) for x in source[::2]))
         batch(memoryview(source)[::2], memoryview(source)[::2])
         assert source[::2].tobytes() == expected.tobytes()
         assert source[1::2].tolist() == [-7.0] * 3
         output = array("d", [0.0]) * 4
-        raised = _failure(InvalidInputError, batch, array("d", [0.25, math.nan, 2.0, 0.5]), output)
+        raised = _failure(
+            em.InvalidInputError, batch, array("d", [0.25, math.nan, 2.0, 0.5]), output
+        )
         assert raised.index == 1
         assert math.isnan(output[1])
         assert math.isnan(output[2])

@@ -1,13 +1,15 @@
 """Table calls over one-dimensional native-double buffers, including strided views."""
 
 import ctypes as ct
+import importlib
+import sys
 from array import array
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from _typeshed import ReadableBuffer
 
-from ._errors import check
+from ._errors import ERRORS
 from ._native import LIB, ErrorDetail
 
 __all__ = ["ellipe_batch", "ellipk_batch", "nome_batch", "parameter_from_nome_batch"]
@@ -27,13 +29,17 @@ for _name in __all__:
 
 def _view(buffer: object, *, writable: bool = False) -> memoryview:
     view = memoryview(cast("ReadableBuffer", buffer))
-    if view.ndim != 1 or view.format not in ("d", "@d", "=d") or view.itemsize != 8:
+    if (
+        view.ndim != 1
+        or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d")
+        or view.itemsize != 8
+    ):
         message = "expected a one-dimensional native-double buffer"
         raise TypeError(message)
     if writable and view.readonly:
         message = "output buffer must be writable"
         raise TypeError(message)
-    return view
+    return view.cast("B").cast("d") if view.c_contiguous else view
 
 
 def _call(name: str, inputs: object, output: object) -> None:
@@ -59,7 +65,10 @@ def _call(name: str, inputs: object, output: object) -> None:
     if code:
         detail.index = index.value
         detail.set |= 4
-    check(code, detail)
+    if code:
+        package = importlib.import_module("pyrmathellipticmodular")
+        error_type = getattr(package, ERRORS[(code & 255) - 1].__name__)
+        raise error_type(code, detail)
 
 
 def ellipk_batch(inputs: object, output: object) -> None:

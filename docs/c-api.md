@@ -2816,6 +2816,7 @@ int32_t rm_elliptic_ellipk_batch(const double *input, size_t len, double *out, s
 
 **Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
 
+**Method:** Call `ellipk` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 **Example:**
 
 ```c
@@ -2834,7 +2835,6 @@ int main(void) {
 0 1
 ```
 
-**Method:** Call `ellipk` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 
 ### `ellipe_batch`
 
@@ -2854,6 +2854,7 @@ int32_t rm_elliptic_ellipe_batch(const double *input, size_t len, double *out, s
 
 **Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
 
+**Method:** Call `ellipe` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 **Example:**
 
 ```c
@@ -2872,7 +2873,6 @@ int main(void) {
 0 1
 ```
 
-**Method:** Call `ellipe` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 
 ### `nome_batch`
 
@@ -2892,6 +2892,7 @@ int32_t rm_elliptic_nome_batch(const double *input, size_t len, double *out, siz
 
 **Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
 
+**Method:** Call `nome` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 **Example:**
 
 ```c
@@ -2910,7 +2911,6 @@ int main(void) {
 0 1
 ```
 
-**Method:** Call `nome` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 
 ### `parameter_from_nome_batch`
 
@@ -2930,6 +2930,7 @@ int32_t rm_elliptic_parameter_from_nome_batch(const double *input, size_t len, d
 
 **Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
 
+**Method:** Call `parameter_from_nome` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 **Example:**
 
 ```c
@@ -2948,7 +2949,6 @@ int main(void) {
 0 1
 ```
 
-**Method:** Call `parameter_from_nome` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
 
 ## Errors
 

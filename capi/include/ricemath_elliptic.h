@@ -267,25 +267,29 @@ const char *rm_elliptic_version(void);
  * first_error receives its index or SIZE_MAX on success.
  * Length/null errors write no output. Empty input/output may be null.
  * Nonempty buffers must be valid, aligned and disjoint.
- * first_error is required. detail is optional; neither may overlap another argument. */
+ * first_error is required. detail is optional; neither may overlap another argument.
+ */
 int32_t rm_elliptic_ellipk_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
 /* Table call: writes every element, NaN for scalar errors; returns the first error.
  * first_error receives its index or SIZE_MAX on success.
  * Length/null errors write no output. Empty input/output may be null.
  * Nonempty buffers must be valid, aligned and disjoint.
- * first_error is required. detail is optional; neither may overlap another argument. */
+ * first_error is required. detail is optional; neither may overlap another argument.
+ */
 int32_t rm_elliptic_ellipe_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
 /* Table call: writes every element, NaN for scalar errors; returns the first error.
  * first_error receives its index or SIZE_MAX on success.
  * Length/null errors write no output. Empty input/output may be null.
  * Nonempty buffers must be valid, aligned and disjoint.
- * first_error is required. detail is optional; neither may overlap another argument. */
+ * first_error is required. detail is optional; neither may overlap another argument.
+ */
 int32_t rm_elliptic_nome_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
 /* Table call: writes every element, NaN for scalar errors; returns the first error.
  * first_error receives its index or SIZE_MAX on success.
  * Length/null errors write no output. Empty input/output may be null.
  * Nonempty buffers must be valid, aligned and disjoint.
- * first_error is required. detail is optional; neither may overlap another argument. */
+ * first_error is required. detail is optional; neither may overlap another argument.
+ */
 int32_t rm_elliptic_parameter_from_nome_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
 #ifdef __cplusplus
 }

@@ -1,6 +1,7 @@
 //! Stateless C interface to `ricemath-elliptic-modular`.
 //! Outputs are written as each function documents; returned texts are static.
-//! Elliptic parameters use `m = k^2`. Errors leave outputs unchanged.
+//! Elliptic parameters use `m = k^2`. Scalar errors leave outputs unchanged.
+//! Batch calls fill all rows, with NaN for failed elements.
 //! The last argument `detail` of each function that can fail is null or a caller-owned
 //! [`RmEllipticErrorDetail`]; the library keeps no error between calls.
 //! Complex arithmetic methods and operators are omitted: C callers provide that

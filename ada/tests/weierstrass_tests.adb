@@ -81,11 +81,55 @@ package body Weierstrass_Tests is
       Ada.Text_IO.Close (File);
       Assert (Count >= 20, "zeta rows");
 
+      --  Given the weierstrass_p rows of tests/data, when P is evaluated,
+      --  then each value is inside the bound of its row.
+      declare
+         P_File  : Ada.Text_IO.File_Type;
+         P_Count : Natural := 0;
+      begin
+         Ada.Text_IO.Open
+           (P_File,
+            Ada.Text_IO.In_File,
+            "tests/data/weierstrass" & Suffix & ".tsv");
+         while not Ada.Text_IO.End_Of_File (P_File) loop
+            declare
+               Row : constant String_Vectors.Vector :=
+                 Split (Ada.Text_IO.Get_Line (P_File));
+            begin
+               if Natural (Row.Length) > 9
+                 and then Row (0) = "weierstrass_p"
+                 and then Row (5) = "ok"
+               then
+                  P_Count := P_Count + 1;
+                  declare
+                     R     : constant W.Result :=
+                       W.P
+                         ((Real (Num (Row (1))), Real (Num (Row (2)))),
+                          (Real (Num (Row (3))), Real (Num (Row (4)))));
+                     Bound : constant Long_Float :=
+                       Num (Row (9)) * Eps * Num (Row (8));
+                  begin
+                     Assert (R.Success, "p value");
+                     Assert
+                       (abs (Long_Float (R.Value.Re) - Num (Row (6))) <= Bound,
+                        "p bound re");
+                     Assert
+                       (abs (Long_Float (R.Value.Im) - Num (Row (7))) <= Bound,
+                        "p bound im");
+                  end;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (P_File);
+         Assert (P_Count >= 10, "p rows");
+      end;
+
       --  One invalid input: tau with a zero imaginary part.
       declare
          Z_Bad : constant W.Result := W.Zeta ((0.5, 0.0), (0.0, 0.0));
          S_Bad : constant W.Result := W.Sigma ((0.5, 0.0), (0.0, 0.0));
          P_Bad : constant W.Result := W.P_Prime ((0.5, 0.0), (0.0, 0.0));
+         P_Inv : constant W.Result := W.P ((0.5, 0.0), (0.0, 0.0));
       begin
          Assert
            (not Z_Bad.Success and then Z_Bad.Err.Kind = Invalid_Input,
@@ -96,6 +140,9 @@ package body Weierstrass_Tests is
          Assert
            (not P_Bad.Success and then P_Bad.Err.Kind = Invalid_Input,
             "p_prime invalid tau");
+         Assert
+           (not P_Inv.Success and then P_Inv.Err.Kind = Invalid_Input,
+            "p invalid tau");
       end;
    end Run_Test;
 

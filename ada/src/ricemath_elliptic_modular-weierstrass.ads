@@ -24,6 +24,10 @@ is
    --  give 0. Errors as Zeta, without the pole error.
    function Sigma (Z, Tau : Complex) return Result;
 
+   --  Weierstrass p(z) for the lattice Z+Z*tau (src/modular.rs,
+   --  weierstrass_p). Errors as P_Prime; a pole gives No_Value.
+   function P (Z, Tau : Complex) return Result;
+
    --  Derivative of the Weierstrass p function, dp/dz (src/modular.rs,
    --  weierstrass_p_prime). Errors as Zeta; a pole (theta1 = 0 or a
    --  lattice point) gives No_Value.
@@ -31,5 +35,6 @@ is
 private
    function To_Eta (Z : Complex) return Et.Complex;
    function To_Th (Z : Et.Complex) return Complex;
+   function P_Or_Prime (Z, Tau : Complex; Derivative : Boolean) return Result;
    function Zeta_Sigma (Z, Tau : Complex; Sig : Boolean) return Result;
 end Ricemath_Elliptic_Modular.Weierstrass;

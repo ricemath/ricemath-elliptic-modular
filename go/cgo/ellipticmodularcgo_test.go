@@ -340,3 +340,30 @@ func checkReduction[T em.Float](t *testing.T, suffix string, reduce func(em.Comp
 		}
 	}
 }
+
+// TestSharedFreshEllipk completes the shared input chain through pure Go, cgo and C.
+func TestSharedFreshEllipk(t *testing.T) {
+	const input = 0.123456789
+	native, err := Ellipk(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pure, err := em.Ellipk(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Float64bits(native) != math.Float64bits(pure) {
+		t.Fatalf("f64: cgo/C %x, Go %x", math.Float64bits(native), math.Float64bits(pure))
+	}
+	native32, err := EllipkF32(float32(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pure32, err := em.Ellipk(float32(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Float32bits(native32) != math.Float32bits(pure32) {
+		t.Fatalf("f32: cgo/C %x, Go %x", math.Float32bits(native32), math.Float32bits(pure32))
+	}
+}

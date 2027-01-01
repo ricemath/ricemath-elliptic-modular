@@ -103,7 +103,9 @@ is
    function Sigma (Z, Tau : Complex) return Result
    is (Zeta_Sigma (Z, Tau, True));
 
-   function P_Or_Prime (Z, Tau : Complex; Derivative : Boolean) return Result is
+   function P_Or_Prime
+     (Z, Tau : Complex; Derivative : Boolean) return Result
+   is
       Reduced : constant Et.Group.Reduce_Result :=
         Et.Group.Reduce_Tau (To_Eta (Tau));
       Zc      : constant Th.Cx.Complex_Result := Th.Cx.Check_Finite_C ("z", Z);

@@ -94,3 +94,17 @@ The negative Float doctest also fails for missing trait requirements/members.
 It is supported by audit_float_seal_contract, which checks the actual private
 supertrait and its two implementations. We withdraw the previous claim that
 removing just the seal would make the incomplete impl compile.
+
+## Focused verification results
+
+- `cargo test --offline --locked -j 2 --test sverif`: 40 passed with all 192 generated rows, including the 38 additional real-input points; 0 ignored.
+- `cargo test --offline --locked -j 2 --test repo_sverif_audit`: 5 passed, including the finding-disposition, Float-seal and amplitude-unit regressions.
+- `cargo test --offline --locked -j 2 --no-default-features --test sverif --test repo_sverif_audit`: the numerical and repository audits pass in no_std mode on the host.
+- The nine extension integration test targets listed above: 15 passed.
+- C `shared_fresh_inputs_c_equals_core`: 1 passed. Python `test_shared_fresh_input_python_equals_c`: 1 passed. Node wasm replay: 5560 rows with equal bits.
+- Go `TestSharedFreshEllipk` and examples: passed with the ricemath_capi tag in both precisions; the same focused selection is also checked with the race detector.
+- Fresh generator rerun with the same seed and installed upstream versions: output matches the committed generated table byte for byte. The unchanged fixture MANIFEST check passes for all 7 fixture files.
+- Focused Rust clippy with warnings denied, Rust/Go/Python formatting, Python lint, joined parts, specs, bibliography, exact-number, page, user-text and lint-baseline checks pass.
+
+No full gate was run in this session: the factory owns that check. Historical
+GATE GREEN statements above do not establish a new gate result for this repair.

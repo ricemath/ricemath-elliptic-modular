@@ -1,0 +1,1 @@
+- Document the WebAssembly ABI limitations for Excel Office.js coverage of automorphy_factor, reduce_max_steps and theta_q_max, with a regression test of the wrapper boundary.

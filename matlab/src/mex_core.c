@@ -28,7 +28,7 @@ static void shape(const mxArray *a, mwSize *dims, int *narrow) {
         return;
     }
     if (mxIsSparse(a) || mxIsComplex(a) || !(mxIsDouble(a) || mxIsSingle(a) ||
-        mxIsInt64(a) || mxIsUint8(a))) { invalid("expected dense real numeric arrays"); }
+        mxIsInt64(a) || mxIsInt32(a) || mxIsUint64(a) || mxIsUint8(a))) { invalid("expected dense real numeric arrays"); }
     *narrow |= mxIsSingle(a);
     const mwSize *ad = mxGetDimensions(a);
     for (mwSize d = 0; d < mxGetNumberOfDimensions(a); ++d) {
@@ -72,12 +72,21 @@ static double number(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) 
 static int64_t integer(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) {
     const mwSize at = offset(a, i, nd, dims);
     if (mxIsInt64(a)) { return ((const int64_t *)mxGetData(a))[at]; }
+    if (mxIsInt32(a)) { return ((const int32_t *)mxGetData(a))[at]; }
     if (mxIsUint8(a)) { return ((const uint8_t *)mxGetData(a))[at]; }
     const double v = number(a, i, nd, dims);
     if (!isfinite(v) || v < -9007199254740991.0 || v > 9007199254740991.0 || trunc(v) != v) {
         invalid("matrix fields must be exact integers");
     }
     return (int64_t)v;
+}
+static uint64_t unsigned_integer(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) {
+    if (mxIsUint64(a)) {
+        return ((const uint64_t *)mxGetData(a))[offset(a, i, nd, dims)];
+    }
+    const int64_t value = integer(a, i, nd, dims);
+    if (value < 0) { invalid("expected unsigned integer"); }
+    return (uint64_t)value;
 }
 static const char *kind_name(int32_t code) {
     switch (code & 255) {
@@ -123,6 +132,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     for (size_t k = 0; k < count; ++k) {
         if (strcmp(entries[k].name, name) != 0) { continue; }
         if (nrhs - 1 != entries[k].count) { invalid("wrong argument count"); }
+        if (strncmp(name, "l_", 2) == 0) {
+            const mwSize scalar[] = {1, 1};
+            plhs[0] = entries[k].invoke(prhs + 1, 0, 2, scalar);
+            return;
+        }
         mwSize nd = 2;
         for (int j = 1; j < nrhs; ++j) {
             const mwSize n = dimensions(prhs[j]);

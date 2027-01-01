@@ -5,6 +5,7 @@ ctypes layer over the C library. Both have the same names, signatures and error 
 """
 
 import importlib
+from collections.abc import Callable
 
 from . import _curve, _records, _table, _uncertain
 from ._number_forms import _install
@@ -22,6 +23,7 @@ _RECORDS = {
     "UnavailableError": _uncertain.UnavailableError,
 }
 __all__: list[str]
+_exports: dict[str, Callable]
 try:
     _backend = importlib.import_module("._native_pyo3", __name__)
 except ImportError:

@@ -45,7 +45,6 @@ def _wrap(plain: Callable, single: Callable | None, reals: tuple[str, ...]) -> C
                 bound.arguments[name] = _rounded(value)
         return plain(*bound.args, **bound.kwargs)
 
-    dispatch.__signature__ = signature
     return dispatch
 
 
@@ -70,11 +69,10 @@ def _single(plain: Callable, reals: tuple[str, ...]) -> Callable:
             bound.arguments[name] = value
         return plain(*bound.args, **bound.kwargs)
 
-    checked.__signature__ = signature
     return checked
 
 
-def _install(exports: dict[str, object]) -> None:
+def _install(exports: dict[str, Callable]) -> None:
     for name, form in FORMS.items():
         if not form["real"]:
             continue

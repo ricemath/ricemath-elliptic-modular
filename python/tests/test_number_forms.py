@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_integer_precision() -> None:
     """Given an inexact integer, when rounded alone or mixed, then reject it."""
-    for args in [(2**53 + 1,), (Fraction(2**53 + 1),)]:
+    for args in ((2**53 + 1,), (Fraction(2**53 + 1),)):
         with pytest.raises(ValueError, match=r"exact|2\^53"):
             em.ellipk(*args)
     with pytest.raises(ValueError, match=r"exact|2\^53"):
@@ -82,7 +82,7 @@ def test_table_coverage() -> None:
 
 def test_plain_bits() -> None:
     """Given plain floats, when dispatched, then existing native bits stay unchanged."""
-    assert struct.pack("d", em.ellipk(0.5)) == struct.pack("d", _functions.ellipk(0.5))
+    assert struct.pack("d", em.ellipk(0.5)) == struct.pack("d", _functions.EXPORTED["ellipk"](0.5))
 
 
 @pytest.mark.parametrize("name", [n for n, f in FORMS.items() if f["ratio"] != "-"])

@@ -164,8 +164,11 @@ def test_each_table_example(name: str) -> None:
         else:
             assert function(*bound.args, **bound.kwargs) == expected
     if form["f32"] != "-" and name + "_f32" in em.__all__:
-        np = importlib.import_module("numpy")
         bound = signature.bind(*args)
+        if importlib.util.find_spec("numpy") is None:
+            getattr(em, name + "_f32")(*bound.args, **bound.kwargs)
+            return
+        np = importlib.import_module("numpy")
         for parameter in form["real"]:
             bound.arguments[parameter] = np.float32(bound.arguments[parameter])
         single = getattr(em, name + "_f32")(*bound.args, **bound.kwargs)

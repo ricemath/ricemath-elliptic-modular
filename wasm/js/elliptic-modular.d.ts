@@ -1,3 +1,6 @@
+import type {NumberForms} from "./generated-number-forms.js";
+export type {RatioInput} from "./generated-number-forms.js";
+
 /** A measured number: value and standard deviation (same unit as the value). */
 export type Measured = Readonly<{value: number; stdDev: number}>;
 /** An input of an uncertain call: a plain number (exact) or a record. */
@@ -34,7 +37,7 @@ export class EllipticModularError extends Error {
   reason: string;
 }
 /** Complex inputs use consecutive real and imaginary scalar arguments. */
-export interface Functions {
+export interface Functions extends NumberForms {
   call(name: string, args: readonly number[]): readonly number[];
   ellipk(m: number): number;
   ellipk(m: Input): Uncertain;

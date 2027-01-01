@@ -58,10 +58,6 @@ lines of finished functions.
 | r | *_ratio | The forms of this language come with its own task. |
 | r | euler_factor_f32 | The forms of this language come with its own task. |
 | r | sato_tate_angle_f32 | The forms of this language come with its own task. |
-| wasm | *_i64 | The forms of this language come with its own task. |
-| wasm | *_ratio | The forms of this language come with its own task. |
-| wasm | euler_factor_f32 | The forms of this language come with its own task. |
-| wasm | sato_tate_angle_f32 | The forms of this language come with its own task. |
 | ada | curve_add | the name is Curve.Add |
 | ada | curve_discriminant | the name is Curve.Discriminant |
 | ada | curve_double | the name is Curve.Double |

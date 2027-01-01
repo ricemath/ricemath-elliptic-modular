@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -243,9 +244,6 @@ EXTRA_FORMS = [
     ("l_series", "The sum of a_n n^-s over n coefficients, with a bound of the rest.",
      [("coeffs", "list"), ("n", "size"), ("s", "real")], "l_value", "curve::l_series"),
 ]
-FORM_REASON = {
-    "rm_elliptic_l_series_f32": "its result struct has only a double form",
-}
 
 
 def number_forms() -> dict[str, tuple[str, str, str]]:
@@ -333,8 +331,8 @@ def form_exports(source: str) -> list[str]:
         for form in form_list(spec):
             name, _rust, c_text = form_signature(spec, form)
             out_c = form_out(spec, form)[1]
-            result.append(f"/* {form_doc(spec, form)} */")
-            result.append(f"int32_t {name}({c_text}, {out_c} *out, {D});")
+            result.extend((f"/* {form_doc(spec, form)} */",
+                           f"int32_t {name}({c_text}, {out_c} *out, {D});"))
     return result
 
 
@@ -350,6 +348,23 @@ def form_doc(spec: dict[str, object], form: str) -> str:
     return f"{base}, {how}."
 
 
+def form_arguments(parameters: list[tuple[str, str]], form: str) -> list[str]:
+    """The Rust call arguments of one form."""
+    arguments: list[str] = []
+    for arg, kind in parameters:
+        if kind == "real":
+            arguments.append(f"({arg}.num, {arg}.den)" if form == "ratio" else arg)
+        elif kind == "complex":
+            arguments.append(f"Complex::from({arg})")
+        elif kind == "flag":
+            arguments.append(f"{arg} != 0")
+        elif kind == "list":
+            arguments.append('input(coeffs, n, "coeffs")?')
+        elif kind != "size":
+            arguments.append(arg)
+    return arguments
+
+
 def form_rust(spec: dict[str, object], form: str) -> str:
     """The Rust text of one form."""
     name, rust, _c = form_signature(spec, form)
@@ -360,27 +375,11 @@ def form_rust(spec: dict[str, object], form: str) -> str:
     function = path.split("::")[-1]
     module = path.split("::")[0]
     core = f"{module}::{function}" if form == "f32" else f"{module}::{function}_ratio"
-    arguments: list[str] = []
-    prelude = ""
-    for arg, kind in parameters:  # type: ignore[attr-defined]
-        if kind == "real":
-            arguments.append(f"({arg}.num, {arg}.den)" if form == "ratio" else arg)
-        elif kind == "complex":
-            arguments.append(f"Complex::from({arg})")
-        elif kind == "flag":
-            arguments.append(f"{arg} != 0")
-        elif kind == "list":
-            arguments.append('input(coeffs, n, "coeffs")?')
-        elif kind == "size":
-            continue
-        else:
-            arguments.append(arg)
+    arguments = form_arguments(parameters, form)
     if form == "f32":
         core = f"curve::{function}_f32"
-    if form == "ratio":
-        for arg, kind in parameters:  # type: ignore[attr-defined]
-            if kind == "real":
-                prelude += f'        whole({arg}, "{arg}")?;\n'
+    prelude = "".join(f'        whole({arg}, "{arg}")?;\n'
+                      for arg, kind in parameters if form == "ratio" and kind == "real")  # type: ignore[attr-defined]
     conversion = "value.into()" if spec["out"] in ("triple", "complex", "complex_triple") else "value"
     if spec["out"] == "l_value":
         conversion = "RmEllipticLValue { value: value.value, tail_bound: value.tail_bound }"
@@ -498,11 +497,7 @@ def forms_test(source: str) -> str:
         forms = form_list(spec)
         parameters = [k for _, k in spec["params"]]  # type: ignore[attr-defined]
         plain = f"rm_elliptic_{name}"
-        def call(fn: str, args: list[str], target: str) -> str:
-            return f"ffi!({fn}({', '.join(args + [target, 'ptr::null_mut()'])}))"
-        def head(suffix: str, extra: str = "") -> list[str]:
-            return ["#[test]", f"fn {name}_{suffix}() {{", f"    let mut want = {zero};",
-                    f"    assert_eq!({call(plain, cases['plain'], '&raw mut want')}, 0);", extra]
+        head = partial(test_head, name, zero, plain, cases["plain"])
 
         body: list[str] = []
         if "ratio" in forms:
@@ -516,12 +511,12 @@ def forms_test(source: str) -> str:
                      "    assert_eq!(a, b);", "}", ""]
         real = [i for i, k in enumerate(parameters) if k == "real"]
         if "ratio" in forms and real:
-            first = [i for i, k in enumerate(k for k in parameters if k != "size") if k == "real"][0]
-            zero_den = list(cases["ratio"])
+            first = next(i for i, k in enumerate(k for k in parameters if k != "size") if k == "real")
+            zero_den = cases["ratio"].copy()
             zero_den[first] = "RmRatio { num: 1, den: 0 }"
-            big = list(cases["ratio"])
+            big = cases["ratio"].copy()
             big[first] = "RmRatio { num: 9_007_199_254_740_993, den: 1 }"
-            big_i = list(cases["i64"])
+            big_i = cases["i64"].copy()
             big_i[first] = "9_007_199_254_740_993"
             body += ["#[test]", f"fn {name}_edges() {{", f"    let mut got = {zero};",
                      f"    let code = {call(plain + '_ratio', zero_den, '&raw mut got')};",
@@ -534,11 +529,23 @@ def forms_test(source: str) -> str:
             body += ["}", ""]
         if "f32" in forms:
             body += head("f32", "    let mut single = 0.0_f32;")
-            body += [f"    assert_eq!({call(plain + '_f32', list(cases['plain']), '&raw mut single')}, 0);",
+            body += [f"    assert_eq!({call(plain + '_f32', cases['plain'].copy(), '&raw mut single')}, 0);",
                      "    assert!((f64::from(single) - want).abs() <= 1e-5 * want.abs().max(1.0));",
                      "}", ""]
         out += body
     return "\n".join(out)
+
+
+def call(fn: str, args: list[str], target: str) -> str:
+    """One `ffi!` call text."""
+    return f"ffi!({fn}({', '.join([*args, target, 'ptr::null_mut()'])}))"
+
+
+def test_head(name: str, zero: str, plain: str, plain_args: list[str],
+              suffix: str, extra: str = "") -> list[str]:
+    """The first lines of a test that first calls the plain function."""
+    return ["#[test]", f"fn {name}_{suffix}() {{", f"    let mut want = {zero};",
+            f"    assert_eq!({call(plain, plain_args, '&raw mut want')}, 0);", extra]
 
 
 def formatted(text: str) -> str:

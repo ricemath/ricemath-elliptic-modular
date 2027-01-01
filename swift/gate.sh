@@ -2,9 +2,9 @@
 # Gate of the Swift package: generator check, C library, build with warnings as errors, tests,
 # and the example of the page (built as a user would build it, with a path dependency).
 set -euo pipefail
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 fail() { echo "FAIL: Swift: $*" >&2; exit 1; }
 
 python3 -I tools/gen_swift.py --check

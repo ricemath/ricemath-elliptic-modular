@@ -1455,6 +1455,3 @@ fn audit_tolerances() {
         }
     }
 }
-
-#[path = "sverif/report_recheck.rs"]
-mod report_recheck;

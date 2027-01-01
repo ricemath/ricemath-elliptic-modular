@@ -205,4 +205,20 @@ The public NoConvergence limit remains explicit: `error_witnesses_both_types` ch
 
 The new `report_recheck::report_grade_matches_open_findings` test fails on the earlier report because its final line is not the grade, then passes with this report. Historical gate and coverage measurements above are not rerun results. The full gate is explicitly reserved for factory merge tests; D7.5 is SKIPPED on this head until that run, and no GATE GREEN result is claimed here.
 
+Focused commands and observed results on this recheck:
+
+- `cargo test --offline --locked -j 2 --test sverif --test repo_sverif_audit`: 40 numerical/doc tests and 5 repository audits pass; no ignored tests. The same targets pass with `--no-default-features` on the host.
+- The nine extension test targets named in F2: 15 passed, no failed or ignored tests. This reruns every existing reference/property target named by the remaining SKIPPED extension rows, without claiming their missing grids or fresh batches.
+- `cargo test --offline --locked -j 2 --doc float`: the negative Float doctest passes. `audit_float_seal_contract` independently checks the private supertrait and its only two implementations; an incomplete external impl alone does not isolate the cause of compilation failure.
+- `cargo test --offline --locked -j 2 -p ricemath-elliptic-modular-capi --test replay shared_fresh_inputs_c_equals_core`: 1 passed.
+- From go/: `GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath go test -tags ricemath_capi -run 'TestSharedFreshEllipk|^Example' -count=1 ./...`: pure Go and cgo targets pass.
+- Native reference output from `cargo run --offline --locked -j 2 --quiet -p ricemath-elliptic-modular-wasm --example fixture_results` is passed directly to `node wasm/tests/replay.mjs` with the freshly built wasm artifact: 5560 fixture rows with equal bits. `node wasm/js/example.mjs` runs successfully against that artifact.
+- `cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_elliptic_modular_capi.a -ldl -lpthread -lm` compiles the C example; it runs successfully. With PYTHONPATH=python and RICEMATH_ELLIPTIC_MODULAR_LIB set to the built C library, `python3 python/examples/example.py` runs and `python3 -m pytest -q -p no:cacheprovider python/tests/test_part1.py::test_shared_fresh_input_python_equals_c` reports 1 passed (the native reference output is supplied through RICEMATH_ELLIPTIC_MODULAR_RESULTS).
+- `rg -n '#\[ignore|should_panic' tests src`: the two ignored tests are the online Wikipedia check and a print-only data utility. Expected panics belong to fixture/parser rejection checks. No ignored sverif test can be enabled to fill the remaining gaps.
+- Inspection of src/modular_group.rs and src/theta.rs confirms the 1000-step reduction guard and 64-transformation/200-term theta guards. Existing private low-cap/slow-decay tests do not supply the missing natural public witnesses.
+- The standalone Rust `report_grade_matches_open_findings` test is compiled and run by tools/gate.d/56-sverif-recheck.sh. It stays outside Cargo integration tests because report.md is repository evidence excluded from the source package. It passes in under one second and adds no package dependency.
+- `cargo fmt --all -- --check`, focused `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`, `python3 -I tools/check_pages.py`, and `python3 -I tools/check_user_text.py` pass.
+
+The mw-test wrapper was attempted with explicit Rust test paths and with Cargo command arguments. Its first form appended Python-only collection options to Cargo; its command form also failed argument parsing before running tests. The focused Cargo commands above were run directly and passed. No full-gate substitute or whole-suite run was made.
+
 SVERIF: B 2027-01-01 228ded13c4155eeb06851971065b929137a8363b

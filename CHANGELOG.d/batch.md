@@ -2,3 +2,4 @@
 - Reconcile the worksheet coverage checks with the documented C buffer adapter exclusions; check each adapter's scalar counterpart, technical reason and benchmark SIMD decision.
 - Check scalar domain boundaries and every unequal pair of the required batch lengths, including output preservation on length errors.
 - Document the four deferred Java batch adapters and require their exact names, scalar counterparts and reasons in the Java coverage check.
+- Name the four deferred C# batch methods and require their scalar functions and README reasons in the C# coverage check.

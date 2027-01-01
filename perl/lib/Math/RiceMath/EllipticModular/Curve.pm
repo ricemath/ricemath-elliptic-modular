@@ -17,7 +17,7 @@ sub _invalid {
     return "${E}::InvalidInput"->throw( name => $name, reason => $reason );
 }
 
-sub _int {
+sub checked_integer {
     my ( $x, $name, $lo, $hi ) = @_;
     _invalid( $name, 'must be an integer in range' )
         if !defined $x || "$x" !~ /\A-?\d+\z/x;
@@ -27,26 +27,26 @@ sub _int {
 }
 
 sub _sum {
-    my ( $a, $b ) = @_;
-    $a = _int( $a, 'a', '-9223372036854775808', '9223372036854775807' );
-    $b = _int( $b, 'b', '-9223372036854775808', '9223372036854775807' );
-    my $s = $a->copy->bpow(3)->bmul(4)->badd( $b->copy->bpow(2)->bmul(27) );
+    my ( $aa, $bb ) = @_;
+    $aa = checked_integer( $aa, 'a', '-9223372036854775808', '9223372036854775807' );
+    $bb = checked_integer( $bb, 'b', '-9223372036854775808', '9223372036854775807' );
+    my $s = $aa->copy->bpow(3)->bmul(4)->badd( $bb->copy->bpow(2)->bmul(27) );
     _invalid( 'a, b', 'the discriminant is 0' ) if $s == 0;
     my $limit = Math::BigInt->new(2)->bpow(127);
     "${E}::NoValue"->throw( reason => 'the discriminant does not fit in i128' )
         if $s < -$limit || $s >= $limit || -16 * $s < -$limit || -16 * $s >= $limit;
-    return ( $a, $s );
+    return ( $aa, $s );
 }
 
 sub curve_discriminant {
-    my ( $a,    $b ) = @_;
-    my ( undef, $s ) = _sum( $a, $b );
+    my ( $aa,    $bb ) = @_;
+    my ( undef, $s ) = _sum( $aa, $bb );
     return $s->bmul(-16);
 }
 
 sub curve_j_invariant_fraction {
-    my ( $a, $b )  = @_;
-    my ( $aa, $s ) = _sum( $a, $b );
+    my ( $aa, $bb )  = @_;
+    my ( $aa, $s ) = _sum( $aa, $bb );
     my $n     = $aa->bpow(3)->bmul(6912);
     my $limit = Math::BigInt->new(2)->bpow(127);
     "${E}::NoValue"->throw( reason => 'the numerator does not fit in i128' )
@@ -59,25 +59,25 @@ sub curve_j_invariant_fraction {
 }
 
 sub curve_j_invariant {
-    my ( $a, $b ) = @_;
-    my ( $n, $d ) = curve_j_invariant_fraction( $a, $b );
+    my ( $aa, $bb ) = @_;
+    my ( $n, $d ) = curve_j_invariant_fraction( $aa, $bb );
     return $n->numify / $d->numify;
 }
 
 sub curve_is_prime {
     my ($n) = @_;
-    $n = _int( $n, 'n', 0, '18446744073709551615' );
+    $n = checked_integer( $n, 'n', 0, '18446744073709551615' );
     return 0 if $n < 2;
-    my @bases = ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 );
-    for my $q (@bases) {
+    my @witnesses = ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 );
+    for my $q (@witnesses) {
         return 1 if $n == $q;
         return 0 if $n->copy->bmod($q) == 0;
     }
     my $d = $n->copy->bdec;
     my $s = 0;
     while ( $d->is_even ) { $d->brsft(1); $s++; }
-    for my $a (@bases) {
-        my $x = Math::BigInt->new($a)->bmodpow( $d, $n );
+    for my $aa (@witnesses) {
+        my $x = Math::BigInt->new($aa)->bmodpow( $d, $n );
         next if $x == 1 || $x == $n - 1;
         my $pass = 0;
         for ( 1 .. $s - 1 ) {
@@ -91,38 +91,38 @@ sub curve_is_prime {
 
 # Native products below 2^52 are exact; wider products stay in core Math::BigInt.
 sub _mul {
-    my ( $a, $b, $p ) = @_;
-    return ( $a * $b ) % $p if $p < 2**26;
-    return 0 + Math::BigInt->new("$a")->bmul("$b")->bmod("$p")->bstr;
+    my ( $aa, $bb, $p ) = @_;
+    return ( $aa * $bb ) % $p if $p < 2**26;
+    return 0 + Math::BigInt->new("$aa")->bmul("$bb")->bmod("$p")->bstr;
 }
 
 sub _pow {
-    my ( $a, $n, $p ) = @_;
-    return 0 + Math::BigInt->new("$a")->bmodpow( "$n", "$p" )->bstr if $p >= 2**26;
+    my ( $aa, $n, $p ) = @_;
+    return 0 + Math::BigInt->new("$aa")->bmodpow( "$n", "$p" )->bstr if $p >= 2**26;
     my $r = 1;
     while ( $n > 0 ) {
-        $r = _mul( $r, $a, $p ) if $n % 2;
-        $a = _mul( $a, $a, $p );
+        $r = _mul( $r, $aa, $p ) if $n % 2;
+        $aa = _mul( $aa, $aa, $p );
         { use integer; $n /= 2; }
     }
     return $r;
 }
 
 sub _field {
-    my ( $a, $b, $p ) = @_;
-    $p = _int( $p, 'p', 5, '4611686018427387903' );
+    my ( $aa, $bb, $p ) = @_;
+    $p = checked_integer( $p, 'p', 5, '4611686018427387903' );
     _invalid( 'p', 'must be prime' ) if !curve_is_prime($p);
-    $a = _int( $a, 'a', '-9223372036854775808', '9223372036854775807' )->bmod($p);
-    $b = _int( $b, 'b', '-9223372036854775808', '9223372036854775807' )->bmod($p);
-    my $disc = $a->copy->bpow(3)->bmul(4)->badd( $b->copy->bpow(2)->bmul(27) )->bmod($p);
+    $aa = checked_integer( $aa, 'a', '-9223372036854775808', '9223372036854775807' )->bmod($p);
+    $bb = checked_integer( $bb, 'b', '-9223372036854775808', '9223372036854775807' )->bmod($p);
+    my $disc = $aa->copy->bpow(3)->bmul(4)->badd( $bb->copy->bpow(2)->bmul(27) )->bmod($p);
     _invalid( 'a, b', 'singular modulo p' ) if $disc == 0;
-    return [ map { 0 + $_->bstr } ( $a, $b, $p ) ];
+    return [ map { 0 + $_->bstr } ( $aa, $bb, $p ) ];
 }
 
 sub _rhs {
     my ( $c, $x ) = @_;
-    my ( $a, $b, $p ) = @{$c};
-    return ( _mul( ( _mul( $x, $x, $p ) + $a ) % $p, $x, $p ) + $b ) % $p;
+    my ( $aa, $bb, $p ) = @{$c};
+    return ( _mul( ( _mul( $x, $x, $p ) + $aa ) % $p, $x, $p ) + $bb ) % $p;
 }
 
 sub _on {
@@ -141,8 +141,8 @@ sub _point {
 }
 
 sub curve_is_on_curve {
-    my ( $a, $b, $p, $pt ) = @_;
-    return _on( _field( $a, $b, $p ), $pt );
+    my ( $aa, $bb, $p, $pt ) = @_;
+    return _on( _field( $aa, $bb, $p ), $pt );
 }
 
 sub _neg {
@@ -154,13 +154,13 @@ sub _add {
     my ( $c, $u, $v ) = @_;
     return $v if !defined $u;
     return $u if !defined $v;
-    my ( $a, undef, $p ) = @{$c};
+    my ( $aa, undef, $p ) = @{$c};
     my ( $x,   $y )  = @{$u};
     my ( $xx,  $yy ) = @{$v};
     my ( $num, $den );
     if ( $x == $xx ) {
-        return undef if ( $y + $yy ) % $p == 0;
-        $num = ( 3 * _mul( $x, $x, $p ) + $a ) % $p;
+        return if ( $y + $yy ) % $p == 0;
+        $num = ( 3 * _mul( $x, $x, $p ) + $aa ) % $p;
         $den = ( 2 * $y ) % $p;
     }
     else { $num = ( $yy + $p - $y ) % $p; $den = ( $xx + $p - $x ) % $p; }
@@ -181,30 +181,30 @@ sub _scale {
 }
 
 sub curve_neg {
-    my ( $a, $b, $p, $pt ) = @_;
-    my $c = _field( $a, $b, $p );
+    my ( $aa, $bb, $p, $pt ) = @_;
+    my $c = _field( $aa, $bb, $p );
     _point( $c, $pt );
     return _neg( $c, $pt );
 }
 
 sub curve_add {
-    my ( $a, $b, $p, $u, $v ) = @_;
-    my $c = _field( $a, $b, $p );
+    my ( $aa, $bb, $p, $u, $v ) = @_;
+    my $c = _field( $aa, $bb, $p );
     _point( $c, $u );
     _point( $c, $v );
     return _add( $c, $u, $v );
 }
 
 sub curve_double {
-    my ( $a, $b, $p, $pt ) = @_;
-    return curve_add( $a, $b, $p, $pt, $pt );
+    my ( $aa, $bb, $p, $pt ) = @_;
+    return curve_add( $aa, $bb, $p, $pt, $pt );
 }
 
 sub curve_scalar_mul {
-    my ( $a, $b, $p, $pt, $k ) = @_;
-    my $c = _field( $a, $b, $p );
+    my ( $aa, $bb, $p, $pt, $k ) = @_;
+    my $c = _field( $aa, $bb, $p );
     _point( $c, $pt );
-    $k = _int( $k, 'k', 0, '18446744073709551615' );
+    $k = checked_integer( $k, 'k', 0, '18446744073709551615' );
     my $r;
     while ( $k > 0 ) {
         $r  = _add( $c, $r,  $pt ) if $k->is_odd;
@@ -216,7 +216,7 @@ sub curve_scalar_mul {
 
 sub curve_point_count_work_len {
     my ($p) = @_;
-    $p = _int( $p, 'p', 0, '18446744073709551615' );
+    $p = checked_integer( $p, 'p', 0, '18446744073709551615' );
     my $r = $p->bsqrt->binc->bmul(4)->binc->bsqrt->bdiv(2)->binc;
     return 0 + $r->bstr;
 }
@@ -228,8 +228,8 @@ sub _legendre {
 }
 
 sub curve_point_count_legendre {
-    my ( $a, $b, $p ) = @_;
-    my $c     = _field( $a, $b, $p );
+    my ( $aa, $bb, $p ) = @_;
+    my $c     = _field( $aa, $bb, $p );
     my $count = $p + 1;
     for my $x ( 0 .. $p - 1 ) { $count += _legendre( _rhs( $c, $x ), $p ); }
     return $count;
@@ -237,9 +237,9 @@ sub curve_point_count_legendre {
 
 # Tonelli and Shanks, used only to choose points for the count.
 sub _sqrt_mod {
-    my ( $a, $p ) = @_;
-    return 0     if $a == 0;
-    return undef if _legendre( $a, $p ) != 1;
+    my ( $aa, $p ) = @_;
+    return 0     if $aa == 0;
+    return if _legendre( $aa, $p ) != 1;
     my ( $q, $s ) = ( $p - 1, 0 );
     while ( $q % 2 == 0 ) {
         { use integer; $q /= 2; }
@@ -248,15 +248,15 @@ sub _sqrt_mod {
     my $z = 2;
     $z++ while _legendre( $z, $p ) != -1;
     my ( $c, $r, $t, $m )
-        = ( _pow( $z, $q, $p ), _pow( $a, ( $q + 1 ) / 2, $p ), _pow( $a, $q, $p ), $s );
+        = ( _pow( $z, $q, $p ), _pow( $aa, ( $q + 1 ) / 2, $p ), _pow( $aa, $q, $p ), $s );
     while ( $t != 1 ) {
         my ( $i, $v ) = ( 0, $t );
         while ( $v != 1 && $i < $m ) { $v = _mul( $v, $v, $p ); $i++; }
-        return undef if $i >= $m;
-        my $b = $c;
-        for ( 1 .. $m - $i - 1 ) { $b = _mul( $b, $b, $p ); }
-        $r = _mul( $r, $b, $p );
-        $c = _mul( $b, $b, $p );
+        return if $i >= $m;
+        my $bb = $c;
+        for ( 1 .. $m - $i - 1 ) { $bb = _mul( $bb, $bb, $p ); }
+        $r = _mul( $r, $bb, $p );
+        $c = _mul( $bb, $bb, $p );
         $t = _mul( $t, $c, $p );
         $m = $i;
     }
@@ -275,7 +275,7 @@ sub _candidates {
     my $r;
     for my $j ( 0 .. $m - 1 ) {
         my $key = _key($r);
-        return undef if exists $baby{$key};
+        return if exists $baby{$key};
         $baby{$key} = $j;
         $r = _add( $c, $r, $pt );
     }
@@ -293,9 +293,9 @@ sub _candidates {
 }
 
 sub curve_point_count_bsgs {
-    my ( $a, $b, $p ) = @_;
-    my $c = _field( $a, $b, $p );
-    return curve_point_count_legendre( $a, $b, $p ) if $p < 101;
+    my ( $aa, $bb, $p ) = @_;
+    my $c = _field( $aa, $bb, $p );
+    return curve_point_count_legendre( $aa, $bb, $p ) if $p < 101;
     my $radius = 2 * ( 0 + Math::BigInt->new("$p")->bsqrt->bstr + 1 );
     my ( $lo, $hi ) = ( $p + 1 - $radius, $p + 1 + $radius );
     my $m = 2 * curve_point_count_work_len($p) + 1;
@@ -328,10 +328,10 @@ sub curve_point_count_bsgs {
 }
 
 sub curve_point_count {
-    my ( $a, $b, $p ) = @_;
+    my ( $aa, $bb, $p ) = @_;
     return $p <= 4096
-        ? curve_point_count_legendre( $a, $b, $p )
-        : curve_point_count_bsgs( $a, $b, $p );
+        ? curve_point_count_legendre( $aa, $bb, $p )
+        : curve_point_count_bsgs( $aa, $bb, $p );
 }
 1;
 

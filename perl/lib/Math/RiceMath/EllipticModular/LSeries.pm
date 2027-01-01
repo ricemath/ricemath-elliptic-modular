@@ -19,7 +19,7 @@ sub _invalid {
 
 sub _integer {
     my ( $x, $name, $lo, $hi ) = @_;
-    return Math::RiceMath::EllipticModular::Curve::_int( $x, $name, $lo, $hi );
+    return Math::RiceMath::EllipticModular::Curve::checked_integer( $x, $name, $lo, $hi );
 }
 
 sub _hasse {

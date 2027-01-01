@@ -21,26 +21,18 @@ STRUCTS = {
     "RmEllipticLValue": "rm_elliptic_l_value",
 }
 FIELDS = {
-    "T": "{r} {a}",
-    "RmEllipticComplex<T>": "rm_elliptic_complex{s} {a}",
-    "i64": "int64_t {a}",
-    "u8": "uint8_t {a}",
-    "i32": "int32_t {a}",
-    "u32": "uint32_t {a}",
-    "u64": "uint64_t {a}",
-    "f64": "double {a}",
+    "T": "{r} {a}", "RmEllipticComplex<T>": "rm_elliptic_complex{s} {a}",
+    "i64": "int64_t {a}", "u8": "uint8_t {a}", "i32": "int32_t {a}",
+    "u32": "uint32_t {a}", "u64": "uint64_t {a}", "f64": "double {a}",
     "RmEllipticI128": "rm_elliptic_i128 {a}",
-    "[c_char; 32]": "char {a}[32]",
-    "[c_char; 128]": "char {a}[128]",
+    "[c_char; 32]": "char {a}[32]", "[c_char; 128]": "char {a}[128]",
 }
 KINDS = {
-    "real": "{r} {a}",
-    "complex": "rm_elliptic_complex{s} {a}",
+    "real": "{r} {a}", "complex": "rm_elliptic_complex{s} {a}",
     "triple": "rm_elliptic_sn_cn_dn{s} {a}",
     "complex_triple": "rm_elliptic_sn_cn_dn_complex{s} {a}",
     "theta_quad": "rm_elliptic_theta{s} {a}",
-    "reduced": "rm_elliptic_reduced{s} {a}",
-    "r": "const rm_elliptic_reduced{s} *{a}",
+    "reduced": "rm_elliptic_reduced{s} {a}", "r": "const rm_elliptic_reduced{s} *{a}",
 }
 FIXED = {
     "rm_elliptic_theta_q_max": "double rm_elliptic_theta_q_max(void);",
@@ -48,50 +40,44 @@ FIXED = {
     "rm_elliptic_error_kind": "int32_t rm_elliptic_error_kind(int32_t code);",
     "rm_elliptic_error_kind_name": "const char *rm_elliptic_error_kind_name(int32_t code);",
     "rm_elliptic_version": "const char *rm_elliptic_version(void);",
-    "rm_elliptic_curve_point_count_work_len": "/* Work values that the point count needs for the prime p. */\n"
-    "size_t rm_elliptic_curve_point_count_work_len(uint64_t p);",
-    "rm_elliptic_curve_is_prime": "/* 1 when n is prime, else 0. */\nint32_t rm_elliptic_curve_is_prime(uint64_t n);",
-    "rm_elliptic_l_coefficients": "/* L-series coefficients a(1) to a(n) from the traces ap; bad[i] is 0 or 1. */\n"
-    "int32_t rm_elliptic_l_coefficients(const int64_t *ap, const uint8_t *bad, size_t n, "
-    "int64_t *out, size_t out_len, rm_elliptic_error_detail *detail);",
-    "rm_elliptic_l_series": "/* The sum of a_n n^-s with a bound of the rest. */\n"
-    "int32_t rm_elliptic_l_series(const int64_t *coeffs, size_t n, double s, "
-    "rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);",
-    "rm_elliptic_l_value_at_1": "/* The L-series value at 1 from the conductor and the root number. */\n"
-    "int32_t rm_elliptic_l_value_at_1(const int64_t *coeffs, size_t n, uint64_t conductor, "
-    "int32_t root_number, rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);",
+    "rm_elliptic_curve_point_count_work_len":
+        "/* Work values that the point count needs for the prime p. */\n"
+        "size_t rm_elliptic_curve_point_count_work_len(uint64_t p);",
+    "rm_elliptic_curve_is_prime":
+        "/* 1 when n is prime, else 0. */\nint32_t rm_elliptic_curve_is_prime(uint64_t n);",
+    "rm_elliptic_l_coefficients":
+        "/* L-series coefficients a(1) to a(n) from the traces ap; bad[i] is 0 or 1. */\n"
+        "int32_t rm_elliptic_l_coefficients(const int64_t *ap, const uint8_t *bad, size_t n, "
+        "int64_t *out, size_t out_len, rm_elliptic_error_detail *detail);",
+    "rm_elliptic_l_series":
+        "/* The sum of a_n n^-s with a bound of the rest. */\n"
+        "int32_t rm_elliptic_l_series(const int64_t *coeffs, size_t n, double s, "
+        "rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);",
+    "rm_elliptic_l_value_at_1":
+        "/* The L-series value at 1 from the conductor and the root number. */\n"
+        "int32_t rm_elliptic_l_value_at_1(const int64_t *coeffs, size_t n, uint64_t conductor, "
+        "int32_t root_number, rm_elliptic_l_value *out, rm_elliptic_error_detail *detail);",
 }
 P = "int64_t a, int64_t b, uint64_t p"
 D = "rm_elliptic_error_detail *detail"
 PT = "rm_elliptic_point"
 CURVE = {
-    "discriminant": (
-        "The discriminant of y^2 = x^3 + a x + b (exact).",
-        "int64_t a, int64_t b",
-        "rm_elliptic_i128",
-    ),
+    "discriminant": ("The discriminant of y^2 = x^3 + a x + b (exact).",
+                     "int64_t a, int64_t b", "rm_elliptic_i128"),
     "j_invariant": ("The j-invariant as a double.", "int64_t a, int64_t b", "double"),
-    "j_invariant_fraction": (
-        "The j-invariant as a reduced fraction.",
-        "int64_t a, int64_t b",
-        "rm_elliptic_fraction",
-    ),
-    "is_on_curve": ("1 when the point is on the curve over F_p.", f"{P}, {PT} pt", "int32_t"),
+    "j_invariant_fraction": ("The j-invariant as a reduced fraction.",
+                             "int64_t a, int64_t b", "rm_elliptic_fraction"),
+    "is_on_curve": ("1 when the point is on the curve over F_p.",
+                    f"{P}, {PT} pt", "int32_t"),
     "neg": ("The negative of a point.", f"{P}, {PT} pt", PT),
     "add": ("The sum of two points.", f"{P}, {PT} p1, {PT} p2", PT),
     "double": ("Twice a point.", f"{P}, {PT} pt", PT),
     "scalar_mul": ("The point k P.", f"{P}, {PT} pt, uint64_t k", PT),
-    "point_count": (
-        "The number of points over F_p; work has work_len values.",
-        f"{P}, uint64_t *work, size_t work_len",
-        "uint64_t",
-    ),
+    "point_count": ("The number of points over F_p; work has work_len values.",
+                    f"{P}, uint64_t *work, size_t work_len", "uint64_t"),
     "point_count_legendre": ("The number of points over F_p by the Legendre sum.", P, "uint64_t"),
-    "point_count_bsgs": (
-        "The number of points over F_p by baby and giant steps.",
-        f"{P}, uint64_t *work, size_t work_len",
-        "uint64_t",
-    ),
+    "point_count_bsgs": ("The number of points over F_p by baby and giant steps.",
+                         f"{P}, uint64_t *work, size_t work_len", "uint64_t"),
 }
 OTHER = {
     "frobenius_trace": (
@@ -104,11 +90,8 @@ OTHER = {
         "int64_t a_p, uint64_t p",
         "double",
     ),
-    "euler_factor": (
-        "The Euler factor at s; good is 0 or 1.",
-        "int64_t a_p, uint64_t p, int32_t good, double s",
-        "double",
-    ),
+    "euler_factor": ("The Euler factor at s; good is 0 or 1.",
+                     "int64_t a_p, uint64_t p, int32_t good, double s", "double"),
 }
 COMMENT = """/*
  * Success is code 0. Errors are kind + 256 * (position + 1), or kind alone;
@@ -160,16 +143,14 @@ def structures(source: str) -> list[str]:
     result: list[str] = []
     seen: set[str] = set()
     for block in re.finditer(r"#\[repr\(C\)\](.*?)\n}", source, re.DOTALL):
-        body = parsed(r"\s*(?:#\[[^\n]+\]\s*)*pub struct (\w+)(<T>)? \{(.*)\n}", block[1] + "\n}")
+        body = parsed(r"\s*(?:#\[[^\n]+\]\s*)*pub struct (\w+)(<T>)? \{(.*)\n}",
+                      block[1] + "\n}")
         name, generic, fields = body.groups()
         if name in OPTIONAL_HEADER_STRUCTS:
             continue  # declared by capi/include/ricemath_elliptic_uncertain.h
         cname = lookup(STRUCTS, name, body[0])
-        members = [
-            line.strip()
-            for line in fields.splitlines()
-            if line.strip() and not line.strip().startswith("///")
-        ]
+        members = [line.strip() for line in fields.splitlines()
+                   if line.strip() and not line.strip().startswith("///")]
         for real, suffix in (("double", ""), ("float", "_f32")) if generic else (("double", ""),):
             declarations: list[str] = []
             for line in members:
@@ -191,9 +172,7 @@ def exports(source: str) -> list[str]:
             continue
         shape, doc, name, narrow, args, out = parsed(
             r'(direct|reduced_call)! \{ "([^"\n]*)", (\w+), (\w+), '
-            r"\w+(?:::\w+)*, \(([^()]*)\) -> (\w+) }",
-            line,
-        ).groups()
+            r'\w+(?:::\w+)*, \(([^()]*)\) -> (\w+) }', line).groups()
         if narrow != name + "_f32":
             sys.exit(f"incorrect f32 name: {line}")
         parameters = [parsed(r"(\w+): (\w+)", arg).groups() for arg in args.split(", ")]
@@ -202,10 +181,8 @@ def exports(source: str) -> list[str]:
         parameters.append(("*out", out))
         result.append(f"/* {doc} */")
         for real, suffix in (("double", ""), ("float", "_f32")):
-            declarations = [
-                lookup(KINDS, kind, line).format(r=real, s=suffix, a=arg)
-                for arg, kind in parameters
-            ]
+            declarations = [lookup(KINDS, kind, line).format(r=real, s=suffix, a=arg)
+                            for arg, kind in parameters]
             declarations.append("rm_elliptic_error_detail *detail")
             result.append(f"int32_t {name}{suffix}({', '.join(declarations)});")
     return result
@@ -214,7 +191,8 @@ def exports(source: str) -> list[str]:
 def fixed_functions(source: str) -> list[str]:
     """Reject unknown standalone exports and missing detail parameters."""
     names: list[str] = []
-    for found in re.finditer(r'pub (?:unsafe )?extern "C" fn ([\w$]+)(.*?) ->', source, re.DOTALL):
+    for found in re.finditer(r'pub (?:unsafe )?extern "C" fn ([\w$]+)(.*?) ->',
+                             source, re.DOTALL):
         name, signature = found.groups()
         if name == "$name":
             if not re.search(r",\s*detail: \*mut RmEllipticErrorDetail,?\s*\)$", signature):
@@ -267,30 +245,15 @@ def generate(source: str) -> str:
         if line.startswith("pub const RM_"):
             name, kind, value = parsed(r"pub const (RM_\w+): (i32|u32) = (\d+);", line).groups()
             constants.append(f"#define {name} {value}{'u' if kind == 'u32' else ''}")
-    return "\n".join(
-        [
-            "/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */",
-            "#ifndef RICEMATH_ELLIPTIC_H",
-            "#define RICEMATH_ELLIPTIC_H",
-            "#include <stddef.h>",
-            "#include <stdint.h>",
-            COMMENT,
-            "#ifdef __cplusplus",
-            'extern "C" {',
-            "#endif",
-            *constants,
-            *structures(source),
-            *exports(source),
-            *curve_functions(source),
-            *fixed_functions(source),
-            *batch_functions(source),
-            "#ifdef __cplusplus",
-            "}",
-            "#endif",
-            "#endif",
-            "",
-        ]
-    )
+    return "\n".join([
+        "/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */",
+        "#ifndef RICEMATH_ELLIPTIC_H", "#define RICEMATH_ELLIPTIC_H",
+        "#include <stddef.h>", "#include <stdint.h>", COMMENT,
+        "#ifdef __cplusplus", 'extern "C" {', "#endif",
+        *constants, *structures(source), *exports(source), *curve_functions(source),
+        *fixed_functions(source), *batch_functions(source),
+        "#ifdef __cplusplus", "}", "#endif", "#endif", "",
+    ])
 
 
 def main() -> None:

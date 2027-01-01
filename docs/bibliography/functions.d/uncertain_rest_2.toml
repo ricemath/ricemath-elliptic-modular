@@ -1,0 +1,4 @@
+["l_series_u"]
+kind = "same-as"
+of = "l_series"
+method = "docs/methods/uncertain_rest_2.md#l_series_u"

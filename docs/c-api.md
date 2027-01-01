@@ -3220,6 +3220,7 @@ The C interface and its language bindings expose these forms in a separate updat
 | Rust name | Reason |
 | --- | --- |
 | `euler_factor_u` | not exported, the C form comes with its own task. |
+| `l_series_u` | not exported, the C form comes with its own task. |
 | `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
 | `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
 | `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |

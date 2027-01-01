@@ -285,15 +285,47 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/gate_scope.rs"], {"rust"}),
+            (["tests/common/mod.rs", "tests/fixtures/values.tsv"], {"rust"}),
+            (["capi/src/lib.rs"], None),
+            (["tools/gate.d/70-php.sh"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/baseline.d/php.txt"], {"php"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["tools/gate.d/70-excel-xll.sh"], {"xll", "excel", "wasm"}),
+            (["tools/gate.d/60-lint.sh"], None),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/lint/baseline.d/_frame.txt"], None),
+            (["AGENTS.md", "README.md", "docs/guide/overview.md"], set()),
+            (["php/example.php", "docs/guide/overview.md"], {"php"}),
+            (["docs/wasm.md"], {"wasm", "excel", "sheets"}),
+            (["excel-xll/src/example.c"], {"xll", "excel", "wasm"}),
+            (["unknown/file.xyz"], None),
+            (["php/example.php", "unknown/file.xyz"], None),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang in (*LANGUAGES, "rust", ""):
+        langs = (
+            kept([LANGUAGES[lang][1][0] + "example"])
+            if lang in LANGUAGES
+            else {lang} - {""}
+        )
+        if langs is None:
+            errors.append(f"{lang}: its folder is not recognized")
+            continue
+        short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
+        if any(language(title) in langs for title in left_out):
             errors.append(f"{lang}: its own step is left out")
+        if any(language(title) not in {None, *langs} for title, _ in sections(short)):
+            errors.append(f"{lang}: an unrelated language step remains")
+        if "rust" in langs and 'step "cargo test"' not in short:
+            errors.append("rust: the Rust tests are left out")
+        for title, _ in sections(text):
+            if REPOSITORY.match(title) and title in left_out:
+                errors.append(f"{lang}: a repository check is left out: {title}")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")

@@ -45,6 +45,13 @@ gate = 'step "cargo test"\ntrue\nstep "PHP package tests"\ntrue\nstep "Go: tests
 short, omitted = shorten(gate, kept(['php/src/example.php']))
 assert 'PHP package tests' in short and 'user pages: checks' in short
 assert 'cargo test' in omitted and 'Go: tests' in omitted
+gate = 'step "XLL: wine"\nWINEDEBUG=-all wine target/xll/harness.exe\nstep "user pages: checks"\ntrue\nprintf "GATE GREEN"\n'
+short, omitted = shorten(gate, {'php'})
+assert 'wine target/xll/harness.exe' not in short
+assert 'XLL: wine' in omitted and 'user pages: checks' in short
+gate = 'step "Go: build"\nSHARED="target/shared"\ntrue\nstep "PHP package tests"\nprintf "%s" "$SHARED"\n'
+short, omitted = shorten(gate, {'php'})
+assert 'Go: build' not in omitted and '$SHARED' in short
 "#,
     );
 }
@@ -75,6 +82,7 @@ fn language_gate_parts_gap_files_and_lint_files_have_owners() {
 for name in ['tools/gate.d/70-php.sh', 'tools/language_gaps/php.txt',
              'tools/lint/php.toml', 'tools/lint/baseline.d/php.txt']:
     assert kept([name]) == {'php'}, name
+assert kept(['tools/gate.d/70-excel-xll.sh']) == {'xll', 'excel', 'wasm'}
 for name in ['tools/gate.d/60-lint.sh', 'tools/gate.d/64-language-gate-tools.sh',
              'tools/lint/check_lints.py', 'tools/lint/baseline.d/_frame.txt']:
     assert kept([name]) is None, name

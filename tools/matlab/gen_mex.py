@@ -8,6 +8,18 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
+# Buffer lengths are derived by the gateway; these adapters preserve the C results.
+EXTRA = {
+    "curve_is_prime": ("n", "int32 array: 1 for prime, 0 otherwise"),
+    "curve_point_count": ("a, b, p", "uint64 point counts; scratch allocated internally"),
+    "curve_point_count_bsgs": ("a, b, p", "uint64 point counts; scratch allocated internally"),
+    "curve_point_count_work_len": ("p", "uint64 number of scratch values"),
+    "l_coefficients": ("ap, bad", "int64 coefficient vector, same shape as ap"),
+    "l_series": ("coeffs, s", "double struct fields value and tail_bound"),
+    "l_value_at_1": ("coeffs, conductor, root_number", "double struct fields value and tail_bound"),
+    "reduce_max_steps": ("", "uint64 reduction step limit"),
+    "theta_q_max": ("", "double maximum theta nome modulus"),
+}
 
 
 def generate() -> tuple[dict[str, str], list[str]]:
@@ -32,6 +44,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         reader = ("integer(a, i, nd, dims)" if kind in ("int64_t", "int32_t", "uint64_t", "uint8_t")
                   else "number(a, i, nd, dims)")
         reader = "byte(a, i, nd, dims)" if kind == "uint8_t" else reader
+        reader = "unsigned_integer(a, i, nd, dims)" if kind == "uint64_t" else reader
         cast = {"float": "(float)", "int32_t": "(int32_t)", "uint64_t": "(uint64_t)"}.get(kind, "")
         code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
                  f"const mwSize *dims) {{ return {cast}{reader}; }}"),
@@ -97,7 +110,22 @@ def generate() -> tuple[dict[str, str], list[str]]:
             "% Errors: ricemath:ellipticmodular:<C kind>, with C field and reason.\n"
             f"% {COPYRIGHT}\n"
             f"    result = ricemath_ellipticmodular_call('{name}', {inputs});\nend\n")
-    code += ["static const Entry entries[] = {"]
+    code += ['#include "mex_extra.h"', "static const Entry entries[] = {"]
+    for name, (inputs, description) in EXTRA.items():
+        if f"rm_elliptic_{name}(" not in source:
+            sys.exit(f"missing C export: {name}")
+        names.append(name)
+        count = len(inputs.split(", ")) if inputs else 0
+        code += [f'    {{"{name}", {count}, call_{name}}},']
+        call = f"'{name}', {inputs}" if inputs else f"'{name}'"
+        outputs[f"+ricemath/+ellipticmodular/{name}.m"] = (
+            f"function result = {name}({inputs})\n% {name.upper()} C library {name}.\n"
+            f"% Usage: result = ricemath.ellipticmodular.{name}({inputs})\n"
+            "% Inputs: exact integer arrays; L-series vectors and scalar parameters.\n"
+            f"% Output: {description}. No f32 variant.\n"
+            "% Errors: ricemath:ellipticmodular:<C kind>, with C field and reason.\n"
+            f"% {COPYRIGHT}\n"
+            f"    result = ricemath_ellipticmodular_call({call});\nend\n")
     code += [f'    {{"{name}", {len(args) - 2}, call_{name}}},' for name, args in functions]
     code += ["};", ""]
     outputs["ricemath_ellipticmodular_mex_table.h"] = "\n".join(code)

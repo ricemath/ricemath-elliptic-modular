@@ -480,7 +480,7 @@ LATER_F32 = {"rm_elliptic_euler_factor_f32", "rm_elliptic_sato_tate_angle_f32"}
 
 
 def later_form(cname: str) -> bool:
-    """Return True for a C form that PHP gets with its own task: `_ratio`, `_i64` and the new `_f32`."""
+    """Return True for a C form that PHP gets with its own task."""
     return cname.endswith(("_ratio", "_i64")) or cname in LATER_F32
 
 

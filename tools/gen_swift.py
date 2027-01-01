@@ -215,7 +215,7 @@ def parse_params(text: str) -> tuple[Param, ...]:
 
 
 def later_form(cname: str) -> bool:
-    """Return True for a C form that Swift gets with its own task: `_ratio`, `_i64` and the new `_f32`."""
+    """Return True for a C form that Swift gets with its own task."""
     return cname.endswith(("_ratio", "_i64")) or cname in {
         "rm_elliptic_euler_factor_f32",
         "rm_elliptic_sato_tate_angle_f32",

@@ -537,7 +537,8 @@ pub struct RmRatio {
 }
 
 #[rustfmt::skip]
-pub mod forms;
+mod forms;
+pub use forms::*;
 
 /// A fraction of two 128-bit whole numbers; the denominator is positive.
 #[repr(C)]

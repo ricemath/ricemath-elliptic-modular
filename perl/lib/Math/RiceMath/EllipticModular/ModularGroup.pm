@@ -47,6 +47,8 @@ sub _mobius {
     return $C->new( _fma( $a, $x, $b ), $a * $y )->div( $C->new( _fma( $c, $x, $d ), $c * $y ) );
 }
 
+sub reduce_max_steps { return 1000 }
+
 sub reduce_tau {
     my ($tau) = @_;
     check_finite_c( 'tau', $tau );
@@ -58,7 +60,7 @@ sub reduce_tau {
     my @m     = ( 1, 0, 0, 1 );
     my ( $nmod, $phase, $stopped ) = ( 0, 0, 0 );
 
-    for ( 1 .. 1000 ) {
+    for ( 1 .. reduce_max_steps() ) {
         my $t = _mobius( $x, $y, \@m );
         my $n = _round( $t->re );
         if ( $n != 0 ) {
@@ -136,6 +138,10 @@ Math::RiceMath::EllipticModular::ModularGroup - Reduction of a point to the fund
 Port of the Rust C<modular_group> module, in the same operation order.
 
 =head1 FUNCTIONS
+
+=head2 reduce_max_steps
+
+Returns the iteration limit used by C<reduce_tau>.
 
 =head2 reduce_tau
 

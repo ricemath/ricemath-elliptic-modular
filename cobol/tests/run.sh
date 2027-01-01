@@ -13,3 +13,5 @@ cobc -x -free -Wall -I cobol/copybooks -o "$build/uncertain_replay" cobol/tests/
 "$build/uncertain_replay" tests/data/uncertain_reference.tsv
 cobc -x -free -Wall -I cobol/copybooks -o "$build/uncertain" cobol/examples/uncertain.cob "$build/rm_cobol_u.o" "$lib" -ldl -lpthread -lm
 "$build/uncertain"
+cobc -x -free -Wall -I cobol/copybooks -o "$build/curve_replay" cobol/tests/curve_replay.cob "$build/rm_cobol.o" "$lib" -ldl -lpthread -lm
+"$build/curve_replay" tests/data/curve.tsv

@@ -1,0 +1,1 @@
+- Add COBOL CALL forms for all 19 curve and L-series functions, exact integer and point copybook records, point-input C helpers, and replay checks against the generated curve data.

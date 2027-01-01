@@ -1,0 +1,1 @@
+- Add XLL worksheet calls for the theta limit, reduction step limit and C library version; document exact integer and record ABI exclusions for the remaining assigned functions.

@@ -23,7 +23,8 @@ function example(row, member) {
   if (!text) {
     const start = readme.indexOf(`\n### \`${member}\``);
     assert.ok(start >= 0, `${row.function}: no example`);
-    const match = readme.slice(start).match(new RegExp(`m.f64.${member}\\(([^\\n)]*)\\)`));
+    const block = readme.slice(start).match(/```js\n([\s\S]*?)```/)[1];
+    const match = block.match(new RegExp(`m.f64.${member}\\(([^\\n)]*)\\)`));
     assert.ok(match, `${member}: no readable example`);
     text = match[1];
   }

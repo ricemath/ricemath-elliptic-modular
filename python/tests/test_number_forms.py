@@ -85,6 +85,31 @@ def test_plain_bits() -> None:
     assert struct.pack("d", em.ellipk(0.5)) == struct.pack("d", _functions.ellipk(0.5))
 
 
+@pytest.mark.parametrize("name", [n for n, f in FORMS.items() if f["ratio"] != "-"])
+def test_each_rounded_form_checks_precision(name: str) -> None:
+    """Given a rounded ratio form, when passed 2^53+1, then reject before evaluation."""
+    function = getattr(em, name)
+    bound = inspect.signature(function).bind(*_example(name))
+    bound.arguments[FORMS[name]["real"][0]] = 2**53 + 1
+    with pytest.raises(ValueError, match=r"2\^53"):
+        function(*bound.args, **bound.kwargs)
+
+
+def test_type_union() -> None:
+    """Given public stubs, when read, then the input alias names every supported number type."""
+    text = (ROOT / "python/pyrmathellipticmodular/__init__.pyi").read_text()
+    assert "_Real: TypeAlias = float | int | Fraction | _Float32" in text
+
+
+@pytest.mark.skipif(importlib.util.find_spec("numpy") is None, reason="numpy is optional")
+def test_euler_single() -> None:
+    """Given float32 s and integer flags, when called, then Euler uses the C f32 form."""
+    np = importlib.import_module("numpy")
+    assert em.euler_factor(-2, 5, 1, np.float32(2)) == float(
+        np.float32(em.euler_factor(-2, 5, 1, 2.0))
+    )
+
+
 def _example(name: str) -> tuple:
     text = FORMS[name]["example"]
     if not text:

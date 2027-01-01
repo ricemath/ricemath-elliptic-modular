@@ -103,6 +103,11 @@ def test_stubs_match_the_module() -> None:
             assert all(a is not None for a in annotations), name
             assert stub.returns is not None, name
             unparsed = [ast.unparse(a) for a in annotations if a is not None]
+            if stub is package_stubs[name]:
+                # The package accepts checked number forms; the compiled ABI stays float-only.
+                unparsed = [
+                    "float" if annotation == "_Real" else annotation for annotation in unparsed
+                ]
             names = [a.arg for a in args.args]
             assert list(zip(names, unparsed, strict=True)) == expected, name
             assert ast.unparse(stub.returns) == signature.return_annotation.__name__, name

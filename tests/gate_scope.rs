@@ -79,7 +79,7 @@ assert 'Go: tests' in omitted and 'user pages: checks' in short
 fn language_gate_parts_gap_files_and_lint_files_have_owners() {
     // Given language support files change, when classified, then only their language is selected.
     check_rules(
-        r#"
+        r"
 for name in ['tools/gate.d/70-php.sh', 'tools/language_gaps/php.txt',
              'tools/lint/php.toml', 'tools/lint/baseline.d/php.txt']:
     assert kept([name]) == {'php'}, name
@@ -87,7 +87,7 @@ assert kept(['tools/gate.d/70-excel-xll.sh']) == {'xll', 'excel', 'wasm'}
 for name in ['tools/gate.d/60-lint.sh', 'tools/gate.d/64-language-gate-tools.sh',
              'tools/lint/check_lints.py', 'tools/lint/baseline.d/_frame.txt']:
     assert kept([name]) is None, name
-"#,
+",
     );
 }
 
@@ -95,7 +95,7 @@ for name in ['tools/gate.d/60-lint.sh', 'tools/gate.d/64-language-gate-tools.sh'
 fn unread_docs_stay_neutral_and_unknown_files_fall_back() {
     // Given text changes, when scoped, then repository checks run; unknown paths use the whole gate.
     check_rules(
-        r#"
+        r"
 for name in ['AGENTS.md', 'README.md', 'docs/guide/overview.md', 'docs/worker-notes/run.md']:
     assert kept([name]) == set(), name
     assert kept(['php/example.php', name]) == {'php'}, name
@@ -103,7 +103,7 @@ assert kept(['docs/wasm.md']) == {'wasm', 'excel', 'sheets'}
 assert kept(['unknown/file.xyz']) is None
 assert kept(['php/example.php', 'unknown/file.xyz']) is None
 assert kept([]) is None
-"#,
+",
     );
 }
 

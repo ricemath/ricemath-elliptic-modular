@@ -4,6 +4,7 @@ import ast
 import csv
 import importlib
 import importlib.util
+import inspect
 import re
 import struct
 import subprocess
@@ -120,7 +121,7 @@ def test_each_table_example(name: str) -> None:
     form = FORMS[name]
     args = _example(name)
     function = getattr(em, name)
-    signature = __import__("inspect").signature(function)
+    signature = inspect.signature(function)
     bound = signature.bind(*args)
     plain = function(*args)
     if form["ratio"] != "-":

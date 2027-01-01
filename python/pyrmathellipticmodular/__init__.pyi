@@ -1,5 +1,5 @@
 from fractions import Fraction
-from typing import Protocol, TypeVar, overload
+from typing import Protocol, TypeAlias, TypeVar, overload
 
 from ._errors import EllipticModularError as EllipticModularError
 from ._errors import InvalidInputError as InvalidInputError
@@ -27,7 +27,7 @@ class _Float32(Protocol):
     @property
     def dtype(self) -> object: ...
 
-_Real = float | int | Fraction | _Float32
+_Real: TypeAlias = float | int | Fraction | _Float32
 
 class UncertainNumber(Protocol):  # any object with nominal and std_dev; no import needed
     @property

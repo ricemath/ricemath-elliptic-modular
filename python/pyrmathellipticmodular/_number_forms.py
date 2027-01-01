@@ -8,7 +8,8 @@ from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
 
-from . import _curve
+from ._errors import check
+from ._native import LIB, ErrorDetail
 from ._number_forms_data import FORMS
 
 
@@ -88,7 +89,7 @@ def _install(exports: dict[str, object]) -> None:
 
 
 def _euler_single(a_p: int, p: int, good: int, s: float) -> float:
-    native = _curve.LIB.rm_elliptic_euler_factor_f32
+    native = LIB.rm_elliptic_euler_factor_f32
     native.restype = ct.c_int32
     native.argtypes = [
         ct.c_int64,
@@ -96,8 +97,9 @@ def _euler_single(a_p: int, p: int, good: int, s: float) -> float:
         ct.c_int32,
         ct.c_float,
         ct.POINTER(ct.c_float),
-        ct.POINTER(_curve.ErrorDetail),
+        ct.POINTER(ErrorDetail),
     ]
     out = ct.c_float()
-    _curve._call("euler_factor_f32", a_p, p, good, s, ct.byref(out))
+    detail = ErrorDetail()
+    check(native(a_p, p, good, s, ct.byref(out), ct.byref(detail)), detail)
     return out.value

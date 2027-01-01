@@ -1644,9 +1644,9 @@ fraction. A future exact form returns `fractions.Fraction`.
 from fractions import Fraction
 import pyrmathellipticmodular as em
 
-print(em.ellipk(0.5))              # 1.8540746773013717
-print(em.ellipk(0))                # 1.5707963267948966
-print(em.ellipk(Fraction(1, 2)))    # 1.8540746773013717
+print(em.ellipk(0.5))  # 1.8540746773013717
+print(em.ellipk(0))  # 1.5707963267948966
+print(em.ellipk(Fraction(1, 2)))  # 1.8540746773013717
 ```
 ```text
 1.8540746773013717

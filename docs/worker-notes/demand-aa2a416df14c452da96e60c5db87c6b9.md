@@ -8,3 +8,4 @@ Added failing standalone replay test first; implementing exact invariants, field
 Implemented the 20 public names and started replay tests; checking arithmetic edge cases and distribution documentation next.
 Documented all 20 exports in Perl POD, README and guide; regenerated the language gap report without changing the checker.
 Focused generated replay passes in about two seconds; added large-prime group-law checks and shared the reduction limit with reduce_tau.
+All 20 gap entries were removed with no additions. Packaged oracle data is compressed losslessly to stay within the task line budget; replay checks its decompressed bytes against the repository source.

@@ -12,14 +12,26 @@ fn named_functions_have_resolved_uncertainty_marks() {
         eprintln!("number-form lists are absent from the unpacked package");
         return;
     }
-    for (module, name) in [("curve/lseries", "euler_factor"), ("curve/lseries", "l_series")] {
-        let text = std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv")))
-            .unwrap();
+    for (module, name) in [
+        ("curve/lseries", "euler_factor"),
+        ("curve/lseries", "l_series"),
+    ] {
+        let text =
+            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
         let mut lines = text.lines();
-        let reason = lines.next().unwrap().split('\t').position(|s| s == "reason").unwrap();
-        let row = lines.find(|line| line.split('\t').next() == Some(name))
+        let reason = lines
+            .next()
+            .unwrap()
+            .split('\t')
+            .position(|s| s == "reason")
+            .unwrap();
+        let row = lines
+            .find(|line| line.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("missing {module}::{name}"));
-        assert!(!row.split('\t').nth(reason).unwrap().contains("to do"), "{module}::{name}");
+        assert!(
+            !row.split('\t').nth(reason).unwrap().contains("to do"),
+            "{module}::{name}"
+        );
     }
 }
 
@@ -56,7 +68,13 @@ fn measured_series_handles_exact_inputs_limits_and_plain_errors() {
     assert_eq!(warning.kind, WarningKind::NearLimit);
     assert_eq!(warning.input, "s");
     for s in [1.5, 0.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(l_series_u(&[1], Measured::new(s, 0.01).unwrap()), Err(UncertainError::Plain(_))));
+        assert!(matches!(
+            l_series_u(&[1], Measured::new(s, 0.01).unwrap()),
+            Err(UncertainError::Plain(_))
+        ));
     }
-    assert!(matches!(l_series_u(&[], Measured::new(2.0, 0.01).unwrap()), Err(UncertainError::Plain(_))));
+    assert!(matches!(
+        l_series_u(&[], Measured::new(2.0, 0.01).unwrap()),
+        Err(UncertainError::Plain(_))
+    ));
 }

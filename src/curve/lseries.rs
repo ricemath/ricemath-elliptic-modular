@@ -406,7 +406,7 @@ pub struct UncertainLValue {
 ///
 /// # References
 ///
-/// - Method: `docs/methods/uncertain_rest_2.md#l_series_u`
+/// - Same method as [`l_series`]; see its references.
 pub fn l_series_u(
     coeffs: &[i64],
     s: crate::uncertain::Measured<f64>,
@@ -423,8 +423,8 @@ pub fn l_series_u(
         }
     }
     let std_dev = propagate_std_dev(&[gradient], &[s.std_dev()], None)?;
-    let warning = (s.std_dev() > 0.0 && s.value() - 2.0 * s.std_dev() <= 3.0 / 2.0)
-        .then_some(Warning {
+    let warning =
+        (s.std_dev() > 0.0 && s.value() - 2.0 * s.std_dev() <= 3.0 / 2.0).then_some(Warning {
             kind: WarningKind::NearLimit,
             input: "s",
         });

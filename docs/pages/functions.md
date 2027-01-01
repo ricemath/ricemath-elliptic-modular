@@ -723,6 +723,13 @@ This part computes with the curves y^2 = x^3 + A x + B. It gives the exact discr
 
 **Languages:** The functions of this part are in Rust, Go (package `ellipticmodular`, see `docs/go.md`), Ada (`Ricemath_Elliptic_Modular.Curve`, see `docs/ada.md`), WebAssembly and JavaScript (the members `curveDiscriminant`, `curvePointCount`, `frobeniusTrace`, `lSeries` and others, with `BigInt` for 64-bit whole numbers; see `docs/wasm.md` and `wasm/js/README.md`) and Excel (`ELLIPTIC.CURVE_DISCRIMINANT`, `ELLIPTIC.CURVE_POINT_COUNT`, `ELLIPTIC.FROBENIUS_TRACE`, `ELLIPTIC.L_SERIES` and others, with text for numbers of more than 15 digits; see `docs/excel.md`). The Excel function `ELLIPTIC.L_SERIES` gives the sum and `ELLIPTIC.L_SERIES_TAIL_BOUND` gives the bound of its rest, because one cell cannot hold an infinite bound. The page of each language has the call and an example.
 
+Go names the exact operations `Curve.Discriminant`, `Curve.JInvariant` and
+`Curve.JInvariantFraction`. Its field operations are `CurveFp.IsOnCurve`, `CurveFp.Add`,
+`CurveFp.Double`, `CurveFp.Neg` and `CurveFp.ScalarMul`. Counting uses `CurveFp.PointCount`,
+`CurveFp.PointCountBSGS`, `CurveFp.PointCountLegendre` and the package function
+`PointCountWorkLen`; the primality test is `IsPrime`.
+See the [Go curve API table](../../go/README.md#curves) for the C-to-Go name mapping and input requirements.
+
 ### Curve::new
 
 **In plain words:** Makes the curve y^2 = x^3 + A x + B over the rational numbers and gives its exact discriminant and j-invariant. You need it to find the primes where the curve is bad. A curve with a zero discriminant is an error.
@@ -1849,3 +1856,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
 
+
+The [Perl curve and L-series API](../perl.md#curve-and-l-series-functions)
+exports the curve functions listed here, plus `curve_point_count_work_len` and
+`reduce_max_steps`. Perl uses array references for points (`undef` for infinity),
+Math::BigInt for exact invariants, and hash references for L-series values and tails.

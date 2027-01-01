@@ -1,5 +1,4 @@
 # Functions of the C header that this language does not have yet. Write them; add no line.
-automorphy_factor
 automorphy_factor_f32
 carlson_rc_f32
 carlson_rc_f32_u
@@ -92,7 +91,6 @@ nome_propagate
 parameter_from_nome_f32
 parameter_from_nome_f32_u
 parameter_from_nome_propagate
-reduce_max_steps
 reduce_tau_f32
 theta1_f32
 theta1_prime_f32
@@ -102,7 +100,6 @@ theta3_f32
 theta3_prime_f32
 theta4_f32
 theta4_prime_f32
-theta_q_max
 theta_tau_f32
 weierstrass_g2_f32
 weierstrass_g3_f32

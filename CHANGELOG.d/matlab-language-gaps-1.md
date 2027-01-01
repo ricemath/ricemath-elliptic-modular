@@ -1,0 +1,1 @@
+- Add nine MATLAB/Octave C bindings for point counts, primality, L-series arrays and public limits, with internal scratch buffers and curve-data replay tests.

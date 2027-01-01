@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function; nothing reads the array.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 132] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 136] = [
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipk as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipk_f32 as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipe as *mut ()),
@@ -149,4 +149,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 132] = [
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_error_kind as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_version as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipk_batch as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_ellipe_batch as *mut ()),
+    AtomicPtr::new(ricemath_elliptic_modular_capi::rm_elliptic_nome_batch as *mut ()),
+    AtomicPtr::new(
+        ricemath_elliptic_modular_capi::rm_elliptic_parameter_from_nome_batch as *mut (),
+    ),
 ];

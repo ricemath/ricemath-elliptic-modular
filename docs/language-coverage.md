@@ -14,7 +14,6 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | *_i64 | The forms of this language come with its own task. |
 | ada | *_ratio | The forms of this language come with its own task. |
 | ada | euler_factor_f32 | The forms of this language come with its own task. |
@@ -63,7 +62,6 @@ lines of finished functions.
 | wasm | *_ratio | The forms of this language come with its own task. |
 | wasm | euler_factor_f32 | The forms of this language come with its own task. |
 | wasm | sato_tate_angle_f32 | The forms of this language come with its own task. |
-=======
 | ada | curve_add | the name is Curve.Add |
 | ada | curve_discriminant | the name is Curve.Discriminant |
 | ada | curve_double | the name is Curve.Double |
@@ -79,7 +77,6 @@ lines of finished functions.
 | ada | curve_scalar_mul | the name is Curve.Scalar_Mul |
 | ada | weierstrass_sigma | the name is Weierstrass.Sigma |
 | ada | weierstrass_zeta | the name is Weierstrass.Zeta |
->>>>>>> 1add196896194a053d8896663b1338741d31773c
 | excel-xll | automorphy_factor | Requires the Reduced record from reduce_tau; the worksheet ABI has no record input. Use the returned matrix cells to compute c * tau + d. |
 | excel-xll | curve_add | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
 | excel-xll | curve_discriminant | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. Its exact 128-bit result also exceeds a number cell. |

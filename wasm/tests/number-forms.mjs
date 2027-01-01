@@ -116,6 +116,7 @@ test('Given rounded ratio inputs, When converted, Then integer bounds and one ro
   invalid(() => f({num: -exact - 1n, den: -1n}, 1n));
   assert.equal(f({num: -1n, den: -2n}, 1n), m.f64.carlsonRc(0.5, 1));
   // The exact fraction rounds to 1; dividing two independently rounded parts gives 1 + 2^-52.
+  assert.equal(f(1n, {num: 2n, den: 1n}), m.f64.carlsonRc(1, 2));
   const ratio = {num: exact + 3n, den: exact + 2n};
   assert.equal(f(ratio, 1n), m.f64.carlsonRc(1, 1));
   assert.equal(f({num: 2n * exact + 3n, den: 2n * exact}, 1n),

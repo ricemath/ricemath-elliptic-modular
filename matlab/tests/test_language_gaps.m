@@ -13,6 +13,7 @@ end
 %!test
 %! % Given generated counts, when both methods run, then each count and prime agree.
 %! rows = curve_rows('count');
+%! assert(~isempty(rows));
 %! for row = rows
 %!   r = row{1};
 %!   assert(ricemath.ellipticmodular.curve_is_prime(uint64(r(3))), int32(1));
@@ -27,6 +28,7 @@ end
 %!test
 %! % Given eta-product coefficients, when reconstructed and summed, then oracle rows match.
 %! rows = curve_rows('coef11a1');
+%! assert(~isempty(rows));
 %! expected = int64(cellfun(@(r) r(2), rows));
 %! bad = zeros(size(expected), 'uint8');
 %! conductor_rows = curve_rows('lvalue11a1');

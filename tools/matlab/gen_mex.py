@@ -45,7 +45,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                   else "number(a, i, nd, dims)")
         reader = "byte(a, i, nd, dims)" if kind == "uint8_t" else reader
         reader = "unsigned_integer(a, i, nd, dims)" if kind == "uint64_t" else reader
-        cast = {"float": "(float)", "int32_t": "(int32_t)", "uint64_t": "(uint64_t)"}.get(kind, "")
+        cast = {"float": "(float)", "int32_t": "(int32_t)"}.get(kind, "")
         code += [(f"static inline {kind} read_{kind}(const mxArray *a, mwSize i, mwSize nd, "
                  f"const mwSize *dims) {{ return {cast}{reader}; }}"),
                  (f"static inline mxArray *make_{kind}(mwSize nd, const mwSize *dims) "

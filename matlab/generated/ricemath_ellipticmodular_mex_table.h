@@ -11,7 +11,7 @@ static inline void put_int64_t(const mxArray *a, mwSize i, int64_t v) { ((int64_
 static inline int32_t read_int32_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (int32_t)integer(a, i, nd, dims); }
 static inline mxArray *make_int32_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxINT32_CLASS, mxREAL); }
 static inline void put_int32_t(const mxArray *a, mwSize i, int32_t v) { ((int32_t *)mxGetData(a))[i] = v; }
-static inline uint64_t read_uint64_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (uint64_t)unsigned_integer(a, i, nd, dims); }
+static inline uint64_t read_uint64_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return unsigned_integer(a, i, nd, dims); }
 static inline mxArray *make_uint64_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxUINT64_CLASS, mxREAL); }
 static inline void put_uint64_t(const mxArray *a, mwSize i, uint64_t v) { ((uint64_t *)mxGetData(a))[i] = v; }
 static inline uint8_t read_uint8_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return byte(a, i, nd, dims); }

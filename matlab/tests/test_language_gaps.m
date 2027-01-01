@@ -6,8 +6,8 @@ end
 %!function rows = curve_rows(kind)
 %!  lines = strsplit(fileread('tests/data/curve.tsv'), '\n');
 %!  lines = lines(strncmp(lines, [kind char(9)], numel(kind) + 1));
-%!  rows = cellfun(@(line) str2double(strsplit(line, char(9))(2:end)), ...
-%!                 lines, 'UniformOutput', false);
+%!  columns = cellfun(@(line) strsplit(line, char(9)), lines, 'UniformOutput', false);
+%!  rows = cellfun(@(parts) str2double(parts(2:end)), columns, 'UniformOutput', false);
 %!endfunction
 
 %!test

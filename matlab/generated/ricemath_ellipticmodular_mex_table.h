@@ -11,7 +11,7 @@ static inline void put_int64_t(const mxArray *a, mwSize i, int64_t v) { ((int64_
 static inline int32_t read_int32_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (int32_t)integer(a, i, nd, dims); }
 static inline mxArray *make_int32_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxINT32_CLASS, mxREAL); }
 static inline void put_int32_t(const mxArray *a, mwSize i, int32_t v) { ((int32_t *)mxGetData(a))[i] = v; }
-static inline uint64_t read_uint64_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (uint64_t)integer(a, i, nd, dims); }
+static inline uint64_t read_uint64_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return (uint64_t)unsigned_integer(a, i, nd, dims); }
 static inline mxArray *make_uint64_t(mwSize nd, const mwSize *dims) { return mxCreateNumericArray(nd, dims, mxUINT64_CLASS, mxREAL); }
 static inline void put_uint64_t(const mxArray *a, mwSize i, uint64_t v) { ((uint64_t *)mxGetData(a))[i] = v; }
 static inline uint8_t read_uint8_t(const mxArray *a, mwSize i, mwSize nd, const mwSize *dims) { return byte(a, i, nd, dims); }
@@ -1917,7 +1917,17 @@ static mxArray *call_euler_factor(const mxArray *const *args, int narrow, mwSize
             put_double(result, i, value);
         }    }
     return result; }
+#include "mex_extra.h"
 static const Entry entries[] = {
+    {"curve_is_prime", 1, call_curve_is_prime},
+    {"curve_point_count", 3, call_curve_point_count},
+    {"curve_point_count_bsgs", 3, call_curve_point_count_bsgs},
+    {"curve_point_count_work_len", 1, call_curve_point_count_work_len},
+    {"l_coefficients", 2, call_l_coefficients},
+    {"l_series", 2, call_l_series},
+    {"l_value_at_1", 3, call_l_value_at_1},
+    {"reduce_max_steps", 0, call_reduce_max_steps},
+    {"theta_q_max", 0, call_theta_q_max},
     {"ellipk", 1, call_ellipk},
     {"ellipe", 1, call_ellipe},
     {"nome", 1, call_nome},

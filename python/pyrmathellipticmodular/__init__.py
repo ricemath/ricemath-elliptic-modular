@@ -6,7 +6,7 @@ ctypes layer over the C library. Both have the same names, signatures and error 
 
 import importlib
 
-from . import _curve, _records, _table, _uncertain
+from . import _curve, _number_forms, _records, _table, _uncertain
 
 _RECORDS = {
     "SnCnDn": _records.SnCnDn,
@@ -62,9 +62,10 @@ else:
         | {e.__name__: e for e in _errors.ERRORS}
         | _functions.EXPORTED
     )
+_exports = _exports | {name: getattr(_curve, name) for name in _curve.__all__}
+_number_forms._install(_exports)
 for _name in _uncertain.SCOPE:  # the uncertain path runs only after the plain call raised TypeError
     for _suffix in ("",):
         _exports[_name] = _uncertain.wrap(_name, _exports[_name], _table.FUNCTIONS[_name].split())
 
-_exports = _exports | {name: getattr(_curve, name) for name in _curve.__all__}
 globals().update(_exports, __all__=list(_exports))

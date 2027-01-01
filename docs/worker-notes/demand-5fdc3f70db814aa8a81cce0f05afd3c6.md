@@ -3,3 +3,4 @@ I will preserve the requested checker and connect it through the gate parts.
 I will run focused documentation checks; the factory owns the full gate run.
 I will keep source changes limited to what the task requires.
 The supplied checker fails on exactly the six requested names before the explanations exist; no deferred list is needed.
+All six texts and the gate fragment are written. The plain-words checker, page checks, user-text checks, and shell syntax check pass; focused Rust tests now verify the page contract and checker registration.

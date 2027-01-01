@@ -1780,6 +1780,70 @@ final class Elliptic
         return $_ffi->rm_elliptic_version();
     }
 
+    /** Call `rm_elliptic_ellipk_batch`. */
+    public static function ellipkBatch(array $input, int $len, array $firstError): array
+    {
+        $_ffi = Loader::ffi();
+        $_n = count($input);
+        $_a_input = Marshal::array($_ffi, 'double', $input, $_n, 'input');
+        $_o = $_ffi->new('double[' . max(1, $_n) . ']');
+        $_a_firstError = Marshal::array($_ffi, 'size_t', $firstError, $_n, 'first_error');
+        $_d = $_ffi->new('rm_elliptic_error_detail');
+        $_code = $_ffi->rm_elliptic_ellipk_batch($_a_input, $len, $_o, $_n, $_a_firstError, \FFI::addr($_d));
+        if ($_code !== 0) {
+            throw EllipticException::fromDetail($_code, $_d);
+        }
+        return Marshal::list($_o, $_n);
+    }
+
+    /** Call `rm_elliptic_ellipe_batch`. */
+    public static function ellipeBatch(array $input, int $len, array $firstError): array
+    {
+        $_ffi = Loader::ffi();
+        $_n = count($input);
+        $_a_input = Marshal::array($_ffi, 'double', $input, $_n, 'input');
+        $_o = $_ffi->new('double[' . max(1, $_n) . ']');
+        $_a_firstError = Marshal::array($_ffi, 'size_t', $firstError, $_n, 'first_error');
+        $_d = $_ffi->new('rm_elliptic_error_detail');
+        $_code = $_ffi->rm_elliptic_ellipe_batch($_a_input, $len, $_o, $_n, $_a_firstError, \FFI::addr($_d));
+        if ($_code !== 0) {
+            throw EllipticException::fromDetail($_code, $_d);
+        }
+        return Marshal::list($_o, $_n);
+    }
+
+    /** Call `rm_elliptic_nome_batch`. */
+    public static function nomeBatch(array $input, int $len, array $firstError): array
+    {
+        $_ffi = Loader::ffi();
+        $_n = count($input);
+        $_a_input = Marshal::array($_ffi, 'double', $input, $_n, 'input');
+        $_o = $_ffi->new('double[' . max(1, $_n) . ']');
+        $_a_firstError = Marshal::array($_ffi, 'size_t', $firstError, $_n, 'first_error');
+        $_d = $_ffi->new('rm_elliptic_error_detail');
+        $_code = $_ffi->rm_elliptic_nome_batch($_a_input, $len, $_o, $_n, $_a_firstError, \FFI::addr($_d));
+        if ($_code !== 0) {
+            throw EllipticException::fromDetail($_code, $_d);
+        }
+        return Marshal::list($_o, $_n);
+    }
+
+    /** Call `rm_elliptic_parameter_from_nome_batch`. */
+    public static function parameterFromNomeBatch(array $input, int $len, array $firstError): array
+    {
+        $_ffi = Loader::ffi();
+        $_n = count($input);
+        $_a_input = Marshal::array($_ffi, 'double', $input, $_n, 'input');
+        $_o = $_ffi->new('double[' . max(1, $_n) . ']');
+        $_a_firstError = Marshal::array($_ffi, 'size_t', $firstError, $_n, 'first_error');
+        $_d = $_ffi->new('rm_elliptic_error_detail');
+        $_code = $_ffi->rm_elliptic_parameter_from_nome_batch($_a_input, $len, $_o, $_n, $_a_firstError, \FFI::addr($_d));
+        if ($_code !== 0) {
+            throw EllipticException::fromDetail($_code, $_d);
+        }
+        return Marshal::list($_o, $_n);
+    }
+
     /** Call `rm_elliptic_note_text`. */
     public static function noteText(int $note): string
     {

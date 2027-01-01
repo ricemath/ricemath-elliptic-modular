@@ -182,6 +182,10 @@ Each line has the method of the plain form, the other forms (single precision, `
 | `Elliptic::errorKind` | none | `code` (no unit) | `int` (no unit) |
 | `Elliptic::errorKindName` | none | `code` (no unit) | `string` (no unit) |
 | `Elliptic::version` | none | none | `string` (no unit) |
+| `Elliptic::ellipkBatch` | none | `input` (list of numbers, no unit), `len` (no unit), `firstError` (list of numbers, no unit) | `array` (no unit) |
+| `Elliptic::ellipeBatch` | none | `input` (list of numbers, no unit), `len` (no unit), `firstError` (list of numbers, no unit) | `array` (no unit) |
+| `Elliptic::nomeBatch` | none | `input` (list of numbers, no unit), `len` (no unit), `firstError` (list of numbers, no unit) | `array` (no unit) |
+| `Elliptic::parameterFromNomeBatch` | none | `input` (list of numbers, no unit), `len` (no unit), `firstError` (list of numbers, no unit) | `array` (no unit) |
 | `Elliptic::noteText` | none | `note` (no unit) | `string` (no unit) |
 <!-- gen_php:table:end -->
 
@@ -1309,6 +1313,62 @@ Each line has the method of the plain form, the other forms (single precision, `
 **Method:** A direct sum with `libm`.
 
 **In PHP:** `Elliptic::lValueAt1(array $coeffs, int $conductor, int $rootNumber): LValue`
+
+### ellipk_batch
+
+**In plain words:** Fill a table with the values of `ellipk`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**In PHP:** `Elliptic::ellipkBatch(array $input, int $len, array $firstError): array`
+
+### ellipe_batch
+
+**In plain words:** Fill a table with the values of `ellipe`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**In PHP:** `Elliptic::ellipeBatch(array $input, int $len, array $firstError): array`
+
+### nome_batch
+
+**In plain words:** Fill a table with the values of `nome`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**In PHP:** `Elliptic::nomeBatch(array $input, int $len, array $firstError): array`
+
+### parameter_from_nome_batch
+
+**In plain words:** Fill a table with the values of `parameter_from_nome`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**In PHP:** `Elliptic::parameterFromNomeBatch(array $input, int $len, array $firstError): array`
 <!-- gen_php:sections:end -->
 
 ## Release notes

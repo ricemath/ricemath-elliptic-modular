@@ -290,14 +290,14 @@ pub fn jacobi_sn_cn_dn_complex_u<T: Float>(
     let (sn, cn, dn) =
         jacobi_sn_cn_dn_complex(Complex::new(z_re.value(), z_im.value()), m.value())?;
     let x = [
-        z_re.value().to_f64(),
-        z_im.value().to_f64(),
-        m.value().to_f64(),
+        crate::uncertain::as_f64(z_re.value()),
+        crate::uncertain::as_f64(z_im.value()),
+        crate::uncertain::as_f64(m.value()),
     ];
     let u = [
-        z_re.std_dev().to_f64(),
-        z_im.std_dev().to_f64(),
-        m.std_dev().to_f64(),
+        crate::uncertain::as_f64(z_re.std_dev()),
+        crate::uncertain::as_f64(z_im.std_dev()),
+        crate::uncertain::as_f64(m.std_dev()),
     ];
     let f = |x: &[f64; 3]| {
         let [re, im, m] = *x;

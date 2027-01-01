@@ -3218,3 +3218,16 @@ ellipk error: code=3 kind=3 name=no_value
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Forms with uncertainty that are not in this language yet
+
+These Rust forms return marginal real-field deviations or measure the Euler exponent.
+The C interface and its language bindings need a separate representation for these results.
+
+| Rust name | Reason |
+| --- | --- |
+| `euler_factor_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |

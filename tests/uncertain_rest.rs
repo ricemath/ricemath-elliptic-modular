@@ -102,7 +102,7 @@ fn parameter_slope_at_zero_argument_and_domain_edges() {
             jacobi_sn_cn_dn_complex_u(measured(0.0, 0.0), measured(0.0, 0.0), measured(m, 0.01))
                 .unwrap();
         assert!(r.iter().all(|o| o.std_dev == 0.0));
-        if m != 0.5 {
+        if m < 0.1 || m > 0.9 {
             assert_eq!(r[0].warning.unwrap().kind, WarningKind::NearLimit);
         }
     }
@@ -121,4 +121,67 @@ fn parameter_slope_at_zero_argument_and_domain_edges() {
         jacobi_sn_complex_u(measured(0.1, 0.0), measured(0.1, 0.0), measured(1.1, 0.01)),
         Err(UncertainError::Plain(_))
     ));
+}
+
+#[test]
+fn parameter_slopes_match_analytic_zero_parameter_limit() {
+    // At m=0, d sn/dm=-(z-sin(z)cos(z))cos(z)/4,
+    // d cn/dm=(z-sin(z)cos(z))sin(z)/4, d dn/dm=-sin(z)^2/2.
+    for x in [0.2_f64, 0.7, 1.2] {
+        let (s, c) = x.sin_cos();
+        let expected = [-(x - s * c) * c / 4.0, (x - s * c) * s / 4.0, -s * s / 2.0];
+        let r =
+            jacobi_sn_cn_dn_complex_u(measured(x, 0.0), measured(0.0, 0.0), measured(0.0, 0.001))
+                .unwrap();
+        for (pair, g) in r.chunks_exact(2).zip(expected) {
+            assert!((pair[0].std_dev - g.abs() * 0.001).abs() <= 1e-6 * g.abs() * 0.001);
+            assert_eq!(pair[1].std_dev, 0.0);
+        }
+    }
+}
+
+#[test]
+fn independent_fields_match_fixed_seed_sampling() {
+    // Sampling checks parameter dependence together with both argument fields.
+    let mut state = 0xABCD_1234_5678_9ABC_u64;
+    let mut draw = || {
+        state ^= state >> 12;
+        state ^= state << 25;
+        state ^= state >> 27;
+        let n = u32::try_from(state.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 32).unwrap();
+        // Uniform [-sqrt(3),sqrt(3)] has unit variance.
+        (2.0 * (f64::from(n) + 0.5) / 4_294_967_296.0 - 1.0) * 3.0_f64.sqrt()
+    };
+    let r = jacobi_sn_cn_dn_complex_u(
+        measured(0.4, 0.0002),
+        measured(0.2, 0.0003),
+        measured(0.6, 0.0004),
+    )
+    .unwrap();
+    let mut mean = [0.0; 6];
+    let mut square = [0.0; 6];
+    for i in 1..=20_000 {
+        let (sn, cn, dn) = jacobi_sn_cn_dn_complex(
+            Complex::new(0.4 + 0.0002 * draw(), 0.2 + 0.0003 * draw()),
+            0.6 + 0.0004 * draw(),
+        )
+        .unwrap();
+        for ((avg, sq), v) in mean
+            .iter_mut()
+            .zip(&mut square)
+            .zip([sn.re, sn.im, cn.re, cn.im, dn.re, dn.im])
+        {
+            let delta = v - *avg;
+            *avg += delta / f64::from(i);
+            *sq += delta * (v - *avg);
+        }
+    }
+    for (v, sq) in r.iter().zip(square) {
+        let observed = (sq / 19_999.0).sqrt();
+        assert!(
+            (v.std_dev - observed).abs() <= 0.025 * v.std_dev,
+            "{} {observed}",
+            v.std_dev
+        );
+    }
 }

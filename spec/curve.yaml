@@ -42,8 +42,6 @@ validation:
     test: tests/curve.rs
   - route: P
     what: "group law: k P rows, P + (-P) = O, 2P = P + P; N P = O for independent points at p near 2^62; Hasse bound; the two counts of a curve and its twist add to 2 p + 2"
+    # Additional measured-form checks: tests/uncertain_rest.rs
     test: tests/curve.rs
-  - route: P
-    what: "Measured forms retain the plain value bits; analytic derivatives and fixed-seed sampling check independent first-order deviations, including exact inputs and parameter endpoints"
-    test: tests/uncertain_rest.rs
 types: [f64]

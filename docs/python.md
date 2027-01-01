@@ -344,3 +344,16 @@ ellipk_f32: 1.8540746
 theta3 error: code=514 kind=2 name=unsupported position=1 field=q reason=modulus exceeds THETA_Q_MAX
 ellipk error: code=3 kind=3 name=no_value
 ```
+
+## Forms with uncertainty that are not in this language yet
+
+These Rust forms return marginal real-field deviations or measure the Euler exponent.
+The C interface and its language bindings need a separate representation for these results.
+
+| Rust name | Reason |
+| --- | --- |
+| `euler_factor_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |

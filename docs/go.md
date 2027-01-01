@@ -400,3 +400,16 @@ measure representative inputs before choosing it for performance.
 The agreement test found equal bits on 988 of 1492 successful float64 fixture
 rows and 1264 of 1384 float32 rows; both implementations met every row's oracle
 bound and their mutual bound of twice that tolerance.
+
+## Forms with uncertainty that are not in this language yet
+
+These Rust forms return marginal real-field deviations or measure the Euler exponent.
+The C interface and its language bindings need a separate representation for these results.
+
+| Rust name | Reason |
+| --- | --- |
+| `euler_factor_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |

@@ -1924,10 +1924,12 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** definition in the method page. Method: `docs/methods/batch.md#parameter_from_nome_batch`.
 
 
 The [Perl curve and L-series API](../perl.md#curve-and-l-series-functions)
 exports the curve functions listed here, plus `curve_point_count_work_len` and
 `reduce_max_steps`. Perl uses array references for points (`undef` for infinity),
 Math::BigInt for exact invariants, and hash references for L-series values and tails.
+
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#parameter_from_nome_batch`.
+

@@ -3,6 +3,7 @@
  * COBOL cannot pass a C struct by value. The C functions that take a complex number by value
  * therefore get one wrapper each here. A wrapper takes the complex number as a pointer to
  * two doubles (re, im) and calls the C function of the same name with the struct by value.
+ * The point helpers likewise take point records by pointer instead of by value.
  * Nothing else is computed here.
  */
 #include <math.h>

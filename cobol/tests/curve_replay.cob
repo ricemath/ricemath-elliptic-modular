@@ -16,6 +16,7 @@ copy RMELLIPT.
 01 ws-file-status pic xx.
 01 ws-eof binary-char value 0.
 01 ws-rows binary-long value 0.
+01 ws-skipped binary-long value 0.
 01 ws-fails binary-long value 0.
 01 ws-status binary-long.
 01 ws-flag binary-long.
@@ -74,6 +75,7 @@ main.
     perform reject-test
     if ws-rows = 0 add 1 to ws-fails end-if
     display 'cobol curve replay: ' ws-rows ' rows, ' ws-fails ' failures'
+    display 'count rows above 1009 skipped: ' ws-skipped
     if ws-fails > 0 stop run returning 1 end-if
     stop run.
 row-test.
@@ -151,7 +153,10 @@ count-test.
     perform read-curve
     compute ws-p = function numval(ws-field(3))
     *> Small-prime replay bounds the test time; big rows exercise point records.
-    if ws-p > 1009 exit paragraph end-if
+    if ws-p > 1009
+        add 1 to ws-skipped
+        exit paragraph
+    end-if
     compute ws-want-count = function numval(ws-field(4))
     call static 'rm_elliptic_curve_is_prime' using by value ws-p
         returning ws-flag end-call

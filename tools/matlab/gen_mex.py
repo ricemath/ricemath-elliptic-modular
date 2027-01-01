@@ -20,10 +20,10 @@ def generate() -> tuple[dict[str, str], list[str]]:
              "uint8_t": ("mxUINT8_CLASS", "uint8_t")}
     structs = {name: [tuple(field.strip().split()) for field in body.split(";") if field.strip()]
                for body, name in re.findall(r"typedef struct \{ ([^{}]+) } (\w+);", source)
-               if name != "rm_elliptic_error_detail"}
+               if name not in ("rm_elliptic_error_detail", "rm_ratio")}
     functions = re.findall(r"int32_t rm_elliptic_(\w+)\(([^;]+)\);", source)
     functions = [(name, args.split(", ")) for name, args in functions
-                 if not name.endswith("_f32") and args.endswith("*detail")]
+                 if not name.endswith(("_f32", "_ratio", "_i64")) and args.endswith("*detail")]
     supported = set(types) | set(structs)
     functions = [(name, args) for name, args in functions
                  if all(re.sub(r"const |\*", "", a).split()[0] in supported for a in args[:-1])]

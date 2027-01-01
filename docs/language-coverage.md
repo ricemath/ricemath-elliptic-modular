@@ -14,3 +14,18 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | curve_add | the name is Curve.Add |
+| ada | curve_discriminant | the name is Curve.Discriminant |
+| ada | curve_double | the name is Curve.Double |
+| ada | curve_is_on_curve | the name is Curve.Is_On_Curve |
+| ada | curve_is_prime | the name is Curve.Is_Prime |
+| ada | curve_j_invariant | the name is Curve.J_Invariant |
+| ada | curve_j_invariant_fraction | the name is Curve.J_Invariant_Fraction |
+| ada | curve_neg | the name is Curve.Neg |
+| ada | curve_point_count | the name is Curve.Point_Count |
+| ada | curve_point_count_bsgs | the name is Curve.Point_Count_BSGS |
+| ada | curve_point_count_legendre | the name is Curve.Point_Count_Legendre |
+| ada | curve_point_count_work_len | the name is Curve.Point_Count_Work_Len |
+| ada | curve_scalar_mul | the name is Curve.Scalar_Mul |
+| ada | weierstrass_sigma | the name is Weierstrass.Sigma |
+| ada | weierstrass_zeta | the name is Weierstrass.Zeta |

@@ -1,6 +1,7 @@
 """Select number forms without importing numpy or changing plain float calls."""
 
 import inspect
+import ctypes as ct
 import math
 import sys
 from collections.abc import Callable
@@ -8,6 +9,7 @@ from fractions import Fraction
 from functools import wraps
 
 from ._number_forms_data import FORMS
+from . import _curve
 
 
 def _is_float32(value: object) -> bool:
@@ -76,7 +78,19 @@ def _install(exports: dict[str, object]) -> None:
         if not form["real"]:
             continue
         single = exports.get(name + "_f32") if form["f32"] != "-" else None
+        if name == "euler_factor":
+            single = _euler_single
         if single is not None:
             single = _single(single, form["real"])
             exports[name + "_f32"] = single
         exports[name] = _wrap(exports[name], single, form["real"])
+
+
+def _euler_single(a_p: int, p: int, good: int, s: float) -> float:
+    native = _curve.LIB.rm_elliptic_euler_factor_f32
+    native.restype = ct.c_int32
+    native.argtypes = [ct.c_int64, ct.c_uint64, ct.c_int32, ct.c_float,
+                       ct.POINTER(ct.c_float), ct.POINTER(_curve.ErrorDetail)]
+    out = ct.c_float()
+    _curve._call("euler_factor_f32", a_p, p, good, s, ct.byref(out))
+    return out.value

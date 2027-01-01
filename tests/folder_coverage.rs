@@ -184,3 +184,27 @@ fn every_exception_has_a_reason() {
         assert!(!reason.trim().is_empty(), "exception {name} has no reason");
     }
 }
+
+/// Given XLL ABI exclusions, the coverage table names each absent public function.
+#[test]
+fn xll_technical_exclusions_are_documented() {
+    let folder = xll_names(&read(XLL_LIST));
+    let coverage = read("docs/language-coverage.md");
+    for (name, _) in EXCEPTIONS {
+        if folder.contains(*name) || matches!(*name, "error_kind" | "error_kind_name") {
+            continue;
+        }
+        let prefix = format!("| excel-xll | {name} | ");
+        let row = coverage
+            .lines()
+            .find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("XLL exclusion {name} needs a coverage row"));
+        assert!(
+            row.contains("record") || row.contains("64-bit integer"),
+            "XLL exclusion {name} needs its ABI reason"
+        );
+    }
+    for name in ["theta_q_max", "reduce_max_steps", "version"] {
+        assert!(folder.contains(name), "XLL metadata call {name} is absent");
+    }
+}

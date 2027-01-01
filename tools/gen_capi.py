@@ -384,7 +384,13 @@ def form_rust(spec: dict[str, object], form: str) -> str:
     conversion = "value.into()" if spec["out"] in ("triple", "complex", "complex_triple") else "value"
     if spec["out"] == "l_value":
         conversion = "RmEllipticLValue { value: value.value, tail_bound: value.tail_bound }"
-    return f"""/// {form_doc(spec, form)}
+    how = {
+        "ratio": "each real input is an `rm_ratio`; a ratio is rounded one time to `double`, "
+                 "and a whole ratio above 2^53 is an error",
+        "i64": "each real input is an `int64_t`; a value above 2^53 is an error, not rounded",
+        "f32": "single precision",
+    }[form]
+    return f"""/// The `_{form}` form of `rm_elliptic_{spec['name']}`: {how}.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety

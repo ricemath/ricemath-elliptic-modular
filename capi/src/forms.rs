@@ -7,7 +7,7 @@ use super::{
 };
 use ricemath_elliptic_modular::{Complex, complete, curve, jacobi, jacobi_complex, nome};
 
-/// The complete elliptic integral of the first kind K(m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_ellipk`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -31,7 +31,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipk_ratio(
     )
 }
 
-/// The complete elliptic integral of the first kind K(m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_ellipk`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -54,7 +54,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipk_i64(
     )
 }
 
-/// The complete elliptic integral of the second kind E(m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_ellipe`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -78,7 +78,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_ratio(
     )
 }
 
-/// The complete elliptic integral of the second kind E(m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_ellipe`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_i64(
     )
 }
 
-/// The elliptic nome q(m) = exp(-pi K(1 - m) / K(m)), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_nome`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -125,7 +125,7 @@ pub unsafe extern "C" fn rm_elliptic_nome_ratio(
     )
 }
 
-/// The elliptic nome q(m) = exp(-pi K(1 - m) / K(m)), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_nome`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -148,7 +148,7 @@ pub unsafe extern "C" fn rm_elliptic_nome_i64(
     )
 }
 
-/// The parameter m(q) = (theta2(0, q) / theta3(0, q))^4 of an elliptic nome, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_parameter_from_nome`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -172,7 +172,7 @@ pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_ratio(
     )
 }
 
-/// The parameter m(q) = (theta2(0, q) / theta3(0, q))^4 of an elliptic nome, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_parameter_from_nome`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -195,7 +195,7 @@ pub unsafe extern "C" fn rm_elliptic_parameter_from_nome_i64(
     )
 }
 
-/// The Jacobi elliptic function sn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_sn`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -221,7 +221,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_ratio(
     )
 }
 
-/// The Jacobi elliptic function sn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_sn`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -245,7 +245,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_i64(
     )
 }
 
-/// The Jacobi elliptic function cn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_cn`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -271,7 +271,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_ratio(
     )
 }
 
-/// The Jacobi elliptic function cn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_cn`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -295,7 +295,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_i64(
     )
 }
 
-/// The Jacobi elliptic function dn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_dn`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -321,7 +321,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_ratio(
     )
 }
 
-/// The Jacobi elliptic function dn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_dn`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -345,7 +345,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_i64(
     )
 }
 
-/// The Jacobi amplitude am(u | m), continuous in u (am(u + 2 K(m)) = am(u) + pi), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_am`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -371,7 +371,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_am_ratio(
     )
 }
 
-/// The Jacobi amplitude am(u | m), continuous in u (am(u + 2 K(m)) = am(u) + pi), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_am`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -395,7 +395,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_am_i64(
     )
 }
 
-/// The Jacobi elliptic functions sn(u | m), cn(u | m) and dn(u | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_sn_cn_dn`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -421,7 +421,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_ratio(
     )
 }
 
-/// The Jacobi elliptic functions sn(u | m), cn(u | m) and dn(u | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_sn_cn_dn`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -445,7 +445,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_i64(
     )
 }
 
-/// Complex Jacobi sn(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_sn_complex`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -470,7 +470,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_ratio(
     )
 }
 
-/// Complex Jacobi sn(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_sn_complex`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -494,7 +494,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_complex_i64(
     )
 }
 
-/// Complex Jacobi cn(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_cn_complex`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -519,7 +519,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_ratio(
     )
 }
 
-/// Complex Jacobi cn(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_cn_complex`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -543,7 +543,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_complex_i64(
     )
 }
 
-/// Complex Jacobi dn(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_dn_complex`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -568,7 +568,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_ratio(
     )
 }
 
-/// Complex Jacobi dn(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_dn_complex`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -592,7 +592,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_complex_i64(
     )
 }
 
-/// Complex Jacobi (sn, cn, dn)(z | m), with m = k^2, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_sn_cn_dn_complex`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -618,7 +618,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_ratio(
     )
 }
 
-/// Complex Jacobi (sn, cn, dn)(z | m), with m = k^2, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_sn_cn_dn_complex`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -642,7 +642,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_complex_i64(
     )
 }
 
-/// Carlson symmetric first-kind integral RF(x, y, z), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_carlson_rf`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -670,7 +670,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rf_ratio(
     )
 }
 
-/// Carlson symmetric first-kind integral RF(x, y, z), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_carlson_rf`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -695,7 +695,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rf_i64(
     )
 }
 
-/// Carlson symmetric second-kind integral RD(x, y, z), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_carlson_rd`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -723,7 +723,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rd_ratio(
     )
 }
 
-/// Carlson symmetric second-kind integral RD(x, y, z), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_carlson_rd`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -748,7 +748,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rd_i64(
     )
 }
 
-/// Carlson degenerate integral RC(x, y), with the principal value for negative y, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_carlson_rc`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -774,7 +774,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rc_ratio(
     )
 }
 
-/// Carlson degenerate integral RC(x, y), with the principal value for negative y, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_carlson_rc`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -798,7 +798,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rc_i64(
     )
 }
 
-/// The incomplete elliptic integral of the first kind F(phi | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_ellipf`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -824,7 +824,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipf_ratio(
     )
 }
 
-/// The incomplete elliptic integral of the first kind F(phi | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_ellipf`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -848,7 +848,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipf_i64(
     )
 }
 
-/// The incomplete elliptic integral of the second kind E(phi | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_ellipe_incomplete`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -874,7 +874,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_ratio(
     )
 }
 
-/// The incomplete elliptic integral of the second kind E(phi | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_ellipe_incomplete`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -898,7 +898,7 @@ pub unsafe extern "C" fn rm_elliptic_ellipe_incomplete_i64(
     )
 }
 
-/// Carlson symmetric third-kind integral RJ(x, y, z, p), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_carlson_rj`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -933,7 +933,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rj_ratio(
     )
 }
 
-/// Carlson symmetric third-kind integral RJ(x, y, z, p), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_carlson_rj`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -959,7 +959,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rj_i64(
     )
 }
 
-/// Carlson symmetric integral RG(x, y, z), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_carlson_rg`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -987,7 +987,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rg_ratio(
     )
 }
 
-/// Carlson symmetric integral RG(x, y, z), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_carlson_rg`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1012,7 +1012,7 @@ pub unsafe extern "C" fn rm_elliptic_carlson_rg_i64(
     )
 }
 
-/// The complete elliptic integral of the third kind Pi(n | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_ellippi`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1038,7 +1038,7 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_ratio(
     )
 }
 
-/// The complete elliptic integral of the third kind Pi(n | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_ellippi`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1062,7 +1062,7 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_i64(
     )
 }
 
-/// The incomplete elliptic integral of the third kind Pi(n; phi | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_ellippi_incomplete`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1094,7 +1094,7 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_ratio(
     )
 }
 
-/// The incomplete elliptic integral of the third kind Pi(n; phi | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_ellippi_incomplete`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1119,7 +1119,7 @@ pub unsafe extern "C" fn rm_elliptic_ellippi_incomplete_i64(
     )
 }
 
-/// Jacobi sn, cn, dn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_sn_cn_dn_any_m`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1145,7 +1145,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_ratio(
     )
 }
 
-/// Jacobi sn, cn, dn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_sn_cn_dn_any_m`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1169,7 +1169,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_cn_dn_any_m_i64(
     )
 }
 
-/// Jacobi sn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_sn_any_m`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1195,7 +1195,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_ratio(
     )
 }
 
-/// Jacobi sn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_sn_any_m`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1219,7 +1219,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_sn_any_m_i64(
     )
 }
 
-/// Jacobi cn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_cn_any_m`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1245,7 +1245,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_ratio(
     )
 }
 
-/// Jacobi cn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_cn_any_m`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1269,7 +1269,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_cn_any_m_i64(
     )
 }
 
-/// Jacobi dn for every finite parameter m, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_dn_any_m`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1295,7 +1295,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_ratio(
     )
 }
 
-/// Jacobi dn for every finite parameter m, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_dn_any_m`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1319,7 +1319,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_dn_any_m_i64(
     )
 }
 
-/// Principal inverse Jacobi sn, in [-K, K], each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_arcsn`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1345,7 +1345,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_ratio(
     )
 }
 
-/// Principal inverse Jacobi sn, in [-K, K], each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_arcsn`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1369,7 +1369,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcsn_i64(
     )
 }
 
-/// Principal inverse Jacobi cn, in [0, 2K], each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_arccn`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1395,7 +1395,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_ratio(
     )
 }
 
-/// Principal inverse Jacobi cn, in [0, 2K], each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_arccn`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1419,7 +1419,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arccn_i64(
     )
 }
 
-/// Principal inverse Jacobi dn, in [0, K], each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_arcdn`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1445,7 +1445,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_ratio(
     )
 }
 
-/// Principal inverse Jacobi dn, in [0, K], each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_arcdn`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1469,7 +1469,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_arcdn_i64(
     )
 }
 
-/// Jacobi epsilon E(am(u | m) | m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_epsilon`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1495,7 +1495,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_ratio(
     )
 }
 
-/// Jacobi epsilon E(am(u | m) | m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_epsilon`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1519,7 +1519,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_epsilon_i64(
     )
 }
 
-/// Jacobi zeta: epsilon minus u E(m)/K(m), each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_jacobi_zeta`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1545,7 +1545,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_ratio(
     )
 }
 
-/// Jacobi zeta: epsilon minus u E(m)/K(m), each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_jacobi_zeta`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1569,7 +1569,7 @@ pub unsafe extern "C" fn rm_elliptic_jacobi_zeta_i64(
     )
 }
 
-/// The Euler factor of the L-series at s; good is 0 or 1, single precision.
+/// The `_f32` form of `rm_elliptic_euler_factor`: single precision.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1595,7 +1595,7 @@ pub unsafe extern "C" fn rm_elliptic_euler_factor_f32(
     )
 }
 
-/// The Euler factor of the L-series at s; good is 0 or 1, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_euler_factor`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1622,7 +1622,7 @@ pub unsafe extern "C" fn rm_elliptic_euler_factor_ratio(
     )
 }
 
-/// The Euler factor of the L-series at s; good is 0 or 1, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_euler_factor`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1648,7 +1648,7 @@ pub unsafe extern "C" fn rm_elliptic_euler_factor_i64(
     )
 }
 
-/// The Sato-Tate angle acos(a_p / (2 sqrt p)), single precision.
+/// The `_f32` form of `rm_elliptic_sato_tate_angle`: single precision.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1672,7 +1672,7 @@ pub unsafe extern "C" fn rm_elliptic_sato_tate_angle_f32(
     )
 }
 
-/// The sum of a_n n^-s over n coefficients, with a bound of the rest, each real input is an rm_ratio; a ratio is rounded one time to double and a whole ratio above 2^53 is an error.
+/// The `_ratio` form of `rm_elliptic_l_series`: each real input is an `rm_ratio`; a ratio is rounded one time to `double`, and a whole ratio above 2^53 is an error.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety
@@ -1704,7 +1704,7 @@ pub unsafe extern "C" fn rm_elliptic_l_series_ratio(
     )
 }
 
-/// The sum of a_n n^-s over n coefficients, with a bound of the rest, each real input is an int64_t; a value above 2^53 is an error, not rounded.
+/// The `_i64` form of `rm_elliptic_l_series`: each real input is an `int64_t`; a value above 2^53 is an error, not rounded.
 /// Writes `out` only on success (code 0).
 ///
 /// # Safety

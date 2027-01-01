@@ -103,8 +103,7 @@ is
    function Sigma (Z, Tau : Complex) return Result
    is (Zeta_Sigma (Z, Tau, True));
 
-   function P_Or_Prime
-     (Z, Tau : Complex; Derivative : Boolean) return Result
+   function P_Or_Prime (Z, Tau : Complex; Derivative : Boolean) return Result
    is
       Reduced : constant Et.Group.Reduce_Result :=
         Et.Group.Reduce_Tau (To_Eta (Tau));
@@ -183,9 +182,9 @@ is
                      return
                        Th.Cx.Value_C
                          (Th.Cx.Scale
-                            (Ratio * Ratio
-                             - Th.Cx.Scale
-                                 (T22 * T22 + T32 * T32, 1.0 / 3.0),
+                            (Ratio
+                             * Ratio
+                             - Th.Cx.Scale (T22 * T22 + T32 * T32, 1.0 / 3.0),
                              Pi * Pi)
                           / (S * S));
                   end;

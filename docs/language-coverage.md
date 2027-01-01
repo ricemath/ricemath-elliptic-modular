@@ -14,7 +14,6 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | curve_add | the name is Curve.Add |
 | ada | curve_discriminant | the name is Curve.Discriminant |
 | ada | curve_double | the name is Curve.Double |
@@ -30,8 +29,6 @@ lines of finished functions.
 | ada | curve_scalar_mul | the name is Curve.Scalar_Mul |
 | ada | weierstrass_sigma | the name is Weierstrass.Sigma |
 | ada | weierstrass_zeta | the name is Weierstrass.Zeta |
-=======
 | excel | automorphy_factor | The Office.js add-in calls the WebAssembly wrapper, whose automorphyFactor entry is reserved and returns BAD_CALL; it accepts no reduced-record argument. |
 | excel | reduce_max_steps | The Office.js add-in calls the WebAssembly wrapper, which exposes no reduction-step limit accessor or constant; the C size_t accessor is not exported by that ABI. |
 | excel | theta_q_max | The Office.js add-in calls the WebAssembly wrapper, which exposes no theta nome limit accessor or constant; the C double accessor is not exported by that ABI. |
->>>>>>> f9dd26255a8cad19c8152ae14b170c330f5b384b

@@ -249,6 +249,178 @@ pub fn jacobi_dn_complex<T: Float>(z: Complex<T>, m: T) -> Result<Complex<T>, Er
     Ok(dn)
 }
 
+/// Computes all three complex Jacobi values with field standard deviations. Use it for independent measured real fields.
+///
+/// # Usage
+///
+/// Pass `z_re`, `z_im`, and `m` with independent standard deviations. The six outputs
+/// are `[sn.re, sn.im, cn.re, cn.im, dn.re, dn.im]`. These are marginal standard
+/// deviations; the output fields can be correlated and must not be treated as independent.
+/// Slopes use central differences, or one-sided differences at a parameter endpoint.
+/// Precision: values have the bits of the plain call in `T`; slopes are computed in f64
+/// and rounded once. This is first-order propagation, not a bound on nonlinear effects.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi_complex::jacobi_sn_cn_dn_complex_u;
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = jacobi_sn_cn_dn_complex_u(Measured::new(0.2_f64, 0.001).unwrap(),
+///     Measured::new(0.1, 0.001).unwrap(), Measured::new(0.3, 0.001).unwrap()).unwrap();
+/// assert!(r.iter().all(|v| v.std_dev.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_complex`]; [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// The plain error, or unavailable uncertainty when a measured input has no finite single slope.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain_rest.md#jacobi_sn_cn_dn_complex_u`
+pub fn jacobi_sn_cn_dn_complex_u<T: Float>(
+    z_re: crate::uncertain::Measured<T>,
+    z_im: crate::uncertain::Measured<T>,
+    m: crate::uncertain::Measured<T>,
+) -> Result<[crate::uncertain::Uncertain<T>; 6], crate::uncertain::UncertainError> {
+    use crate::uncertain::Uncertain;
+    let (sn, cn, dn) = jacobi_sn_cn_dn_complex(Complex::new(z_re.value(), z_im.value()), m.value())?;
+    let x = [z_re.value().to_f64(), z_im.value().to_f64(), m.value().to_f64()];
+    let u = [z_re.std_dev().to_f64(), z_im.std_dev().to_f64(), m.std_dev().to_f64()];
+    let f = |x: &[f64; 3]| {
+        let [re, im, m] = *x;
+        jacobi_sn_cn_dn_complex(Complex::new(re, im), m)
+            .ok().map(|(sn, cn, dn)| [sn.re, sn.im, cn.re, cn.im, dn.re, dn.im])
+    };
+    let (std_dev, warning) = crate::numeric_slope::std_devs(f, &["z.re", "z.im", "m"], &x, &u)?;
+    let values = [sn.re, sn.im, cn.re, cn.im, dn.re, dn.im];
+    Ok(core::array::from_fn(|i| Uncertain {
+        value: *values.get(i).unwrap_or(&T::ZERO),
+        std_dev: T::from_f64(*std_dev.get(i).unwrap_or(&0.0)),
+        warning,
+    }))
+}
+
+/// Computes the complex Jacobi sn with field standard deviations. Use it for a measured complex argument.
+///
+/// # Usage
+///
+/// Inputs are independent measured `z.re`, `z.im`, and `m`; outputs are `[re, im]`.
+/// The marginal output deviations do not describe their correlation.
+/// Precision: values have the bits of [`jacobi_sn_complex`]; f64 finite differences
+/// give the first-order standard deviations, rounded once to `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi_complex::jacobi_sn_complex_u;
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = jacobi_sn_complex_u(Measured::new(0.2_f64, 0.001).unwrap(),
+///     Measured::new(0.1, 0.001).unwrap(), Measured::new(0.3, 0.001).unwrap()).unwrap();
+/// assert!(r.iter().all(|v| v.std_dev.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_complex_u`]; [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// The plain error, or unavailable uncertainty when a measured input has no finite single slope.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain_rest.md#jacobi_sn_complex_u`
+pub fn jacobi_sn_complex_u<T: Float>(
+    z_re: crate::uncertain::Measured<T>,
+    z_im: crate::uncertain::Measured<T>,
+    m: crate::uncertain::Measured<T>,
+) -> Result<[crate::uncertain::Uncertain<T>; 2], crate::uncertain::UncertainError> {
+    let [v0, v1, _, _, _, _] = jacobi_sn_cn_dn_complex_u(z_re, z_im, m)?;
+    Ok([v0, v1])
+}
+
+/// Computes the complex Jacobi cn with field standard deviations. Use it for a measured complex argument.
+///
+/// # Usage
+///
+/// Inputs are independent measured `z.re`, `z.im`, and `m`; outputs are `[re, im]`.
+/// The marginal output deviations do not describe their correlation.
+/// Precision: values have the bits of [`jacobi_cn_complex`]; f64 finite differences
+/// give the first-order standard deviations, rounded once to `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi_complex::jacobi_cn_complex_u;
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = jacobi_cn_complex_u(Measured::new(0.2_f64, 0.001).unwrap(),
+///     Measured::new(0.1, 0.001).unwrap(), Measured::new(0.3, 0.001).unwrap()).unwrap();
+/// assert!(r.iter().all(|v| v.std_dev.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_complex_u`]; [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// The plain error, or unavailable uncertainty when a measured input has no finite single slope.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain_rest.md#jacobi_cn_complex_u`
+pub fn jacobi_cn_complex_u<T: Float>(
+    z_re: crate::uncertain::Measured<T>,
+    z_im: crate::uncertain::Measured<T>,
+    m: crate::uncertain::Measured<T>,
+) -> Result<[crate::uncertain::Uncertain<T>; 2], crate::uncertain::UncertainError> {
+    let [_, _, v2, v3, _, _] = jacobi_sn_cn_dn_complex_u(z_re, z_im, m)?;
+    Ok([v2, v3])
+}
+
+/// Computes the complex Jacobi dn with field standard deviations. Use it for a measured complex argument.
+///
+/// # Usage
+///
+/// Inputs are independent measured `z.re`, `z.im`, and `m`; outputs are `[re, im]`.
+/// The marginal output deviations do not describe their correlation.
+/// Precision: values have the bits of [`jacobi_dn_complex`]; f64 finite differences
+/// give the first-order standard deviations, rounded once to `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::jacobi_complex::jacobi_dn_complex_u;
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = jacobi_dn_complex_u(Measured::new(0.2_f64, 0.001).unwrap(),
+///     Measured::new(0.1, 0.001).unwrap(), Measured::new(0.3, 0.001).unwrap()).unwrap();
+/// assert!(r.iter().all(|v| v.std_dev.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`jacobi_sn_cn_dn_complex_u`]; [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// The plain error, or unavailable uncertainty when a measured input has no finite single slope.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain_rest.md#jacobi_dn_complex_u`
+pub fn jacobi_dn_complex_u<T: Float>(
+    z_re: crate::uncertain::Measured<T>,
+    z_im: crate::uncertain::Measured<T>,
+    m: crate::uncertain::Measured<T>,
+) -> Result<[crate::uncertain::Uncertain<T>; 2], crate::uncertain::UncertainError> {
+    let [_, _, _, _, v4, v5] = jacobi_sn_cn_dn_complex_u(z_re, z_im, m)?;
+    Ok([v4, v5])
+}
+
 #[rustfmt::skip]
 #[path = "generated/jacobi_complex.rs"]
 mod forms;

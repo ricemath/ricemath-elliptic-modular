@@ -150,6 +150,53 @@ pub fn euler_factor(a_p: i64, p: u64, good: bool, s: f64) -> Result<f64, Error> 
     Ok(v)
 }
 
+/// Computes an Euler factor with the standard deviation of `s`. Use it for a measured exponent.
+///
+/// # Usage
+///
+/// Prime `p`, trace `a_p` and reduction flag `good` are exact. The value has the bits
+/// of [`euler_factor`]. Independent first-order propagation uses
+/// `df/ds = -ln(p) (a_p p^-s - 2 good p^(1-2s)) f^2`.
+///
+/// Precision: the value is the plain f64 result; the standard deviation uses the analytic slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::curve::{euler_factor, euler_factor_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let r = euler_factor_u(-2, 5, true, Measured::new(2.0, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, euler_factor(-2, 5, true, 2.0).unwrap());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`euler_factor`]; [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+///
+/// The plain error, or an unavailable uncertainty if the slope is not finite.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain_rest.md#euler_factor_u`
+pub fn euler_factor_u(
+    a_p: i64,
+    p: u64,
+    good: bool,
+    s: crate::uncertain::Measured<f64>,
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    use crate::uncertain::{Uncertain, propagate_std_dev};
+    let value = euler_factor(a_p, p, good, s.value())?;
+    let lp = libm::log(u64_to_f64(p));
+    let t = i64_to_f64(a_p) * libm::exp(-s.value() * lp);
+    let q = if good { libm::exp((1.0 - 2.0 * s.value()) * lp) } else { 0.0 };
+    let gradient = -lp * (t - 2.0 * q) * value * value;
+    let std_dev = propagate_std_dev(&[gradient], &[s.std_dev()], None)?;
+    Ok(Uncertain { value, std_dev, warning: None })
+}
+
 /// The smallest prime factor of `n >= 2`.
 fn least_factor(n: usize) -> usize {
     let mut q = 2;

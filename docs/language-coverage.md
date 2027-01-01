@@ -27,3 +27,6 @@ lines of finished functions.
 | go | curve_point_count_legendre | the name is CurveFp.PointCountLegendre |
 | go | curve_point_count_work_len | the name is PointCountWorkLen |
 | go | curve_scalar_mul | the name is CurveFp.ScalarMul |
+| excel | automorphy_factor | The Office.js add-in calls the WebAssembly wrapper, whose automorphyFactor entry is reserved and returns BAD_CALL; it accepts no reduced-record argument. |
+| excel | reduce_max_steps | The Office.js add-in calls the WebAssembly wrapper, which exposes no reduction-step limit accessor or constant; the C size_t accessor is not exported by that ABI. |
+| excel | theta_q_max | The Office.js add-in calls the WebAssembly wrapper, which exposes no theta nome limit accessor or constant; the C double accessor is not exported by that ABI. |

@@ -638,7 +638,7 @@ The modular group is the set of steps that move `tau` by a whole-number shift or
 
 ### Reduced::automorphy_factor
 
-**Not in Excel or the XLL:** These add-ins do not offer this function. It needs a `Reduced` value from `reduce_tau`, which a cell cannot hold. The Excel page gives the substitute.
+**Excel Office.js:** The WebAssembly wrapper reserves `automorphyFactor`, accepts no reduced-record argument and returns `BAD_CALL` (100). See the [Excel coverage limits](../../excel/README.md#c-api-coverage-limits). The XLL also does not offer this function because its cell interface does not accept a `Reduced` record. The Excel page gives the substitute.
 
 **In plain words:** Gives the number `c * tau + d` for the matrix of a reduction. You need it when you must undo or check a reduction by hand.
 

@@ -2798,6 +2798,158 @@ printf("%d %.17g\n", (int)code, v.value);
 ```
 - **Method:** The same Rust function as in the other languages; see `docs/expansion/curves-over-prime-fields.md`.
 
+### `ellipk_batch`
+
+[`ellipk_batch`](#ellipk_batch)
+
+**In plain words:** Fill a table with the values of `ellipk`, one value for each input row.
+
+**Call:**
+
+```text
+int32_t rm_elliptic_ellipk_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
+```
+
+**Inputs:** Input and output double buffers with equal lengths. Nonempty buffers must be aligned, valid and disjoint. `first_error` is required; `detail` may be null. Empty input and output may be null.
+
+**Result:** Every row is filled. `first_error` receives `SIZE_MAX` on success or the first failed index.
+
+**Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
+
+**Example:**
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic.h"
+int main(void) {
+    const double input[] = {0.0, 0.5};
+    double output[2];
+    size_t first;
+    int status = rm_elliptic_ellipk_batch(input, 2, output, 2, &first, NULL);
+    printf("%d %d\n", status, first == SIZE_MAX);
+    return status;
+}
+```
+```text
+0 1
+```
+
+**Method:** Call `ellipk` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
+
+### `ellipe_batch`
+
+[`ellipe_batch`](#ellipe_batch)
+
+**In plain words:** Fill a table with the values of `ellipe`, one value for each input row.
+
+**Call:**
+
+```text
+int32_t rm_elliptic_ellipe_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
+```
+
+**Inputs:** Input and output double buffers with equal lengths. Nonempty buffers must be aligned, valid and disjoint. `first_error` is required; `detail` may be null. Empty input and output may be null.
+
+**Result:** Every row is filled. `first_error` receives `SIZE_MAX` on success or the first failed index.
+
+**Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
+
+**Example:**
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic.h"
+int main(void) {
+    const double input[] = {0.0, 0.5};
+    double output[2];
+    size_t first;
+    int status = rm_elliptic_ellipe_batch(input, 2, output, 2, &first, NULL);
+    printf("%d %d\n", status, first == SIZE_MAX);
+    return status;
+}
+```
+```text
+0 1
+```
+
+**Method:** Call `ellipe` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
+
+### `nome_batch`
+
+[`nome_batch`](#nome_batch)
+
+**In plain words:** Fill a table with the values of `nome`, one value for each input row.
+
+**Call:**
+
+```text
+int32_t rm_elliptic_nome_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
+```
+
+**Inputs:** Input and output double buffers with equal lengths. Nonempty buffers must be aligned, valid and disjoint. `first_error` is required; `detail` may be null. Empty input and output may be null.
+
+**Result:** Every row is filled. `first_error` receives `SIZE_MAX` on success or the first failed index.
+
+**Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
+
+**Example:**
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic.h"
+int main(void) {
+    const double input[] = {0.0, 0.5};
+    double output[2];
+    size_t first;
+    int status = rm_elliptic_nome_batch(input, 2, output, 2, &first, NULL);
+    printf("%d %d\n", status, first == SIZE_MAX);
+    return status;
+}
+```
+```text
+0 1
+```
+
+**Method:** Call `nome` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
+
+### `parameter_from_nome_batch`
+
+[`parameter_from_nome_batch`](#parameter_from_nome_batch)
+
+**In plain words:** Fill a table with the values of `parameter_from_nome`, one value for each input row.
+
+**Call:**
+
+```text
+int32_t rm_elliptic_parameter_from_nome_batch(const double *input, size_t len, double *out, size_t out_len, size_t *first_error, rm_elliptic_error_detail *detail);
+```
+
+**Inputs:** Input and output double buffers with equal lengths. Nonempty buffers must be aligned, valid and disjoint. `first_error` is required; `detail` may be null. Empty input and output may be null.
+
+**Result:** Every row is filled. `first_error` receives `SIZE_MAX` on success or the first failed index.
+
+**Errors:** Length and null-pointer errors write no output. A scalar error writes NaN at its row, processes the remaining rows, and returns the original scalar status and detail.
+
+**Example:**
+
+```c
+#include <stdio.h>
+#include "ricemath_elliptic.h"
+int main(void) {
+    const double input[] = {0.0, 0.5};
+    double output[2];
+    size_t first;
+    int status = rm_elliptic_parameter_from_nome_batch(input, 2, output, 2, &first, NULL);
+    printf("%d %d\n", status, first == SIZE_MAX);
+    return status;
+}
+```
+```text
+0 1
+```
+
+**Method:** Call `parameter_from_nome` in scalar order, retaining its bits. See [batch methods](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/methods/batch.md).
+
 ## Errors
 
 Code 0 (`RM_ELLIPTIC_OK`) means success. An error with a position is

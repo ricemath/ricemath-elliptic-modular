@@ -102,7 +102,8 @@ COMMENT = """/*
  * A core q computed in a Weierstrass function has no argument position.
  * no_value and no_convergence have no position.
  * Null pointers give null_pointer at their position; the first in parameter
- * order counts. Null checks come first. Only code 0 writes *out, except table calls as documented below.
+ * order counts. Null checks come first. Only code 0 writes *out,
+ * except table calls as documented below.
  * detail is the last argument of each fallible function; null is allowed and
  * never gives null_pointer. On success its struct is all zero.
  * field is the core name; reason is the core reason (UTF-8, null-terminated).
@@ -223,12 +224,13 @@ def batch_functions(source: str) -> list[str]:
     result = []
     for name in re.findall(r"^batch_call! \{ (\w+),", source, re.MULTILINE):
         result += [
-            "/* Table call: writes every element, NaN for scalar errors, and returns the first error.",
-            " * first_error receives its index or SIZE_MAX on success. Length/null errors write no output.",
-            " * Empty input/output may be null. Nonempty buffers must be valid, aligned and disjoint.",
+            "/* Table call: writes every element, NaN for scalar errors; returns the first error.",
+            " * first_error receives its index or SIZE_MAX on success.",
+            " * Length/null errors write no output. Empty input/output may be null.",
+            " * Nonempty buffers must be valid, aligned and disjoint.",
             " * first_error is required. detail is optional; neither may overlap another argument. */",
-            f"int32_t {name}(const double *input, size_t len, double *out, size_t out_len, "
-            "size_t *first_error, rm_elliptic_error_detail *detail);",
+            (f"int32_t {name}(const double *input, size_t len, double *out, size_t out_len, "
+             "size_t *first_error, rm_elliptic_error_detail *detail);"),
         ]
     return result
 

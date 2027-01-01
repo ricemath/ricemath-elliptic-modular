@@ -47,7 +47,7 @@ fn apply(
     first.map_or(Ok(()), Err)
 }
 
-/// Evaluate [`crate::ellipk`] for a table of doubles.
+/// Evaluate [`crate::ellipk`] for a table of doubles. Use it to fill a table in one call.
 ///
 /// # Usage
 /// Pass equally sized input and caller-owned output slices. All elements are processed.
@@ -66,6 +66,7 @@ fn apply(
 ///
 /// # See also
 /// [`crate::ellipk`] defines the domain and computation.
+/// Reading aid: [array programming](https://en.wikipedia.org/wiki/Array_programming).
 ///
 /// # References
 ///
@@ -74,7 +75,7 @@ pub fn ellipk_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
     apply(input, output, crate::ellipk)
 }
 
-/// Evaluate [`crate::ellipe`] for a table of doubles.
+/// Evaluate [`crate::ellipe`] for a table of doubles. Use it to fill a table in one call.
 ///
 /// # Usage
 /// Pass equally sized input and caller-owned output slices. All elements are processed.
@@ -93,6 +94,7 @@ pub fn ellipk_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
 ///
 /// # See also
 /// [`crate::ellipe`] defines the domain and computation.
+/// Reading aid: [array programming](https://en.wikipedia.org/wiki/Array_programming).
 ///
 /// # References
 ///
@@ -101,7 +103,7 @@ pub fn ellipe_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
     apply(input, output, crate::ellipe)
 }
 
-/// Evaluate [`crate::nome`] for a table of doubles.
+/// Evaluate [`crate::nome`] for a table of doubles. Use it to fill a table in one call.
 ///
 /// # Usage
 /// Pass equally sized input and caller-owned output slices. All elements are processed.
@@ -120,6 +122,7 @@ pub fn ellipe_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
 ///
 /// # See also
 /// [`crate::nome`] defines the domain and computation.
+/// Reading aid: [array programming](https://en.wikipedia.org/wiki/Array_programming).
 ///
 /// # References
 ///
@@ -128,7 +131,7 @@ pub fn nome_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError> {
     apply(input, output, crate::nome)
 }
 
-/// Evaluate [`crate::parameter_from_nome`] for a table of doubles.
+/// Evaluate [`crate::parameter_from_nome`] for a table of doubles. Use it to fill a table in one call.
 ///
 /// # Usage
 /// Pass equally sized input and caller-owned output slices. All elements are processed.
@@ -147,6 +150,7 @@ pub fn nome_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError> {
 ///
 /// # See also
 /// [`crate::parameter_from_nome`] defines the domain and computation.
+/// Reading aid: [array programming](https://en.wikipedia.org/wiki/Array_programming).
 ///
 /// # References
 ///

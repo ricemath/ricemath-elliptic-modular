@@ -1,4 +1,8 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	ellipk_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms
+batch	ellipe_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms
+batch	nome_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms
+batch	parameter_from_nome_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms
 complete	ellipk	yes	native	yes	rounded	yes		0.5	ratio: elliptic integrals are not rational expressions
 complete	ellipe	yes	native	yes	rounded	yes		0.5	ratio: elliptic integrals are not rational expressions
 complete	carlson_rf	yes	native	yes	rounded	yes		1.0, 2.0, 3.0	ratio: elliptic integrals are not rational expressions

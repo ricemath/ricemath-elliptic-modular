@@ -15,7 +15,7 @@ curve/lseries	frobenius_trace	-	-	-	-	-			no real number
 curve/lseries	sato_tate_angle	yes	rounded	-	-	-		0, 17	no real parameter
 curve/lseries	euler_factor	yes	rounded	yes	rounded	yes		-2, 5, true, 2.0	uncertain: the form is euler_factor_u
 curve/lseries	l_coefficients	-	-	-	-	-			no real number
-curve/lseries	l_series	yes	rounded	yes	rounded	yes		&[1, -2, -1, 2], 3.0	
+curve/lseries	l_series	yes	rounded	yes	rounded	yes		&[1, -2, -1, 2], 3.0	uncertain: the form is l_series_u
 curve/lseries	l_value_at_1	-	-	-	-	-			no real number
 curve/mod	is_prime	-	-	-	-	-			no real number
 eta	dedekind_eta	yes	native	-	-	-			ratio: complex inputs have no scalar exact-number form; uncertain: complex uncertainty is not supported

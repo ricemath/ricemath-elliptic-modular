@@ -14,7 +14,9 @@ const bound: Readonly<Record<string, (...args: never[]) => unknown>> = functions
 function requireBindings(members: readonly string[], bindings: typeof bound): void {
   for (const member of members) {
     if (member === "call" || member === "automorphyFactor") continue;
-    const name = member
+    // Office.js cells cannot carry bigint ratio records; F32 has no separate worksheet precision type.
+    const base = member.replace(/(F32|Ratio|I64)$/, "");
+    const name = base
       .replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
       .replace("at1", "at_1");
     assert.equal(typeof bindings[name], "function", `missing custom function: ${member}`);
@@ -24,6 +26,9 @@ await test("Given a missing binding, When coverage is checked, Then the member i
   assert.throws(() => {
     requireBindings(["dedekindEta"], {});
   }, /missing custom function: dedekindEta/);
+  assert.throws(() => {
+    requireBindings(["unknownRatio"], {});
+  }, /missing custom function: unknownRatio/);
 });
 await test("Given exported functions, When help is read, Then each has exactly one custom function ID", async (): Promise<void> => {
   const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");

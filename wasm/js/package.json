@@ -9,6 +9,8 @@
   "files": [
     "elliptic-modular.js",
     "elliptic-modular.d.ts",
+    "generated-number-forms.js",
+    "generated-number-forms.d.ts",
     "elliptic-modular.wasm",
     "README.md",
     "LICENSE-MIT",

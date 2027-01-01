@@ -56,6 +56,13 @@ test('every function example runs on the built package and prints its expected o
   }
 });
 
+test('number type examples run and print the documented outputs', () => {
+  const part = readme.slice(readme.indexOf('\n## Number types'), readme.indexOf('\n## Accuracy'));
+  for (const [, block] of part.matchAll(/```js\n([\s\S]*?)```/g)) {
+    runBlock(`import {load} from "@ricemath/elliptic-modular";\nconst m = await load();\n${block}`, false);
+  }
+});
+
 function runBlock(block, node) {
   const expected = block.split('\n').filter(l => l.startsWith('  // > ') || l.startsWith('// > '))
     .map(l => l.replace(/^\s*\/\/ > /, ''));
@@ -63,6 +70,7 @@ function runBlock(block, node) {
   const dir = mkdtempSync(join(tmpdir(), 'elliptic-readme-'));
   try {
     copyFileSync(join(root, 'wasm', 'js', 'elliptic-modular.js'), join(dir, 'elliptic-modular.js'));
+    copyFileSync(join(root, 'wasm', 'js', 'generated-number-forms.js'), join(dir, 'generated-number-forms.js'));
     copyFileSync(process.env.RICEMATH_ELLIPTIC_MODULAR_WASM ?? join(root, 'target', 'wasm', 'elliptic-modular.wasm'),
       join(dir, 'elliptic-modular.wasm'));
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}');

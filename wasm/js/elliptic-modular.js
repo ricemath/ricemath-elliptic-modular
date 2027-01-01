@@ -17,6 +17,8 @@
  * rm_elliptic_wasm_status_name: (n: number) => number, rm_elliptic_wasm_version: () => number,
  * rm_elliptic_wasm_propagate?: (n: number) => number, rm_elliptic_wasm_note_text?: (n: number) => number}} ABI
  */
+import {NUMBER_FORMS} from "./generated-number-forms.js";
+
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, UNSUPPORTED: 2, NO_VALUE: 3, NO_CONVERGENCE: 4,
   NULL_POINTER: 5, PANIC: 6, UNKNOWN_ERROR: 7, BAD_CALL: 100,
@@ -275,6 +277,43 @@ function result(v, shape) {
   }
 }
 
+/** Convert an exact signed-64 ratio with one round to nearest, ties to even.
+ * @param {unknown} value @param {boolean} integer @returns {number}
+ */
+function ratioNumber(value, integer) {
+  const fail = () => { throw new EllipticModularError(1, "invalid_input", "ratio", "expected signed 64-bit bigint parts, a nonzero denominator, and a whole value at most 2^53"); };
+  const r = /** @type {{num?: unknown, den?: unknown} | null} */ (value);
+  const num = typeof value === "bigint" ? value : !integer && r && typeof r === "object" ? r.num : undefined;
+  const den = typeof value === "bigint" ? 1n : !integer && r && typeof r === "object" ? r.den : undefined;
+  if (typeof num !== "bigint" || typeof den !== "bigint") return fail();
+  if (num < I64[0] || num > I64[1] || den < I64[0] || den > I64[1] || den === 0n) return fail();
+  const negative = (num < 0n) !== (den < 0n);
+  let n = num < 0n ? -num : num, d = den < 0n ? -den : den;
+  if (n % d === 0n && n / d > 2n ** 53n) return fail();
+  if (n === 0n) return 0;
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent--;
+  const shift = 52 - exponent;
+  if (shift >= 0) n <<= BigInt(shift);
+  else d <<= BigInt(-shift);
+  let q = n / d;
+  const remainder = n % d;
+  if (2n * remainder > d || (2n * remainder === d && q % 2n !== 0n)) q++;
+  const out = Number(q) * 2 ** (exponent - 52);
+  return negative ? -out : out;
+}
+
+/** Round floating result fields, preserving exact integer and boolean fields.
+ * @param {any} value @returns {any}
+ */
+function froundResult(value) {
+  if (typeof value === "number") return Math.fround(value);
+  if (Array.isArray(value)) return Object.freeze(value.map(froundResult));
+  if (value && typeof value === "object") return Object.freeze(Object.fromEntries(
+    Object.entries(value).map(([k, v]) => [k, froundResult(v)])));
+  return value;
+}
+
 /** File name of the module that the npm package ships next to this file. */
 const PACKAGED_WASM = "elliptic-modular.wasm";
 
@@ -424,8 +463,21 @@ export async function load(source) {
         return codec.decode(call(name, encoded));
       };
     }
-    return Object.freeze(functions);
+    return functions;
+  }
+  const f64 = precision(abi.rm_elliptic_wasm_call), f32 = precision(abi.rm_elliptic_wasm_call_f32);
+  for (const functions of [f64, f32]) {
+    for (const [member, base, form, reals, kind] of NUMBER_FORMS) {
+      functions[member] = (...args) => {
+        if (form === "F32") {
+          const inputs = args.map((v, i) => reals.includes(i) ? Math.fround(real(v, "input")) : v);
+          // Native f32 functions also round complex components at the module boundary.
+          return froundResult((kind === "native" ? f32 : f64)[base](...inputs));
+        }
+        return f64[base](...args.map((v, i) => reals.includes(i) ? ratioNumber(v, form === "I64") : v));
+      };
+    }
   }
   return Object.freeze({version, exports: raw, functionNames,
-    f64: precision(abi.rm_elliptic_wasm_call), f32: precision(abi.rm_elliptic_wasm_call_f32)});
+    f64: Object.freeze(f64), f32: Object.freeze(f32)});
 }

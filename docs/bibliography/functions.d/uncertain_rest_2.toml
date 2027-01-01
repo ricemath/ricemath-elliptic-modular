@@ -1,4 +1,4 @@
 ["l_series_u"]
-kind = "same-as"
-of = "l_series"
+kind = "derived"
 method = "docs/methods/uncertain_rest_2.md#l_series_u"
+derivation = "Differentiate the existing finite sum term by term: df/ds = -sum a_n ln(n) n^-s, then multiply its absolute value by std_dev(s)."

@@ -406,7 +406,7 @@ pub struct UncertainLValue {
 ///
 /// # References
 ///
-/// - Same method as [`l_series`]; see its references.
+/// - Method: `docs/methods/uncertain_rest_2.md#l_series_u`
 pub fn l_series_u(
     coeffs: &[i64],
     s: crate::uncertain::Measured<f64>,

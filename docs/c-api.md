@@ -3212,13 +3212,6 @@ theta3 error: code=514 kind=2 name=unsupported position=1 field=q reason=modulus
 ellipk error: code=3 kind=3 name=no_value
 ```
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Forms with uncertainty that are not in this language yet
 
 These Rust forms return marginal real-field deviations or measure the Euler exponent.
@@ -3231,3 +3224,10 @@ The C interface and its language bindings expose these forms in a separate updat
 | `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
 | `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
 | `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

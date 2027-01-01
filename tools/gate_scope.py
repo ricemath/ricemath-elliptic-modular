@@ -25,7 +25,7 @@ LANGUAGES = {
     "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
     "libreoffice": (r"LibreOffice", ("libreoffice/",), ("libreoffice",)),
-    "python": (r"Python", ("python/",), ("python",)),
+    "python": (r"Python|pyo3 package|source package", ("python/",), ("python",)),
     "go": (r"Go", ("go/",), ("go",)),
     "ada": (r"Ada", ("ada/",), ("ada",)),
     "r": (r"R|R package", ("r/",), ("r",)),
@@ -57,6 +57,9 @@ TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# These titles name Python, but their commands inspect tools, tests or repository text.
+REPOSITORY = re.compile(r"Python(: package name prefix| lint v1)")
+C_STEPS = re.compile(r"C library:|C lint v1")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -67,6 +70,8 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -74,13 +79,27 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        # Match complete language names in writer names, never e.g. R inside "frame".
+        filename = name.removeprefix("tools/")
+        found = {
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            if any(re.search(rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])", filename)
+                   for stem in stems)
+        }
+        return found.pop() if len(found) == 1 else None
+    if name in {"AGENTS.md", "README.md"} or (
+        name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}
+    ):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -91,6 +110,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if REPOSITORY.match(title):
+        return None
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -163,7 +184,12 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or (langs == {"rust"} and C_STEPS.match(title))
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}

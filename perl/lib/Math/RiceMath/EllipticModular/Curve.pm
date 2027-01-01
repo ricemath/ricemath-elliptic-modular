@@ -39,14 +39,14 @@ sub _sum {
 }
 
 sub curve_discriminant {
-    my ( $aa,    $bb ) = @_;
-    my ( undef, $s ) = _sum( $aa, $bb );
+    my ( $aa,   $bb ) = @_;
+    my ( undef, $s )  = _sum( $aa, $bb );
     return $s->bmul(-16);
 }
 
 sub curve_j_invariant_fraction {
-    my ( $aa, $bb )  = @_;
-    my ( $aa, $s ) = _sum( $aa, $bb );
+    my ( $aa, $bb ) = @_;
+    my ( $aa, $s )  = _sum( $aa, $bb );
     my $n     = $aa->bpow(3)->bmul(6912);
     my $limit = Math::BigInt->new(2)->bpow(127);
     "${E}::NoValue"->throw( reason => 'the numerator does not fit in i128' )
@@ -60,7 +60,7 @@ sub curve_j_invariant_fraction {
 
 sub curve_j_invariant {
     my ( $aa, $bb ) = @_;
-    my ( $n, $d ) = curve_j_invariant_fraction( $aa, $bb );
+    my ( $n,  $d )  = curve_j_invariant_fraction( $aa, $bb );
     return $n->numify / $d->numify;
 }
 
@@ -101,7 +101,7 @@ sub _pow {
     return 0 + Math::BigInt->new("$aa")->bmodpow( "$n", "$p" )->bstr if $p >= 2**26;
     my $r = 1;
     while ( $n > 0 ) {
-        $r = _mul( $r, $aa, $p ) if $n % 2;
+        $r  = _mul( $r,  $aa, $p ) if $n % 2;
         $aa = _mul( $aa, $aa, $p );
         { use integer; $n /= 2; }
     }
@@ -238,8 +238,8 @@ sub curve_point_count_legendre {
 # Tonelli and Shanks, used only to choose points for the count.
 sub _sqrt_mod {
     my ( $aa, $p ) = @_;
-    return 0     if $aa == 0;
-    return if _legendre( $aa, $p ) != 1;
+    return 0 if $aa == 0;
+    return   if _legendre( $aa, $p ) != 1;
     my ( $q, $s ) = ( $p - 1, 0 );
     while ( $q % 2 == 0 ) {
         { use integer; $q /= 2; }
@@ -255,9 +255,9 @@ sub _sqrt_mod {
         return if $i >= $m;
         my $bb = $c;
         for ( 1 .. $m - $i - 1 ) { $bb = _mul( $bb, $bb, $p ); }
-        $r = _mul( $r, $bb, $p );
+        $r = _mul( $r,  $bb, $p );
         $c = _mul( $bb, $bb, $p );
-        $t = _mul( $t, $c, $p );
+        $t = _mul( $t,  $c,  $p );
         $m = $i;
     }
     return $r;

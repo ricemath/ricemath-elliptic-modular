@@ -13,10 +13,10 @@ use Math::RiceMath::EllipticModular qw(curve_discriminant curve_j_invariant
 
 open my $fh, '<', "$Bin/fixtures/curve.tsv";
 my @rows;
-while (my $line = <$fh>) {
+while ( my $line = <$fh> ) {
     next if $line =~ /^\#/x;
     chomp $line;
-    push @rows, [split /\t/x, $line];
+    push @rows, [ split /\t/x, $line ];
 }
 close $fh;
 my @coeffs = map { $_->[2] } grep { $_->[0] eq 'coef11a1' } @rows;
@@ -37,7 +37,7 @@ for my $row (@rows) {
         is [ map {"$_"} curve_j_invariant_fraction( $a, $b ) ], [ $num, $den ], 'fraction';
         near( curve_j_invariant( $a, $b ), $num / $den, 'j invariant' );
     }
-    elsif ( $tag eq 'count' ) {
+    if ( $tag eq 'count' ) {
         my ( $a, $b, $p, $count ) = @v;
         ok curve_is_prime($p), 'reference modulus is prime';
 
@@ -49,7 +49,7 @@ for my $row (@rows) {
         }
         ok curve_point_count_work_len($p) > 0, 'work length';
     }
-    elsif ( $tag eq 'mul' ) {
+    if ( $tag eq 'mul' ) {
         my ( $a, $b, $p, $x, $y, $k, $rx, $ry ) = @v;
         my $pt       = [ $x, $y ];
         my $expected = $rx eq '-' ? undef : [ $rx, $ry ];
@@ -58,26 +58,26 @@ for my $row (@rows) {
         is curve_add( $a, $b, $p, $pt, curve_neg( $a, $b, $p, $pt ) ), undef,  'inverse';
         is curve_double( $a, $b, $p, $pt ), curve_add( $a, $b, $p, $pt, $pt ), 'doubling';
     }
-    elsif ( $tag eq 'big' ) {
+    if ( $tag eq 'big' ) {
         my ( $a, $b, $p, @xy ) = @v;
         while (@xy) {
             my $pt = [ splice @xy, 0, 2 ];
             ok curve_is_on_curve( $a, $b, $p, $pt ), 'large exact point';
         }
     }
-    elsif ( $tag eq 'trace' ) {
+    if ( $tag eq 'trace' ) {
         my ( $which, $p, $trace ) = @v;
         is frobenius_trace( $p, $p + 1 - $trace ), $trace, 'trace replay';
     }
-    elsif ( $tag eq 'angle' ) { near( sato_tate_angle( @v[ 0, 1 ] ), $v[2], 'angle' ); }
-    elsif ( $tag eq 'euler' ) { near( euler_factor( @v[ 0 .. 3 ] ),  $v[4], 'Euler factor' ); }
-    elsif ( $tag eq 'lseries' ) {
+    if ( $tag eq 'angle' ) { near( sato_tate_angle( @v[ 0, 1 ] ), $v[2], 'angle' ); }
+    if ( $tag eq 'euler' ) { near( euler_factor( @v[ 0 .. 3 ] ),  $v[4], 'Euler factor' ); }
+    if ( $tag eq 'lseries' ) {
         my ( $s, $m, $value ) = @v;
         my $result = l_series( [ @coeffs[ 0 .. $m - 1 ] ], $s );
         near( $result->{value}, $value, 'L series' );
         ok $result->{tail_bound} > 0, 'positive tail bound';
     }
-    elsif ( $tag eq 'lvalue11a1' ) {
+    if ( $tag eq 'lvalue11a1' ) {
         my ( $n, $w, $m, $value ) = @v;
         near( l_value_at_1( [ @coeffs[ 0 .. $m - 1 ] ], $n, $w )->{value}, $value, 'L at 1' );
     }

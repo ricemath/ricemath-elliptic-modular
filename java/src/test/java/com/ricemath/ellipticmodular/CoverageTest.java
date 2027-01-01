@@ -14,7 +14,16 @@ import java.util.regex.Pattern;
 
 /** Checks that each function of the C header has a Java method or a named reason in java/README.md. */
 public final class CoverageTest {
+    private static final Set<String> DEFERRED_BATCHES = Set.of(
+            "ellipe_batch", "ellipk_batch", "nome_batch", "parameter_from_nome_batch");
+    private static final String BATCH_REASON = "the other languages get the batch calls with a later task";
+
     private CoverageTest() {
+    }
+
+    private static boolean deferredBatch(String name, Set<String> names) {
+        return DEFERRED_BATCHES.contains(name)
+                && names.contains(name.substring(0, name.length() - "_batch".length()));
     }
 
     private static String camel(String snake) {
@@ -39,6 +48,17 @@ public final class CoverageTest {
 
     // Regression: exclusions require a declared base and preserve existing float coverage.
     private static void checkFormExclusions() {
+        Set<String> batchBases = Set.of("ellipe", "ellipk", "nome", "parameter_from_nome");
+        for (String name : DEFERRED_BATCHES) {
+            if (!deferredBatch(name, batchBases) || deferredBatch(name, Set.of())) {
+                throw new AssertionError("batch deferral requires a declared scalar: " + name);
+            }
+        }
+        for (String name : List.of("ellipk", "ellipk_f32", "unknown_batch", "ellipk_batch_extra")) {
+            if (deferredBatch(name, batchBases)) {
+                throw new AssertionError("ordinary function must be checked: " + name);
+            }
+        }
         Set<String> names = Set.of("ellipk", "euler_factor", "sato_tate_angle");
         for (String name : List.of("ellipk_ratio", "ellipk_i64", "euler_factor_f32", "sato_tate_angle_f32")) {
             if (deferredForm(name, names) == null) {
@@ -75,6 +95,12 @@ public final class CoverageTest {
             failures.add("the header parse found only " + names.size() + " functions");
         }
         for (String name : names) {
+            if (deferredBatch(name, names)) {
+                if (!readme.contains("| `" + camel(name) + "` | " + BATCH_REASON + " |")) {
+                    failures.add("java/README.md has no batch deferral reason for " + name);
+                }
+                continue;
+            }
             String deferred = deferredForm(name, names);
             if (deferred != null) {
                 if (!readme.contains("| `" + deferred + "` | the forms of this language come with its own task |")) {

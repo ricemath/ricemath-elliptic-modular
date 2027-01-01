@@ -247,6 +247,18 @@ The L-series value at 1 from the conductor and the root number, as an LValue.
 
 The curve functions have no single precision form: the C library has none. Points are `CurvePoint` records; a uint64 argument is a Java `long` read as unsigned.
 
+## Batch calls
+
+The scalar methods remain available for each table row. These C buffer calls
+have no Java method yet:
+
+| Method | Reason |
+| --- | --- |
+| `ellipeBatch` | the other languages get the batch calls with a later task |
+| `ellipkBatch` | the other languages get the batch calls with a later task |
+| `nomeBatch` | the other languages get the batch calls with a later task |
+| `parameterFromNomeBatch` | the other languages get the batch calls with a later task |
+
 ## Numbers with an uncertainty
 
 See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/docs/guide/numbers-with-an-uncertainty.md) for an example in each language.

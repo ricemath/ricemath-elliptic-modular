@@ -363,6 +363,81 @@ pub fn l_series(coeffs: &[i64], s: f64) -> Result<LValue, Error> {
     })
 }
 
+/// A measured partial sum, with the nominal truncation bound kept separately.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UncertainLValue {
+    /// Partial sum and its first-order standard deviation from the measured exponent.
+    pub value: crate::uncertain::Uncertain<f64>,
+    /// The plain truncation bound at the nominal exponent, not a standard deviation.
+    pub tail_bound: f64,
+}
+
+/// Computes an L-series partial sum with the standard deviation of its exponent.
+///
+/// # Usage
+///
+/// The integer coefficients are exact. Only `s` is measured. The partial sum uses
+/// `df/ds = -sum a_n ln(n) n^-s`; the tail bound is the plain bound at nominal `s`.
+/// It does not include uncertainty in that bound or in omitted terms.
+/// A warning reports when two standard deviations reach the domain limit `s = 3/2`.
+///
+/// Precision: the value and tail bound have the bits of [`l_series`]. The standard
+/// deviation uses the analytic derivative in f64 and first-order propagation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_elliptic_modular::curve::{l_series, l_series_u};
+/// use ricemath_elliptic_modular::uncertain::Measured;
+/// let out = l_series_u(&[1, -2, -1, 2], Measured::new(3.0, 0.01).unwrap()).unwrap();
+/// let plain = l_series(&[1, -2, -1, 2], 3.0).unwrap();
+/// assert_eq!(out.value.value, plain.value);
+/// assert_eq!(out.tail_bound, plain.tail_bound);
+/// assert!(out.value.std_dev > 0.0);
+/// ```
+///
+/// # Errors
+///
+/// The plain error, or unavailable uncertainty if the propagated deviation is not finite.
+///
+/// # See also
+///
+/// [`l_series`], [`euler_factor_u`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain_rest_2.md#l_series_u`
+pub fn l_series_u(
+    coeffs: &[i64],
+    s: crate::uncertain::Measured<f64>,
+) -> Result<UncertainLValue, crate::uncertain::UncertainError> {
+    use crate::uncertain::{Uncertain, Warning, WarningKind, propagate_std_dev};
+    let plain = l_series(coeffs, s.value())?;
+    let mut gradient = 0.0;
+    if s.std_dev() > 0.0 {
+        let mut n = 0.0;
+        for &a in coeffs {
+            n += 1.0;
+            let ln = libm::log(n);
+            gradient -= i64_to_f64(a) * ln * libm::exp(-s.value() * ln);
+        }
+    }
+    let std_dev = propagate_std_dev(&[gradient], &[s.std_dev()], None)?;
+    let warning = (s.std_dev() > 0.0 && s.value() - 2.0 * s.std_dev() <= 3.0 / 2.0)
+        .then_some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "s",
+        });
+    Ok(UncertainLValue {
+        value: Uncertain {
+            value: plain.value,
+            std_dev,
+            warning,
+        },
+        tail_bound: plain.tail_bound,
+    })
+}
+
 /// `L(E, 1) = (1 + w) sum a_n / n exp(-2 pi n / sqrt N)` for the conductor `N` and the root
 /// number `w` (`1` or `-1`), with a bound of the rest (`|a_n / n| <= 2`). Use it to get
 /// `L(E, 1)` from the coefficients.

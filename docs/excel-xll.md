@@ -58,9 +58,9 @@ row results (use an array formula on Excel versions without dynamic arrays).
 | Excel name | Arguments, in order (units) | C function |
 |---|---|---|
 | `ELLIPTIC.ELLIPK` | `m` (dimensionless) | `rm_elliptic_ellipk` |
-| `ELLIPTIC.THETA_Q_MAX` | No arguments; direct theta-series nome modulus limit. |
-| `ELLIPTIC.REDUCE_MAX_STEPS` | No arguments; modular reduction iteration limit. |
-| `ELLIPTIC.VERSION` | No arguments; C library version as text. |
+| `ELLIPTIC.THETA_Q_MAX` | None; direct theta-series nome modulus limit | `rm_elliptic_theta_q_max` |
+| `ELLIPTIC.REDUCE_MAX_STEPS` | None; modular reduction iteration limit | `rm_elliptic_reduce_max_steps` |
+| `ELLIPTIC.VERSION` | None; version as text | `rm_elliptic_version` |
 | `ELLIPTIC.ELLIPE` | `m` (dimensionless) | `rm_elliptic_ellipe` |
 | `ELLIPTIC.CARLSON_RF` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless) | `rm_elliptic_carlson_rf` |
 | `ELLIPTIC.CARLSON_RD` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless) | `rm_elliptic_carlson_rd` |

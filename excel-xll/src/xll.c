@@ -101,7 +101,6 @@ static void text(XLOPER12 *operand, XCHAR *buffer, const char *value);
 #define UDF(name, id, shape, help, units) shape(name)
 #include "udf_list.h"
 #undef UDF
-static void text(XLOPER12 *operand, XCHAR *buffer, const char *value);
 /* Uncertain call: the cells are rows of value, std_dev and note (one row for each output). */
 typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_elliptic_error_detail *);
 static _Thread_local XLOPER12 ucells[9];

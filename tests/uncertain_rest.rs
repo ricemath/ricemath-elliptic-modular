@@ -131,10 +131,10 @@ fn parameter_slopes_match_analytic_zero_parameter_limit() {
         let (s, c) = x.sin_cos();
         let expected = [-(x - s * c) * c / 4.0, (x - s * c) * s / 4.0, -s * s / 2.0];
         let r =
-            jacobi_sn_cn_dn_complex_u(measured(x, 0.0), measured(0.0, 0.0), measured(0.0, 0.001))
+            jacobi_sn_cn_dn_complex_u(measured(x, 0.0), measured(0.0, 0.0), measured(0.0, 0.01))
                 .unwrap();
         for (pair, g) in r.chunks_exact(2).zip(expected) {
-            assert!((pair[0].std_dev - g.abs() * 0.001).abs() <= 1e-6 * g.abs() * 0.001);
+            assert!((pair[0].std_dev - g.abs() * 0.01).abs() <= 1e-6 * g.abs() * 0.01);
             assert_eq!(pair[1].std_dev, 0.0);
         }
     }

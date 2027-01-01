@@ -526,6 +526,19 @@ pub struct RmEllipticI128 {
     pub hi: i64,
 }
 
+/// An exact ratio `num / den` for the `_ratio` forms. The denominator 0 is an error.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator.
+    pub den: i64,
+}
+
+#[rustfmt::skip]
+pub mod forms;
+
 /// A fraction of two 128-bit whole numbers; the denominator is positive.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

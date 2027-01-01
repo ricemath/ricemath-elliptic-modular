@@ -1,0 +1,1 @@
+- Format the Ada Weierstrass implementation and replay tests for the Ada gate checks; retain Ada aliases and Excel coverage reasons after merging the language coverage table.

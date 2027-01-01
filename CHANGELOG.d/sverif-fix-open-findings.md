@@ -1,0 +1,1 @@
+- Repair the independent-verification report's public-module classification and Float/NoConvergence claims; record each remaining evidence limit, complete the Go/cgo shared-input check, and add 38 generator-made independent real-input points at unchanged tolerances. Correct the C amplitude result unit from contradictory text to radians. Numerical library results are unchanged.

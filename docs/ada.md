@@ -356,6 +356,11 @@ the input line gives the units and limits. Results have no unit unless stated.
 
 **Call:** `W.Sigma (Z, Tau : Complex) return W.Result`. The package `W` is an instance of `Ricemath_Elliptic_Modular.Weierstrass` for your real type. **Inputs:** as `W.Zeta`. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. **Errors:** as `W.Zeta`, without the pole error. **Example:** `R := W.Sigma ((0.5, 0.0), (0.0, 1.0));`
 
+### Ricemath_Elliptic_Modular.Weierstrass.P
+**In plain words:** Gives the Weierstrass p function for the lattice of periods 1 and `tau`. Use it to evaluate an elliptic function given by a lattice.
+
+**Call:** `W.P (Z, Tau : Complex) return W.Result`. The package `W` is an instance of `Ricemath_Elliptic_Modular.Weierstrass` for your real type. **Inputs:** as `W.Zeta`. **Result:** Fields `Re` and `Im` are the real and imaginary parts, each a real number. **Errors:** as `W.Zeta`; a pole (a lattice point) gives No_Value. **Example:** `R := W.P ((0.3, 0.2), (0.0, 1.0));`
+
 ### Ricemath_Elliptic_Modular.Weierstrass.P_Prime
 **In plain words:** Gives the derivative of the Weierstrass p function with `z`. Use it when you need the slope of p.
 
@@ -674,7 +679,7 @@ incomplete and Carlson integrals, real and complex Jacobi functions, inverses,
 nomes, theta functions and derivatives, reduction, eta, E2, E4, E6, Delta, j,
 and the lattice invariants g2 and g3.
 
-Not in this language: weierstrass_p. Zeta, Sigma and P_Prime are in the Weierstrass package.
+P, Zeta, Sigma and P_Prime are in the Weierstrass package.
 
 ## Licence
 Choose the MIT licence or the Apache Licence 2.0. The links below give both texts.

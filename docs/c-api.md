@@ -517,7 +517,7 @@ printf("%d %.17g\n", (int)code, out);
 | `out` | `double *` | see Result | Receives the result on success. | Must not be null. |
 | `detail` | `rm_elliptic_error_detail *` | none | Receives the error detail. | May be null. |
 
-- **Result:** `double`, no unit. Written to `*out`. The unit is radians. The return value is the status code: 0 is success. On an error, `*out` does not change.
+- **Result:** `double`, radians. Written to `*out`. The return value is the status code: 0 is success. On an error, `*out` does not change.
 - **Errors:** the return value is not 0. Read the kind with `rm_elliptic_error_kind(code)`.
   - `invalid_input` (code 257, argument `u`): `u` is not finite. Give a finite `u`.
   - `invalid_input` (code 513, argument `m`): `m` is not from 0 to 1. Give `m` from 0 to 1.
@@ -3235,6 +3235,19 @@ ellipk_f32: 1.8540746
 theta3 error: code=514 kind=2 name=unsupported position=1 field=q reason=modulus exceeds THETA_Q_MAX
 ellipk error: code=3 kind=3 name=no_value
 ```
+
+## Forms with uncertainty that are not in this language yet
+
+These Rust forms return marginal real-field deviations or measure the Euler exponent.
+The C interface and its language bindings expose these forms in a separate update.
+
+| Rust name | Reason |
+| --- | --- |
+| `euler_factor_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_cn_dn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_sn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_cn_complex_u` | not exported, the C form comes with its own task. |
+| `jacobi_dn_complex_u` | not exported, the C form comes with its own task. |
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

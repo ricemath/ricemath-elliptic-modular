@@ -39,7 +39,7 @@ fn language_changes_keep_dependencies_and_repository_checks() {
     check_rules(
         r#"
 assert kept(['php/src/example.php']) == {'php'}
-assert kept(['excel/src/example.ts']) == {'excel', 'wasm'}
+assert kept(['excel/src/example.ts']) == {'excel', 'xll', 'wasm'}
 assert kept(['excel-xll/src/example.c']) == {'xll', 'excel', 'wasm'}
 gate = 'step "cargo test"\ntrue\nstep "PHP package tests"\ntrue\nstep "Go: tests"\ntrue\nstep "user pages: checks"\ntrue\nprintf "GATE GREEN"\n'
 short, omitted = shorten(gate, kept(['php/src/example.php']))

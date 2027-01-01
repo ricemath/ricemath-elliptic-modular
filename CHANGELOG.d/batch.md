@@ -4,3 +4,4 @@
 - Document the four deferred Java batch adapters and require their exact names, scalar counterparts and reasons in the Java coverage check.
 - Name the four deferred C# batch methods and require their scalar functions and README reasons in the C# coverage check.
 - Name the deferred R batch adapters and check their scalar functions and README reasons without excluding unknown header functions.
+- Use the full C symbols for the PHP batch omission entries so the package coverage test recognizes them.

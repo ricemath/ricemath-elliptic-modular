@@ -203,7 +203,11 @@ def uses(later: str, name: str) -> bool:
         later,
         re.MULTILINE,
     )
-    again = re.search(rf"^\s*(?:export\s+)?{name}(?:=|\s*\(\)).*$", later, re.MULTILINE)
+    again = re.search(
+        rf"(?:^\s*|[;&|]\s*|\b(?:if|then|do|else)\s+)(?:export\s+)?{name}(?:=|\s*\(\)).*$",
+        later,
+        re.MULTILINE,
+    )
     return bool(use and not (again and again.end() < use.start()))
 
 
@@ -277,6 +281,9 @@ def valid(text: str) -> bool:
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
+    repository_titles = [
+        title for title, _ in sections(text) if REPOSITORY.match(title)
+    ]
     errors = [
         f"{files}: wrong languages"
         for files, want in (
@@ -323,8 +330,8 @@ def self_test() -> int:
             errors.append(f"{lang}: an unrelated language step remains")
         if "rust" in langs and 'step "cargo test"' not in short:
             errors.append("rust: the Rust tests are left out")
-        for title, _ in sections(text):
-            if REPOSITORY.match(title) and title in left_out:
+        for title in repository_titles:
+            if title in left_out:
                 errors.append(f"{lang}: a repository check is left out: {title}")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")

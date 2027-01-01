@@ -52,6 +52,7 @@ assert 'XLL: wine' in omitted and 'user pages: checks' in short
 gate = 'step "Go: build"\nSHARED="target/shared"\ntrue\nstep "PHP package tests"\nprintf "%s" "$SHARED"\n'
 short, omitted = shorten(gate, {'php'})
 assert 'Go: build' not in omitted and '$SHARED' in short
+assert not uses('if out=$(printf ok); then\n  printf "%s" "$out"\nfi\n', 'out')
 "#,
     );
 }

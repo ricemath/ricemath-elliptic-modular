@@ -1,0 +1,1 @@
+- Check ErrorTest with the platform library in the jar as well as with classes alone, and document the loader's fallback order.

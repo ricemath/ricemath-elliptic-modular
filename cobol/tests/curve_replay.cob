@@ -31,7 +31,11 @@ copy RMELLIPT.
 01 ws-n binary-double unsigned.
 01 ws-len binary-double unsigned.
 01 ws-i binary-long.
-01 ws-j binary-long.
+01 ws-saved-point.
+    05 ws-saved-infinity binary-long.
+    05 filler pic x(4).
+    05 ws-saved-x binary-double unsigned.
+    05 ws-saved-y binary-double unsigned.
 01 ws-num pic s9(38) usage comp-3.
 01 ws-want pic s9(38) usage comp-3.
 01 ws-real comp-2.
@@ -212,13 +216,14 @@ point-test.
         by value ws-a ws-b ws-p by reference RM-POINT
         RM-POINT-RESULT RM-ERROR-DETAIL returning ws-status end-call
     perform check-status
+    move RM-POINT-RESULT to ws-saved-point
     move RM-POINT to RM-POINT-OTHER
     call static 'rmc_curve_add' using
         by value ws-a ws-b ws-p by reference RM-POINT RM-POINT-OTHER
-        RM-POINT-OTHER RM-ERROR-DETAIL returning ws-status end-call
+        RM-POINT-RESULT RM-ERROR-DETAIL returning ws-status end-call
     perform check-status
-    if RM-OTHER-INFINITY not = RM-RESULT-INFINITY or
-        RM-OTHER-X not = RM-RESULT-X or RM-OTHER-Y not = RM-RESULT-Y
+    if ws-saved-infinity not = RM-RESULT-INFINITY or
+        ws-saved-x not = RM-RESULT-X or ws-saved-y not = RM-RESULT-Y
         add 1 to ws-fails
     end-if
     call static 'rmc_curve_neg' using

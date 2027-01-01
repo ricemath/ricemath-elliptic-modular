@@ -221,9 +221,15 @@ sub curve_point_count_work_len {
     return 0 + $r->bstr;
 }
 
+sub _half {
+    my ($n) = @_;
+    use integer;
+    return $n / 2;
+}
+
 sub _legendre {
     my ( $r, $p ) = @_;
-    my $v = _pow( $r, ( $p - 1 ) / 2, $p );
+    my $v = _pow( $r, _half( $p - 1 ), $p );
     return $v == 0 ? 0 : $v == 1 ? 1 : -1;
 }
 
@@ -248,7 +254,7 @@ sub _sqrt_mod {
     my $z = 2;
     $z++ while _legendre( $z, $p ) != -1;
     my ( $c, $r, $t, $m )
-        = ( _pow( $z, $q, $p ), _pow( $aa, ( $q + 1 ) / 2, $p ), _pow( $aa, $q, $p ), $s );
+        = ( _pow( $z, $q, $p ), _pow( $aa, _half( $q + 1 ), $p ), _pow( $aa, $q, $p ), $s );
     while ( $t != 1 ) {
         my ( $i, $v ) = ( 0, $t );
         while ( $v != 1 && $i < $m ) { $v = _mul( $v, $v, $p ); $i++; }

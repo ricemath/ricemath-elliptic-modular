@@ -76,16 +76,21 @@ fn bad_elements_preserve_neighbors_and_first_error() {
 #[test]
 fn length_errors_do_not_write() {
     for (_, batch) in calls() {
-        for (input_len, output_len) in [(0, 1), (1, 0), (63, 64), (65, 64), (200, 201)] {
-            let mut output = vec![-7.0; output_len];
-            assert_eq!(
-                batch(&vec![0.25; input_len], &mut output),
-                Err(BatchError::Length {
-                    expected: input_len,
-                    found: output_len
-                })
-            );
-            assert!(output.iter().all(|x| x.to_bits() == (-7.0_f64).to_bits()));
+        for input_len in [0, 1, 63, 64, 65, 200] {
+            for output_len in [0, 1, 63, 64, 65, 200, 201] {
+                if input_len == output_len {
+                    continue;
+                }
+                let mut output = vec![-7.0; output_len];
+                assert_eq!(
+                    batch(&vec![0.25; input_len], &mut output),
+                    Err(BatchError::Length {
+                        expected: input_len,
+                        found: output_len
+                    })
+                );
+                assert!(output.iter().all(|x| x.to_bits() == (-7.0_f64).to_bits()));
+            }
         }
     }
 }
@@ -105,5 +110,37 @@ fn oracle_fixtures_through_singleton_batches() {
             }
         });
         assert!(report.rows > 0);
+    }
+}
+
+/// Given scalar domain boundaries, batching preserves bits and the first scalar error.
+#[test]
+fn scalar_boundaries_preserve_bits_and_errors() {
+    let input = [
+        -0.0,
+        0.0,
+        f64::from_bits(1),
+        f64::MIN_POSITIVE,
+        f64::from_bits(1.0_f64.to_bits() - 1),
+        1.0,
+        -1.0,
+        -f64::MAX,
+    ];
+    for (scalar, batch) in calls() {
+        let mut output = [0.0; 8];
+        let result = batch(&input, &mut output);
+        let mut first = Ok(());
+        for (index, (&x, y)) in input.iter().zip(output).enumerate() {
+            match scalar(x) {
+                Ok(value) => assert_eq!(y.to_bits(), value.to_bits()),
+                Err(error) => {
+                    assert!(y.is_nan());
+                    if first.is_ok() {
+                        first = Err(BatchError::Element { index, error });
+                    }
+                }
+            }
+        }
+        assert_eq!(result, first);
     }
 }

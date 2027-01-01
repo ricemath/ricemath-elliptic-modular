@@ -22,8 +22,5 @@ src/lib.rs
 src/modular.rs
 src/modular_group.rs
 src/number.rs
-<<<<<<< HEAD
 src/batch.rs
-=======
 src/numeric_slope.rs
->>>>>>> 1add196896194a053d8896663b1338741d31773c

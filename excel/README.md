@@ -23,3 +23,12 @@ Run the coverage regression test from the repository root:
 ```sh
 node --experimental-strip-types --test excel/tests/language-coverage.test.ts
 ```
+
+## C table adapters
+
+`ellipk_batch`, `ellipe_batch`, `nome_batch` and `parameter_from_nome_batch`
+are C adapters for caller-owned double input/output buffers, explicit lengths and a
+first-error index. Worksheet functions return cell values and cannot accept that C
+buffer contract. Use `ELLIPTIC.ELLIPK`, `ELLIPTIC.ELLIPE`, `ELLIPTIC.NOME` and
+`ELLIPTIC.PARAMETER_FROM_NOME` for each cell or range element. Rust, C and Python
+provide the table adapters described in [the benchmark page](../docs/benchmarks.md).

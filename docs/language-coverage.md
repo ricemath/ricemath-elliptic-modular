@@ -14,12 +14,17 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | cobol | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | csharp | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
-| excel | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
-| excel-xll | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| excel | ellipk_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel | ellipe_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel | nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel | parameter_from_nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | ellipk_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | ellipe_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | parameter_from_nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
 | fortran | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | go | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | java | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
@@ -27,7 +32,6 @@ lines of finished functions.
 | perl | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | r | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | wasm | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
-=======
 | ada | curve_add | the name is Curve.Add |
 | ada | curve_discriminant | the name is Curve.Discriminant |
 | ada | curve_double | the name is Curve.Double |
@@ -43,7 +47,6 @@ lines of finished functions.
 | ada | curve_scalar_mul | the name is Curve.Scalar_Mul |
 | ada | weierstrass_sigma | the name is Weierstrass.Sigma |
 | ada | weierstrass_zeta | the name is Weierstrass.Zeta |
->>>>>>> 1add196896194a053d8896663b1338741d31773c
 | excel-xll | automorphy_factor | Requires the Reduced record from reduce_tau; the worksheet ABI has no record input. Use the returned matrix cells to compute c * tau + d. |
 | excel-xll | curve_add | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
 | excel-xll | curve_discriminant | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. Its exact 128-bit result also exceeds a number cell. |

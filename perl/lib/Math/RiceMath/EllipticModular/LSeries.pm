@@ -4,13 +4,18 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::BigInt;
-use POSIX                                  qw(isfinite acos);
+use POSIX                                  qw(acos);
 use Math::RiceMath::EllipticModular::Curve ();
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK
     = qw(frobenius_trace sato_tate_angle euler_factor l_coefficients l_series l_value_at_1);
 my $E   = 'Math::RiceMath::EllipticModular::Error';
 my $INF = 9**9**9;
+
+sub _finite {
+    my ($x) = @_;
+    return $x == $x && $x != $INF && $x != -$INF;
+}
 
 sub _invalid {
     my ( $name, $reason ) = @_;
@@ -53,14 +58,14 @@ sub euler_factor {
     my ( $ap, $p, $good, $s ) = @_;
     $p  = _integer( $p,  'p',   2,                      '18446744073709551615' );
     $ap = _integer( $ap, 'a_p', '-9223372036854775808', '9223372036854775807' );
-    _invalid( 's',    'must be finite' ) if !defined $s    || !isfinite($s);
+    _invalid( 's',    'must be finite' ) if !defined $s    || !_finite($s);
     _invalid( 'good', 'must be 0 or 1' ) if !defined $good || ( $good != 0 && $good != 1 );
     _hasse( $ap, $p, 'a_p' ) if $good;
     my $lp  = log( $p->numify );
     my $den = 1 - $ap->numify * exp( -$s * $lp ) + ( $good ? exp( ( 1 - 2 * $s ) * $lp ) : 0 );
     "${E}::NoValue"->throw( reason => 'the Euler factor is not finite' ) if $den == 0;
     my $v = 1 / $den;
-    "${E}::NoValue"->throw( reason => 'the Euler factor is not finite' ) if !isfinite($v);
+    "${E}::NoValue"->throw( reason => 'the Euler factor is not finite' ) if !_finite($v);
     return $v;
 }
 
@@ -108,7 +113,7 @@ sub _coeffs {
 sub l_series {
     my ( $coeffs, $s ) = @_;
     $coeffs = _coeffs($coeffs);
-    _invalid( 's', 'must be finite and above 3/2' ) if !defined $s || !isfinite($s) || $s <= 3 / 2;
+    _invalid( 's', 'must be finite and above 3/2' ) if !defined $s || !_finite($s) || $s <= 3 / 2;
     my ( $total, $n ) = ( 0, 0 );
     for my $a ( @{$coeffs} ) { $n++; $total += $a * exp( -$s * log($n) ); }
     my $tail

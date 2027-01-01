@@ -9,3 +9,4 @@ Implemented the 20 public names and started replay tests; checking arithmetic ed
 Documented all 20 exports in Perl POD, README and guide; regenerated the language gap report without changing the checker.
 Focused generated replay passes in about two seconds; added large-prime group-law checks and shared the reduction limit with reduce_tau.
 All 20 gap entries were removed with no additions. Packaged oracle data is compressed losslessly to stay within the task line budget; replay checks its decompressed bytes against the repository source.
+Final checks cover Perl syntax, POD, perltidy, severity-3 perlcritic, bibliography and language coverage; avoided C99 POSIX finite helpers to preserve Perl 5.20 compatibility.

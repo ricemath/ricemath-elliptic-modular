@@ -4,7 +4,6 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::BigInt;
-use POSIX qw(isfinite);
 use Math::RiceMath::EllipticModular::Error;
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(curve_discriminant curve_j_invariant curve_j_invariant_fraction

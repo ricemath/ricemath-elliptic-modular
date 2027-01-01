@@ -139,6 +139,10 @@ Port of the Rust C<modular_group> module, in the same operation order.
 
 =head1 FUNCTIONS
 
+=head2 reduce_max_steps
+
+Returns the iteration limit used by C<reduce_tau>.
+
 =head2 reduce_tau
 
 C<reduce_tau($tau)> gives a C<Reduced> object with the fields C<tau>, C<a>, C<b>, C<c>, C<d>

@@ -1582,6 +1582,94 @@ Example:
 
 
 
+=head2 curve_discriminant
+
+C<curve_discriminant($a, $b)>. Exact discriminant -16 (4 a^3 + 27 b^2), returned as a Math::BigInt.
+
+=head2 curve_j_invariant
+
+C<curve_j_invariant($a, $b)>. The j-invariant as a double.
+
+=head2 curve_j_invariant_fraction
+
+C<curve_j_invariant_fraction($a, $b)>. A list (numerator, denominator) of Math::BigInt values, reduced with positive denominator.
+
+=head2 curve_is_prime
+
+C<curve_is_prime($n)>. True exactly for primes in the unsigned 64-bit range; Miller and Rabin with twelve fixed witnesses.
+
+=head2 curve_is_on_curve
+
+C<curve_is_on_curve($a, $b, $p, $point)>. True for a reduced affine point on the curve, or infinity.
+
+=head2 curve_neg
+
+C<curve_neg($a, $b, $p, $point)>. The negative of the point.
+
+=head2 curve_add
+
+C<curve_add($a, $b, $p, $left, $right)>. The sum of two points, by the chord and tangent formulas.
+
+=head2 curve_double
+
+C<curve_double($a, $b, $p, $point)>. Twice the point.
+
+=head2 curve_scalar_mul
+
+C<curve_scalar_mul($a, $b, $p, $point, $k)>. The point k P for an unsigned 64-bit scalar.
+
+=head2 curve_point_count
+
+C<curve_point_count($a, $b, $p)>. The number of points including infinity: Legendre sum through p = 4096, baby and giant steps above it.
+
+=head2 curve_point_count_legendre
+
+C<curve_point_count_legendre($a, $b, $p)>. The number of points from the Legendre symbol sum; linear in p times the exponentiation cost.
+
+=head2 curve_point_count_bsgs
+
+C<curve_point_count_bsgs($a, $b, $p)>. The number of points by baby and giant steps in the Hasse interval, filtered with the quadratic twist. Below p = 101 it uses the Legendre sum.
+
+=head2 curve_point_count_work_len
+
+C<curve_point_count_work_len($p)>. The C-compatible number of scratch values, floor(sqrt(4 (floor(sqrt(p)) + 1) + 1) / 2) + 1. Perl count functions allocate their own arrays.
+
+=head2 frobenius_trace
+
+C<frobenius_trace($p, $count)>. The trace p + 1 - count, checked against the Hasse bound.
+
+=head2 sato_tate_angle
+
+C<sato_tate_angle($a_p, $p)>. The angle acos(a_p / (2 sqrt(p))) in radians.
+
+=head2 euler_factor
+
+C<euler_factor($a_p, $p, $good, $s)>. The reciprocal of 1 - a_p p^(-s) + p^(1 - 2s); the last term is omitted when good is 0.
+
+=head2 l_coefficients
+
+C<l_coefficients($ap, $bad)>. An array reference of a(1) through a(M), from equal-length trace and bad-prime array references. Index p - 1 holds a_p and the flag 0 or 1. Composite entries are ignored. Supply traces at 2, 3 and all bad primes.
+
+=head2 l_series
+
+C<l_series($coeffs, $s)>. A hash reference with value and tail_bound for the finite sum of a_n n^(-s), s > 3/2. The tail is infinite through s = 11/6. Above it, the bound follows the existing unproved divisor estimate 1.54 n^(1/3).
+
+=head2 l_value_at_1
+
+C<l_value_at_1($coeffs, $conductor, $root_number)>. A hash reference with value and tail_bound for the exponentially weighted sum at 1; 1 <= conductor <= 2^53, root_number is 1 or -1. The tail follows the existing coefficient estimate; root -1 gives zero.
+
+=head2 reduce_max_steps
+
+C<reduce_max_steps()>. The iteration limit used by reduce_tau, currently 1000.
+
+Curve points are array references C<[$x, $y]>; C<undef> is infinity.
+Field calls require a prime C<5 E<lt>= p E<lt> 2^62> and nonsingular
+coefficients in the signed 64-bit range. Invalid domains throw C<InvalidInput>
+with the input name. Off-curve arithmetic points are rejected. Invariant and
+coefficient overflow throws C<NoValue>; unresolved point counts after 200
+point trials throw C<NoConvergence>. Counts allocate temporary Perl arrays.
+No input point or array is modified. These functions have variable running time.
+
 =head1 ERRORS
 
 Each failure throws an object that derives from

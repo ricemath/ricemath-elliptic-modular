@@ -1839,3 +1839,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
 
+
+The [Perl curve and L-series API](../perl.md#curve-and-l-series-functions)
+exports the curve functions listed here, plus `curve_point_count_work_len` and
+`reduce_max_steps`. Perl uses array references for points (`undef` for infinity),
+Math::BigInt for exact invariants, and hash references for L-series values and tails.

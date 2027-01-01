@@ -14,7 +14,6 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | cobol | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | csharp | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
@@ -27,7 +26,6 @@ lines of finished functions.
 | perl | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | r | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | wasm | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
-=======
 | excel-xll | automorphy_factor | Requires the Reduced record from reduce_tau; the worksheet ABI has no record input. Use the returned matrix cells to compute c * tau + d. |
 | excel-xll | curve_add | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
 | excel-xll | curve_discriminant | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. Its exact 128-bit result also exceeds a number cell. |
@@ -64,4 +62,3 @@ lines of finished functions.
 | excel | automorphy_factor | The Office.js add-in calls the WebAssembly wrapper, whose automorphyFactor entry is reserved and returns BAD_CALL; it accepts no reduced-record argument. |
 | excel | reduce_max_steps | The Office.js add-in calls the WebAssembly wrapper, which exposes no reduction-step limit accessor or constant; the C size_t accessor is not exported by that ABI. |
 | excel | theta_q_max | The Office.js add-in calls the WebAssembly wrapper, which exposes no theta nome limit accessor or constant; the C double accessor is not exported by that ABI. |
->>>>>>> eab8b0842e968a77d9c38a30799f485bfe116801

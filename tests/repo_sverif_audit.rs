@@ -123,3 +123,42 @@ fn audit_build_constraints() {
         }
     }
 }
+
+/// Given retained findings, when reading their current disposition, then each has evidence or a reason.
+#[test]
+fn audit_current_sverif_dispositions() {
+    let report = repo_text("docs/sverif/report.md");
+    let followups = repo_text("docs/sverif/followups.md");
+    assert!(report.contains("## Current dispositions (open-findings repair)"));
+    for line in report.lines().filter(|line| line.starts_with("| D")) {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        if matches!(cells[2], "SKIPPED" | "n/a" | "no") {
+            let id = cells[1];
+            assert!(followups.lines().any(|line| {
+                line.starts_with(&format!("- {id}: repaired;"))
+                    && (line.contains("Evidence:") || line.contains("Reason:"))
+            }), "missing disposition for {id}");
+        }
+        assert!(!cells[3].contains("not exported"), "{}: public modules must be checked too", cells[1]);
+    }
+    for finding in ["F1", "F2", "F3", "F4"] {
+        assert!(followups.contains(&format!("- {finding}: repaired;")));
+    }
+    assert!(!followups.contains("Without the seal the probe would compile"));
+    assert!(!followups.contains("its only failing input"));
+}
+
+/// Given the negative doctest, when checking its cause, then Float also requires the private seal.
+#[test]
+fn audit_float_seal_contract() {
+    let source = repo_text("src/float.rs");
+    assert!(source.contains("mod private {"));
+    assert!(!source.contains("pub mod private"));
+    assert!(source.contains("+ private::Sealed"));
+    let private = source.split("mod private {").nth(1).unwrap();
+    let private = private.split("\n}").next().unwrap();
+    let implementations: Vec<_> = private.lines().filter(|line| line.contains("impl Sealed for")).map(str::trim).collect();
+    assert_eq!(implementations, ["impl Sealed for f32 {}", "impl Sealed for f64 {}"]);
+    assert!(source.contains("```compile_fail"));
+    assert!(source.contains("impl Float for Mine {}"));
+}

@@ -4,3 +4,4 @@ Regenerate only the Perl gap report and run focused language and coverage checks
 The full project gate is reserved for the factory under the session budget rules.
 Confirmed all assigned names are absent; use core Math::BigInt for exact field operations and bundle generated curve.tsv for standalone replay.
 - 2027-01-01T01:50:51Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: docs/worker-notes/demand-aa2a416df14c452da96e60c5db87c6b9.md, perl/t/19-curve.t, perl/t/fixtures/curve.tsv.
+Added failing standalone replay test first; implementing exact invariants, field arithmetic, and bounded point counts from the existing crate definitions.

@@ -87,10 +87,20 @@ static int complex_arg(const XLOPER12 *input, rm_elliptic_complex *value) {
     EXPORT XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other); \
     XLOPER12 *xll_##name(const XLOPER12 *input, const XLOPER12 *other) { rm_elliptic_theta v = {0}; rm_elliptic_complex z = {0}; rm_elliptic_complex q = {0}; if (!complex_arg(input, &z) || !complex_arg(other, &q)) { return finish(RM_ELLIPTIC_UNSUPPORTED, 0); } \
         int32_t code = rm_elliptic_##name(z, q, &v, NULL); const double values[] = {v.theta1.re, v.theta1.im, v.theta2.re, v.theta2.im, v.theta3.re, v.theta3.im, v.theta4.re, v.theta4.im}; return pack(code, values, sizeof(values) / sizeof(values[0])); }
+static void text(XLOPER12 *operand, XCHAR *buffer, const char *value);
+#define LIMIT(name) \
+    EXPORT XLOPER12 *xll_##name(void); \
+    XLOPER12 *xll_##name(void) { return finish(0, rm_elliptic_##name()); }
+#define STEPS(name) \
+    EXPORT XLOPER12 *xll_##name(void); \
+    XLOPER12 *xll_##name(void) { return finish(0, (double)rm_elliptic_##name()); }
+#define VERSION(name) \
+    EXPORT XLOPER12 *xll_##name(void); \
+    XLOPER12 *xll_##name(void) { static _Thread_local XCHAR buffer[256]; \
+        text(&result, buffer, rm_elliptic_##name()); return &result; }
 #define UDF(name, id, shape, help, units) shape(name)
 #include "udf_list.h"
 #undef UDF
-static void text(XLOPER12 *operand, XCHAR *buffer, const char *value);
 /* Uncertain call: the cells are rows of value, std_dev and note (one row for each output). */
 typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_elliptic_error_detail *);
 static _Thread_local XLOPER12 ucells[9];
@@ -156,6 +166,12 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL || callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     if ((module.xltype & ~(uint32_t)xlbitXLFree) != xltypeStr) { return 0; }
+#define TYPES_LIMIT "Q$"
+#define TYPES_STEPS "Q$"
+#define TYPES_VERSION "Q$"
+#define ARGS_LIMIT ""
+#define ARGS_STEPS ""
+#define ARGS_VERSION ""
 #define TYPES_ONE "QB$"
 #define TYPES_THREE "QBBB$"
 #define TYPES_TWO "QBB$"

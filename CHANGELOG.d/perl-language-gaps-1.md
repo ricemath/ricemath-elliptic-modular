@@ -1,0 +1,1 @@
+- Add the 20 Perl curve, L-series and reduction-limit functions, with standalone generated-data replay and exact integer arithmetic from core Math::BigInt.

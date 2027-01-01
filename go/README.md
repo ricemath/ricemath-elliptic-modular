@@ -1950,6 +1950,37 @@ fmt.Printf("(%.10g, %.10g)\n", v.Re, v.Im)
 
 - **Method:** It computes sigma from theta functions of the reduced lattice.
 
+### Curves
+
+The curve API uses methods on `Curve` and `CurveFp`, plus two package functions.
+It works with integer coefficients and coordinates, independently of the generic floating-point functions above.
+`NewCurve(a, b)` constructs a nonsingular rational curve with `int64` coefficients.
+`NewCurveFp(a, b, p)` constructs its reduction over a prime field, where `5 <= p < 2^62`.
+Both constructors return a value and an error.
+
+| C header function, without its prefix | Go name | Result or use |
+|---|---|---|
+| `curve_add` | `CurveFp.Add` | Adds two points. |
+| `curve_discriminant` | `Curve.Discriminant` | Returns the exact discriminant as `*big.Int`. |
+| `curve_double` | `CurveFp.Double` | Doubles a point. |
+| `curve_is_on_curve` | `CurveFp.IsOnCurve` | Tests membership, including infinity. |
+| `curve_is_prime` | `IsPrime` | Tests primality of a `uint64`. |
+| `curve_j_invariant` | `Curve.JInvariant` | Returns the j-invariant as `float64`, or an error. |
+| `curve_j_invariant_fraction` | `Curve.JInvariantFraction` | Returns the reduced numerator and denominator as `*big.Int` values, or an error. |
+| `curve_neg` | `CurveFp.Neg` | Negates a point. |
+| `curve_point_count` | `CurveFp.PointCount` | Counts points, including infinity, or returns an error. |
+| `curve_point_count_bsgs` | `CurveFp.PointCountBSGS` | Counts using baby steps and giant steps, or returns an error. |
+| `curve_point_count_legendre` | `CurveFp.PointCountLegendre` | Counts using a sum of Legendre symbols. |
+| `curve_point_count_work_len` | `PointCountWorkLen` | Returns the required length of the `[]uint64` work slice. |
+| `curve_scalar_mul` | `CurveFp.ScalarMul` | Multiplies a point by a `uint64` scalar. |
+
+`Point{X: x, Y: y}` represents an affine point; `PointInfinity` is the neutral element.
+`Add`, `Double`, `Neg` and `ScalarMul` require points on the curve; use `IsOnCurve` to check inputs.
+`PointCount` uses the Legendre sum for `p <= 4096` and otherwise uses `PointCountBSGS`.
+For the latter, pass `make([]uint64, PointCountWorkLen(p))`; `PointCountBSGS` works for `p >= 101`.
+The existing tests in `curve_test.go` replay `tests/data/curve.tsv` for invariants, point counts and the group law.
+These methods are not constant time and must not be used for cryptography.
+
 ## Errors
 
 A function that can fail returns a value and an `error`. A good call returns a nil error. The library keeps no last-error state.

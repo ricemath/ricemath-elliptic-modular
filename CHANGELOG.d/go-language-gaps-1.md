@@ -1,0 +1,1 @@
+- Document the existing Go names for all 13 C curve functions in the language coverage table, Go README and function page; remove these resolved entries from the generated Go gap list.

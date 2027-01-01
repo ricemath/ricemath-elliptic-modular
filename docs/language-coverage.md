@@ -14,3 +14,16 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | curve_add | the name is CurveFp.Add |
+| go | curve_discriminant | the name is Curve.Discriminant |
+| go | curve_double | the name is CurveFp.Double |
+| go | curve_is_on_curve | the name is CurveFp.IsOnCurve |
+| go | curve_is_prime | the name is IsPrime |
+| go | curve_j_invariant | the name is Curve.JInvariant |
+| go | curve_j_invariant_fraction | the name is Curve.JInvariantFraction |
+| go | curve_neg | the name is CurveFp.Neg |
+| go | curve_point_count | the name is CurveFp.PointCount |
+| go | curve_point_count_bsgs | the name is CurveFp.PointCountBSGS |
+| go | curve_point_count_legendre | the name is CurveFp.PointCountLegendre |
+| go | curve_point_count_work_len | the name is PointCountWorkLen |
+| go | curve_scalar_mul | the name is CurveFp.ScalarMul |

@@ -1847,6 +1847,76 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **How it fits:** Call [`l_series`](#l_series) or [`l_coefficients`](#l_coefficients) for a related step.
 
+### ellipk_batch
+
+**In plain words:** Fill a table with the values of `ellipk`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**More detail:** All rows are processed after an element error. Length errors leave the output unchanged. Successful rows retain every scalar bit.
+
+**How it fits:** Use [`ellipk`](#ellipk) for one row, or this adapter for a table.
+
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#ellipk_batch`.
+
+### ellipe_batch
+
+**In plain words:** Fill a table with the values of `ellipe`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**More detail:** All rows are processed after an element error. Length errors leave the output unchanged. Successful rows retain every scalar bit.
+
+**How it fits:** Use [`ellipe`](#ellipe) for one row, or this adapter for a table.
+
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#ellipe_batch`.
+
+### nome_batch
+
+**In plain words:** Fill a table with the values of `nome`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**More detail:** All rows are processed after an element error. Length errors leave the output unchanged. Successful rows retain every scalar bit.
+
+**How it fits:** Use [`nome`](#nome) for one row, or this adapter for a table.
+
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#nome_batch`.
+
+### parameter_from_nome_batch
+
+**In plain words:** Fill a table with the values of `parameter_from_nome`, one value for each input row.
+
+**Inputs:** Equally sized input and writable output tables of doubles.
+
+**Result:** Scalar values in input order, with NaN at failed rows.
+
+**It fails when:** Lengths differ, or a scalar call fails. The first failing row is reported.
+
+**Method:** Call the scalar function once for each row.
+
+**More detail:** All rows are processed after an element error. Length errors leave the output unchanged. Successful rows retain every scalar bit.
+
+**How it fits:** Use [`parameter_from_nome`](#parameter_from_nome) for one row, or this adapter for a table.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -1854,10 +1924,12 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
 
 
 The [Perl curve and L-series API](../perl.md#curve-and-l-series-functions)
 exports the curve functions listed here, plus `curve_point_count_work_len` and
 `reduce_max_steps`. Perl uses array references for points (`undef` for infinity),
 Math::BigInt for exact invariants, and hash references for L-series values and tails.
+
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#parameter_from_nome_batch`.
+

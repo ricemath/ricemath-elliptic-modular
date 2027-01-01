@@ -90,12 +90,14 @@ __all__ = [
     "eisenstein_e6",
     "eisenstein_e6_f32",
     "ellipe",
+    "ellipe_batch",
     "ellipe_f32",
     "ellipe_incomplete",
     "ellipe_incomplete_f32",
     "ellipf",
     "ellipf_f32",
     "ellipk",
+    "ellipk_batch",
     "ellipk_f32",
     "ellippi",
     "ellippi_f32",
@@ -147,8 +149,10 @@ __all__ = [
     "modular_discriminant",
     "modular_discriminant_f32",
     "nome",
+    "nome_batch",
     "nome_f32",
     "parameter_from_nome",
+    "parameter_from_nome_batch",
     "parameter_from_nome_f32",
     "reduce_tau",
     "reduce_tau_f32",
@@ -403,3 +407,7 @@ def euler_factor(a_p: int, p: int, good: int, s: _Real) -> float: ...
 def l_coefficients(ap: list[int], bad: list[bool]) -> list[int]: ...
 def l_series(coeffs: list[int], s: _Real) -> tuple[float, float]: ...
 def l_value_at_1(coeffs: list[int], conductor: int, root_number: int) -> tuple[float, float]: ...
+def ellipk_batch(inputs: object, output: object) -> None: ...
+def ellipe_batch(inputs: object, output: object) -> None: ...
+def nome_batch(inputs: object, output: object) -> None: ...
+def parameter_from_nome_batch(inputs: object, output: object) -> None: ...

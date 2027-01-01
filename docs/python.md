@@ -175,6 +175,10 @@ through modular transformation. Weierstrass periods are 1 and `tau`.
 | `nome_f32` | `rm_elliptic_nome_f32` | (m) → float |
 | `parameter_from_nome` | `rm_elliptic_parameter_from_nome` | (q) → float |
 | `parameter_from_nome_f32` | `rm_elliptic_parameter_from_nome_f32` | (q) → float |
+| `ellipk_batch` | `rm_elliptic_ellipk_batch` | (inputs, output) → None |
+| `ellipe_batch` | `rm_elliptic_ellipe_batch` | (inputs, output) → None |
+| `nome_batch` | `rm_elliptic_nome_batch` | (inputs, output) → None |
+| `parameter_from_nome_batch` | `rm_elliptic_parameter_from_nome_batch` | (inputs, output) → None |
 | `theta1` | `rm_elliptic_theta1` | (z, q) → complex |
 | `theta1_f32` | `rm_elliptic_theta1_f32` | (z, q) → complex |
 | `theta2` | `rm_elliptic_theta2` | (z, q) → complex |

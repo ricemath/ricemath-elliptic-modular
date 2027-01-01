@@ -14,6 +14,24 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| cobol | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| csharp | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| excel | ellipk_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel | ellipe_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel | nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel | parameter_from_nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | ellipk_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | ellipe_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| excel-xll | parameter_from_nome_batch | The C table adapters require caller-owned double buffers, lengths and a first-error index. Worksheet functions return cell values; use the corresponding scalar function for each cell or range element. |
+| fortran | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| go | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| java | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| matlab | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| perl | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| r | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
+| wasm | `*_batch` | The double-buffer table adapter belongs to the Rust, C and Python interfaces; this interface exposes the scalar mathematical functions for its own table iteration. |
 | ada | *_i64 | The forms of this language come with its own task. |
 | ada | *_ratio | The forms of this language come with its own task. |
 | ada | euler_factor_f32 | The forms of this language come with its own task. |

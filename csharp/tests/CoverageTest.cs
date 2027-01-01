@@ -13,6 +13,12 @@ internal static class CoverageTest
     /// <summary>Functions with no public method. The README names each one with its reason.</summary>
     private static readonly string[] NoMethod = { "error_kind", "error_kind_name" };
 
+    private static readonly string[] DeferredBatches = { "ellipe_batch", "ellipk_batch", "nome_batch", "parameter_from_nome_batch" };
+    private const string BatchReason = "the other languages get the batch calls with a later task";
+
+    private static bool DeferredBatch(string name, ICollection<string> names) =>
+        DeferredBatches.Contains(name) && names.Contains(name[..^"_batch".Length]);
+
     private static string Pascal(string snake) => string.Concat(snake.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
 
     // C number forms are implemented by each language in its own task.
@@ -40,6 +46,24 @@ internal static class CoverageTest
             failures.Add("coverage: found only " + names.Count + " functions in the header");
         }
 
+        // Batch deferrals name only these four functions and require their scalar functions.
+        string[] batchBases = { "ellipe", "ellipk", "nome", "parameter_from_nome" };
+        foreach (string name in DeferredBatches)
+        {
+            if (!DeferredBatch(name, batchBases) || DeferredBatch(name, Array.Empty<string>()))
+            {
+                failures.Add("coverage: batch deferral must require its scalar: " + name);
+            }
+        }
+
+        foreach (string name in new[] { "ellipk", "ellipk_f32", "unknown_batch", "ellipk_batch_extra" })
+        {
+            if (DeferredBatch(name, batchBases))
+            {
+                failures.Add("coverage: ordinary function must be checked: " + name);
+            }
+        }
+
         // Regression: exclusions require a declared base and preserve existing float coverage.
         string[] bases = { "ellipk", "euler_factor", "sato_tate_angle" };
         foreach (string form in new[] { "ellipk_ratio", "ellipk_i64", "euler_factor_f32", "sato_tate_angle_f32" })
@@ -61,6 +85,16 @@ internal static class CoverageTest
         MethodInfo[] methods = typeof(Elliptic).GetMethods(BindingFlags.Public | BindingFlags.Static);
         foreach (string name in names)
         {
+            if (DeferredBatch(name, names))
+            {
+                if (!readme.Contains("| `" + Pascal(name) + "` | " + BatchReason + " |", StringComparison.Ordinal))
+                {
+                    failures.Add("coverage: README has no batch deferral reason for " + name);
+                }
+
+                continue;
+            }
+
             string? deferred = DeferredForm(name, names);
             if (deferred != null)
             {

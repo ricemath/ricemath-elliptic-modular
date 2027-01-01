@@ -88,7 +88,14 @@ The C library has two functions that have no public C# method:
 - `rm_elliptic_error_kind` turns a status code into the error kind. The assembly calls it inside and gives you the enum `ErrorKind`.
 - `rm_elliptic_error_kind_name` gives a text for the kind. The enum has the names, so no text lookup is needed.
 
-The C header has no function that takes a slice and no function that takes a callback, so no method takes a `ReadOnlySpan` or a delegate. A call is one set of numbers in and one result out.
+C# methods evaluate one set of numbers per call. The C batch functions take caller-owned double buffers, lengths and a first-error index. Their C# methods are deferred:
+
+| Method | Reason |
+| --- | --- |
+| `EllipeBatch` | the other languages get the batch calls with a later task |
+| `EllipkBatch` | the other languages get the batch calls with a later task |
+| `NomeBatch` | the other languages get the batch calls with a later task |
+| `ParameterFromNomeBatch` | the other languages get the batch calls with a later task |
 
 ## F# example
 

@@ -67,7 +67,7 @@ NoValueError NO_VALUE
 
 The parameter `m` is `k²`, the square of the modulus `k`. Angles are in radians. Each function has an `_f32` form, for example `ellipk_f32`. It has the same inputs. It calculates in 32-bit and gives a Python `float` or `complex`.
 
-[`ellipk`](#ellipk) · [`ellipe`](#ellipe) · [`ellippi`](#ellippi) · [`ellipf`](#ellipf) · [`ellipe_incomplete`](#ellipe_incomplete) · [`ellippi_incomplete`](#ellippi_incomplete) · [`carlson_rf`](#carlson_rf) · [`carlson_rd`](#carlson_rd) · [`carlson_rc`](#carlson_rc) · [`carlson_rj`](#carlson_rj) · [`carlson_rg`](#carlson_rg) · [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) · [`jacobi_sn`](#jacobi_sn) · [`jacobi_cn`](#jacobi_cn) · [`jacobi_dn`](#jacobi_dn) · [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m) · [`jacobi_sn_any_m`](#jacobi_sn_any_m) · [`jacobi_cn_any_m`](#jacobi_cn_any_m) · [`jacobi_dn_any_m`](#jacobi_dn_any_m) · [`jacobi_am`](#jacobi_am) · [`jacobi_arcsn`](#jacobi_arcsn) · [`jacobi_arccn`](#jacobi_arccn) · [`jacobi_arcdn`](#jacobi_arcdn) · [`jacobi_epsilon`](#jacobi_epsilon) · [`jacobi_zeta`](#jacobi_zeta) · [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) · [`jacobi_sn_complex`](#jacobi_sn_complex) · [`jacobi_cn_complex`](#jacobi_cn_complex) · [`jacobi_dn_complex`](#jacobi_dn_complex) · [`nome`](#nome) · [`parameter_from_nome`](#parameter_from_nome) · [`theta1`](#theta1) · [`theta2`](#theta2) · [`theta3`](#theta3) · [`theta4`](#theta4) · [`theta1_prime`](#theta1_prime) · [`theta2_prime`](#theta2_prime) · [`theta3_prime`](#theta3_prime) · [`theta4_prime`](#theta4_prime) · [`theta_tau`](#theta_tau) · [`dedekind_eta`](#dedekind_eta) · [`eisenstein_e4`](#eisenstein_e4) · [`eisenstein_e6`](#eisenstein_e6) · [`modular_discriminant`](#modular_discriminant) · [`klein_j`](#klein_j) · [`eisenstein_e2`](#eisenstein_e2) · [`reduce_tau`](#reduce_tau) · [`weierstrass_g2`](#weierstrass_g2) · [`weierstrass_g3`](#weierstrass_g3) · [`weierstrass_p`](#weierstrass_p) · [`weierstrass_p_prime`](#weierstrass_p_prime) · [`weierstrass_zeta`](#weierstrass_zeta) · [`weierstrass_sigma`](#weierstrass_sigma) · [`curve_discriminant`](#curve_discriminant) · [`curve_j_invariant`](#curve_j_invariant) · [`curve_j_invariant_fraction`](#curve_j_invariant_fraction) · [`curve_is_on_curve`](#curve_is_on_curve) · [`curve_neg`](#curve_neg) · [`curve_double`](#curve_double) · [`curve_add`](#curve_add) · [`curve_scalar_mul`](#curve_scalar_mul) · [`curve_point_count_work_len`](#curve_point_count_work_len) · [`curve_is_prime`](#curve_is_prime) · [`curve_point_count`](#curve_point_count) · [`curve_point_count_legendre`](#curve_point_count_legendre) · [`curve_point_count_bsgs`](#curve_point_count_bsgs) · [`frobenius_trace`](#frobenius_trace) · [`sato_tate_angle`](#sato_tate_angle) · [`euler_factor`](#euler_factor) · [`l_coefficients`](#l_coefficients) · [`l_series`](#l_series) · [`l_value_at_1`](#l_value_at_1)
+[`ellipk`](#ellipk) · [`ellipe`](#ellipe) · [`ellippi`](#ellippi) · [`ellipf`](#ellipf) · [`ellipe_incomplete`](#ellipe_incomplete) · [`ellippi_incomplete`](#ellippi_incomplete) · [`carlson_rf`](#carlson_rf) · [`carlson_rd`](#carlson_rd) · [`carlson_rc`](#carlson_rc) · [`carlson_rj`](#carlson_rj) · [`carlson_rg`](#carlson_rg) · [`jacobi_sn_cn_dn`](#jacobi_sn_cn_dn) · [`jacobi_sn`](#jacobi_sn) · [`jacobi_cn`](#jacobi_cn) · [`jacobi_dn`](#jacobi_dn) · [`jacobi_sn_cn_dn_any_m`](#jacobi_sn_cn_dn_any_m) · [`jacobi_sn_any_m`](#jacobi_sn_any_m) · [`jacobi_cn_any_m`](#jacobi_cn_any_m) · [`jacobi_dn_any_m`](#jacobi_dn_any_m) · [`jacobi_am`](#jacobi_am) · [`jacobi_arcsn`](#jacobi_arcsn) · [`jacobi_arccn`](#jacobi_arccn) · [`jacobi_arcdn`](#jacobi_arcdn) · [`jacobi_epsilon`](#jacobi_epsilon) · [`jacobi_zeta`](#jacobi_zeta) · [`jacobi_sn_cn_dn_complex`](#jacobi_sn_cn_dn_complex) · [`jacobi_sn_complex`](#jacobi_sn_complex) · [`jacobi_cn_complex`](#jacobi_cn_complex) · [`jacobi_dn_complex`](#jacobi_dn_complex) · [`nome`](#nome) · [`parameter_from_nome`](#parameter_from_nome) · [`ellipk_batch`](#ellipk_batch) · [`ellipe_batch`](#ellipe_batch) · [`nome_batch`](#nome_batch) · [`parameter_from_nome_batch`](#parameter_from_nome_batch) · [`theta1`](#theta1) · [`theta2`](#theta2) · [`theta3`](#theta3) · [`theta4`](#theta4) · [`theta1_prime`](#theta1_prime) · [`theta2_prime`](#theta2_prime) · [`theta3_prime`](#theta3_prime) · [`theta4_prime`](#theta4_prime) · [`theta_tau`](#theta_tau) · [`dedekind_eta`](#dedekind_eta) · [`eisenstein_e4`](#eisenstein_e4) · [`eisenstein_e6`](#eisenstein_e6) · [`modular_discriminant`](#modular_discriminant) · [`klein_j`](#klein_j) · [`eisenstein_e2`](#eisenstein_e2) · [`reduce_tau`](#reduce_tau) · [`weierstrass_g2`](#weierstrass_g2) · [`weierstrass_g3`](#weierstrass_g3) · [`weierstrass_p`](#weierstrass_p) · [`weierstrass_p_prime`](#weierstrass_p_prime) · [`weierstrass_zeta`](#weierstrass_zeta) · [`weierstrass_sigma`](#weierstrass_sigma) · [`curve_discriminant`](#curve_discriminant) · [`curve_j_invariant`](#curve_j_invariant) · [`curve_j_invariant_fraction`](#curve_j_invariant_fraction) · [`curve_is_on_curve`](#curve_is_on_curve) · [`curve_neg`](#curve_neg) · [`curve_double`](#curve_double) · [`curve_add`](#curve_add) · [`curve_scalar_mul`](#curve_scalar_mul) · [`curve_point_count_work_len`](#curve_point_count_work_len) · [`curve_is_prime`](#curve_is_prime) · [`curve_point_count`](#curve_point_count) · [`curve_point_count_legendre`](#curve_point_count_legendre) · [`curve_point_count_bsgs`](#curve_point_count_bsgs) · [`frobenius_trace`](#frobenius_trace) · [`sato_tate_angle`](#sato_tate_angle) · [`euler_factor`](#euler_factor) · [`l_coefficients`](#l_coefficients) · [`l_series`](#l_series) · [`l_value_at_1`](#l_value_at_1)
 ### `ellipk`
 **In plain words:** Gives the quarter length of the swing path for a pendulum, in a scaled form. You need it when a problem has an ellipse shape or a large swing. The answer is the complete elliptic integral of the first kind, K.
 
@@ -721,6 +721,106 @@ print(em.parameter_from_nome(0.1))
 0.8024032982175765
 ```
 - **Method:** The ratio of theta functions, m = (theta2 / theta3) to the power 4.
+### `ellipk_batch`
+**In plain words:** Runs `ellipk` for each number of a table in one call. You need it when a loop in Python costs more than the formula.
+
+- **Call:** `ellipk_batch(inputs: Buffer, output: Buffer) -> None`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `inputs` | buffer of `float` | none | one `m` for each row | one-dimensional, native doubles |
+  | `output` | writable buffer of `float` | none | one result for each row | same length as `inputs` |
+- **Result:** `None`. Each element of `output` has the bits of `ellipk` for the same row. A row with an invalid input gets NaN.
+- **Errors:** `ValueError`: the two lengths differ. `TypeError`: a buffer is not a one-dimensional buffer of doubles, or `output` is read-only. The error of `ellipk` for the first invalid row (its `index` is set); the other rows are still written. Fix: Give two buffers of the same length; Give valid numbers.
+- **Example:**
+```python
+from array import array
+
+import pyrmathellipticmodular as em
+
+out = array("d", [0.0])
+em.ellipk_batch(array("d", [0.5]), out)
+print(out[0])
+```
+```text
+1.8540746773013717
+```
+- **Method:** The same as `ellipk`, for each element.
+### `ellipe_batch`
+**In plain words:** Runs `ellipe` for each number of a table in one call. You need it when a loop in Python costs more than the formula.
+
+- **Call:** `ellipe_batch(inputs: Buffer, output: Buffer) -> None`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `inputs` | buffer of `float` | none | one `m` for each row | one-dimensional, native doubles |
+  | `output` | writable buffer of `float` | none | one result for each row | same length as `inputs` |
+- **Result:** `None`. Each element of `output` has the bits of `ellipe` for the same row. A row with an invalid input gets NaN.
+- **Errors:** `ValueError`: the two lengths differ. `TypeError`: a buffer is not a one-dimensional buffer of doubles, or `output` is read-only. The error of `ellipe` for the first invalid row (its `index` is set); the other rows are still written. Fix: Give two buffers of the same length; Give valid numbers.
+- **Example:**
+```python
+from array import array
+
+import pyrmathellipticmodular as em
+
+out = array("d", [0.0])
+em.ellipe_batch(array("d", [0.5]), out)
+print(out[0])
+```
+```text
+1.3506438810476753
+```
+- **Method:** The same as `ellipe`, for each element.
+### `nome_batch`
+**In plain words:** Runs `nome` for each number of a table in one call. You need it when a loop in Python costs more than the formula.
+
+- **Call:** `nome_batch(inputs: Buffer, output: Buffer) -> None`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `inputs` | buffer of `float` | none | one `m` for each row | one-dimensional, native doubles |
+  | `output` | writable buffer of `float` | none | one result for each row | same length as `inputs` |
+- **Result:** `None`. Each element of `output` has the bits of `nome` for the same row. A row with an invalid input gets NaN.
+- **Errors:** `ValueError`: the two lengths differ. `TypeError`: a buffer is not a one-dimensional buffer of doubles, or `output` is read-only. The error of `nome` for the first invalid row (its `index` is set); the other rows are still written. Fix: Give two buffers of the same length; Give valid numbers.
+- **Example:**
+```python
+from array import array
+
+import pyrmathellipticmodular as em
+
+out = array("d", [0.0])
+em.nome_batch(array("d", [0.5]), out)
+print(out[0])
+```
+```text
+0.04321391826377225
+```
+- **Method:** The same as `nome`, for each element.
+### `parameter_from_nome_batch`
+**In plain words:** Runs `parameter_from_nome` for each number of a table in one call. You need it when a loop in Python costs more than the formula.
+
+- **Call:** `parameter_from_nome_batch(inputs: Buffer, output: Buffer) -> None`
+- **Inputs:**
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `inputs` | buffer of `float` | none | one `q` for each row | one-dimensional, native doubles |
+  | `output` | writable buffer of `float` | none | one result for each row | same length as `inputs` |
+- **Result:** `None`. Each element of `output` has the bits of `parameter_from_nome` for the same row. A row with an invalid input gets NaN.
+- **Errors:** `ValueError`: the two lengths differ. `TypeError`: a buffer is not a one-dimensional buffer of doubles, or `output` is read-only. The error of `parameter_from_nome` for the first invalid row (its `index` is set); the other rows are still written. Fix: Give two buffers of the same length; Give valid numbers.
+- **Example:**
+```python
+from array import array
+
+import pyrmathellipticmodular as em
+
+out = array("d", [0.0])
+em.parameter_from_nome_batch(array("d", [0.04321391826377225]), out)
+print(out[0])
+```
+```text
+0.49999999999999967
+```
+- **Method:** The same as `parameter_from_nome`, for each element.
 ### `theta1`
 **In plain words:** Tells you the value of the theta function number 1 at the point `z`. You need it when a formula for heat flow, a wave or a number problem asks for theta 1.
 

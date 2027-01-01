@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ellipk_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms
+ellipe_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms
+nome_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms
+parameter_from_nome_batch	yes	-	-	-	-			f64 table adapter; use the scalar APIs for other number forms

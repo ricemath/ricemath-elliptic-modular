@@ -1,6 +1,7 @@
 """Writes csharp/README.md. The function sections copy the plain words of docs/pages/functions.md.
 
 Run from the repository root: python3 -I csharp/tools/gen_readme.py
+Use --batch-only to update only the batch deferral table of the maintained page.
 """
 
 import pathlib
@@ -10,10 +11,42 @@ import sys
 sys.path.insert(0, "tools")
 import check_pages as cp
 
-ROOT = pathlib.Path()
-HEADER = (
-    (ROOT / "capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
+BATCH_NAMES = ("ellipe_batch", "ellipk_batch", "nome_batch", "parameter_from_nome_batch")
+BATCH_REASON = "the other languages get the batch calls with a later task"
+BATCH_SECTION = (
+    "C# methods evaluate one set of numbers per call. The C batch functions take caller-owned "
+    "double buffers, lengths and a first-error index. Their C# methods are deferred:\n\n"
+    "| Method | Reason |\n| --- | --- |\n"
+    + "\n".join(
+        "| `"
+        + "".join(part.capitalize() for part in name.split("_"))
+        + "` | "
+        + BATCH_REASON
+        + " |"
+        for name in BATCH_NAMES
+    )
 )
+
+# Update the batch section alone on a page whose other sections are maintained separately.
+if sys.argv[1:] == ["--batch-only"]:
+    page = pathlib.Path("csharp/README.md")
+    text = page.read_text(encoding="utf-8")
+    text, count = re.subn(
+        r"(?:The C header has no function that takes a slice|"
+        r"C# methods evaluate one set of numbers)"
+        r".*?(?=\n\n## F# example)",
+        lambda _: BATCH_SECTION,
+        text,
+        count=1,
+        flags=re.DOTALL,
+    )
+    if count != 1:
+        sys.exit("csharp/README.md: batch section not found")
+    page.write_text(text, encoding="utf-8")
+    sys.exit(0)
+
+ROOT = pathlib.Path()
+HEADER = (ROOT / "capi/include/ricemath_elliptic.h").read_text(encoding="utf-8").split("\n")
 FUNCS = (ROOT / cp.FUNCTIONS).read_text(encoding="utf-8").split("\n")
 URL = "https://github.com/ricemath/ricemath-elliptic-modular/tree/main/csharp"
 
@@ -36,9 +69,7 @@ for ln in HEADER:
     m = re.match(r"^[\w ]+\*? ?rm_elliptic_(\w+)\(", ln)
     if m and not m.group(1).endswith("_f32"):
         names.append(m.group(1))
-        if pend and not m.group(1).startswith(
-            ("theta_q", "reduce_max", "error_", "version")
-        ):
+        if pend and not m.group(1).startswith(("theta_q", "reduce_max", "error_", "version")):
             comments[m.group(1)] = pend
 
 # sections of functions.md by normalised name
@@ -153,9 +184,7 @@ w("0.4742156227118206 0.8804087364264624 0.9656789647459512")
 w("0.1.2")
 w("```")
 w("")
-w(
-    "The first line is K(0.5), the complete elliptic integral of the first kind at m = 0.5."
-)
+w("The first line is K(0.5), the complete elliptic integral of the first kind at m = 0.5.")
 w("")
 w("## Precision")
 w("")
@@ -208,11 +237,7 @@ w(
     "no text lookup is needed."
 )
 w("")
-w(
-    "The C header has no function that takes a slice and no function that takes a callback, "
-    "so no method takes a `ReadOnlySpan` or a delegate. A call is one set of numbers in "
-    "and one result out."
-)
+w(BATCH_SECTION)
 w("")
 w("## F# example")
 w("")
@@ -272,7 +297,7 @@ w(
 )
 w("")
 for n in names:
-    if n.startswith("error_kind"):
+    if n.startswith("error_kind") or n in BATCH_NAMES:
         continue
     key = cp.norm(n)
     w("### " + pascal_name(n))
@@ -300,12 +325,13 @@ w("Uncertain call (`Measured.Exact(x)` is an exact input):")
 w("")
 w("```csharp")
 w("Uncertain k = Elliptic.Ellipk(new Measured(0.5, 0.01));")
-w("Console.WriteLine(k.Value + \" +/- \" + k.StdDev);")
+w('Console.WriteLine(k.Value + " +/- " + k.StdDev);')
 w("```")
 w("")
 w(
     "A value within 2 standard deviations of the end of its range gives the full result and a "
-    "warning, which `ToString` shows: `3.6956373629898738 +/- 0.49446321787642633 (warning: near_limit: m)`. "
+    "warning, which `ToString` shows: `3.6956373629898738 +/- "
+    "0.49446321787642633 (warning: near_limit: m)`. "
     "A result that is unavailable has `IsAvailable` false, and reading `Value` throws an "
     "`EllipticException` with the reason. The method with the ending `Propagate` takes "
     "spans and a correlation matrix. The scope is in docs/uncertainty-scope.md "

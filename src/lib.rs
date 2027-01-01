@@ -51,6 +51,7 @@ mod float;
 mod number;
 mod numeric_slope;
 
+pub mod batch;
 pub mod complete;
 pub mod curve;
 pub mod eta;

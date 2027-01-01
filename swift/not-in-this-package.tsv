@@ -67,3 +67,7 @@ euler_factor_i64	The forms of this language come with its own task.
 sato_tate_angle_f32	The forms of this language come with its own task.
 l_series_ratio	The forms of this language come with its own task.
 l_series_i64	The forms of this language come with its own task.
+ellipk_batch	The other languages get the batch calls with a later task.
+ellipe_batch	The other languages get the batch calls with a later task.
+nome_batch	The other languages get the batch calls with a later task.
+parameter_from_nome_batch	The other languages get the batch calls with a later task.

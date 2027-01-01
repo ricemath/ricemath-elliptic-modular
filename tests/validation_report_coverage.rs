@@ -3,11 +3,12 @@
 
 use std::collections::BTreeSet;
 
+const BATCH_NOTE: &str = "batch call over caller-owned buffers; each element is the bits of the scalar function, which the report checks";
 const C_NOTE: &str = "C-library function over integers; checked against tests/data/curve.tsv by the C and language tests, a format the report does not read";
 
 /// Documented functions that are not in `docs/validation-report.json`, each with the reason.
 /// A function in this list must not be in the report, and must have a section in the pages.
-const NOT_IN_REPORT: [(&str, &str); 24] = [
+const NOT_IN_REPORT: [(&str, &str); 28] = [
     (
         "Curve::new",
         "integer curve method; checked against tests/data/curve.tsv by tests/curve.rs, a format the report does not read",
@@ -61,6 +62,10 @@ const NOT_IN_REPORT: [(&str, &str); 24] = [
     ("curve_point_count_legendre", C_NOTE),
     ("curve_point_count_work_len", C_NOTE),
     ("curve_scalar_mul", C_NOTE),
+    ("ellipk_batch", BATCH_NOTE),
+    ("ellipe_batch", BATCH_NOTE),
+    ("nome_batch", BATCH_NOTE),
+    ("parameter_from_nome_batch", BATCH_NOTE),
     (
         "Reduced::automorphy_factor",
         "a method of the result of reduce_tau; checked only by properties, it has no reference rows",

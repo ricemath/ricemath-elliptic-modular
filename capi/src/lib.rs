@@ -1,6 +1,7 @@
 //! Stateless C interface to `ricemath-elliptic-modular`.
 //! Outputs are written as each function documents; returned texts are static.
-//! Elliptic parameters use `m = k^2`. Errors leave outputs unchanged.
+//! Elliptic parameters use `m = k^2`. Scalar errors leave outputs unchanged.
+//! Batch calls fill all rows, with NaN for failed elements.
 //! The last argument `detail` of each function that can fail is null or a caller-owned
 //! [`RmEllipticErrorDetail`]; the library keeps no error between calls.
 //! Complex arithmetic methods and operators are omitted: C callers provide that
@@ -455,6 +456,76 @@ direct! { "Weierstrass g3 for periods 1 and tau, using `q = exp(2 pi i tau)` in 
 direct! { "Weierstrass p for periods 1 and tau; modular q-series use `exp(2 pi i tau)`.", rm_elliptic_weierstrass_p, rm_elliptic_weierstrass_p_f32, modular::weierstrass_p, (z: complex, tau: complex) -> complex }
 direct! { "Weierstrass p prime for periods 1 and tau; modular q-series use `exp(2 pi i tau)`.", rm_elliptic_weierstrass_p_prime, rm_elliptic_weierstrass_p_prime_f32, modular::weierstrass_p_prime, (z: complex, tau: complex) -> complex }
 direct! { "Reduce the period ratio tau to the modular fundamental domain.", rm_elliptic_reduce_tau, rm_elliptic_reduce_tau_f32, modular_group::reduce_tau, (tau: complex) -> reduced }
+
+// Table calls write successful elements and NaNs even when a scalar element fails.
+macro_rules! batch_call {
+    ($name:ident, $scalar:path, $param:literal) => {
+        /// Evaluate a table of doubles; fill all elements and return the first scalar error.
+        /// `first_error` is the failing index, or `SIZE_MAX` on success. Length errors
+        /// leave both outputs unchanged. Empty arrays may use null pointers.
+        /// # Safety
+        /// Nonempty `input` and `out` are aligned and valid for their stated lengths,
+        /// and do not overlap. `first_error` is aligned and writable for one usize.
+        /// `detail` is null or aligned and writable for one detail struct.
+        /// Outputs and detail do not overlap any other argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            input: *const f64,
+            len: usize,
+            out: *mut f64,
+            out_len: usize,
+            first_error: *mut usize,
+            detail: *mut RmEllipticErrorDetail,
+        ) -> i32 {
+            finish(
+                guard(&[$param, "len", "out", "out_len", "first_error"], || {
+                    if len != 0 {
+                        not_null(input, $param)?;
+                    }
+                    if out_len != 0 {
+                        not_null(out, "out")?;
+                    }
+                    not_null(first_error, "first_error")?;
+                    if len != out_len || len > isize::MAX as usize / core::mem::size_of::<f64>() {
+                        return Err(Fail::Kind(
+                            RM_ELLIPTIC_INVALID_INPUT,
+                            "out_len",
+                            "out_len",
+                            "input and output lengths must match and fit in isize",
+                        ));
+                    }
+                    let mut first = None;
+                    for index in 0..len {
+                        // SAFETY: The caller provides len readable doubles and index is below len.
+                        let x = unsafe { input.add(index).read() };
+                        let y = match $scalar(x) {
+                            Ok(value) => value,
+                            Err(error) => {
+                                first.get_or_insert((index, error));
+                                f64::NAN
+                            }
+                        };
+                        // SAFETY: The caller provides len writable doubles and index is below len.
+                        unsafe {
+                            out.add(index).write(y);
+                        }
+                    }
+                    // SAFETY: The caller provides one writable usize; null was checked above.
+                    unsafe {
+                        first_error.write(first.map_or(usize::MAX, |(index, _)| index));
+                    }
+                    first.map_or(Ok(()), |(_, error)| Err(Fail::Core(error)))
+                }),
+                detail,
+            )
+        }
+    };
+}
+
+batch_call! { rm_elliptic_ellipk_batch, complete::ellipk, "m" }
+batch_call! { rm_elliptic_ellipe_batch, complete::ellipe, "m" }
+batch_call! { rm_elliptic_nome_batch, nome, "m" }
+batch_call! { rm_elliptic_parameter_from_nome_batch, nome::parameter_from_nome, "q" }
 
 macro_rules! reduced_call {
     ($doc:literal, $name:ident, $f32:ident, $path:path, (tau: complex) -> complex) => {

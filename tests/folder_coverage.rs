@@ -15,6 +15,8 @@ const XLL_LIST: &str = "excel-xll/src/udf_list.h";
 /// Functions that a folder does not offer, with the reason. Each reason is on the function page.
 const CURVE_NOTE: &str = "requires exact 64-bit integer inputs, which binary64 worksheet numbers cannot preserve over the full C domain";
 
+const BATCH_NOTE: &str = "requires caller-owned double buffers, lengths and a first-error index; worksheet cells expose the scalar functions instead";
+
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
         "automorphy_factor",
@@ -36,6 +38,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "error_kind_name",
         "maps an error code to its name, takes no elliptic input",
     ),
+    ("ellipk_batch", BATCH_NOTE),
+    ("ellipe_batch", BATCH_NOTE),
+    ("nome_batch", BATCH_NOTE),
+    ("parameter_from_nome_batch", BATCH_NOTE),
     ("curve_add", CURVE_NOTE),
     ("curve_discriminant", CURVE_NOTE),
     ("curve_double", CURVE_NOTE),
@@ -203,9 +209,12 @@ fn every_exception_has_a_reason() {
 fn xll_technical_exclusions_are_documented() {
     let folder = xll_names(&read(XLL_LIST));
     let coverage = read("docs/language-coverage.md");
-    for (name, _) in EXCEPTIONS {
+    for (name, reason) in EXCEPTIONS {
         if folder.contains(*name) || matches!(*name, "error_kind" | "error_kind_name") {
             continue;
+        }
+        if *reason == BATCH_NOTE {
+            continue; // Buffer adapters have a separate check for both worksheet interfaces.
         }
         let prefix = format!("| excel-xll | {name} | ");
         let row = coverage
@@ -222,6 +231,73 @@ fn xll_technical_exclusions_are_documented() {
     }
 }
 
+/// Given buffer-only adapters, both worksheet interfaces document each exclusion.
+#[test]
+fn batch_buffer_exclusions_are_documented_and_have_scalar_calls() {
+    let coverage = read("docs/language-coverage.md");
+    let header = header_names(&read(HEADER));
+    for (language, path, folder) in [
+        ("excel", "excel/README.md", excel_names(&read(EXCEL_SOURCE))),
+        (
+            "excel-xll",
+            "excel-xll/README.md",
+            xll_names(&read(XLL_LIST)),
+        ),
+    ] {
+        let page = read(path);
+        for (name, reason) in EXCEPTIONS {
+            if *reason != BATCH_NOTE {
+                continue;
+            }
+            assert!(header.contains(*name), "stale buffer exclusion {name}");
+            assert!(
+                !folder.contains(*name),
+                "unnecessary buffer exclusion {name}"
+            );
+            let scalar = name.strip_suffix("_batch").unwrap();
+            assert!(folder.contains(scalar), "{language} lacks scalar {scalar}");
+            let prefix = format!("| {language} | {name} | ");
+            let row = coverage
+                .lines()
+                .find(|line| line.starts_with(&prefix))
+                .unwrap_or_else(|| panic!("{language} needs a coverage row for {name}"));
+            assert!(row.contains("caller-owned") && row.contains("first-error index"));
+            assert!(
+                page.contains(&format!("`{name}`")),
+                "{path} must name {name}"
+            );
+            assert!(page.contains("caller-owned") && page.contains("first-error index"));
+        }
+    }
+}
+
+/// Given the selected table calls, the benchmark page states each SIMD decision and reason.
+#[test]
+fn batch_simd_decisions_cover_selected_functions() {
+    let page = read("docs/benchmarks.md");
+    for name in ["ellipk", "ellipe", "nome", "parameter_from_nome"] {
+        let prefix = format!("| `{name}` | ");
+        let rows: Vec<_> = page
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
+        let decisions: Vec<_> = rows
+            .iter()
+            .filter_map(|line| {
+                let columns: Vec<_> = line.split('|').map(str::trim).collect();
+                (columns.len() == 5).then_some(columns)
+            })
+            .collect();
+        assert_eq!(decisions.len(), 1, "{name} needs one SIMD decision row");
+        let row = &decisions[0];
+        assert!(matches!(row[2], "Conditional" | "No for the full domain"));
+        assert!(
+            !row[3].is_empty(),
+            "{name} needs its operation-based reason"
+        );
+    }
+    assert!(page.contains("No batch speed was measured in this run."));
+}
 /// Given form-like suffixes, only names with a declared plain function are deferred.
 #[test]
 fn number_forms_require_a_plain_header_function() {

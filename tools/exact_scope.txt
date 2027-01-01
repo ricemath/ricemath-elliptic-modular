@@ -8,6 +8,7 @@ matlab/generated/+ricemath/+ellipticmodular/l_value_at_1.m
 matlab/generated/+ricemath/+ellipticmodular/reduce_max_steps.m
 matlab/generated/+ricemath/+ellipticmodular/theta_q_max.m
 matlab/src/mex_extra.h
+src/batch.rs
 src/complex.rs
 src/curve/arith.rs
 src/curve/count.rs

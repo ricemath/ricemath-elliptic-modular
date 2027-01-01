@@ -1,0 +1,15 @@
+["ellipk_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#ellipk_batch"
+
+["ellipe_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#ellipe_batch"
+
+["nome_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#nome_batch"
+
+["parameter_from_nome_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#parameter_from_nome_batch"

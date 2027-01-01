@@ -1,0 +1,26 @@
+name: batch
+module: batch
+status: implemented
+row: batch
+functions: [ellipk_batch, ellipe_batch, nome_batch, parameter_from_nome_batch]
+signatures: |
+  pub fn ellipk_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
+  pub fn ellipe_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
+  pub fn nome_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
+  pub fn parameter_from_nome_batch(input: &[f64], output: &mut [f64]) -> Result<(), BatchError>
+summary: "caller-owned tables, scalar bits, NaN on failures with the first index and error"
+fixture: values.tsv all
+formula: "output[i] is the corresponding scalar function of input[i]"
+range_note: "scalar domains unchanged; lengths must agree before writing"
+citations:
+  - source: "API definition: scalar functions define every element; no new mathematical formula"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "existing oracle fixtures replayed through singleton batches; no new fixture values"
+    test: tests/batch.rs
+  - route: P
+    what: "scalar-bit equivalence at lengths 0, 1, 63, 64, 65, 200; isolated errors; length validation"
+    test: tests/batch.rs
+types: [f64]

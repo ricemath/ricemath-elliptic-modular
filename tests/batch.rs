@@ -4,6 +4,8 @@ use ricemath_elliptic_modular::{
     batch::{self, BatchError},
 };
 
+pub mod common;
+
 type Scalar = fn(f64) -> Result<f64, Error>;
 type Batch = fn(&[f64], &mut [f64]) -> Result<(), BatchError>;
 fn calls() -> [(Scalar, Batch); 4] {
@@ -85,5 +87,23 @@ fn length_errors_do_not_write() {
             );
             assert!(output.iter().all(|x| x.to_bits() == (-7.0_f64).to_bits()));
         }
+    }
+}
+
+#[test]
+fn oracle_fixtures_through_singleton_batches() {
+    for (name, (_, batch)) in ["ellipk", "ellipe", "nome", "parameter_from_nome"]
+        .into_iter()
+        .zip(calls())
+    {
+        let report = common::replay_real::<f64, _>(name, |x, _| {
+            let mut output = [0.0];
+            match batch(&[x], &mut output) {
+                Ok(()) => Ok(output[0]),
+                Err(BatchError::Element { error, .. }) => Err(error),
+                Err(BatchError::Length { .. }) => panic!("singleton lengths agree"),
+            }
+        });
+        assert!(report.rows > 0);
     }
 }

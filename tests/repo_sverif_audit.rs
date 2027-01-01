@@ -134,12 +134,19 @@ fn audit_current_sverif_dispositions() {
         let cells: Vec<_> = line.split('|').map(str::trim).collect();
         if matches!(cells[2], "SKIPPED" | "n/a" | "no") {
             let id = cells[1];
-            assert!(followups.lines().any(|line| {
-                line.starts_with(&format!("- {id}: repaired;"))
-                    && (line.contains("Evidence:") || line.contains("Reason:"))
-            }), "missing disposition for {id}");
+            assert!(
+                followups.lines().any(|line| {
+                    line.starts_with(&format!("- {id}: repaired;"))
+                        && (line.contains("Evidence:") || line.contains("Reason:"))
+                }),
+                "missing disposition for {id}"
+            );
         }
-        assert!(!cells[3].contains("not exported"), "{}: public modules must be checked too", cells[1]);
+        assert!(
+            !cells[3].contains("not exported"),
+            "{}: public modules must be checked too",
+            cells[1]
+        );
     }
     for finding in ["F1", "F2", "F3", "F4"] {
         assert!(followups.contains(&format!("- {finding}: repaired;")));
@@ -157,8 +164,15 @@ fn audit_float_seal_contract() {
     assert!(source.contains("+ private::Sealed"));
     let private = source.split("mod private {").nth(1).unwrap();
     let private = private.split("\n}").next().unwrap();
-    let implementations: Vec<_> = private.lines().filter(|line| line.contains("impl Sealed for")).map(str::trim).collect();
-    assert_eq!(implementations, ["impl Sealed for f32 {}", "impl Sealed for f64 {}"]);
+    let implementations: Vec<_> = private
+        .lines()
+        .filter(|line| line.contains("impl Sealed for"))
+        .map(str::trim)
+        .collect();
+    assert_eq!(
+        implementations,
+        ["impl Sealed for f32 {}", "impl Sealed for f64 {}"]
+    );
     assert!(source.contains("```compile_fail"));
     assert!(source.contains("impl Float for Mine {}"));
 }

@@ -10,3 +10,4 @@ Oracle fixture replay and focused Rust tests pass; C executable and Python buffe
 Focused C regressions exposed required per-export documentation; adding the four sections and runnable examples, plus number-form index entries.
 All scalar regressions pass. Correcting C documentation layout for its parser and ensuring Python raises the active backend error class; native ctypes double buffers are covered too.
 C documentation tests, all selected scalar regressions and Rust no_std batch replay pass. Final checks cover pyo3 exports and backend exception identity; the full gate stays with the factory.
+The pyo3 release build passed. Finishing native-backend buffer checks and the final type annotation correction; no scalar algorithms or fixtures changed.

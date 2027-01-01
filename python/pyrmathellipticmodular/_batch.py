@@ -1,5 +1,7 @@
 """Table calls over one-dimensional native-double buffers, including strided views."""
 
+from __future__ import annotations
+
 import ctypes as ct
 import importlib
 import sys
@@ -27,7 +29,7 @@ for _name in __all__:
     ]
 
 
-def _view(buffer: object, *, writable: bool = False) -> memoryview:
+def _view(buffer: object, *, writable: bool = False) -> memoryview[float]:
     view = memoryview(cast("ReadableBuffer", buffer))
     if (
         view.ndim != 1
@@ -39,7 +41,8 @@ def _view(buffer: object, *, writable: bool = False) -> memoryview:
     if writable and view.readonly:
         message = "output buffer must be writable"
         raise TypeError(message)
-    return view.cast("B").cast("d") if view.c_contiguous else view
+    normalized = view.cast("B").cast("d") if view.c_contiguous else view
+    return cast("memoryview[float]", normalized)
 
 
 def _call(name: str, inputs: object, output: object) -> None:
@@ -61,7 +64,13 @@ def _call(name: str, inputs: object, output: object) -> None:
         ct.byref(index),
         ct.byref(detail),
     )
-    target[:] = memoryview(result)
+    result_view = memoryview(result)
+    if target.format in ("<d", ">d"):
+        target[:] = memoryview(ctype.from_buffer(result))
+    elif target.format == "@d":
+        target[:] = result_view.cast("B").cast("@d")
+    else:
+        target[:] = result_view
     if code:
         detail.index = index.value
         detail.set |= 4

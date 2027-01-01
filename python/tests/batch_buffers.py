@@ -1,7 +1,9 @@
 """Standalone standard-library checks of the double-buffer table interface."""
 
 import ctypes as ct
+import importlib
 import math
+import os
 import struct
 from array import array
 from collections.abc import Callable
@@ -59,6 +61,7 @@ def test_lengths_buffers_and_aliases() -> None:
         c_source = (ct.c_double * 2)(0.25, 0.5)
         c_output = (ct.c_double * 2)()
         batch(c_source, c_output)
+        batch(memoryview(c_source)[::2], memoryview(c_output)[::2])
         assert bytes(c_output) == array("d", (scalar(x) for x in c_source)).tobytes()
         source = array("d", [0.0, -7.0, 0.25, -7.0, 0.5, -7.0])
         expected = array("d", (scalar(x) for x in source[::2]))
@@ -79,3 +82,11 @@ if __name__ == "__main__":
     test_scalar_bits_and_bad_elements()
     test_lengths_buffers_and_aliases()
     print("batch buffers: PASS")
+    native_folder = os.environ.get("RICEMATH_ELLIPTIC_MODULAR_PYO3_DIR")
+    if native_folder:
+        em.__path__.append(native_folder)
+        importlib.import_module("pyrmathellipticmodular._native_pyo3")
+        importlib.reload(em)
+        test_scalar_bits_and_bad_elements()
+        test_lengths_buffers_and_aliases()
+        print("batch buffers with pyo3 backend: PASS")

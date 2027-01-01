@@ -2,3 +2,4 @@ I will inspect the existing batch implementation and its tests before changing c
 I will check the reported refurb failure and keep changes within the task scope.
 I will run focused validation only; the factory runs the full gate.
 The existing four-call implementation passes all four Rust batch tests; I am reproducing refurb and checking the C and Python interfaces before making a small fix.
+Refurb exits zero on both new Python files; its reported structured-report ValueError is not reproduced. Removed a redundant error guard to reduce wrapper complexity without changing behavior.

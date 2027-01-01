@@ -75,7 +75,6 @@ def _call(name: str, inputs: object, output: object) -> None:
     if code:
         detail.index = index.value
         detail.set |= 4
-    if code:
         package = importlib.import_module("pyrmathellipticmodular")
         error_type = getattr(package, ERRORS[(code & 255) - 1].__name__)
         raise error_type(code, detail)

@@ -4,6 +4,8 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
+use IO::Uncompress::Gunzip          qw(gunzip $GunzipError);
+use Carp                            qw(croak);
 use FindBin                         qw($Bin);
 use Math::RiceMath::EllipticModular qw(curve_discriminant curve_j_invariant
     curve_j_invariant_fraction curve_is_prime curve_is_on_curve curve_neg curve_add
@@ -11,7 +13,15 @@ use Math::RiceMath::EllipticModular qw(curve_discriminant curve_j_invariant
     curve_point_count_bsgs curve_point_count_work_len frobenius_trace sato_tate_angle
     euler_factor l_coefficients l_series l_value_at_1 reduce_max_steps);
 
-open my $fh, '<', "$Bin/fixtures/curve.tsv";
+my $data;
+gunzip "$Bin/data/curve.tsv.gz" => \$data or croak "cannot read curve data: $GunzipError";
+if ( -f "$Bin/../../tests/data/curve.tsv" ) {
+    open my $source, '<:raw', "$Bin/../../tests/data/curve.tsv";
+    my $original = do { local $/ = undef; <$source> };
+    close $source;
+    is $data, $original, 'bundled replay is byte-equal to generated curve.tsv';
+}
+open my $fh, '<', \$data;
 my @rows;
 while ( my $line = <$fh> ) {
     next if $line =~ /^\#/x;
@@ -42,7 +52,7 @@ sub replay_rows {
             my ( $a, $b, $p, $count ) = @v;
             ok curve_is_prime($p), 'reference modulus is prime';
 
-            # Keep the replay bounded: all rows use Legendre; selected rows also use baby steps.
+            # Selected small and large primes keep this replay below one minute.
             is curve_point_count_legendre( $a, $b, $p ), $count, 'Legendre count' if $p < 2000;
             if ( $p < 20 || $p >= 2000 ) {
                 is curve_point_count( $a, $b, $p ),      $count, 'point count';

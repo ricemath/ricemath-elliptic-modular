@@ -45,9 +45,9 @@ sub curve_discriminant {
 }
 
 sub curve_j_invariant_fraction {
-    my ( $aa, $bb ) = @_;
-    my ( $aa, $s )  = _sum( $aa, $bb );
-    my $n     = $aa->bpow(3)->bmul(6912);
+    my ( $aa, $bb )         = @_;
+    my ( $coefficient, $s ) = _sum( $aa, $bb );
+    my $n     = $coefficient->bpow(3)->bmul(6912);
     my $limit = Math::BigInt->new(2)->bpow(127);
     "${E}::NoValue"->throw( reason => 'the numerator does not fit in i128' )
         if $n < -$limit || $n >= $limit;

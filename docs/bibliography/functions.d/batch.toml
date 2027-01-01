@@ -13,4 +13,3 @@ method = "docs/methods/batch.md#nome_batch"
 ["parameter_from_nome_batch"]
 kind = "definition"
 method = "docs/methods/batch.md#parameter_from_nome_batch"
-

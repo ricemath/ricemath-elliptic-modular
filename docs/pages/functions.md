@@ -1846,6 +1846,8 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **How it fits:** Use [`ellipk`](#ellipk) for one row, or this adapter for a table.
 
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#ellipk_batch`.
+
 ### ellipe_batch
 
 **In plain words:** Fill a table with the values of `ellipe`, one value for each input row.
@@ -1862,6 +1864,8 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 
 **How it fits:** Use [`ellipe`](#ellipe) for one row, or this adapter for a table.
 
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#ellipe_batch`.
+
 ### nome_batch
 
 **In plain words:** Fill a table with the values of `nome`, one value for each input row.
@@ -1877,6 +1881,8 @@ These functions work on the curve y^2 = x^3 + a x + b with whole-number a and b,
 **More detail:** All rows are processed after an element error. Length errors leave the output unchanged. Successful rows retain every scalar bit.
 
 **How it fits:** Use [`nome`](#nome) for one row, or this adapter for a table.
+
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#nome_batch`.
 
 ### parameter_from_nome_batch
 
@@ -1901,5 +1907,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
+**Sources:** definition in the method page. Method: `docs/methods/batch.md#parameter_from_nome_batch`.
 

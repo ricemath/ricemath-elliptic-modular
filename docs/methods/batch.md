@@ -20,4 +20,3 @@ Calls `nome` for each input. See [nome](../benchmarks.md) for the SIMD decision.
 ## parameter_from_nome_batch
 
 Calls `parameter_from_nome` for each input. See [parameter_from_nome](../benchmarks.md) for the SIMD decision.
-

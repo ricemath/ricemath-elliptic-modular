@@ -3,3 +3,4 @@ I will resolve the coverage merge conflict using the required generated-file wor
 I will simplify the C batch tests without weakening bitwise or error checks.
 I will run focused checks for changed files; the full gate is reserved for factory validation.
 The inherited tree has no conflict markers; coverage retains batch and Excel exception rows. C batch clang-tidy passes; the reported refactor is already present. Focused Rust tests started via mw-test; next check C execution and Python lint.
+Rust batch tests pass (4 tests, 0.09 s); mw-test needed --full because affected selection incorrectly added --collect-only to cargo. C batch runs successfully and passes gcc analyzer, clang-tidy and cppcheck. Refurb 2.3.1 exits 0 on the task's Python files; ctypes buffers pass. Checking no_std, clippy and the pyo3 backend next.

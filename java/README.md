@@ -66,6 +66,15 @@ This prints `1.5707963267948966`, which is pi / 2.
 A method that takes `double` values works in double precision. A method that takes `float` values works in single precision and returns the `F32` type of the result. A call with an `int` literal picks the single precision form: write `1.0` for double precision.
 Complex numbers are the types `Complex` and `ComplexF32`. Their parts are in radians where an angle is meant, and in plain numbers otherwise.
 
+The following C forms are not in this Java package. Existing single precision methods remain checked against the C header.
+
+| C function ending or name | reason |
+| --- | --- |
+| `*_ratio` | the forms of this language come with its own task |
+| `*_i64` | the forms of this language come with its own task |
+| `euler_factor_f32` | the forms of this language come with its own task |
+| `sato_tate_angle_f32` | the forms of this language come with its own task |
+
 ## Errors
 
 A call that the library rejects throws `EllipticException`. Its `kind()` gives an `ErrorKind`. The methods `errorKind` and `errorKindName` give the kind of a status code as an `ErrorKind` and as its name, as the C library has `error_kind` and `error_kind_name`.

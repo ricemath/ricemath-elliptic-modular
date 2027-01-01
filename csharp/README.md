@@ -1288,3 +1288,14 @@ More: https://github.com/ricemath/ricemath-elliptic-modular/tree/main/csharp
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Number form coverage
+
+These C forms are not in this C# package. Existing single precision methods remain checked against the C header.
+
+| C function ending or name | reason |
+| --- | --- |
+| `*_ratio` | the forms of this language come with its own task |
+| `*_i64` | the forms of this language come with its own task |
+| `euler_factor_f32` | the forms of this language come with its own task |
+| `sato_tate_angle_f32` | the forms of this language come with its own task |

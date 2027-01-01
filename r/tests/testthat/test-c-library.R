@@ -10,11 +10,37 @@ flatten <- function(x) {
   as.numeric(x)
 }
 
+# C form exclusions require a declared base; existing single precision forms stay checked.
+deferred_form <- function(name, declared) {
+  ending <- sub("^.*(_ratio|_i64|_f32)$", "\\1", name)
+  base <- substr(name, 1, nchar(name) - nchar(ending))
+  eligible <- ending %in% c("_ratio", "_i64") ||
+    name %in% c("euler_factor_f32", "sato_tate_angle_f32")
+  eligible && base %in% declared
+}
+
+test_that("number form exclusions require their plain function", {
+  declared <- c("ellipk", "euler_factor", "sato_tate_angle")
+  for (name in c("ellipk_ratio", "ellipk_i64", "euler_factor_f32", "sato_tate_angle_f32")) {
+    expect_true(deferred_form(name, declared), label = name)
+    expect_false(deferred_form(name, character()), label = name)
+  }
+  for (name in c("ellipk", "ellipk_f32", "ellipk_ratio_extra", "unknown_ratio")) {
+    expect_false(deferred_form(name, declared), label = name)
+  }
+})
+
 test_that("each function of the header has an R function and a C result", {
   header <- readLines(file.path(root, "capi", "include", "ricemath_elliptic.h"))
   pattern <- "^[A-Za-z0-9_ ]+[ *]rm_elliptic_([a-z0-9_]+)\\(.*"
   names <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
-  values <- setdiff(names, c("theta_q_max", "reduce_max_steps", "version",
+  deferred <- vapply(names, deferred_form, logical(1), declared = names)
+  coverage <- readLines(file.path(root, "docs", "language-coverage.md"))
+  for (entry in c("*_ratio", "*_i64", "euler_factor_f32", "sato_tate_angle_f32")) {
+    expect_true(any(coverage == paste0("| r | ", entry,
+      " | The forms of this language come with its own task. |")), label = entry)
+  }
+  values <- setdiff(names[!deferred], c("theta_q_max", "reduce_max_steps", "version",
                              "error_kind", "error_kind_name"))
   expect_gt(length(values), 100)
   expect_identical(setdiff(values, getNamespaceExports("ricemathelliptic")), character())

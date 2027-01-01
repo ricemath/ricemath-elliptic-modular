@@ -6,6 +6,7 @@ import unittest
 from array import array
 
 import pyrmathellipticmodular as em
+from pyrmathellipticmodular._errors import InvalidInputError
 
 NAMES = ("ellipk", "ellipe", "nome", "parameter_from_nome")
 
@@ -24,7 +25,7 @@ class BatchBuffers(unittest.TestCase):
                     index = length // 2
                     saved = source[index]
                     source[index] = bad
-                    with self.assertRaises(Exception) as raised:
+                    with self.assertRaises(InvalidInputError) as raised:
                         batch(source, output)
                     self.assertEqual(raised.exception.index, index)
                     self.assertTrue(math.isnan(output[index]))
@@ -54,7 +55,7 @@ class BatchBuffers(unittest.TestCase):
             self.assertEqual(source[::2].tobytes(), expected.tobytes())
             self.assertEqual(source[1::2].tolist(), [-7.0] * 3)
             output = array("d", [0.0]) * 4
-            with self.assertRaises(Exception) as raised:
+            with self.assertRaises(InvalidInputError) as raised:
                 batch(array("d", [0.25, math.nan, 2.0, 0.5]), output)
             self.assertEqual(raised.exception.index, 1)
             self.assertTrue(math.isnan(output[1]) and math.isnan(output[2]))

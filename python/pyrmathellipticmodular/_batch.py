@@ -2,11 +2,15 @@
 
 import ctypes as ct
 from array import array
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from _typeshed import ReadableBuffer
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
 
-__all__ = ["ellipk_batch", "ellipe_batch", "nome_batch", "parameter_from_nome_batch"]
+__all__ = ["ellipe_batch", "ellipk_batch", "nome_batch", "parameter_from_nome_batch"]
 
 for _name in __all__:
     _fn = getattr(LIB, "rm_elliptic_" + _name)
@@ -22,18 +26,21 @@ for _name in __all__:
 
 
 def _view(buffer: object, *, writable: bool = False) -> memoryview:
-    view = memoryview(buffer)
+    view = memoryview(cast("ReadableBuffer", buffer))
     if view.ndim != 1 or view.format not in ("d", "@d", "=d") or view.itemsize != 8:
-        raise TypeError("expected a one-dimensional native-double buffer")
+        message = "expected a one-dimensional native-double buffer"
+        raise TypeError(message)
     if writable and view.readonly:
-        raise TypeError("output buffer must be writable")
+        message = "output buffer must be writable"
+        raise TypeError(message)
     return view
 
 
-def _call(name: str, input: object, output: object) -> None:
-    source, target = _view(input), _view(output, writable=True)
+def _call(name: str, inputs: object, output: object) -> None:
+    source, target = _view(inputs), _view(output, writable=True)
     if len(source) != len(target):
-        raise ValueError("input and output lengths must match")
+        message = "input and output lengths must match"
+        raise ValueError(message)
     # Copies also support readonly and strided buffers and avoid alignment and aliasing risks.
     values = array("d")
     values.frombytes(source.tobytes())
@@ -55,21 +62,21 @@ def _call(name: str, input: object, output: object) -> None:
     check(code, detail)
 
 
-def ellipk_batch(input: object, output: object) -> None:
+def ellipk_batch(inputs: object, output: object) -> None:
     """Fill output with scalar K bits; failures write NaN and raise with the first index."""
-    _call("ellipk_batch", input, output)
+    _call("ellipk_batch", inputs, output)
 
 
-def ellipe_batch(input: object, output: object) -> None:
+def ellipe_batch(inputs: object, output: object) -> None:
     """Fill output with scalar E bits; failures write NaN and raise with the first index."""
-    _call("ellipe_batch", input, output)
+    _call("ellipe_batch", inputs, output)
 
 
-def nome_batch(input: object, output: object) -> None:
+def nome_batch(inputs: object, output: object) -> None:
     """Fill output with scalar nome bits; failures write NaN and raise with the first index."""
-    _call("nome_batch", input, output)
+    _call("nome_batch", inputs, output)
 
 
-def parameter_from_nome_batch(input: object, output: object) -> None:
+def parameter_from_nome_batch(inputs: object, output: object) -> None:
     """Fill output with scalar parameter bits; failures write NaN and raise with the first index."""
-    _call("parameter_from_nome_batch", input, output)
+    _call("parameter_from_nome_batch", inputs, output)

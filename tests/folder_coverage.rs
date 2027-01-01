@@ -13,7 +13,7 @@ const EXCEL_SOURCE: &str = "excel/src/functions.ts";
 const XLL_LIST: &str = "excel-xll/src/udf_list.h";
 
 /// Functions that a folder does not offer, with the reason. Each reason is on the function page.
-const CURVE_NOTE: &str = "curve function, not yet offered in the Excel XLL (a later task); the Office.js add-in offers it";
+const CURVE_NOTE: &str = "requires exact 64-bit integer inputs, which binary64 worksheet numbers cannot preserve over the full C domain";
 
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
@@ -119,11 +119,17 @@ fn missing(header: &BTreeSet<String>, folder: &BTreeSet<String>) -> Vec<String> 
 
 /// Returns the exceptions that the folder already offers, so that they are not stale.
 ///
-/// The curve functions are an exception of the XLL only; the Office.js folder offers them.
+/// Curve exceptions apply only to the XLL; metadata exceptions apply only to Office.js.
 fn stale_exceptions(folder: &BTreeSet<String>, office_js: bool) -> Vec<String> {
     EXCEPTIONS
         .iter()
-        .filter(|(_, reason)| !(office_js && *reason == CURVE_NOTE))
+        .filter(|(name, reason)| {
+            if office_js {
+                *reason != CURVE_NOTE
+            } else {
+                !matches!(*name, "theta_q_max" | "reduce_max_steps" | "version")
+            }
+        })
         .filter(|(name, _)| folder.contains(*name))
         .map(|(name, _)| (*name).to_string())
         .collect()

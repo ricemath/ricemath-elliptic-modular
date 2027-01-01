@@ -31,6 +31,9 @@ static const char *const fixture_names[] = {
 };
 
 /* Shape metadata mirrors the ABI, not the registration coverage list. */
+#define TYPES_LIMIT "Q$"
+#define TYPES_STEPS "Q$"
+#define TYPES_VERSION "Q$"
 #define TYPES_ONE "QB$"
 #define TYPES_TWO "QBB$"
 #define TYPES_THREE "QBBB$"
@@ -144,7 +147,8 @@ static size_t split_fields(char *line, char **fields) {
 static unsigned replay_coverage(void) {
     unsigned missing = 0;
     for (size_t i = 0; i < sizeof(replay_entries) / sizeof(replay_entries[0]); ++i) {
-        if (replay_entries[i].valid == 0) { fprintf(stderr, "No valid replay: rm_elliptic_%s\n", replay_entries[i].name); ++missing; }
+        /* Metadata has no numerical fixture row; harness.c checks it against the C getters. */
+        if (strcmp(replay_entries[i].types, "Q$") != 0 && replay_entries[i].valid == 0) { fprintf(stderr, "No valid replay: rm_elliptic_%s\n", replay_entries[i].name); ++missing; }
     }
     return missing;
 }

@@ -14,3 +14,23 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel-xll | automorphy_factor | Requires the Reduced record from reduce_tau; the worksheet ABI has no record input. Use the returned matrix cells to compute c * tau + d. |
+| excel-xll | curve_add | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_discriminant | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. Its exact 128-bit result also exceeds a number cell. |
+| excel-xll | curve_double | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_is_on_curve | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_is_prime | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_j_invariant | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_j_invariant_fraction | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. Its exact 128-bit result also exceeds a number cell. |
+| excel-xll | curve_neg | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_point_count | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_point_count_bsgs | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_point_count_legendre | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_point_count_work_len | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | curve_scalar_mul | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | euler_factor | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | frobenius_trace | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | l_coefficients | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | l_series | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | l_value_at_1 | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |
+| excel-xll | sato_tate_angle | Requires exact 64-bit integer inputs; binary64 worksheet number cells cannot preserve the full C integer domain. Use the C API or the Office.js integer interface. |

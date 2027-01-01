@@ -1839,3 +1839,15 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Sources:** `dlmf` (not read yet). Method: `docs/methods/theta.md#theta_tau`.
 
+
+### Excel XLL metadata and curve coverage
+
+`ELLIPTIC.THETA_Q_MAX()` returns the direct theta-series nome modulus limit.
+`ELLIPTIC.REDUCE_MAX_STEPS()` returns the modular reduction iteration limit.
+`ELLIPTIC.VERSION()` returns the C library version as text.
+
+Curve functions require exact 64-bit integer inputs that binary64 worksheet
+number cells cannot preserve across the full C domain. The XLL has no exact
+integer text encoding; exact discriminants and fractions also need 128-bit
+results. See [language coverage](../language-coverage.md) for the individual
+exclusions and [the XLL README](../../excel-xll/README.md) for available calls.

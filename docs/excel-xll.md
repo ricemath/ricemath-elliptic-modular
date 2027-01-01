@@ -58,6 +58,9 @@ row results (use an array formula on Excel versions without dynamic arrays).
 | Excel name | Arguments, in order (units) | C function |
 |---|---|---|
 | `ELLIPTIC.ELLIPK` | `m` (dimensionless) | `rm_elliptic_ellipk` |
+| `ELLIPTIC.THETA_Q_MAX` | No arguments; direct theta-series nome modulus limit. |
+| `ELLIPTIC.REDUCE_MAX_STEPS` | No arguments; modular reduction iteration limit. |
+| `ELLIPTIC.VERSION` | No arguments; C library version as text. |
 | `ELLIPTIC.ELLIPE` | `m` (dimensionless) | `rm_elliptic_ellipe` |
 | `ELLIPTIC.CARLSON_RF` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless) | `rm_elliptic_carlson_rf` |
 | `ELLIPTIC.CARLSON_RD` | `x` (dimensionless), `y` (dimensionless), `z` (dimensionless) | `rm_elliptic_carlson_rd` |
@@ -190,9 +193,16 @@ ELLIPTIC.NOME(0.5) = 0.0432139182638
 ELLIPTIC.ELLIPK(2) = #NUM!
 ```
 
-## Curve functions (not offered yet)
+## Curve functions
 
-The C library has the curve functions (`rm_elliptic_curve_*`, `rm_elliptic_frobenius_trace`, `rm_elliptic_sato_tate_angle`, `rm_elliptic_euler_factor`, `rm_elliptic_l_coefficients`, `rm_elliptic_l_series`, `rm_elliptic_l_value_at_1`). The Excel XLL and the Office.js add-in do not offer them yet: no cell function exists for them. The scalar ones are not available yet. The functions that take a point or a list (`curve_add`, `l_coefficients`, `l_series`) need a cell range or a pair of cells for the input.
+Curve calls require exact 64-bit integer inputs. Binary64 worksheet number cells
+cannot preserve the full C integer domain, and this XLL has no integer text
+encoding. The exact discriminant and fraction results also require 128-bit
+integers. Use the C API or the Office.js integer interface for those calls.
+[Language coverage](language-coverage.md) lists each excluded function.
+
+The three metadata functions above take no arguments. `THETA_Q_MAX` and
+`REDUCE_MAX_STEPS` return numbers; `VERSION` returns text.
 
 ## Technical notes
 

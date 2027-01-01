@@ -265,3 +265,43 @@ with tempfile.TemporaryDirectory() as folder:
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn remaining_functions_have_measured_forms_or_specific_reasons() {
+    // Given the nine requested names, each has a measured form or a specific exclusion.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (module, names, has_form) in [
+        ("curve/lseries", &["euler_factor"][..], true),
+        (
+            "jacobi_complex",
+            &[
+                "jacobi_sn_cn_dn_complex",
+                "jacobi_sn_complex",
+                "jacobi_cn_complex",
+                "jacobi_dn_complex",
+            ][..],
+            true,
+        ),
+        (
+            "uncertain",
+            &["round_once", "near_limit", "seam", "require_slope"][..],
+            false,
+        ),
+    ] {
+        let list =
+            fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        for name in names {
+            let line = list
+                .lines()
+                .find(|l| l.starts_with(&format!("{name}\t")))
+                .unwrap();
+            let fields: Vec<_> = line.split('\t').collect();
+            if has_form {
+                assert_ne!(fields[3], "-", "{name}: missing measured form");
+            } else {
+                assert!(fields[8].contains("uncertain:"), "{name}: missing reason");
+                assert!(!fields[8].contains("to do"), "{name}: unfinished reason");
+            }
+        }
+    }
+}

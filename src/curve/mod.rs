@@ -21,8 +21,9 @@ mod lseries;
 pub use count::point_count_work_len;
 pub use fp::{CurveFp, Point};
 pub use lseries::{
-    LValue, euler_factor, euler_factor_f32, euler_factor_ratio, frobenius_trace, l_coefficients,
-    l_series, l_series_f32, l_series_ratio, l_value_at_1, sato_tate_angle, sato_tate_angle_f32,
+    LValue, euler_factor, euler_factor_f32, euler_factor_ratio, euler_factor_u, frobenius_trace,
+    l_coefficients, l_series, l_series_f32, l_series_ratio, l_value_at_1, sato_tate_angle,
+    sato_tate_angle_f32,
 };
 
 use crate::error::Error;

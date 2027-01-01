@@ -71,3 +71,33 @@
            05  RM-RED-D              BINARY-DOUBLE.
            05  RM-RED-ETA-ROOT       BINARY-CHAR UNSIGNED.
     05  FILLER                PIC X(7).
+
+*> Exact signed 128-bit result: hi * 2^64 + lo (not a COBOL decimal).
+       01  RM-I128.
+           05  RM-I128-LO            BINARY-DOUBLE UNSIGNED.
+           05  RM-I128-HI            BINARY-DOUBLE.
+       01  RM-FRACTION.
+           05  RM-NUM-LO             BINARY-DOUBLE UNSIGNED.
+           05  RM-NUM-HI             BINARY-DOUBLE.
+           05  RM-DEN-LO             BINARY-DOUBLE UNSIGNED.
+           05  RM-DEN-HI             BINARY-DOUBLE.
+*> rm_elliptic_point: 24 bytes on the supported 64-bit C ABI.
+*> Explicit padding after the 32-bit infinity flag aligns x and y.
+       01  RM-POINT.
+           05  RM-POINT-INFINITY     BINARY-LONG.
+           05  FILLER                PIC X(4).
+           05  RM-POINT-X            BINARY-DOUBLE UNSIGNED.
+           05  RM-POINT-Y            BINARY-DOUBLE UNSIGNED.
+       01  RM-POINT-OTHER.
+           05  RM-OTHER-INFINITY     BINARY-LONG.
+           05  FILLER                PIC X(4).
+           05  RM-OTHER-X            BINARY-DOUBLE UNSIGNED.
+           05  RM-OTHER-Y            BINARY-DOUBLE UNSIGNED.
+       01  RM-POINT-RESULT.
+           05  RM-RESULT-INFINITY    BINARY-LONG.
+           05  FILLER                PIC X(4).
+           05  RM-RESULT-X           BINARY-DOUBLE UNSIGNED.
+           05  RM-RESULT-Y           BINARY-DOUBLE UNSIGNED.
+       01  RM-L-VALUE.
+           05  RM-L-SUM              COMP-2.
+           05  RM-L-TAIL-BOUND       COMP-2.

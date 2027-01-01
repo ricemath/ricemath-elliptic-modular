@@ -10,53 +10,53 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 |---|---|---|
 | D1.1 | yes | dedekind_eta exported; fresh_dedekind_eta passes |
 | D1.2 | yes | eisenstein_e4/e6 exported (src/lib.rs:70); fresh_modular_forms compiles and passes f64+f32 |
-| D1.3 | n/a | spec eisenstein_e2.yaml is outside release 0.1 scope: PLAN.md:46 (E2 later); module exists at src/eta.rs:136 but is not exported in src/lib.rs; not checked |
+| D1.3 | yes | Public module access compiles and runs for f64 and f32 in tests/e2.rs: replay_f64, replay_f32. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
 | D1.4 | yes | ellipe exported (src/lib.rs); fresh_ellipe passes f64+f32 |
 | D1.5 | yes | ellipk exported; fresh_ellipk passes f64+f32 |
-| D1.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
+| D1.6 | yes | Public module access compiles and runs for f64 and f32 in tests/incomplete.rs: oracle_f64_and_f32. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
 | D1.7 | yes | spec jacobi.yaml: fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn (existing fresh rows) and jacobi_real_argument_grid_both_types pass in f64 and f32. Recheck 3: the sverif venv (mpmath 1.4.1) runs tools/sverif/fresh_points.py and reproduces every o value of fresh_points.tsv (no diff); 6 rows each for sn, cn, dn, am |
 | D1.8 | yes | api_callers_both_types (tests/sverif.rs) binds `jacobi_am::<T>` to `fn(T, T) -> Result<T, Error>` for f32 and f64; passes |
-| D1.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
+| D1.9 | yes | Public module access compiles and runs for f64 and f32 in tests/jacobi_any_m.rs: jacobi_any_m_routes_o_and_p. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
 | D1.10 | yes | complex Jacobi group exported (src/lib.rs:67); fresh_jacobi_complex passes f64+f32 |
-| D1.11 | n/a | spec jacobi_inverse.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/jacobi.rs:471 but is not exported in src/lib.rs; not checked |
+| D1.11 | yes | Public module access compiles and runs for f64 and f32 in tests/jacobi_inverse.rs: oracle_f64_and_f32. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
 | D1.12 | yes | klein_j exported; fresh_klein_j passes |
 | D1.13 | yes | nome exported; fresh_nome passes |
 | D1.14 | yes | parameter_from_nome exported; fresh_parameter_from_nome passes |
 | D1.15 | yes | reduce_tau and Reduced exported (src/lib.rs:71); fresh_reduce_tau passes f64+f32 |
 | D1.16 | yes | theta1-4 exported (src/lib.rs:73); fresh_theta passes f64+f32 |
-| D1.17 | n/a | spec theta_prime.yaml is outside release 0.1 scope: PLAN.md:46 (theta derivatives later); module exists at src/theta.rs:325 but is not exported in src/lib.rs; not checked |
-| D1.18 | n/a | spec theta_tau.yaml is outside release 0.1 scope: PLAN.md:30 and 44 (theta modular transformation later); module exists at src/theta.rs:402 but is not exported in src/lib.rs; not checked |
-| D1.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
-| D1.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
-| D1.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
+| D1.17 | yes | Public module access compiles and runs for f64 and f32 in tests/theta_prime.rs: oracle_and_properties. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
+| D1.18 | yes | Public module access compiles and runs for f64 and f32 in tests/theta_tau.rs: given_tau_when_evaluated_then_bounds_and_identities_hold. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
+| D1.19 | yes | Public module access compiles and runs for f64 and f32 in tests/third_kind.rs: oracle_and_properties_f64_f32. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
+| D1.20 | yes | Public module access compiles and runs for f64 and f32 in tests/weierstrass.rs: replay_f64_and_f32. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
+| D1.21 | yes | Public module access compiles and runs for f64 and f32 in tests/weierstrass_zeta.rs: oracle_replay_f64_and_f32. Root re-export absence is not API absence. See docs/sverif/repair-audit.md. |
 | D1.22 | yes | api_callers_both_types names every original-scope item from the crate root with its signature in f32 and f64; passes |
-| D1.23 | SKIPPED | shared_api_surface (four Error variants, Display text, core::error::Error, THETA_Q_MAX = 0.6, VERSION, Reduced fields) and complex_arith_both_types pass; Float sealing (a negative compile probe) was not tested, so the statement stays SKIPPED |
-| D1.24 | SKIPPED | upstream name classification is a document read, not a test; not done in this row |
-| D1.25 | SKIPPED | scope reconciliation is a document read, not a test; not done in this row |
+| D1.23 | yes | shared_api_surface and complex_arith_both_types pass; cargo test --offline --locked --doc float passes the negative doctest; repo_sverif_audit::audit_float_seal_contract checks the private supertrait and its only two implementations. The incomplete doctest alone is not a seal-specific proof. |
+| D1.24 | yes | Repository upstream-name read completed: docs/sverif/repair-audit.md gives each recorded name, parameter/nome convention and kleinj normalization. sverif: 40 tests pass before the extra generated batch. |
+| D1.25 | yes | Scope reconciled in docs/sverif/repair-audit.md: PLAN.md records the original release; public modules expose extensions tested by 15 passing integration tests. Historical later-list mismatch remains explicitly recorded; no scope change made. |
 | D1.26 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` finds no code hit |
 | D2.1 | yes | fresh_dedekind_eta (tests/sverif.rs), 5 fresh rows, bound 64 eps scale |
 | D2.2 | yes | fresh_modular_forms: 6 fresh rows each for eisenstein_e4 and eisenstein_e6 in fresh_points.tsv |
-| D2.3 | n/a | spec eisenstein_e2.yaml is outside release 0.1 scope: PLAN.md:46 (E2 later); module exists at src/eta.rs:136 but is not exported in src/lib.rs; not checked |
+| D2.3 | SKIPPED | Existing independent reference replay passes in tests/e2.rs (replay_f64, replay_f32); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
 | D2.4 | yes | fresh_ellipe, 4 fresh rows |
 | D2.5 | yes | fresh_ellipk, 4 fresh rows |
-| D2.6 | n/a | spec incomplete.yaml is outside release 0.1 scope: PLAN.md:44-45 (incomplete integrals later); module exists at src/complete.rs:226-342 but is not exported in src/lib.rs; not checked |
+| D2.6 | SKIPPED | Existing independent reference replay passes in tests/incomplete.rs (oracle_f64_and_f32); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
 | D2.7 | yes | fresh_jacobi_sn, fresh_jacobi_cn, fresh_jacobi_dn, fresh_jacobi_am pass in f64 and f32 on the fresh rows of tests/sverif/generated/fresh_points.tsv. Recheck 3: mpmath 1.4.1 (venv) regenerates the same o values; scipy 1.18.1 agrees with mpmath on the 32 real rows within 1.01 eps times scale (route X) |
 | D2.8 | yes | fresh_jacobi_am, 6 fresh rows |
-| D2.9 | n/a | spec jacobi_any_m.yaml is outside release 0.1 scope: PLAN.md:44-45 (m outside [0,1] later); module exists at src/jacobi.rs:304 but is not exported in src/lib.rs; not checked |
+| D2.9 | SKIPPED | Existing independent reference replay passes in tests/jacobi_any_m.rs (jacobi_any_m_routes_o_and_p); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
 | D2.10 | yes | fresh_jacobi_complex: 10 fresh rows each for sn, cn, dn complex |
-| D2.11 | n/a | spec jacobi_inverse.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/jacobi.rs:471 but is not exported in src/lib.rs; not checked |
+| D2.11 | SKIPPED | Existing independent reference replay passes in tests/jacobi_inverse.rs (oracle_f64_and_f32); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
 | D2.12 | yes | fresh_modular_forms: 6 modular_discriminant rows; fresh_klein_j 5 rows |
 | D2.13 | yes | fresh_nome, 3 fresh rows |
 | D2.14 | yes | fresh_parameter_from_nome, 3 fresh rows |
 | D2.15 | yes | fresh_reduce_tau: 10 fresh rows (matrix and eta root checked) |
 | D2.16 | yes | fresh_theta: 12 fresh rows each for theta1-4 |
-| D2.17 | n/a | spec theta_prime.yaml is outside release 0.1 scope: PLAN.md:46 (theta derivatives later); module exists at src/theta.rs:325 but is not exported in src/lib.rs; not checked |
-| D2.18 | n/a | spec theta_tau.yaml is outside release 0.1 scope: PLAN.md:30 and 44 (theta modular transformation later); module exists at src/theta.rs:402 but is not exported in src/lib.rs; not checked |
-| D2.19 | n/a | spec third_kind.yaml is outside release 0.1 scope: PLAN.md:44-47 (no plan row names it); module exists at src/complete.rs:373-480 but is not exported in src/lib.rs; not checked |
-| D2.20 | n/a | spec weierstrass.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:287-385 but is not exported in src/lib.rs; not checked |
-| D2.21 | n/a | spec weierstrass_zeta.yaml is outside release 0.1 scope: PLAN.md:35 and 44 (Weierstrass later); module exists at src/modular.rs:440-457 but is not exported in src/lib.rs; not checked |
+| D2.17 | SKIPPED | Existing independent reference replay passes in tests/theta_prime.rs (oracle_and_properties); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
+| D2.18 | SKIPPED | Existing independent reference replay passes in tests/theta_tau.rs (given_tau_when_evaluated_then_bounds_and_identities_hold); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
+| D2.19 | SKIPPED | Existing independent reference replay passes in tests/third_kind.rs (oracle_and_properties_f64_f32); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
+| D2.20 | SKIPPED | Existing independent reference replay passes in tests/weierstrass.rs (replay_f64_and_f32); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
+| D2.21 | SKIPPED | Existing independent reference replay passes in tests/weierstrass_zeta.rs (oracle_replay_f64_and_f32); a separate fresh batch disjoint from those extension tables was not established. Reason and coverage limit in followups.md; this is not an absent implementation. |
 | D2.22 | yes | conventions_both_types: K(1/2) matches Gamma(1/4)^2/(4 sqrt(pi)) (m = k squared); theta3 with q = exp(i pi tau) matches the q-series; j = 1728 E4^3/(E4^3-E6^2); Delta = eta^24, f64 and f32. Negative-real q from both sides was not tested |
-| D2.23 | SKIPPED | source audit of the algorithms, not a test; not done in this row |
+| D2.23 | yes | Implementation read against C1 and C5-C9 recorded per function group in docs/sverif/repair-audit.md, including stopping conditions and the reasons for caps. cargo test --offline --locked -j 2 --test sverif: 40 passed before additional generated points. |
 | D3.1 | yes | k_e_edges_both_types, nome_edges_both_types and jacobi_real_argument_grid_both_types (u and m grid of sn, cn, dn, am: NaN, infinities, m outside [0,1], m=0, m=1, 1-eps, tiny and large u) pass in f64 and f32; signatures of other functions stay under F3 |
 | D3.2 | yes | k_e_edges_both_types passes f64+f32 (K(1) NoValue, E(1)=1, m>1 and nonfinite InvalidInput, tiny, very negative, 1-eps) |
 | D3.3 | yes | nome_edges_both_types passes f64+f32 (0, neighbours of 1/2, 1, q=0.9, out-of-domain InvalidInput m or q) |
@@ -65,16 +65,16 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D3.6 | yes | theta_edges_both_types, theta_nonfinite and theta_nome_limit pass |
 | D3.7 | yes | theta_large_z_both_types passes f64+f32 (shifts by n*pi up to n=20, sign and phase kept) |
 | D3.8 | yes | fresh_reduction / modular_edges_both_types pass (edge tau) |
-| D3.9 | SKIPPED | unchanged: Unsupported tau witness exists (error_witnesses_both_types); no public NoConvergence witness was found |
+| D3.9 | SKIPPED | error_witnesses_both_types proves Unsupported at the matrix limit. No public 1000-step reduction-cap witness was established; source inspection and sampling do not prove unreachability. See repair-audit.md. |
 | D3.10 | yes | modular_edges_both_types passes |
 | D3.11 | yes | paired_precision_range_edges passes |
 | D3.12 | yes | error_witnesses_both_types: InvalidInput, Unsupported and NoValue have public inputs; NoConvergence reachability is reported unresolved (no witness found) |
-| D3.13 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D3.14 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D3.15 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D3.16 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D3.17 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D3.18 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D3.13 | SKIPPED | Focused tests/incomplete.rs and tests/third_kind.rs replay/property checks pass in both types; the exact full boundary grid in the statement was not established by this replay. See individual disposition in followups.md. |
+| D3.14 | SKIPPED | Focused tests/jacobi_any_m.rs replay/property checks pass in both types; the extreme-negative-m loss bound requires a dedicated independently conditioned sweep. See individual disposition in followups.md. |
+| D3.15 | SKIPPED | Focused tests/jacobi_inverse.rs replay/property checks pass in both types; the full singular-endpoint matrix of the statement was not separately established. See individual disposition in followups.md. |
+| D3.16 | SKIPPED | Focused tests/theta_tau.rs replay/property checks pass in both types; natural public inputs exhausting exactly 64 transformations or 200 terms were not established; injecting a lower cap would change the method under test. See individual disposition in followups.md. |
+| D3.17 | yes | Focused tests/weierstrass.rs and tests/weierstrass_zeta.rs replay/property checks pass in both types; existing pole, origin, nonfinite and reference cases pass. See individual disposition in followups.md. |
+| D3.18 | SKIPPED | Focused tests/e2.rs and tests/theta_prime.rs replay/property checks pass in both types; public inputs exhausting each declared cap were not established; private term-limit tests are not public witnesses. See individual disposition in followups.md. |
 | D4.1 | yes | k_e_identities_both_types passes f64+f32 (K rises, E falls on 39 points); k_e_edges_both_types checks K(0)=E(0)=pi/2 and E(1)=1 |
 | D4.2 | yes | k_e_identities_both_types passes f64+f32 (Legendre relation on 39 points) |
 | D4.3 | yes | properties test: parameter_from_nome(nome(m)) = m for 49 grid points (real m only) |
@@ -85,15 +85,15 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D4.8 | yes | eta_identities_both_types passes f64+f32 (eta(tau+1), eta(-1/tau), eta(i) against libm tgamma); the root is checked in fresh_reduction |
 | D4.9 | yes | modular_identities (modular_properties_both_types) passes |
 | D4.10 | yes | eta_identities_both_types passes f64+f32 (Delta=eta^24, 1728 Delta=E4^3-E6^2) |
-| D4.11 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.12 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.13 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.14 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.15 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.16 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.17 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.18 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
-| D4.19 | SKIPPED | the functions of this statement are not exported in src/lib.rs (outside release 0.1 scope, see F2); the task allows tests for implemented functions only; no test written |
+| D4.11 | yes | Existing property tests run successfully for both types: tests/incomplete.rs::defining_properties; third_kind::oracle_and_properties_f64_f32. These call public modules; no export change is needed. |
+| D4.12 | yes | Existing property tests run successfully for both types: tests/third_kind.rs::oracle_and_properties_f64_f32. These call public modules; no export change is needed. |
+| D4.13 | yes | Existing property tests run successfully for both types: tests/jacobi_any_m.rs::jacobi_any_m_routes_o_and_p. These call public modules; no export change is needed. |
+| D4.14 | yes | Existing property tests run successfully for both types: tests/jacobi_inverse.rs::defining_properties. These call public modules; no export change is needed. |
+| D4.15 | yes | Existing property tests run successfully for both types: tests/e2.rs::quasi_modular_transformations_and_value_at_i; ramanujan_identity_and_e4_at_i. These call public modules; no export change is needed. |
+| D4.16 | yes | Existing property tests run successfully for both types: tests/theta_prime.rs::oracle_and_properties. These call public modules; no export change is needed. |
+| D4.17 | yes | Existing property tests run successfully for both types: tests/theta_tau.rs::given_tau_when_evaluated_then_bounds_and_identities_hold. These call public modules; no export change is needed. |
+| D4.18 | yes | Existing property tests run successfully for both types: tests/weierstrass.rs::replay_f64_and_f32. These call public modules; no export change is needed. |
+| D4.19 | yes | Existing property tests run successfully for both types: tests/weierstrass_zeta.rs::lattice_identities_and_origin. These call public modules; no export change is needed. |
 | D4.20 | yes | complex_ops_both_types passes f64+f32 (conj, abs, sqrt branch, exp/ln, scaled division near MAX/2) |
 | D5.1 | yes | capi/tests/smoke.c values/values_f32 call every exported function in f64 and f32; capi/tests/replay.rs replays fixtures through C |
 | D5.2 | yes | smoke.c: errors/errors_f32, details, kinds (invalid_input, no_value, null_pointer, unsupported from real calls, low byte rule, name loop); no_convergence, panic, unknown_error only via replay.rs status codes and the name loop (defensive kinds not reachable from a caller) |
@@ -106,18 +106,18 @@ Route O: mpmath 1.4.1 via the sverif venv (`python -I`); the fresh points were g
 | D5.9 | yes | python/tests/test_part1.py test_surface (names, arguments, ctypes argtypes), test_core_bits (bits f64 and f32 against C), test_part2.py |
 | D5.10 | yes | python/tests/test_part1.py test_error (InvalidInputError), test_error_class_per_kind (all seven classes via _errors.check; kinds 3 to 7 are not reachable from real calls, so the status is fed to check directly), test_part2.py (UnsupportedError), test_missing_library |
 | D5.11 | yes | inventory by path read: capi, wasm, go pure, go cgo, python ctypes have tests; no pyo3 or SIMD tests on the base (deferred, no defect) |
-| D5.12 | yes | fresh ellipk input 0.123456789: capi/tests/replay.rs shared_fresh_inputs_c_equals_core (C vs core), python test_shared_fresh_input_python_equals_c (Python vs C), wasm/tests/replay.mjs (call vs named, f64 and f32). Go chain: SKIPPED, its files are outside this row scope |
-| D6.1 | yes | `cargo test --offline --test sverif audit_public_docs` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: each of the 23 exported functions (the `pub use` lines of src/lib.rs) has a rustdoc block with `# Errors`, `# Examples` and a domain statement (finite, `[0, 1]`, `Im tau`, `|q|` or nome), and a spec in spec/ names it; every spec has `citations:`. The docs state the dimensionless parameter `m = k^2` (for example src/nome.rs). Binding docs (docs/c-api.md, go.md, python.md, wasm.md, perl.md, matlab.md, excel.md): SKIPPED, not read item by item; they are outside the files of this row |
-| D6.2 | yes | `cargo test --offline --test sverif audit_f32_policy` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: outside src/float.rs, `.to_f64()` occurs only as a sort key (`total_cmp`, src/complete.rs:425), a sign test (`is_sign_negative`, src/complex.rs:232), an integer matrix entry (`matrix_integer`, src/modular_group.rs:189-211) and two `let lift` lines (src/modular.rs:316 and 397, Weierstrass code, not exported). All other arithmetic is in the caller type `T`; f64 constants enter through `T::from_f64` (one rounding). spec/weierstrass_zeta.yaml range_note says `f32 uses f64 intermediates`, which agrees with the lift: no policy conflict |
-| D6.3 | yes | `cargo test --offline --doc` prints `test result: ok. 74 passed; 0 failed; 0 ignored`; examples/validation_report.rs exists. C, Node, Go and Python examples: SKIPPED, not run in this row |
-| D6.4 | yes | `cargo test --offline --test sverif audit_citations` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: each `read:` line in spec/ is `read: none` (56) and each locator is `missing` (38) or says that the source was not read (18), as AGENTS.md section 4 requires; no equation or page number is written. The j normalization `j(i) = 1728` is stated in src/modular.rs:233 and the theta cutoff in `THETA_Q_MAX`. Agreement of units, cutoff, j normalization and errors in the binding docs: SKIPPED, the binding docs are outside the files of this row |
-| D6.5 | yes | `cargo test --offline --test sverif audit_later_list` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: no later spec (eisenstein_e2, weierstrass, theta_prime, theta_tau, third_kind, incomplete, jacobi_any_m, jacobi_inverse) is in a `pub use` line of src/lib.rs; examples/validation_report.rs names no pyo3 or SIMD binding. Stale exclusion found: PLAN.md:44-47 lists "the Python package (its own repository)" and "other languages" as later, but python/, go/, perl/, matlab/, excel/, capi/ and wasm/ exist on this base (finding F4, documentation only) |
+| D5.12 | yes | shared_fresh_inputs_c_equals_core passes; Go TestSharedFreshEllipk passes f64/f32 through pure Go and cgo/C for 0.123456789; Python test_shared_fresh_input_python_equals_c passes; wasm replay checks the same input through named and indexed calls. This is equality at shared inputs, not universal Go bit identity. |
+| D6.1 | yes | Rust audit_public_docs passes. Binding domain, unit, cutoff and precision documents were read against Rust; repair-audit.md records the C amplitude unit correction and the historical scope discrepancy. |
+| D6.2 | yes | sverif::audit_f32_policy passes on the current source, checking permitted conversion uses. Public extension modules are available through their module paths; the old root-export-based exclusion is withdrawn. The unchanged numerical code is exercised by the extension replay tests for both precisions. |
+| D6.3 | yes | The Float doctest, capi/examples/example.c, wasm/js/example.mjs, python/examples/example.py and Go Example tests pass. Commands and output descriptions are in repair-audit.md and followups.md. |
+| D6.4 | yes | audit_citations passes and preserves the existing provenance. Binding conventions were read; repair-audit.md records the discrepancy and correction. No outside mathematical source was read in this repair. |
+| D6.5 | yes | audit_later_list preserves the historical PLAN.md exclusion and checks root re-exports only. repair-audit.md corrects the earlier inference: public modules expose extensions and bindings exist; later-list wording remains a documented historical discrepancy. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py` prints `check_fixtures: 7 files match tests/fixtures/MANIFEST`; fresh points come from tools/sverif/fresh_points.py (route O, mpmath), not from crate calls |
 | D7.2 | yes | `cargo test --offline --test sverif audit_tolerances` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: the fixture `k` (column k of tests/fixtures/values.tsv and values_f32.tsv) is a power of two, at least 16, per function and second input, by the header rule (smallest power of two at or above 4 times the largest float-mirror error). It is 16, 32 or 64, except the separate m near 1 groups of jacobi_cn (512, 131072) and jacobi_dn (512, 65536). The fresh-row bound `K = 64` of tests/sverif.rs is at least the smallest fixture k of each function, and no k above 64 occurs outside those two endpoint groups, so the endpoint groups stay separate and no bound was widened from a crate failure. Routes O and X use the tests/common helpers (`|y - o| <= k eps scale`; `|y - x| <= k eps scale + |x - o|`). The doc comment of `K` said "largest k (16)", which was wrong; this row corrects it |
 | D7.3 | yes | `grep -rnE "#\[ignore" tests src` finds no hit; `should_panic` occurs only in tests/replay_guard.rs and tests/fixtures.rs; `cargo test --offline --test sverif -- --ignored` prints `0 passed; 0 failed; 0 ignored; 31 filtered out` (recheck 2) |
 | D7.4 | yes | `cargo build --offline --no-default-features --target thumbv7em-none-eabihf` prints `Finished`; Cargo.toml [dependencies] holds `libm = "0.2"` only; `grep -rn unsafe src` finds only the forbid line. `cargo test --offline --test sverif audit_build_constraints` prints `test result: ok. 1 passed; 0 failed; 0 ignored`: no allocation token (Vec, vec!, Box, String, format!, to_string, to_owned, alloc::, Rc, Arc, HashMap, BTreeMap) and no `unsafe ` in the library part of src/*.rs (the `#[cfg(test)]` modules are excluded); Cargo.toml has `publish = false`, no [dev-dependencies], and `libm = "0.2"` as the only dependency; each of the 6 `unsafe {` blocks of capi/src/lib.rs has a `SAFETY:` comment in the 3 lines above it; wasm/src/lib.rs uses `unsafe` only in `#[unsafe(no_mangle)]` attributes |
 | D7.5 | yes | `TMPDIR=/tmp/sverif-627b bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. A first run with TMPDIR inside the checkout failed in the Octave package test (out_dir must be outside the checkout); that was a TMPDIR choice, not a code fault |
-| D7.6 | SKIPPED | applies to the SVERIF-1 change, not to this row |
+| D7.6 | SKIPPED | Historical SVERIF-1 submission/commit criterion; this repair cannot retroactively establish evidence for a different change. Current repair has a failing-before/passing-after documentation regression and its own changelog entry. |
 
 ## Checks run
 
@@ -175,3 +175,19 @@ F4 (grade B, open, documentation only): PLAN.md:44-47 names "the Python package 
 
 
 SVERIF: B 2026-12-07 d9c0d0b
+
+## Current dispositions (open-findings repair)
+
+This section and the updated statement rows supersede earlier descriptions of the
+current API. No new grade is assigned. F1 retains its fresh original-scope proof;
+F2's claim that absent root re-exports prevent testing is repaired by public-module
+integration tests. F3 has repaired source/doc/binding evidence and individually
+recorded limits for statements not fully proved. F4 is documented as a historical
+PLAN.md mismatch; changing that plan is outside this repair's named file set.
+Every unresolved statement has a separate reason in followups.md. A recorded
+reason is a disposition, not a claim that the mathematical criterion passed.
+
+See [repair-audit.md](repair-audit.md) for the name/scope/source read, binding
+conventions, and corrections to the old NoConvergence and Float claims.
+The additional generated real-input batch uses mpmath 1.3.0 at 60 digits and
+SciPy 1.16.3, with seed 20270101; no reference value was typed by hand.

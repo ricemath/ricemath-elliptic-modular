@@ -25,7 +25,7 @@ cobc -x -free -I cobol/copybooks -o pendulum cobol/examples/pendulum.cob rm_cobo
 ```
 
 The folder `cobol/copybooks` holds `RMELLIPT.cpy`. Put `COPY RMELLIPT.` in the WORKING-STORAGE SECTION of your program. It gives you the status codes and the record layouts of the C library.
-The file `cobol/shim/rm_cobol.c` holds a few small C functions. You need it only for the functions that take a complex number (see Inputs and results).
+The file `cobol/shim/rm_cobol.c` holds a few small C functions. You need it for functions that take a complex number or a curve point by value (see Inputs and results).
 
 ## Example
 
@@ -104,7 +104,7 @@ The last input of each function is the error record `RM-ERROR-DETAIL`. You can g
 
 ## Inputs and results
 
-- Each input is one number. To use a list of numbers, call the function in a loop.
+- Most functions take scalar inputs. The L-series functions also take arrays, as shown below.
 - A `double` is a `COMP-2` item. A `float` is a `COMP-1` item. An integer has the width of the C type: `BINARY-LONG` for 32 bits, `BINARY-DOUBLE` for 64 bits.
 - A real number goes `BY VALUE`. A result and the error record go `BY REFERENCE`. Take the status with `RETURNING`.
 - A complex number is two `COMP-2` items, real part first (`RM-COMPLEX` in the copybook). COBOL cannot pass a C struct by value. For these functions, CALL the function of the same name with the prefix `rmc_` instead of `rm_elliptic_`, for example `rmc_theta3`. It takes the complex inputs `BY REFERENCE`. These wrappers are in `cobol/shim/rm_cobol.c`. They exist for `dedekind_eta`, `eisenstein_e2`, `eisenstein_e4`, `eisenstein_e6`, `modular_discriminant`, `klein_j`, `weierstrass_g2`, `weierstrass_g3`, `weierstrass_p`, `weierstrass_p_prime`, `weierstrass_zeta`, `weierstrass_sigma`, `theta1` to `theta4`, `theta1_prime` to `theta4_prime`, `theta_tau`, `jacobi_sn_complex`, `jacobi_cn_complex`, `jacobi_dn_complex`, `jacobi_sn_cn_dn_complex`, `reduce_tau` and `automorphy_factor`.
@@ -590,3 +590,285 @@ replays `tests/data/uncertain_reference.tsv`.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-elliptic-modular/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Curves over finite fields and L-series
+
+These calls use the C library directly except for point inputs. Link the same
+`rm_cobol.o` as in the install example. The five `rmc_curve_*` helpers take point
+records by reference and pass their values to the corresponding
+`rm_elliptic_curve_*` functions. They do not calculate the result themselves.
+
+`COPY RMELLIPT.` supplies these additional output records:
+
+- `RM-I128`: unsigned `RM-I128-LO` and signed `RM-I128-HI`, each 64 bits.
+  The exact integer is `HI * 2^64 + LO`; do not read the record as a decimal item.
+- `RM-FRACTION`: numerator `RM-NUM-LO`, `RM-NUM-HI`, then denominator
+  `RM-DEN-LO`, `RM-DEN-HI`, in the same integer layout. The denominator is positive.
+- `RM-POINT`, `RM-POINT-OTHER`, `RM-POINT-RESULT`: a 32-bit infinity flag,
+  four padding bytes, then unsigned 64-bit coordinates `X` and `Y`.
+  A flag of 0 means an affine point; 1 means infinity and ignores the coordinates.
+  Use coordinates less than `p`. The copybook follows the 64-bit C ABI, like
+  `RM-REDUCED` and the error record.
+- `RM-L-VALUE`: two `COMP-2` fields, `RM-L-SUM` and `RM-L-TAIL-BOUND`.
+  The second field bounds the omitted terms.
+
+The following CALL forms use these working-storage items in addition to the copybook.
+The fixed array capacities are examples. Check the required length before each call;
+use `ALLOCATE` and a based record when a larger work buffer is needed.
+On this ABI, `size_t` is an unsigned `BINARY-DOUBLE`.
+
+```cobol
+01 WS-A          BINARY-DOUBLE.
+01 WS-B          BINARY-DOUBLE.
+01 WS-P          BINARY-DOUBLE UNSIGNED.
+01 WS-K          BINARY-DOUBLE UNSIGNED.
+01 WS-COUNT      BINARY-DOUBLE UNSIGNED.
+01 WS-TRACE      BINARY-DOUBLE.
+01 WS-N          BINARY-DOUBLE UNSIGNED.
+01 WS-LEN        BINARY-DOUBLE UNSIGNED.
+01 WS-STATUS     BINARY-LONG.
+01 WS-FLAG       BINARY-LONG.
+01 WS-GOOD       BINARY-LONG.
+01 WS-ROOT       BINARY-LONG.
+01 WS-S          COMP-2.
+01 WS-REAL       COMP-2.
+01 WS-WORK.
+   05 WS-WORD    BINARY-DOUBLE UNSIGNED OCCURS 8192 TIMES.
+01 WS-AP.
+   05 WS-AP-VALUE BINARY-DOUBLE OCCURS 120 TIMES.
+01 WS-BAD.
+   05 WS-BAD-VALUE BINARY-CHAR UNSIGNED OCCURS 120 TIMES.
+01 WS-COEFFICIENTS.
+   05 WS-COEFF   BINARY-DOUBLE OCCURS 120 TIMES.
+```
+
+All status-returning calls below use `RETURNING WS-STATUS`. Check that it is
+`RM-OK` before reading the output. The final argument is `RM-ERROR-DETAIL`, or
+`BY REFERENCE OMITTED` when details are not needed. The prime predicate and work
+length helper return their values directly and take no error record.
+The curve is `y^2 = x^3 + a*x + b`. A singular curve fails; finite-field calls
+also require a supported prime and a nonsingular reduction.
+These routines serve numerical work and are not constant time.
+
+### curve_discriminant
+
+Gives the exact discriminant in `RM-I128`. It can fail if an integer intermediate
+does not fit in signed 128 bits.
+
+```cobol
+CALL STATIC "rm_elliptic_curve_discriminant" USING
+    BY VALUE WS-A WS-B BY REFERENCE RM-I128 RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_j_invariant
+
+Gives the j-invariant as a double in `WS-REAL`.
+
+```cobol
+CALL STATIC "rm_elliptic_curve_j_invariant" USING
+    BY VALUE WS-A WS-B BY REFERENCE WS-REAL RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_j_invariant_fraction
+
+Gives the reduced exact j-invariant in `RM-FRACTION`. Integer overflow is an error.
+
+```cobol
+CALL STATIC "rm_elliptic_curve_j_invariant_fraction" USING
+    BY VALUE WS-A WS-B BY REFERENCE RM-FRACTION RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_is_on_curve
+
+Sets `WS-FLAG` to 1 when `RM-POINT` belongs to the curve, or 0 otherwise.
+Infinity belongs to the curve. The helper calls `rm_elliptic_curve_is_on_curve`.
+
+```cobol
+CALL STATIC "rmc_curve_is_on_curve" USING
+    BY VALUE WS-A WS-B WS-P BY REFERENCE RM-POINT WS-FLAG RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_neg
+
+Gives the negative of `RM-POINT` in `RM-POINT-RESULT`.
+The helper calls `rm_elliptic_curve_neg`.
+
+```cobol
+CALL STATIC "rmc_curve_neg" USING
+    BY VALUE WS-A WS-B WS-P
+    BY REFERENCE RM-POINT RM-POINT-RESULT RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_add
+
+Adds `RM-POINT` and `RM-POINT-OTHER`, filling `RM-POINT-RESULT`.
+The helper calls `rm_elliptic_curve_add`.
+
+```cobol
+CALL STATIC "rmc_curve_add" USING
+    BY VALUE WS-A WS-B WS-P
+    BY REFERENCE RM-POINT RM-POINT-OTHER RM-POINT-RESULT RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_double
+
+Doubles `RM-POINT`, filling `RM-POINT-RESULT`.
+The helper calls `rm_elliptic_curve_double`.
+
+```cobol
+CALL STATIC "rmc_curve_double" USING
+    BY VALUE WS-A WS-B WS-P
+    BY REFERENCE RM-POINT RM-POINT-RESULT RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_scalar_mul
+
+Multiplies `RM-POINT` by the unsigned 64-bit integer `WS-K`.
+Zero gives infinity. The helper calls `rm_elliptic_curve_scalar_mul`.
+
+```cobol
+CALL STATIC "rmc_curve_scalar_mul" USING
+    BY VALUE WS-A WS-B WS-P BY REFERENCE RM-POINT
+    BY VALUE WS-K BY REFERENCE RM-POINT-RESULT RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_is_prime
+
+Returns 1 when the unsigned 64-bit `WS-P` is prime and 0 otherwise.
+This is a predicate, so its return value is not a status code.
+
+```cobol
+CALL STATIC "rm_elliptic_curve_is_prime" USING BY VALUE WS-P
+    RETURNING WS-FLAG END-CALL
+```
+
+### curve_point_count_work_len
+
+Returns the number of unsigned 64-bit words needed by the point-count calls.
+Before using `WS-WORK`, check that `WS-LEN` is at most its capacity (8192 here).
+
+```cobol
+CALL STATIC "rm_elliptic_curve_point_count_work_len" USING BY VALUE WS-P
+    RETURNING WS-LEN END-CALL
+```
+
+### curve_point_count
+
+Counts the points, including infinity, and fills `WS-COUNT`.
+`WS-LEN` is the available number of words in `WS-WORK`.
+
+```cobol
+CALL STATIC "rm_elliptic_curve_point_count" USING
+    BY VALUE WS-A WS-B WS-P BY REFERENCE WS-WORK
+    BY VALUE WS-LEN BY REFERENCE WS-COUNT RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_point_count_legendre
+
+Counts the points by the Legendre sum without a work buffer.
+
+```cobol
+CALL STATIC "rm_elliptic_curve_point_count_legendre" USING
+    BY VALUE WS-A WS-B WS-P BY REFERENCE WS-COUNT RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### curve_point_count_bsgs
+
+Counts the points by baby and giant steps using `WS-WORK` and its length.
+Insufficient work space or a search that does not settle returns an error.
+
+```cobol
+CALL STATIC "rm_elliptic_curve_point_count_bsgs" USING
+    BY VALUE WS-A WS-B WS-P BY REFERENCE WS-WORK
+    BY VALUE WS-LEN BY REFERENCE WS-COUNT RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### frobenius_trace
+
+Gives the signed trace from the prime `WS-P` and point count `WS-COUNT`.
+
+```cobol
+CALL STATIC "rm_elliptic_frobenius_trace" USING
+    BY VALUE WS-P WS-COUNT BY REFERENCE WS-TRACE RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### sato_tate_angle
+
+Gives the Sato-Tate angle in radians from `WS-TRACE` and `WS-P`.
+A trace outside the Hasse bound fails.
+
+```cobol
+CALL STATIC "rm_elliptic_sato_tate_angle" USING
+    BY VALUE WS-TRACE WS-P BY REFERENCE WS-REAL RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### euler_factor
+
+Gives the Euler factor at real `WS-S`. `WS-GOOD` is 1 for good reduction and 0
+for bad reduction. Invalid flags, traces or a pole return an error.
+
+```cobol
+CALL STATIC "rm_elliptic_euler_factor" USING
+    BY VALUE WS-TRACE WS-P WS-GOOD WS-S
+    BY REFERENCE WS-REAL RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### l_coefficients
+
+Fills coefficients for indices 1 through `WS-N`. For each prime `p`, put its
+trace in `WS-AP-VALUE(p)` and its bad-reduction flag (0 or 1) in
+`WS-BAD-VALUE(p)`. Other trace entries are ignored. Each array must contain at
+least `WS-N` entries; the output length is passed separately (also `WS-N` here).
+Integer overflow and invalid prime traces fail.
+
+```cobol
+CALL STATIC "rm_elliptic_l_coefficients" USING
+    BY REFERENCE WS-AP WS-BAD BY VALUE WS-N
+    BY REFERENCE WS-COEFFICIENTS BY VALUE WS-N
+    BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS END-CALL
+```
+
+### l_series
+
+Sums the first `WS-N` coefficients at real `WS-S`, with a bound on the rest.
+The exponent must be finite and greater than 1.5.
+
+```cobol
+CALL STATIC "rm_elliptic_l_series" USING
+    BY REFERENCE WS-COEFFICIENTS BY VALUE WS-N WS-S
+    BY REFERENCE RM-L-VALUE RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+### l_value_at_1
+
+Gives the value at 1 and a tail bound using the unsigned conductor `WS-P`
+and the signed 32-bit root number `WS-ROOT` (1 or -1).
+A zero conductor or an invalid root number fails.
+
+```cobol
+CALL STATIC "rm_elliptic_l_value_at_1" USING
+    BY REFERENCE WS-COEFFICIENTS BY VALUE WS-N WS-P WS-ROOT
+    BY REFERENCE RM-L-VALUE RM-ERROR-DETAIL
+    RETURNING WS-STATUS END-CALL
+```
+
+The program `cobol/tests/curve_replay.cob` replays `tests/data/curve.tsv` for these
+calls. It checks small-prime counts by all three methods, exact integer records,
+large-coordinate point records, scalar multiples, traces, coefficients, angles,
+Euler factors and both L-series calls. It also checks infinity, singular inputs
+and null outputs. `cobol/tests/run.sh` builds and runs it with the other replays.

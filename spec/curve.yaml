@@ -3,12 +3,13 @@ name: curve
 module: curve
 status: implemented
 row: ELLIPTIC-CURVES-OVER-PRIME-FIELDS-RS
-functions: [is_prime, point_count_work_len, frobenius_trace, sato_tate_angle, euler_factor, l_coefficients, l_series, l_value_at_1]
+functions: [is_prime, point_count_work_len, frobenius_trace, sato_tate_angle, euler_factor, l_coefficients, l_series, l_value_at_1, euler_factor_u]
 signatures: |
   pub fn is_prime(n: u64) -> bool
   pub fn point_count_work_len(p: u64) -> usize
   pub fn frobenius_trace(p: u64, count: u64) -> Result<i64, Error>
   pub fn sato_tate_angle(a_p: i64, p: u64) -> Result<f64, Error>
+  pub fn euler_factor_u(a_p: i64, p: u64, good: bool, s: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>
   pub fn euler_factor(a_p: i64, p: u64, good: bool, s: f64) -> Result<f64, Error>
   pub fn l_coefficients(ap: &[i64], bad: &[bool], out: &mut [i64]) -> Result<(), Error>
   pub fn l_series(coeffs: &[i64], s: f64) -> Result<LValue, Error>
@@ -41,5 +42,6 @@ validation:
     test: tests/curve.rs
   - route: P
     what: "group law: k P rows, P + (-P) = O, 2P = P + P; N P = O for independent points at p near 2^62; Hasse bound; the two counts of a curve and its twist add to 2 p + 2"
+    # Additional measured-form checks: tests/uncertain_rest.rs
     test: tests/curve.rs
 types: [f64]

@@ -3,6 +3,7 @@
  * COBOL cannot pass a C struct by value. The C functions that take a complex number by value
  * therefore get one wrapper each here. A wrapper takes the complex number as a pointer to
  * two doubles (re, im) and calls the C function of the same name with the struct by value.
+ * The point helpers likewise take point records by pointer instead of by value.
  * Nothing else is computed here.
  */
 #include <math.h>
@@ -193,4 +194,30 @@ int32_t rmc_std_dev_agrees(const double *got, const double *grad, const double *
   }
   want = sqrt(sum);
   return fabs(*got - want) <= 1e-9 * want ? 1 : 0;
+}
+
+/* Point input records use the same pointer adaptation as complex inputs. */
+int32_t rmc_curve_is_on_curve(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt,
+    int32_t *out, rm_elliptic_error_detail *detail) {
+  return rm_elliptic_curve_is_on_curve(a, b, p, *pt, out, detail);
+}
+
+int32_t rmc_curve_neg(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail) {
+  return rm_elliptic_curve_neg(a, b, p, *pt, out, detail);
+}
+
+int32_t rmc_curve_double(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail) {
+  return rm_elliptic_curve_double(a, b, p, *pt, out, detail);
+}
+
+int32_t rmc_curve_add(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt, const rm_elliptic_point *other,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail) {
+  return rm_elliptic_curve_add(a, b, p, *pt, *other, out, detail);
+}
+
+int32_t rmc_curve_scalar_mul(int64_t a, int64_t b, uint64_t p, const rm_elliptic_point *pt, uint64_t k,
+    rm_elliptic_point *out, rm_elliptic_error_detail *detail) {
+  return rm_elliptic_curve_scalar_mul(a, b, p, *pt, k, out, detail);
 }

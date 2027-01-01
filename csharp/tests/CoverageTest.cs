@@ -15,6 +15,21 @@ internal static class CoverageTest
 
     private static string Pascal(string snake) => string.Concat(snake.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
 
+    // C number forms are implemented by each language in its own task.
+    private static string? DeferredForm(string name, ICollection<string> names)
+    {
+        foreach (string ending in new[] { "_ratio", "_i64", "_f32" })
+        {
+            if (name.EndsWith(ending, StringComparison.Ordinal) && names.Contains(name[..^ending.Length])
+                && (ending != "_f32" || name == "euler_factor_f32" || name == "sato_tate_angle_f32"))
+            {
+                return ending == "_f32" ? name : "*" + ending;
+            }
+        }
+
+        return null;
+    }
+
     internal static void Run(List<string> failures)
     {
         string header = File.ReadAllText(Environment.GetEnvironmentVariable("RICEMATH_HEADER") ?? "capi/include/ricemath_elliptic.h");
@@ -25,9 +40,38 @@ internal static class CoverageTest
             failures.Add("coverage: found only " + names.Count + " functions in the header");
         }
 
+        // Regression: exclusions require a declared base and preserve existing float coverage.
+        string[] bases = { "ellipk", "euler_factor", "sato_tate_angle" };
+        foreach (string form in new[] { "ellipk_ratio", "ellipk_i64", "euler_factor_f32", "sato_tate_angle_f32" })
+        {
+            if (DeferredForm(form, bases) == null || DeferredForm(form, Array.Empty<string>()) != null)
+            {
+                failures.Add("coverage: form exclusion must require its base: " + form);
+            }
+        }
+
+        foreach (string plain in new[] { "ellipk", "ellipk_f32", "ellipk_ratio_extra", "unknown_ratio" })
+        {
+            if (DeferredForm(plain, bases) != null)
+            {
+                failures.Add("coverage: ordinary function must be checked: " + plain);
+            }
+        }
+
         MethodInfo[] methods = typeof(Elliptic).GetMethods(BindingFlags.Public | BindingFlags.Static);
         foreach (string name in names)
         {
+            string? deferred = DeferredForm(name, names);
+            if (deferred != null)
+            {
+                if (!readme.Contains("| `" + deferred + "` | the forms of this language come with its own task |", StringComparison.Ordinal))
+                {
+                    failures.Add("coverage: README has no deferral reason for " + name);
+                }
+
+                continue;
+            }
+
             if (NoMethod.Contains(name))
             {
                 if (!readme.Contains("rm_elliptic_" + name, StringComparison.Ordinal))
